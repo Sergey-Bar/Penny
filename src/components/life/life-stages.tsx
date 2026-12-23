@@ -1,5 +1,6 @@
 "use client";
 
+import { uiText } from "@/content/ui-text";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,19 +8,27 @@ import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useHousehold } from "@/hooks/use-household";
+import { usePlan } from "@/hooks/use-plan";
 import { getLifeProgress, saveLifeProgress } from "@/lib/api";
-import { LIFE_STAGES, relevantStages, type L, type LifeStage } from "@/lib/life-stages";
+import {
+  LIFE_STAGES,
+  currentStage,
+  relevantStages,
+  type L,
+  type LifeStage,
+} from "@/lib/life-stages";
 import { LifeHero } from "@/components/ui/page-hero";
 import { PensionDivisionCard } from "./pension-division-card";
 import { AliyahTimelineCard } from "./aliyah-timeline-card";
+import { Fold, FoldList } from "@/components/ui/fold";
 import { cn } from "@/lib/utils";
 
 type Progress = Record<string, string[]>;
 
 export function LifeStages() {
   const t = useTranslations("life");
-  const lang = useLocale() === "en" ? "en" : "he";
-  const tx = (l: L) => l[lang];
+  const locale = useLocale();
+  const tx = (l: L) => uiText(l, locale);
   const qc = useQueryClient();
   const { household, loading } = useHousehold();
   const {
@@ -41,7 +50,11 @@ export function LifeStages() {
     },
   });
 
-  const relevant = relevantStages(household);
+  const { plan } = usePlan();
+  const fromHousehold = relevantStages(household);
+  // A student or pensioner may have nothing in the household that says so; the plan does.
+  const guess = currentStage(household, plan)?.stageId;
+  const relevant = fromHousehold.length || !guess ? fromHousehold : [guess];
   const nowIds = relevant.slice(0, 3);
   const now = nowIds.map((id) => LIFE_STAGES.find((s) => s.id === id)!);
   const others = LIFE_STAGES.filter(
@@ -60,38 +73,17 @@ export function LifeStages() {
     save.mutate({ ...progress, [key]: done ? [...cur, item] : cur.filter((i) => i !== item) });
   }
 
-  // Every stage card is always open: no folding.
-  const row = (s: LifeStage) => {
+  // The stages that fit the household start open; the rest are one list, opened on demand.
+  const row = (s: LifeStage, open = false) => {
     const key = progressKey(s);
     const done = (progress[key] ?? []).length;
     return (
-      <li
-        key={s.id}
-        id={`stage-${s.id}`}
-        className="scroll-mt-20 overflow-hidden rounded-2xl border border-border/60 bg-card"
-      >
-        <div className="px-5 py-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="card-title">{tx(s.title)}</h3>
-            <p
-              className={cn(
-                "shrink-0 text-footnote tabular-nums",
-                done === s.items.length && done > 0
-                  ? "font-medium text-status-on-track"
-                  : "text-muted-foreground",
-              )}
-            >
-              {t("progress", { done, total: s.items.length })}
-            </p>
-          </div>
-          <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div
-              className="h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-300"
-              style={{ width: `${s.items.length ? (done / s.items.length) * 100 : 0}%` }}
-            />
-          </div>
-        </div>
-        <div className="space-y-4 border-t border-border/60 px-5 py-4">
+      <li key={s.id} id={`stage-${s.id}`} className="scroll-mt-20">
+        <Fold
+          title={tx(s.title)}
+          hint={t("progress", { done, total: s.items.length })}
+          defaultOpen={open}
+        >
           <p className="text-footnote text-pretty text-muted-foreground">{tx(s.intro)}</p>
           {s.id === "commonLaw" && adults.length > 0 && (
             <label className="block space-y-1.5 text-sm font-medium">
@@ -187,7 +179,7 @@ export function LifeStages() {
           <p className="rounded-xl bg-muted/60 px-4 py-3 text-footnote text-pretty text-muted-foreground">
             {t(s.gentle ? "footerGentle" : "footer")}
           </p>
-        </div>
+        </Fold>
       </li>
     );
   };
@@ -208,7 +200,7 @@ export function LifeStages() {
           {t("nowTitle")}
         </h2>
         {loading ? null : now.length ? (
-          <ul className="grid items-start gap-4 lg:grid-cols-2">{now.map((s) => row(s))}</ul>
+          <FoldList as="ul">{now.map((s, i) => row(s, i === 0))}</FoldList>
         ) : (
           <p className="px-1 text-footnote text-muted-foreground">{t("nowEmpty")}</p>
         )}
@@ -217,24 +209,7 @@ export function LifeStages() {
         <h2 id="life-all" className="px-1 text-title font-semibold">
           {t("allTitle")}
         </h2>
-        <nav
-          aria-labelledby="life-all"
-          className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"
-        >
-          <ul className="flex gap-2 pb-1 md:flex-wrap">
-            {others.map((s) => (
-              <li key={s.id} className="shrink-0">
-                <a
-                  href={`#stage-${s.id}`}
-                  className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-footnote font-medium transition-[background-color] duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {tx(s.title)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <ul className="grid items-start gap-4 lg:grid-cols-2">{others.map((s) => row(s))}</ul>
+        <FoldList as="ul">{others.map((s) => row(s))}</FoldList>
       </section>
     </div>
   );

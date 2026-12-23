@@ -1,5 +1,6 @@
 /** "Ask your money": a small rule-based Hebrew/English question parser. No AI. */
 
+import { intlLocale } from "@/i18n/locales";
 import { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey } from "./finance-period";
 
 type AskIntent = "spent" | "income" | "biggest" | "untilPayday" | "subscriptions" | "savings";
@@ -224,11 +225,13 @@ export function periodLabel(p: { from: string; to: string }, locale: string): st
     return `בין ${a.getDate()} ב${HE_MONTHS[a.getMonth()]}${yr(a)} ל-${b.getDate()} ב${HE_MONTHS[b.getMonth()]}${yr(b)}`;
   }
   const f = (x: Date) =>
-    x.toLocaleDateString("en-US", {
+    x.toLocaleDateString(intlLocale(locale), {
       month: "short",
       day: "numeric",
       ...(sameYear ? {} : { year: "numeric" }),
     });
+  if (locale === "fr") return p.from === p.to ? `le ${f(a)}` : `du ${f(a)} au ${f(b)}`;
+  if (locale === "ru") return p.from === p.to ? f(a) : `${f(a)} – ${f(b)}`;
   return p.from === p.to ? `on ${f(a)}` : `between ${f(a)} and ${f(b)}`;
 }
 

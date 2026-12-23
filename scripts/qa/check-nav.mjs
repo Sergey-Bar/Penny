@@ -52,6 +52,32 @@ for (const [route, view] of [
     problems.push(`${file} no longer redirects to /?view=${view}`);
 }
 
+// Legacy screens are query tabs of their content area now, not extra destinations.
+for (const [route, target, tabSource] of [
+  ["control", "/?view=today&tab=control", ["src/app/page.tsx", "FinancialControl"]],
+  ["recap", "/overview?tab=recap", ["src/components/overview/overview-tabs.tsx", "RecapStory"]],
+  ["pivot", "/reports?tab=pivot", ["src/app/reports/page.tsx", "PivotView"]],
+  ["calendar", "/planned?tab=calendar", ["src/app/planned/page.tsx", "CalendarView"]],
+]) {
+  const file = `src/app/${route}/page.tsx`;
+  if (!fs.existsSync(path.join(ROOT, file))) {
+    problems.push(`${file} is missing`);
+    continue;
+  }
+  if (!read(file).includes(`redirect("${target}")`))
+    problems.push(`${file} no longer redirects to ${target}`);
+  const [tabFile, component] = tabSource;
+  if (!read(tabFile).includes(component))
+    problems.push(`${tabFile} no longer renders the ${component} tab for ${target}`);
+}
+for (const [file, expression] of [
+  ["src/app/page.tsx", 'params.tab === "control"'],
+  ["src/app/overview/page.tsx", 'tab === "recap"'],
+  ["src/app/reports/page.tsx", 'tab === "pivot"'],
+  ["src/app/planned/page.tsx", 'tab === "calendar"'],
+])
+  if (!read(file).includes(expression)) problems.push(`${file} no longer reads ${expression}`);
+
 const nav = read("src/lib/navigation.ts");
 if ((nav.match(/export const NAVIGATION_GROUPS/g) ?? []).length !== 1)
   problems.push("navigation.ts must define NAVIGATION_GROUPS once");

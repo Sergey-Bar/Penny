@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 347,
+    "routeCount": 348,
     "methods": {
-      "GET": 245,
+      "GET": 246,
       "POST": 173,
       "DELETE": 73,
       "PATCH": 37,
@@ -5012,6 +5012,13 @@
         ]
       },
       {
+        "route": "/api/v3/audit",
+        "file": "src/app/api/v3/audit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/backup",
         "file": "src/app/api/v3/backup/route.ts",
         "methods": [
@@ -6042,8 +6049,8 @@
     ]
   },
   "pages": {
-    "pageCount": 139,
-    "redirectCount": 14,
+    "pageCount": 140,
+    "redirectCount": 17,
     "pages": [
       {
         "route": "/",
@@ -6283,9 +6290,11 @@
       {
         "route": "/calendar",
         "file": "src/app/calendar/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/planned?tab=calendar",
+        "redirects": [
+          "/planned?tab=calendar"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6299,9 +6308,11 @@
       {
         "route": "/control",
         "file": "src/app/control/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/?view=today&tab=control",
+        "redirects": [
+          "/?view=today&tab=control"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6553,9 +6564,11 @@
       {
         "route": "/pivot",
         "file": "src/app/pivot/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/reports?tab=pivot",
+        "redirects": [
+          "/reports?tab=pivot"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6577,9 +6590,11 @@
       {
         "route": "/recap",
         "file": "src/app/recap/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/overview?tab=recap",
+        "redirects": [
+          "/overview?tab=recap"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6950,11 +6965,9 @@
       {
         "route": "/today",
         "file": "src/app/today/page.tsx",
-        "redirect": "/?view=today",
-        "redirects": [
-          "/?view=today"
-        ],
-        "redirectOnly": true,
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
         "dynamic": false
       },
       {
@@ -6992,6 +7005,14 @@
       {
         "route": "/v3",
         "file": "src/app/v3/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/audit",
+        "file": "src/app/v3/audit/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -7199,7 +7220,7 @@
     ]
   },
   "navigation": {
-    "hrefCount": 52,
+    "hrefCount": 51,
     "hrefs": [
       "/",
       "/accounts",
@@ -7227,7 +7248,6 @@
       "/learn",
       "/life",
       "/loans",
-      "/markets",
       "/more",
       "/net-worth",
       "/optimizations",

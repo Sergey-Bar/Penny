@@ -11,7 +11,7 @@ export default async function VaultPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("subtitle")} />
-      <div className="mx-auto w-full max-w-[1200px] px-4 pb-10 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-10 md:px-6 lg:px-8">
         <VaultView />
       </div>
     </AppShell>

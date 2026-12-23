@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CardShell, CardAction } from "./card-shell";
-import { formatCurrency, formatDate } from "@/lib/formatters";
+import { MerchantMark } from "@/components/transactions/merchant-mark";
+import { CategoryIcon } from "@/components/ui/category-icon";
+import { merchantMark } from "@/lib/merchant-mark";
+import { formatMoney } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 import type { HomeRecentTransaction } from "@/lib/types";
 
@@ -14,6 +17,8 @@ interface Props {
 export function RecentTransactionsCard({ items }: Props) {
   const t = useTranslations("home");
   const tCat = useTranslations("categoriesSeeded");
+  const locale = useLocale();
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
   if (items.length === 0) {
     return (
       <CardShell label={t("recentActivity")}>
@@ -29,57 +34,52 @@ export function RecentTransactionsCard({ items }: Props) {
       label={t("recentActivity")}
       action={<CardAction href="/transactions">{t("allTransactions")}</CardAction>}
     >
-      <ul className="-mx-2 divide-y divide-border/60">
+      <ul className="-mx-2">
         {/* A glance, not a ledger: the full list lives on Transactions. */}
         {items.slice(0, 5).map((txn) => (
           <li key={txn.id}>
             <Link
               href={`/transactions?month=${txn.date.slice(0, 7)}&search=${encodeURIComponent(txn.description)}`}
-              className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-accent/40"
+              className="flex min-h-16 items-center gap-3.5 rounded-2xl px-2 py-2 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="w-16 shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {formatDayMonth(txn.date)}
+              {merchantMark(txn.description).logo ? (
+                <MerchantMark name={txn.description} size={44} />
+              ) : (
+                <CategoryIcon
+                  icon={txn.categoryIcon}
+                  color={txn.categoryColor ?? "var(--muted-foreground)"}
+                  size="lg"
+                />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{txn.description}</span>
+                <span className="block truncate text-footnote text-muted-foreground">
+                  {txn.categoryName
+                    ? translateCategoryName(txn.categoryName, tCat)
+                    : t("uncategorized")}
+                  {" · "}
+                  {day.format(new Date(txn.date))}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{txn.description}</div>
-                  {txn.categoryName ? (
-                    <CategoryBadge
-                      name={translateCategoryName(txn.categoryName, tCat)}
-                      color={txn.categoryColor}
-                    />
-                  ) : (
-                    <span className="text-xs text-muted-foreground">{t("uncategorized")}</span>
-                  )}
-                </div>
-              </div>
-              <span
-                className={`shrink-0 text-sm tabular-nums ${
-                  txn.kind === "income" ? "text-[var(--status-on-track)]" : "text-foreground"
-                }`}
-              >
-                {txn.kind === "income" ? "+" : "−"}
-                {formatCurrency(txn.chargedAmount)}
               </span>
+              {/* Spending is plain; only money coming in takes a colour and a plus. */}
+              <bdi
+                data-money
+                className={`shrink-0 text-sm font-medium tabular-nums ${txn.kind === "income" ? "text-status-on-track" : ""}`}
+              >
+                {formatMoney(
+                  txn.kind === "expense" ? -Math.abs(txn.chargedAmount) : txn.chargedAmount,
+                  {
+                    locale,
+                    currency: txn.chargedCurrency || "ILS",
+                    digits: 2,
+                    sign: txn.kind === "income" ? "always" : "auto",
+                  },
+                )}
+              </bdi>
             </Link>
           </li>
         ))}
       </ul>
     </CardShell>
   );
-}
-
-function CategoryBadge({ name, color }: { name: string; color: string | null }) {
-  return (
-    <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      {color && <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />}
-      <span className="truncate">{name}</span>
-    </span>
-  );
-}
-
-function formatDayMonth(iso: string): string {
-  const formatted = formatDate(iso); // DD/MM/YYYY
-  const parts = formatted.split("/");
-  return `${parts[0]}/${parts[1]}`;
 }

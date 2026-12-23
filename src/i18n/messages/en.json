@@ -182,7 +182,7 @@
     "futureSentence": "{assets} in assets vs {debts} in debts",
     "futureEmpty": "No assets yet. Add savings or a pension to see the picture.",
     "moreLabel": "Open suggestions",
-    "moreSentence": "Worth a look — each takes a minute.",
+    "moreSentence": "Worth a look, each takes a minute.",
     "moreEmpty": "Nothing to handle right now. All set.",
     "periodLabel": "Net this period",
     "aheadLabel": "Card bills in the next 30 days",
@@ -227,7 +227,7 @@
     "creating": "Creating…",
     "tryAgain": "Try again",
     "ready": "Ready",
-    "spent": "Penny",
+    "spent": "Spent",
     "month": "month",
     "months": "months",
     "day": "day",
@@ -611,7 +611,7 @@
     "notConnected": "AI not connected",
     "description": "Automatic categorization is off. Connect an AI provider to categorize transactions and show them in Budget.",
     "connectAi": "Connect AI",
-    "optionalTitle": "Automatic categories — optional",
+    "optionalTitle": "Automatic categories, optional",
     "manualHint": "Choose categories manually on Transactions. To save time, you can connect an AI provider for automatic categorization."
   },
   "transactions": {
@@ -680,7 +680,7 @@
     "excludeMerchantAction": "Always exclude merchant from totals",
     "includeAction": "Include in totals",
     "excludeToast": "Excluded from totals",
-    "excludeMerchantToast": "Excluded '{merchant}' going forward",
+    "excludeMerchantToast": "Excluded “{merchant}” going forward",
     "includeToast": "Included in totals",
     "paginationRange": "{from} to {to} of {total}",
     "previous": "Previous",
@@ -726,11 +726,11 @@
     "untilPayday": "until payday",
     "phraseSpentThis": "Spending this {month}: {amount}.",
     "phraseLead": "Spending this {month}: {amount} of a {budget} target",
-    "phraseOver": " — over budget. Review upcoming expenses.",
-    "phraseHeadsUp": " — slightly above planned pace. Review upcoming expenses.",
-    "phraseWellUnder": " — well below planned pace.",
-    "phraseAhead": " — below planned pace.",
-    "phraseOnSchedule": " — on planned pace.",
+    "phraseOver": ": over budget. Review upcoming expenses.",
+    "phraseHeadsUp": ": slightly above planned pace. Review upcoming expenses.",
+    "phraseWellUnder": ": well below planned pace.",
+    "phraseAhead": ": below planned pace.",
+    "phraseOnSchedule": ": on planned pace.",
     "wordOverBudget": "over budget",
     "wordOverSchedule": "above planned pace",
     "wordWellUnder": "well below planned pace",
@@ -790,7 +790,7 @@
     "heroOver": "Over by",
     "heroPerDay": "Per day",
     "heroForecast": "Month-end forecast",
-    "viewModeTable": "Table",
+    "viewModeTable": "List",
     "stripBudget": "Budget",
     "stripSpent": "Spent",
     "stripLeft": "Left",
@@ -905,10 +905,10 @@
       "subtitle": "Adjust settings to your preferences.",
       "open": "All settings",
       "groupGeneral": "General",
-      "groupMoney": "Money setup",
+      "groupMoney": "Money & categories",
       "groupConnections": "Connections",
       "groupAi": "AI and Pip",
-      "groupAccess": "Access and devices",
+      "groupAccess": "Household & security",
       "groupData": "Data",
       "groupCategories": "Data",
       "groupAdvanced": "Advanced",
@@ -917,14 +917,14 @@
       "noResults": "No settings match.",
       "needsAttention": "Needs attention",
       "general": "General",
-    "notifications": "Browser notifications",
-    "notificationsLead": "A short update about sync, a reached goal or something that needs attention — with no amounts in the notification.",
+      "notifications": "Notifications",
+      "notificationsLead": "A short update about sync, a reached goal or something that needs attention, with no amounts in the notification.",
       "appearance": "Appearance",
       "bank": "Accounts & import",
-      "ai": "AI provider",
+      "ai": "AI",
       "categories": "Categories",
-      "data": "Import/Export",
-      "rules": "Automations",
+      "data": "Backup & import",
+      "rules": "Automatic rules",
       "household": "Household",
       "telegram": "Telegram",
       "privacy": "Privacy & security",
@@ -936,7 +936,7 @@
       "remote": "Remote access",
       "currencies": "Currencies",
       "accountGroups": "Account groups",
-      "syncLogs": "Activity logs",
+      "syncLogs": "Sync log",
       "releases": "Releases & updates",
       "language": "Language",
       "groupPersonal": "Personal",
@@ -944,7 +944,8 @@
       "groupWorkspace": "Workspace",
       "collapse": "Collapse",
       "expand": "Expand menu",
-      "backToSettings": "Back to settings"
+      "backToSettings": "Back to settings",
+      "groupSystem": "System"
     },
     "syncLogs": {
       "title": "Activity logs",
@@ -998,17 +999,17 @@
       "channelDesktopHint": "The in-app bell and browser alerts.",
       "benefitsTitle": "Benefits matching",
       "benefitsDescription": "Personalized benefit matches run on this device only. Turning this off hides matches; the general catalog stays available.",
-    "benefitsPersonalized": "Personalized matches",
-    "benefitsPersonalizedHint": "Turn off to stop matching your transactions, assets and policies to partner offers.",
-    "categorizationTitle": "Category suggestions",
-    "categorizationDescription": "Choose how Penny applies categories it infers from the merchant, a rule or the AI. You can always change a category later.",
-    "categorizationMode": "Mode",
-    "categorizationHybrid": "Hybrid (recommended)",
-    "categorizationHybridHint": "Writes high-confidence dictionary and rule matches; everything else waits in Review.",
-    "categorizationReview": "Review everything",
-    "categorizationReviewHint": "No inferred category is written. Every suggestion waits for your approval.",
-    "categorizationAuto": "Automatic",
-    "categorizationAutoHint": "Writes every confident suggestion; the source and an undo stay available.",
+      "benefitsPersonalized": "Personalized matches",
+      "benefitsPersonalizedHint": "Turn off to stop matching your transactions, assets and policies to partner offers.",
+      "categorizationTitle": "Category suggestions",
+      "categorizationDescription": "Choose how Penny applies categories it infers from the merchant, a rule or the AI. You can always change a category later.",
+      "categorizationMode": "Mode",
+      "categorizationHybrid": "Hybrid (recommended)",
+      "categorizationHybridHint": "Writes high-confidence dictionary and rule matches; everything else waits in Review.",
+      "categorizationReview": "Review everything",
+      "categorizationReviewHint": "No inferred category is written. Every suggestion waits for your approval.",
+      "categorizationAuto": "Automatic",
+      "categorizationAutoHint": "Writes every confident suggestion; the source and an undo stay available.",
       "install": "Install Penny",
       "installHint": "Add Penny to your home screen so it opens like an app and keeps the last screen offline.",
       "installAction": "Install",
@@ -1022,15 +1023,15 @@
       "defaultAccountSaved": "Default account saved",
       "defaultAccountFailed": "Couldn't save. Try again.",
       "title": "General",
-      "description": "Monthly budget, sync and payday.",
+      "description": "Monthly target, payday and transaction defaults.",
       "monthlyTargetTitle": "Monthly budget",
       "monthlyTargetDescription": "Planned spending for the month. Budget uses it to compare your spending pace. Leave blank to hide the comparison.",
       "monthlyTargetLabel": "Per month",
       "monthlyTargetPlaceholder": "e.g. 10,000",
       "typicalLast3": "Typical last 3 months: {amount} / mo",
       "noPriorHistory": "No prior month history yet. Set a target you'd like to aim for.",
-      "syncWindowTitle": "Sync window & payday",
-      "syncWindowDescription": "How far back each sync reaches, and the day your monthly cycle resets.",
+      "syncWindowTitle": "Sync window",
+      "syncWindowDescription": "How far back each sync reaches.",
       "monthsToSync": "Months to sync",
       "banksLimit": "Most banks keep about 12 months; some keep up to 24. Pick a longer window only when you need older history.",
       "payday": "Payday",
@@ -1079,10 +1080,7 @@
       "languageCardDescription": "Choose language and reading direction.",
       "languageEnglish": "English",
       "languageHebrew": "עברית",
-      "languageEnglishDesc": "Left-to-right layout in English.",
-      "languageHebrewDesc": "Right-to-left layout in Hebrew.",
       "languageRussian": "Русский",
-      "languageRussianDesc": "Left-to-right interface in Russian.",
       "languageSaving": "Switching language…",
       "comfortTitle": "Comfort and focus",
       "comfortDescription": "Fewer moving parts, fewer things on screen.",
@@ -1110,19 +1108,20 @@
       "homeViewHint": "Simple: one map of the month and the numbers on one page. Advanced: every card and insight.",
       "homeViewSimple": "Simple",
       "homeViewAdvanced": "Advanced",
-      "wheelPagingAdvancedOnly": "Advanced view only — Simple mode never moves between pages by scrolling",
-      "sidebarSections": "Sidebar sections",
-      "sidebarSectionsHint": "Pick which account groups appear in the sidebar.",
+      "wheelPagingAdvancedOnly": "Advanced view only. Simple mode never moves between pages by scrolling",
       "sidebarSectionsFailed": "The change wasn't saved. Try again.",
       "quickStart": "Quick start",
       "quickStartShow": "Show on the dashboard",
       "quickStartHint": "A checklist for getting set up, beside the dashboard.",
+      "shownTitle": "What screens show",
       "upcomingTitle": "Upcoming transactions",
       "upcomingShow": "Show upcoming charges on Transactions",
       "upcomingHint": "Recurring charges due in the next 3 days, or late, pinned above the list.",
       "marketsTitle": "Market indices & currencies",
       "marketsShow": "Show markets section on Assets & Liabilities",
-      "marketsHint": "Displays the market indices and currency overview cards at the bottom of the Assets & Liabilities page."
+      "marketsHint": "Displays the market indices and currency overview cards at the bottom of the Assets & Liabilities page.",
+      "languageFrench": "Français",
+      "languageFrenchDesc": "French interface and French website pages."
     },
     "bank": {
       "title": "Accounts & import",
@@ -1173,6 +1172,7 @@
       "pensionCode": "SMS code",
       "pensionSend": "Send",
       "pensionCancel": "Cancel",
+      "editLogin": "Edit login details",
       "pensionDisconnect": "Disconnect",
       "pensionRunning": "Syncing…",
       "pensionError": "Sync failed: {message}",
@@ -1203,7 +1203,7 @@
       "modeLabel": "How to connect",
       "modeAuto": "Automatic connection",
       "modeManual": "File import",
-      "manualDisclaimer": "File import works on a statement you downloaded from your bank or card issuer — no passwords, no account access. The automatic connection reads your bank's site through community scrapers; using them is at your own responsibility.",
+      "manualDisclaimer": "File import works on a statement you downloaded from your bank or card issuer, no passwords, no account access. The automatic connection reads your bank's site through community scrapers; using them is at your own responsibility.",
       "modeOpenBanking": "Open banking",
       "manualTitle": "Import by bank or institution",
       "manualInstitution": "Bank, credit card or investment house",
@@ -1218,7 +1218,7 @@
       "disclaimerTitle": "Before you connect",
       "disclaimerBody": "An automatic connection signs in to the bank's site on your behalf through an open-source library and runs a scraper in a local browser. It is not an official bank service.",
       "disclaimerPointLogin": "Credentials are stored encrypted on this computer only; the password goes to the library and never to an external server.",
-      "disclaimerPointBreak": "If the bank changes its site or asks for extra verification, syncing can stop until the library is updated — file import keeps working.",
+      "disclaimerPointBreak": "If the bank changes its site or asks for extra verification, syncing can stop until the library is updated. File import keeps working.",
       "disclaimerPointLocal": "Where the bank offers an official API, prefer it.",
       "disclaimerLibraries": "The code that reads the sites (open source, yours to inspect):",
       "manualSelected": "Rows will go to the account: {name}",
@@ -1231,7 +1231,7 @@
     },
     "ai": {
       "title": "AI provider",
-      "description": "How new transactions are organized. Switch any time — your existing categorizations stay.",
+      "description": "How new transactions are organized. Switch any time. Your existing categorizations stay.",
       "providerCardTitle": "Provider",
       "providerCardDescription": "Switch any time. Your existing categorizations are kept.",
       "providerClaudeTitle": "Claude (Anthropic)",
@@ -1673,11 +1673,11 @@
     "openBanking": {
       "title": "Connect the bank's API",
       "description": "Open banking reads the account through the bank's official XS2A API, with no passwords and no browser imitating a login.",
-      "point1": "The bank, or a licensed provider, has to grant a consent — the app only receives a read-only token.",
+      "point1": "The bank, or a licensed provider, has to grant a consent. The app only receives a read-only token.",
       "point2": "Once the consent is approved you get an endpoint and an access token from the bank, and enter them here.",
       "point3": "No bank password and no SMS code, and the consent can be revoked at the bank at any time.",
       "baseUrl": "API base URL",
-      "baseUrlHint": "For example https://xs2a.example.co.il — without /v1.",
+      "baseUrlHint": "For example https://xs2a.example.co.il, without /v1.",
       "token": "Access token",
       "tokenPlaceholder": "Token issued after the consent",
       "tokenHint": "The token is stored encrypted like every other connection detail.",
@@ -1686,9 +1686,9 @@
       "labelPlaceholder": "e.g. Checking account",
       "connect": "Connect",
       "test": "Test connection",
-      "testOk": "Connection works — {count} accounts found",
+      "testOk": "Connection works: {count} accounts found",
       "testFailed": "The connection test failed",
-      "saved": "Connection saved — you can sync it from the menu.",
+      "saved": "Connection saved. You can sync it from the menu.",
       "saveFailed": "Saving the connection failed",
       "connectedTitle": "Open banking connected",
       "connectedHint": "Data comes from the bank's API, not a browser.",
@@ -1763,7 +1763,7 @@
     },
     "connections": {
       "title": "Connections",
-      "description": "See what is connected, add a bank, card, pension or investment source, or import a file. Backup and data tools live under Data.",
+      "description": "What is connected, when it last synced and how to add more.",
       "tabsLabel": "Connection options",
       "tabConnected": "Connected",
       "tabAdd": "Add a source",
@@ -1773,7 +1773,6 @@
       "addHint": "Pick the bank, card or provider you use. Every card has one working action.",
       "importHint": "A CSV, Excel or PDF statement from your bank or card site works without a connection.",
       "manage": "Manage",
-      "dataLink": "Backup & data",
       "loading": "Loading connections…",
       "ownerReviewTitle": "Who owns these connections?",
       "ownerReviewBody": "Household access is on and an older connection has no owner. Assign it under Household so only the right profile can see it.",
@@ -1885,22 +1884,13 @@
     "currencies": {
       "title": "Currencies",
       "description": "Your base currency, and every currency in your transactions and assets with today's rate.",
-      "baseTitle": "Base currency",
-      "baseHint": "Every amount is shown and totalled in this currency.",
       "base": "Base currency",
-      "baseFixed": "Amounts stay stored and normalized in ILS; the base only changes how the dashboard and reports display them. A currency with no rate keeps its own amount.",
+      "baseFixed": "Amounts stay stored in shekels; this only changes how they are shown.",
       "listTitle": "Currencies in use ({n})",
-      "listHint": "Daily closing rates in shekels, used for conversion fees and asset values.",
+      "listHint": "Latest rate in shekels for one unit.",
       "loading": "Loading currencies…",
       "failed": "Couldn't load currencies. Try again.",
       "onlyShekel": "All your transactions and assets are in shekels.",
-      "catalogueTitle": "All currencies",
-      "catalogueHint": "Every ISO currency, crypto and metal, plus a custom code with a manual rate. The base stays ILS so totals never mix.",
-      "catalogueSearch": "Search a code or currency",
-      "customCode": "Custom code",
-      "customName": "Name",
-      "customDecimals": "Decimals",
-      "customAdd": "Add custom",
       "transactions": "{n} transactions",
       "assets": "{n} assets",
       "noRate": "No rate right now",
@@ -1931,6 +1921,14 @@
       "demoStarting": "Opening…",
       "checking": "Checking for updates…",
       "checkFailed": "Could not check for updates",
+      "launcherUpdate": "Managed update",
+      "launcherIdle": "No update in progress",
+      "launcherChecking": "Checking for an update…",
+      "launcherDownloading": "Downloading the changed components…",
+      "launcherReady": "Ready to restart",
+      "launcherRestart": "An update is ready; restart Penny to apply it.",
+      "launcherError": "The last update check failed",
+      "launcherVersion": "Available version",
       "releaseCenter": "Release center",
       "releaseCenterHint": "Version, release notes and the upgrade path.",
       "openReleases": "Open release center"
@@ -2004,60 +2002,16 @@
     "stepWelcome": "Welcome",
     "stepProfile": "Profile",
     "stepReview": "Review",
-    "stepLock": "Lock",
-    "stepBackup": "Backup",
-    "stepRemote": "Remote",
-    "stepInvestments": "Investments",
     "stepConnect": "Connect",
     "stepTarget": "Target",
-    "stepAi": "AI",
-    "stepTour": "Tour",
     "phase_firstValue": "First value",
-    "phase_protect": "Protect",
-    "phase_depth": "Depth",
     "phase_ready": "Ready",
-    "reviewTitle": "Here is what arrived",
-    "reviewBody": "A real preview, not a promise: what is connected now and what you can open next.",
-    "reviewConnected": "{count} sources connected.",
-    "reviewEmpty": "Nothing is connected yet.",
-    "reviewLoading": "Checking what is connected…",
-    "reviewLoadingHint": "This only takes a moment.",
-    "reviewError": "Could not check the connections.",
-    "reviewErrorHint": "Try again; nothing was changed.",
-    "lockError": "Could not check the app lock.",
-    "retry": "Try again",
-    "reviewConnectedHint": "Your transactions are ready to review and categorize.",
-    "reviewEmptyHint": "You can skip this for now; the home checklist will bring you back.",
-    "reviewOpen": "Open connections",
-    "lockTitle": "Lock the app",
-    "lockBody": "A passphrase protects your data if someone else uses this computer. Remote access stays off until the lock exists.",
-    "lockOn": "App lock is on.",
-    "lockOff": "App lock is off.",
-    "lockLoading": "Checking the app lock…",
-    "lockOpen": "Open security settings",
-    "lockSkipHint": "You can set this up later; remote access will stay unavailable.",
-    "backupTitle": "Keep a backup",
-    "backupBody": "An encrypted backup means a broken disk does not mean lost history.",
-    "backupHint": "Choose a folder and a schedule in Data.",
-    "backupOpen": "Open backup settings",
-    "remoteTitle": "Reach Penny from outside",
-    "remoteBody": "Tailscale, Cloudflare or the home network are optional. Each one requires the app lock first.",
-    "remoteHint": "Configure remote access only after the lock is on.",
-    "remoteOpen": "Open privacy and access",
-    "investTitle": "Add long-term money",
-    "investBody": "Pension, study funds and investments are optional; connect them when you want the whole picture.",
-    "investHint": "Import a statement or connect a provider in Investments.",
-    "investOpen": "Open investments",
-    "investOptional": "Optional; everything you already added still works.",
     "introTitle": "Hi! Let's sort out your money together",
-    "introBody": "A few minutes of setup, then everything keeps itself up to date.",
+    "introBody": "Four short questions, about two minutes. After that everything keeps itself up to date.",
     "introAll": "All your accounts and cards in one place, sorted into categories.",
     "introBudget": "A monthly budget and target, so you always know what's left.",
-    "introFuture": "Planning ahead: savings, goals and pension.",
     "introPrivate": "Your data stays on your computer only, encrypted.",
     "introStart": "Let's start",
-    "profileTitle": "Who are you?",
-    "profileBody": "Pick a name and your own Pip. Everyone at home can add a profile later.",
     "profileName": "Your name",
     "connectTitle": "How should your data arrive?",
     "connectBody": "Connect a bank for automatic updates, or import a file you downloaded from your bank's site. You can also skip and come back to it in Settings.",
@@ -2066,72 +2020,35 @@
     "connectFileTitle": "Import a file",
     "connectFileBody": "An Excel or CSV file from your bank or card company's site.",
     "connectOtherWay": "Another way",
-    "tourTitle": "A quick tour",
-    "tourBody": "Five areas in the menu; everything else lives inside them.",
-    "tour_home": "Your snapshot: what you spent this month, what needs attention, and your Pip.",
-    "tour_transactions": "Every transaction, with search, filters and category fixes.",
-    "tour_budget": "A budget per category, and progress against your monthly target.",
-    "tour_future": "Savings, investments, goals and long-term planning.",
-    "tour_more": "Calculators, recaps and questions about your money.",
-    "tourSearch": "Tip: Ctrl or ⌘ plus K opens quick search for every screen and action.",
     "stepHousehold": "Household",
     "stepEssentials": "Recommended setup",
     "stepProtect": "Protection",
     "phase_setup": "Setup",
     "saving": "Saving…",
-    "progressShort": "Step {n} of {total}",
-    "brandEyebrow": "Penny · private money",
-    "brandTitle": "One clear picture of all your money",
-    "brandBody": "Connect, understand, decide. No spreadsheets, no cloud.",
-    "brandPointClarity": "Income, spending, savings and debts in one place.",
-    "brandPointPreset": "A professional recommended setup you can change any time.",
-    "brandPointPrivate": "Your data stays on your computer, encrypted.",
-    "introDemo": "Show the demo",
-    "introDemoStarting": "Opening the demo…",
-    "introDemoFailed": "We could not open the demo. Try again.",
     "household": {
-      "title": "Who lives at home?",
-      "body": "A few family details help Penny understand shared spending, allowances and long-term planning. You can skip and return from Settings.",
-      "statusTitle": "Relationship status",
-      "status_married": "Married",
-      "status_commonLaw": "Common-law",
-      "status_single": "Single",
-      "status_divorced": "Divorced",
-      "status_widowed": "Widowed",
-      "status_preferNotToSay": "Prefer not to say",
-      "membersTitle": "Who lives with you",
-      "membersHint": "Choose everyone who applies. Children are counted separately.",
+      "title": "Where are you in life right now?",
+      "body": "Your answer shapes the tips, rights and benefits you see. You can change it any time in Settings.",
       "memberPartner": "Partner",
       "children": "Children",
       "childLess": "Fewer children",
       "childMore": "One more child",
-      "memberRoommate": "Roommates",
-      "memberParents": "Parents",
-      "memberSiblings": "Siblings",
-      "singleParent": "A single parent with children is a valid choice, not a separate category.",
-      "incomeTitle": "Income shape",
-      "income_salaried": "Salaried",
-      "income_freelancer": "Freelancer",
-      "income_mixed": "Mixed",
-      "income_pension": "Pension",
-      "income_allowance": "Allowance",
-      "income_irregular": "Irregular",
-      "income_none": "None right now",
-      "moneyTitle": "How money is managed",
-      "money_joint": "Joint",
-      "money_mixed": "Mixed",
-      "money_separate": "Separate",
       "privacy": "These details stay on this computer and are never sent anywhere.",
       "meFallback": "Me",
       "memberChild": "Child {n}",
-      "memberRoommateName": "Roommate",
-      "memberParentName": "Parent",
-      "memberSiblingName": "Sibling",
-      "saveFailed": "We could not save the household details. Try again."
+      "saveFailed": "We could not save the household details. Try again.",
+      "profile_single": "Single",
+      "profile_couple": "Couple",
+      "profile_married": "Married",
+      "profile_parents": "Parents",
+      "profile_singleParent": "Single parent",
+      "profile_divorced": "Divorced",
+      "profile_student": "Student",
+      "profile_retired": "Retired",
+      "selfEmployed": "I run a business or work for myself"
     },
     "essentials": {
-      "title": "A professional starting point",
-      "body": "We chose a setup balanced between safety and growth. Pick a risk profile, see exactly what changes, and adjust it later.",
+      "title": "Set everything up in one tap",
+      "body": "When does your salary arrive? We take care of the rest.",
       "riskTitle": "Risk profile",
       "risk_conservative": "Conservative",
       "risk_conservative_hint": "50% equity · 35% bonds · 15% cash",
@@ -2159,11 +2076,15 @@
       "targetPlaceholder": "e.g. 12,000",
       "targetHint": "Used for comparison on the budget screen. Leave it empty to skip.",
       "targetInvalid": "The monthly target must be a positive number.",
-      "quietNote": "Quiet hours 22:00–07:00 keep alerts from waking you.",
-      "apply": "Apply the setup",
+      "apply": "Set it all up",
       "applying": "Applying…",
-      "applied": "The professional setup is applied",
-      "failed": "We could not apply the setup. Try again."
+      "failed": "We could not apply the setup. Try again.",
+      "auto_sync": "Banks and cards update by themselves once a day",
+      "auto_sort": "Transactions are sorted into categories",
+      "auto_reminders": "A reminder three days before each recurring charge",
+      "auto_plan": "A safety cushion target and a retirement plan",
+      "customTitle": "Adjust the details",
+      "customHint": "Risk level, switches and monthly target"
     },
     "protect": {
       "title": "Lock, back up, connect",
@@ -2178,7 +2099,9 @@
       "off": "Off",
       "openSettings": "Open settings",
       "laterNote": "You can continue now and return from Settings any time."
-    }
+    },
+    "skipShort": "Skip",
+    "introName": "What should we call you? (optional)"
   },
   "setupChecklist": {
     "title": "Finish setting up",
@@ -2258,7 +2181,7 @@
     "twoFaProgrammaticHintHasToken": "You already have a saved token.",
     "twoFaManualHint": "If you have 2FA enabled on {bank}, turn this on so a browser window opens when syncing this account. Solve the challenge in the popup and the sync will continue.",
     "twoFaAccountRequires": "This account requires 2FA",
-    "twoFaProgrammaticNote": "Not needed for {bank} — 2FA is handled programmatically.",
+    "twoFaProgrammaticNote": "Not needed for {bank}. 2FA is handled programmatically.",
     "twoFaSavedTokenTitle": "Saved 2FA token",
     "twoFaSavedTokenHint": "After removal, the next sync will need a new SMS code.",
     "twoFaResetButton": "Reset 2FA",
@@ -2314,7 +2237,7 @@
     "budgetsSkip": "Skip, auto-set from spending after first sync",
     "completeStep": "Done",
     "completeTitle": "You're all set",
-    "completeDescription": "Finish setup to open Penny. You can sync and categorize later from Budget or Connections.",
+    "completeDescription": "That’s it. If you connected a bank, the first transactions are on their way.",
     "completeSummary": "Setup summary",
     "completeConnections": "Connections · {count}",
     "completeAi": "AI",
@@ -2340,14 +2263,16 @@
     "completeSources": "{count} sources connected",
     "completeNoSources": "You can connect later",
     "completeRecommended": "Professional setup",
-    "completeRecommendedValue": "Applied — portfolio, cushion and sync",
+    "completeRecommendedValue": "Applied: portfolio, cushion and sync",
     "completeProtection": "Protection",
     "completeProtectionValue": "Lock or backup is on",
     "relationship_married": "Married",
     "relationship_commonLaw": "Common-law",
     "relationship_single": "Single",
     "relationship_divorced": "Divorced",
-    "relationship_widowed": "Widowed"
+    "relationship_widowed": "Widowed",
+    "completeProtect": "Add a lock or a backup",
+    "completeMembers": "{count, plural, one {One person} other {# people}}"
   },
   "categoriesSeeded": {
     "Groceries": "Groceries",
@@ -2686,7 +2611,7 @@
     "pulling": "Loading transactions…",
     "bankFallback": "Bank",
     "needs2fa": "{label} needs a 2FA code",
-    "needs2faDescription": "Select Sync and categorize on Budget to enter the one-time code. We'll save the token for future syncs.",
+    "needs2faDescription": "Select Sync and categorize in Settings, Connections to enter the one-time code. We'll save the token for future syncs.",
     "solve2fa": "Solve 2FA in popup…",
     "categorizing": "Categorizing…",
     "working": "Working…",
@@ -2698,7 +2623,7 @@
     "stageOllamaStart": "Starting Ollama…",
     "stageCategorizing": "Categorizing with AI…",
     "stageMemoryHit": "Recognized from memory",
-    "titleSkipped": "Synced — categorization skipped",
+    "titleSkipped": "Synced, categorization skipped",
     "titleDone": "Sync complete",
     "titleSyncing": "Syncing your accounts",
     "descSkipped": "Connect an AI provider to auto-categorize transactions.",
@@ -2838,7 +2763,9 @@
     "tab_period": "The period",
     "tab_ahead": "Coming up",
     "tab_recurring": "Recurring charges",
-    "tab_tags": "Tags"
+    "tab_tags": "Tags",
+    "tab_recap": "Recap",
+    "tab_back": "Back to overview"
   },
   "investments": {
     "title": "Investments",
@@ -3465,7 +3392,7 @@
   },
   "errors": {
     "title": "This screen didn't load",
-    "hint": "Something broke while showing the page. Your data is untouched — try again, and if it keeps happening, reload the app.",
+    "hint": "Something broke while showing the page. Your data is untouched. Try again, and if it keeps happening, reload the app.",
     "retry": "Try again",
     "reload": "Reload",
     "home": "Back home",
@@ -3532,7 +3459,7 @@
       "sibling": "Sibling"
     },
     "moneyTitle": "How money works for you",
-    "moneyDescription": "There's no right answer — just yours.",
+    "moneyDescription": "There's no single right answer.",
     "incomeShape": "Income",
     "moneyStyle": "Shared money",
     "choose": "Choose…",
@@ -3556,7 +3483,7 @@
     "gentleTurnOn": "Turn on gentle mode",
     "gentleNoThanks": "No thanks",
     "eventsTitle": "Your journey",
-    "eventsDescription": "Life events help us show the right tools — and remember how far you've come.",
+    "eventsDescription": "Life events help us show the right tools. And remember how far you've come.",
     "eventType": "What happened",
     "eventDate": "When",
     "checkRights": "Check your rights on Kol-Zchut",
@@ -3878,9 +3805,9 @@
     "band_building": "Building stability",
     "band_steady": "Steady",
     "band_strong": "Strong",
-    "verdict_building": "Building stability — {score}/100",
-    "verdict_steady": "Steady — {score}/100",
-    "verdict_strong": "Strong — {score}/100",
+    "verdict_building": "Building stability, {score}/100",
+    "verdict_steady": "Steady, {score}/100",
+    "verdict_strong": "Strong, {score}/100",
     "sentence_building": "There's a base to work with. One small step at a time moves the score.",
     "sentence_steady": "A few more steps and things will be strong.",
     "sentence_strong": "You have good room even for less predictable months.",
@@ -4062,7 +3989,7 @@
     "accountantExport": "Accountant package",
     "vatTitle": "VAT estimate",
     "rate": "VAT {rate}%",
-    "stale": "Stale figures — verify before filing",
+    "stale": "Stale figures. Verify before filing",
     "checkedAt": "Checked {date}",
     "outputVat": "Output VAT",
     "inputVat": "Input VAT",
@@ -4182,7 +4109,7 @@
     "docHint": "A PDF statement or a screenshot of one. The PDF's text is read on this computer and sent to your AI provider.",
     "docNeedsVision": "Reading images needs a vision-capable AI provider (Claude). A PDF works with any provider.",
     "docUnsupported": "Choose a PDF or an image (PNG, JPG, WebP).",
-    "docNoText": "No text in this PDF — it is probably a scan. Try a screenshot of it with a vision-capable provider."
+    "docNoText": "No text in this PDF. It is probably a scan. Try a screenshot of it with a vision-capable provider."
   },
   "fileImport": {
     "title": "Import a bank or card statement",
@@ -4219,7 +4146,7 @@
       "step_find": "Open the account transactions / statement details page.",
       "step_range": "Pick a date range (for example the last month or billing cycles).",
       "step_download": "Click export / download to Excel or CSV and save the file.",
-      "step_upload": "Choose the file here, check the preview and save — or drop it in the auto-import folder.",
+      "step_upload": "Choose the file here, check the preview and save, or drop it in the auto-import folder.",
       "tableCaption": "Supported formats",
       "colFormat": "Format",
       "colSources": "Sources",
@@ -4228,7 +4155,7 @@
       "note_csv": "UTF-8 or Windows-1255 (Hebrew) detected automatically.",
       "note_xlsx": "All sheets and sections (domestic and abroad) are read.",
       "note_xls": "Only .xls files that are really HTML tables or xlsx (what most banks download). Old binary xls: re-save as xlsx or CSV.",
-      "columns": "Columns are detected from headers: date, description / merchant, and amount — or debit and credit. You can fix them manually in file import. PDF is not supported.",
+      "columns": "Columns are detected from headers: date, description / merchant, and amount, or debit and credit. You can fix them manually in file import. PDF is not supported.",
       "limits": "Up to {max} rows per file. Dates: 31/12/2026, 2026-12-31 or an Excel date.",
       "duplicates": "A transaction already saved for the same account name (same date, amount and description) is skipped, so overlapping files are safe. You can undo a whole import right after saving.",
       "privacy": "The file is read only on this computer and sent nowhere. We never see passwords.",
@@ -4248,7 +4175,7 @@
       "open": "Open folder",
       "never": "not yet",
       "lastScan": "Last scan: {when} · {total} transactions imported so far",
-      "locked": "The app is locked — scanning resumes after unlock.",
+      "locked": "The app is locked. Scanning resumes after unlock.",
       "error": "Scan failed: {error}",
       "historyOk": "{added} added · {duplicates} duplicates",
       "historyFailed": "Failed: {error}",
@@ -4282,7 +4209,7 @@
     "dateOrder": "Date order",
     "dateDmy": "Day/month/year",
     "dateMdy": "Month/day/year",
-    "skipped": "{count} rows skipped — no date, description or amount",
+    "skipped": "{count} rows skipped, no date, description or amount",
     "savedCategorized": "Saved {added} transactions · {categorized} categorised automatically · {review} to review",
     "pdf": "This is a PDF. Use “Read a PDF or image” in the smart sheet below, or export a CSV or Excel file from the bank.",
     "tooLarge": "This file is too large (over 25MB). Try exporting a shorter period.",
@@ -4393,8 +4320,8 @@
       "steps": "First steps"
     },
     "placeholders": {
-      "contacts": "Accountant, insurance agent, lawyer, pension advisor — name and phone",
-      "documents": "Will, policies, mortgage contract, home papers — where they are kept",
+      "contacts": "Accountant, insurance agent, lawyer, pension advisor: name and phone",
+      "documents": "Will, policies, mortgage contract, home papers, where they are kept",
       "wishes": "What matters to you that they know, and what you'd like to happen",
       "steps": "One step per line"
     },
@@ -4412,7 +4339,7 @@
       "banks": "Last known balance. Banks share details with a death certificate, and later an inheritance or probate order.",
       "cards": "The last four digits are enough to identify a card.",
       "investments": "Approximate value. The Gemel-Net fund number helps identify a fund.",
-      "pension": "Check Har HaKesef (the pension clearinghouse) — it lists every fund, including ones not shown here.",
+      "pension": "Check Har HaKesef (the pension clearinghouse). It lists every fund, including ones not shown here.",
       "insurance": "Har HaBituach shows all policies. Life insurance may pay out.",
       "debts": "Check whether the mortgage or loan has life insurance attached.",
       "recurring": "You can decide what to cancel and what to keep. No need to rush."
@@ -4521,7 +4448,7 @@
     "finish": "Done",
     "skip": "Skip",
     "skipHint": "You can skip and finish later",
-    "prompt": "Let's get to know you — a few questions so the app fits you",
+    "prompt": "Let's get to know you: a few questions so the app fits you",
     "promptHint": "Who you are, your goal and how you like to see money. Skippable.",
     "dismiss": "Not now",
     "skipAll": "Skip",
@@ -4753,7 +4680,7 @@
   "moveBudget": {
     "over": "You went {amount} past the plan.",
     "canMoveFrom": "You can move from…",
-    "noRoom": "No category has room right now — that's okay, next month starts fresh.",
+    "noRoom": "No category has room right now. That's okay, next month starts fresh.",
     "fromLabel": "Move from category",
     "option": "{name} · {room} left",
     "move": "Move {amount}",
@@ -4769,8 +4696,8 @@
     "sentence": "Your income changes month to month. You can treat {steady} as your monthly salary and put the rest in a cushion.",
     "steady": "Suggested monthly salary",
     "buffer": "Cushion target (3 months)",
-    "save": "More came in this month — consider setting {amount} aside for lighter months.",
-    "draw": "Less came in this month (so far) — you can draw {amount} from the cushion.",
+    "save": "More came in this month. Consider setting {amount} aside for lighter months.",
+    "draw": "Less came in this month (so far). You can draw {amount} from the cushion.",
     "even": "This month matched the suggested salary.",
     "how": "How it's worked out: the lower quarter of the last 12 months' income, so a light month is covered too."
   },
@@ -4785,9 +4712,9 @@
     "monthsOption": "{count} months",
     "monthly": "To clear {depth} in {months} months, you can set aside {amount} a month.",
     "notNow": "The account isn't overdrawn right now. These steps can help keep it that way.",
-    "stepSetAside": "Check the money set aside for non-monthly expenses — some of it may be free now.",
+    "stepSetAside": "Check the money set aside for non-monthly expenses. Some of it may be free now.",
     "stepSavings": "If you have savings beyond your emergency fund, move some to the overdraft. Overdraft interest is usually higher than what savings earn.",
-    "stepSubscriptions": "Pause subscriptions you use less — right now they're about {amount} a month.",
+    "stepSubscriptions": "Pause subscriptions you use less. Right now they're about {amount} a month.",
     "stepSubscriptionsNone": "Go over your subscriptions and pause what you use less.",
     "seeSubscriptions": "See subscriptions",
     "stepBank": "You can also ask your bank for an arrangement or a lower-interest loan to clear the overdraft. It's a normal request, and worth asking."
@@ -5391,6 +5318,7 @@
   "consumerRights": {
     "title": "Consumer and digital rights",
     "hint": "What to do about a duplicate cover, an unused benefit, a chargeback or a scam.",
+    "consumerTitle": "Shopping and services",
     "bereavementTitle": "Bereavement and estate",
     "aliyahTitle": "New immigrant and returning resident",
     "familyTitle": "Family and housing",
@@ -5417,59 +5345,218 @@
       "pension": "Pension"
     },
     "rows": {
-      "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
-      "unusedBenefits": { "title": "Unused benefits", "body": "Review the benefits hub for matched offers and mark the ones you already used or do not need." },
-      "smallClaims": { "title": "Small claim", "body": "Collect the invoice, contract, payment proof and correspondence in the vault, then use the official small-claims service." },
-      "chargeback": { "title": "Card chargeback", "body": "Find the transaction, keep the receipt and contact the card issuer; a chargeback is filed with the issuer, not with Penny." },
-      "warranty": { "title": "Warranty", "body": "Store the receipt and warranty document with the purchase date; the retailer or importer handles the claim." },
-      "subscription": { "title": "Subscription", "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge." },
-      "appStore": { "title": "App-store refund", "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides." },
-      "unauthorizedCharge": { "title": "Unauthorized charge", "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed." },
-      "scamRecovery": { "title": "Scam recovery", "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee." },
-      "survivorBenefits": { "title": "Survivor benefits", "body": "Check survivors/widowhood benefits and update the household status; keep the death certificate and letters in the vault." },
-      "inheritance": { "title": "Inheritance and probate", "body": "Store the will, probate order and asset list in the estate vault; the estate professional handles the legal process." },
-      "funeralCosts": { "title": "Funeral costs", "body": "Record the funeral costs and any cover payout in the budget and transactions, and keep the invoices." },
-      "estateReview": { "title": "Estate review", "body": "Use the beneficiary review to list policies, estate documents and the last review date." },
-      "absorptionBasket": { "title": "Absorption basket", "body": "Check the benefit catalogue and the absorption timeline; keep the letters and payment slips in the vault." },
-      "rentHelp": { "title": "Rent help", "body": "Compare rent and the rent-vs-buy path, and check the benefit catalogue for rent assistance." },
-      "ulpan": { "title": "Ulpan and training", "body": "Check the benefit catalogue and learning content; keep the course invoices and certificates in the vault." },
-      "aliyahTax": { "title": "Tax and customs", "body": "Use the tax centre and keep the immigrant tax/customs letters with the documents." },
-      "customs": { "title": "Customs", "body": "Store the shipment, customs and exemption documents; the official service decides." },
-      "aliyahMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms." },
-      "daycare": { "title": "Daycare", "body": "Check the benefit catalogue and keep the registration/invoices in the vault." },
-      "afterSchool": { "title": "After-school", "body": "Check the benefit catalogue and the family budget; keep the invoices." },
-      "creditPoints": { "title": "Credit points", "body": "Use the tax tools to check credit points and the refund path." },
-      "arnona": { "title": "Arnona", "body": "Track the municipal bill and payment date in the government-obligations center." },
-      "rent": { "title": "Rent", "body": "Compare rent and the rent-vs-buy path in the housing cockpit." },
-      "familyMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator; the bank decides the terms." },
-      "scholarships": { "title": "Scholarships", "body": "Check the benefit catalogue and the learning content; keep the application and award letter." },
-      "tuition": { "title": "Tuition", "body": "Put tuition in the budget and keep the invoice/receipt." },
-      "studentLoan": { "title": "Student loan", "body": "Track the balance and rate in the debt cockpit." },
-      "studyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
-      "training": { "title": "Training", "body": "Check the benefit catalogue for retraining/training support." },
-      "unemployment": { "title": "Unemployment", "body": "Check unemployment benefits and keep the employment letters in the vault." },
-      "workGrant": { "title": "Work grant", "body": "Check the work-grant eligibility and application path in Benefits." },
-      "retraining": { "title": "Retraining", "body": "Check retraining support and keep course invoices/certificates." },
-      "maternity": { "title": "Maternity", "body": "Decode the payslip and check maternity benefit rules; keep the medical letters." },
-      "sickPay": { "title": "Sick pay", "body": "Decode the payslip and keep the sick-leave confirmation." },
-      "severance": { "title": "Severance", "body": "Check the tax treatment in the tax tools and keep the termination letter." },
-      "disability": { "title": "Disability", "body": "Check disability benefits and keep the medical/eligibility letters." },
-      "longTermCare": { "title": "Long-term care", "body": "Review LTC cover and the benefit catalogue; keep the policy and assessment." },
-      "healthBasket": { "title": "Health basket", "body": "Check the benefit catalogue and keep the referrals and invoices." },
-      "fertility": { "title": "Fertility", "body": "Check fertility benefits/cover and keep the medical documents." },
-      "dental": { "title": "Dental", "body": "Review dental cover and keep the treatment invoices." },
-      "caregiver": { "title": "Caregiver", "body": "Check caregiver benefits and keep the assessment letters." },
-      "purchaseTax": { "title": "Purchase tax", "body": "Use the housing purchase-tax brackets; the Tax Authority decides." },
-      "betterment": { "title": "Betterment", "body": "Use the sale-proceeds/betterment note; the Tax Authority decides." },
-      "propertyArnona": { "title": "Arnona", "body": "Track the municipal bill and discount in the government-obligations center." },
-      "disabilityVehicle": { "title": "Disability vehicle", "body": "Review car costs and keep the disability/vehicle documents in the vault." },
-      "interestCaps": { "title": "Interest caps", "body": "Track loan rates in the debt cockpit; the lender decides the terms." },
-      "savingsSafety": { "title": "Savings safety", "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied." },
-      "vacation": { "title": "Vacation pay", "body": "Decode the payslip vacation line and keep the balance/approval." },
-      "convalescence": { "title": "Convalescence pay", "body": "Decode the payslip convalescence line and keep the entitlement record." },
-      "workSeverance": { "title": "Severance", "body": "Check the tax treatment and keep the termination/settlement letter." },
-      "workStudyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
-      "workPension": { "title": "Pension", "body": "Review pension balances, fees and tracks in Pension." }
+      "duplicateCover": {
+        "title": "Duplicate cover",
+        "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts."
+      },
+      "unusedBenefits": {
+        "title": "Unused benefits",
+        "body": "Review the benefits hub for matched offers and mark the ones you already used or do not need."
+      },
+      "smallClaims": {
+        "title": "Small claim",
+        "body": "Collect the invoice, contract, payment proof and correspondence in the vault, then use the official small-claims service."
+      },
+      "chargeback": {
+        "title": "Card chargeback",
+        "body": "Find the transaction, keep the receipt and contact the card issuer; a chargeback is filed with the issuer, not with Penny."
+      },
+      "warranty": {
+        "title": "Warranty",
+        "body": "Store the receipt and warranty document with the purchase date; the retailer or importer handles the claim."
+      },
+      "subscription": {
+        "title": "Subscription",
+        "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge."
+      },
+      "appStore": {
+        "title": "App-store refund",
+        "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides."
+      },
+      "unauthorizedCharge": {
+        "title": "Unauthorized charge",
+        "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed."
+      },
+      "scamRecovery": {
+        "title": "Scam recovery",
+        "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee."
+      },
+      "survivorBenefits": {
+        "title": "Survivor benefits",
+        "body": "Check survivors/widowhood benefits and update the household status; keep the death certificate and letters in the vault."
+      },
+      "inheritance": {
+        "title": "Inheritance and probate",
+        "body": "Store the will, probate order and asset list in the estate vault; the estate professional handles the legal process."
+      },
+      "funeralCosts": {
+        "title": "Funeral costs",
+        "body": "Record the funeral costs and any cover payout in the budget and transactions, and keep the invoices."
+      },
+      "estateReview": {
+        "title": "Estate review",
+        "body": "Use the beneficiary review to list policies, estate documents and the last review date."
+      },
+      "absorptionBasket": {
+        "title": "Absorption basket",
+        "body": "Check the benefit catalogue and the absorption timeline; keep the letters and payment slips in the vault."
+      },
+      "rentHelp": {
+        "title": "Rent help",
+        "body": "Compare rent and the rent-vs-buy path, and check the benefit catalogue for rent assistance."
+      },
+      "ulpan": {
+        "title": "Ulpan and training",
+        "body": "Check the benefit catalogue and learning content; keep the course invoices and certificates in the vault."
+      },
+      "aliyahTax": {
+        "title": "Tax and customs",
+        "body": "Use the tax centre and keep the immigrant tax/customs letters with the documents."
+      },
+      "customs": {
+        "title": "Customs",
+        "body": "Store the shipment, customs and exemption documents; the official service decides."
+      },
+      "aliyahMortgage": {
+        "title": "Mortgage",
+        "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms."
+      },
+      "daycare": {
+        "title": "Daycare",
+        "body": "Check the benefit catalogue and keep the registration/invoices in the vault."
+      },
+      "afterSchool": {
+        "title": "After-school",
+        "body": "Check the benefit catalogue and the family budget; keep the invoices."
+      },
+      "creditPoints": {
+        "title": "Credit points",
+        "body": "Use the tax tools to check credit points and the refund path."
+      },
+      "arnona": {
+        "title": "Arnona",
+        "body": "Track the municipal bill and payment date in the government-obligations center."
+      },
+      "rent": {
+        "title": "Rent",
+        "body": "Compare rent and the rent-vs-buy path in the housing cockpit."
+      },
+      "familyMortgage": {
+        "title": "Mortgage",
+        "body": "Use the mortgage calculator; the bank decides the terms."
+      },
+      "scholarships": {
+        "title": "Scholarships",
+        "body": "Check the benefit catalogue and the learning content; keep the application and award letter."
+      },
+      "tuition": {
+        "title": "Tuition",
+        "body": "Put tuition in the budget and keep the invoice/receipt."
+      },
+      "studentLoan": {
+        "title": "Student loan",
+        "body": "Track the balance and rate in the debt cockpit."
+      },
+      "studyFund": {
+        "title": "Study fund",
+        "body": "Review the study-fund balance and tax rules in Pension/Learn."
+      },
+      "training": {
+        "title": "Training",
+        "body": "Check the benefit catalogue for retraining/training support."
+      },
+      "unemployment": {
+        "title": "Unemployment",
+        "body": "Check unemployment benefits and keep the employment letters in the vault."
+      },
+      "workGrant": {
+        "title": "Work grant",
+        "body": "Check the work-grant eligibility and application path in Benefits."
+      },
+      "retraining": {
+        "title": "Retraining",
+        "body": "Check retraining support and keep course invoices/certificates."
+      },
+      "maternity": {
+        "title": "Maternity",
+        "body": "Decode the payslip and check maternity benefit rules; keep the medical letters."
+      },
+      "sickPay": {
+        "title": "Sick pay",
+        "body": "Decode the payslip and keep the sick-leave confirmation."
+      },
+      "severance": {
+        "title": "Severance",
+        "body": "Check the tax treatment in the tax tools and keep the termination letter."
+      },
+      "disability": {
+        "title": "Disability",
+        "body": "Check disability benefits and keep the medical/eligibility letters."
+      },
+      "longTermCare": {
+        "title": "Long-term care",
+        "body": "Review LTC cover and the benefit catalogue; keep the policy and assessment."
+      },
+      "healthBasket": {
+        "title": "Health basket",
+        "body": "Check the benefit catalogue and keep the referrals and invoices."
+      },
+      "fertility": {
+        "title": "Fertility",
+        "body": "Check fertility benefits/cover and keep the medical documents."
+      },
+      "dental": {
+        "title": "Dental",
+        "body": "Review dental cover and keep the treatment invoices."
+      },
+      "caregiver": {
+        "title": "Caregiver",
+        "body": "Check caregiver benefits and keep the assessment letters."
+      },
+      "purchaseTax": {
+        "title": "Purchase tax",
+        "body": "Use the housing purchase-tax brackets; the Tax Authority decides."
+      },
+      "betterment": {
+        "title": "Betterment",
+        "body": "Use the sale-proceeds/betterment note; the Tax Authority decides."
+      },
+      "propertyArnona": {
+        "title": "Arnona",
+        "body": "Track the municipal bill and discount in the government-obligations center."
+      },
+      "disabilityVehicle": {
+        "title": "Disability vehicle",
+        "body": "Review car costs and keep the disability/vehicle documents in the vault."
+      },
+      "interestCaps": {
+        "title": "Interest caps",
+        "body": "Track loan rates in the debt cockpit; the lender decides the terms."
+      },
+      "savingsSafety": {
+        "title": "Savings safety",
+        "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied."
+      },
+      "vacation": {
+        "title": "Vacation pay",
+        "body": "Decode the payslip vacation line and keep the balance/approval."
+      },
+      "convalescence": {
+        "title": "Convalescence pay",
+        "body": "Decode the payslip convalescence line and keep the entitlement record."
+      },
+      "workSeverance": {
+        "title": "Severance",
+        "body": "Check the tax treatment and keep the termination/settlement letter."
+      },
+      "workStudyFund": {
+        "title": "Study fund",
+        "body": "Review the study-fund balance and tax rules in Pension/Learn."
+      },
+      "workPension": {
+        "title": "Pension",
+        "body": "Review pension balances, fees and tracks in Pension."
+      }
     }
   },
   "statusMatrix": {
@@ -5477,16 +5564,46 @@
     "hint": "The financial tools that fit each household status, in one matrix.",
     "disclaimer": "A coverage map, not legal advice, an eligibility determination or a claim. Confirm with the official service.",
     "rows": {
-      "employee": { "title": "Employee", "body": "Take-home pay, payslip checks, budget and pension." },
-      "selfEmployed": { "title": "Self-employed", "body": "Ledger, VAT, tax reserve, documents and accountant export." },
-      "student": { "title": "Student", "body": "Benefits, budget, learning and the study-fund rules." },
-      "reservist": { "title": "Reservist", "body": "Reserve pay/grant, lost income, benefits and documents." },
-      "newImmigrant": { "title": "New immigrant / returning resident", "body": "Absorption timeline, tax and benefit rules." },
-      "unemployed": { "title": "Unemployed", "body": "Benefits, cash-ahead view and a tightened budget." },
-      "retiree": { "title": "Retiree", "body": "Pension, benefits and tax." },
-      "disability": { "title": "Disability", "body": "Benefits, insurance cover and documents." },
-      "survivor": { "title": "Survivor", "body": "Beneficiary review, insurance and estate documents." },
-      "parent": { "title": "Parent", "body": "Child benefits, budget and the family journey." }
+      "employee": {
+        "title": "Employee",
+        "body": "Take-home pay, payslip checks, budget and pension."
+      },
+      "selfEmployed": {
+        "title": "Self-employed",
+        "body": "Ledger, VAT, tax reserve, documents and accountant export."
+      },
+      "student": {
+        "title": "Student",
+        "body": "Benefits, budget, learning and the study-fund rules."
+      },
+      "reservist": {
+        "title": "Reservist",
+        "body": "Reserve pay/grant, lost income, benefits and documents."
+      },
+      "newImmigrant": {
+        "title": "New immigrant / returning resident",
+        "body": "Absorption timeline, tax and benefit rules."
+      },
+      "unemployed": {
+        "title": "Unemployed",
+        "body": "Benefits, cash-ahead view and a tightened budget."
+      },
+      "retiree": {
+        "title": "Retiree",
+        "body": "Pension, benefits and tax."
+      },
+      "disability": {
+        "title": "Disability",
+        "body": "Benefits, insurance cover and documents."
+      },
+      "survivor": {
+        "title": "Survivor",
+        "body": "Beneficiary review, insurance and estate documents."
+      },
+      "parent": {
+        "title": "Parent",
+        "body": "Child benefits, budget and the family journey."
+      }
     },
     "links": {
       "takeHome": "Take-home",
@@ -5610,7 +5727,8 @@
     "simpleCta": "Minimal mode and view",
     "trustCta": "Trust and transparency",
     "importTitle": "Importing transactions from a file",
-    "importCta": "Go to import and auto-folder"
+    "importCta": "Go to import and auto-folder",
+    "tourCta": "Take a short tour"
   },
   "lock": {
     "title": "App locked",
@@ -5736,7 +5854,7 @@
     "twoFactor": "Two-factor authentication",
     "twoFactorDesc": "Add a one-time code from your authenticator app at every sign-in. A stolen password alone is not enough.",
     "twoFactorEnabled": "Two-factor authentication is on. {count} recovery codes remain.",
-    "twoFactorSetupHint": "Scan the link in your authenticator app, or enter the key. Save the recovery codes somewhere safe — they are shown once.",
+    "twoFactorSetupHint": "Scan the link in your authenticator app, or enter the key. Save the recovery codes somewhere safe. They are shown once.",
     "twoFactorRequired": "Verification code required",
     "twoFactorPrompt": "Enter the code from your authenticator app, or one recovery code.",
     "enableTwoFactor": "Enable two-factor authentication",
@@ -6831,8 +6949,8 @@
     "allowanceRecipientUnknown": "Child allowance recipient not set"
   },
   "manualTxn": {
-      "shareTitle": "Save a shared charge",
-      "shareLead": "Review the details, choose an account and save. Nothing is saved until you confirm.",
+    "shareTitle": "Save a shared charge",
+    "shareLead": "Review the details, choose an account and save. Nothing is saved until you confirm.",
     "payback": "Payback or refund",
     "paybackHint": "When a friend pays you back (a Bit credit, say), linking the two rows takes the credit out of income and reduces the expense instead.",
     "paybackPick": "Choose the matching transaction",
@@ -7002,9 +7120,9 @@
       "paceOn": "On pace: {used}% of the budget, {elapsed}% of the month.",
       "moverUp": "{name} rose by {amount} against last month.",
       "moverDown": "{name} fell by {amount} against last month.",
-      "savingGood": "Saving rate {pct}% — above the recommended 20%.",
+      "savingGood": "Saving rate {pct}%, above the recommended 20%.",
       "savingLow": "Saving rate {pct}%. The recommended target is 20%.",
-      "runwayFull": "The buffer holds {months} months of spending — on target.",
+      "runwayFull": "The buffer holds {months} months of spending, on target.",
       "runwayShort": "The buffer holds {months} months of spending against a {target}-month target.",
       "freeUntilPayday": "{amount} free for the {days} days until payday.",
       "installments": "Open plans: {amount} still to pay.",
@@ -7229,7 +7347,7 @@
   },
   "benefits": {
     "title": "Benefits",
-    "subtitle": "Approved partner offers, with the saving, the terms and the date we checked them.",
+    "subtitle": "Rights and offers that fit you, in one place.",
     "disclosure": "Affiliate links: if you join through them, we may receive a commission. This is not a recommendation or financial advice.",
     "lastVerified": "Last checked {date}.",
     "filtersLabel": "Filter benefits",
@@ -7238,7 +7356,6 @@
     "bank": "Banking",
     "trading": "Trading",
     "everyday": "Everyday",
-    "worth": "Worth checking",
     "categories": {
       "bank": "Banking",
       "trading": "Trading",
@@ -7248,13 +7365,11 @@
     "forYouEmptyTitle": "No data-backed matches yet",
     "forYouEmpty": "Connect accounts or add transactions so matching can run locally. Nothing leaves this device.",
     "noEligibleTitle": "No eligible partner offer right now",
-    "noEligible": "Your data does not support an eligible offer at this threshold. The full catalogue is still available, and Worth checking may have local findings.",
+    "noEligible": "No offer fits your data right now. You can still browse them all.",
     "browseAll": "Browse all offers",
     "personalizationOffTitle": "Personalized matching is off",
     "personalizationOff": "The general catalogue is still available. Turn personalized matching back on to see matches based on your own data.",
     "personalizationOffCta": "Open benefits settings",
-    "worthEmptyTitle": "Nothing to check right now",
-    "worthEmpty": "Pension, insurance, overdraft and subscription findings appear here when they apply.",
     "allEmptyTitle": "No active offers",
     "allEmpty": "There are no active partner offers right now. Check back later.",
     "loadError": "Could not load benefits",
@@ -7280,7 +7395,7 @@
     "expires": "Valid until {date}",
     "noExpiry": "No published end date",
     "checked": "Checked {date}",
-    "stale": "Check the terms — they may have changed",
+    "stale": "Check the terms. They may have changed",
     "staleCatalog": "The catalog has not been checked recently. Check the terms on each partner's site.",
     "openOffer": "Open the partner site",
     "opensInNewTab": "(opens in a new tab)",
@@ -7290,10 +7405,22 @@
     "dismiss": "Remove from matches",
     "dismissed": "Removed from matches",
     "dismissFailed": "Could not remove the match. Try again.",
-    "reviewOnly": "Worth checking",
     "reviewCta": "Open the review",
     "howRanked": "How ranking works",
-    "rankingNote": "Matches are ordered by estimated annual saving, then confidence, then fewer steps. Compensation never affects inclusion or order."
+    "rankingNote": "Matches are ordered by estimated annual saving, then confidence, then fewer steps. Compensation never affects inclusion or order.",
+    "rightsTitle": "Rights worth checking",
+    "rightsBody": "From the state and your city, based on what you told us about home. The official site decides eligibility.",
+    "rightsMore": "Full check: income, rent and reserve duty",
+    "rightsAsk": "Tell us who is at home and see which rights fit",
+    "partnersTitle": "Partner offers",
+    "reminderSaving": "You could save up to {amount} a year",
+    "reminderRights": "{count, plural, one {One benefit worth checking} other {# benefits worth checking}}",
+    "reminderChance": "We found a new chance in your data",
+    "reminderHalfYear": "Your half-yearly benefits check is ready",
+    "reminderClose": "Close the reminder",
+    "findingsTitle": "Savings found in your data",
+    "findingsBody": "From your own transactions and charges. No partners, no commission.",
+    "perYear": "{amount} a year"
   },
   "navGroups": {
     "groups": {
@@ -7305,7 +7432,7 @@
       "accounts": "Accounts",
       "transactions": "Transactions",
       "budget": "Budget",
-    "plan": "Plan",
+      "plan": "Plan",
       "wealth": "Wealth",
       "insights": "Insights",
       "benefits": "Benefits",
@@ -7360,7 +7487,7 @@
       "groups": "Groups & events",
       "optimizations": "Optimizations",
       "pivot": "Pivot table",
-      "netWorth": "Net worth history",
+      "netWorth": "Net worth",
       "reports": "Reports",
       "trash": "Trash",
       "reconciliation": "Reconciliation",
@@ -7377,7 +7504,6 @@
     },
     "views": {
       "today": "Today",
-      "focus": "Focus",
       "full": "Detailed"
     }
   },
@@ -7397,9 +7523,7 @@
     "mapAdd": "Add",
     "heroAhead": "The next three months",
     "heroEnd": "{amount} on {date}",
-    "heroAdd": "Add",
     "heroReview": "Review",
-    "heroSync": "Sync",
     "heroLow": "Lowest ahead: {amount} on {date}",
     "open": "Open {title}",
     "balance": "Balance ahead",
@@ -8092,7 +8216,6 @@
     "importFile": "Import money from a file",
     "connectBank": "Connect a bank",
     "addAccount": "New account or asset",
-    "settings": "Settings",
     "search": "Search",
     "addMenu": "Add"
   },
@@ -8106,9 +8229,7 @@
   },
   "notifications": {
     "label": "Notifications",
-    "labelCount": "Notifications ({count} new)",
     "markAll": "Mark all as read",
-    "empty": "Nothing new.",
     "new": "New",
     "syncDone": "{bank}: {count, plural, one {# new transaction} other {# new transactions}}",
     "syncFailed": "{bank}: the sync failed. Check the connection.",
@@ -8448,7 +8569,7 @@
     "briefingEmpty": "No briefing yet.",
     "consent": {
       "title": "Exactly what is sent",
-      "local": "Local Ollama — the data stays on this computer.",
+      "local": "Local Ollama. The data stays on this computer.",
       "willSend": "Only minimized facts are sent: categories, summaries and the tools chosen for the question.",
       "willNotSend": "Nothing is sent to the provider until you allow it.",
       "accounts_masked_to_last_4": "Account numbers are masked to the last digits.",
@@ -8540,7 +8661,7 @@
     "lessDebts": "Less debts (excl. mortgage)",
     "mortgageExcluded": "Mortgage ({amount}) excluded as payments are in monthly spending.",
     "lessFutureTax": "Less future capital gains tax",
-    "excludedIlliquid": "Excluded (illiquid — {amount}):",
+    "excludedIlliquid": "Excluded (illiquid, {amount}):",
     "availableEarlyRetirement": "= Available for early retirement"
   },
   "otpDialog": {
@@ -8566,7 +8687,7 @@
   },
   "demo": {
     "title": "Demo mode",
-    "body": "Sample data only — your real household is untouched.",
+    "body": "Sample data only. Your real household is untouched.",
     "readOnlyTitle": "Read-only demo",
     "readOnlyBody": "This public demo never saves changes. Browse every screen and preview, but edits are disabled.",
     "reset": "Reset",
@@ -8733,8 +8854,8 @@
     "loading": "Loading…"
   },
   "householdHub": {
-    "title": "Household and resource balancing",
-    "subtitle": "Who owns what, what it is worth today and what a separation would look like.",
+    "title": "Household",
+    "subtitle": "Who shares which account, and what each person sees.",
     "snapshotTitle": "Take a dated snapshot",
     "snapshotHint": "It copies the current value and ownership of every account and asset. Later edits do not rewrite it.",
     "label": "Label",
@@ -8838,6 +8959,60 @@
       "outOfPocket": "Out of pocket",
       "benefitShort": "benefit {value}",
       "delete": "Delete"
+    },
+    "shares": {
+      "title": "Shared accounts",
+      "hint": "Choose, per account, what the other household member sees. Private accounts disappear from their rows and totals; totals-only keeps the amount and hides the rows.",
+      "visibility": "Visibility",
+      "visibility_shared": "Shared",
+      "visibility_totals": "Totals only",
+      "visibility_private": "Private",
+      "shareAll_shared": "Share all accounts",
+      "shareAll_totals": "Totals only for all",
+      "shareAll_private": "Make all private",
+      "owner": "Owner",
+      "ownerNone": "Unassigned",
+      "ownerHint": "The owner is the household member the account belongs to; the owner always sees it.",
+      "empty": "No accounts yet.",
+      "loading": "Loading accounts...",
+      "refresh": "Refresh",
+      "saved": "Sharing updated."
+    },
+    "split": {
+      "title": "Split the household on separation",
+      "hint": "Choose the accounts that belong to the person leaving. A preview shows what moves and stays; applying also removes the other members and their sessions from this workspace.",
+      "newName": "New workspace name",
+      "newNamePlaceholder": "My share",
+      "preview": "Preview move",
+      "apply": "Move and revoke access",
+      "working": "Moving...",
+      "empty": "No accounts to choose yet.",
+      "previewLine": "Will move: {accounts} accounts, {transactions} transactions, {assets} assets, {goals} goals.",
+      "stayLine": "Will stay here: {accounts} accounts, {transactions} transactions.",
+      "revokeLine": "Will lose access: {names}.",
+      "noMembers": "No other member is linked to this workspace.",
+      "done": "Moved into {name}. The other members were removed."
+    },
+    "managed": {
+      "title": "Money managed for a parent",
+      "hint": "Create a separate workspace for a parent, record the continuing power of attorney, and download the yearly income and expenses report.",
+      "person": "Person",
+      "poaDate": "Power of attorney date",
+      "poaStatus": "POA status",
+      "reviewDate": "Review date",
+      "create": "Create managed workspace",
+      "creating": "Creating...",
+      "created": "Managed workspace created.",
+      "report": "Yearly report",
+      "empty": "No managed person yet.",
+      "status_none": "No POA",
+      "status_pending": "Activation pending",
+      "status_active": "Active",
+      "status_expired": "Expired",
+      "reminder_pending": "Activation is pending",
+      "reminder_review": "Review is due",
+      "reminder_expired": "The POA expired",
+      "reminder_none": "No reminder"
     }
   },
   "roommates": {
@@ -9029,6 +9204,7 @@
     "unpriced": "Not priced: {names}"
   },
   "retirementPlanning": {
+    "nationalInsurancePension": "National Insurance old-age pension (estimate)",
     "household": "Household",
     "incomeTitle": "Retirement income from all sources",
     "contributionYears": "National Insurance contribution years",
@@ -9061,6 +9237,8 @@
     "taxRange": "Estimated tax range",
     "usedLoss": "Loss used",
     "remainingLoss": "Loss left",
+    "waitBetter": "Under these assumptions, waiting leaves more cash before other taxes and credits.",
+    "sellBetter": "Under these assumptions, selling now leaves more cash before other taxes and credits.",
     "whatIfTitle": "What if I wait?",
     "annualReturn": "Assumed annual return, %",
     "annualCpi": "Assumed annual CPI, %",
@@ -9178,6 +9356,17 @@
     "remove": "Remove {name}",
     "alternativesTitle": "Alternatives",
     "altKind": "Asset type",
+    "alt_real_estate": "Real estate",
+    "alt_reit": "REIT",
+    "alt_private_equity": "Private equity",
+    "alt_venture": "Venture / startup shares",
+    "alt_hedge_fund": "Hedge fund",
+    "alt_private_debt": "Private credit",
+    "alt_commodity": "Commodity",
+    "alt_collectible": "Collectible",
+    "alt_crypto": "Crypto",
+    "alt_metal": "Gold and metals",
+    "alt_other": "Other",
     "altName": "Name",
     "altValue": "Value",
     "addAlternative": "Add alternative",
@@ -9226,64 +9415,6 @@
     "enabledToast": "MCP write drafts are on.",
     "disabledToast": "MCP writes are off.",
     "failed": "Could not change the setting."
-  },
-  "householdHub": {
-    "title": "Household",
-    "subtitle": "Who shares which account, and what each person sees.",
-    "shares": {
-      "title": "Shared accounts",
-      "hint": "Choose, per account, what the other household member sees. Private accounts disappear from their rows and totals; totals-only keeps the amount and hides the rows.",
-      "visibility": "Visibility",
-      "visibility_shared": "Shared",
-      "visibility_totals": "Totals only",
-      "visibility_private": "Private",
-      "shareAll_shared": "Share all accounts",
-      "shareAll_totals": "Totals only for all",
-      "shareAll_private": "Make all private",
-      "owner": "Owner",
-      "ownerNone": "Unassigned",
-      "ownerHint": "The owner is the household member the account belongs to; the owner always sees it.",
-      "empty": "No accounts yet.",
-      "loading": "Loading accounts...",
-      "refresh": "Refresh",
-      "saved": "Sharing updated."
-    },
-    "split": {
-      "title": "Split the household on separation",
-      "hint": "Choose the accounts that belong to the person leaving. A preview shows what moves and stays; applying also removes the other members and their sessions from this workspace.",
-      "newName": "New workspace name",
-      "newNamePlaceholder": "My share",
-      "preview": "Preview move",
-      "apply": "Move and revoke access",
-      "working": "Moving...",
-      "empty": "No accounts to choose yet.",
-      "previewLine": "Will move: {accounts} accounts, {transactions} transactions, {assets} assets, {goals} goals.",
-      "stayLine": "Will stay here: {accounts} accounts, {transactions} transactions.",
-      "revokeLine": "Will lose access: {names}.",
-      "noMembers": "No other member is linked to this workspace.",
-      "done": "Moved into {name}. The other members were removed."
-    },
-    "managed": {
-      "title": "Money managed for a parent",
-      "hint": "Create a separate workspace for a parent, record the continuing power of attorney, and download the yearly income and expenses report.",
-      "person": "Person",
-      "poaDate": "Power of attorney date",
-      "poaStatus": "POA status",
-      "reviewDate": "Review date",
-      "create": "Create managed workspace",
-      "creating": "Creating...",
-      "created": "Managed workspace created.",
-      "report": "Yearly report",
-      "empty": "No managed person yet.",
-      "status_none": "No POA",
-      "status_pending": "Activation pending",
-      "status_active": "Active",
-      "status_expired": "Expired",
-      "reminder_pending": "Activation is pending",
-      "reminder_review": "Review is due",
-      "reminder_expired": "The POA expired",
-      "reminder_none": "No reminder"
-    }
   },
   "controlTower": {
     "title": "Control Tower",
@@ -9367,7 +9498,7 @@
       "assumption": "Planning assumption",
       "missing": "No data yet"
     },
-    "scratch": "Scratch calculator — these inputs are not saved to your household.",
+    "scratch": "Scratch calculator. These inputs are not saved to your household.",
     "reset": "Reset inputs",
     "tax": {
       "title": "Tax center 2026",
@@ -9552,7 +9683,8 @@
     "settingsPrivacy": "App lock, usage count and update checks",
     "community": "Community",
     "communityTelegram": "Telegram",
-    "communityDiscord": "Discord"
+    "communityDiscord": "Discord",
+    "audit": "Audit history"
   },
   "v3SetupWizard": {
     "title": "Set up Penny",
@@ -9978,6 +10110,48 @@
     "copied": "Copied",
     "retry": "Retry",
     "diagnostics": "Download diagnostics",
-    "diagnosticsHint": "Diagnostics contain schema, migration, role and sync counts only — no names, amounts, tokens or connection strings."
+    "diagnosticsHint": "Diagnostics contain schema, migration, role and sync counts only, no names, amounts, tokens or connection strings."
+  },
+  "tour": {
+    "progress": "{n} of {total}",
+    "next": "Next",
+    "skip": "Skip the tour",
+    "done": "Let’s go",
+    "menu_title": "The menu",
+    "menu_body": "Everything starts here: home, transactions, budget and long-term money.",
+    "home_title": "Your picture right now",
+    "home_body": "What you have, what went out this month and what should be left. It updates by itself.",
+    "quick_title": "Search and add",
+    "quick_body": "Find any screen, transaction or action, and add a cash expense when you need to.",
+    "pip_title": "Your helper and alerts",
+    "pip_body": "What needs attention waits here, and you can ask anything about your money.",
+    "profile_title": "Your profile",
+    "profile_body": "Tap it for settings, bank connections and other people at home.",
+    "stage_title": "You’re ready",
+    "stage_body": "The life stages page has a short list for every period: studies, couple, children, home and retirement.",
+    "stage_for": "Right for you now: {stage}",
+    "stageLink": "See all the steps"
+  },
+  "v3Audit": {
+    "title": "Audit history",
+    "subtitle": "Who changed what: approvals, drafts, exports, AI actions and settings, newest first. Only household admins can open it.",
+    "setup": "Connect PostgreSQL to view the audit history.",
+    "forbiddenTitle": "Admins only",
+    "forbiddenHint": "Ask a household admin to open the audit history.",
+    "filterLabel": "Action",
+    "filterAll": "All actions",
+    "filterData": "Data and export",
+    "filterMcp": "MCP",
+    "filterAi": "AI (Pip)",
+    "filterSettings": "Settings",
+    "loading": "Loading the audit history…",
+    "error": "Could not load the audit history.",
+    "retry": "Try again",
+    "empty": "No matching actions yet.",
+    "actor": "Actor",
+    "entity": "Entity",
+    "details": "Details",
+    "loadMore": "Load older actions",
+    "loadingMore": "Loading…"
   }
 }

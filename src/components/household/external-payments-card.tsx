@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { HandCoins, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/money";
 import { createExternalPayment, deleteExternalPayment, getExternalPayments } from "@/lib/api";
@@ -61,15 +62,7 @@ export function ExternalPaymentsCard() {
   const rows = data.data?.payments ?? [];
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <div>
-        <h2 className="flex items-center gap-2 font-semibold text-strong">
-          <HandCoins className="size-5" aria-hidden />
-          {t("title")}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
-      </div>
-
+    <Fold title={t("title")} hint={t("hint")} Icon={HandCoins}>
       <form
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(e) => {
@@ -192,7 +185,7 @@ export function ExternalPaymentsCard() {
           ))}
         </div>
       )}
-    </section>
+    </Fold>
   );
 }
 

@@ -86,8 +86,8 @@ for (const width of [375, 1440]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
-    const INTENTIONAL =
-      ".logo-track, .hub-chips, .hub-scene svg > rect[mask], .crop > *, .sr, #contributors :is(.project-links, .cta):not(:focus-within)";
+    // The banks slide in from the sides, and the budget bars fill inside their tracks.
+    const INTENTIONAL = ".sr, .stage h1 *, .tiles *, .p-left i";
     const out = await page.evaluate(
       (skip) =>
         [...document.querySelectorAll("main *, footer *")]
@@ -112,21 +112,29 @@ for (const width of [375, 1440]) {
   });
 }
 
-const MOTION_SECTIONS = ["#privacy"];
-test("reduced motion shows final states and no toggles", async ({ page }) => {
+test("the hero offers the download and the live demo, and motion rests when asked", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
-  await expect(page.locator(".motion-ctrl")).toHaveCount(0);
-  for (const id of MOTION_SECTIONS)
-    await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
-  await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
-  // The hero: both options as plain links, with their words.
-  await expect(page.locator(".ch-1 .start-go")).toBeHidden();
-  await expect(page.locator(".ch-1 .opt-demo")).toHaveText("Try the demo");
-  await expect(page.locator(".ch-1 .opt-download")).toHaveText("Free download");
+  await expect(page.locator("#top .btn-primary")).toHaveText("Free download");
+  await expect(page.locator("#top .cta-sub a")).toHaveAttribute("href", DEMO_URL);
+  await expect(page.locator("#top .motion")).toHaveAttribute("aria-pressed", "true");
 });
 
-const PRODUCT_SHOTS = "img[src*='shots/'], source[srcset*='shots/']";
+// The scenes are one file for both directions: the first half of the headline leaves towards the reading start.
+test("the headline parts the English way", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(PAGE);
+  await page.evaluate(() => scrollTo({ top: innerHeight * 0.5, behavior: "instant" }));
+  await expect
+    .poll(() =>
+      page.locator("#top .wa").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e),
+    )
+    .toBeLessThan(-20);
+});
+
+const PRODUCT_SHOTS = "main img[src*='shots/'], main source[srcset*='shots/']";
 const shotUrls = (page: Page) =>
   page
     .locator(PRODUCT_SHOTS)
@@ -139,18 +147,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto(PAGE);
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
     const urls = await shotUrls(page);
-    expect(urls.length).toBe(8);
+    expect(urls.length).toBe(2);
     for (const url of urls) {
       expect(url, url).toMatch(/^\.\.\/assets\/shots\/en\//);
       if (colorScheme === "dark") expect(url, url).toContain("/dark/");
       else expect(url, url).not.toContain("/dark/");
     }
-    await expect(page.locator("#privacy .desk-screen img")).toHaveAttribute(
-      "src",
-      colorScheme === "dark"
-        ? /^\.\.\/assets\/shots\/en\/dark\/home\.webp$/
-        : /^\.\.\/assets\/shots\/en\/home\.webp$/,
-    );
     for (const url of urls)
       expect((await page.request.get(new URL(url, page.url()).href)).ok(), url).toBe(true);
   });
@@ -160,129 +162,13 @@ test("usage numbers are baked and survive a GitHub failure", async ({ page }) =>
   await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
-  const usage = page.locator('.hero-stats [data-usage="households30d"]');
+  const usage = page.locator('.proof [data-usage="households30d"]');
   await expect(usage).toHaveText(/^(\d[\d,]*|no data yet)$/);
   // A metric with no number yet is hidden, never shown as a placeholder.
   for (const el of await page.locator("[data-usage]").all()) {
     const early = (await el.getAttribute("data-early")) !== null;
     await expect(el).toBeVisible({ visible: !early });
   }
-});
-
-test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(PAGE);
-  const cta = page.locator(".ch-1 .start-cta");
-  const go = cta.locator(".start-go");
-  const demo = cta.locator(".opt-demo");
-  const download = cta.locator(".opt-download");
-  await expect(go).toHaveText("Let's get started");
-  await expect(demo).toBeHidden();
-  const measure = () =>
-    page.evaluate(() => {
-      const go = document.querySelector(".ch-1 .start-go")!.getBoundingClientRect();
-      const shown =
-        getComputedStyle(document.querySelector(".ch-1 .start-options")!).visibility === "visible";
-      const opts = shown
-        ? [...document.querySelectorAll(".ch-1 .start-opt")].map((e) => e.getBoundingClientRect())
-        : [];
-      const boxes = [go, ...opts];
-      return {
-        boxes: boxes.length,
-        goRight: go.right,
-        optsLeft: Math.min(...opts.map((r) => r.left)),
-        mid: (Math.min(...boxes.map((r) => r.left)) + Math.max(...boxes.map((r) => r.right))) / 2,
-        centre: innerWidth / 2,
-      };
-    });
-  const rest = await measure();
-  expect(Math.abs(rest.mid - rest.centre)).toBeLessThanOrEqual(2);
-  await go.hover();
-  await expect(demo).toBeVisible();
-  await expect(go).toHaveAttribute("aria-expanded", "true");
-  await expect(demo).toHaveAttribute("href", DEMO_URL);
-  await expect(demo).toHaveAccessibleName("Try the demo");
-  await expect(download).toHaveAccessibleName("Free download");
-  // Left to right, the options open at the button's right and the group stays centred.
-  await expect
-    .poll(async () => {
-      const o = await measure();
-      return o.boxes === 3 && Math.abs(o.mid - o.centre) <= 2 && o.optsLeft >= o.goRight - 1;
-    })
-    .toBe(true);
-  await download.hover();
-  await expect
-    .poll(() => download.evaluate((el) => el.getBoundingClientRect().width))
-    .toBeGreaterThan(100);
-  await download.click();
-  await expect(page.locator("#download-dialog")).toBeVisible();
-});
-
-test("the hero's call to action by keyboard: Tab reaches both options, Escape folds them", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(PAGE);
-  const go = page.locator(".ch-1 .start-go");
-  await go.focus();
-  await expect(go).toHaveAttribute("aria-expanded", "true");
-  for (const name of ["Try the demo", "Free download"]) {
-    await page.keyboard.press("Tab");
-    const focused = page.locator(":focus");
-    await expect(focused).toHaveAccessibleName(name);
-    await expect(focused).toBeVisible();
-    await expect(focused.locator("span")).toBeVisible();
-  }
-  await page.keyboard.press("Escape");
-  await expect(go).toBeFocused();
-  await expect(go).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator(".ch-1 .opt-demo")).toBeHidden();
-});
-
-test("the phone hero: one tap turns the button into the two options in its own row", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    baseURL: origin,
-    viewport: { width: 375, height: 812 },
-    hasTouch: true,
-    isMobile: true,
-    locale: "en-US",
-  });
-  const page = await context.newPage();
-  await page.route("**/assets/github.json", (route) => route.abort());
-  await page.goto(PAGE);
-  const go = page.locator(".ch-1 .start-go");
-  await expect(page.locator(".ch-1 .start-options")).toBeHidden();
-  await go.tap();
-  await expect(go).toBeHidden();
-  await expect(page.locator(".ch-1 .opt-demo")).toBeFocused();
-  const opts = await page.locator(".ch-1 .start-opt").evaluateAll((els) =>
-    els.map((e) => ({
-      r: e.getBoundingClientRect().toJSON(),
-      label: e.querySelector("span")!.getBoundingClientRect().width,
-      cut: e.querySelector("span")!.scrollWidth - e.querySelector("span")!.clientWidth,
-    })),
-  );
-  expect(opts).toHaveLength(2);
-  // One row while both labels fit; where the font runs wider they stack, and no label is ever cut.
-  for (const o of opts) expect(o.cut).toBeLessThanOrEqual(1);
-  if (Math.abs(opts[0].r.top - opts[1].r.top) <= 1)
-    expect(opts[0].r.left).toBeLessThan(opts[1].r.left); // Try me first, reading left to right
-  else expect(opts[0].r.top).toBeLessThan(opts[1].r.top); // stacked: Try me on top
-  for (const o of opts) {
-    expect(o.label).toBeGreaterThan(20);
-    expect(o.r.left).toBeGreaterThanOrEqual(0);
-    expect(o.r.right).toBeLessThanOrEqual(375);
-  }
-  await page.locator(".ch-1 .opt-download").tap();
-  await expect(page.locator("#download-dialog")).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-  ).toBeLessThanOrEqual(0);
-  await context.close();
 });
 
 test("nav is minimal and keeps every link of the English index header", async ({
@@ -348,8 +234,7 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
-  await page.locator(".ch-1 .start-go").hover();
-  await page.locator(".ch-1 .opt-download").click();
+  await page.locator("#top [data-download-open]").click();
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#download-title")).toHaveText("Download Penny");
@@ -374,8 +259,7 @@ test("the download sheet picks the Intel Mac file when Chromium reports x86", as
   });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
-  await page.locator(".ch-1 .start-go").hover();
-  await page.locator(".ch-1 .opt-download").click();
+  await page.locator("#top [data-download-open]").click();
   const card = page.locator("#download-dialog .download-option.is-recommended");
   await expect(card).toHaveAttribute("data-os", "mac");
   await expect(card).toHaveAttribute("data-arch", "x64");
@@ -393,8 +277,7 @@ test("the download sheet calls Apple silicon the common Mac build when the chip 
   });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
-  await page.locator(".ch-1 .start-go").hover();
-  await page.locator(".ch-1 .opt-download").click();
+  await page.locator("#top [data-download-open]").click();
   const card = page.locator("#download-dialog .download-option.is-recommended");
   await expect(card).toHaveAttribute("data-os", "mac");
   await expect(card).toHaveAttribute("data-arch", "arm64");

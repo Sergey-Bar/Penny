@@ -5,6 +5,7 @@ import {
   type CalculatorInput,
 } from "@/server/pip/calculators";
 import { debtPayoff } from "@/lib/plan";
+import { expectTranslated } from "./locale-text";
 
 const run = (input: CalculatorInput, locale: "he" | "en" = "en") => runCalculator(input, locale);
 
@@ -279,4 +280,42 @@ describe("calculator schema defaults and bounds", () => {
     ];
     for (const input of cases) expect(calculatorInputSchema.safeParse(input).success).toBe(false);
   });
+});
+
+describe("calculator notes in French and Russian", () => {
+  const inputs: CalculatorInput[] = [
+    {
+      name: "gross_net",
+      gross: 15_000,
+      sex: "woman",
+      extraPoints: 2,
+      pensionRate: 0.07,
+      studyFundRate: 0.025,
+    },
+    { name: "emergency_fund", monthlyExpenses: 12_000, months: 6, currentSaved: 20_000 },
+    { name: "compound", initial: 0, monthly: 500, years: 5, annualReturnPct: 6 },
+    { name: "loan_payoff", amount: 120_000, annualRatePct: 6, years: 5, extraMonthly: 500 },
+    { name: "mortgage_payment", amount: 1_200_000, annualRatePct: 4.5, years: 25 },
+    {
+      name: "retirement_gap",
+      monthlySpend: 12_000,
+      currentSavings: 500_000,
+      monthlySaving: 3_000,
+      annualReturnPct: 5,
+      withdrawalRatePct: 4,
+    },
+    { name: "savings_goal", target: 100_000, saved: 10_000, months: 60, annualReturnPct: 4 },
+  ];
+  it.each(inputs.flatMap((i) => [[i.name, "fr", i] as const, [i.name, "ru", i] as const]))(
+    "%s is explained in %s with the same numbers",
+    (_name, locale, input) => {
+      const english = runCalculator(input, "en");
+      const translated = runCalculator(input, locale);
+      const words = (r: typeof english) => [...r.assumptions, ...r.notes];
+      expect(words(translated)).toHaveLength(words(english).length);
+      words(translated).forEach((text, i) => expectTranslated(text, words(english)[i], locale));
+      for (const key of Object.keys(english.outputs))
+        expect(translated.outputs[key].value).toBe(english.outputs[key].value);
+    },
+  );
 });

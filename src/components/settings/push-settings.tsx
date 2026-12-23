@@ -115,7 +115,7 @@ export function PushSettings() {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <div className="space-y-4 rounded-3xl bg-card p-5">
       <div>
         <h2 className="font-semibold">{t("title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("lead")}</p>

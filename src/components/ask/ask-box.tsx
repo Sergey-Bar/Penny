@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ export function AskBox() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -48,11 +49,9 @@ export function AskBox() {
         </Button>
       </form>
       <ExampleChips examples={t.raw("examples") as string[]} onPick={(e) => void ask(e)} />
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="rounded-3xl bg-card p-5">
         {state === "loading" ? (
-          <p className="text-footnote text-muted-foreground" role="status">
-            {t("loading")}
-          </p>
+          <LoadingRows label={t("loading")} />
         ) : state === "error" ? (
           <p className="text-footnote text-destructive" role="alert">
             {t("error")}

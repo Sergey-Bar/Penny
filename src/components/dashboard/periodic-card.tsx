@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { israelToday } from "@/lib/dates";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,7 +40,7 @@ export function PeriodicCard() {
 
   const monthWords = (ym: string) =>
     new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleDateString(
-      locale === "he" ? "he-IL" : "en-US",
+      intlLocale(locale),
       { month: "long", year: "numeric" },
     );
 

@@ -89,7 +89,9 @@ const EXPLAIN: Record<PayslipLineKind, { he: string; en: string; source: string 
 
 /** Explain a line with its dated source. */
 export function explainLine(line: PayslipLine): {
+  /** English; shown through uiText together with explanationHe. */
   explanation: string;
+  explanationHe: string;
   source: string;
   year: number;
 } {
@@ -103,6 +105,7 @@ export function explainLine(line: PayslipLine): {
   };
   return {
     explanation: explain.en,
+    explanationHe: explain.he,
     source: links[explain.source] ?? links.payslip,
     year: IL.year,
   };

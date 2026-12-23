@@ -8,16 +8,18 @@ export const dynamic = "force-dynamic";
 const COPY = {
   he: "התראות הדפדפן מופעלות.",
   en: "Browser notifications are working.",
+  fr: "Les notifications du navigateur fonctionnent.",
   ru: "Уведомления браузера работают.",
 } as const;
 
 function requestLocale(request: Request): keyof typeof COPY {
   const cookie = request.headers.get("cookie") ?? "";
-  const match = /(?:^|;\s*)NEXT_LOCALE=(he|en|ru)(?:;|$)/.exec(cookie);
+  const match = /(?:^|;\s*)NEXT_LOCALE=(he|en|ru|fr)(?:;|$)/.exec(cookie);
   if (match) return match[1] as keyof typeof COPY;
   const accept = (request.headers.get("accept-language") ?? "").toLowerCase();
   if (accept.includes("he") || accept.includes("iw")) return "he";
   if (accept.includes("ru")) return "ru";
+  if (accept.includes("fr")) return "fr";
   return "en";
 }
 

@@ -159,7 +159,10 @@ three newest files kept; [tests](../../tests/v3/exit-bundle.test.ts)) and a prev
 typed-confirmation [wipe](../../src/app/api/v3/data/wipe/route.ts)
 ([tests](../../tests/v3/data-transfer.test.ts)) and a redacted
 [diagnostics bundle](../../src/app/api/v3/diagnostics/route.ts)
-([tests](../../tests/v3/diagnostics.test.ts)) are in; 36k/100k/1M scale evidence is filed, the
+([tests](../../tests/v3/diagnostics.test.ts)) are in; an admin-only
+[audit history](../../src/app/v3/audit/page.tsx) with cursor paging, action filters and before/after
+details ([API](../../src/app/api/v3/audit/route.ts), [tests](../../tests/v3/audit.test.ts)) is in;
+36k/100k/1M scale evidence is filed, the
 [maintenance and index runbook](maintenance.md) and the [money contract](money-contract.md) with its
 golden fixture matrix are in; the dedicated mobile client and the remaining
 hub screens are still open. No App

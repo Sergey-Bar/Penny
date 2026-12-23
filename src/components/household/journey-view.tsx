@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { israelToday } from "@/lib/dates";
 import Link from "next/link";
 import { GoalsHero } from "@/components/ui/page-hero";
@@ -52,7 +53,7 @@ export function JourneyView() {
     monthlyExpenses: fi.data?.monthlyExpenses ?? 0,
   });
 
-  const fmtDate = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-IL", {
+  const fmtDate = new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
   });

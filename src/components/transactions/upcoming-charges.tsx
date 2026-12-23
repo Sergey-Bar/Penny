@@ -34,7 +34,7 @@ export function UpcomingCharges() {
   const days = (d: string) =>
     Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
   return (
-    <section aria-label={t("title")} className="rounded-2xl border border-border bg-card p-4">
+    <section aria-label={t("title")} className="rounded-3xl bg-card p-4">
       <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
         <CalendarClock className="size-4 text-primary" aria-hidden />
         {t("title")} <span className="font-normal text-muted-foreground">({items.length})</span>

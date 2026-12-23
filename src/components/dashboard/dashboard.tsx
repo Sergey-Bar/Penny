@@ -1,9 +1,18 @@
 "use client";
 
 import { useHousehold } from "@/hooks/use-household";
+import { ChevronDown } from "lucide-react";
+import { CountUp } from "@/hooks/use-count-up";
 import { BudgetSidePanel } from "./budget-side-panel";
 import { BudgetTable } from "./budget-table";
-import { useState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
@@ -32,8 +41,7 @@ function readViewMode(): CategoryViewMode {
   try {
     const raw = window.localStorage.getItem(VIEW_MODE_KEY);
     if (raw === "expanded" || raw === "collapsed" || raw === "table") return raw;
-    // Not chosen yet: the table on wide screens, the cards on phones (a table scrolls sideways there).
-    return matchMedia("(max-width: 767px)").matches ? "collapsed" : "table";
+    return "table";
   } catch {
     return "table";
   }
@@ -41,8 +49,11 @@ function readViewMode(): CategoryViewMode {
 
 const noSubscribe = () => () => {}; // read once per render; this component's own writes go through state
 
-export function Dashboard() {
+/** `children` follow the budget once it has loaded, so they never jump when the loading rows give way. */
+export function Dashboard({ children }: { children?: ReactNode }) {
   const t = useTranslations("dashboard");
+  const tTable = useTranslations("budgetTable");
+  const tPanel = useTranslations("budgetPanel");
   const locale = useLocale();
   const [selectedDate, setSelectedDate] = useState(() => {
     const now = new Date();
@@ -122,44 +133,44 @@ export function Dashboard() {
     !banks.data?.some((bank) => bank.lastSyncAt) &&
     (summaryQuery.data?.totalBudget ?? 0) === 0;
 
-  return (
-    <div
-      className="studio-page"
-      // The server cannot know the device's light or dark setting, so this attribute may differ on first render;
-      // the theme itself is set on <html> before paint, and nothing styles this copy.
-      suppressHydrationWarning
-      data-studio-theme={resolvedStudioTheme}
-      data-studio-accent={preferences.accent}
-      data-studio-density={preferences.density}
-      data-studio-layout={preferences.layout}
-      data-studio-motion={preferences.motion}
-    >
-      <PageHeader title={t("pageTitle")} largeTitle={false} />
+  const loading = summaryQuery.isPending || period.isPending || banks.isPending;
 
-      <div className="studio-content">
-        {summaryQuery.isError || period.isError || banks.isError ? (
-          <QueryState
-            page
-            error
-            onRetry={() => {
-              void summaryQuery.refetch();
-              void period.refetch();
-              void banks.refetch();
-            }}
-          >
-            {null}
-          </QueryState>
-        ) : summaryQuery.isPending || period.isPending || banks.isPending ? (
-          <QueryState page loading>
-            {null}
-          </QueryState>
-        ) : (
-          <div
-            className={`grid gap-6 xl:items-start ${fresh ? "" : "xl:grid-cols-[minmax(0,1fr)_300px]"}`}
-          >
-            <div className="flex min-w-0 flex-col gap-[26px]">
-              {/* The month's budget in one pane: what is left is the figure people come for, so it leads, with a ring
-                  for how much is used; spent, the budget and any overspending sit beside it under their own labels. */}
+  return (
+    <>
+      <div
+        className="studio-page"
+        // The server cannot know the device's light or dark setting, so this attribute may differ on first render;
+        // the theme itself is set on <html> before paint, and nothing styles this copy.
+        suppressHydrationWarning
+        data-studio-theme={resolvedStudioTheme}
+        data-studio-accent={preferences.accent}
+        data-studio-density={preferences.density}
+        data-studio-layout={preferences.layout}
+        data-studio-motion={preferences.motion}
+      >
+        <PageHeader title={t("pageTitle")} largeTitle={false} />
+
+        <div className="studio-content">
+          {summaryQuery.isError || period.isError || banks.isError ? (
+            <QueryState
+              page
+              error
+              onRetry={() => {
+                void summaryQuery.refetch();
+                void period.refetch();
+                void banks.refetch();
+              }}
+            >
+              {null}
+            </QueryState>
+          ) : loading ? (
+            <QueryState page loading>
+              {null}
+            </QueryState>
+          ) : (
+            <div className="flex w-full min-w-0 flex-col gap-[26px]">
+              {/* The month's budget in one pane: what is left is the figure people come for, so it leads, with a bar
+                  for how much is used; the budget, spent and any overspending sit under it. */}
               {summary &&
                 !fresh &&
                 (() => {
@@ -180,8 +191,8 @@ export function Dashboard() {
                     </div>
                   );
                   return (
-                    <section className="home-hero shrink-0 text-start">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <section className="home-hero shrink-0">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
                         {household.members.length >= 2 && (
                           <label className="hero-pill">
                             <span className="sr-only">{tOwner("filter")}</span>
@@ -219,54 +230,36 @@ export function Dashboard() {
                           })}
                         </span>
                       </div>
-                      <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-5">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
-                          {used != null && (
-                            <div className="relative size-24 shrink-0" aria-hidden>
-                              <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-                                <circle
-                                  cx="50"
-                                  cy="50"
-                                  r="42"
-                                  fill="none"
-                                  stroke="var(--hover)"
-                                  strokeWidth="10"
-                                />
-                                <circle
-                                  cx="50"
-                                  cy="50"
-                                  r="42"
-                                  fill="none"
-                                  stroke={used > 1 ? "var(--expense)" : "var(--accent-color)"}
-                                  strokeWidth="10"
-                                  strokeLinecap="round"
-                                  strokeDasharray={`${Math.min(1, used) * 263.9} 263.9`}
-                                />
-                              </svg>
-                              <span className="absolute inset-0 grid place-items-center text-xl font-semibold tabular-nums">
-                                {Math.round(used * 100)}%
-                              </span>
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <p className="text-footnote font-medium text-muted-foreground">
-                              {t("stripLeft")}
-                            </p>
-                            <p
-                              className={`text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl ${left < 0 ? "text-expense" : ""}`}
-                              data-money
-                              data-figure
-                            >
-                              <bdi>{shekels(Math.round(left), locale)}</bdi>
-                            </p>
+                      <p className="mt-6 text-footnote font-medium text-muted-foreground">
+                        {t("stripLeft")}
+                      </p>
+                      <p
+                        className={`mt-1 leading-none font-semibold tracking-tight tabular-nums ${left < 0 ? "text-expense" : ""}`}
+                        data-money
+                        data-figure
+                      >
+                        <bdi>
+                          <CountUp value={left}>{(n) => shekels(Math.round(n), locale)}</CountUp>
+                        </bdi>
+                      </p>
+                      {used != null && (
+                        <div className="mx-auto mt-6 max-w-md">
+                          <div className="h-3 overflow-hidden rounded-full bg-hover" aria-hidden>
+                            <div
+                              className={`bar-in h-full rounded-full transition-[width] duration-500 ease-[var(--ease-soft)] ${used > 1 ? "bg-expense" : "bg-[var(--accent-color)]"}`}
+                              style={{ width: `${Math.min(100, Math.max(0, used * 100))}%` }}
+                            />
                           </div>
+                          <p className="mt-2 text-footnote text-muted-foreground tabular-nums">
+                            {tTable("used", { pct: Math.round(used * 100) })}
+                          </p>
                         </div>
-                        <dl className="ms-auto flex flex-wrap items-end gap-x-8 gap-y-2 max-sm:ms-0 max-sm:w-full">
-                          {stat("stripBudget", summary.totalBudget)}
-                          {stat("stripSpent", -spent)}
-                          {over > 0 && stat("stripOver", -over, "text-expense")}
-                        </dl>
-                      </div>
+                      )}
+                      <dl className="mt-5 flex flex-wrap justify-center gap-x-10 gap-y-3">
+                        {stat("stripBudget", summary.totalBudget)}
+                        {stat("stripSpent", -spent)}
+                        {over > 0 && stat("stripOver", -over, "text-expense")}
+                      </dl>
                     </section>
                   );
                 })()}
@@ -344,6 +337,19 @@ export function Dashboard() {
                       to={to}
                     />
                   )}
+                  {/* The month in detail: what used to be a side column, one tap away. */}
+                  {summary && !fresh && (
+                    <details className="group rounded-3xl bg-card">
+                      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 font-semibold hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                        {tPanel("title")}
+                        <ChevronDown
+                          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                          aria-hidden
+                        />
+                      </summary>
+                      <BudgetSidePanel summary={summary} />
+                    </details>
+                  )}
                   <VacationPlans compact />
                   {summary && preferences.showJourney && (
                     <StudioJourney data={summary} month={month} />
@@ -354,10 +360,10 @@ export function Dashboard() {
                 </>
               )}
             </div>
-            {summary && !fresh && <BudgetSidePanel summary={summary} month={month} />}
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+      {!loading && children}
+    </>
   );
 }

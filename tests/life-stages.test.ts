@@ -46,7 +46,7 @@ describe("relevantStages", () => {
     expect(ids).toEqual(["divorce", "freelance", "home"]);
   });
   it("every stage has 4–8 items and https links", () => {
-    expect(LIFE_STAGES).toHaveLength(18);
+    expect(LIFE_STAGES).toHaveLength(19);
     for (const s of LIFE_STAGES) {
       expect(s.items.length).toBeGreaterThanOrEqual(4);
       expect(s.items.length).toBeLessThanOrEqual(8);

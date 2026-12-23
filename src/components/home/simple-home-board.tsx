@@ -160,7 +160,7 @@ export function SimpleHomeBoard({
   );
   return (
     <div className="mt-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:items-start lg:gap-3">
-      <div className="rounded-2xl border border-border/60 bg-card p-2">
+      <div className="rounded-3xl bg-card p-2">
         <div className="flex items-center justify-between gap-2 px-0.5 pb-1.5">
           <h2 className="text-footnote font-medium text-muted-foreground">{t("linesTitle")}</h2>
           <div className="flex items-center gap-0.5">
@@ -218,7 +218,7 @@ export function SimpleHomeBoard({
         <section
           aria-live="polite"
           aria-label={current.title}
-          className="mt-2.5 rounded-2xl border border-border/60 bg-card pb-1 lg:sticky lg:top-3 lg:mt-0"
+          className="mt-2.5 rounded-3xl bg-card pb-1 lg:sticky lg:top-3 lg:mt-0"
         >
           <div key={current.key}>{panel(current)}</div>
         </section>

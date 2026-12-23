@@ -285,11 +285,7 @@ export function useMoney() {
 
 /** Same surface as Advanced's CardShell, so Appearance settings (theme, glass, density) apply here too. */
 export function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="overflow-hidden rounded-2xl border border-border/60 bg-card">
-      {children}
-    </section>
-  );
+  return <section className="overflow-hidden rounded-3xl bg-card">{children}</section>;
 }
 
 export function Head({ title, children }: { title: string; children?: React.ReactNode }) {

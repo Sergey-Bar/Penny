@@ -94,7 +94,7 @@ export function PipCoach({ onNavigate }: { onNavigate: () => void }) {
     nextBill: nextBill(insights.data?.forecast ?? []),
     fmt: money,
   };
-  const list = pipInsights(input).slice(0, 5);
+  const list = pipInsights(input).slice(0, 3);
   const guru = pipGuru(res.data?.weakest, input);
 
   // A category named in a line is shown in the reader's language, like everywhere else.
@@ -103,10 +103,7 @@ export function PipCoach({ onNavigate }: { onNavigate: () => void }) {
       ? { ...vars, name: translateCategoryName(vars.name, tCat) }
       : vars;
   return (
-    <section
-      aria-label={t("title")}
-      className="space-y-2.5 rounded-2xl border border-border/60 bg-card p-3"
-    >
+    <section aria-label={t("title")} className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t("title")}</h3>
         {res.data && (
@@ -115,7 +112,7 @@ export function PipCoach({ onNavigate }: { onNavigate: () => void }) {
           </span>
         )}
       </div>
-      <p className="text-footnote leading-relaxed">{t(guru.key, named(guru.vars))}</p>
+      <p className="text-sm leading-relaxed font-medium">{t(guru.key, named(guru.vars))}</p>
       {list.length > 0 && (
         <ul className="space-y-1.5">
           {list.map((x) => (
@@ -132,7 +129,7 @@ export function PipCoach({ onNavigate }: { onNavigate: () => void }) {
       <Link
         href="/insights"
         onClick={onNavigate}
-        className="inline-flex min-h-9 items-center rounded-full px-2 text-footnote font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        className="inline-flex min-h-9 items-center rounded-full text-footnote font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
       >
         {t("openInsights")}
       </Link>

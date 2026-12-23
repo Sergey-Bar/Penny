@@ -1,3 +1,4 @@
+import { isAppLocale } from "@/i18n/locales";
 import { handle, ApiError, readValidatedJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -12,12 +13,13 @@ export const dynamic = "force-dynamic";
 
 const feedbackSchema = z.object({
   asOf: z.string().min(1).max(40),
-  locale: z.enum(["he", "en"]).default("he"),
+  locale: z.enum(["he", "en", "ru", "fr"]).default("he"),
   feedback: z.enum(["helpful", "not_helpful", "acted", "dismissed"]),
 });
 
 function localeOf(request: Request): PipLocale {
-  return new URL(request.url).searchParams.get("locale") === "en" ? "en" : "he";
+  const locale = new URL(request.url).searchParams.get("locale");
+  return isAppLocale(locale) ? locale : "he";
 }
 
 export const GET = handle("pip/briefing", async (request: Request) => {

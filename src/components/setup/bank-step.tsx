@@ -132,9 +132,7 @@ export function BankStep({ onComplete }: BankStepProps) {
             </button>
           )}
           <header className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              {t("bankStep")}
-            </div>
+            <div className="text-xs font-semibold text-muted-foreground">{t("bankStep")}</div>
             <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">
               {t("bankTitleQuestion")}
             </h1>
@@ -177,7 +175,7 @@ export function BankStep({ onComplete }: BankStepProps) {
             {t("bankBackToProviders")}
           </button>
           <header className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="text-xs font-semibold text-muted-foreground">
               {t("bankConnectingStep", { name: selectedName })}
             </div>
             <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">
@@ -205,9 +203,7 @@ export function BankStep({ onComplete }: BankStepProps) {
       {sub === "ready" && integrations.length > 0 && (
         <div key="ready" className="flex w-full flex-col gap-4">
           <header className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              {t("bankStep")}
-            </div>
+            <div className="text-xs font-semibold text-muted-foreground">{t("bankStep")}</div>
             <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">
               {readyCountLabel}
             </h1>
@@ -217,7 +213,7 @@ export function BankStep({ onComplete }: BankStepProps) {
           </header>
 
           <div className="w-full space-y-2 text-start">
-            <div className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="text-xs font-semibold text-muted-foreground">
               {t("bankConnectedHeading", { count: integrations.length })}
             </div>
             <AnimatePresence initial={false}>
@@ -245,7 +241,7 @@ export function BankStep({ onComplete }: BankStepProps) {
                       <div className="truncate text-sm font-bold tracking-tight">{integ.label}</div>
                       <div className="mt-0.5 text-xs text-muted-foreground">{infoName}</div>
                     </div>
-                    <span className="rounded-full bg-primary/15 px-2 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                    <span className="rounded-full bg-primary/15 px-2 py-1 text-xs font-semibold text-primary">
                       {t("bankReadyBadge")}
                     </span>
                     <button
@@ -562,7 +558,7 @@ function CredentialForm({
             {name}
             {info.beta && <BetaBadge label={tBank("beta")} />}
           </div>
-          <div className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="mt-1 text-xs font-semibold text-muted-foreground">
             {info.kind === "bank" ? t("bankKindBank") : t("bankKindCardPlural")}
           </div>
         </div>
@@ -607,7 +603,7 @@ function CredentialForm({
                 <div className="flex items-baseline justify-between">
                   <Label
                     htmlFor={`${info.id}-${field.key}`}
-                    className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground"
+                    className="text-xs font-semibold text-muted-foreground"
                   >
                     {field.label}
                   </Label>

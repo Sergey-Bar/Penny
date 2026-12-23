@@ -1,10 +1,10 @@
 /** Home's tiles, in the order they are drawn. */
 export const HOME_TILES = [
   "balance",
+  "latest",
+  "budget",
   "map",
   "savings",
-  "budget",
-  "latest",
   "cashFlow",
   "structure",
   "fire",

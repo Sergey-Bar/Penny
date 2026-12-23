@@ -47,7 +47,8 @@ export function ProviderFilterBar() {
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <Button
         size="sm"
-        variant={!selectedProvider ? "default" : "outline"}
+        variant={!selectedProvider ? "secondary" : "ghost"}
+        aria-pressed={!selectedProvider}
         onClick={() => setProviderFilter(null)}
       >
         {t("allProviders")}
@@ -56,7 +57,8 @@ export function ProviderFilterBar() {
         <Button
           key={p}
           size="sm"
-          variant={selectedProvider === p ? "default" : "outline"}
+          variant={selectedProvider === p ? "secondary" : "ghost"}
+          aria-pressed={selectedProvider === p}
           onClick={() => setProviderFilter(p)}
         >
           {providerLabel(p)}

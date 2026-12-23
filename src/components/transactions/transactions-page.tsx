@@ -217,34 +217,31 @@ export function TransactionsPage() {
 
   return (
     <>
-      <h1 className="sr-only sm:hidden">{t("pageTitle")}</h1>
-      <div className="max-sm:hidden">
-        <PageHeader
-          title={t("pageTitle")}
-          largeTitle={false}
-          actions={
-            <div className="flex items-center gap-2">
+      <PageHeader
+        title={t("pageTitle")}
+        largeTitle={false}
+        actions={
+          <div className="flex items-center gap-2 max-sm:hidden">
+            <IconButton
+              label={tReconcile("open")}
+              variant="outline"
+              onClick={() => setCleanup(true)}
+            >
+              <ListChecks className="size-4" aria-hidden />
+            </IconButton>
+            {headerAdd && (
               <IconButton
-                label={tReconcile("open")}
+                label={tManual("addTitle")}
                 variant="outline"
-                onClick={() => setCleanup(true)}
+                className="hidden md:inline-flex"
+                onClick={() => setSheet("new")}
               >
-                <ListChecks className="size-4" aria-hidden />
+                <Plus className="size-4" aria-hidden />
               </IconButton>
-              {headerAdd && (
-                <IconButton
-                  label={tManual("addTitle")}
-                  variant="outline"
-                  className="hidden md:inline-flex"
-                  onClick={() => setSheet("new")}
-                >
-                  <Plus className="size-4" aria-hidden />
-                </IconButton>
-              )}
-            </div>
-          }
-        />
-      </div>
+            )}
+          </div>
+        }
+      />
 
       <CleanupSheet open={cleanup} onOpenChange={setCleanup} />
       <TransactionSheet
@@ -258,7 +255,7 @@ export function TransactionsPage() {
         txn={sheet === "new" ? null : sheet}
         members={members}
       />
-      <div className="space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
         {/* One slim line opens the page: the month, the view, and the month's money in three numbers. The table follows at once. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <MonthNav

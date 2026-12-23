@@ -100,8 +100,9 @@ export function SyncFailureBanner({ items, className }: Props) {
         label={t("reconnectBank")}
         variant="default"
         size="icon-sm"
-        nativeButton={false}
         className="self-start sm:self-auto"
+        nativeButton={false}
+        role="link"
         render={<Link href="/settings/connections" />}
       >
         <Plug className="size-3.5" aria-hidden />

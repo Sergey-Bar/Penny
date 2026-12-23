@@ -7,7 +7,7 @@ export default async function ControlTowerPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("subtitle")} />
-      <div className="mx-auto w-full max-w-[1920px] px-4 py-6 md:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8">
         <ControlTower />
       </div>
     </AppShell>

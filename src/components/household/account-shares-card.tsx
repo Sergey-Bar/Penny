@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { Share2 } from "lucide-react";
+import { Fold } from "@/components/ui/fold";
 import { Button } from "@/components/ui/button";
 import { getHouseholdShares, getSettings, setHouseholdShare } from "@/lib/api";
 
@@ -64,9 +66,7 @@ export function AccountSharesCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="font-semibold text-strong">{t("title")}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
+    <Fold title={t("title")} hint={t("hint")} Icon={Share2}>
       {accounts.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {(["shared", "totals", "private"] as const).map((visibility) => (
@@ -150,6 +150,6 @@ export function AccountSharesCard() {
       >
         {t("refresh")}
       </Button>
-    </section>
+    </Fold>
   );
 }

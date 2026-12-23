@@ -35,7 +35,7 @@ export default async function CalculatorPage({ params }: PageProps<"/calculators
           </Link>
         }
       />
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <CalculatorView slug={slug as CalcSlug} />
       </div>
     </AppShell>
@@ -60,7 +60,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={tl("title")} meta={tl("hint")} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <BankFeesAudit />
           </div>
         </AppShell>
@@ -71,7 +71,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={tl("title")} meta={tl("hint")} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <LostMoneyChecklist />
           </div>
         </AppShell>
@@ -82,7 +82,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={tl("title")} meta={tl("hint")} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <RightsChecker />
           </div>
         </AppShell>
@@ -92,7 +92,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={t("clearingHouse_title")} actions={back} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <ClearingHouseGuide />
           </div>
         </AppShell>
@@ -101,7 +101,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={t("creditPoints_title")} actions={back} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <CreditPointsChecker />
           </div>
         </AppShell>
@@ -110,7 +110,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={t("deposits_title")} actions={back} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <DepositOptimizer />
           </div>
         </AppShell>
@@ -119,7 +119,7 @@ async function ToolCalculator({ slug }: { slug: CalculatorToolSlug }) {
       return (
         <AppShell>
           <PageHeader title={t("track_title")} actions={back} />
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
             <TrackHelper />
           </div>
         </AppShell>

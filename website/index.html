@@ -36,8 +36,11 @@
       type="font/woff2"
       crossorigin
     />
-    <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon.png" sizes="96x96">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)" />
     <script>
       (function () {
         var d = document.documentElement,
@@ -49,16 +52,25 @@
           t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         d.dataset.theme = t;
         d.classList.add("js");
+        var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         try {
-          if (localStorage.getItem("penny.site.motion") === "off") d.classList.add("motion-off");
+          if (localStorage.getItem("penny.site.motion") === "off") {
+            d.classList.add("motion-off");
+            calm = true;
+          }
+        } catch (e) {}
+        if (calm) d.classList.add("calm");
+        // The opening doors play once a visit, and never over a link into the page.
+        try {
+          if (!calm && !location.hash && !sessionStorage.getItem("penny.site.doors")) d.classList.add("intro");
+          sessionStorage.setItem("penny.site.doors", "1");
         } catch (e) {}
       })();
     </script>
     <script src="lang.js?v=2"></script>
-    <link rel="stylesheet" href="poc-home.css?v=14" />
-    <link rel="stylesheet" href="assets/site-pricing.css?v=1" />
-    <link rel="stylesheet" href="assets/site-shell.css?v=4" />
-    <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png" />
+    <link rel="stylesheet" href="assets/site.bundle.css?v=d9224252">
+    <link rel="stylesheet" href="assets/site-home.css?v=1">
+    <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png?v=2" />
     <link rel="canonical" href="https://sergey-bar.github.io/Penny/" />
     <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/" />
     <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/" />
@@ -81,7 +93,7 @@
             "@id": "https://sergey-bar.github.io/Penny/#org",
             "name": "Penny",
             "url": "https://sergey-bar.github.io/Penny/",
-            "logo": "https://sergey-bar.github.io/Penny/assets/og-he.png",
+            "logo": "https://sergey-bar.github.io/Penny/assets/og-he.png?v=2",
             "sameAs": ["https://github.com/Sergey-Bar/Penny"]
           },
           {
@@ -110,7 +122,7 @@
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
             "license": "https://opensource.org/licenses/MIT",
             "url": "https://sergey-bar.github.io/Penny/",
-            "image": "https://sergey-bar.github.io/Penny/assets/og-he.png",
+            "image": "https://sergey-bar.github.io/Penny/assets/og-he.png?v=2",
             "screenshot": "https://sergey-bar.github.io/Penny/assets/shots/he/home.webp",
             "description": "Penny מרכזת חשבונות, כרטיסים, השקעות ופנסיה לתמונה אחת שמתעדכנת לבד. תקציב, תחזית ו-36 מחשבונים — על המחשב שלכם, בלי ענן. קוד פתוח וחינם.",
             "inLanguage": "he",
@@ -175,1932 +187,207 @@
   </div>
 </header>
 
+    <div class="doors" aria-hidden="true"><div class="door r"><i></i></div><div class="door l"><i></i></div></div>
+
     <main id="main">
-      <div class="chapter ch-1">
-        <div class="hero">
-          <div class="wrap">
-            <div class="forecast-intro">
-              <div class="hero-copy">
-                <h1>
-                  <span class="hl"><span>הכספת הפיננסית</span></span>
-                  <span class="hl"><span>של הבית</span></span>
-                </h1>
-                <p class="lead">
-                  כל החשבונות, הכרטיסים, הנכסים, ההשקעות והפנסיה שלכם — בתמונה אחת, עם עדכון
-                  אוטומטי של מה שאפשר. Penny מורידה את התנועות, בונה תקציב ותחזית, ומראה מה באמת
-                  קורה עם הכסף. הכול נשמר במחשב שלכם: בלי ענן, בלי אקסל ובלי פשרות על הפרטיות.
-                </p>
-                <div class="cta start-cta">
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-lg start-go"
-                    aria-expanded="false"
-                    aria-controls="start-options"
-                  >
-                    בואו נתחיל<svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" />
-                    </svg>
-                  </button>
-                  <div class="start-options" id="start-options">
-                    <a
-                      class="start-opt opt-demo"
-                      href="https://penny-demo-wdzc.onrender.com/"
-                      aria-label="נסו אותי"
-                      title="נסו אותי"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M10 8.6v6.8l5.4-3.4z" /></svg
-                      ><span>נסו אותי</span></a
-                    ><a
-                      class="start-opt opt-download"
-                      href="install.html"
-                      data-download-open
-                      aria-haspopup="dialog"
-                      aria-controls="download-dialog"
-                      aria-label="הורדה בחינם"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><span>הורדה בחינם</span></a
-                    >
-                  </div>
-                </div>
-                <ul class="hero-stats" data-gh-stats aria-label="Penny במספרים">
-                  <li class="hero-fact"><span>קוד פתוח</span></li>
-                  <li>
-                    <a href="privacy.html"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 12h4l3 7 4-14 3 7h4" /></svg
-                      ><b data-usage="households30d" data-early>אין נתונים עדיין</b
-                      ><span>משקי בית פעילים (30 יום)</span></a
-                    >
-                  </li>
-                  <li>
-                    <a href="about.html#contributors"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="9" cy="8" r="3.300" />
-                        <path
-                          d="M2.800 19.500a6.200 6.200 0 0 1 12.400 0M16 5a3.300 3.300 0 0 1 0 6.300M17.800 14.300a6.200 6.200 0 0 1 3.400 5.200"
-                        /></svg
-                      ><b data-gh="contributors">9</b> <span>תורמים</span></a
-                    >
-                  </li>
-                <li>
-                    <a href="https://github.com/Sergey-Bar/Penny/releases"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><b data-gh="downloads">447</b> <span>הורדות</span></a
-                    >
-                  </li>
-                </ul>
-              </div>
-              <div class="hero-board" id="financial-map" data-reveal>
-                <h2 class="sr">מה אפשר לנהל בכספת</h2>
-                <div class="board-fallback">
-                  <div class="fallback-card">
-                    <b>יתרה צפויה</b> <span>מסך הבית עם התנועות האחרונות</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 40%"></i><i style="--h: 62%"></i><i style="--h: 48%"></i
-                      ><i style="--h: 80%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>תקציב</b> <span>קצב לכל קטגוריה, לא רק הסכום</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 78%"></i><i style="--h: 52%"></i><i style="--h: 66%"></i
-                      ><i style="--h: 38%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>תנועות</b> <span>כל החשבונות ברשימה אחת</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 34%"></i><i style="--h: 56%"></i><i style="--h: 72%"></i
-                      ><i style="--h: 46%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>פנסיה</b> <span>יתרות מ-8 גופים ובתי השקעות</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 60%"></i><i style="--h: 74%"></i><i style="--h: 50%"></i
-                      ><i style="--h: 88%"></i>
-                    </div>
-                  </div>
-                  <p class="fallback-link">
-                    <a class="more" href="features.html"
-                      ><span>לכל הפיצ'רים</span
-                      ><svg
-                        class="arw"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.25"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                    ></a>
-                  </p>
-                </div>
-                <div class="hub-wrap">
-                  <div class="map-stage">
-                    <div class="hub" data-hub data-variant="hero">
-                      <div class="hub-stage">
-                        <div class="hub-scene-wrap">
-                          <div class="hub-scene" aria-hidden="true"></div>
-                        </div>
-                        <div class="hub-cards" aria-live="polite">
-                          <article class="hub-card" id="hc-banks">
-                            <div class="hub-card-head"><h3>סנכרון בנקים וכרטיסים</h3></div>
-                            <p>החשבונות והכרטיסים ברשימה אחת, מתעדכנת כל יום.</p>
-                            <ul class="ticks">
-                              <li>18 בנקים וחברות אשראי בישראל</li>
-                              <li>סנכרון יומי לפי לוח זמנים, או מתי שמבקשים</li>
-                              <li>קוד חד-פעמי מהבנק מוקלד באפליקציה</li>
-                              <li>סיסמאות הבנק מוצפנות במחשב שלכם</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-assets" hidden>
-                            <div class="hub-card-head"><h3>נדל״ן ונכסים</h3></div>
-                            <p>הדירה, הרכב והחסכונות, לצד הכסף של היום-יום.</p>
-                            <ul class="ticks">
-                              <li>דירה עם הערכת שווי לפי מדד מחירי הדירות</li>
-                              <li>רכב, פיקדונות, מתכות וקריפטו</li>
-                              <li>השקעות פרטיות במעקב נפרד</li>
-                              <li>מחיר חי או ערך ידני לכל נכס</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-transactions" hidden>
-                            <div class="hub-card-head"><h3>תנועות וכללים</h3></div>
-                            <p>כל שקל ברשימה אחת, מסווג כמו שלימדתם.</p>
-                            <ul class="ticks">
-                              <li>מקובצות לפי שבוע, עם חיפוש וסינון</li>
-                              <li>פיצול, תגיות ובעלים לכל תנועה</li>
-                              <li>כללים קובעים קטגוריה בכל סנכרון</li>
-                              <li>מילון מובנה של בתי עסק ישראליים</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-budgets" hidden>
-                            <div class="hub-card-head"><h3>תקציב ומעקבים</h3></div>
-                            <p>תקציב שמראה את הקצב, לא רק את הסכום.</p>
-                            <ul class="ticks">
-                              <li>תקציב לכל קטגוריה, שנבנה מהממוצע שלכם</li>
-                              <li>קצב לאורך החודש, כדי לראות בעיה מוקדם</li>
-                              <li>מעטפות ותצוגת 50/30/20</li>
-                              <li>סיכומים לחודש, רבעון, חצי שנה ושנה</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-forecasts" hidden>
-                            <div class="hub-card-head"><h3>תחזיות ותובנות</h3></div>
-                            <p>כמה יישאר, ומה עוד בדרך.</p>
-                            <ul class="ticks">
-                              <li>תחזית יתרה לכל חשבון, עם טווח</li>
-                              <li>חיובים קבועים ומנויים, שנמצאים לבד</li>
-                              <li>תשלומים שנותרו והתחייבויות קרובות</li>
-                              <li>חריגות בהוצאות לפי בית עסק</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-pension" hidden>
-                            <div class="hub-card-head"><h3>פנסיה והשקעות</h3></div>
-                            <p>פנסיה, השתלמות וגמל, ליד הכסף של היום-יום.</p>
-                            <ul class="ticks">
-                              <li>יתרות מ-8 גופי פנסיה ובתי השקעות</li>
-                              <li>דמי הניהול שלכם מול השוק</li>
-                              <li>אחזקות, קניות ומכירות בכל מטבע</li>
-                              <li>שווי נקי לאורך זמן</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-loans" hidden>
-                            <div class="hub-card-head"><h3>הלוואות ומשכנתאות</h3></div>
-                            <p>כל מה שאתם חייבים, ומתי זה נגמר.</p>
-                            <ul class="ticks">
-                              <li>משכנתא, הלוואות וחובות נוספים</li>
-                              <li>לוח תשלומים והתקדמות לכל הלוואה</li>
-                              <li>דירוג האשראי לצד ההלוואות</li>
-                              <li>מחשבונים למשכנתא ולפירעון חוב</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-business" hidden>
-                            <div class="hub-card-head"><h3>העסק שלכם</h3></div>
-                            <p>עוסק פטור, עוסק מורשה או חברה, ליד הכסף של הבית.</p>
-                            <ul class="ticks">
-                              <li>פרופיל עסקי לפי סוג העסק</li>
-                              <li>הערכת מע״מ ומועד הדיווח הבא</li>
-                              <li>דוח עסקי עם ייצוא לקובץ</li>
-                              <li>חלק עסקי לכל תנועה</li>
-                            </ul>
-                          </article>
-                        </div>
-                      </div>
-                      <div class="hub-chips" role="group" aria-label="החלקים של Penny">
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="banks"
-                          data-sample="18 גופים"
-                          data-cell="-2,0"
-                          data-icon="bank"
-                          data-c="--k-blue"
-                          data-short="בנקים"
-                          aria-pressed="true"
-                          aria-controls="hc-banks"
-                        >
-                          סנכרון בנקים וכרטיסים
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="assets"
-                          data-sample="דירה · רכב"
-                          data-cell="-2,-2"
-                          data-icon="house"
-                          data-c="--k-blue"
-                          data-short="נכסים"
-                          aria-pressed="false"
-                          aria-controls="hc-assets"
-                          tabindex="-1"
-                        >
-                          נדל״ן ונכסים
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="transactions"
-                          data-sample="כללים ותגיות"
-                          data-cell="0,-2"
-                          data-icon="list"
-                          data-c="--k-purple"
-                          data-short="תנועות"
-                          aria-pressed="false"
-                          aria-controls="hc-transactions"
-                          tabindex="-1"
-                        >
-                          תנועות וכללים
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="budgets"
-                          data-sample="ניצול לפי קטגוריה"
-                          data-cell="2,-2"
-                          data-icon="jars"
-                          data-c="--k-green"
-                          data-short="תקציב"
-                          aria-pressed="false"
-                          aria-controls="hc-budgets"
-                          tabindex="-1"
-                        >
-                          תקציב ומעקבים
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="forecasts"
-                          data-sample="חיובים קרובים"
-                          data-cell="2,0"
-                          data-icon="calendar"
-                          data-c="--k-blue"
-                          data-short="תחזיות"
-                          aria-pressed="false"
-                          aria-controls="hc-forecasts"
-                          tabindex="-1"
-                        >
-                          תחזיות ותובנות
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="pension"
-                          data-sample="₪58,000"
-                          data-cell="2,2"
-                          data-icon="bars"
-                          data-c="--k-purple"
-                          data-short="פנסיה"
-                          aria-pressed="false"
-                          aria-controls="hc-pension"
-                          tabindex="-1"
-                        >
-                          פנסיה והשקעות
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="loans"
-                          data-sample="לוח תשלומים"
-                          data-cell="0,2"
-                          data-icon="doc"
-                          data-c="--k-green"
-                          data-short="הלוואות"
-                          aria-pressed="false"
-                          aria-controls="hc-loans"
-                          tabindex="-1"
-                        >
-                          הלוואות ומשכנתאות
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="business"
-                          data-sample="מע״מ ודוח עסקי"
-                          data-cell="-2,2"
-                          data-icon="desk"
-                          data-c="--k-blue"
-                          data-short="עסק"
-                          aria-pressed="false"
-                          aria-controls="hc-business"
-                          tabindex="-1"
-                        >
-                          העסק שלכם
-                        </button>
-                      </div>
-                      <p class="hub-hint">בחרו אי כדי לראות איזה מידע הוא מוסיף לכספת.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <section class="stage" id="top" aria-labelledby="h1">
+        <div class="pin">
+          <h1 id="h1"><span class="wa"><span class="rise">הכספת הפיננסית</span></span> <span class="wb"><span class="rise">של הבית</span></span></h1>
+          <p class="mid">כל החשבונות, הכרטיסים וההשקעות. כספת אחת.</p>
+          <canvas class="scene" aria-hidden="true"></canvas>
+          <div class="fallback" aria-hidden="true"><i></i><i></i></div>
+          <div class="hero-foot">
+            <p>כל הכסף של הבית בתמונה אחת, עם תקציב ותחזית. הנתונים נשמרים על המחשב שלכם.</p>
+            <div class="cta">
+              <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה בחינם<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+              <div class="cta-sub"><a href="https://penny-demo-wdzc.onrender.com/">לדמו חי</a><span>Windows, macOS ו-Linux</span><button class="motion" type="button" aria-pressed="false" aria-label="עצירת התנועה בדף"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button></div>
             </div>
           </div>
+          <div class="screen"><picture><source media="(max-width: 760px)" srcset="assets/shots/he/m-home.webp" width="563" height="1218"><img src="assets/shots/he/home.webp" width="1440" height="900" alt="מסך הבית של Penny עם נתוני הדגמה: כמה צפוי להישאר בסוף החודש, כמה יצא עד עכשיו ופעילות אחרונה"></picture></div>
         </div>
-        <div class="wrap ch-1-rest">
-          <ul class="proof" aria-label="Penny במספרים">
-            <li><b data-count="18" aria-label="18">18</b> <span>בנקים וחברות אשראי</span></li>
-            <li><b data-count="8" aria-label="8">8</b> <span>גופי פנסיה ובתי השקעות</span></li>
-            <li>
-              <b data-count="36" aria-label="36">36</b
-              ><span>מחשבונים פיננסיים</span>
-            </li>
-            <li><b>חינם</b> <span>עלות חודשית</span></li>
-            <li class="proof-tests">
-              <button
-                type="button"
-                data-tests-open
-                aria-haspopup="dialog"
-                aria-controls="tests-dialog"
-              >
-                <b data-count="1200" data-count-suffix="+" aria-label="יותר מ־1,200">1,200+</b
-                ><span>בדיקות אוטומטיות</span>
-              </button>
-            </li>
+      </section>
+
+      <section class="banks" id="coverage" aria-labelledby="h-banks">
+        <div class="pin">
+          <h2 id="h-banks">18 בנקים וחברות אשראי. רשימה אחת.</h2>
+          <ul class="tiles">
+          <li><img src="assets/logos/hapoalim.png" width="44" height="44" alt="" loading="lazy"><span>הפועלים</span></li>
+          <li><img src="assets/logos/leumi.png" width="44" height="44" alt="" loading="lazy"><span>לאומי</span></li>
+          <li><img src="assets/logos/discount.png" width="44" height="44" alt="" loading="lazy"><span>דיסקונט</span></li>
+          <li><img src="assets/logos/mizrahi.png" width="44" height="44" alt="" loading="lazy"><span>מזרחי טפחות</span></li>
+          <li><img src="assets/logos/mercantile.png" width="44" height="44" alt="" loading="lazy"><span>מרכנתיל</span></li>
+          <li><img src="assets/logos/fibi.png" width="44" height="44" alt="" loading="lazy"><span>הבינלאומי</span></li>
+          <li><img class="wide" src="assets/logos/otsar.png" width="44" height="44" alt="" loading="lazy"><span>אוצר החייל</span></li>
+          <li><img class="wide" src="assets/logos/pagi.png" width="44" height="44" alt="" loading="lazy"><span>פאגי</span></li>
+          <li><img src="assets/logos/yahav.png" width="44" height="44" alt="" loading="lazy"><span>יהב</span></li>
+          <li><img src="assets/logos/massad.png" width="44" height="44" alt="" loading="lazy"><span>מסד</span></li>
+          <li><img src="assets/logos/union.png" width="44" height="44" alt="" loading="lazy"><span>אגוד</span></li>
+          <li><img src="assets/logos/onezero.png" width="44" height="44" alt="" loading="lazy"><span>ONE ZERO</span></li>
+          <li><img src="assets/logos/max.png" width="44" height="44" alt="" loading="lazy"><span>max</span></li>
+          <li><img src="assets/logos/cal.png" width="44" height="44" alt="" loading="lazy"><span>Cal</span></li>
+          <li><img src="assets/logos/isracard.png" width="44" height="44" alt="" loading="lazy"><span>ישראכרט</span></li>
+          <li><img src="assets/logos/amex.png" width="44" height="44" alt="" loading="lazy"><span>אמריקן אקספרס</span></li>
+          <li><img src="assets/logos/behatsdaa.png" width="44" height="44" alt="" loading="lazy"><span>בהצדעה</span></li>
+          <li><img class="wide" src="assets/logos/beyahad.png" width="44" height="44" alt="" loading="lazy"><span>ביחד בשבילך</span></li>
           </ul>
-          <div class="trust-note">
-            <p>קוד פתוח (MIT) · נתונים מקומיים · בלי אנליטיקה · לא שירות פיננסי מורשה.</p>
-            <nav aria-label="אמון ומשפט">
-              <a href="trust.html">מרכז האמון</a>
-              <a href="security.html">אבטחה</a>
-              <a href="privacy.html">פרטיות</a>
-            </nav>
-          </div>
-          <div class="vault-stage">
-            <section class="sample-vault" id="sample-vault" aria-labelledby="sample-vault-title">
-              <div class="vault-heading">
-                <h2 id="sample-vault-title">התיק הפיננסי</h2>
-                <span>נתוני הדגמה</span>
-              </div>
-              <div class="vault-switcher">
-                <div class="vault-scenes">
-                  <div class="vault-scene-window">
-                    <div class="vault-scene-copy">
-                      <strong data-scene-title>משפחה</strong
-                      ><span data-scene-note>הוצאות הבית, חיסכון וביטוחים</span>
-                    </div>
-                  </div>
-                  <span class="vault-progress" aria-hidden="true"></span>
-                </div>
-                <div class="vault-tabs" role="tablist" aria-label="התיק הפיננסי של המשפחה">
-                  <button
-                    type="button"
-                    id="vault-tab-cash"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="vault-cash"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 7h18v13H3zM3 11h18M6 16h4" /></svg
-                    ><span>עו״ש ואשראי</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="forecast"
-                      >₪18,833</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-pension"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-pension"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 20h16M7 17v-5m5 5V9m5 8V5" /></svg
-                    ><span>פנסיה וחיסכון</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="savings"
-                      >₪286,400</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-insurance"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-insurance"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>ביטוח ומסמכים</span
-                    ><bdi class="vault-tab-value" aria-hidden="true" data-scene-value="renewal"
-                      >בעוד 42 ימים</bdi
-                    >
-                  </button>
-                </div>
-              </div>
-              <div class="vault-panels">
-                <div
-                  class="vault-panel"
-                  id="vault-cash"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-cash"
-                  tabindex="0"
-                >
-                  <p class="vault-metric">
-                    יתרה צפויה אחרי ההוצאות<strong dir="ltr" data-scene-value="forecast"
-                      >₪18,833</strong
-                    >
-                  </p>
-                  <div class="vault-chart-frame">
-                    <svg
-                      class="vault-chart"
-                      data-cash-chart
-                      viewBox="0 0 270 58"
-                      preserveAspectRatio="none"
-                      role="img"
-                      aria-label="תחזית יתרה לאורך החודש"
-                    >
-                      <defs>
-                        <linearGradient id="vault-cash-fill" x1="0" y1="0" x2="0" y2="1">
-                          <stop class="vault-fill-start" />
-                          <stop class="vault-fill-end" offset="1" />
-                        </linearGradient>
-                      </defs>
-                      <path class="vault-chart-guide" d="M0 20H270M0 48H270" />
-                      <path
-                        class="vault-chart-area"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270V58H0Z"
-                      />
-                      <path
-                        class="vault-chart-line"
-                        pathLength="100"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270"
-                      />
-                    </svg>
-                    <div class="vault-chart-labels" dir="ltr" aria-hidden="true">
-                      <span>היום</span><span>תחזית חודשית</span>
-                    </div>
-                  </div>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>יתרה נוכחית</dt>
-                      <dd dir="ltr" data-scene-value="cash">₪24,680</dd>
-                    </div>
-                    <div>
-                      <dt>חיוב האשראי הקרוב</dt>
-                      <dd dir="ltr" data-scene-value="bill">₪5,847</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-bank-sync.html"
-                    ><span>לכל החשבונות</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-pension"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-pension"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">
-                    יתרה בפנסיה ובחיסכון<strong dir="ltr" data-scene-value="savings"
-                      >₪286,400</strong
-                    >
-                  </p>
-                  <svg
-                    class="vault-chart vault-breakdown"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="חלוקה בין קרן הפנסיה לקרן ההשתלמות"
-                  >
-                    <rect class="vault-chart-track" x="1" y="21" width="268" height="16" rx="8" />
-                    <rect
-                      class="vault-bar-primary"
-                      data-pension-bar
-                      x="1"
-                      y="21"
-                      width="201"
-                      height="16"
-                      rx="8"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>קרן פנסיה</dt>
-                      <dd dir="ltr" data-scene-value="pension">₪214,800</dd>
-                    </div>
-                    <div>
-                      <dt>קרן השתלמות</dt>
-                      <dd dir="ltr" data-scene-value="fund">₪71,600</dd>
-                    </div>
-                    <div>
-                      <dt>דמי ניהול שנתיים מהצבירה</dt>
-                      <dd dir="ltr">0.22%</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-pension-savings.html"
-                    ><span>איך מנהלים פנסיה</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-insurance"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-insurance"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">הפוליסה הבאה לחידוש<strong>ביטוח דירה</strong></p>
-                  <svg
-                    class="vault-chart vault-renewal"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="הזמן שנותר עד החידוש, מתוך 90 ימים"
-                  >
-                    <path class="vault-chart-guide" d="M6 29H264" />
-                    <path
-                      class="vault-chart-line"
-                      pathLength="100"
-                      data-renewal-line
-                      d="M6 29H126.4"
-                    />
-                    <circle
-                      class="vault-renewal-point"
-                      data-renewal-point
-                      cx="126.4"
-                      cy="29"
-                      r="5"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>חידוש</dt>
-                      <dd data-scene-value="renewal">בעוד 42 ימים</dd>
-                    </div>
-                    <div>
-                      <dt>פרמיה שנתית</dt>
-                      <dd dir="ltr" data-scene-value="premium">₪1,860</dd>
-                    </div>
-                  </dl>
-                  <button
-                    type="button"
-                    class="vault-document"
-                    aria-haspopup="dialog"
-                    aria-controls="policy-dialog"
-                    data-policy-open
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>פוליסת דירה לדוגמה.pdf</span>
-                  </button>
-                  <a class="vault-more more" href="feature-insurance-family-document.html"
-                    ><span>איך מנהלים ביטוחים</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-              </div>
-            </section>
-          </div>
-          <a class="scroll-cue" href="#demo"
-            ><span>איך זה עובד</span
-            ><svg
-              class="arw"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.25"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 12H5m6-6-6 6 6 6" /></svg
-          ></a>
+          <p class="after">התנועות נמשכות ישירות מאתר הבנק אל המחשב שלכם. הבנק שלכם לא כאן? אפשר לייבא קובץ Excel או CSV.</p>
         </div>
-      </div>
+      </section>
 
-      <div class="chapter ch-2">
-        <section id="demo" class="tint">
-          <div class="wrap">
-            <div class="head-center" data-reveal>
-              <h2>כך נראה הכסף שלכם</h2>
-              <p>
-                עברו בין תנועות, תקציב, תחזית ולוח הבית עם נתוני דוגמה. באותו מקום נמצאים גם הנכסים,
-                ההלוואות, הפנסיה והעסק.
-              </p>
-            </div>
-            <div class="product-tour" data-reveal>
-              <div class="tabs" role="tablist" aria-label="מסכים באפליקציה">
-                <button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">
-                  מסך הבית</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-1"
-                  aria-controls="p-1"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  תקציב</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-2"
-                  aria-controls="p-2"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  תחזית</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-3"
-                  aria-controls="p-3"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  עסקאות
-                </button>
-              </div>
-              <div class="spread panel" role="tabpanel" id="p-0" aria-labelledby="t-0" tabindex="0">
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="home"
-                    aria-haspopup="dialog"
-                    href="assets/shots/he/home.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source media="(max-width: 540px)" srcset="assets/shots/he/m-home.webp" />
-                        <img
-                          src="assets/shots/he/home.webp"
-                          width="1440"
-                          height="900"
-                          alt="לוח הבית"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >הגדלת צילום המסך</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>כל הבית במבט אחד</h3>
-                  <p>
-                    לוח אריחים שאפשר להציג או להסתיר, ומסך מיקוד רגוע לרגעים שרוצים רק את השורה
-                    התחתונה.
-                  </p>
-                  <ul class="ticks">
-                    <li><b>פרופילים למשפחה:</b> משק בית אחד משותף, ולכל אחד הסידור שלו</li>
-                    <li><b>מצב פרטיות</b> מסתיר את כל הסכומים בלחיצה</li>
-                    <li>
-                      <b>תפריט נגישות</b> (Alt+A): גודל טקסט, ניגודיות, ריווח, גופן קריא והפחתת
-                      תנועה
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-1"
-                aria-labelledby="t-1"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="budget"
-                    aria-haspopup="dialog"
-                    href="assets/shots/he/budget.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="assets/shots/he/m-budget.webp" />
-                        <img
-                          src="assets/shots/he/budget.webp"
-                          width="1440"
-                          height="900"
-                          alt="תקציב לפי קטגוריה, עם קצב ההוצאה"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >הגדלת צילום המסך</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>תקציב שמראה את הקצב, לא רק את הסכום</h3>
-                  <p>לכל קטגוריה תקציב, כמה יצא וכמה נשאר. אפשר לבנות תקציב מהממוצע שלכם בלחיצה.</p>
-                  <ul class="ticks">
-                    <li><b>קצב לכל קטגוריה</b>, כדי לראות בעיה כבר באמצע החודש</li>
-                    <li><b>מעטפות ותצוגת 50/30/20</b></li>
-                    <li><b>סיכומים</b> לחודש, רבעון, חצי שנה ושנה, עם שיעור חיסכון</li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-2"
-                aria-labelledby="t-2"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="ahead"
-                    aria-haspopup="dialog"
-                    href="assets/shots/he/ahead.webp"
-                    ><span class="shot-viewport"
-                      ><img
-                        src="assets/shots/he/ahead.webp"
-                        width="1440"
-                        height="900"
-                        alt="גרף יתרה צפויה וחיובים שעוד בדרך"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >הגדלת צילום המסך</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>כמה יישאר, ומה עוד בדרך</h3>
-                  <p>תחזית יתרה לכל חשבון, ולוח שנה של החיובים שעוד יגיעו החודש ובחודש הבא.</p>
-                  <ul class="ticks">
-                    <li><b>חיובים קבועים ומנויים</b>, שנמצאים לבד</li>
-                    <li><b>תשלומים שנותרו</b> והוצאות מתוכננות</li>
-                    <li>
-                      <b>כסף על השולחן:</b> סכום שנתי אחד לדמי ניהול גבוהים בפנסיה, ביטוח כפול,
-                      עמלות בנק והחזר מס שאולי מגיע לכם
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-3"
-                aria-labelledby="t-3"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="transactions"
-                    aria-haspopup="dialog"
-                    href="assets/shots/he/transactions.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="assets/shots/he/m-transactions.webp" />
-                        <img
-                          src="assets/shots/he/transactions.webp"
-                          width="1440"
-                          height="900"
-                          alt="תנועות מקובצות לפי שבוע, כל אחת עם הקטגוריה שלה"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >הגדלת צילום המסך</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>כל התנועות, מכל החשבונות</h3>
-                  <p>רשימה אחת, מקובצת לפי שבוע, בצבעי הקטגוריות, עם חיפוש, פיצול ותגיות.</p>
-                  <ul class="ticks">
-                    <li><b>תור "לבדיקה"</b> לתנועות חדשות, עם התחשבנויות בנפרד</li>
-                    <li><b>כללים אוטומטיים</b> לבתי עסק שחוזרים</li>
-                    <li>
-                      <b>למה ההוצאות השתנו</b> לעומת החודש שעבר, לפי בית עסק: מחיר, כמות, משהו חדש
-                      או חד-פעמי
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="coverage">
-          <div class="wrap">
-            <div class="head-split" data-reveal>
-              <div>
-                <h2>בנקים וגופים נתמכים</h2>
-                <p>
-                  18 בנקים וחברות אשראי בישראל, ו-8 גופי פנסיה ובתי השקעות. כל השאר נכנס מקובץ,
-                  בהדבקה או בייבוא דוח. הסנכרון רץ כל יום, והתנועות מסווגות לבד.
-                </p>
-              </div>
-              <dl class="cover-figures">
-                <div>
-                  <dt>בנקים וחברות אשראי</dt>
-                  <dd>18</dd>
-                </div>
-                <div>
-                  <dt>גופי פנסיה ובתי השקעות</dt>
-                  <dd>8</dd>
-                </div>
-              </dl>
-            </div>
-            <nav class="coverage-methods" aria-label="דרכי חיבור">
-              <a href="docs-bank-sync.html"
-                ><b>בנקאות פתוחה</b> <span>חיבור ל־API תואם עם הסכמה ואסימון גישה.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-bank-sync.html"
-                ><b>סנכרון מאתר הבנק</b> <span>קריאת תנועות מבנקים וכרטיסים נתמכים.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-import-files.html"
-                ><b>ייבוא מקובץ</b> <span>דף חשבון שהורדתם או טבלה שהדבקתם.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg
-              ></a>
-            </nav>
-            <div class="coverage-grid" data-reveal>
-              <div class="coverage-card" data-reveal-item>
-                <h3>בנקים וחברות אשראי</h3>
-                <p>סנכרון אוטומטי, או בנקאות פתוחה עם אסימון גישה במקום סיסמה.</p>
-                <ul class="chips" aria-label="בנקים וחברות אשראי נתמכים">
-                  <li title="הפועלים">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/hapoalim.png"
-                        alt="לוגו הפועלים"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">הפועלים</span>
-                  </li>
-                  <li title="לאומי">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/leumi.png"
-                        alt="לוגו לאומי"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">לאומי</span>
-                  </li>
-                  <li title="דיסקונט">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/discount.png"
-                        alt="לוגו דיסקונט"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">דיסקונט</span>
-                  </li>
-                  <li title="מזרחי טפחות">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/mizrahi.png"
-                        alt="לוגו מזרחי טפחות"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">מזרחי טפחות</span>
-                  </li>
-                  <li title="הבינלאומי">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/fibi.png"
-                        alt="לוגו הבינלאומי"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">הבינלאומי</span>
-                  </li>
-                  <li title="מרכנתיל">
-                    <span class="org-logo org-mono" aria-hidden="true">מר</span
-                    ><span class="org-name">מרכנתיל</span>
-                  </li>
-                  <li title="אוצר החייל">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/otsar.png"
-                        alt="לוגו אוצר החייל"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">אוצר החייל</span>
-                  </li>
-                  <li title="איגוד">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/union.png"
-                        alt="לוגו איגוד"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">איגוד</span>
-                  </li>
-                  <li title="מסד">
-                    <span class="org-logo org-mono" aria-hidden="true">מס</span
-                    ><span class="org-name">מסד</span>
-                  </li>
-                  <li title="יהב">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/yahav.png"
-                        alt="לוגו יהב"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">יהב</span>
-                  </li>
-                  <li title="פאגי">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/pagi.png"
-                        alt="לוגו פאגי"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">פאגי</span>
-                  </li>
-                  <li title="וואן זירו">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/onezero.png"
-                        alt="לוגו וואן זירו"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">וואן זירו</span>
-                  </li>
-                  <li title="ישראכרט">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/isracard.png"
-                        alt="לוגו ישראכרט"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">ישראכרט</span>
-                  </li>
-                  <li title="מקס">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/max.png"
-                        alt="לוגו מקס"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">מקס</span>
-                  </li>
-                  <li title="כאל">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/cal.png"
-                        alt="לוגו כאל"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">כאל</span>
-                  </li>
-                  <li title="אמריקן אקספרס">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/amex.png"
-                        alt="לוגו אמריקן אקספרס"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">אמריקן אקספרס</span>
-                  </li>
-                  <li title="ביחד בשבילך">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/beyahad.png"
-                        alt="לוגו ביחד בשבילך"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">ביחד בשבילך</span>
-                  </li>
-                  <li title="בהצדעה">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/behatsdaa.png"
-                        alt="לוגו בהצדעה"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">בהצדעה</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-bank-sync.html"
-                  ><span>לדף סנכרון הבנקים</span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-              <div class="coverage-card" data-reveal-item>
-                <h3>פנסיה ובתי השקעות</h3>
-                <p>יתרות מסתנכרנות, לצד דמי ניהול והפקדות.</p>
-                <ul class="houses" aria-label="גופי פנסיה ובתי השקעות שמסתנכרנים">
-                  <li title="אלטשולר שחם">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/altshuler.png"
-                        alt="לוגו אלטשולר שחם"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">אלטשולר שחם</span>
-                  </li>
-                  <li title="הפניקס">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/phoenix.png"
-                        alt="לוגו הפניקס"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">הפניקס</span>
-                  </li>
-                  <li title="אקסלנס טרייד">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/excellence.svg"
-                        alt="לוגו אקסלנס טרייד"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">אקסלנס טרייד</span>
-                  </li>
-                  <li title="כלל">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/clal.png"
-                        alt="לוגו כלל"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">כלל</span>
-                  </li>
-                  <li title="הראל">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/harel.png"
-                        alt="לוגו הראל"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">הראל</span>
-                  </li>
-                  <li title="מיטב">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/meitav.png"
-                        alt="לוגו מיטב"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">מיטב</span>
-                  </li>
-                  <li title="מנורה">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/menora.png"
-                        alt="לוגו מנורה"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">מנורה</span>
-                  </li>
-                  <li title="מגדל">
-                    <span class="org-logo"
-                      ><img
-                        src="assets/logos/migdal.png"
-                        alt="לוגו מגדל"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">מגדל</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-pension-savings.html"
-                  ><span>לדף פנסיה וחיסכון</span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-            </div>
-            <p class="coverage-note" data-reveal>
-              <b>סנכרון לקריאה בלבד.</b> החשבונות נקראים בלבד, ושום פעולה לא מתבצעת בחשבון.
-              <a href="feature-bank-sync.html">לפרטים על סנכרון הבנקים</a>
-            </p>
-            <p class="logo-note">הסימנים שייכים לבעליהם; אין קשר עסקי.</p>
-          </div>
-        </section>
-      </div>
-
-
-      <div class="chapter ch-4">
-        <section id="privacy" class="tint">
-          <div class="wrap">
-            <div class="head-center">
-              <h2>הנתונים נשמרים על המחשב שלכם</h2>
-              <p>
-                התנועות, התקציבים והיתרות נשמרים בקובץ מקומי. כשמפעילים חיבור לשירות חיצוני, סוג
-                המידע שעובר תלוי בחיבור שבחרתם.
-              </p>
-            </div>
-            <div class="boundary-map" data-reveal role="group" aria-labelledby="boundary-title">
-              <h3 id="boundary-title">מה נכנס למחשב ומה יוצא ממנו</h3>
-              <div class="privacy-map-layout">
-                <div class="privacy-device">
-                  <p><strong>המחשב שלכם</strong><span>מסד הנתונים המקומי</span></p>
-                  <div class="desk" aria-hidden="true">
-                    <div class="desk-display">
-                      <div
-                        class="desk-screen crop"
-                        style="--cx: 70; --cy: 0; --cw: 1075; --ch: 672"
-                      >
-                        <img
-                          src="assets/shots/he/home.webp"
-                          width="1440"
-                          height="900"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div class="desk-chin"></div>
-                    </div>
-                    <div class="desk-stand"></div>
-                  </div>
-                </div>
-                <span class="privacy-wires" aria-hidden="true"
-                  ><svg viewBox="0 0 72 400" preserveAspectRatio="none" focusable="false">
-                    <g class="wire-track">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-out">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-in">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                    </g></svg
-                ></span>
-                <ul class="privacy-services" role="list">
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3l9 5H3z" />
-                      </svg>
-                      <strong>בנק</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div><strong>פרטי כניסה בסנכרון ישיר</strong><span>מהמחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>תנועות ויתרות</strong><span>למחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z" />
-                        <path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" />
-                      </svg>
-                      <strong>AI בענן</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div><strong>תנועות לסיווג</strong><span>מהמחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>הצעות לסיווג</strong><span>למחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M22 3L2 11l7 3 3 7 3-6 5 4z" />
-                        <path d="M9 14l11-11" />
-                      </svg>
-                      <strong>טלגרם</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div><strong>סיכומים והתראות</strong><span>מהמחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>פקודות לבוט</strong><span>למחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M7 17H6a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8a4.5 4.5 0 0 1 1 9h-1" />
-                        <path d="M12 20v-8m-3 3 3-3 3 3" />
-                      </svg>
-                      <strong>גיבוי בענן</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div><strong>קובץ גיבוי מוצפן</strong><span>מהמחשב</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <details class="privacy-details">
-              <summary>פרטים על אחסון, חיבורים ועדכונים</summary>
-              <ul class="ledger">
-                <li>
-                  <b>התנועות, התקציבים והיתרות</b
-                  ><span>שמורים על המחשב שלכם, בקובץ מסד נתונים אחד</span
-                  ><em class="stay">נשאר בבית</em>
-                </li>
-                <li>
-                  <b>סיסמאות הבנק</b
-                  ><span>מוצפנות ב-AES-256-GCM, ונשלחות רק לאתר של הבנק עצמו בזמן סנכרון ישיר</span
-                  ><em class="opt">רק מול הבנק</em>
-                </li>
-                <li>
-                  <b>תנועות לסיווג</b
-                  ><span>לספק ה-AI בענן שבחרתם. עם Ollama או בלי AI, שום דבר לא יוצא</span
-                  ><em class="opt">אם בחרתם</em>
-                </li>
-                <li>
-                  <b>סיכומים והתראות</b> <span>לטלגרם, אם חיברתם את הבוט</span
-                  ><em class="opt">אם בחרתם</em>
-                </li>
-                <li>
-                  <b>גיבוי מוצפן</b
-                  ><span
-                    >לתיקייה ש-Google Drive, ‏OneDrive, ‏Dropbox או iCloud מסנכרנים, ונפתח רק עם
-                    הסיסמה שלכם</span
-                  ><em class="opt">אם בחרתם</em>
-                </li>
-                <li>
-                  <b>שערי שוק</b
-                  ><span
-                    >רק הסימול או שם הסדרה, ל-Yahoo Finance ולאתרי מידע ציבורי, אם אתם עוקבים אחרי
-                    השקעות</span
-                  ><em class="opt">אם בחרתם</em>
-                </li>
-                <li>
-                  <b>בדיקת עדכונים</b> <span>שואלת את GitHub אם יש גרסה חדשה, ואפשר לכבות</span
-                  ><em class="opt">פעיל כברירת מחדל</em>
-                </li>
-                <li>
-                  <b>ספירת שימוש</b
-                  ><span>פעימה יומית אחת: מזהה התקנה אקראי, גרסה, סוג התקנה והאם זו הפעימה הראשונה. בלי IP, מערכת הפעלה, חשבון או סכומים, ואפשר לכבות</span
-                  ><em class="opt">פעיל כברירת מחדל</em>
-                </li>
-              </ul>
-            </details>
-            <ul class="facts">
-              <li>
-                <h3>נעילה</h3>
-                <p>
-                  סיסמה או קוד PIN, וגם passkey עם אימות מהמכשיר, בדפדפן ובמכשיר שתומכים בזה.
-                  כשהאפליקציה נעולה, מפתח ההצפנה לא נשמר על הדיסק בלעדיהם.
-                </p>
-              </li>
-              <li>
-                <h3>קוד פתוח שאפשר לבדוק</h3>
-                <p>כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות.</p>
-              </li>
-              <li>
-                <h3>שלכם לקחת או למחוק</h3>
-                <p>ייצוא מלא, גיבוי ושחזור אוטומטיים, וגיבוי לפני כל שינוי במבנה מסד הנתונים.</p>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- The price block is the one build-trust renders on pricing.html; keep the two in step. -->
-        <section id="price">
-          <div class="wrap">
-            <div class="head-center"><h2>כמה זה עולה</h2></div>
-            <section class="price-hero" aria-label="המחיר של Penny">
-    <div class="price-own"><p class="price-figure">0 ₪</p><p class="price-own-note">לשנה, לכל משק הבית. בלי מנוי, בלי כרטיס אשראי ובלי הרשמה.</p><a class="btn btn-primary" href="install.html">הורדה בחינם</a></div>
-    <div class="price-others"><h2>מחיר לשנה באפליקציות בתשלום</h2><ul><li><span class="price-name">RiseUp</span><span class="price-bar" aria-hidden="true"><i style="inline-size:100%"></i></span><b>528 ₪</b></li><li><span class="price-name">Moneytor <small>פרימיום</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:93%"></i></span><b>490 ₪</b></li><li><span class="price-name">FamilyBiz <small>פרימיום</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:66%"></i></span><b>349.90 ₪</b></li><li><span class="price-name">Shavve <small>Pro</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:38%"></i></span><b>199 ₪</b></li></ul><p class="price-note">נבדק ב-22 בנובמבר 2026, לפי המחירון באתר של כל שירות. לחלק מהשירותים יש גם מסלול חינמי מוגבל, ויש שירותים חינמיים נוספים. <a href="compare.html">להשוואה המלאה</a></p></div>
-  </section>
-          </div>
-        </section>
-      </div>
-
-      <div class="chapter ch-5">
-        <section id="start">
-          <div class="wrap">
-            <div class="head" data-reveal>
-              <h2>מהורדה ועד תמונה מלאה, בשלושה צעדים.</h2>
-              <p>בלי הרשמה, בלי חשבון ובלי טרמינל.</p>
-            </div>
-            <ol class="steps">
-              <li>
-                <h3>מורידים ומתקינים</h3>
-                <p>קובץ התקנה אחד ל-Windows או ל-Mac. מריצים אותו, וזה כבר על המחשב שלכם.</p>
-              </li>
-              <li>
-                <h3>מחברים את הכסף</h3>
-                <p>
-                  בנקים וכרטיסי אשראי בסנכרון אוטומטי, או קובץ Excel או CSV. היכרות קצרה מלווה אתכם
-                  בפעם הראשונה.
-                </p>
-              </li>
-              <li>
-                <h3>רואים את התמונה</h3>
-                <p>
-                  לאן הלך הכסף, כמה יישאר בסוף החודש ומה צפוי בהמשך, מתעדכן כל יום. נכסים, הלוואות
-                  והעסק מצטרפים מתי שתרצו.
-                </p>
-              </li>
-            </ol>
-            <div class="cta after">
-              <a
-                class="btn btn-lg start-download"
-                href="install.html"
-                data-download-open
-                aria-haspopup="dialog"
-                aria-controls="download-dialog"
-                ><svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                >הורדה</a
-              ><a class="btn btn-ghost" href="install.html">להוראות ההתקנה המלאות</a>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
-        <div class="shot-dialog-bar">
-          <h2 id="shot-title">צילום מסך מהמוצר</h2>
-          <button type="button" class="shot-size" data-shot-size aria-pressed="false">
-            גודל מקורי
-          </button>
-          <form method="dialog">
-            <button type="submit" class="tests-close" aria-label="סגירת צילום המסך" autofocus>
-              ×
-            </button>
-          </form>
-        </div>
-        <div class="shot-frame" role="region" tabindex="0" aria-label="צילום מסך מהמוצר" dir="ltr">
-          <img alt="" />
-        </div>
-      </dialog>
-      <dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-title">
-        <div class="policy-sheet">
-          <header class="policy-header">
-            <div>
-              <p>פוליסה לדוגמה</p>
-              <h2 id="policy-title">ביטוח דירה</h2>
-            </div>
-            <form method="dialog">
-              <button type="submit" class="tests-close" aria-label="סגירת הפוליסה" autofocus>
-                ×
-              </button>
+      <section class="fees" id="fees" aria-labelledby="h-fees">
+        <div class="wrap">
+          <h2 id="h-fees">כמה עולים לכם דמי הניהול?</h2>
+          <div class="calc">
+            <form>
+              <label for="f-b">הצבירה היום<output id="o-b" for="f-b">₪300,000</output></label><input id="f-b" type="range" min="50000" max="1500000" step="10000" value="300000">
+              <label for="f-f">דמי ניהול שנתיים מהצבירה<output id="o-f" for="f-f">0.50%</output></label><input id="f-f" type="range" min="0.05" max="1.05" step="0.01" value="0.5">
+              <label for="f-y">שנים עד הפרישה<output id="o-y" for="f-y">25</output></label><input id="f-y" type="range" min="5" max="35" step="1" value="25">
             </form>
-          </header>
-          <dl class="policy-fields">
-            <div>
-              <dt>כיסוי</dt>
-              <dd>מבנה ותכולה</dd>
+            <div class="result">
+              <p>ירדו מהחיסכון שלכם</p>
+              <strong class="lost" dir="ltr">₪90,777</strong>
+              <svg class="curve" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true"><path class="gap"/><path class="gross"/><path class="net"/></svg>
+              <div class="ends"><span>בלי דמי ניהול <b id="o-g" dir="ltr">₪799,751</b></span><span>אחרי דמי ניהול <b id="o-n" dir="ltr">₪708,973</b></span></div>
             </div>
-            <div>
-              <dt>השתתפות עצמית</dt>
-              <dd dir="ltr">₪750</dd>
+          </div>
+          <p class="note">הנחה: תשואה של 4% בשנה לפני דמי ניהול, בלי הפקדות חדשות. המחשה בלבד, לא ייעוץ. <a href="calculators.html">לכל 36 המחשבונים</a></p>
+        </div>
+      </section>
+
+      <section class="inside" id="demo" aria-labelledby="h-in">
+        <h2 id="h-in">מה מחכה בפנים</h2>
+        <div class="stack">
+          <article class="panel p-sort">
+            <div class="panel-copy"><h3>לאן הלך הכסף</h3><p>כל תנועה מקבלת שם ברור וקטגוריה, ואפשר ללמד את האפליקציה כללים משלכם.</p><a class="link" href="feature-transactions-rules.html">תנועות וכללים<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="sort">
+              <ul>
+              <li style="--i:0"><img src="assets/logos/shufersal.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>שופרסל</b><s aria-hidden="true" dir="ltr">SHUFERSAL DEAL 0342</s></span><em class="c0">מצרכים</em><strong dir="ltr">₪412.30</strong></li>
+              <li style="--i:1"><img src="assets/logos/paz.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>פז</b><s aria-hidden="true" dir="ltr">PAZ YELLOW TLV 118</s></span><em class="c1">דלק</em><strong dir="ltr">₪217.47</strong></li>
+              <li style="--i:2"><img src="assets/logos/super-pharm.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>סופר-פארם</b><s aria-hidden="true" dir="ltr">SUPERPHARM 0071</s></span><em class="c2">פארם</em><strong dir="ltr">₪128.60</strong></li>
+              <li style="--i:3"><img src="assets/logos/netflix.com.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Netflix</b><s aria-hidden="true" dir="ltr">NETFLIX.COM 866</s></span><em class="c3">מנויים</em><strong dir="ltr">₪54.90</strong></li>
+              <li style="--i:4"><img src="assets/logos/aroma.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>ארומה</b><s aria-hidden="true" dir="ltr">AROMA IBN GVIROL</s></span><em class="c4">בתי קפה</em><strong dir="ltr">₪46.00</strong></li>
+              </ul>
+              <div class="split" aria-hidden="true"><i class="c0" style="--i:0;flex:0.48"></i><i class="c1" style="--i:1;flex:0.253"></i><i class="c2" style="--i:2;flex:0.15"></i><i class="c3" style="--i:3;flex:0.064"></i><i class="c4" style="--i:4;flex:0.054"></i></div>
+              <small>נתוני הדגמה</small>
             </div>
-            <div>
-              <dt>חידוש</dt>
-              <dd data-policy-value="renewal"></dd>
+          </article>
+          <article class="panel p-left">
+            <div class="panel-copy"><h3>כמה נשאר החודש</h3><a class="link" href="feature-budgeting.html">תקציב ומעקבים<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="left">
+              <strong class="big" dir="ltr" data-from="18000" data-to="12106">₪12,106</strong>
+              <div class="gauge" aria-hidden="true"><i></i></div>
+              <ul>
+              <li style="--i:0;--v:0.279"><span>מצרכים</span><b>₪781 מתוך ₪2,800</b><u aria-hidden="true"><i></i></u></li>
+              <li style="--i:1;--v:0.171"><span>מסעדות</span><b>₪154 מתוך ₪900</b><u aria-hidden="true"><i></i></u></li>
+              <li class="over" style="--i:2;--v:1"><span>ביגוד והנעלה</span><b>₪1,243 מתוך ₪600</b><u aria-hidden="true"><i></i></u></li>
+              </ul>
+              <small>הוצאתם ₪5,894 מתקציב של ₪18,000. נתוני הדגמה</small>
             </div>
-            <div>
-              <dt>פרמיה שנתית</dt>
-              <dd dir="ltr" data-policy-value="premium"></dd>
+          </article>
+          <article class="panel p-next">
+            <div class="panel-copy"><h3>מה צפוי בהמשך</h3><p>היתרה ב-90 הימים הקרובים, כולל חיובי האשראי שבדרך. גררו לאורך הקו.</p><a class="link" href="feature-forecasts-insights.html">תחזיות ותובנות<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="next">
+              <output class="tip" for="day"><b dir="ltr"></b><span></span></output>
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#8fb0ea" stop-opacity=".42"/><stop offset="1" stop-color="#8fb0ea" stop-opacity="0"/></linearGradient></defs><path class="area" fill="url(#g)"/><path class="line"/></svg>
+              <i class="dot" aria-hidden="true"></i>
+              <input id="day" type="range" min="0" max="89" value="21" dir="ltr" aria-label="יום בתחזית">
+              <small>נתוני הדגמה</small>
             </div>
-          </dl>
+          </article>
         </div>
-      </dialog>
-      <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-        <div class="download-head">
-          <div>
-            <div class="download-title">
-              <h2 id="download-title" tabindex="-1" autofocus>הורדה למחשב</h2>
-              <bdi class="download-ver" dir="ltr" data-release-version>Latest</bdi>
+      </section>
+
+      <section class="life" id="life" aria-labelledby="h-life">
+        <div class="wrap">
+          <h2 id="h-life">לכל שלב בחיים</h2>
+          <p class="lead">בכל שלב האפליקציה פותחת רשימה קצרה של מה שכדאי לסדר עכשיו, עם קישורים למקורות הרשמיים.</p>
+          <div class="life-grid">
+            <div class="life-tabs" role="tablist" aria-orientation="vertical" aria-label="שלבי חיים">
+            <button type="button" role="tab" id="lt-single" aria-controls="lp-single" aria-selected="true">לבד</button>
+            <button type="button" role="tab" id="lt-couple" aria-controls="lp-couple" aria-selected="false" tabindex="-1">זוגות ונשואים</button>
+            <button type="button" role="tab" id="lt-parents" aria-controls="lp-parents" aria-selected="false" tabindex="-1">הורים</button>
+            <button type="button" role="tab" id="lt-lone" aria-controls="lp-lone" aria-selected="false" tabindex="-1">הורים יחידים</button>
+            <button type="button" role="tab" id="lt-freelance" aria-controls="lp-freelance" aria-selected="false" tabindex="-1">עצמאים</button>
+            <button type="button" role="tab" id="lt-retire" aria-controls="lp-retire" aria-selected="false" tabindex="-1">לקראת פרישה</button>
             </div>
-            <p>בחרו גרסה למחשב שלכם.</p>
+            <div class="life-cards">
+            <div class="life-card" role="tabpanel" id="lp-single" aria-labelledby="lt-single">
+              <h3>משכורת אחת מחזיקה את הבית</h3>
+              <ul><li>לפתוח קרן חירום: אין בבית משכורת נוספת שתגבה</li><li>לבדוק שיש כיסוי לאובדן כושר עבודה, בפנסיה או בפוליסה</li><li>לרשום מוטבים בפנסיה ובביטוחים</li><li>לבחור יעד אחד שהוא רק שלכם</li></ul>
+              <a class="link" href="calculators/emergency.html">מחשבון קרן חירום<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-couple" aria-labelledby="lt-couple">
+              <h3>שני חשבונות, תמונה אחת</h3>
+              <ul><li>לשבת יחד על התמונה הכלכלית המלאה</li><li>להחליט: משותף, נפרד או משולב</li><li>לפתוח יעד לחתונה אם מתכננים</li><li>לעדכן מוטבים בפנסיה ובביטוחים</li></ul>
+              <a class="link" href="feature-household-profiles.html">משק הבית והפרופילים<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-parents" aria-labelledby="lt-parents">
+              <h3>מהלידה ועד דמי הכיס</h3>
+              <ul><li>לבדוק את מענק הלידה ואת דמי הלידה</li><li>לוודא שקצבת הילדים נכנסת לחשבון</li><li>לשים בצד לספטמבר ולקייטנות הקיץ</li><li>לסכם דמי כיס קבועים</li></ul>
+              <a class="link" href="learn-kids-savings.html">חיסכון לילדים<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-lone" aria-labelledby="lt-lone">
+              <h3>בדיקת הזכויות מראה מה כדאי לבדוק</h3>
+              <ul><li>מענק לימודים להורים יחידים</li><li>מענק עבודה מוגדל</li><li>הנחה בארנונה</li><li>קדימות במעון יום</li></ul>
+              <a class="link" href="calculators/rights.html">לבדיקת הזכויות<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-freelance" aria-labelledby="lt-freelance">
+              <h3>העסק לחוד, הבית לחוד</h3>
+              <ul><li>להפריד בין הוצאות העסק לבית</li><li>לשים בצד בכל הכנסה למע״מ ולמס</li><li>לקבוע ״משכורת״ קבועה לעצמכם</li><li>לבנות כרית לחודשים חלשים</li></ul>
+              <a class="link" href="docs-splitting-and-business.html">פיצול תנועות ועסק<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-retire" aria-labelledby="lt-retire">
+              <h3>לדעת מראש כמה ייכנס בכל חודש</h3>
+              <ul><li>להוריד את דוח המסלקה ולראות את כל החסכונות</li><li>להשוות דמי ניהול</li><li>לבדוק את גיל הפרישה שלכם</li><li>להעריך כמה תצטרכו בכל חודש</li></ul>
+              <a class="link" href="docs-retirement-tools.html">כלי פרישה<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            </div>
           </div>
-          <button
-            type="button"
-            class="tests-close download-close"
-            data-download-close
-            aria-label="סגירה"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
         </div>
-        <div class="download-options">
-          <a
-            class="download-option"
-            data-os="win"
-            data-arch="x64"
-            data-download-file="win"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"
-                /></svg></span
-            ><span class="download-copy"><b>Windows</b><small>קובץ התקנה</small></span
-            ><bdi class="download-ext" dir="ltr">.exe</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="arm64"
-            data-download-file="mac-arm64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Apple Silicon</span></b
-              ><small>M1 ומעלה</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="x64"
-            data-download-file="mac-x64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Intel</span></b
-              ><small>Mac עם מעבד Intel</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a class="download-option" data-os="linux" href="install.html"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M7 9l4 4-4 4M13 15h4" /></svg></span
-            ><span class="download-copy"><b>Linux ו-Docker</b><small>הוראות התקנה</small></span
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M19 12H5m6-6-6 6 6 6" /></svg></span
-          ></a>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="h-priv">
+        <div class="pin">
+          <div class="wrap">
+            <h2 id="h-priv" class="lit">התנועות, התקציבים והיתרות שמורים על המחשב שלכם, בקובץ אחד. סיסמאות הבנק מוצפנות, ונשלחות רק לאתר של הבנק עצמו.</h2>
+            <p>ספירת השימוש (מזהה התקנה אקראי) ובדיקת העדכונים פעילות כברירת מחדל, ואפשר לכבות אותן. <a href="privacy-security.html">כל מה שיוצא מהמחשב, ומתי</a></p>
+          </div>
         </div>
-        <div class="download-foot">
-          <a class="btn btn-ghost" href="install.html">הוראות התקנה מלאות</a
-          ><span class="download-links"
-            ><a
-              class="download-all"
-              data-download-file="checksums"
-              href="https://github.com/Sergey-Bar/Penny/releases/latest"
-              >סכומי ביקורת <bdi dir="ltr">SHA-256</bdi></a
-            ><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases"
-              >כל הגרסאות ב-GitHub<svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M8 16 16 8M9 8h7v7" /></svg></a
-          ></span>
+      </section>
+
+      <section class="price" id="price" aria-labelledby="h-price">
+        <div class="wrap">
+          <h2 id="h-price"><span class="sr">₪0 לשנה, לכל משק הבית</span><span class="zero" dir="ltr" aria-hidden="true">₪<span class="n">0</span></span></h2>
+          <div class="price-side">
+            <p class="lead">לשנה, לכל משק הבית. בלי מנוי, בלי כרטיס אשראי ובלי הרשמה.</p>
+            <ul class="prices">
+            <li style="--v:1"><span>RiseUp</span><i></i><b dir="ltr">₪528</b></li>
+            <li style="--v:0.928"><span>Moneytor פרימיום</span><i></i><b dir="ltr">₪490</b></li>
+            <li style="--v:0.663"><span>FamilyBiz פרימיום</span><i></i><b dir="ltr">₪349.90</b></li>
+            <li style="--v:0.377"><span>Shavve Pro</span><i></i><b dir="ltr">₪199</b></li>
+            <li class="us" style="--v:0"><span>Penny</span><i></i><b dir="ltr">₪0</b></li>
+            </ul>
+            <p class="note">מחיר לשנה, נבדק ב-22 בנובמבר 2026 לפי המחירון באתר של כל שירות. לחלק מהשירותים יש גם מסלול חינמי. <a href="compare.html">להשוואה המלאה</a></p>
+          </div>
         </div>
-      </dialog>
-      <dialog class="tests-dialog" id="tests-dialog" aria-labelledby="tests-title">
-        <div class="tests-dialog-head">
-          <h2 id="tests-title">מה נבדק בפועל</h2>
-          <button type="button" class="tests-close" data-tests-close aria-label="סגירה">×</button>
-        </div>
-        <div class="tests-grid">
-          <div>
-            <h3>אבטחה וגישה</h3>
-            <p class="test-desc">
-              כותרות אבטחה, מדיניות, פרוקסי, הגנת מארח, גישה מהרשת המקומית, הרשאות ופרטיות.
-            </p>
-            <ul>
-              <li>security-headers</li>
-              <li>security-policy</li>
-              <li>proxy</li>
-              <li>proxy-remote</li>
-              <li>host-guard</li>
-              <li>lan-access</li>
-              <li>user-access</li>
-              <li>access-route</li>
-              <li>privacy</li>
-            </ul>
-          </div>
-          <div>
-            <h3>חוזה API</h3>
-            <p class="test-desc">הסכמי ה-API בין הממשק לשרת המקומי.</p>
-            <ul>
-              <li>api-contract</li>
-            </ul>
-          </div>
-          <div>
-            <h3>ייבוא וסיווג</h3>
-            <p class="test-desc">ייבוא קבצים, מילון בתי עסק ונרמול שמות סוחרים.</p>
-            <ul>
-              <li>import-*</li>
-              <li>merchant-dictionary</li>
-              <li>merchant-normalize-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>עבודות וסנכרון</h3>
-            <p class="test-desc">תור עבודות, עיבוד לאחר סנכרון, תזמון, נעילה ותזמון סנכרון.</p>
-            <ul>
-              <li>jobs-queue</li>
-              <li>sync-post-process</li>
-              <li>scheduler-core</li>
-              <li>sync-lock</li>
-              <li>sync-schedule</li>
-            </ul>
-          </div>
-          <div>
-            <h3>תובנות</h3>
-            <p class="test-desc">שער התובנות ונרמול נתוני סוחרים.</p>
-            <ul>
-              <li>intelligence-gate</li>
-              <li>merchant-normalize-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>תשתית ונתונים</h3>
-            <p class="test-desc">מיגרציית הנתונים, שלמות, אידמפוטנטיות, חוזה כספי וגיבוי.</p>
-            <ul>
-              <li>backend-v2-migration</li>
-              <li>integrity</li>
-              <li>idempotency</li>
-              <li>money-contract</li>
-              <li>hourly-backup</li>
-            </ul>
-          </div>
-          <div>
-            <h3>PIP, AI ו-MCP</h3>
-            <p class="test-desc">
-              מחשבוני PIP, מתכנן, אימות, כלים, תשובות, הודעות, אינטגרציה, ספק AI, נתיב וגישה מרחוק.
-            </p>
-            <ul>
-              <li>pip-migration</li>
-              <li>pip-calculators</li>
-              <li>pip-planner</li>
-              <li>pip-verifier</li>
-              <li>pip-tools</li>
-              <li>pip-answers</li>
-              <li>pip-messages</li>
-              <li>pip-integration</li>
-              <li>pip-agent-provider</li>
-              <li>pip-route</li>
-              <li>pip-remote-access</li>
-            </ul>
-          </div>
-          <div>
-            <h3>דפדפן וסטטי</h3>
-            <p class="test-desc">בדיקות E2E בדפדפן, ESLint, בניית Next ובניית האתר.</p>
-            <ul>
-              <li>Playwright e2e</li>
-              <li>ESLint</li>
-              <li>Next build</li>
-              <li>site:build</li>
+      </section>
+
+      <section class="close" id="start" aria-labelledby="h-close">
+        <div class="pin">
+          <div class="half r" aria-hidden="true"><i></i></div>
+          <div class="half l" aria-hidden="true"><i></i></div>
+          <div class="close-in">
+            <h2 id="h-close">הכסף שלכם. המחשב שלכם.</h2>
+            <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה בחינם<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            <p>קוד פתוח ברישיון MIT. <a href="https://github.com/Sergey-Bar/Penny">לקוד ב-GitHub</a></p>
+            <ul class="proof" data-gh-stats aria-label="Penny במספרים">
+              <li><a href="https://github.com/Sergey-Bar/Penny/releases"><b data-gh="downloads">447</b> <span>הורדות</span></a></li>
+              <li><a href="about.html#contributors"><b data-gh="contributors">9</b> <span>תורמים</span></a></li>
+              <li><a href="privacy.html"><b data-usage="households30d" data-early>אין נתונים עדיין</b> <span>משקי בית פעילים (30 יום)</span></a></li>
             </ul>
           </div>
         </div>
-        <p class="tests-note">
-          הפירוט לפי 40 חבילות הבדיקה ב<a href="https://github.com/Sergey-Bar/Penny/tree/main/tests"
-            >tests/</a
-          >
-          וב<a href="https://github.com/Sergey-Bar/Penny/tree/main/e2e">e2e/</a>.
-        </p>
-      </dialog>
+      </section>
     </main>
 
     <footer>
@@ -2203,17 +490,13 @@
         </div>
       </div>
     </footer>
+<dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title"><div class="download-head"><div><div class="download-title"><h2 id="download-title" tabindex="-1" autofocus>הורדה למחשב</h2><bdi class="download-ver" dir="ltr" data-release-version>Latest</bdi></div><p>בחרו גרסה למחשב שלכם.</p></div><button type="button" class="tests-close download-close" data-download-close aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="download-options"><a class="download-option" data-os="win" data-arch="x64" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg></span><span class="download-copy"><b>Windows</b><small>קובץ התקנה</small></span><bdi class="download-ext" dir="ltr">.exe</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="arm64" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Apple Silicon</span></b><small>M1 ומעלה</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="x64" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Intel</span></b><small>Mac עם מעבד Intel</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="linux" href="install.html"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg></span><span class="download-copy"><b>Linux ו-Docker</b><small>הוראות התקנה</small></span><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a></div><div class="download-foot"><a class="btn btn-ghost" href="install.html">הוראות התקנה מלאות</a><span class="download-links"><a class="download-all" data-download-file="checksums" href="https://github.com/Sergey-Bar/Penny/releases/latest">סכומי ביקורת <bdi dir="ltr">SHA-256</bdi></a><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases">כל הגרסאות ב-GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></span></div></dialog>
 
+    <script type="module" src="assets/site-chrome.js?v=4"></script>
     <script type="module" src="theme.js?v=0.5.0-29"></script>
-    <script type="module" src="assets/hub-map.js?v=0.5.0-43"></script>
-    <script type="module" src="site.js?v=1.2.0-2"></script>
-    <script type="module" src="assets/reveal.js?v=0.5.0-53"></script>
-    <script type="module" src="assets/life-preview.js?v=14"></script>
-    <script type="module" src="assets/showcase.js?v=31-poc"></script>
-    <script type="module" src="assets/hub-live.js?v=0.5.0-44-poc"></script>
-    <script type="module" src="os-lead.js"></script>
+    <script type="module" src="site.js?v=1.3.0"></script>
     <script type="module" src="gh-stats.js?v=7"></script>
     <script type="module" src="usage-stats.js?v=1"></script>
-    <script type="module" src="poc-home.js"></script>
+    <script type="module" src="assets/site-home.js?v=1"></script>
   </body>
 </html>

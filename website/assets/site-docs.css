@@ -24,7 +24,7 @@
 .dx-entry h2 {
   margin: 4px 0 8px;
   font-size: clamp(24px, 2.6vw, 32px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
@@ -49,7 +49,7 @@
   margin: 0;
   color: var(--brand-fg);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 .dx-search-band {
@@ -154,7 +154,7 @@
 .dx-path h3 {
   margin: 0 0 6px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .dx-path p {
@@ -192,7 +192,7 @@
 .dx-group-head h2 {
   margin: 0 0 6px;
   font-size: clamp(24px, 2.6vw, 32px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -225,7 +225,7 @@
   margin: 0 0 8px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
@@ -272,7 +272,7 @@
   display: block;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-more-link p {
   margin: 4px 0 0;
@@ -309,7 +309,7 @@
   min-height: 44px;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .dx-side-group {
@@ -320,7 +320,7 @@
   margin: 0 0 6px;
   color: var(--ink-3);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 .dx-side-group ul {
@@ -405,7 +405,7 @@
   min-height: 40px;
   color: var(--ink-3);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 .dx-toc ol {
@@ -507,7 +507,7 @@
 .dx-sec h2 {
   margin: 0 0 12px;
   font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.025em;
 }
@@ -571,7 +571,7 @@
   background: color-mix(in srgb, var(--ink) 3%, var(--surface));
   color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-table tbody th {
   color: var(--ink);
@@ -599,7 +599,7 @@
   margin-bottom: 2px;
   color: var(--dx-c);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 .dx-note {
@@ -623,7 +623,7 @@
   margin: 0 0 8px;
   color: var(--ink);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-example p {
   max-width: 66ch;
@@ -670,7 +670,7 @@
 .dx-sources h2 {
   margin: 0 0 10px;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-sources .ticks {
   margin: 0;
@@ -700,7 +700,7 @@
 .dx-compare-docs > .wrap > h2 {
   margin: 0 0 16px;
   font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .dx-related-band {
@@ -711,7 +711,7 @@
 .dx-related-band > .wrap > h2 {
   margin: 0 0 16px;
   font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .dx-related-band #related {
@@ -880,7 +880,7 @@
 .dx-result .dx-kind {
   color: var(--brand-fg);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -895,7 +895,7 @@
   margin-bottom: 8px;
   color: var(--brand-fg);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -940,7 +940,7 @@
 .dx-guide-group > h3 {
   margin: 0 0 4px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .dx-guide-group > p {
@@ -960,7 +960,7 @@
   align-items: baseline;
   margin: 0 0 12px;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .dx-topic .faq {
@@ -975,7 +975,7 @@
 .dx-glossary-block > h3 {
   margin: 0 0 4px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-glossary-block .dx-table {
   margin-top: 10px;
@@ -993,7 +993,7 @@
 .dx-quick h2 {
   margin: 6px 0 8px;
   font-size: clamp(28px, 3.2vw, 40px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
@@ -1024,7 +1024,7 @@
 .dx-tldr h3 {
   margin: 0 0 12px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-tldr .ticks {
   margin: 0;
@@ -1068,12 +1068,12 @@
   background: var(--brand);
   color: var(--brand-fg);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dx-steps h3 {
   margin: 0 0 3px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .dx-steps p {
@@ -1093,7 +1093,7 @@
   align-self: center;
   color: var(--brand-fg);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1192,6 +1192,9 @@
   color: var(--ink-2);
   font-size: clamp(17px, 1.4vw, 20px);
   line-height: 1.6;
+}
+.kb-not + .kb-hero-cta {
+  margin-top: 24px;
 }
 .kb-hero-cta {
   display: flex;
@@ -1341,7 +1344,7 @@
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink-2);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.6;
   text-align: center;
 }
@@ -1401,7 +1404,7 @@
   display: block;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .kb-browse-card small {
   display: block;
@@ -1742,7 +1745,7 @@ body:has(.fq) .kb-bar {
 .learn-sec h2 {
   margin: 0 0 10px;
   font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.02em;
 }
@@ -1763,7 +1766,7 @@ body:has(.fq) .kb-bar {
   margin: 0 0 6px;
   color: var(--brand-fg);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1845,7 +1848,7 @@ body:has(.fq) .kb-bar {
 .kb-principles h3 {
   margin: 0 0 6px;
   font-size: 16px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .kb-principles p {
   margin: 0;
@@ -1861,7 +1864,7 @@ body:has(.fq) .kb-bar {
 .kb-not h3 {
   margin: 0 0 10px;
   font-size: 18px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .kb-flow ol {

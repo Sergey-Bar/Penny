@@ -37,8 +37,8 @@ export function TwoFactorSection({
   const supportsProgrammatic = Boolean(info.supportsProgrammaticTwoFactor);
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+    <div className="space-y-3 rounded-2xl bg-muted/30 p-4">
+      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5" />
         {t("twoFaTitle")}
       </div>

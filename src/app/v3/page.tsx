@@ -305,7 +305,7 @@ export default async function V3TodayPage() {
 function Card({ label, value, tone = false }: { label: string; value: string; tone?: boolean }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums">
         <Money value={Number(value)} tone={tone} />
       </p>

@@ -1,7 +1,8 @@
 "use client";
 
 import { MerchantMark } from "@/components/transactions/merchant-mark";
-import { CategoryChip } from "@/components/transactions/category-chip";
+import { CategoryIcon } from "@/components/ui/category-icon";
+import { merchantMark } from "@/lib/merchant-mark";
 import { CategoryPicker } from "@/components/dashboard/category-picker";
 import { IconButton } from "@/components/ui/icon-button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { TagChips } from "@/components/transactions/tag-chips";
 import { OwnerPicker } from "@/components/transactions/owner-picker";
 import { deleteWithUndo, isManualTxn } from "@/components/transactions/transaction-sheet";
 import { foreignAmount, signedShekels } from "@/lib/money";
-import { translateCategoryName } from "@/lib/i18n-data";
+import { translateCategoryName, translateProviderName } from "@/lib/i18n-data";
 import { cn } from "@/lib/utils";
 import { Check, Eye, EyeOff, HelpCircle, MoreHorizontal, Trash2 } from "lucide-react";
 import type { TransactionWithCategory } from "@/lib/types";
@@ -34,6 +35,7 @@ export function TransactionsRow({
     tManual,
     tTags,
     tCat,
+    tBanks,
     tSettingsCat,
     locale,
     selected,
@@ -56,8 +58,10 @@ export function TransactionsRow({
     setSplit,
     otherKinds,
     queryClient,
-    dayLabel,
+    rowDate,
+    categories,
   } = table;
+  const date = rowDate(txn.date);
   const isIncome = txn.chargedAmount > 0;
   // Income green with "+"; spending is plain text with "−" (a month of spending should not read as
   // a page of errors; red is kept for things that are wrong); transfers muted.
@@ -90,14 +94,11 @@ export function TransactionsRow({
         }
         createLabel={tSettingsCat("newCategoryButton")}
         trigger={
-          <CategoryChip
-            color={txn.allocations?.length ? null : txn.categoryColor}
-            className="cursor-pointer transition-shadow hover:ring-1 hover:ring-current/40"
-          >
+          <span className="cursor-pointer truncate rounded-sm hover:text-foreground hover:underline">
             {txn.allocations?.length
               ? t("splitCount", { count: txn.allocations.length })
               : categoryName}
-          </CategoryChip>
+          </span>
         }
       />
       {txn.needsReview && (
@@ -122,7 +123,7 @@ export function TransactionsRow({
       key={txn.id}
       data-state={isSelected ? "selected" : undefined}
       className={cn(
-        "group/row transition-colors duration-200 hover:bg-muted/50",
+        "group/row transition-colors duration-150 hover:bg-hover",
         onEdit && "cursor-pointer",
         txn.isExcluded && "opacity-50",
       )}
@@ -140,40 +141,56 @@ export function TransactionsRow({
           : undefined
       }
     >
-      <TableCell className="max-lg:px-0.5 max-lg:pt-3.5 max-lg:align-top">
-        {/* A 36px tap area around the 16px box. */}
-        <label className="tap-target inline-grid size-[36px] cursor-pointer place-items-center lg:size-7">
-          <input
-            className="size-4"
-            type="checkbox"
-            aria-label={t("selectRow", { name: txn.description })}
-            disabled={editing || isFetching}
-            checked={isSelected}
-            onChange={(e) =>
-              setSelected(
-                e.target.checked ? [...selected, txn.id] : selected.filter((id) => id !== txn.id),
-              )
-            }
-          />
-        </label>
-      </TableCell>
-      <TableCell className="whitespace-normal [overflow-wrap:anywhere] max-lg:w-full max-lg:px-0.5 lg:min-w-[11rem]">
-        {/* Below lg the amount rides on the name line (iOS list style) instead of its own column, so nothing clips at 320px. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <MerchantMark name={txn.description} size={36} />
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <TableCell className="w-full max-w-0 rounded-s-2xl px-2 py-2.5 whitespace-normal [overflow-wrap:anywhere]">
+        <div className="flex min-w-0 items-center gap-3.5">
+          {/* The logo is also the row's checkbox: it shows on hover, on focus, and on every row once one is picked.
+              On touch, a tap on the logo picks the row. */}
+          <span className="relative size-11 shrink-0">
+            {merchantMark(txn.description).logo ? (
+              <MerchantMark name={txn.description} size={44} />
+            ) : (
+              <CategoryIcon
+                icon={categories.find((c) => c.id === txn.categoryId)?.icon}
+                color={txn.categoryColor ?? "var(--muted-foreground)"}
+                size="lg"
+              />
+            )}
+            <label
+              className={cn(
+                "absolute inset-0 grid cursor-pointer place-items-center rounded-full border border-interactive bg-card transition-opacity duration-150 has-focus-visible:opacity-100",
+                selected.length === 0 &&
+                  "opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100",
+              )}
+            >
+              <input
+                className="size-4"
+                type="checkbox"
+                aria-label={t("selectRow", { name: txn.description })}
+                disabled={editing || isFetching}
+                checked={isSelected}
+                onChange={(e) =>
+                  setSelected(
+                    e.target.checked
+                      ? [...selected, txn.id]
+                      : selected.filter((id) => id !== txn.id),
+                  )
+                }
+              />
+            </label>
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
               {onEdit ? (
                 <button
                   type="button"
-                  className="min-h-11 text-start text-footnote font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:min-h-0"
+                  className="min-w-0 text-start text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
                   aria-label={tManual("editRow", { name: txn.description })}
                   onClick={() => onEdit(txn)}
                 >
                   {txn.description}
                 </button>
               ) : (
-                <div className="font-medium">{txn.description}</div>
+                <div className="text-sm font-medium">{txn.description}</div>
               )}
               {isManualTxn(txn) && (
                 <Badge variant="outline" className="text-xs font-normal">
@@ -203,101 +220,70 @@ export function TransactionsRow({
                 </span>
               )}
               {onTagClick && (
-                <span className="contents xl:hidden">
-                  {/* From xl tags get their own column. */}
-                  {/* "Add tag" shows on row hover or keyboard focus; on touch and below lg only for a selected row (the edit sheet has tags too), so it never widens a phone row. */}
-                  <TagChips
-                    id={txn.id}
-                    tags={txn.tags ?? []}
-                    allTags={allTags}
-                    onFilter={onTagClick}
-                    className="mt-0"
-                    addClassName="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100 max-lg:hidden [@media(hover:none)]:hidden max-lg:group-data-[state=selected]/row:inline-flex [@media(hover:none)]:group-data-[state=selected]/row:inline-flex"
-                  />
-                </span>
+                // "Add tag" shows on hover or keyboard focus; on touch only for a picked row (the edit sheet has tags too).
+                <TagChips
+                  id={txn.id}
+                  tags={txn.tags ?? []}
+                  allTags={allTags}
+                  onFilter={onTagClick}
+                  className="mt-0"
+                  addClassName="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100 max-lg:hidden [@media(hover:none)]:hidden max-lg:group-data-[state=selected]/row:inline-flex [@media(hover:none)]:group-data-[state=selected]/row:inline-flex"
+                />
               )}
             </div>
-          </div>
-          <span
-            className={cn(
-              "flex flex-wrap items-baseline justify-end font-medium leading-[2.75rem] tabular-nums lg:hidden",
-              amountTone,
+            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-footnote text-muted-foreground">
+              {date && (
+                <>
+                  <span className="tabular-nums">{date}</span>
+                  <span aria-hidden>·</span>
+                </>
+              )}
+              {categoryControl}
+              <span aria-hidden className="max-lg:hidden">
+                ·
+              </span>
+              <span className="min-w-0 truncate max-lg:hidden">
+                {txn.accountLabel?.trim() ||
+                  translateProviderName(txn.provider, txn.provider, tBanks)}
+              </span>
+              {txn.type === "installments" && txn.installmentNumber && txn.installmentTotal && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {t("rowInstallment", {
+                      n: txn.installmentNumber,
+                      total: txn.installmentTotal,
+                    })}
+                  </span>
+                </>
+              )}
+            </div>
+            {txn.memo && <div className="text-footnote text-muted-foreground">{txn.memo}</div>}
+            {/* Whose it is: a question for a picked row, not for every row of the list. The edit sheet asks it too. */}
+            {isSelected && members.length >= 2 && (
+              <div className="mt-1.5">
+                <OwnerPicker
+                  label={tTags("ownerLabel")}
+                  value={txn.owner ?? null}
+                  fallback={accountOwners[txn.accountNumber] ?? null}
+                  members={members}
+                  onChange={(owner) => void handleOwnerChange(txn.id, owner)}
+                />
+              </div>
             )}
-          >
-            <span className="whitespace-nowrap">{amount}</span>
-            {foreign && (
-              <bdi className="ms-1 whitespace-nowrap text-xs font-normal leading-5 text-muted-foreground">
-                ({foreign})
-              </bdi>
-            )}
-          </span>
-        </div>
-        {/* One row, two lines, at every width: the name and the amount, then when it was, what
-            kind of spending and which account. Sorting by these lives in the Sort control. */}
-        <div className="-mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-muted-foreground lg:mt-0.5 lg:ps-[46px]">
-          {dayLabel(txn.date)}
-          {categoryControl}
-          <span className="hidden min-w-0 truncate lg:inline">
-            {txn.accountLabel?.trim() || txn.provider}
-          </span>
-        </div>
-        {txn.memo && <div className="text-xs text-muted-foreground">{txn.memo}</div>}
-        {txn.type === "installments" && txn.installmentNumber && txn.installmentTotal && (
-          <div className="text-xs text-muted-foreground">
-            {t("rowInstallment", {
-              n: txn.installmentNumber,
-              total: txn.installmentTotal,
-            })}
           </div>
-        )}
-        {members.length >= 2 && (
-          <div className="mt-1 xl:hidden">
-            <OwnerPicker
-              label={tTags("ownerLabel")}
-              value={txn.owner ?? null}
-              fallback={accountOwners[txn.accountNumber] ?? null}
-              members={members}
-              onChange={(owner) => void handleOwnerChange(txn.id, owner)}
-            />
-          </div>
-        )}
-      </TableCell>
-      <TableCell className="hidden whitespace-normal xl:table-cell">
-        {/* One line, like every other cell: a wrapped tags cell doubled the row's height. */}
-        <div className="flex max-w-[200px] items-center gap-1 overflow-hidden">
-          {members.length >= 2 && (
-            <OwnerPicker
-              label={tTags("ownerLabel")}
-              value={txn.owner ?? null}
-              fallback={accountOwners[txn.accountNumber] ?? null}
-              members={members}
-              onChange={(owner) => void handleOwnerChange(txn.id, owner)}
-            />
-          )}
-          {onTagClick && (
-            <TagChips
-              id={txn.id}
-              tags={txn.tags ?? []}
-              allTags={allTags}
-              onFilter={onTagClick}
-              className="mt-0 flex-nowrap"
-              addClassName="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100"
-            />
-          )}
         </div>
       </TableCell>
       <TableCell
-        className={cn(
-          "hidden whitespace-nowrap text-end font-medium tabular-nums lg:table-cell",
-          amountTone,
-        )}
+        data-money
+        className={cn("px-2 text-end text-sm font-medium tabular-nums", amountTone)}
       >
-        {amount}
+        <bdi>{amount}</bdi>
         {foreign && (
           <bdi className="block text-xs font-normal text-muted-foreground">{foreign}</bdi>
         )}
       </TableCell>
-      <TableCell className="text-end max-lg:px-0 max-lg:align-top">
+      <TableCell className="w-10 rounded-e-2xl px-0 text-end">
         <DropdownMenu>
           <DropdownMenuTrigger
             className="tap-target inline-flex size-[28px] items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground lg:size-7"

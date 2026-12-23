@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Captures the website's clickable demo (website/demo/): every tour screen of the demo household, in Hebrew and
 // English, plus where each sidebar link sits on it, so the tour's hotspots line up with the real app.
-// 1. npm run demo            (made-up household on http://127.0.0.1:3000, or PENNY_DEMO_PORT)
-// 2. node scripts/capture-demo-tour.mjs [base-url]
+// 1. PENNY_DEMO_NOW=2026-12-18 npm run demo   (made-up household on http://127.0.0.1:3000, or PENNY_DEMO_PORT)
+// 2. PENNY_DEMO_NOW=2026-12-18 node scripts/capture-demo-tour.mjs [base-url]
 // Never point it at your own data: it screenshots whatever the server shows.
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +13,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.argv[2] ?? `http://127.0.0.1:${process.env.PENNY_DEMO_PORT ?? 3000}`;
 const OUT = path.join(ROOT, "website", "demo");
+const DAY = process.env.PENNY_DEMO_NOW; // the same pinned day the demo was started with, if any
 const VIEW = { width: 1440, height: 900 };
 
 /** Tour screens, in order; `id` names the image and the step. */
@@ -49,12 +50,10 @@ for (const lang of ["he", "en"]) {
     locale: lang === "he" ? "he-IL" : "en-US",
     reducedMotion: "reduce",
   });
-  // home_view: the tour shows the detailed dashboard, which is no longer what Home opens on.
-  await context.addCookies([
-    { name: "NEXT_LOCALE", value: lang, url: BASE },
-    { name: "home_view", value: "detailed", url: BASE },
-  ]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE }]);
   const page = await context.newPage();
+  if (DAY) await page.clock.install({ time: new Date(`${DAY}T12:00:00Z`) }); // the browser's today matches the server's
+  page.on("dialog", (d) => void d.accept()); // the guide asks "hide for good?"
   // Two profiles: pick the first one, as a person would.
   await page.goto(`${BASE}/profiles`);
   await page
@@ -62,6 +61,13 @@ for (const lang of ["he", "en"]) {
     .first()
     .click();
   await page.waitForURL((u) => !u.pathname.startsWith("/profiles"));
+  // The first-run guide covers the home screen; hide it before shooting.
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: /להסתיר לצמיתות|Dismiss permanently/ })
+    .first()
+    .click({ timeout: 3000 })
+    .catch(() => {});
   fs.mkdirSync(path.join(OUT, lang), { recursive: true });
   hotspots[lang] = {};
   for (const [id, url] of SCREENS) {

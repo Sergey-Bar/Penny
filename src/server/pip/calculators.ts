@@ -91,10 +91,20 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         formulaVersion: 1,
         taxYear: IL.year,
         assumptions: [
-          locale === "he" ? "תושב ישראל, שכיר, חודשי" : "Israeli resident, salaried, monthly",
+          locale === "he"
+            ? "תושב ישראל, שכיר, חודשי"
+            : locale === "fr"
+              ? "Résident israélien, salarié, calcul mensuel"
+              : locale === "ru"
+                ? "Резидент Израиля, работа по найму, расчёт за месяц"
+                : "Israeli resident, salaried, monthly",
           locale === "he"
             ? "ללא הטבות שווי, נקודות מיוחדות או מס יסף"
-            : "No benefits in kind, special credits or surtax",
+            : locale === "fr"
+              ? "Hors avantages en nature, crédits d’impôt spéciaux et surtaxe"
+              : locale === "ru"
+                ? "Без натуральных льгот, особых налоговых баллов и дополнительного налога"
+                : "No benefits in kind, special credits or surtax",
         ],
         inputs: {
           gross: input.gross,
@@ -111,7 +121,15 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
           studyFund: cash(result.studyFund),
           effectiveTaxRate: pct(result.effectiveTaxRate * 100),
         },
-        notes: [locale === "he" ? "הערכה בלבד, לא ייעוץ מס" : "Estimate only, not tax advice"],
+        notes: [
+          locale === "he"
+            ? "הערכה בלבד, לא ייעוץ מס"
+            : locale === "fr"
+              ? "Simple estimation, pas un conseil fiscal"
+              : locale === "ru"
+                ? "Только оценка, не налоговая консультация"
+                : "Estimate only, not tax advice",
+        ],
       };
     }
     case "emergency_fund": {
@@ -124,7 +142,11 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         assumptions: [
           locale === "he"
             ? "קרן חירום לפי חודשי הוצאה"
-            : "Emergency fund measured in months of expenses",
+            : locale === "fr"
+              ? "Épargne de précaution calculée en mois de dépenses"
+              : locale === "ru"
+                ? "Подушка безопасности в месяцах расходов"
+                : "Emergency fund measured in months of expenses",
         ],
         inputs: {
           monthlyExpenses: input.monthlyExpenses,
@@ -150,8 +172,18 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         assumptions: [
           locale === "he"
             ? "תשואה שנתית קבועה, ריבית דריבית חודשית"
-            : "Constant annual return, monthly compounding",
-          locale === "he" ? "ללא מס, דמי ניהול או עמלות" : "No tax, management fees or commissions",
+            : locale === "fr"
+              ? "Rendement annuel constant, capitalisation mensuelle"
+              : locale === "ru"
+                ? "Постоянная годовая доходность, ежемесячная капитализация"
+                : "Constant annual return, monthly compounding",
+          locale === "he"
+            ? "ללא מס, דמי ניהול או עמלות"
+            : locale === "fr"
+              ? "Hors impôts, frais de gestion et commissions"
+              : locale === "ru"
+                ? "Без налогов, платы за управление и комиссий"
+                : "No tax, management fees or commissions",
         ],
         inputs: {
           initial: input.initial,
@@ -181,7 +213,11 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         assumptions: [
           locale === "he"
             ? "הלוואה בריבית קבועה, תשלום חודשי קבוע"
-            : "Fixed-rate loan with a fixed monthly payment",
+            : locale === "fr"
+              ? "Prêt à taux fixe, mensualité fixe"
+              : locale === "ru"
+                ? "Кредит с фиксированной ставкой и постоянным ежемесячным платежом"
+                : "Fixed-rate loan with a fixed monthly payment",
         ],
         inputs: {
           amount: input.amount,
@@ -202,7 +238,11 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
             ? [
                 locale === "he"
                   ? "התשלום החודשי כולל את התוספת"
-                  : "Monthly payment includes the extra amount",
+                  : locale === "fr"
+                    ? "La mensualité inclut le montant supplémentaire"
+                    : locale === "ru"
+                      ? "Ежемесячный платёж включает дополнительную сумму"
+                      : "Monthly payment includes the extra amount",
               ]
             : [],
       };
@@ -220,7 +260,11 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         assumptions: [
           locale === "he"
             ? "מסלול בודד, ריבית קבועה, ללא הצמדה"
-            : "Single track, fixed rate, no indexation",
+            : locale === "fr"
+              ? "Une seule tranche, taux fixe, sans indexation"
+              : locale === "ru"
+                ? "Один трек, фиксированная ставка, без индексации"
+                : "Single track, fixed rate, no indexation",
         ],
         inputs: {
           amount: input.amount,
@@ -235,7 +279,11 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         notes: [
           locale === "he"
             ? "הערכה בלבד, לא הצעה או ייעוץ"
-            : "Estimate only, not an offer or advice",
+            : locale === "fr"
+              ? "Simple estimation, ni offre ni conseil"
+              : locale === "ru"
+                ? "Только оценка, не предложение и не консультация"
+                : "Estimate only, not an offer or advice",
         ],
       };
     }
@@ -253,8 +301,20 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         formulaVersion: 1,
         taxYear: null,
         assumptions: [
-          locale === "he" ? "כלל המשיכה הבטוחה כפי שהוזן" : "Withdrawal rate as entered",
-          locale === "he" ? "תשואה ריאלית קבועה" : "Constant real return",
+          locale === "he"
+            ? "כלל המשיכה הבטוחה כפי שהוזן"
+            : locale === "fr"
+              ? "Taux de retrait tel que saisi"
+              : locale === "ru"
+                ? "Ставка изъятия, как указано"
+                : "Withdrawal rate as entered",
+          locale === "he"
+            ? "תשואה ריאלית קבועה"
+            : locale === "fr"
+              ? "Rendement réel constant"
+              : locale === "ru"
+                ? "Постоянная реальная доходность"
+                : "Constant real return",
         ],
         inputs: {
           monthlySpend: input.monthlySpend,
@@ -270,12 +330,25 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
             eta == null
               ? {
                   value: -1,
-                  formatted: locale === "he" ? "לא בטווח 100 שנה" : "Not within 100 years",
+                  formatted:
+                    locale === "he"
+                      ? "לא בטווח 100 שנה"
+                      : locale === "fr"
+                        ? "Pas dans les 100 ans"
+                        : locale === "ru"
+                          ? "Не в пределах 100 лет"
+                          : "Not within 100 years",
                 }
               : { value: eta, formatted: `${Math.round(eta * 10) / 10}` },
         },
         notes: [
-          locale === "he" ? "הערכה בלבד, לא ייעוץ פנסיוני" : "Estimate only, not pension advice",
+          locale === "he"
+            ? "הערכה בלבד, לא ייעוץ פנסיוני"
+            : locale === "fr"
+              ? "Simple estimation, pas un conseil en matière de retraite"
+              : locale === "ru"
+                ? "Только оценка, не пенсионная консультация"
+                : "Estimate only, not pension advice",
         ],
       };
     }
@@ -286,8 +359,20 @@ export function runCalculator(input: CalculatorInput, locale: PipLocale): Calcul
         formulaVersion: 1,
         taxYear: null,
         assumptions: [
-          locale === "he" ? "הפקדה חודשית קבועה" : "Fixed monthly deposit",
-          locale === "he" ? "תשואה שנתית קבועה" : "Constant annual return",
+          locale === "he"
+            ? "הפקדה חודשית קבועה"
+            : locale === "fr"
+              ? "Versement mensuel fixe"
+              : locale === "ru"
+                ? "Постоянный ежемесячный взнос"
+                : "Fixed monthly deposit",
+          locale === "he"
+            ? "תשואה שנתית קבועה"
+            : locale === "fr"
+              ? "Rendement annuel constant"
+              : locale === "ru"
+                ? "Постоянная годовая доходность"
+                : "Constant annual return",
         ],
         inputs: {
           target: input.target,

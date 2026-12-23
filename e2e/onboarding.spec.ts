@@ -23,12 +23,43 @@ test.describe("first-run onboarding", () => {
     );
 
     await page.getByRole("button", { name: /Let's start/ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Who are you?");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Where are you in life right now?",
+    );
 
     await page.getByRole("button", { name: "Back" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Hi! Let's sort out your money together",
     );
+  });
+
+  test("@p0 one life-stage tap, one setup tap, then the guided tour on Home", async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    await page.goto("/setup");
+    await page.getByRole("button", { name: /Let's start/ }).click();
+    await page.getByRole("radio", { name: "Parents", exact: true }).click();
+    await page.getByRole("button", { name: "One more child" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "How should your data arrive?",
+    );
+    await page.getByRole("button", { name: "Later" }).click();
+    await page.getByRole("button", { name: "Set it all up" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("You're all set");
+
+    const settings = await (await request.get("/api/settings")).json();
+    const roles = settings.household.members.map((m: { role: string }) => m.role);
+    expect(roles).toEqual(["me", "partner", "child", "child"]);
+
+    await page.getByRole("button", { name: "Open my dashboard" }).click();
+    const tour = page.getByRole("dialog", { name: /The menu/ });
+    await expect(tour).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tour).toBeHidden();
+    await expect(page).toHaveURL(`${baseURL}/`);
   });
 
   test("@p0 home sends an unfinished install back to the saved step", async ({
@@ -46,7 +77,7 @@ test.describe("first-run onboarding", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/setup$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "A professional starting point",
+      "Set everything up in one tap",
     );
   });
 

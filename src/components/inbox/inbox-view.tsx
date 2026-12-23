@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -135,7 +136,7 @@ export function InboxView() {
 
         <CardShell label={t("title")} className="h-auto">
           {inbox.isPending ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           ) : inbox.data?.documents.length ? (
             <ul className="divide-y divide-border/60">
               {inbox.data.documents.map((doc) => (
@@ -227,7 +228,7 @@ function ReviewPanel({ id }: { id: number }) {
   if (detailQuery.isPending)
     return (
       <CardShell label={t("review")} className="h-auto">
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <LoadingRows label={t("loading")} />
       </CardShell>
     );
   if (!detail)
@@ -284,7 +285,7 @@ function ReviewPanel({ id }: { id: number }) {
         ) : (
           <>
             {extraction.warnings.length > 0 && (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-caption text-amber-900 dark:text-amber-200">
+              <div className="rounded-xl bg-status-heads-up/10 p-3 text-caption text-status-heads-up">
                 <div className="flex items-center gap-2 font-medium">
                   <ShieldAlert className="size-4" aria-hidden />
                   {t("warnings")}
@@ -332,7 +333,7 @@ function ReviewPanel({ id }: { id: number }) {
                 <p className="text-sm font-medium">
                   {t("transactions", { count: extraction.transactions.length })}
                 </p>
-                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-xl border border-border">
+                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-2xl bg-hover">
                   <table className="w-full text-caption">
                     <thead className="bg-muted/60 text-muted-foreground">
                       <tr>
@@ -348,7 +349,7 @@ function ReviewPanel({ id }: { id: number }) {
                           <td className="max-w-48 truncate px-2 py-1.5">{row.description}</td>
                           <td
                             className={`px-2 py-1.5 text-end tabular-nums ${
-                              row.kind === "income" ? "text-emerald-600" : ""
+                              row.kind === "income" ? "text-status-on-track" : ""
                             }`}
                           >
                             {shekels(
@@ -475,7 +476,7 @@ function ReviewPanel({ id }: { id: number }) {
             </div>
 
             {detail.result && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-caption">
+              <div className="rounded-xl bg-status-on-track/10 p-3 text-caption">
                 <p className="font-medium">{t("applied")}</p>
                 <pre className="mt-1 overflow-auto whitespace-pre-wrap text-muted-foreground">
                   {JSON.stringify(detail.result, null, 2)}

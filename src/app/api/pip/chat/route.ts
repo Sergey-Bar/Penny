@@ -16,10 +16,10 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   threadId: z.number().int().positive().optional(),
   message: z.string().trim().min(1).max(2000),
-  locale: z.enum(["he", "en"]).optional(),
+  locale: z.enum(["he", "en", "ru", "fr"]).optional(),
 });
 
-function localeOf(value: "he" | "en" | undefined): PipLocale {
+function localeOf(value: "he" | "en" | "ru" | "fr" | undefined): PipLocale {
   return value ?? "he";
 }
 
