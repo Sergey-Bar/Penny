@@ -1016,7 +1016,7 @@ a.feat h3 { color: var(--ink-strong); }
 @media (max-width: 620px) {
   .shot img:not([src*="/m-"]) { transform: scale(1.95); }
 }
-:root[data-theme="dark"] img:is([src*="demo/"], [src*="assets/shots/"]) {
+:root[data-theme="dark"] img:is([src*="demo/"], [src*="assets/shots/"]):not([src*="/dark/"]) {
   filter: invert(.94) hue-rotate(180deg);
 }
 .home .proof-tests button { display: grid; justify-items: inherit; text-decoration: none; }

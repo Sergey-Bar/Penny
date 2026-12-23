@@ -125,9 +125,9 @@ function head(lang, page, chrome) {
       : "";
   const dedicatedCss =
     page.layout === "whats-new"
-      ? `\n<link rel="stylesheet" href="${L.up}assets/site-whats-new.css?v=1">`
+      ? `\n<link rel="stylesheet" href="${L.up}assets/site-whats-new.css?v=2">`
       : page.layout === "explainer"
-        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=2">`
+        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=3">`
         : page.slug === "pricing"
           ? `\n<link rel="stylesheet" href="${L.up}assets/site-pricing.css?v=1">`
           : page.slug === "about"
@@ -199,6 +199,18 @@ function trustEnd(lang, page) {
   </div>`;
 }
 
+// The homepage's coins, around a page head's picture.
+const heroCoins = (up) =>
+  [
+    ["coin-gold", 244, 248],
+    ["coin-silver", 146, 176],
+  ]
+    .map(
+      ([name, w, h], i) =>
+        `<img class="ta-coin ta-${i + 1}" src="${up}assets/hero/${name}.webp" alt="" width="${w}" height="${h}">`,
+    )
+    .join("");
+
 function crumbs(lang, page) {
   const c = page[lang];
   return `<nav class="trust-crumbs" aria-label="${esc(UI[lang].breadcrumb)}"><a href="${homeHref()}">${esc(UI[lang].home)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(c.title)}</span></nav>`;
@@ -233,7 +245,7 @@ function trustBody(lang, page) {
   ${crumbs(lang, page)}
   <h1>${esc(c.h1)}</h1>
   <p class="lead">${esc(c.lead)}</p>
-  <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: ${esc(page.version)}</span></p>
+  <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: <bdi>${esc(page.version)}</bdi></span></p>
   ${priceHtml(lang, c)}<aside class="trust-short" aria-label="${esc(UI[lang].inShort)}"><h2>${esc(UI[lang].inShort)}</h2><ul>${c.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>
   ${toc(lang, page)}
   <div class="trust-body">${sectionsHtml(lang, page)}</div>
@@ -368,16 +380,18 @@ function explainerBody(lang, page) {
     )
     .join("");
 
-  return `<main id="main" class="wrap ps-main">
-  ${crumbs(lang, page)}
-  <header class="ps-hero">
-    <div class="ps-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.8 7.5-7 8.8C7.8 19.5 5 16.2 5 12V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-    <div>
+  const up = LANGS[lang].up;
+  return `<main id="main" class="ps-main">
+  <header class="page-head tab-hero ps-hero">
+    <div class="wrap">
+      ${crumbs(lang, page)}
       <h1>${esc(c.h1)}</h1>
       <p class="lead">${esc(c.lead)}</p>
-      <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: ${esc(page.version)}</span></p>
+      <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: <bdi>${esc(page.version)}</bdi></span></p>
+      <div class="tab-art" aria-hidden="true"><img class="ta-vault" src="${up}assets/hero/vault-front.webp" alt="" width="700" height="1041" fetchpriority="high"></div>
     </div>
   </header>
+  <div class="wrap ps-body">
   <section class="ps-quick" aria-labelledby="ps-quick-title">
     <h2 class="sr" id="ps-quick-title">${esc(UI[lang].inShort)}</h2>
     <div class="ps-quick-grid">${quick}</div>
@@ -432,6 +446,7 @@ function explainerBody(lang, page) {
     <a class="btn btn-primary" href="${REPO}/security/advisories/new" rel="noopener">${esc(c.report.cta)}</a>
   </section>
   ${trustEnd(lang, page)}
+  </div>
 </main>`;
 }
 
@@ -450,7 +465,7 @@ function whatsNewBody(lang, page) {
   const tabs = ordered
     .map((r) => {
       const isLatest = r.version === latestVersion;
-      return `<button type="button" class="wn-tab${isLatest ? " is-active" : ""}" id="wn-tab-${r.version}" role="tab" aria-controls="v-${r.version}" aria-selected="${isLatest ? "true" : "false"}"${isLatest ? ' aria-current="true"' : ""} tabindex="${isLatest ? "0" : "-1"}" data-wn-version-tab data-version="${r.version}"><span class="wn-tab-version">${esc(r.version)}</span><time datetime="${r.date}">${r.date}</time>${isLatest ? `<span class="wn-tab-latest">${esc(c.latestBadge)}</span>` : ""}</button>`;
+      return `<button type="button" class="wn-tab${isLatest ? " is-active" : ""}" id="wn-tab-${r.version}" role="tab" aria-controls="v-${r.version}" aria-selected="${isLatest ? "true" : "false"}"${isLatest ? ' aria-current="true"' : ""} tabindex="${isLatest ? "0" : "-1"}" data-wn-version-tab data-version="${r.version}"><bdi class="wn-tab-version">${esc(r.version)}</bdi><time datetime="${r.date}">${r.date}</time>${isLatest ? `<span class="wn-tab-latest">${esc(c.latestBadge)}</span>` : ""}</button>`;
     })
     .join("");
   const panels = ordered
@@ -470,21 +485,26 @@ function whatsNewBody(lang, page) {
           <p class="wn-release-date"><time datetime="${r.date}">${r.date}</time>${isLatest ? `<span class="wn-latest-badge">${esc(c.latestBadge)}</span>` : ""}</p>
         </header>
         <p class="wn-summary">${esc(r.summary)}</p>
-        <h3 class="wn-highlights-title">${esc(c.highlightsTitle.replace("{v}", r.version))}</h3>
+        <h3 class="wn-highlights-title">${esc(c.highlightsTitle).replace("{v}", `<bdi>${r.version}</bdi>`)}</h3>
         <ul class="wn-highlights">${highlights}</ul>
         ${fixes}${notes}
         <p class="wn-details"><a href="${detailsUrl(r.version)}" rel="noopener">${esc(c.detailsLabel)}</a></p>
       </section>`;
     })
     .join("");
-  return `<main id="main" class="wrap wn-main" data-whats-new>
-  ${crumbs(lang, page)}
-  <header class="wn-hero">
+  const up = LANGS[lang].up;
+  return `<main id="main" class="wn-main" data-whats-new>
+  <header class="page-head tab-hero wn-hero">
+    <div class="wrap">
+    ${crumbs(lang, page)}
     <h1>${esc(c.h1)}</h1>
     <p class="lead">${esc(c.lead)}</p>
-    <p class="wn-meta"><span>${esc(UI[lang].version)}: ${esc(latestVersion)}</span><span><time datetime="${latest?.date ?? page.updated}">${latest?.date ?? page.updated}</time></span></p>
+    <p class="wn-meta"><span>${esc(UI[lang].version)}: <bdi>${esc(latestVersion)}</bdi></span><span><time datetime="${latest?.date ?? page.updated}">${latest?.date ?? page.updated}</time></span></p>
     <p class="wn-hero-links"><a href="verify.html">${esc(c.verifyLink)}</a> <span aria-hidden="true">·</span> <a href="${REPO}/blob/main/CHANGELOG.md" rel="noopener">${esc(c.changelogLink)}</a> <span aria-hidden="true">·</span> <a href="${REPO}/releases" rel="noopener">${esc(c.releasesLink)}</a> <span aria-hidden="true">·</span> <a href="whats-new.xml">${esc(c.rssLink)}</a></p>
+    <div class="tab-art wn-art" aria-hidden="true"><span class="wn-num" dir="ltr">${latestVersion.replace(/-(.+)$/, "<small>$1</small>")}</span>${heroCoins(up)}</div>
+    </div>
   </header>
+  <div class="wrap wn-body">
   <div class="wn-layout">
     <aside class="wn-side" aria-label="${esc(c.versionsAria)}">
       <div class="wn-version-list" role="tablist" aria-orientation="vertical" aria-label="${esc(c.versionsAria)}">${tabs}</div>
@@ -496,6 +516,7 @@ function whatsNewBody(lang, page) {
     <div><h2>${esc(c.meaningTitle)}</h2><p>${esc(c.meaningBody)}</p></div>
   </section>
   ${trustEnd(lang, page)}
+  </div>
 </main>`;
 }
 
