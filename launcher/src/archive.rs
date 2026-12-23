@@ -124,7 +124,7 @@ fn extract_tar_zst(archive_path: &Path, destination: &Path) -> Result<(), String
                     let _ = fs::set_permissions(&out_path, fs::Permissions::from_mode(mode & 0o777));
                 }
             }
-            tar::EntryType::HardLink => {
+            tar::EntryType::Link => {
                 let target = entry
                     .link_name()
                     .map_err(|error| error.to_string())?
