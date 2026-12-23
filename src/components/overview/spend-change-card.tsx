@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,9 +44,7 @@ export function SpendChangeCard() {
       }
     >
       {!d ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : !d.hasHistory ? (
         <p className="text-sm text-muted-foreground">
           {t(compare === "year" ? "noYear" : "noMonth")}

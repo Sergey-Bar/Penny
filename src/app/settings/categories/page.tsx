@@ -187,18 +187,15 @@ function CategoriesTab() {
         </div>
 
         {!categories ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground">
             {tc("loading")}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground">
             {t("noMatching")}
           </div>
         ) : (
-          <section
-            aria-label={t("title")}
-            className="overflow-hidden rounded-2xl border border-border bg-card"
-          >
+          <section aria-label={t("title")} className="overflow-hidden rounded-3xl bg-card">
             <p className="border-b border-border px-4 py-2.5 text-xs text-muted-foreground">
               {t("treeCount", { count: filtered.length })}
             </p>

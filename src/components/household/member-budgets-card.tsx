@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations, useLocale } from "next-intl";
@@ -49,7 +50,9 @@ export function MemberBudgetsCard() {
           <Label htmlFor="member-budget-member">{t("member")}</Label>
           <Select value={memberId} onValueChange={(value) => value && setMemberId(value)}>
             <SelectTrigger id="member-budget-member" className="w-56">
-              <SelectValue />
+              <SelectValue>
+                {(v: string) => members.find((m) => m.id === v)?.name ?? ""}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {members.map((member) => (
@@ -62,9 +65,7 @@ export function MemberBudgetsCard() {
         </div>
 
         {isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("loading")}
-          </p>
+          <LoadingRows label={t("loading")} />
         ) : isError ? (
           <div role="alert" className="text-sm">
             <p>{t("loadFailed")}</p>

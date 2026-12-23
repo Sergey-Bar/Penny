@@ -350,7 +350,7 @@ export function CustomGoals() {
             .filter(([, list]) => list.length > 0)
             .map(([section, list]) => (
               <section key={section} aria-label={t(section)} className="mb-4 last:mb-0">
-                <h3 className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-2 text-caption font-semibold text-muted-foreground">
                   {t(section)} · {list.length}
                 </h3>
                 <ul className="space-y-3">
@@ -475,7 +475,7 @@ export function CustomGoals() {
                           </p>
                         )}
                         {trial?.id === g.id && (
-                          <div className="mt-3 space-y-2 rounded-lg border border-dashed border-border p-3">
+                          <div className="mt-3 space-y-2 rounded-xl bg-hover p-3">
                             <p className="text-footnote text-muted-foreground">{t("tryHint")}</p>
                             <div className="grid gap-3 sm:grid-cols-2">
                               <NumberField

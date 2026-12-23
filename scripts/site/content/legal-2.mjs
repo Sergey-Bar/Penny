@@ -4,7 +4,7 @@ const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he,
 const PAGES = [
   P(
     "cookies",
-    "2026-12-16",
+    "2026-12-23",
     "1.0",
     {
       title: "עוגיות ואחסון מקומי",
@@ -24,7 +24,7 @@ const PAGES = [
         },
         {
           h: "האתר: אפס עוגיות",
-          html: '<p>אין עוגיות, אין פיקסלים ואין סקריפטים של צד שלישי למעט קריאה ל-GitHub API. אין באנר כי אין מה להסכים לו.</p><div class="table-scroll"><table><caption>מפתחות מקומיים באתר</caption><thead><tr><th scope="col">מפתח</th><th scope="col">מטרה</th><th scope="col">סוג</th><th scope="col">משך</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>ערכת נושא</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>בחירת שפה</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>עצירת אנימציות</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>הגדרות נגישות באתר</td><td>localStorage</td><td>עד מחיקה</td></tr></tbody></table></div>',
+          html: '<p>אין עוגיות, אין פיקסלים ואין סקריפטים של צד שלישי. אין באנר כי אין מה להסכים לו.</p><div class="table-scroll"><table><caption>מפתחות מקומיים באתר</caption><thead><tr><th scope="col">מפתח</th><th scope="col">מטרה</th><th scope="col">סוג</th><th scope="col">משך</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>ערכת נושא</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>בחירת שפה</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>עצירת אנימציות</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>הגדרות נגישות באתר</td><td>localStorage</td><td>עד מחיקה</td></tr></tbody></table></div>',
         },
         {
           h: "האפליקציה",
@@ -67,7 +67,7 @@ const PAGES = [
         },
         {
           h: "Website: zero cookies",
-          html: '<p>No cookies, no pixels and no third-party scripts other than a GitHub API call. There is no banner because there is nothing to consent to.</p><div class="table-scroll"><table><caption>Local keys on the site</caption><thead><tr><th scope="col">Key</th><th scope="col">Purpose</th><th scope="col">Type</th><th scope="col">Lifetime</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Theme</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Language choice</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Stop animations</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Site accessibility settings</td><td>localStorage</td><td>Until cleared</td></tr></tbody></table></div>',
+          html: '<p>No cookies, no pixels and no third-party scripts. There is no banner because there is nothing to consent to.</p><div class="table-scroll"><table><caption>Local keys on the site</caption><thead><tr><th scope="col">Key</th><th scope="col">Purpose</th><th scope="col">Type</th><th scope="col">Lifetime</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Theme</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Language choice</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Stop animations</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Site accessibility settings</td><td>localStorage</td><td>Until cleared</td></tr></tbody></table></div>',
         },
         {
           h: "The app",
@@ -110,7 +110,7 @@ const PAGES = [
         },
         {
           h: "Сайт: ноль cookie",
-          html: '<p>Нет cookie, пикселей и сторонних скриптов, кроме запроса к GitHub API. Баннера нет, потому что соглашаться не с чем.</p><div class="table-scroll"><table><caption>Локальные ключи на сайте</caption><thead><tr><th scope="col">Ключ</th><th scope="col">Назначение</th><th scope="col">Тип</th><th scope="col">Срок</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Тема</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Выбор языка</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Остановка анимаций</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Настройки доступности сайта</td><td>localStorage</td><td>До очистки</td></tr></tbody></table></div>',
+          html: '<p>Нет cookie, пикселей и сторонних скриптов. Баннера нет, потому что соглашаться не с чем.</p><div class="table-scroll"><table><caption>Локальные ключи на сайте</caption><thead><tr><th scope="col">Ключ</th><th scope="col">Назначение</th><th scope="col">Тип</th><th scope="col">Срок</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Тема</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Выбор языка</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Остановка анимаций</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Настройки доступности сайта</td><td>localStorage</td><td>До очистки</td></tr></tbody></table></div>',
         },
         {
           h: "Приложение",

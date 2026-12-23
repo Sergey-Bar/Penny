@@ -12,16 +12,21 @@ export function vatMessage(workspaceId: number, hide: boolean): string {
   const estimate = estimateVat(workspaceId);
   const money = (n: number) => botMoney(n, hide, locale);
   return [
-    `<b>${txt(locale, "אומדן מע״מ", "VAT estimate")}</b>`,
+    `<b>${txt(locale, "אומדן מע״מ", "VAT estimate", "Estimation TVA")}</b>`,
     `${botDate(estimate.from, locale)} – ${botDate(estimate.to, locale)}`,
-    `${txt(locale, "מע״מ עסקאות", "Output VAT")}: ${money(estimate.output.vat)}`,
-    `${txt(locale, "מע״מ תשומות", "Input VAT")}: ${money(estimate.input.vat)}`,
-    `${txt(locale, "לתשלום", "Payable")}: ${money(estimate.payable)}`,
+    `${txt(locale, "מע״מ עסקאות", "Output VAT", "TVA collectée")}: ${money(estimate.output.vat)}`,
+    `${txt(locale, "מע״מ תשומות", "Input VAT", "TVA en amont")}: ${money(estimate.input.vat)}`,
+    `${txt(locale, "לתשלום", "Payable", "Payable")}: ${money(estimate.payable)}`,
     estimate.carryForward > 0
-      ? `${txt(locale, "לקיזוז", "Carry forward")}: ${money(estimate.carryForward)}`
+      ? `${txt(locale, "לקיזוז", "Carry forward", "Reporter")}: ${money(estimate.carryForward)}`
       : null,
-    `<i>${txt(locale, "שיעור", "Rate")}: ${Math.round(estimate.rate * 100)}% · ${estimate.source.year} · ${esc(estimate.source.checkedAt)}</i>`,
-    txt(locale, "זה אומדן, לא דיווח.", "This is an estimate, not a filing."),
+    `<i>${txt(locale, "שיעור", "Rate", "Tarif")}: ${Math.round(estimate.rate * 100)}% · ${estimate.source.year} · ${esc(estimate.source.checkedAt)}</i>`,
+    txt(
+      locale,
+      "זה אומדן, לא דיווח.",
+      "This is an estimate, not a filing.",
+      "Il s'agit d'une estimation, pas d'un dossier.",
+    ),
   ]
     .filter(Boolean)
     .join("\n");
@@ -35,9 +40,10 @@ export function deadlinesMessage(workspaceId: number): string {
       locale,
       "אין מועדי מע״מ או מס ב-120 הימים הקרובים.",
       "No VAT or tax deadline in the next 120 days.",
+      "Pas de TVA ni de délai fiscal dans les 120 prochains jours.",
     );
   return [
-    `<b>${txt(locale, "מועדים", "Deadlines")}</b>`,
+    `<b>${txt(locale, "מועדים", "Deadlines", "Délais")}</b>`,
     ...deadlines.map(
       (deadline) =>
         `• ${botDate(deadline.date, locale)} · ${esc(deadline.label)} · ${deadline.year} · ${esc(deadline.source)}`,
@@ -53,11 +59,11 @@ export function businessMonthMessage(workspaceId: number, hide: boolean): string
   const report = getBusinessReport(workspaceId, from, today);
   const reserve = Math.round(report.net * (profile.taxReservePct / 100));
   return [
-    `<b>${txt(locale, "החודש העסקי", "Business this month")}</b> · ${today.slice(0, 7)}`,
-    `${txt(locale, "הכנסות", "Income")}: ${botMoney(report.income, hide, locale)}`,
-    `${txt(locale, "הוצאות", "Expenses")}: ${botMoney(report.expenses, hide, locale)}`,
-    `${txt(locale, "נטו", "Net")}: ${botMoney(report.net, hide, locale)}`,
-    `${txt(locale, "רזרבה", "Reserve")}: ${botMoney(reserve, hide, locale)}`,
+    `<b>${txt(locale, "החודש העסקי", "Business this month", "Affaires ce mois-ci")}</b> · ${today.slice(0, 7)}`,
+    `${txt(locale, "הכנסות", "Income", "Revenu")}: ${botMoney(report.income, hide, locale)}`,
+    `${txt(locale, "הוצאות", "Expenses", "Dépenses")}: ${botMoney(report.expenses, hide, locale)}`,
+    `${txt(locale, "נטו", "Net", "Filet")}: ${botMoney(report.net, hide, locale)}`,
+    `${txt(locale, "רזרבה", "Reserve", "Réserver")}: ${botMoney(reserve, hide, locale)}`,
   ].join("\n");
 }
 

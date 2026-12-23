@@ -387,11 +387,11 @@ test("canonical calculator pages wear the shared site chrome and language links"
   }
 });
 
-test("homepage hero stats fit inside their card on a phone", async ({ page }) => {
+test("homepage numbers fit inside their row on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["index.html", "en/index.html", "ru/index.html"]) {
     await page.goto(`/${path}`);
-    const overflow = await page.locator(".hero-stats").evaluate((stats) => {
+    const overflow = await page.locator(".proof").evaluate((stats) => {
       const box = stats.getBoundingClientRect();
       // A hidden item (a usage metric with no number yet) has no box to measure.
       return [...stats.children].some((child) => {

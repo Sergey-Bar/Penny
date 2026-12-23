@@ -1,5 +1,6 @@
 "use client";
 
+import { uiText } from "@/content/ui-text";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useMessages } from "next-intl";
@@ -26,7 +27,10 @@ function useLabels() {
   const locale = useLocale();
   return {
     l: (useMessages() as unknown as { tipsUi: TipsCopy }).tipsUi,
-    lang: (locale === "he" ? "he" : "en") as "he" | "en",
+    text: (tip: Tip) => ({
+      title: uiText({ he: tip.he.title, en: tip.en.title }, locale),
+      body: uiText({ he: tip.he.body, en: tip.en.body }, locale),
+    }),
   };
 }
 
@@ -61,7 +65,7 @@ function useTipState() {
 }
 
 function TipItem({ tip, onDismiss }: { tip: Tip; onDismiss: () => void }) {
-  const { l, lang } = useLabels();
+  const { l, text } = useLabels();
   return (
     <div className="flex items-start gap-3">
       <span
@@ -72,8 +76,8 @@ function TipItem({ tip, onDismiss }: { tip: Tip; onDismiss: () => void }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-caption font-medium text-muted-foreground">{l.cat[tip.category]}</p>
-        <h3 className="text-headline font-semibold">{tip[lang].title}</h3>
-        <p className="mt-0.5 text-footnote text-pretty text-muted-foreground">{tip[lang].body}</p>
+        <h3 className="text-headline font-semibold">{text(tip).title}</h3>
+        <p className="mt-0.5 text-footnote text-pretty text-muted-foreground">{text(tip).body}</p>
         {tip.href && (
           <Link
             href={tip.href}
@@ -166,7 +170,7 @@ export function ContextTips({
 
 /** Every tip, filterable by category and searchable. */
 export function TipsLibrary() {
-  const { l, lang } = useLabels();
+  const { l, text } = useLabels();
   const s = useTipState();
   const [cat, setCat] = useState<TipCategory | null>(null);
   const [q, setQ] = useState("");
@@ -175,10 +179,10 @@ export function TipsLibrary() {
     (t) =>
       !s.dismissed.has(tipKey(t.id)) &&
       (!cat || t.category === cat) &&
-      (!needle || `${t[lang].title} ${t[lang].body}`.toLowerCase().includes(needle)),
+      (!needle || `${text(t).title} ${text(t).body}`.toLowerCase().includes(needle)),
   );
   const chip = (active: boolean) =>
-    `min-h-11 shrink-0 rounded-full px-4 text-footnote font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${active ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`;
+    `min-h-11 shrink-0 rounded-full px-4 text-footnote font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${active ? "bg-selection text-strong" : "bg-card hover:bg-accent"}`;
   return (
     <div className="space-y-4">
       <DailyTip />
@@ -226,7 +230,7 @@ export function TipsLibrary() {
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {tips.map((t) => (
-            <li key={t.id} className="rounded-2xl border border-border/60 bg-card p-4 sm:p-5">
+            <li key={t.id} className="rounded-3xl bg-card p-4 sm:p-5">
               <TipItem tip={t} onDismiss={() => s.dismiss(t.id)} />
             </li>
           ))}

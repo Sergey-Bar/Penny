@@ -17,6 +17,23 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export const isOnboardingStep = (v: unknown): v is OnboardingStep =>
   (ONBOARDING_STEPS as readonly unknown[]).includes(v);
 
+/** What first-run setup shows. The other stored steps are answered inside these, or later from Settings. */
+export const SETUP_FLOW: readonly OnboardingStep[] = [
+  "welcome",
+  "household",
+  "connect",
+  "essentials",
+  "done",
+];
+
+/** Steps that lost their own screen, and the screen that now answers them. */
+const MOVED: Partial<Record<OnboardingStep, OnboardingStep>> = {
+  profile: "welcome",
+  review: "essentials",
+  protect: "done",
+};
+export const setupStepFor = (step: OnboardingStep): OnboardingStep => MOVED[step] ?? step;
+
 /** Old v1 keys and where their work lives in the eight-screen flow. */
 export const LEGACY_ONBOARDING_STEP_MAP: Record<string, OnboardingStep> = {
   target: "essentials",

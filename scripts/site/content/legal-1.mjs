@@ -5,7 +5,7 @@ const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he,
 const PAGES = [
   P(
     "privacy",
-    "2026-12-16",
+    "2026-12-23",
     "2.0",
     {
       title: "מדיניות פרטיות",
@@ -25,7 +25,7 @@ const PAGES = [
         },
         {
           h: "האתר הזה",
-          html: '<p>אין עוגיות, אין כלי ניתוח תנועה, אין פיקסלים ואין פרסומות. אנחנו לא מוכרים ולא משתפים מידע אישי מהאתר.</p><ul><li>הגופן מתארח באתר עצמו, בלי Google Fonts או שירות גופן חיצוני.</li><li>מספר הכוכבים והגרסה נטענים מ-GitHub API, ולכן GitHub רואה את כתובת ה-IP שלכם. אין לנו גישה ליומני GitHub.</li><li>האתר והקבצים להורדה מתארחים ב-GitHub, וחלה עליהם <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">מדיניות הפרטיות של GitHub</a>.</li><li>העדפות תצוגה נשמרות מקומית בדפדפן (למשל ערכת נושא ושפה). ראו <a href="cookies.html">מדיניות העוגיות</a> לרשימה מלאה.</li></ul>',
+          html: '<p>אין עוגיות, אין כלי ניתוח תנועה, אין פיקסלים ואין פרסומות. אנחנו לא מוכרים ולא משתפים מידע אישי מהאתר.</p><ul><li>הגופן מתארח באתר עצמו, בלי Google Fonts או שירות גופן חיצוני.</li><li>מספרי ההורדות והתורמים והגרסה האחרונה נקראים מקובץ באתר עצמו. הדפים לא פונים ל-GitHub API מהדפדפן שלכם.</li><li>האתר והקבצים להורדה מתארחים ב-GitHub, וחלה עליהם <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">מדיניות הפרטיות של GitHub</a>.</li><li>העדפות תצוגה נשמרות מקומית בדפדפן (למשל ערכת נושא ושפה). ראו <a href="cookies.html">מדיניות העוגיות</a> לרשימה מלאה.</li></ul>',
         },
         {
           h: "האפליקציה",
@@ -76,7 +76,7 @@ const PAGES = [
         },
         {
           h: "This website",
-          html: '<p>No cookies, no analytics, no pixels and no ads. We do not sell or share personal information from this site.</p><ul><li>The font is hosted on the site itself, with no Google Fonts or other font service.</li><li>The star count and version are loaded from the GitHub API, so GitHub sees your IP address. We have no access to GitHub logs.</li><li>The site and downloads are hosted on GitHub and subject to the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</li><li>Display preferences are stored locally in your browser (theme, language). See the <a href="cookies.html">cookie policy</a> for the full list.</li></ul>',
+          html: '<p>No cookies, no analytics, no pixels and no ads. We do not sell or share personal information from this site.</p><ul><li>The font is hosted on the site itself, with no Google Fonts or other font service.</li><li>The download and contributor numbers and the latest version are read from a file on this site. The pages do not call the GitHub API from your browser.</li><li>The site and downloads are hosted on GitHub and subject to the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</li><li>Display preferences are stored locally in your browser (theme, language). See the <a href="cookies.html">cookie policy</a> for the full list.</li></ul>',
         },
         {
           h: "The app",
@@ -127,7 +127,7 @@ const PAGES = [
         },
         {
           h: "Этот сайт",
-          html: '<p>Нет cookie, аналитики, пикселей и рекламы. Мы не продаём и не передаём персональные данные с этого сайта.</p><ul><li>Шрифт размещён на самом сайте, без Google Fonts и сторонних шрифтовых сервисов.</li><li>Число звёзд и версия загружаются из GitHub API, поэтому GitHub видит ваш IP-адрес. У нас нет доступа к журналам GitHub.</li><li>Сайт и загрузки размещены на GitHub и подпадают под <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">политику конфиденциальности GitHub</a>.</li><li>Настройки отображения хранятся локально в браузере (тема, язык). Полный список — в <a href="cookies.html">политике cookie</a>.</li></ul>',
+          html: '<p>Нет cookie, аналитики, пикселей и рекламы. Мы не продаём и не передаём персональные данные с этого сайта.</p><ul><li>Шрифт размещён на самом сайте, без Google Fonts и сторонних шрифтовых сервисов.</li><li>Число загрузок и участников и последняя версия читаются из файла на самом сайте. Страницы не обращаются к GitHub API из вашего браузера.</li><li>Сайт и загрузки размещены на GitHub и подпадают под <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">политику конфиденциальности GitHub</a>.</li><li>Настройки отображения хранятся локально в браузере (тема, язык). Полный список — в <a href="cookies.html">политике cookie</a>.</li></ul>',
         },
         {
           h: "Приложение",

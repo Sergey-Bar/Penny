@@ -1,6 +1,8 @@
 /* Features: the hub (features.html) and every feature-*.html. Bundled after site.css by build-pages.mjs; prefix fx-. */
 
 /* ---------- feature pages ---------- */
+/* The longest Russian words do not fit the hero column at the shared size. */
+@media (min-width: 961px) { .page-hero h1:lang(ru) { font-size: clamp(34px, 3.8vw, 54px); } }
 /* The hero's visual when the page has no screenshot: the feature at a glance, as a raised card beside the H1. */
 .fx-glance { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
 .fx-glance .glyph { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-fg); }
@@ -28,12 +30,12 @@
 .feat-grid.fx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .feat-grid.fx-grid-2 { grid-template-columns: minmax(0, 1fr); } }
 .fx-sub { margin-top: clamp(40px, 5vw, 64px); }
-.fx-sub h3, .fx-sub .copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.fx-sub h3, .fx-sub .copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
 div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
 .fx-sub .copy > p { color: var(--ink-2); font-size: 17px; line-height: 1.6; }
 
-/* The Telegram page's hero: the homepage's chat (poc-home.css .ch-3), scoped to the hero. The phone is a plain
-   token-coloured frame here, without the homepage's titanium literals. */
+/* The Telegram page's hero: a chat scoped to the hero. The phone is a plain
+   token-coloured frame here, without device chrome. */
 .page-hero .chat { display: grid; justify-items: center; gap: 14px; width: 100%; margin: 0; font-size: 13px; line-height: 1.4; }
 .page-hero .chat-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 50px; flex: none; padding: 4px 30px 0; color: var(--ink); font-size: 14px; font-weight: 600; }
 .page-hero .chat-time { font-variant-numeric: tabular-nums; }

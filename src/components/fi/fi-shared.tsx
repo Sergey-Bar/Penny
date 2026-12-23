@@ -3,27 +3,6 @@
 import { useTranslations } from "next-intl";
 import { NumberField, numberError } from "@/components/ui/number-field";
 
-export function Stat({
-  label,
-  value,
-  hint,
-  ltr,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  /** Percentages and figures keep their own direction inside Hebrew. */ ltr?: boolean;
-}) {
-  return (
-    <div title={hint} className="flex flex-col">
-      <dt className="text-caption text-pretty text-muted-foreground">{label}</dt>
-      <dd className="figure mt-auto pt-1 text-[1.75rem] leading-tight">
-        {ltr ? <bdi dir="ltr">{value}</bdi> : value}
-      </dd>
-    </div>
-  );
-}
-
 /** Counts and ages, not money: no ₪ unit. */
 const UNITLESS = /(years|Years|trades|age|factor|-km\w+)$/;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -105,17 +106,15 @@ export function GroupsTable() {
           {t("failed")}
         </p>
       ) : !list.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : list.data.tags.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+        <div className="rounded-3xl bg-card px-6 py-10 text-center">
           <Tags className="mx-auto mb-3 size-8 text-primary" aria-hidden />
           <p className="font-semibold">{t("emptyTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
-        <section className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+        <section className="w-full max-w-full min-w-0 overflow-hidden rounded-3xl bg-card">
           <div className="border-b border-border p-3">
             <label className="flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:outline-2 focus-within:outline-ring">
               <Search className="size-4 text-muted-foreground" aria-hidden />

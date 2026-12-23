@@ -26,7 +26,8 @@ export const POST = defineRoute({
         raw.title.trim().length > 120)
     )
       throw new ApiError("invalid title", 400, "bad_request");
-    const locale = raw.locale === "en" ? "en" : "he";
+    const locale =
+      raw.locale === "en" ? "en" : raw.locale === "ru" ? "ru" : raw.locale === "fr" ? "fr" : "he";
     const settings = await getAppSettings(client, workspace.workspaceId);
     const profileId =
       ((settings as unknown as { household?: { members?: { id: string }[] } }).household?.members ??

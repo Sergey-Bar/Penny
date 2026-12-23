@@ -13,7 +13,7 @@ export default function NotFound() {
     <AppShell>
       <PageHeader title={t("notFoundTitle")} />
       <div className="mx-auto w-full max-w-[1920px] px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <section className="rounded-2xl border border-border/60 bg-card px-6 py-10 sm:px-10">
+        <section className="rounded-3xl bg-card px-6 py-10 sm:px-10">
           <Compass className="mb-5 size-7 text-muted-foreground" aria-hidden />
           {/* The page header already carries the title, so the card only explains. */}
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">

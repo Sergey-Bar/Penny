@@ -26,6 +26,8 @@ import {
   Globe2,
   Database,
   Search,
+  Rocket,
+  WalletCards,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { listIntegrations } from "@/lib/api";
@@ -67,17 +69,17 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Accessibility,
         match: (p) => p.startsWith("/settings/accessibility"),
       },
+      {
+        href: "/settings/notifications",
+        labelKey: "notifications",
+        Icon: Bell,
+        match: (p) => p.startsWith("/settings/notifications"),
+      },
     ],
   },
   {
     titleKey: "groupMoney",
     items: [
-      {
-        href: "/settings/currencies",
-        labelKey: "currencies",
-        Icon: Coins,
-        match: (p) => p.startsWith("/settings/currencies"),
-      },
       {
         href: "/settings/categories",
         labelKey: "categories",
@@ -91,10 +93,22 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/payees"),
       },
       {
+        href: "/settings/rules",
+        labelKey: "rules",
+        Icon: ListFilter,
+        match: (p) => p.startsWith("/settings/rules"),
+      },
+      {
         href: "/settings/account-groups",
         labelKey: "accountGroups",
-        Icon: Layers,
+        Icon: WalletCards,
         match: (p) => p.startsWith("/settings/account-groups"),
+      },
+      {
+        href: "/settings/currencies",
+        labelKey: "currencies",
+        Icon: Coins,
+        match: (p) => p.startsWith("/settings/currencies"),
       },
     ],
   },
@@ -108,22 +122,39 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/connections"),
       },
       {
-        href: "/settings/rules",
-        labelKey: "rules",
-        Icon: ListFilter,
-        match: (p) => p.startsWith("/settings/rules"),
-      },
-      {
         href: "/settings/sync-logs",
         labelKey: "syncLogs",
         Icon: ScrollText,
         match: (p) => p.startsWith("/settings/sync-logs"),
       },
       {
-        href: "/settings/notifications",
-        labelKey: "notifications",
-        Icon: Bell,
-        match: (p) => p.startsWith("/settings/notifications"),
+        href: "/settings/ai",
+        labelKey: "ai",
+        Icon: Sparkles,
+        match: (p) => p.startsWith("/settings/ai"),
+      },
+    ],
+  },
+  {
+    titleKey: "groupAccess",
+    items: [
+      {
+        href: "/settings/household",
+        labelKey: "household",
+        Icon: Users,
+        match: (p) => p.startsWith("/settings/household"),
+      },
+      {
+        href: "/settings/privacy",
+        labelKey: "privacy",
+        Icon: Lock,
+        match: (p) => p.startsWith("/settings/privacy"),
+      },
+      {
+        href: "/settings/devices",
+        labelKey: "devices",
+        Icon: MonitorSmartphone,
+        match: (p) => p.startsWith("/settings/devices"),
       },
       {
         href: "/settings/remote",
@@ -134,36 +165,7 @@ export const SETTINGS_GROUPS: NavGroup[] = [
     ],
   },
   {
-    titleKey: "groupAssistAccess",
-    items: [
-      {
-        href: "/settings/ai",
-        labelKey: "ai",
-        Icon: Sparkles,
-        match: (p) => p.startsWith("/settings/ai"),
-      },
-      {
-        href: "/settings/household",
-        labelKey: "household",
-        Icon: Users,
-        match: (p) => p.startsWith("/settings/household"),
-      },
-      {
-        href: "/settings/devices",
-        labelKey: "devices",
-        Icon: MonitorSmartphone,
-        match: (p) => p.startsWith("/settings/devices"),
-      },
-      {
-        href: "/settings/privacy",
-        labelKey: "privacy",
-        Icon: Lock,
-        match: (p) => p.startsWith("/settings/privacy"),
-      },
-    ],
-  },
-  {
-    titleKey: "groupData",
+    titleKey: "groupSystem",
     items: [
       {
         href: "/settings/data",
@@ -174,7 +176,7 @@ export const SETTINGS_GROUPS: NavGroup[] = [
       {
         href: "/settings/releases",
         labelKey: "releases",
-        Icon: ScrollText,
+        Icon: Rocket,
         match: (p) => p.startsWith("/settings/releases"),
       },
     ],
@@ -200,17 +202,12 @@ export function SettingsFrame({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const toggle = () => setCollapsed((c) => !c);
   return (
-    <div
-      className={cn(
-        "mx-auto flex w-full items-start gap-6 px-4 pb-8 pt-3 md:px-8",
-        isIndex ? "max-w-[720px]" : "max-w-6xl",
-      )}
-    >
+    <div className="mx-auto flex w-full max-w-5xl items-start gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8">
       {!isIndex && (
         <nav
           aria-label={t("title")}
           className={cn(
-            "sticky top-20 hidden max-h-[calc(100vh-6rem)] shrink-0 overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-sm transition-[width] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none lg:block",
+            "glass-pane sticky top-20 hidden max-h-[calc(100vh-6rem)] shrink-0 overflow-y-auto rounded-3xl bg-card p-2 transition-[width] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none lg:block",
             collapsed ? "w-16" : "w-60",
           )}
         >
@@ -219,7 +216,7 @@ export function SettingsFrame({ children }: { children: ReactNode }) {
             onClick={toggle}
             aria-expanded={!collapsed}
             title={collapsed ? t("expand") : t("collapse")}
-            className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-footnote text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="mb-2 flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 text-footnote text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {collapsed ? (
               <PanelLeftOpen className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
@@ -233,17 +230,17 @@ export function SettingsFrame({ children }: { children: ReactNode }) {
           <SettingsNavList compact={collapsed} />
         </nav>
       )}
-      <div className="min-w-0 max-w-[760px] flex-1">
+      <div className="min-w-0 flex-1">
         {!isIndex && (
           <Link
             href="/settings"
-            className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-lg pe-2 text-footnote font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
+            className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-full pe-3 text-footnote font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
           >
             <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
             {t("backToSettings")}
           </Link>
         )}
-        <div key={pathname} className="page-in">
+        <div key={pathname} className="section-in">
           {children}
         </div>
       </div>
@@ -301,14 +298,14 @@ function SettingsNavList({ compact }: { compact: boolean }) {
           aria-current={active ? "page" : undefined}
           title={compact ? text : undefined}
           className={cn(
-            "flex min-h-8 items-center gap-2.5 rounded-lg px-2.5 text-footnote transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            "flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
             active
-              ? "bg-primary/10 font-semibold text-primary"
+              ? "bg-selection font-semibold text-strong"
               : "text-foreground/80 hover:bg-accent hover:text-foreground",
           )}
         >
           <item.Icon className="size-4 shrink-0" aria-hidden />
-          <span className={cn("truncate", compact && "sr-only")}>{text}</span>
+          <span className={cn("min-w-0 py-1 leading-snug", compact && "sr-only")}>{text}</span>
           {needsAttention && (
             <>
               <span
@@ -344,7 +341,7 @@ function SettingsNavList({ compact }: { compact: boolean }) {
         <div key={group.titleKey}>
           <p
             className={cn(
-              "mb-1 px-2.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground",
+              "mb-1 px-2.5 text-caption font-semibold text-muted-foreground",
               compact && "sr-only",
             )}
           >
@@ -380,10 +377,15 @@ export function SettingsIndex() {
       <li key={item.href}>
         <Link
           href={item.href}
-          className="flex min-h-12 items-center gap-3 px-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="flex min-h-16 items-center gap-3.5 rounded-2xl px-3 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
-          <item.Icon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
-          <span className="flex-1 truncate">{label(item)}</span>
+          <span
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-selection text-accent-c"
+            aria-hidden
+          >
+            <item.Icon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1 py-1 leading-snug">{label(item)}</span>
           {needsAttention && (
             <>
               <span
@@ -402,14 +404,11 @@ export function SettingsIndex() {
     );
   };
   return (
-    <nav
-      aria-label={tSidebar("title")}
-      className="overflow-hidden rounded-2xl border border-border bg-card py-2 shadow-sm"
-    >
-      <label className="relative block px-4 py-2">
+    <nav aria-label={tSidebar("title")} className="w-full space-y-5">
+      <label className="relative block">
         <span className="sr-only">{tSidebar("search")}</span>
         <Search
-          className="pointer-events-none absolute start-7 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute start-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <input
@@ -417,23 +416,27 @@ export function SettingsIndex() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={tSidebar("search")}
-          className="min-h-10 w-full rounded-lg border border-input bg-background ps-8 pe-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-12 w-full rounded-full bg-card ps-12 pe-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
-      {visibleGroups.map((group) => (
-        <div key={group.titleKey} className="pb-2">
-          <h2 className="px-4 pb-1 pt-3 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-            {tSidebar(group.titleKey)}
-          </h2>
-          <ul>{group.items.map(row)}</ul>
-        </div>
-      ))}
+      <div className="gap-x-6 lg:columns-2">
+        {visibleGroups.map((group) => (
+          <div key={group.titleKey} className="mb-5 break-inside-avoid">
+            <h2 className="px-3 pb-2 text-headline font-semibold">{tSidebar(group.titleKey)}</h2>
+            <ul className="overflow-hidden rounded-3xl bg-card p-2">{group.items.map(row)}</ul>
+          </div>
+        ))}
+        {helpVisible && (
+          <ul className="break-inside-avoid overflow-hidden rounded-3xl bg-card p-2">
+            {row(SETTINGS_HELP)}
+          </ul>
+        )}
+      </div>
       {query && visibleGroups.length === 0 && !helpVisible && (
         <p role="status" className="px-4 py-6 text-center text-sm text-muted-foreground">
           {tSidebar("noResults")}
         </p>
       )}
-      {helpVisible && <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>}
     </nav>
   );
 }

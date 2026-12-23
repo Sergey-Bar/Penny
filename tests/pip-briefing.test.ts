@@ -41,6 +41,7 @@ vi.mock("@/server/lib/workspace-context", () => ({
 }));
 
 import { briefingText, buildBriefing } from "@/server/pip/briefing";
+import { expectTranslated } from "./locale-text";
 
 const m = (amount: number) => ({
   amount,
@@ -207,7 +208,7 @@ describe("Pip briefing", () => {
   it("renders a text briefing in both locales", () => {
     const briefing = buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" });
     expect(briefingText(briefing, "en")).toContain("Pip's daily briefing");
-    expect(briefingText(briefing, "he")).toContain("Pip");
+    expect(briefingText(briefing, "he")).toContain("פיפ");
   });
 });
 
@@ -237,5 +238,59 @@ describe("Pip briefing route", () => {
 
     expect(await response.json()).toEqual(stored);
     expect(route.saveBriefing).not.toHaveBeenCalled();
+  });
+});
+
+describe("briefing in French and Russian", () => {
+  const cash = facts().cash as object;
+  const insurance = { asOf, monthlyPremium: m(10), duplicateKinds: [], missingKinds: [] };
+  const cases: Record<string, Record<string, unknown>> = {
+    steady: {},
+    cash_negative: { cash: { ...cash, safeToSpend: m(-5) } },
+    bills_over_safe: { cash: { ...cash, safeToSpend: m(10), billsDue: m(30) } },
+    budget_over: { budget: { asOf, planned: m(100), spent: m(120), elapsedPercent: 50 } },
+    budget_pace: { budget: { asOf, planned: m(100), spent: m(80), elapsedPercent: 20 } },
+    price_change: {
+      recurring: {
+        asOf,
+        items: [{ merchant: "Cloud", monthly: m(20), priceChange: { from: m(10), to: m(20) } }],
+      },
+    },
+    fund_fees: { fees: { asOf, yearlyFundFee: m(50), fundFees: [{ feePercent: 0.6 }] } },
+    anomaly: { insights: { asOf, anomalies: [{ detail: "spike", amount: -5 }] } },
+    sync: { sync: { asOf, credentials: [{ provider: "leumi", status: "error" }] } },
+    pension_missing: { pension: { asOf, confidence: "low" } },
+    insurance: { insurance: { ...insurance, duplicateKinds: [{ kind: "life", count: 2 }] } },
+    planned_overdue: { planned: { asOf, overdue: 1 } },
+  };
+  const item = (key: string, locale: "en" | "fr" | "ru") =>
+    buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" }).items.find(
+      (i) => i.key === key,
+    )!;
+
+  it.each(Object.keys(cases).flatMap((key) => [[key, "fr"] as const, [key, "ru"] as const]))(
+    "%s is translated to %s",
+    (key, locale) => {
+      mocks.facts = facts(cases[key]);
+      const english = item(key, "en");
+      const translated = item(key, locale);
+      expectTranslated(translated.title, english.title, locale);
+      if (key !== "anomaly") expectTranslated(translated.body, english.body, locale);
+      if (english.action) expectTranslated(translated.action!.label, english.action.label, locale);
+    },
+  );
+
+  it.each(["fr", "ru"] as const)("counts uncategorized rows and missing cover in %s", (locale) => {
+    mocks.attention.uncategorized = 3;
+    expectTranslated(
+      item("uncategorized", locale).title,
+      item("uncategorized", "en").title,
+      locale,
+    );
+    mocks.attention.uncategorized = 0;
+    mocks.facts = facts({ insurance: { ...insurance, missingKinds: ["car", "home"] } });
+    expectTranslated(item("insurance", locale).title, item("insurance", "en").title, locale);
+    const briefing = buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" });
+    expectTranslated(briefingText(briefing, locale), briefingText(briefing, "en"), locale);
   });
 });

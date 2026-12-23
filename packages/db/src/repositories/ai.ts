@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { withWorkspace, type SqlClient } from "../client";
 
-export type PipLocale = "he" | "en";
+export type PipLocale = "he" | "en" | "ru" | "fr";
 export type PipRole = "user" | "assistant";
 export type PipRiskTier = "read" | "memory" | "local-write" | "destructive" | "external";
 export type PipToolStatus = "ok" | "error" | "blocked";
@@ -106,8 +106,7 @@ export interface PipSettingsRecord {
 }
 
 const WALL = "YYYY-MM-DD HH24:MI:SS";
-const wall = (column: string) =>
-  `to_char(${column} AT TIME ZONE 'Asia/Jerusalem', '${WALL}')`;
+const wall = (column: string) => `to_char(${column} AT TIME ZONE 'Asia/Jerusalem', '${WALL}')`;
 
 const toNumber = (raw: unknown): number =>
   typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
@@ -214,9 +213,10 @@ export async function createPipThread(
   workspaceId: string,
   input: { profileId: number | null; locale: PipLocale; title?: string },
 ): Promise<PipThread> {
-  const title = (
-    input.title ?? (input.locale === "he" ? "שיחה חדשה" : "New conversation")
-  ).slice(0, 120);
+  const title = (input.title ?? (input.locale === "he" ? "שיחה חדשה" : "New conversation")).slice(
+    0,
+    120,
+  );
   return withWorkspace(client, workspaceId, async (tx) => {
     const row = await tx.get<{ id: string }>(
       `INSERT INTO pip_threads (workspace_id, profile_id, title, locale, last_message_at)
@@ -262,10 +262,10 @@ export async function deletePipThread(
 ): Promise<boolean> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const before = await getThreadIn(tx, workspaceId, threadId);
-    const result = await tx.query(
-      "DELETE FROM pip_threads WHERE workspace_id = $1 AND id = $2",
-      [workspaceId, threadId],
-    );
+    const result = await tx.query("DELETE FROM pip_threads WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      threadId,
+    ]);
     const deleted = (result.rowCount ?? 0) > 0;
     if (deleted)
       await audit(tx, workspaceId, "pip.thread.delete", "pip_threads", threadId, before, null);
@@ -586,10 +586,18 @@ export async function setPipConsent(
         input.granted,
       ],
     );
-    await audit(tx, workspaceId, "pip.consent.update", "pip_consents", input.provider.slice(0, 60), before ?? null, {
-      scopes: input.scopes.slice(0, 20),
-      granted: input.granted,
-    });
+    await audit(
+      tx,
+      workspaceId,
+      "pip.consent.update",
+      "pip_consents",
+      input.provider.slice(0, 60),
+      before ?? null,
+      {
+        scopes: input.scopes.slice(0, 20),
+        granted: input.granted,
+      },
+    );
   });
 }
 
@@ -1091,7 +1099,9 @@ export async function exportPipData(
 
 export async function wipePipData(client: SqlClient, workspaceId: string): Promise<void> {
   await withWorkspace(client, workspaceId, async (tx) => {
-    const threads = await tx.query("DELETE FROM pip_threads WHERE workspace_id = $1", [workspaceId]);
+    const threads = await tx.query("DELETE FROM pip_threads WHERE workspace_id = $1", [
+      workspaceId,
+    ]);
     const memory = await tx.query("DELETE FROM pip_memory WHERE workspace_id = $1", [workspaceId]);
     const consents = await tx.query("DELETE FROM pip_consents WHERE workspace_id = $1", [
       workspaceId,
@@ -1099,7 +1109,9 @@ export async function wipePipData(client: SqlClient, workspaceId: string): Promi
     const briefings = await tx.query("DELETE FROM pip_briefings WHERE workspace_id = $1", [
       workspaceId,
     ]);
-    const runs = await tx.query("DELETE FROM pip_agent_runs WHERE workspace_id = $1", [workspaceId]);
+    const runs = await tx.query("DELETE FROM pip_agent_runs WHERE workspace_id = $1", [
+      workspaceId,
+    ]);
     const approvals = await tx.query("DELETE FROM pip_approvals WHERE workspace_id = $1", [
       workspaceId,
     ]);
@@ -1172,7 +1184,15 @@ export async function setPipWorkspaceMode(
        ON CONFLICT (workspace_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
       [workspaceId, mode],
     );
-    await audit(tx, workspaceId, "pip.mode.update", "workspace_settings", "pip_v2", before?.value ?? null, mode);
+    await audit(
+      tx,
+      workspaceId,
+      "pip.mode.update",
+      "workspace_settings",
+      "pip_v2",
+      before?.value ?? null,
+      mode,
+    );
   });
 }
 
@@ -1287,10 +1307,10 @@ async function getDraftIn(
   workspaceId: string,
   id: number,
 ): Promise<McpDraftRow | null> {
-  const row = await tx.get<DraftDbRow>(
-    `${DRAFT_SELECT} WHERE workspace_id = $1 AND id = $2`,
-    [workspaceId, id],
-  );
+  const row = await tx.get<DraftDbRow>(`${DRAFT_SELECT} WHERE workspace_id = $1 AND id = $2`, [
+    workspaceId,
+    id,
+  ]);
   return row ? draftOf(row) : null;
 }
 

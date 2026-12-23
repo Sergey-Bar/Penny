@@ -34,6 +34,7 @@ const FILTERS = [
 function dateLocale(locale: string): string {
   if (locale === "he") return "he-IL";
   if (locale === "ru") return "ru-RU";
+  if (locale === "fr") return "fr-FR";
   return "en-GB";
 }
 

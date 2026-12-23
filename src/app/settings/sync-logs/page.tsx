@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { ScrollText, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -36,7 +37,7 @@ function formatTimestamp(ts: string | null, locale: string): string {
   const iso = ts.includes("T") ? ts : `${ts.replace(" ", "T")}Z`;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return ts;
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "short",
     timeStyle: "medium",
   }).format(d);
@@ -87,7 +88,7 @@ export default function SyncLogsPage() {
   const statusBadge = (status: string) => {
     if (status === "done" || status === "success" || status === "completed") {
       return (
-        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-caption font-medium text-emerald-700 dark:text-emerald-300">
+        <span className="rounded-full bg-status-on-track/10 px-2 py-0.5 text-caption font-medium text-status-on-track">
           {t("statusDone")}
         </span>
       );
@@ -101,7 +102,7 @@ export default function SyncLogsPage() {
     }
     if (status === "otp") {
       return (
-        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
+        <span className="rounded-full bg-status-heads-up/10 px-2 py-0.5 text-caption font-medium text-status-heads-up">
           {t("statusOtp")}
         </span>
       );

@@ -35,7 +35,7 @@ export function WellbeingView() {
     );
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-4">
+    <div className="mx-auto grid w-full gap-4">
       {latest ? (
         <CardShell wallet label={t("scoreLabel")}>
           <p className="figure text-[3.5rem] leading-none tabular-nums">{latest.score}</p>

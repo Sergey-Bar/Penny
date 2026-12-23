@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Landmark, Link2, Plus } from "lucide-react";
+import { ChevronDown, Landmark, Link2, Plus, SlidersHorizontal } from "lucide-react";
 import { getAssets, getHome } from "@/lib/api";
 import {
   groupAccounts,
@@ -12,7 +12,9 @@ import {
 } from "@/lib/account-groups";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 import { accountLabel, translateProviderName } from "@/lib/i18n-data";
-import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
+import { useAccountGroupsPref } from "@/lib/use-account-groups-pref";
+import { FigureHero } from "@/components/ui/figure-hero";
+import { HeroLink } from "@/components/ui/hero-link";
 import { shekels } from "@/lib/money";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
 
@@ -28,7 +30,7 @@ export function AccountsOverview() {
   const money = (n: number) => shekels(Math.round(n), locale);
   const assets = useQuery({ queryKey: ["assets"], queryFn: getAssets });
   const home = useQuery({ queryKey: ["home"], queryFn: () => getHome() });
-  const { moves } = useSidebarAccountsPref();
+  const { moves } = useAccountGroupsPref();
   if (assets.isError) return <CardError label={t("pageTitle")} />;
   if (!assets.data) return <CardSkeleton label={t("pageTitle")} height={320} />;
   const { totals } = assets.data;
@@ -38,74 +40,57 @@ export function AccountsOverview() {
   );
   const vehicles = groups.find((g) => g.key === "vehicles")?.total ?? 0;
   const banks = home.data?.bankHealth ?? [];
-  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold text-muted-foreground";
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-end gap-2">
-        <Link
-          href="/investments"
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <Plus className="size-4" aria-hidden />
-          {t("add")}
-        </Link>
-      </div>
-      {/* The household's net worth leads the page as its one large figure; assets and liabilities sit beside it. */}
-      <section aria-label={t("netWorth")} className="home-hero text-start">
-        <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
-          <div className="min-w-0">
-            <p className="text-footnote font-medium text-muted-foreground">{t("netWorth")}</p>
-            <p
-              className="text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl"
-              data-money
-              data-figure
-            >
-              <bdi>{money(totals.netWorth)}</bdi>
-            </p>
-          </div>
-          <dl className="ms-auto flex flex-wrap gap-x-8 gap-y-2 max-sm:ms-0 max-sm:w-full">
-            {(
-              [
-                [t("assets"), totals.assets, ""],
-                [t("liabilities"), -totals.liabilities, "text-expense"],
-                [t("groups.vehicles"), vehicles, "text-muted-foreground"],
-              ] as const
-            )
-              .filter(([, v]) => v !== 0)
-              .map(([k, v, c]) => (
-                <div key={k}>
-                  <dt className="text-footnote text-muted-foreground">{k}</dt>
-                  <dd className={`text-lg font-semibold tabular-nums ${c}`} data-money>
-                    <bdi>{money(v)}</bdi>
-                  </dd>
-                </div>
-              ))}
-          </dl>
+      <FigureHero
+        name={t("netWorth")}
+        label={t("netWorth")}
+        amount={totals.netWorth}
+        stats={[
+          { key: "assets", label: t("assets"), n: totals.assets },
+          { key: "liabilities", label: t("liabilities"), n: -totals.liabilities },
+          { key: "vehicles", label: t("groups.vehicles"), n: vehicles },
+        ]
+          .filter((x) => x.n !== 0)
+          .map(({ n, ...x }) => ({
+            ...x,
+            value: <bdi data-money>{money(n)}</bdi>,
+            tone: n < 0 ? "negative" : undefined,
+          }))}
+      >
+        <div className="mt-6 flex justify-center gap-3 sm:gap-6">
+          <HeroLink href="/investments" label={t("add")} Icon={Plus} />
+          <HeroLink href="/settings/connections?tab=add" label={t("connect")} Icon={Link2} />
+          <HeroLink
+            href="/settings/account-groups"
+            label={t("manageGroups")}
+            Icon={SlidersHorizontal}
+          />
         </div>
-      </section>
+      </FigureHero>
 
-      {/* Layout: one list of collapsible groups, each account nested and opening its own page.
-          On wide screens the bank connections sit beside it, so a row never spans the whole screen. */}
+      {/* One list of collapsible groups, each account opening its own page; the bank connections follow. */}
       {/* One column on a phone still needs a zero minimum, or a long account name widens the whole page. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <section aria-labelledby="account-groups" className="min-w-0">
           <h2 id="account-groups" className={`mb-2 ${label}`}>
             {t("manualAccounts")} · {groups.reduce((n, g) => n + g.items.length, 0)}
           </h2>
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="overflow-hidden rounded-3xl bg-card">
             {groups.map((g) => (
               <details
                 key={g.key}
                 open
                 className="group/acc border-b border-border last:border-b-0"
               >
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 hover:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-18 cursor-pointer list-none items-center gap-3.5 px-4 hover:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                   <ChevronDown
                     className="size-4 shrink-0 text-muted-foreground transition-transform group-open/acc:rotate-0 ltr:-rotate-90 rtl:rotate-90 motion-reduce:transition-none"
                     aria-hidden
                   />
                   <span
-                    className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary"
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/12 text-primary"
                     aria-hidden
                   >
                     {(() => {
@@ -126,7 +111,7 @@ export function AccountsOverview() {
                     {money(g.total)}
                   </bdi>
                 </summary>
-                <ul className="border-t border-border/60 bg-background/30">
+                <ul className="pb-2">
                   {groupItemsByProvider(g.items, g.key === "investments").map((entry) => {
                     if (entry.kind === "item") {
                       const a = entry.item;
@@ -138,7 +123,7 @@ export function AccountsOverview() {
                             className="flex min-h-14 items-center gap-3 ps-12 pe-4 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                           >
                             <span
-                              className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+                              className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
                               aria-hidden
                             >
                               {(() => {
@@ -183,7 +168,7 @@ export function AccountsOverview() {
                               aria-hidden
                             />
                             <span
-                              className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+                              className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
                               aria-hidden
                             >
                               <Landmark className="size-4" />
@@ -211,7 +196,7 @@ export function AccountsOverview() {
                                     className="flex min-h-13 items-center gap-3 ps-18 pe-4 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                                   >
                                     <span
-                                      className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+                                      className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
                                       aria-hidden
                                     >
                                       {(() => {
@@ -273,10 +258,12 @@ export function AccountsOverview() {
           {banks.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noConnections")}</p>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card">
               {banks.map((b) => (
-                <li key={b.id} className="flex min-h-12 items-center gap-3 px-4">
-                  <Landmark className="size-4 text-muted-foreground" aria-hidden />
+                <li key={b.id} className="flex min-h-16 items-center gap-3.5 px-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+                    <Landmark className="size-5" aria-hidden />
+                  </span>
                   <span className="flex-1 truncate text-sm font-medium">
                     {translateProviderName(b.provider, b.providerName, tBanks)}
                     {b.label ? ` · ${b.label}` : ""}

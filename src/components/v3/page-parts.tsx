@@ -33,7 +33,7 @@ export function V3AdminForbidden({
       className="mx-auto max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-6"
       role="alert"
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{eyebrow}</p>
+      <p className="text-xs font-semibold text-primary">{eyebrow}</p>
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="text-sm text-muted-foreground">{hint}</p>
     </div>

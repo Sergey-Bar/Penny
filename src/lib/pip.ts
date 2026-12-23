@@ -4,7 +4,7 @@ export function parsePipMode(value: unknown): PipMode | null {
   return value === "off" || value === "on" ? value : null;
 }
 
-export type PipLocale = "he" | "en";
+export type PipLocale = "he" | "en" | "ru" | "fr";
 export type PipRiskTier = "read" | "memory" | "local-write" | "destructive" | "external";
 export type PipRole = "user" | "assistant";
 

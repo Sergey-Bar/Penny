@@ -18,6 +18,7 @@ import { MonthCelebration } from "./month-celebration";
 import { PersonalGrid } from "./personal-grid";
 import { ScenarioCard } from "./scenario-card";
 import { GoalFocus } from "./goal-focus";
+import { BenefitsReminderCard } from "@/components/benefits/benefits-reminder-card";
 import { WelcomePrompt } from "./home-teasers";
 import { SetupChecklist, type OnboardingData } from "./setup-checklist";
 import { CategoryScroll } from "./category-scroll";
@@ -34,7 +35,7 @@ import { HomeZeroState } from "./home-zero-state";
 import { NextStep } from "./today-card";
 import { QuickActions } from "./quick-actions";
 import { useDemoState } from "@/lib/demo";
-import { HomeViewSwitch } from "./home-view-switch";
+import { HomeBack, HomeLinks } from "./home-links";
 import { usePlan } from "@/hooks/use-plan";
 import { CardError, CardSkeleton } from "./card-shell";
 import type { HomePayload, HomeSection } from "@/lib/types";
@@ -108,7 +109,7 @@ export function HomePage({
   // Focus (/focus) is the one-page home; it is reached only from its own menu item.
   const simple = focus;
   const companion = plan.homeStyle === "companion";
-  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of â‚ª0 tiles.
+  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of ₪0 tiles.
   const noFinancialData =
     !!data &&
     !isLoading &&
@@ -128,13 +129,12 @@ export function HomePage({
         <PageHeader
           title={simple ? t("focusTitle") : t("pageTitle")}
           largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
+          titleSlot={simple ? undefined : <HomeBack view="full" />}
         />
-        <div className="mx-auto w-full max-w-[1920px] space-y-5 px-4 py-6 md:px-8">
+        <div className="mx-auto w-full max-w-5xl space-y-5 px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} />
-          {/* The board, with Quick start beside it on wide screens and above it on narrow ones. */}
-          <div className="flex flex-col gap-4 xl:flex-row-reverse xl:items-start">
-            {!demo.data?.active && <QuickStartRail />}
+          {/* The board, with Quick start after it. */}
+          <div className="flex flex-col gap-4">
             <div className="min-w-0 flex-1">
               {noFinancialData ? (
                 <div className="space-y-4">
@@ -149,9 +149,11 @@ export function HomePage({
                   onOwnerChange={setOwner}
                   month={boardMonth}
                   onMonthChange={setBoardMonth}
+                  startEditing={searchParams.get("customize") === "1"}
                 />
               )}
             </div>
+            {!demo.data?.active && <QuickStartRail />}
           </div>
         </div>
       </>
@@ -165,9 +167,9 @@ export function HomePage({
         <PageHeader
           title={simple ? t("focusTitle") : t("pageTitle")}
           largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
+          titleSlot={simple ? undefined : <HomeBack view="full" />}
         />
-        <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
           {/* Simple mode keeps the page quiet: adding and importing live in the card's own menu row. */}
           {!simple && (
@@ -176,7 +178,17 @@ export function HomePage({
             </div>
           )}
           {simple ? (
-            <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
+            <>
+              <SimpleHome
+                name={settings?.displayName}
+                extra={nextStep}
+                initialFresh={initialFresh}
+              />
+              <div className="mt-4 empty:hidden">
+                <BenefitsReminderCard />
+              </div>
+              <HomeLinks />
+            </>
           ) : (
             <>
               <Greeting name={settings?.displayName} />
@@ -189,7 +201,9 @@ export function HomePage({
               <MoneyMap />
             </>
           )}
-          <SetupChecklist initialData={initialOnboarding} />
+          <div className="mt-4 empty:hidden">
+            <SetupChecklist initialData={initialOnboarding} />
+          </div>
           <WelcomePrompt />
           {!simple && (
             <Link href="/?view=detail" className={linkClass}>
@@ -207,11 +221,11 @@ export function HomePage({
       <PageHeader
         title={simple ? t("focusTitle") : t("pageTitle")}
         largeTitle={false}
-        titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
+        titleSlot={simple ? undefined : <HomeBack view="full" />}
       />
       {/* The detail view of the Companion style always offers the way back. */}
       {companion && (
-        <div className="mx-auto w-full max-w-[1920px] px-4 pt-3 md:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-3 md:px-6 lg:px-8">
           <Link
             href="/"
             className="inline-flex min-h-11 items-center rounded-full px-3 text-footnote font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
@@ -221,16 +235,20 @@ export function HomePage({
         </div>
       )}
       {!simple && (
-        <div className="rise-in mx-auto w-full max-w-[1920px] px-4 pb-1 md:px-6 lg:px-8">
+        <div className="rise-in mx-auto w-full max-w-5xl px-4 pb-1 md:px-6 lg:px-8">
           <QuickActions />
         </div>
       )}
       {simple ? (
-        <div className="px-4 pb-8 pt-3">
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
+          <div className="mt-4 empty:hidden">
+            <BenefitsReminderCard />
+          </div>
+          <HomeLinks />
         </div>
       ) : (
-        <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
           <Greeting name={settings?.displayName} />
           {/* The same forecast card as Simple mode: forecast, rings, legend and the month so far. */}

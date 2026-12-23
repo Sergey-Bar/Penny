@@ -16,9 +16,9 @@ export default async function Page() {
         title={pipEnabled ? tPip("title") : t("title")}
         meta={pipEnabled ? tPip("subtitle") : t("subtitle")}
       />
-      <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
         {pipEnabled ? (
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-3xl bg-card p-4">
             <PipPanel page />
           </div>
         ) : (

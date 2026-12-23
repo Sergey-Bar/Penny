@@ -81,7 +81,7 @@ describe("BudgetGoals", () => {
     });
     renderWithQuery(<BudgetGoals />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("budgetGoals.loading");
+    expect(screen.getByRole("status", { name: "budgetGoals.loading" })).toBeInTheDocument();
     gate.resolve(jsonResponse(payload));
 
     expect(await screen.findByText("Food")).toBeInTheDocument();

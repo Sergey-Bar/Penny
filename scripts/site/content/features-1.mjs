@@ -444,7 +444,7 @@ const pages = [
             "הפקדות שמזכות בהטבת מס",
           ],
           shot: "assets/shots/calculators",
-          alt: "המחשבונים, מסודרים לפי שלב בחיים",
+          alt: "המחשבונים, מסודרים לפי נושא",
         },
       ],
       know: [
@@ -512,7 +512,7 @@ const pages = [
             "Deposits that earn a tax benefit",
           ],
           shot: "assets/shots/calculators",
-          alt: "The calculators, ordered by life stage",
+          alt: "The calculators, grouped by topic",
         },
       ],
       know: [

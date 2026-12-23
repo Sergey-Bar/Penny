@@ -160,7 +160,7 @@ export function AISection() {
                     )}
                   </div>
                   <div
-                    className={`mt-0.5 truncate text-xs ${s.ok ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}`}
+                    className={`mt-0.5 truncate text-xs ${s.ok ? "text-status-on-track" : "text-muted-foreground"}`}
                   >
                     {s.text}
                   </div>
@@ -369,7 +369,7 @@ function ProviderSheet({
         )}
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-border/40 p-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border/40 p-4">
         {active && (
           <Button
             variant="ghost"

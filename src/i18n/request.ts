@@ -8,7 +8,7 @@ export default getRequestConfig(async () => {
   const cookieValue = store.get(LOCALE_COOKIE)?.value;
   const locale = isLocale(cookieValue) ? cookieValue : defaultLocale;
   const messages = (await import(`./messages/${locale}.json`)).default as Record<string, unknown>;
-  // Russian is merged over English; every other locale is complete on its own.
+  // Russian is merged over English; every other locale (including French) is complete on its own.
   const merged =
     locale === "ru"
       ? mergeMessages(

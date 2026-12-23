@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -8,6 +9,7 @@ import { Plus, Rocket, Trash2 } from "lucide-react";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { randomId } from "@/lib/random-id";
 import { parseVentures, ventureSummary, VENTURE_STATUSES, type Venture } from "@/lib/ventures";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +41,7 @@ export function VenturesView() {
       new Date(`${d}T12:00:00`),
     );
   const s = ventureSummary(deals);
-  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold text-muted-foreground";
 
   function save(next: Venture[]) {
     qc.setQueryData(["preference", "ventures"], next);
@@ -73,29 +75,30 @@ export function VenturesView() {
       </div>
 
       {deals.length > 0 && (
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            [t("invested"), money(s.invested)],
-            [t("outstanding"), money(s.outstanding)],
-            [t("realized"), money(s.realized)],
-            [t("deals"), String(s.count)],
-          ].map(([k, v], i) => (
-            <div key={k} className="rounded-2xl border border-border bg-card p-4">
-              <dt className={label}>{k}</dt>
-              <dd
-                className={`mt-1 text-2xl font-semibold tabular-nums ${i === 2 ? (s.realized < 0 ? "text-expense" : s.realized > 0 ? "text-status-on-track" : "") : ""}`}
-                data-money
-              >
-                <bdi>{v}</bdi>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <FigureHero
+          name={t("invested")}
+          label={t("invested")}
+          amount={s.invested}
+          stats={[
+            {
+              key: "outstanding",
+              label: t("outstanding"),
+              value: <bdi data-money>{money(s.outstanding)}</bdi>,
+            },
+            {
+              key: "realized",
+              label: t("realized"),
+              value: <bdi data-money>{money(s.realized)}</bdi>,
+              tone: s.realized < 0 ? "negative" : s.realized > 0 ? "positive" : undefined,
+            },
+            { key: "deals", label: t("deals"), value: s.count },
+          ]}
+        />
       )}
 
       {draft && (
         <form
-          className="space-y-4 rounded-2xl border border-border bg-card p-5"
+          className="space-y-4 rounded-3xl bg-card p-5"
           onSubmit={(e) => {
             e.preventDefault();
             if (valid)
@@ -199,11 +202,9 @@ export function VenturesView() {
           {t("loadFailed")}
         </p>
       ) : !q.isFetched ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : deals.length === 0 && !draft ? (
-        <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+        <div className="rounded-3xl bg-card px-6 py-10 text-center">
           <Rocket className="mx-auto mb-3 size-8 text-primary" aria-hidden />
           <p className="font-semibold">{t("emptyTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{t("emptyHint")}</p>
@@ -213,7 +214,7 @@ export function VenturesView() {
           {[...deals]
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((d) => (
-              <li key={d.id} className="rounded-2xl border border-border bg-card p-4">
+              <li key={d.id} className="rounded-3xl bg-card p-4">
                 <div className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary">
                     <Rocket className="size-4" aria-hidden />

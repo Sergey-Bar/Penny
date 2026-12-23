@@ -168,6 +168,57 @@ export const ERRORS = {
     429: "Слишком много попыток. Подождите мгновение и повторите.",
     server: "Что-то пошло не так на нашей стороне. Повторите через мгновение.",
   },
+  fr: {
+    network:
+      "Impossible de joindre le serveur Penny. Vérifiez que l’application fonctionne et réessayez.",
+    400: "Certaines informations ne sont pas valides. Vérifiez-les et réessayez.",
+    401: "Reconnectez-vous. Actualisez la page.",
+    403: "Vous n’avez pas l’autorisation pour cette action.",
+    404: "Élément introuvable. Il a peut-être été supprimé.",
+    409: "Les données ont changé entre-temps. Actualisez la page et réessayez.",
+    syncBusy: "Une synchronisation est déjà en cours. Réessayez dans un instant.",
+    locked: "L’application est verrouillée. Saisissez votre code pour continuer.",
+    signInRequired: "Choisissez à nouveau un utilisateur. Actualisez la page.",
+    badJson: "La requête n’est pas passée correctement. Actualisez la page et réessayez.",
+    dbBusy: "Vos données sont en cours d’enregistrement. Patientez un instant et réessayez.",
+    diskFull:
+      "Le disque est plein, la modification n’a pas été enregistrée. Libérez de l’espace et réessayez.",
+    dbCorrupt: "Le fichier de données est endommagé. Restaurez une sauvegarde dans Réglages.",
+    dbUnavailable:
+      "Le fichier de données ne peut pas être ouvert ni modifié. Vérifiez les droits du dossier de données puis redémarrez l’application.",
+    streamLost:
+      "La connexion s’est interrompue avant la fin. Vérifiez que Penny fonctionne et réessayez.",
+    ownerRequired: "Seul le propriétaire de Penny peut faire cela.",
+    workspaceDenied: "Vous n’avez pas accès à cet espace de travail.",
+    duplicateName: "Un élément de ce nom existe déjà. Choisissez un autre nom.",
+    lastProfile: "Le dernier profil ne peut pas être supprimé. Ajoutez d’abord un autre profil.",
+    lastWorkspace: "Le dernier espace de travail ne peut pas être supprimé.",
+    hasChildren: "Cette catégorie a des sous-catégories. Supprimez-les d’abord.",
+    targetMissing: "La catégorie de destination n’existe plus.",
+    notLeafTarget: "Seule une catégorie de premier niveau peut être parente.",
+    kindMismatch:
+      "Une catégorie de dépenses ne peut pas être placée sous une catégorie de revenus, ni inversement.",
+    selfParent: "Une catégorie ne peut pas être son propre parent.",
+    childHasChildren: "Cette catégorie a déjà des sous-catégories et ne peut pas être déplacée.",
+    weakPassphrase: "Utilisez une phrase secrète d’au moins 8 caractères.",
+    badPassphrase: "Phrase secrète incorrecte ou fichier de sauvegarde corrompu.",
+    invalidBackup: "Ce fichier n’est pas une sauvegarde Penny v3 valide.",
+    backupUnavailable:
+      "La sauvegarde et la restauration sont indisponibles car la connexion propriétaire PostgreSQL n’est pas configurée.",
+    backupFailed: "La sauvegarde n’a pas pu être créée.",
+    restoreFailed: "La sauvegarde n’a pas pu être restaurée.",
+    confirmRequired: "La confirmation ne correspond pas. Rien n’a été restauré.",
+    backupFileRequired: "Choisissez d’abord un fichier .pennyv3.",
+    backupTooLarge: "Le fichier de sauvegarde est trop volumineux.",
+    dockerPortMapping:
+      "Dans une installation Docker, l’accès est contrôlé par le mappage de ports compose, pas par ce commutateur.",
+    postgresNotConfigured: "La base de données v3 n’est pas configurée.",
+    migrationsPending: "Les migrations de la base de données doivent être appliquées.",
+    schemaMismatch: "La version du schéma de la base de données ne correspond pas à cette version.",
+    conflictMoved: "L’enregistrement a encore changé. Actualisez et vérifiez à nouveau.",
+    429: "Trop de tentatives. Patientez un instant et réessayez.",
+    server: "Un problème est survenu de notre côté. Réessayez dans un instant.",
+  },
 } as const;
 
 /** Machine codes the API and the proxy send; they are never shown as they are. */
@@ -225,10 +276,10 @@ const CODE_MESSAGES: Record<string, keyof typeof ERRORS.he> &
   conflict_moved: "conflictMoved",
 };
 
-export const uiLang = (): "he" | "en" | "ru" => {
+export const uiLang = (): "he" | "en" | "ru" | "fr" => {
   if (typeof document === "undefined") return "he";
   const lang = document.documentElement.lang;
-  return lang === "en" || lang === "ru" ? lang : "he";
+  return lang === "en" || lang === "ru" || lang === "fr" ? lang : "he";
 };
 
 /** Picks a message the user can read: the server's own text when it is in the UI language, else one by status. */

@@ -132,7 +132,7 @@ export function MonthNav({ value, onChange, max = monthKey(new Date()) }: Props)
   });
   // Horizontal swipe on the hero that holds this line; towards the reading direction is the next month.
   useEffect(() => {
-    const hero = ref.current?.closest<HTMLElement>(".studio-overview, .wallet");
+    const hero = ref.current?.closest<HTMLElement>(".home-hero, .studio-overview, .wallet");
     if (!hero) return;
     let x0 = 0,
       y0 = 0;

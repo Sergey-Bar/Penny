@@ -18,7 +18,7 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | API methods | DELETE 73 · GET 246 · PATCH 37 · POST 173 · PUT 29 |
 | Pages | 140 |
 | Thin redirect pages | 17 |
-| Navigation hrefs | 52 |
+| Navigation hrefs | 51 |
 
 The plan's planning baseline named 130 migrations, 73 screens and 85 APIs. The repository is the source
 of truth: every route file, page and table is listed here, including pages that are redirects and API
@@ -909,7 +909,6 @@ routes that expose more than one method.
 - `/learn`
 - `/life`
 - `/loans`
-- `/markets`
 - `/more`
 - `/net-worth`
 - `/optimizations`

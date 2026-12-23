@@ -7220,7 +7220,7 @@
     ]
   },
   "navigation": {
-    "hrefCount": 52,
+    "hrefCount": 51,
     "hrefs": [
       "/",
       "/accounts",
@@ -7248,7 +7248,6 @@
       "/learn",
       "/life",
       "/loans",
-      "/markets",
       "/more",
       "/net-worth",
       "/optimizations",

@@ -152,6 +152,7 @@ export function startBot(): void {
             botLocale(),
             "״הסתרת סכומים״ פעילה, ולכן קובץ רואה החשבון לא נשלח לטלגרם. אפשר להוריד אותו מהאפליקציה.",
             "Hide amounts is on, so the accountant file is not sent to Telegram. Download it in the app instead.",
+            "L'option Masquer les montants est activée, le fichier comptable n'est donc pas envoyé à Telegram. Téléchargez-le plutôt dans l’application.",
           ),
           { reply_markup: menuMarkup() },
         );
@@ -166,6 +167,7 @@ export function startBot(): void {
             botLocale(),
             "אין עדיין נתונים עסקיים לחבילה. הפעילו מצב עסקי וסמנו תנועות.",
             "No business data yet. Enable business mode and tag transactions.",
+            "Aucune donnée commerciale pour l'instant. Activez le mode affaires et marquez les transactions.",
           ),
         );
       }

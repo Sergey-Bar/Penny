@@ -34,7 +34,7 @@ export interface AppSettingsRecord {
   notifyDesktop: boolean;
   benefitPersonalization: boolean;
   categorizationMode: CategorizationMode;
-  language: "en" | "he" | "ru";
+  language: "en" | "he" | "ru" | "fr";
   mcpWrite: boolean;
   baseCurrency: string;
   displayName: string;
@@ -162,7 +162,13 @@ export async function getAppSettings(
       benefitPersonalization: local.get("benefit_personalization") !== "false",
       categorizationMode: parseCategorizationMode(local.get("categorization_mode")),
       language:
-        global.get("language") === "en" ? "en" : global.get("language") === "ru" ? "ru" : "he",
+        global.get("language") === "en"
+          ? "en"
+          : global.get("language") === "ru"
+            ? "ru"
+            : global.get("language") === "fr"
+              ? "fr"
+              : "he",
       mcpWrite: global.get("mcp_write") === "true",
       baseCurrency,
       displayName: await displayNameOf(tx, workspaceId, global, profileName),
@@ -298,8 +304,13 @@ export async function updateAppSettings(
       await globalSetting(tx, "auto_sync_time_2", settings.autoSyncTime2);
     }
     if (typeof settings.language === "string") {
-      if (settings.language !== "en" && settings.language !== "he")
-        throw new SettingsError("language must be 'en' or 'he'");
+      if (
+        settings.language !== "en" &&
+        settings.language !== "he" &&
+        settings.language !== "ru" &&
+        settings.language !== "fr"
+      )
+        throw new SettingsError("language must be 'en', 'he', 'ru' or 'fr'");
       await globalSetting(tx, "language", settings.language);
     }
     if (typeof settings.displayName === "string") {
