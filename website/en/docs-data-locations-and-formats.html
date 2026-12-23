@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Data locations and formats — Reference · Penny</title>
+<title>Data locations and formats — Explanations · Penny</title>
 <meta name="description" content="penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.">
-<meta property="og:title" content="Data locations and formats — Reference · Penny">
+<meta property="og:title" content="Data locations and formats — Explanations · Penny">
 <meta property="og:description" content="penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -32,10 +32,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Data locations and formats — Reference · Penny">
+    <meta name="twitter:title" content="Data locations and formats — Explanations · Penny">
     <meta name="twitter:description" content="penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Data locations and formats — Reference">
+    <meta name="twitter:image:alt" content="Data locations and formats — Explanations">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-data-locations-and-formats.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Data locations and formats","description":"penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Data locations and formats","item":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html","mainEntity":[{"@type":"Question","name":"Where is the database?","acceptedAnswer":{"@type":"Answer","text":"penny.db in the data folder; the path depends on the install."}},{"@type":"Question","name":"Can I move data/ by hand?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the keys and permissions; an encrypted backup is safer."}},{"@type":"Question","name":"What is a .pennybak?","acceptedAnswer":{"@type":"Answer","text":"One encrypted backup with the database and the encryption key."}},{"@type":"Question","name":"Do the logs contain data?","acceptedAnswer":{"@type":"Answer","text":"Not the database, but possibly details; check before sharing."}}]}]}</script>
 </head>
@@ -99,7 +99,7 @@
 <a href="docs.html">Knowledge center</a>
 <a href="docs.html#quick">Quick start</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Reference</a>
+<a href="docs.html#reference" aria-current="page">Explanations</a>
 <a href="docs.html#answers">Answers</a>
 <a href="docs.html#learn">Learn</a>
 <a href="docs.html#glossary">Glossary</a>
@@ -196,9 +196,9 @@
         <h2>Related features</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data stays in one file on your computer.</p></a>
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Desktop, Docker and phone</h3><p>On your computer, your home server, and your phone at home.</p></a>
-        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Files and import</h3><p>Anything a bank or your old app can export comes in.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data is stored on your computer.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Computer, home server and phone</h3><p>Choose where the app runs.</p></a>
+        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Import a file</h3><p>Bring in transactions from any bank, or from your old app.</p></a>
       </div>
     </div>
   </section>

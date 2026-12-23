@@ -3,13 +3,13 @@
 export const GROUPS = [
   {
     id: "month",
-    he: { h: "החודש שלכם", p: "מה נכנס, מה יוצא, ומה מגיע לכם." },
+    he: { h: "החודש שלכם", p: "כמה נכנס, כמה יוצא ומה מגיע לכם." },
     en: { h: "Your month", p: "What comes in, what goes out, and what you are owed." },
   },
   {
     id: "safety",
-    he: { h: "ביטחון", p: "כרית, ביטוח וכסף שלא נעלם." },
-    en: { h: "Safety", p: "A buffer, insurance and money that should not disappear." },
+    he: { h: "רשת ביטחון", p: "כסף לשעת צורך, ביטוחים וכספים שנשכחו." },
+    en: { h: "Safety net", p: "Money for emergencies, insurance and forgotten funds." },
   },
   {
     id: "debt",
@@ -18,8 +18,8 @@ export const GROUPS = [
   },
   {
     id: "goals",
-    he: { h: "מטרות", p: "חיסכון, אינפלציה וחופשה." },
-    en: { h: "Goals", p: "Savings, inflation and a holiday." },
+    he: { h: "מטרות", p: "לחסוך לחופשה או לכל יעד אחר." },
+    en: { h: "Goals", p: "Save for a holiday or any other goal." },
   },
   {
     id: "invest",
@@ -33,8 +33,8 @@ export const GROUPS = [
   },
   {
     id: "freedom",
-    he: { h: "חופש", p: "פרישה מוקדמת וקצבה." },
-    en: { h: "Freedom", p: "Early retirement and annuity." },
+    he: { h: "פרישה", p: "מתי אפשר לפרוש, ואיך לקבל את הכסף." },
+    en: { h: "Retirement", p: "When you can retire, and how to take the money." },
   },
 ];
 
@@ -48,13 +48,13 @@ export const CALCULATORS = [
     docs: ["budgets", "how-numbers-are-calculated"],
     he: {
       title: "תקציב 50/30/20",
-      q: "כמה מההכנסה לצרכים, לרצונות ולחיסכון?",
-      what: "מחלק את ההכנסה נטו לשלושה מעטפות: 50% צרכים, 30% רצונות ו-20% חיסכון והחזר חובות.",
+      q: "איך לחלק את ההכנסה בין צרכים, רצונות וחיסכון?",
+      what: "מחלק את ההכנסה נטו לשלושה חלקים: 50% צרכים, 30% רצונות ו-20% חיסכון והחזר חובות.",
     },
     en: {
       title: "50/30/20 budget",
-      q: "How much of income for needs, wants and saving?",
-      what: "Splits net income into three envelopes: 50% needs, 30% wants and 20% saving and debt repayment.",
+      q: "How do I split my income between needs, wants and saving?",
+      what: "Splits net income into three parts: 50% needs, 30% wants and 20% saving and debt repayment.",
     },
   },
   {
@@ -64,12 +64,12 @@ export const CALCULATORS = [
     app: "/calculators/net",
     docs: ["tax-and-benefits", "israeli-tools"],
     he: {
-      title: "נטו מברוטו",
+      title: "שכר נטו",
       q: "כמה יישאר לי מהברוטו?",
       what: "שכר נטו לפי מדרגות מס, ביטוח לאומי, נקודות זיכוי, פנסיה וקרן השתלמות, לשנת התוקף.",
     },
     en: {
-      title: "Net from gross",
+      title: "Take-home pay",
       q: "How much will be left from my gross pay?",
       what: "Take-home pay from tax brackets, National Insurance, credit points, pension and study fund for the valid year.",
     },
@@ -134,12 +134,12 @@ export const CALCULATORS = [
     docs: ["budgets", "net-worth-and-goals"],
     he: {
       title: "קרן חירום",
-      q: "כמה צריך בכרית ביטחון?",
+      q: "כמה כסף לשמור לשעת צורך?",
       what: "יעד של 3 עד 6 חודשי הוצאות, הפער מהיתרה והמשך חודשי כיסוי.",
     },
     en: {
       title: "Emergency fund",
-      q: "How much should the safety buffer be?",
+      q: "How much money should I keep for emergencies?",
       what: "A 3–6 month target, the gap from today's savings and how many months are already covered.",
     },
   },
@@ -185,13 +185,13 @@ export const CALCULATORS = [
     docs: ["budgets", "transactions"],
     he: {
       title: "תוכנית יציאה מחובות",
-      q: "איזה חוב לסגור קודם, ומתי אהיה חופשי?",
-      what: "מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).",
+      q: "איזה חוב לסגור קודם, ומתי הכול ייגמר?",
+      what: "מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).",
     },
     en: {
       title: "Debt payoff plan",
       q: "Which debt to close first, and when will I be free?",
-      what: "Allocates a budget across debts by avalanche (highest rate) or snowball (smallest balance).",
+      what: "Splits a budget between your debts, starting with the highest rate (avalanche) or the smallest debt (snowball).",
     },
   },
   {
@@ -202,14 +202,14 @@ export const CALCULATORS = [
     app: "/calculators/credit",
     docs: ["transactions", "how-numbers-are-calculated"],
     he: {
-      title: "החזר אשראי",
+      title: "סגירת חוב באשראי",
       q: "מתי ייגמר החוב באשראי או במינוס?",
-      what: "חודשי סגירה וריבית מצטברת לפי יתרה, ריבית שנתית והחזר חודשי קבוע.",
+      what: "תוך כמה חודשים החוב ייסגר וכמה ריבית תשלמו, לפי היתרה, הריבית וההחזר החודשי.",
     },
     en: {
       title: "Credit payoff",
       q: "When will the card or overdraft debt end?",
-      what: "Months to close and total interest from the balance, annual rate and fixed monthly payment.",
+      what: "How many months until the debt is closed and how much interest you pay, from the balance, rate and monthly payment.",
     },
   },
   {
@@ -395,12 +395,12 @@ export const CALCULATORS = [
     docs: ["retirement-tools", "pension"],
     he: {
       title: "דוח המסלקה הפנסיונית",
-      q: "איפה כל החיסכון הפנסיוני, ומה הכיסוי?",
+      q: "איפה כל הפנסיות שלי, ומה הן מכסות?",
       what: "מדריך לקריאת הדוח המרכזי: מוצרים, יתרות, דמי ניהול וכיסויים.",
     },
     en: {
       title: "Pension clearing-house report",
-      q: "Where is all the pension savings, and what cover is there?",
+      q: "Where are all my pensions, and what do they cover?",
       what: "A guide to the central report: products, balances, fees and covers.",
     },
   },
@@ -532,12 +532,12 @@ export const CALCULATORS = [
     docs: ["mortgage-and-home", "net-worth-and-goals"],
     he: {
       title: "דירה בהנחה מול שוק חופשי",
-      q: "זכייה בהגרלה או קנייה עכשיו?",
+      q: "לחכות לדירה בהנחה או לקנות עכשיו?",
       what: "משווה מחיר מוזל, מגבלות זכאות ותקופת המתנה מול מחיר שוק והמשך שכירות.",
     },
     en: {
       title: "Discounted home versus the open market",
-      q: "A lottery win or buying now?",
+      q: "Wait for a discounted home or buy now?",
       what: "Compares the discounted price, eligibility limits and waiting period with the market price and renting.",
     },
   },
@@ -568,12 +568,12 @@ export const CALCULATORS = [
     he: {
       title: "פרישה מוקדמת",
       q: "כמה צריך ומתי אפשר לפרוש?",
-      what: "מספר FI לפי הוצאה ושיעור משיכה, והשנים ליעד לפי חסכון ותשואה.",
+      what: "כמה כסף צריך כדי לחיות מההשקעות, ותוך כמה שנים תגיעו אליו.",
     },
     en: {
       title: "Early retirement",
       q: "How much is needed, and when can I retire?",
-      what: "The FI number from spending and withdrawal rate, and years to target from savings and return.",
+      what: "How much you need to live off your investments, and how many years it will take.",
     },
   },
   {
@@ -583,7 +583,7 @@ export const CALCULATORS = [
     app: "/calculators/annuity",
     docs: ["retirement-tools", "pension"],
     he: {
-      title: "קצבה או היוון",
+      title: "קצבה או סכום חד-פעמי",
       q: "לקחת קצבה חודשית או סכום חד-פעמי?",
       what: "קצבה לכל החיים מול הון חד-פעמי, כולל מס, מקדם המרה וגיל איזון.",
     },
@@ -1059,12 +1059,12 @@ const investmentTools = [
     docs: ["retirement-tools", "pension"],
     he: {
       title: "מעבר קרן",
-      q: "כמה לחסוך במעבר לקרן זולה?",
+      q: "כמה אחסוך אם אעבור לקרן זולה?",
       what: "מראה את ההפרש בצבירה בין דמי הניהול היום לדמי ניהול חדשים.",
     },
     en: {
       title: "Fund switch",
-      q: "How much does a cheaper fund save?",
+      q: "How much will I save with a cheaper fund?",
       what: "Shows the accumulation difference between today's fee and a new fee.",
     },
   },
@@ -1078,7 +1078,7 @@ const investmentTools = [
     he: {
       title: "תשואת דירה",
       q: "מה התשואה והתזרים על דירה להשקעה?",
-      what: "תשואה על מחיר, תזרים חודשי אחרי משכנתה והוצאות, ותשואה על ההון.",
+      what: "תשואה על מחיר, תזרים חודשי אחרי משכנתא והוצאות, ותשואה על ההון.",
     },
     en: {
       title: "Rental yield",
@@ -1095,12 +1095,12 @@ const investmentTools = [
     docs: ["investments-and-markets"],
     he: {
       title: "קרן כספית",
-      q: "כמה ישאירו הקרן הכספית והמס?",
+      q: "כמה יישאר לי מקרן כספית אחרי מס?",
       what: "רווח לפני ואחרי מס על קרן כספית, ותשואה נטו.",
     },
     en: {
       title: "Money-market fund",
-      q: "What will a money-market fund leave after tax?",
+      q: "How much of a money-market fund is left after tax?",
       what: "Gain before and after tax on a money-market fund, and the net yield.",
     },
   },
