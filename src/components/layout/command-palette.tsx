@@ -1,27 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ALL_NAV_PAGES } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
-import { matchesSearch } from "@/lib/search";
 import { useStudio } from "@/components/studio-provider";
-import { EyeOff, MessageCircleQuestion, Moon, RefreshCw, Search, Sun, Zap } from "lucide-react";
+import { EyeOff, Moon, RefreshCw, Sun, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { usePlan } from "@/hooks/use-plan";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { PRIVACY_SHORTCUT } from "@/components/settings/privacy-mode-switch";
-import { cn } from "@/lib/utils";
-import { askQuestion } from "@/lib/api";
-import { looksLikeQuestion, type AskAnswer } from "@/lib/ask";
 import { useDemoState } from "@/lib/demo";
-import { AskAnswerView } from "@/components/ask/ask-answer";
+import { useAddItems } from "./add-menu-items";
 
-interface Command {
+export interface Command {
   id: string;
   label: string;
   hint?: string;
+  /** Something to do rather than a place to go: what "/" lists. */
+  action?: boolean;
   /** Extra words people type for this destination, in either language. */
   keywords?: string[];
   Icon: React.ComponentType<{ className?: string }>;
@@ -52,18 +50,11 @@ const SETTINGS_KEYWORDS: Record<string, string> = {
   "/settings/household": "household family members roles משק בית משפחה",
 };
 
-/** The search field: type to jump to a page, setting or action, or ask a question. Results open right above it. */
-export function CommandPalette({
-  placeholder,
-  onClose,
-}: {
-  placeholder: string;
-  onClose: () => void;
-}) {
+/** Everything the bottom bar can jump to or do: pages, settings and quick actions. */
+export function useCommands(): Command[] {
   const t = useTranslations("palette");
   const tNavGroups = useTranslations("navGroups");
   const tSettings = useTranslations("settings.sidebar");
-  const tAsk = useTranslations("ask");
   const router = useRouter();
   const { preferences, save, resolvedStudioTheme } = useStudio();
   const resolvedTheme = resolvedStudioTheme === "midnight" ? "dark" : "light";
@@ -71,51 +62,9 @@ export function CommandPalette({
   const demoActive = useDemoState().data?.active === true;
   const tPrivacy = useTranslations("settings.privacy");
   const [privacyOn, togglePrivacy] = usePrivacyMode();
-  const [open, setOpen] = useState(true);
-  const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
-  const listRef = useRef<HTMLUListElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  // Answer shown inside the palette after choosing "Ask: …"; null while browsing commands.
-  const [asked, setAsked] = useState<{
-    q: string;
-    answer: AskAnswer | null;
-    failed?: boolean;
-  } | null>(null);
+  const adds = useAddItems();
 
-  const close = () => {
-    setOpen(false);
-    setQ("");
-    setActive(0);
-    setAsked(null);
-    onClose();
-  };
-
-  // Focus after the opening click settles (a tooltip or menu may take focus back on that click).
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const id = setTimeout(() => inputRef.current?.focus(), 50);
-    // Give focus back to whatever opened the search, unless the user already moved it elsewhere.
-    return () => {
-      clearTimeout(id);
-      if (
-        opener?.isConnected &&
-        (!document.activeElement || document.activeElement === document.body)
-      )
-        opener.focus();
-    };
-  }, []);
-  useEffect(() => {
-    // Clicking anywhere outside the search closes it (unmounting resets the query).
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.closest("[data-search-root]")?.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
-  }, [onClose]);
-
-  const commands = useMemo<Command[]>(() => {
+  return useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
     const navigationCommands: Command[] = ALL_NAV_PAGES.map((p) => ({
       id: p.href,
@@ -137,10 +86,19 @@ export function CommandPalette({
     const readCommands: Command[] = demoActive
       ? []
       : [
+          ...adds.map(({ href, label, Icon }) => ({
+            id: `add:${href}`,
+            label,
+            hint: t("action"),
+            action: true,
+            Icon,
+            run: go(href),
+          })),
           {
             id: "sync",
             label: t("sync"),
             hint: t("action"),
+            action: true,
             Icon: RefreshCw,
             run: go("/settings/connections?sync=1"),
           },
@@ -148,6 +106,7 @@ export function CommandPalette({
             id: "simple",
             label: plan.simpleMode ? t("simpleOff") : t("simpleOn"),
             hint: t("action"),
+            action: true,
             Icon: Zap,
             run: () => {
               void update({ simpleMode: !plan.simpleMode }).catch(() =>
@@ -165,6 +124,7 @@ export function CommandPalette({
         id: "theme",
         label: resolvedTheme === "dark" ? t("light") : t("dark"),
         hint: t("action"),
+        action: true,
         Icon: resolvedTheme === "dark" ? Sun : Moon,
         run: () => save({ ...preferences, theme: resolvedTheme === "dark" ? "pearl" : "midnight" }),
       },
@@ -172,6 +132,7 @@ export function CommandPalette({
         id: "privacy",
         label: privacyOn ? tPrivacy("modeOffAction") : tPrivacy("modeOnAction"),
         hint: PRIVACY_SHORTCUT,
+        action: true,
         Icon: EyeOff,
         run: () => {
           togglePrivacy();
@@ -195,158 +156,6 @@ export function CommandPalette({
     privacyOn,
     togglePrivacy,
     demoActive,
+    adds,
   ]);
-
-  const askCommand: Command[] =
-    !demoActive && looksLikeQuestion(q)
-      ? [
-          {
-            id: "ask",
-            label: tAsk("askPrefix", { q: q.trim() }),
-            hint: tAsk("hint"),
-            Icon: MessageCircleQuestion,
-            run: () => {},
-          },
-        ]
-      : [];
-  const results = [...askCommand, ...commands].filter(
-    (c) => c.id === "ask" || matchesSearch(q, [c.label, c.hint, ...(c.keywords ?? [])]),
-  );
-  const current = Math.min(active, Math.max(0, results.length - 1));
-
-  useEffect(() => {
-    if (!open) return;
-    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [current, open]);
-
-  function ask(question: string) {
-    setAsked({ q: question, answer: null });
-    askQuestion(question).then(
-      (answer) => setAsked((a) => (a?.q === question ? { q: question, answer } : a)),
-      () => setAsked((a) => (a?.q === question ? { q: question, answer: null, failed: true } : a)),
-    );
-  }
-
-  function choose(c: Command | undefined) {
-    if (!c) return;
-    if (c.id === "ask") return ask(q.trim());
-    close();
-    c.run();
-  }
-
-  return (
-    <div
-      ref={rootRef}
-      className="flex min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-2 ring-transparent transition-shadow focus-within:ring-ring"
-    >
-      <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <input
-        ref={inputRef}
-        onFocus={() => setOpen(true)}
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-          setActive(0);
-          setAsked(null);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            close();
-          } else if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setActive((a) => Math.min(a + 1, results.length - 1));
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActive((a) => Math.max(a - 1, 0));
-          } else if (e.key === "Enter") {
-            e.preventDefault();
-            choose(results[current]);
-          }
-        }}
-        placeholder={placeholder}
-        aria-label={t("title")}
-        aria-controls="palette-list"
-        aria-activedescendant={results[current] ? `palette-${results[current].id}` : undefined}
-        role="combobox"
-        aria-expanded={open}
-        className="h-11 min-w-0 w-full bg-transparent text-base outline-none! placeholder:text-muted-foreground md:text-sm"
-      />
-      <kbd
-        dir="ltr"
-        className="hidden rounded border border-border px-1.5 text-[0.6875rem] text-muted-foreground md:inline"
-      >
-        /
-      </kbd>
-      {open && (
-        // Opens upward from the bar and spans its full width (the bar is the positioned parent).
-        <div className="absolute inset-x-0 bottom-full z-50 mb-2 flex max-h-[60dvh] flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-xl ring-1 ring-foreground/5">
-          {asked ? (
-            <div className="min-h-0 max-h-[min(28rem,60dvh)] overflow-y-auto overscroll-contain p-5">
-              {asked.answer ? (
-                <AskAnswerView
-                  answer={asked.answer}
-                  onExample={(e) => {
-                    setQ(e);
-                    ask(e);
-                  }}
-                  onNavigate={close}
-                />
-              ) : asked.failed ? (
-                <p role="alert" className="text-footnote text-destructive">
-                  {tAsk("error")}
-                </p>
-              ) : (
-                <p role="status" className="text-footnote text-muted-foreground">
-                  {tAsk("loading")}
-                </p>
-              )}
-            </div>
-          ) : (
-            <>
-              <p role="status" className="sr-only">
-                {t("count", { n: results.length })}
-              </p>
-              <ul
-                id="palette-list"
-                ref={listRef}
-                role="listbox"
-                className="min-h-0 max-h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain p-2"
-              >
-                {results.length === 0 && (
-                  <li className="px-3 py-6 text-center text-footnote text-muted-foreground">
-                    {t("none")}
-                  </li>
-                )}
-                {results.map((c, i) => (
-                  <li
-                    key={c.id}
-                    id={`palette-${c.id}`}
-                    role="option"
-                    aria-selected={i === current}
-                    onMouseMove={() => setActive(i)}
-                    onClick={() => choose(c)}
-                    className={cn(
-                      "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm",
-                      i === current && "bg-hover",
-                    )}
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-selection">
-                      <c.Icon className="size-[18px]" />
-                    </span>
-                    <span className="flex-1 truncate font-medium" title={c.label}>
-                      {c.label}
-                    </span>
-                    {c.hint && <span className="text-caption text-muted-foreground">{c.hint}</span>}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <p className="shrink-0 px-5 pb-3 text-caption text-muted-foreground">{t("footer")}</p>
-        </div>
-      )}
-    </div>
-  );
 }
