@@ -23,6 +23,8 @@ export function wellbeingScore(answers: number[]) {
   return Math.round((points.reduce((s, p) => s + p, 0) / points.length) * 25);
 }
 
+import { isISODate } from "./dates";
+
 export interface WellbeingEntry {
   date: string;
   score: number;
@@ -35,11 +37,7 @@ export function parseWellbeingHistory(raw: unknown): WellbeingEntry[] {
   return raw
     .filter(
       (e): e is WellbeingEntry =>
-        !!e &&
-        /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
-        Number.isFinite(e.score) &&
-        e.score >= 0 &&
-        e.score <= 100,
+        !!e && isISODate(e.date) && Number.isFinite(e.score) && e.score >= 0 && e.score <= 100,
     )
     .map((e) => ({ date: e.date, score: Math.round(e.score) }))
     .sort((a, b) => a.date.localeCompare(b.date))

@@ -1,19 +1,25 @@
 import "server-only";
 
 import { getDb } from "@/server/db";
+import { isISODate } from "@/lib/finance-period";
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value));
+const isDate = (value: unknown): value is string => isISODate(value);
+const numeric = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+  return null;
+};
 const positive = (value: unknown): number | null => {
-  const number = Number(value);
-  return Number.isFinite(number) && number > 0 ? number : null;
+  const number = numeric(value);
+  return number != null && number > 0 ? number : null;
 };
 const nonNegative = (value: unknown): number | null => {
-  const number = Number(value);
-  return Number.isFinite(number) && number >= 0 ? number : null;
+  const number = numeric(value);
+  return number != null && number >= 0 ? number : null;
 };
 
 export interface TaxLot {

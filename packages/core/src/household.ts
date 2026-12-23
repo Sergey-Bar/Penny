@@ -1,4 +1,5 @@
 // Household profile and life events — stored as one JSON workspace setting.
+import { isISODate } from "./dates";
 
 export const MEMBER_ROLES = [
   "me",
@@ -105,7 +106,6 @@ export const EMPTY_HOUSEHOLD: Household = {
   events: [],
 };
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ITEMS = 100;
 
 function str(v: unknown, max = 80): string {
@@ -126,7 +126,7 @@ function list<T>(v: unknown, map: (x: Record<string, unknown>) => T): T[] {
   return v.map((x) => map((x ?? {}) as Record<string, unknown>));
 }
 function date(v: unknown): string {
-  if (typeof v !== "string" || !DATE_RE.test(v)) throw new Error("invalid date");
+  if (!isISODate(v)) throw new Error("invalid date");
   return v;
 }
 function optionalDate(v: unknown): string | null {

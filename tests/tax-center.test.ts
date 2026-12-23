@@ -128,6 +128,22 @@ describe("tax center", () => {
     expect(
       tax.createTaxDividend(ws, { name: "Acme", paidAt: "2024-01-01", grossIls: -1 }),
     ).toBeNull();
+    expect(
+      tax.createTaxLot(ws, {
+        name: "Bad day",
+        acquiredAt: "2024-02-30",
+        quantity: 1,
+        costIls: 10,
+      }),
+    ).toBeNull();
+    expect(
+      tax.createTaxLot(ws, {
+        name: "Boolean",
+        acquiredAt: "2024-01-01",
+        quantity: true as unknown as number,
+        costIls: 10,
+      }),
+    ).toBeNull();
   });
 
   it("does not expose another workspace's lots", () => {
