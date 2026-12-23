@@ -33,7 +33,7 @@ sha2 = "0.10"
 tar = "0.4"
 ureq = { version = "2", features = ["json"] }
 walkdir = "2"
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "3", default-features = false, features = ["deflate"] }
 zstd = "0.13"
 eframe = { version = "0.31", optional = true }
 egui = { version = "0.31", optional = true }

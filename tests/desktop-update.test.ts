@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 
 const { isNewer, checksumFor, latestRelease } = createRequire(import.meta.url)(

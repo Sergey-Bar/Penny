@@ -217,7 +217,6 @@ function switchHrefs(rel, tree) {
   const depth = rel.split("/").length - 1; // dirs below the language root
   const up = "../".repeat(depth + (tree === "he" ? 0 : 1));
   const file = rel === "index.html" ? "" : rel;
-  const currentDir = rel.includes("/") ? `${rel.slice(0, rel.lastIndexOf("/") + 1)}` : "";
   const currentBase = rel.slice(rel.lastIndexOf("/") + 1);
   const sameTreeCurrent = depth > 0 ? currentBase : rel === "index.html" ? "./" : rel;
   return {

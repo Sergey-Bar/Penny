@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 351,
+    "routeCount": 355,
     "methods": {
-      "GET": 247,
-      "POST": 175,
+      "GET": 248,
+      "POST": 178,
       "DELETE": 73,
       "PATCH": 37,
       "PUT": 29
@@ -5090,6 +5090,34 @@
         "file": "src/app/api/v3/categories/budget-modes/route.ts",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/companion/challenges",
+        "file": "src/app/api/v3/companion/challenges/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/companion/pair",
+        "file": "src/app/api/v3/companion/pair/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/companion/snapshot",
+        "file": "src/app/api/v3/companion/snapshot/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/companion/token",
+        "file": "src/app/api/v3/companion/token/route.ts",
+        "methods": [
+          "POST"
         ]
       },
       {

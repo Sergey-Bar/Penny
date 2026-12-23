@@ -147,15 +147,16 @@ export function archiveComponent({ sourceDir, archiveFile, platform }) {
       stdio: "pipe",
     });
   } catch (first) {
+    const tempTar = `${archiveFile}.tmp.tar`;
     try {
-      const result = spawnSync(
-        "sh",
-        ["-c", 'tar -cf - -C "$1" . | zstd -q -o "$2"', "sh", sourceDir, archiveFile],
-        { encoding: "utf8" },
-      );
-      if (result.status !== 0) throw new Error(result.stderr || String(first));
+      execFileSync("tar", ["-cf", tempTar, "-C", sourceDir, "."], { stdio: "pipe" });
+      execFileSync("zstd", ["-q", "-f", tempTar, "-o", archiveFile], { stdio: "pipe" });
     } catch (second) {
-      throw new Error(`tar.zst failed for ${archiveFile}: ${String(second)}`);
+      throw new Error(
+        `tar.zst failed for ${archiveFile}: ${second instanceof Error ? second.message : String(first)}`,
+      );
+    } finally {
+      fs.rmSync(tempTar, { force: true });
     }
   }
   return archiveFile;

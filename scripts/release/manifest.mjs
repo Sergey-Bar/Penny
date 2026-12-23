@@ -195,10 +195,12 @@ export function buildManifest({
     .filter((name) => /^Penny-.*\.(?:zip|tar\.zst)$/.test(name))
     .sort();
   const components = [];
+  const prefix = `Penny-${version}-`;
   for (const file of files) {
-    const match = new RegExp(
-      `^Penny-${version.replace(/\./g, "\\.")}-(runtime|desktop|server|postgres)-([a-z0-9]+-[a-z0-9]+)\\.(zip|tar\\.zst)$`,
-    ).exec(file);
+    if (!file.startsWith(prefix)) continue;
+    const match = /^(runtime|desktop|server|postgres)-([a-z0-9]+-[a-z0-9]+)\.(zip|tar\.zst)$/.exec(
+      file.slice(prefix.length),
+    );
     if (!match) continue;
     const [, id, platform, ext] = match;
     const os = platform.split("-")[0];
