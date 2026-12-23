@@ -3,6 +3,8 @@ import "server-only";
 import type { PipLocale } from "@/lib/pip";
 import { currentBudgetPeriod, previousBudgetPeriod } from "./facts";
 import { addDays } from "@/lib/balance-forecast";
+import { SEED_CATEGORIES } from "@penny/core/seed-categories";
+import { categoryLabel } from "./labels";
 
 export interface PipToolPlan {
   name: string;
@@ -61,12 +63,40 @@ function spendingPeriod(input: PlanInput, question: string): { from: string; to:
   return { from: current.from, to: current.to };
 }
 
+const INCOME_CATEGORIES = new Set([
+  "Income Sources",
+  "Rental Income",
+  "Pension",
+  ...SEED_CATEGORIES.filter((c) => c.kind === "income").map((c) => c.name),
+]);
+
+/** The stored (English) name of the category a question means, written in any form it is shown in. */
 function findCategory(question: string, names: string[]): string | undefined {
   const lower = question.toLowerCase();
-  return names
+  const byName = names
     .filter((name) => name.length >= 2)
     .sort((a, b) => b.length - a.length)
     .find((name) => lower.includes(name.toLowerCase()));
+  if (byName) return byName;
+  // Translated names match whole words only, after up to two Hebrew prefix letters: "מים" (Water) is
+  // also the end of "תשלומים". Income names are left out, so "מאז המשכורת" does not filter spending.
+  return names
+    .filter((name) => !INCOME_CATEGORIES.has(name))
+    .flatMap((name) =>
+      [
+        categoryLabel(name, "he"),
+        categoryLabel(name, "en"),
+        // What people call Food, whose Hebrew name is "מזון".
+        ...(name === "Food" ? ["אוכל"] : []),
+      ].map((label) => ({ name, label: label.toLowerCase() })),
+    )
+    .sort((a, b) => b.label.length - a.label.length)
+    .find(({ label }) =>
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])[הלבשומכ]{0,2}${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
+        "u",
+      ).test(lower),
+    )?.name;
 }
 
 const MONTHLY_WORDS = [
@@ -228,7 +258,9 @@ export function planTools(input: PlanInput): PipToolPlan[] {
     if (plans.length < 6 && !plans.some((p) => p.name === name)) plans.push({ name, args });
   };
   const period = spendingPeriod(input, question);
-  const category = findCategory(question, input.categoryNames);
+  // A follow-up's own category wins over the one in the previous question.
+  const category =
+    findCategory(original, input.categoryNames) ?? findCategory(question, input.categoryNames);
   // "ל" only as the prefix of a word ("לשופרסל"), not inside one ("על") or in "למה", "לי", "לחודש".
   const merchantMatch = original.match(
     /(?:\bat\s*|\b(?:with|merchant)\s*(?!(?:my|our|your|the|a|an|this|that)\b)|אצל\s*|(?:^|\s)ל-?(?!(?:מה|א|י|ך|ו|ה|נו|כם|הם|הן|פני|אחר|חודש|שנה|שבוע)(?:[\s?.,!]|$)))([A-Za-z\u0590-\u05FF][\w\u0590-\u05FF .&'-]{2,40})/,
@@ -236,9 +268,9 @@ export function planTools(input: PlanInput): PipToolPlan[] {
   const merchantText = merchantMatch?.[1]
     ?.split(/\s+(?:החודש|השבוע|השנה|בחודש|בשבוע|בשנה|this|last|in|during|since)(?:\s|$)/i)[0]
     .trim();
-  // A "merchant" that is really the matched category ("על מסעדות") would filter every row out.
+  // A "merchant" that is really the matched category ("לחשמל") would filter every row out.
   const merchant =
-    merchantText && !(category && merchantText.toLowerCase().includes(category.toLowerCase()))
+    merchantText && !(category && findCategory(merchantText, input.categoryNames) === category)
       ? merchantText
       : undefined;
 
