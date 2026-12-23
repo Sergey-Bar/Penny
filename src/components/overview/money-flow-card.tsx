@@ -9,7 +9,14 @@ import { CardShell } from "@/components/home/card-shell";
 import type { OverviewPayload } from "@/lib/types";
 
 /** Money flow: where the period's income went, as a Sankey of income → expenses/savings → categories. */
-export function MoneyFlowCard({ data }: { data: OverviewPayload }) {
+export function MoneyFlowCard({
+  data,
+}: {
+  data: {
+    totals: Pick<OverviewPayload["totals"], "income">;
+    categories: Pick<OverviewPayload["categories"][number], "name" | "spent" | "color">[];
+  };
+}) {
   const t = useTranslations("moneyFlow");
   const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
@@ -29,6 +36,11 @@ export function MoneyFlowCard({ data }: { data: OverviewPayload }) {
       flow.links.filter((l) => l.source === i).reduce((s, l) => s + l.value, 0),
       flow.links.filter((l) => l.target === i).reduce((s, l) => s + l.value, 0),
     );
+  // The chart keeps 150px beside the end nodes, about 23 characters; the tooltip has the full name.
+  const fit = (name: string, amount: string) => {
+    const room = 22 - amount.length;
+    return name.length > room ? `${name.slice(0, room - 1).trimEnd()}…` : name;
+  };
   const summary = t("summary", {
     income: money(data.totals.income),
     expenses: money(flow.expenses),
@@ -73,14 +85,21 @@ export function MoneyFlowCard({ data }: { data: OverviewPayload }) {
                   />
                   {/* End nodes are labelled beside them; income and expenses above, so the label never sits on the flows. */}
                   <text
-                    x={end ? x + width + 6 : x}
+                    x={end ? x + width + 6 : n.kind === "expenses" ? x + width / 2 : x}
                     y={end ? y + height / 2 : y - 6}
                     dy={end ? "0.35em" : 0}
+                    textAnchor={n.kind === "expenses" ? "middle" : "start"}
                     fontSize={12}
                     fill="var(--foreground)"
                   >
-                    {label(n)}{" "}
-                    <tspan fill="var(--muted-foreground)">{money(nodeValue(index))}</tspan>
+                    {end ? fit(label(n), money(nodeValue(index))) : label(n)}{" "}
+                    {/* On a phone the amount would run into the next column; the summary above has it. */}
+                    <tspan
+                      fill="var(--muted-foreground)"
+                      className={n.kind === "expenses" ? "max-sm:hidden" : undefined}
+                    >
+                      {money(nodeValue(index))}
+                    </tspan>
                   </text>
                 </g>
               );

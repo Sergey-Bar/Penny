@@ -17,8 +17,7 @@ export function InvestmentProjection() {
   const result = projectPortfolio({ currentValue, monthlyContribution, annualReturnPct, years });
   const number = (value: string) => Number(value.replace(/[^\d.-]/g, "")) || 0;
   return (
-    <SettingCard title={t("investmentProjection")}>
-      <p className="mb-4 text-sm text-muted-foreground">{t("investmentProjectionDesc")}</p>
+    <SettingCard card description={t("investmentProjectionDesc")}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs text-muted-foreground">
           {t("currentValue")}

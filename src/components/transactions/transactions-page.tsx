@@ -43,7 +43,7 @@ import type { Locale } from "@/i18n/routing";
 function dropAddParam() {
   const url = new URL(window.location.href);
   if (!url.searchParams.has("add")) return;
-  url.searchParams.delete("add");
+  for (const key of ["add", "description", "amount"]) url.searchParams.delete(key);
   window.history.replaceState(window.history.state, "", url);
 }
 
@@ -92,6 +92,12 @@ export function TransactionsPage() {
   const [sheet, setSheet] = useState<TransactionWithCategory | "new" | null>(() =>
     params.get("add") === "1" ? "new" : null,
   );
+
+  // A charge shared from another app fills the add form once.
+  const [draft, setDraft] = useState(() => ({
+    description: params.get("description") ?? "",
+    amount: params.get("amount") ?? "",
+  }));
 
   const filterOptions: { value: TransactionKindFilter; label: string }[] = [
     { value: "all", label: t("filterAll") },
@@ -250,9 +256,11 @@ export function TransactionsPage() {
           if (!o) {
             setSheet(null);
             dropAddParam();
+            setDraft({ description: "", amount: "" });
           }
         }}
         txn={sheet === "new" ? null : sheet}
+        draft={draft}
         members={members}
       />
       <div className="mx-auto max-w-5xl space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">

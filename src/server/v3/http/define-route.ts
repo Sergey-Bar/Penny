@@ -238,7 +238,7 @@ export function defineRoute<
 
     const db = v3Database();
     if (!db && config.requiresDatabase !== false)
-      throw new ApiError("PostgreSQL is not configured", 503, "db_unavailable");
+      throw new ApiError("PostgreSQL is not configured", 503, "postgres_not_configured");
     const clientForHandler = (db ?? ({} as SqlClient)) as SqlClient;
 
     const runtime = await runtimeModule();

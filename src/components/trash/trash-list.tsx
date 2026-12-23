@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { QueryState } from "@/components/ui/data-state";
 import { SettingCard } from "@/components/settings/section-shell";
 import { shekels } from "@/lib/money";
 import { fetchJSON } from "@/lib/api";
@@ -62,30 +63,24 @@ export function TrashList() {
   }
 
   return (
-    <SettingCard
-      title={t("title")}
-      aside={
+    <SettingCard card description={t("description")}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">{t("purgeHint")}</p>
         <Button variant="outline" size="sm" onClick={purge} disabled={(q.data?.length ?? 0) === 0}>
           <Trash2 className="size-4" aria-hidden />
           {t("purge")}
         </Button>
-      }
-    >
-      <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
-      <p className="mb-4 text-xs text-muted-foreground">{t("purgeHint")}</p>
-      {q.isError ? (
-        <p role="alert" className="text-sm">
-          {t("empty")}
-        </p>
-      ) : !q.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
-      ) : q.data.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
+      </div>
+      <QueryState
+        bare
+        loading={q.isPending}
+        error={q.isError}
+        empty={q.data?.length === 0}
+        emptyState={<p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>}
+        onRetry={() => void q.refetch()}
+      >
         <ul className="divide-y divide-border">
-          {q.data.map((txn) => (
+          {q.data?.map((txn) => (
             <li key={txn.id} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{txn.description}</div>
@@ -103,7 +98,7 @@ export function TrashList() {
             </li>
           ))}
         </ul>
-      )}
+      </QueryState>
     </SettingCard>
   );
 }

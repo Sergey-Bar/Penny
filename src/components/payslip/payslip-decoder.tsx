@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Plus, X } from "lucide-react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { CardShell } from "@/components/home/card-shell";
@@ -17,23 +18,27 @@ import {
   type PayslipLineKind,
 } from "@/lib/payslip";
 import { uiText } from "@/content/ui-text";
+import { israelToday, monthKey } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { parseAmount } from "@/lib/quick-add";
 
-const SAMPLE = [
-  ["gross", { he: "שכר ברוטו", en: "Salary" }, 20000, "gross"],
-  ["tax", { he: "מס הכנסה", en: "Income tax" }, -2800, "tax"],
-  ["ni", { he: "ביטוח לאומי", en: "National Insurance" }, -780, "national_insurance"],
-  ["health", { he: "ביטוח בריאות", en: "Health" }, -420, "health"],
-  ["pension", { he: "פנסיה", en: "Pension" }, -1200, "pension"],
-  ["study", { he: "קרן השתלמות", en: "Study fund" }, -500, "study_fund"],
-  ["net", { he: "נטו", en: "Net" }, 14300, "net"],
-] as const;
+/** One line of the form: the amount is typed without a sign, the kind says whether it adds or takes. */
+interface Row {
+  id: number;
+  kind: PayslipLineKind;
+  label: string;
+  amount: string;
+}
 
-/** The example lines, named in the reader's language. */
-const sample = (locale: string) =>
-  SAMPLE.map(([code, name, amount, kind]) =>
-    [code, uiText(name, locale), amount, kind].join(","),
-  ).join("\n");
+const SAMPLE: [PayslipLineKind, string][] = [
+  ["gross", "20000"],
+  ["tax", "2800"],
+  ["national_insurance", "780"],
+  ["health", "420"],
+  ["pension", "1200"],
+  ["study_fund", "500"],
+  ["net", "14300"],
+];
 
 const KINDS: PayslipLineKind[] = [
   "gross",
@@ -47,33 +52,30 @@ const KINDS: PayslipLineKind[] = [
   "net",
 ];
 
-function parseLines(text: string): PayslipLine[] {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .flatMap((line) => {
-      const [code, label, amount, kind] = line.split(",").map((part) => part.trim());
-      if (!code || !label || !kind || !KINDS.includes(kind as PayslipLineKind)) return [];
-      const value = Number(amount);
-      if (!Number.isFinite(value)) return [];
-      return [{ code, label, amount: value, kind: kind as PayslipLineKind }];
-    });
-}
+const ADDS = new Set<PayslipLineKind>(["gross", "benefit", "net"]);
 
 export function PayslipDecoder() {
   const t = useTranslations("payslip");
   const locale = useLocale();
-  const [month, setMonth] = useState("2026-11");
+  const [month, setMonth] = useState(() => monthKey(israelToday(), -1));
   const [employer, setEmployer] = useState("");
-  const [text, setText] = useState(() => sample(locale));
+  const [rows, setRows] = useState<Row[]>(() =>
+    SAMPLE.map(([kind, amount], id) => ({ id, kind, label: "", amount })),
+  );
+  const edit = (id: number, change: Partial<Row>) =>
+    setRows((all) => all.map((row) => (row.id === id ? { ...row, ...change } : row)));
   const [previous, setPrevious] = useState<Payslip | null>(null);
   const [saved, setSaved] = useState<Payslip | null>(null);
 
-  const result = useMemo(() => {
-    const parsed = parsePayslip({ month, employer, lines: parseLines(text) });
-    return typeof parsed === "string" ? parsed : parsed;
-  }, [month, employer, text]);
+  const lines = rows.flatMap((row): PayslipLine[] => {
+    const value = parseAmount(row.amount);
+    if (value === null) return [];
+    const label = row.label.trim() || t(`kind_${row.kind}`);
+    // The kind and the name together say which line it is, so two months can be compared.
+    const code = `${row.kind}:${label}`;
+    return [{ code, label, amount: ADDS.has(row.kind) ? value : -value, kind: row.kind }];
+  });
+  const result = parsePayslip({ month, employer, lines });
   const payslip = typeof result === "string" ? null : result;
   const changes = payslip && previous ? comparePayslips(previous, payslip) : null;
   const money = (value: number) => formatMoney(value, { locale, digits: 0 });
@@ -82,7 +84,7 @@ export function PayslipDecoder() {
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("input")} className="lg:col-span-2">
         <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="payslip-month">{t("month")}</Label>
             <Input
               id="payslip-month"
@@ -91,7 +93,7 @@ export function PayslipDecoder() {
               onChange={(event) => setMonth(event.target.value)}
             />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="payslip-employer">{t("employer")}</Label>
             <Input
               id="payslip-employer"
@@ -99,7 +101,7 @@ export function PayslipDecoder() {
               onChange={(event) => setEmployer(event.target.value)}
             />
           </div>
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <Button onClick={() => setPrevious(payslip)} disabled={!payslip}>
               {t("useAsPrevious")}
             </Button>
@@ -113,18 +115,76 @@ export function PayslipDecoder() {
               {t("restorePrevious")}
             </Button>
           </div>
-          <div className="sm:col-span-3">
-            <Label htmlFor="payslip-lines">{t("lines")}</Label>
-            <textarea
-              id="payslip-lines"
-              rows={8}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              spellCheck={false}
-              className="min-h-32 w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            />
-            <p className="mt-1 text-caption text-muted-foreground">{t("linesHint")}</p>
-          </div>
+          <fieldset className="mt-2 min-w-0 sm:col-span-3">
+            <legend className="mb-2 text-sm font-medium">{t("lines")}</legend>
+            <ul className="space-y-3 sm:space-y-2">
+              {rows.map((row) => {
+                const name = row.label.trim() || t(`kind_${row.kind}`);
+                return (
+                  <li
+                    key={row.id}
+                    className="grid grid-cols-[minmax(0,1fr)_4rem_2.75rem] items-center gap-2 sm:grid-cols-[12rem_minmax(0,1fr)_9rem_2.75rem]"
+                  >
+                    <select
+                      aria-label={t("kind")}
+                      value={row.kind}
+                      onChange={(event) =>
+                        edit(row.id, { kind: event.target.value as PayslipLineKind })
+                      }
+                      className="col-span-2 h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm sm:col-span-1"
+                    >
+                      {KINDS.map((kind) => (
+                        <option key={kind} value={kind}>
+                          {t(`kind_${kind}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <Input
+                      aria-label={t("lineName")}
+                      placeholder={t("lineName")}
+                      value={row.label}
+                      onChange={(event) => edit(row.id, { label: event.target.value })}
+                    />
+                    <Input
+                      aria-label={t("lineAmount", { name })}
+                      inputMode="decimal"
+                      dir="ltr"
+                      className="max-sm:col-span-2"
+                      value={row.amount}
+                      onChange={(event) => edit(row.id, { amount: event.target.value })}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="max-sm:col-start-3 max-sm:row-start-1"
+                      aria-label={t("removeLine", { name })}
+                      onClick={() => setRows((all) => all.filter((other) => other.id !== row.id))}
+                    >
+                      <X className="size-4" aria-hidden />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+            <Button
+              variant="outline"
+              className="mt-3"
+              onClick={() =>
+                setRows((all) => [
+                  ...all,
+                  {
+                    id: Math.max(-1, ...all.map((row) => row.id)) + 1,
+                    kind: "deduction",
+                    label: "",
+                    amount: "",
+                  },
+                ])
+              }
+            >
+              <Plus className="size-4" aria-hidden />
+              {t("addLine")}
+            </Button>
+          </fieldset>
         </div>
       </CardShell>
 
@@ -164,7 +224,9 @@ export function PayslipDecoder() {
                       )}
                     </span>
                   </span>
-                  <span className="tabular-nums">{money(line.amount)}</span>
+                  <span className="shrink-0 whitespace-nowrap tabular-nums">
+                    {money(line.amount)}
+                  </span>
                 </li>
               ))}
             </ul>

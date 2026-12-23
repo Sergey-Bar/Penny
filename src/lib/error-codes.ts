@@ -25,6 +25,7 @@ export const ERROR_CODES = [
   "migrations_pending",
   "schema_version_mismatch",
   "conflict_moved",
+  "demo_read_only",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

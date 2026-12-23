@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getAssets } from "@/lib/api";
 import { amortizationSchedule } from "@/lib/loans";
 import { shekels } from "@/lib/money";
+import { QueryState } from "@/components/ui/data-state";
 import { SettingCard } from "@/components/settings/section-shell";
 
 const LOAN_TYPES = new Set(["mortgage", "loan", "other_liability"]);
@@ -33,24 +34,21 @@ export function LoanSchedule() {
     <div className="space-y-4">
       <Link
         href="/loans"
-        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
       >
         {t("back")}
       </Link>
-      {q.isError ? (
-        <p role="alert" className="text-sm">
-          {t("empty")}
-        </p>
-      ) : !q.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
-      ) : loans.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
-        loans.map((loan) => (
+      <QueryState
+        loading={q.isPending}
+        error={q.isError}
+        empty={loans.length === 0}
+        emptyState={<p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>}
+        onRetry={() => void q.refetch()}
+      >
+        {loans.map((loan) => (
           <SettingCard
             key={loan.id}
+            card
             title={`${loan.name} - ${t("balance")} ${shekels(loan.balance, locale)}`}
           >
             <p className="mb-3 text-xs text-muted-foreground">
@@ -60,7 +58,7 @@ export function LoanSchedule() {
               <p className="text-sm text-muted-foreground">{t("noSchedule")}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-sm">
+                <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-muted-foreground">
                       <th className="py-2 text-start font-medium">{t("year")}</th>
@@ -89,8 +87,8 @@ export function LoanSchedule() {
               </div>
             )}
           </SettingCard>
-        ))
-      )}
+        ))}
+      </QueryState>
     </div>
   );
 }

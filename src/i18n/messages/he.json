@@ -2367,7 +2367,8 @@
     "Pet Food": "מזון לחיות",
     "Electronics": "אלקטרוניקה",
     "Rental Income": "הכנסה משכירות",
-    "Pension": "פנסיה"
+    "Pension": "פנסיה",
+    "Uncategorized": "ללא קטגוריה"
   },
   "banks": {
     "cash": {
@@ -4018,7 +4019,10 @@
     "loading": "טוענים את הדוח…",
     "loadFailed": "הדוח לא נטען. אפשר לנסות שוב.",
     "csv": "הורדת CSV",
-    "hint": "החלק העסקי מחושב מהסכום שנחייב בפועל. שינוי האחוז העסקי בתנועה מעדכן את הדוח ואת סכומי משק הבית יחד."
+    "hint": "החלק העסקי מחושב מהסכום שנחייב בפועל. שינוי האחוז העסקי בתנועה מעדכן את הדוח ואת סכומי משק הבית יחד.",
+    "vatNotePatur": "העסק לא רשום במע״מ (עוסק פטור): אין מע״מ עסקאות או תשומות לדיווח.",
+    "vatNoteOver": "העסק לא רשום במע״מ (עוסק פטור), אבל המחזור מתחילת השנה עבר את התקרה הרשמית. כדאי לבדוק את הרישום עם איש מקצוע לפני שממשיכים.",
+    "vatNoteEstimate": "אומדן לפי החלק העסקי של התנועות המתויגות. זה לא דיווח מע״מ, ושום דבר לא מוגש."
   },
   "sheetImport": {
     "aiRead": "קריאה עם AI",
@@ -9158,8 +9162,7 @@
     "employer": "מעסיק",
     "useAsPrevious": "השתמשות כחודש קודם",
     "restorePrevious": "שחזור שמור",
-    "lines": "שורות: קוד, תיאור, סכום, סוג",
-    "linesHint": "שורה לכל רשומה. סוגים: gross, tax, national_insurance, health, pension, study_fund, deduction, benefit, net.",
+    "lines": "השורות בתלוש",
     "decoded": "מפוענח",
     "gross": "ברוטו",
     "net": "נטו",
@@ -9175,7 +9178,21 @@
     "deposit_studyFund": "קרן השתלמות",
     "deposit_tax": "מס הכנסה",
     "deposit_nationalInsurance": "ביטוח לאומי",
-    "deposit_health": "בריאות"
+    "deposit_health": "בריאות",
+    "kind": "סוג השורה",
+    "lineName": "שם בתלוש (לא חובה)",
+    "lineAmount": "סכום: {name}",
+    "removeLine": "הסרת השורה {name}",
+    "addLine": "הוספת שורה",
+    "kind_gross": "שכר ברוטו",
+    "kind_tax": "מס הכנסה",
+    "kind_national_insurance": "ביטוח לאומי",
+    "kind_health": "ביטוח בריאות",
+    "kind_pension": "פנסיה",
+    "kind_study_fund": "קרן השתלמות",
+    "kind_deduction": "ניכוי אחר",
+    "kind_benefit": "תוספת או הטבה",
+    "kind_net": "נטו"
   },
   "budgetInsights": {
     "title": "בטוח להוצאה ותקציבי תגיות",
