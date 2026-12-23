@@ -50,7 +50,8 @@
 .js .ox-band:has(#ot-0[aria-selected="false"]) #op-0,
 .js .ox-band:has(#ot-1[aria-selected="false"]) #op-1,
 .js .ox-band:has(#ot-2[aria-selected="false"]) #op-2,
-.js .ox-band:has(#ot-3[aria-selected="false"]) #op-3 { display: none; }
+.js .ox-band:has(#ot-3[aria-selected="false"]) #op-3,
+.js .ox-band:has(#ot-4[aria-selected="false"]) #op-4 { display: none; }
 html:not(.js) .ox-tabs { display: none; }
 html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
@@ -301,13 +302,14 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-copy:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 640px) { .ox-acts .btn { inline-size: 100%; } }
 
-/* Three trading offers side by side; six offer tiles in the hero, three to a row (two on phones). */
+/* Three trading offers side by side; the offer tiles in the hero, four columns (two on phones). */
 .ox-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ox-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ox-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .ox-trio { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ox-tabs { grid-template-columns: repeat(5, auto); }
 
-@media (max-width: 350px) { .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } } /* four tabs on the narrowest phones */
+@media (max-width: 400px) { .ox-tabs { gap: 0; } .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } } /* five tabs on the narrowest phones */
 
 /* ---------- the disclosure on the COVER card ---------- */
 .ox-offer-disclosure { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
@@ -320,11 +322,11 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-more-rows:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
 
-/* The offers' head: the largest offer takes the blue field, with its coins; the other five sit around it. */
+/* The offers' head: the largest offer takes the blue field, with its coins; four sit beside it and the last two share the row below. */
 .tab-hero .ox-tiles { width: 100%; margin-top: clamp(28px, 4vw, 56px); }
 .ox-tiles button { padding: clamp(20px, 2.2vw, 30px); }
 .ox-tiles b { font-size: clamp(26px, 2.8vw, 40px); letter-spacing: -0.035em; }
-@media (min-width: 961px) { .ox-tiles li:first-child { grid-area: span 2 / span 2; } }
+@media (min-width: 961px) { .ox-tiles li:first-child { grid-area: span 2 / span 2; } .ox-tiles li:nth-child(n + 6) { grid-column: span 2; } }
 .ox-tiles li:first-child button { position: relative; isolation: isolate; overflow: clip; align-content: end; min-height: clamp(300px, 34vw, 440px); padding: clamp(24px, 3.6vw, 52px); border-radius: var(--r-panel); background: var(--dusk); color: #fff; }
 .ox-tiles li:first-child button::before, .ox-tiles li:first-child button::after { content: ""; position: absolute; z-index: -1; aspect-ratio: 1; background: center / contain no-repeat; }
 .ox-tiles li:first-child button::before { inset-block-start: -8%; inset-inline-end: 4%; width: clamp(120px, 18vw, 240px); background-image: url("hero/coin-gold.webp"); }
@@ -332,12 +334,13 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-tiles li:first-child :is(b, .ox-tile-brand, .ox-tile-sub) { color: #fff; }
 .ox-tiles li:first-child { container-type: inline-size; }
 .ox-tiles li:first-child b { font-size: clamp(36px, 13.4cqi, 116px); line-height: 1; white-space: nowrap; }
+.ox-tiles li:first-child b:lang(fr) { font-size: clamp(30px, 10.5cqi, 92px); } /* "Jusqu'à" is longer */
 .ox-tiles li:first-child .ox-tile-sub { max-inline-size: 30em; font-size: clamp(16px, 1.3vw, 19px); }
 :root.a11y-hc .ox-tiles li:first-child button { border: 2px solid var(--ink); }
 :root.a11y-hc .ox-tiles li:first-child * { color: #fff !important; }
-@media (max-width: 960px) { .ox-tiles li:is(:first-child, :last-child) { grid-column: 1 / -1; } }
+@media (max-width: 960px) { .ox-tiles li:first-child { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .ox-tiles li:first-child button::after { content: none; } } /* on a phone the silver coin would cover the amount */
-@media (max-width: 420px) { .tab-hero .ox-tiles { gap: 10px; } }
+@media (max-width: 420px) { .tab-hero .ox-tiles { gap: 10px; } .ox-tiles li:not(:first-child) b { font-size: 20px; } }
 
 /* ---------- comparisons: refined tables, a sticky head row, a scroll hint on phones ---------- */
 .compare { border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }

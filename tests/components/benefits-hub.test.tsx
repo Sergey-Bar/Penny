@@ -13,7 +13,7 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const offers = parseBenefitCatalog(raw);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-22";
 
 const tx = (
   date: string,

@@ -26,7 +26,7 @@
         "he": "קישור שותפים: אם תצטרפו עם הקוד ותעמדו בתנאים, נקבל מהבנק שובר BUYME של ₪300. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join with the code and meet the terms, we get a ₪300 BUYME voucher from the bank. This is not a recommendation or financial advice.",
         "ru": "Партнёрская ссылка: если вы зарегистрируетесь с кодом и выполните условия, мы получим от банка ваучер BUYME на 300 ₪. Это не рекомендация и не финансовый совет.",
-        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
+        "fr": "Lien d'affiliation : si vous vous inscrivez avec le code et remplissez les conditions, nous recevons de la banque un bon BUYME de 300 ₪. Ceci n'est ni une recommandation ni un conseil financier."
       },
       "translations": {
         "he": {
@@ -67,26 +67,20 @@
         },
         "fr": {
           "title": "ONE ZERO",
-          "summary": "Jusqu'à 1 150 ₪ de crédit BUYME pour l'ouverture d'un compte, et le plan One ne comporte aucun frais de compte, de carte ou de devise étrangère lorsque 5 000 ₪ sont transférés chaque mois.",
+          "summary": "Jusqu'à 1 150 ₪ en bons BUYME pour les nouveaux clients : 150 ₪ avec le code en déposant 500 ₪, et jusqu'à 1 000 ₪ de plus en domiciliant votre salaire. Le plan One est sans frais de compte ni de carte lorsque 5 000 ₪ sont versés chaque mois.",
           "valueLabel": "Jusqu'à 1 150 ₪",
           "steps": [
             "Téléchargez l'application et ouvrez un compte One ou One+.",
-            "Saisissez le code de l'offre SBRARZA3 sur l'écran Gérer les avantages.",
-            "Transférez 500 ₪ sur le compte dans les 90 jours."
+            "Saisissez le code SBRARZA3 sur l'écran de gestion des avantages et déposez au moins 500 ₪ dans les 90 jours.",
+            "Vous voulez aussi les 1 000 ₪ ? Faites verser un salaire d'au moins 7 000 ₪."
           ],
-          "terms": "Le bonus est versé en crédit BUYME une fois les conditions remplies. One est gratuit avec 5 000 ₪ transférés chaque mois, sinon 49 ₪ ; One+ est gratuit avec 10 000 ₪, sinon 89 ₪. Les conditions peuvent changer sur le site de la banque.",
-          "eligibilityNote": "Pour les nouveaux clients, après avoir ouvert un compte et transféré 500 ₪ dans les 90 jours. Vérifiez les conditions de la promotion sur le site de la banque."
+          "terms": "150 ₪ : pour un compte One ou One+ ouvert avant le 31.12.2026 inclus. Jusqu'à 1 000 ₪ de plus : pour un compte ouvert jusqu'au 31.1.2027, 250 ₪ par trimestre, 4 fois au maximum, tant qu'un salaire d'au moins 7 000 ₪ arrive chaque mois et que vous autorisez le partage de données financières ou transférez votre compte. Autre possibilité : au moins 50 000 ₪ d'activité sur le compte à chaque contrôle, pour les 5 000 premiers inscrits. Selon les conditions, cette partie exige aussi un code promotionnel, par exemple dans le chat de l'application. One est gratuit avec 5 000 ₪ versés chaque mois, sinon 49 ₪ ; One+ est gratuit avec 10 000 ₪, sinon 89 ₪. L'exonération des frais de change ne couvre pas les retraits d'espèces en devises.",
+          "eligibilityNote": "Pour les personnes qui n'ont jamais eu de compte dans cette banque. 150 ₪ avec le code et un dépôt de 500 ₪, et jusqu'à 1 000 ₪ de plus avec un salaire domicilié. Vérifiez les conditions sur le site de la banque."
         }
       },
       "match": {
-        "opportunityTypes": [
-          "fees",
-          "fx",
-          "fxMarkup"
-        ],
-        "categories": [
-          "bank"
-        ],
+        "opportunityTypes": ["fees", "fx", "fxMarkup"],
+        "categories": ["bank"],
         "maxSaving": 600,
         "estimatedValue": 600
       },
@@ -116,7 +110,7 @@
         "he": "קישור שותפים: אם תצטרפו דרכו ותעמדו בתנאים, גם אנחנו נקבל ₪200. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join through it and meet the terms, we get ₪200 too. This is not a recommendation or financial advice.",
         "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия, мы тоже получим 200 ₪. Это не рекомендация и не финансовый совет.",
-        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
+        "fr": "Lien d'affiliation : si vous vous inscrivez via ce lien et remplissez les conditions, nous recevons aussi 200 ₪. Ceci n'est ni une recommandation ni un conseil financier."
       },
       "translations": {
         "he": {
@@ -164,17 +158,13 @@
             "Déposez au moins 10 000 ₪.",
             "Gardez le compte actif pendant 90 jours."
           ],
-          "terms": "Le cadeau est versé après un dépôt d'au moins 10 000 ₪ et 90 jours d'activité. La fermeture du compte avant rend le cadeau. Les promotions ne sont pas cumulables.",
+          "terms": "Le cadeau est versé après un dépôt d'au moins 10 000 ₪ et 90 jours d'activité. Si vous fermez le compte avant, vous devez rendre le cadeau.",
           "eligibilityNote": "Nouveaux clients uniquement, avec un dépôt de 10 000 ₪ et 90 jours d'activité. Vérifiez les conditions sur la page d'inscription."
         }
       },
       "match": {
-        "opportunityTypes": [
-          "commissions"
-        ],
-        "categories": [
-          "trading"
-        ],
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
         "maxSaving": 200,
         "estimatedValue": 200
       },
@@ -257,12 +247,8 @@
         }
       },
       "match": {
-        "opportunityTypes": [
-          "commissions"
-        ],
-        "categories": [
-          "trading"
-        ],
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
         "maxSaving": 300,
         "estimatedValue": 300
       },
@@ -345,12 +331,8 @@
         }
       },
       "match": {
-        "opportunityTypes": [
-          "commissions"
-        ],
-        "categories": [
-          "trading"
-        ],
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
         "maxSaving": 100,
         "estimatedValue": 100
       },
@@ -380,7 +362,7 @@
         "he": "קישור שותפים: אנחנו חברים בתוכנית השגרירים של RiseUp. נקבל ₪50 אם תתחילו ניסיון דרך הקישור, ועוד ₪100 אם תמשיכו למנוי. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: we are members of the RiseUp ambassador program. We get ₪50 if you start a trial through the link, and another ₪100 if you go on to a subscription. This is not a recommendation or financial advice.",
         "ru": "Партнёрская ссылка: мы участвуем в программе амбассадоров RiseUp. Мы получим 50 ₪, если вы начнёте пробный период по ссылке, и ещё 100 ₪, если оформите подписку. Это не рекомендация и не финансовый совет.",
-        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
+        "fr": "Lien d'affiliation : nous sommes membres du programme d'ambassadeurs de RiseUp. Nous recevons 50 ₪ si vous commencez un essai via le lien, et 100 ₪ de plus si vous passez à l'abonnement. Ceci n'est ni une recommandation ni un conseil financier."
       },
       "translations": {
         "he": {
@@ -428,19 +410,13 @@
             "Connectez un compte bancaire et des cartes via un processus sécurisé.",
             "Achetez des bons de supermarché dans l'application."
           ],
-          "terms": "La réduction est réservée aux nouveaux membres qui rejoignent via le lien, conformément aux conditions de la page d'inscription. Après cela, le prix régulier est de 44 à 55 ₪ par mois, sans engagement. La disponibilité des bons dépend du stock dans l'application.",
+          "terms": "La réduction est réservée aux nouveaux membres qui rejoignent via le lien, conformément aux conditions de la page d'inscription. Après cela, le prix régulier est de 55 ₪ par mois, sans engagement. La disponibilité des bons dépend du stock dans l'application.",
           "eligibilityNote": "Nouveaux membres uniquement. Vérifiez les conditions d'inscription et la disponibilité des bons dans l'application."
         }
       },
       "match": {
-        "opportunityTypes": [
-          "leak"
-        ],
-        "categories": [
-          "Groceries",
-          "Supermarket",
-          "Food"
-        ],
+        "opportunityTypes": ["leak"],
+        "categories": ["Groceries", "Supermarket", "Food"],
         "maxSaving": 500,
         "estimatedValue": 300
       },
@@ -524,16 +500,96 @@
         }
       },
       "match": {
-        "opportunityTypes": [
-          "referral"
-        ],
-        "categories": [
-          "everyday"
-        ],
+        "opportunityTypes": ["referral"],
+        "categories": ["everyday"],
         "maxSaving": 100,
         "estimatedValue": 0
       },
       "sortValue": 10
+    },
+    {
+      "id": "wise-transfer",
+      "category": "everyday",
+      "partner": "Wise",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": null,
+        "minMonthlyTransfer": null,
+        "minActivityDays": null,
+        "requiresCode": null,
+        "earlyClosurePenalty": false
+      },
+      "ctaUrl": "https://wise.com/invite/diw/sergeyb932",
+      "termsUrl": "https://wise.com/il/",
+      "sourceUrl": "https://wise.com/il/",
+      "validFrom": "2026-12-22",
+      "validUntil": null,
+      "lastVerified": "2026-12-22",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תירשמו דרכו ותבצעו עסקאות בסכום כולל של יותר מ-₪880, נקבל מ-Wise ₪45. על עסק שמצטרף ומעביר יותר מ-₪10,000 במטבע זר נקבל ₪225. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you sign up through it and make transactions totalling over ₪880, we get ₪45 from Wise. For a business that joins and moves over ₪10,000 in another currency we get ₪225. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и совершите операции на сумму более 880 ₪, мы получим от Wise 45 ₪. За компанию, которая присоединится и проведёт более 10 000 ₪ в другой валюте, мы получим 225 ₪. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via ce lien et effectuez des opérations pour un total de plus de 880 ₪, Wise nous verse 45 ₪. Pour une entreprise qui s'inscrit et effectue plus de 10 000 ₪ d'opérations dans une autre devise, nous recevons 225 ₪. Ceci n'est ni une recommandation ni un conseil financier."
+      },
+      "translations": {
+        "he": {
+          "title": "Wise",
+          "summary": "העברת כסף לחו״ל בשער אמצע השוק, עם עמלה שמוצגת מראש. מי שנרשם דרך הקישור מקבל העברה אחת במטבע אחר, עד ₪2,200, בלי עמלה.",
+          "valueLabel": "העברה בלי עמלה",
+          "steps": [
+            "נרשמים ל-Wise דרך הקישור.",
+            "מאמתים זהות עם תעודה ישראלית בתוקף.",
+            "שולחים עד ₪2,200 במטבע אחר בלי עמלה."
+          ],
+          "terms": "ההטבה ללקוחות חדשים שנרשמים דרך ההזמנה: העברה אחת במטבע אחר, עד ₪2,200, בלי עמלה. כדי לשלוח שקלים צריך תעודת זהות, דרכון או רישיון נהיגה ישראליים. בהעברות אחרות העמלה תלויה במטבע ובסכום.",
+          "eligibilityNote": "ללקוחות חדשים בלבד. לפני שמאשרים, בדקו במסך ההעברה שהעמלה ירדה."
+        },
+        "en": {
+          "title": "Wise",
+          "summary": "Send money abroad at the mid-market rate, with the fee shown up front. People who sign up through the link get one fee-free transfer into another currency, up to ₪2,200.",
+          "valueLabel": "Fee-free transfer",
+          "steps": [
+            "Sign up to Wise through the link.",
+            "Verify your identity with a valid Israeli document.",
+            "Send up to ₪2,200 into another currency with no fee."
+          ],
+          "terms": "The offer is for new customers who sign up through the invitation: one transfer into another currency, up to ₪2,200, with no fee. Sending shekels requires an Israeli ID card, passport or driving licence. On other transfers the fee depends on the currency and the amount.",
+          "eligibilityNote": "New customers only. Before you confirm, check on the transfer screen that the fee was removed."
+        },
+        "ru": {
+          "title": "Wise",
+          "summary": "Переводы за границу по среднерыночному курсу, комиссия показана заранее. Тот, кто зарегистрируется по ссылке, получает один перевод в другой валюте без комиссии, до 2 200 ₪.",
+          "valueLabel": "Перевод без комиссии",
+          "steps": [
+            "Зарегистрируйтесь в Wise по ссылке.",
+            "Подтвердите личность действующим израильским документом.",
+            "Отправьте до 2 200 ₪ в другой валюте без комиссии."
+          ],
+          "terms": "Предложение для новых клиентов, которые регистрируются по приглашению: один перевод в другой валюте, до 2 200 ₪, без комиссии. Чтобы отправлять шекели, нужны израильское удостоверение личности, паспорт или водительские права. В других переводах комиссия зависит от валюты и суммы.",
+          "eligibilityNote": "Только для новых клиентов. Перед подтверждением проверьте на экране перевода, что комиссия снята."
+        },
+        "fr": {
+          "title": "Wise",
+          "summary": "Envoyez de l'argent à l'étranger au taux de change moyen du marché, avec des frais affichés à l'avance. En vous inscrivant via le lien, vous recevez un transfert sans frais dans une autre devise, jusqu'à 2 200 ₪.",
+          "valueLabel": "Transfert sans frais",
+          "steps": [
+            "Inscrivez-vous à Wise via le lien.",
+            "Vérifiez votre identité avec un document israélien valide.",
+            "Envoyez jusqu'à 2 200 ₪ dans une autre devise, sans frais."
+          ],
+          "terms": "L'offre est réservée aux nouveaux clients qui s'inscrivent via l'invitation : un transfert dans une autre devise, jusqu'à 2 200 ₪, sans frais. Pour envoyer des shekels, il faut une carte d'identité, un passeport ou un permis de conduire israélien. Pour les autres transferts, les frais dépendent de la devise et du montant.",
+          "eligibilityNote": "Nouveaux clients uniquement. Avant de confirmer, vérifiez sur l'écran de transfert que les frais ont été retirés."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["referral"],
+        "categories": ["everyday"],
+        "maxSaving": 0,
+        "estimatedValue": 0
+      },
+      "sortValue": 60
     }
   ]
 }
