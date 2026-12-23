@@ -446,9 +446,7 @@ addEventListener(
 );
 paintProgress();
 
-// Back to top, the floating button in the inline-end corner (assets/site-shell.css), steps aside (.float-tucked on
-// <html>) while a link, button or field of the page is under it, so it never covers a call to action, a pause control
-// or the footer's last links. The one copy for every page, the homepage included.
+// Back to top steps aside (.float-tucked on <html>) while a link, button or field of the page is under it.
 const FLOATING = ".back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
 const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption, .after), footer a";
@@ -465,9 +463,13 @@ export function floatingCollides() {
   return false;
 }
 {
-  let frame = 0;
-  const check = () => { frame = 0; document.documentElement.classList.toggle("float-tucked", floatingCollides()); };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
+  // Homepage scenes keep easing after the last scroll event, so keep checking for a moment.
+  let frame = 0, until = 0;
+  const check = (now) => {
+    document.documentElement.classList.toggle("float-tucked", floatingCollides());
+    frame = now < until ? requestAnimationFrame(check) : 0;
+  };
+  const queue = () => { until = performance.now() + 800; if (!frame) frame = requestAnimationFrame(check); };
   for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
   const watch = new MutationObserver(queue); // back to top arrives after the first screen
   watch.observe(document.body, { childList: true });

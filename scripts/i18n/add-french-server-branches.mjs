@@ -43,18 +43,9 @@ function isStrLike(node) {
 }
 
 function templateParts(node) {
-  const text = node.getText();
   if (ts.isStringLiteral(node)) return { kind: "string", text: node.text };
   if (ts.isNoSubstitutionTemplateLiteral(node)) return { kind: "template", text: node.text };
-  const pieces = [];
-  let code = "";
-  pieces.push(node.head.text);
-  for (const span of node.templateSpans) {
-    code += `[[[E${pieces.length - 1}]]]`;
-    pieces.push(span.literal.text);
-    code += span.expression.getText();
-  }
-  // We need a marker for each expression separately. Rebuild as head + marker + literal...
+  // One marker per expression: head + marker + literal...
   let combined = node.head.text;
   node.templateSpans.forEach((span, index) => {
     combined += `[[[E${index}]]]${span.literal.text}`;
@@ -195,7 +186,6 @@ for (const plan of plans) {
   let source = plan.source;
   const sorted = [...plan.replacements].sort((a, b) => b.start - a.start);
   for (const item of sorted) {
-    const original = item.node.getText();
     const falseText = item.falseNode.getText();
     const translated = cache[item.parts.text] ?? null;
     if (!translated) continue;

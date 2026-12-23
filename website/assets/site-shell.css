@@ -156,7 +156,7 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .nav .a11y-trigger svg { width: 20px; height: 20px; vertical-align: 0; }
 .nav .a11y-trigger[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 .nav .a11y-trigger:active { scale: 0.96; }
-.float-tucked .back-to-top:not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
+.float-tucked .back-to-top:not(:focus-within, :focus-visible) { opacity: 0; transition: none; pointer-events: none; }
 
 /* The accessibility menu: a non-modal card under the bar, at the side of its button. */
 .a11y-panel { position: fixed; z-index: 70; inset-block: calc(var(--nav-h) + 4px) auto; inset-inline: auto var(--float-inset); transform-origin: top; width: min(360px, 100vw - 24px); max-height: calc(100dvh - var(--nav-h) - 16px); padding: 18px 18px 16px; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.45; animation: pop-in 260ms var(--ease); transform-origin: bottom; }

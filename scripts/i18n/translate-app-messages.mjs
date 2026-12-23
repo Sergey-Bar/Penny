@@ -23,8 +23,6 @@ const cache = Object.fromEntries(
   Object.entries(rawCache).map(([k, v]) => [k.replace(/\r\n?/g, "\n"), v]),
 );
 
-const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 function matchingBrace(text, open) {
   let depth = 0;
   let quote = null;
@@ -246,11 +244,6 @@ async function fetchBatch(texts) {
   throw new Error("translate: rate-limited after retries");
 }
 
-function markerPattern(template) {
-  const matches = [...template.matchAll(/\[\[\[(\d+)\]\]\]/g)];
-  return matches.map((m) => Number(m[1]));
-}
-
 function restoreTemplate(node, cacheMap, onMissing) {
   const source = cacheMap[node.template] ?? node.template;
   let text = source;
@@ -358,5 +351,4 @@ async function main() {
   );
 }
 
-function flywheel() {}
 await main();

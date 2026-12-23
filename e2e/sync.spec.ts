@@ -75,10 +75,7 @@ async function calls(page: Page): Promise<number> {
 }
 
 test.describe("sync stream", () => {
-  test.skip(
-    ({ isMobile }) => isMobile,
-    "desktop layout only; the button is on the connections page",
-  );
+  test.skip(({ isMobile }) => isMobile, "desktop layout only");
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "desktop layout only");
 
   test.beforeEach(async ({ page, request, baseURL }) => {

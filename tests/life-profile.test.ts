@@ -83,3 +83,33 @@ describe("rights by household", () => {
     expect(householdRights(h, 2026)).not.toContain("childAllowance");
   });
 });
+
+describe("changing the answer", () => {
+  it("keeps what an earlier answer said about marriage", () => {
+    const base = (relationshipStatus: Household["relationshipStatus"]): Household => ({
+      ...EMPTY_HOUSEHOLD,
+      relationshipStatus,
+    });
+    expect(from("singleParent", 1, base("widowed")).relationshipStatus).toBe("widowed");
+    expect(from("couple", 0, base("commonLaw")).relationshipStatus).toBe("commonLaw");
+    expect(from("parents", 1, base("married")).relationshipStatus).toBe("married");
+    expect(from("parents", 1, base("commonLaw")).relationshipStatus).toBe("commonLaw");
+  });
+
+  it("tells a divorced parent from a divorced person without children", () => {
+    expect(from("divorced", 2).structure).toBe("single_parent");
+    expect(from("divorced", 0).structure).toBe("single");
+  });
+
+  it("drops self-employment and a pension when they no longer apply", () => {
+    const base = (incomeShape: Household["incomeShape"]): Household => ({
+      ...EMPTY_HOUSEHOLD,
+      incomeShape,
+    });
+    expect(from("single", 0, base("freelancer")).incomeShape).toBeNull();
+    expect(from("single", 0, base("pension")).incomeShape).toBeNull();
+    const answer = { profile: "single", children: 0, selfEmployed: true } as const;
+    expect(applyLifeAnswer(EMPTY_HOUSEHOLD, answer, name).incomeShape).toBe("freelancer");
+    expect(situationOf(answer)).toBe("selfEmployed");
+  });
+});
