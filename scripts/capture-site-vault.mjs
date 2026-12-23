@@ -47,16 +47,20 @@ const page = await browser.newPage({
   reducedMotion: "reduce",
 });
 const draw = async (view) => {
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.evaluate(async (v) => {
-    const { makeVault } = await import("/scene.js");
-    const vault = makeVault(document.querySelector("canvas"), () => {});
-    if (!vault) throw new Error("WebGL is not available in this browser");
-    vault.resize();
-    vault.draw(v);
-    await new Promise((done) => setTimeout(done, 400));
-    vault.draw(v);
-  }, view);
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  await page.goto(url);
+  await page.evaluate(
+    async ([v, scene]) => {
+      const { makeVault } = await import(scene);
+      const vault = makeVault(document.querySelector("canvas"), () => {});
+      if (!vault) throw new Error("WebGL is not available in this browser");
+      vault.resize();
+      vault.draw(v);
+      await new Promise((done) => setTimeout(done, 400));
+      vault.draw(v);
+    },
+    [view, `${url}scene.js`],
+  );
   return page.screenshot({ omitBackground: true });
 };
 
