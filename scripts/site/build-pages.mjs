@@ -1803,16 +1803,31 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `</ul></section>`
     );
   }).join("");
+  // The head's own calculator: the compound-interest card's formula and defaults, on two sliders.
+  const calcPlay = () => {
+    const c = CALCULATORS.find((x) => x.id === "compound");
+    const v = Object.fromEntries(CALC_FIELDS.compound.map((f) => [f.k, f.v]));
+    const slide = (k, min, max) => {
+      const f = CALC_FIELDS.compound.find((x) => x.k === k);
+      const shown = k === "monthly" ? calcMoney(f.v) : f.v;
+      return `<label><span>${f[lang]}</span><output data-calc-shown="${k}">${shown}</output><input type="range" data-calc-slide="${k}" min="${min}" max="${max}" step="${f.step}" value="${f.v}"></label>`;
+    };
+    const fixed = ["initial", "ret"].map((k) => {
+      const f = CALC_FIELDS.compound.find((x) => x.k === k);
+      return `${f[lang]}: ${k === "initial" ? calcMoney(f.v) : `${f.v}%`}`;
+    });
+    return `      <section class="calc-play" data-calc-play='${JSON.stringify(v)}' aria-labelledby="calc-play-title"><h2 id="calc-play-title">${c[lang].title}</h2><p class="calc-play-sum" data-calc-sum>${calcMoney(calcCore.compute("compound", v, lang).rows.balance)}</p><div class="calc-play-row">${slide("monthly", 0, 5000)}${slide("years", 1, 40)}</div><p class="calc-play-note">${fixed.join(" · ")}</p></section>\n`;
+  };
   const calcPage = () => {
     const live = CALCULATORS.filter((c) => c.interactive).length;
     const meta = `      <p class="dx-meta calc-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${live} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n`;
     return (
-      pageHead("", calc.h1, calc.lead, meta) +
-      `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div></section>\n` +
+      `  <div class="page-head tab-hero calc-hero">\n    <div class="wrap">\n      <h1>${calc.h1}</h1>\n      <p class="lead">${calc.lead}</p>\n` +
+      `      <div class="calc-search-band" id="calc-search"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div>\n${meta}${calcPlay()}    </div>\n  </div>\n` +
       `  <section class="wrap calc-home" data-calc-home aria-labelledby="calc-grid-title">\n    <h2 class="sr" id="calc-grid-title" tabindex="-1">${calc.allCalcs}</h2>\n    <div id="calc-index-groups" data-calc-groups class="calc-groups">${calcIndex}</div>\n    <p class="calc-empty" data-calc-empty hidden>${calc.noResults}</p>\n  </section>\n` +
       `  <div class="wrap calc-workspace" data-calc-workspace>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
       endBand([["docs.html", t.docs.hub]]) +
-      `<script type="module" src="${t.up}assets/site-calculators.js?v=2"></script>\n`
+      `<script type="module" src="${t.up}assets/site-calculators.js?v=3"></script>\n`
     );
   };
 
@@ -2269,7 +2284,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         url: `docs-glossary.html#s-${i + 1}`,
       })),
     );
-  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="${t.up}demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
+  const kbHero = `  <section class="page-head tab-hero kb-hero">\n    <div class="wrap">\n      <div class="kb-hero-copy">\n        <h1>${dx.h1}</h1>\n        <p class="lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary btn-lg" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost btn-lg" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${lang === "he" ? `<bdi>${VERSION}</bdi>` : VERSION}</p>\n      </div>\n    </div>\n  </section>\n\n`;
   const kbTabs =
     `  <nav class="kb-tabs" role="tablist" aria-label="${dx.hub}">\n    <div class="wrap kb-tabs-in">\n` +
     [

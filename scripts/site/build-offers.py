@@ -589,8 +589,9 @@ def hero(lang, h1, lead, extra='', crumbs='', file='benefits.html'):
     m = M[lang]
     meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date"><span>%s</span></span></p>' % updated(lang, file)  # the affiliate note is the box below, once
     disclose = '<p class="ox-disclose"><b>%s</b> %s</p>' % (m['disclose'], T[lang]['note'])
-    return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
-            % (crumbs, h1, lead, meta, disclose, extra))
+    tab = ' tab-hero' if file == 'benefits.html' else ''
+    return ('<div class="page-head%s ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
+            % (tab, crumbs, h1, lead, meta, disclose, extra))
 
 END = {
  'he': ('כל החיובים שלכם, במקום אחד.', 'מחברים חשבונות וכרטיסים ורואים כל עמלה וכל חיוב, על המחשב שלכם. חינם וקוד פתוח.', 'הורדה בחינם', 'לכל ההטבות', "לכל הפיצ'רים"),
