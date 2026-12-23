@@ -46,6 +46,7 @@ export function DashboardBoard({
   onOwnerChange,
   month: shownMonth = "",
   onMonthChange,
+  startEditing = false,
 }: {
   data: HomePayload | undefined;
   isLoading: boolean;
@@ -54,6 +55,8 @@ export function DashboardBoard({
   onOwnerChange?: (owner: string) => void;
   month?: string;
   onMonthChange?: (month: string) => void;
+  /** Open with "Customize" already on (the Customize button of the Focus view). */
+  startEditing?: boolean;
 }) {
   const tMot = useTranslations("moneyOnTable");
   const t = useTranslations("board");
@@ -63,7 +66,7 @@ export function DashboardBoard({
     year: "numeric",
     timeZone: "Asia/Jerusalem",
   }).format(new Date());
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const { household } = useHousehold();
   const pref = useQuery({
     queryKey: ["preference", "home-board"],

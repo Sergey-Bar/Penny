@@ -41,7 +41,7 @@ export function TrackHelper() {
   return (
     <CardShell>
       <p className="text-footnote text-pretty text-muted-foreground">{t("trackIntro")}</p>
-      <div className="mt-5 grid grid-cols-1 gap-4 min-[22rem]:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-4 max-sm:*:last:col-span-2 sm:grid-cols-3">
         {field("age")}
         {field("retire")}
         {field("balance", "₪")}

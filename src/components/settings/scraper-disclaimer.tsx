@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { ExternalLink, ShieldAlert } from "lucide-react";
-import { BetaBadge, SettingCard } from "@/components/settings/section-shell";
+import { BetaBadge } from "@/components/settings/section-shell";
+import { Fold } from "@/components/ui/fold";
 
 /** The open-source scrapers behind the automatic connection, linked so the reader can inspect them. */
 const LIBRARIES = [
@@ -21,15 +22,9 @@ const LIBRARIES = [
 export function ScraperDisclaimer() {
   const t = useTranslations("settings.bank");
   return (
-    <SettingCard title={t("disclaimerTitle")} aside={<BetaBadge label={t("beta")} />}>
+    <Fold title={t("disclaimerTitle")} Icon={ShieldAlert} badge={<BetaBadge label={t("beta")} />}>
       <div className="space-y-3 text-footnote">
-        <p className="flex items-start gap-2">
-          <ShieldAlert
-            className="mt-0.5 size-4 shrink-0 text-[var(--status-heads-up)]"
-            aria-hidden
-          />
-          <span>{t("disclaimerBody")}</span>
-        </p>
+        <p>{t("disclaimerBody")}</p>
         <ul className="list-disc space-y-1 ps-5 text-muted-foreground">
           <li>{t("disclaimerPointBeta")}</li>
           <li>{t("disclaimerPointLogin")}</li>
@@ -55,6 +50,6 @@ export function ScraperDisclaimer() {
           </ul>
         </div>
       </div>
-    </SettingCard>
+    </Fold>
   );
 }

@@ -1,3 +1,4 @@
+import { intlLocale } from "@/i18n/locales";
 import { logError } from "@/server/lib/log";
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
@@ -157,10 +158,10 @@ export const POST = handle("ask", async (request: Request) => {
         until: string;
         daysLeft: number;
       };
-      const date = new Date(`${c.until}T12:00:00`).toLocaleDateString(
-        locale === "he" ? "he-IL" : "en-US",
-        { day: "numeric", month: "long" },
-      );
+      const date = new Date(`${c.until}T12:00:00`).toLocaleDateString(intlLocale(locale), {
+        day: "numeric",
+        month: "long",
+      });
       return answer({
         sentence:
           c.bank == null

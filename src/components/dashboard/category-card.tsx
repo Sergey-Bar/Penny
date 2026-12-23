@@ -167,12 +167,12 @@ export function CategoryCard({ data, onClick, footer }: CategoryCardProps) {
                   </span>
                 )}
                 {data.isParent && data.budgetSource === "own" && !isTracking && (
-                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                     {t("ownBudgetTag")}
                   </span>
                 )}
                 {data.isParent && data.budgetSource === "rollup" && !isTracking && (
-                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                     {t("rolledUpTag")}
                   </span>
                 )}

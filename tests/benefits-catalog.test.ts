@@ -87,10 +87,9 @@ describe("shared benefits catalog", () => {
       category: "everyday",
       partner: "Cover",
       featured: true,
-      referralLink: true,
       affiliate: true,
       validUntil: null,
-      lastVerified: "2026-12-19",
+      lastVerified: "2026-12-22",
       sortValue: 10,
     });
     expect(cover?.ctaUrl).toBe("https://my.coverai.co.il/he/home/?fnd=H0cKeC");
@@ -108,12 +107,14 @@ describe("shared benefits catalog", () => {
       maxSaving: 100,
       estimatedValue: 0,
     });
-    expect(cover?.translations.he).toMatchObject({
-      title: "COVER",
-      summary:
-        "מצרפים חברים ומקבלים ₪100 על כל חבר ב-Wolt או Buyme! שלחו את הקישור האישי שלכם לחברים — על כל חבר שמתאים תקבלו ₪100 ב-Wolt או Buyme!",
-      valueLabel: "₪100 לכל חבר",
-    });
+    // The reader signs up through our link: the free service is their offer, and the ₪100 is only for referring a friend.
+    expect(cover?.translations.he.valueLabel).toBe("הרשמה חינם");
+    for (const text of Object.values(cover!.translations)) {
+      expect(text.summary).not.toMatch(/100/);
+      expect(text.terms).toMatch(/10[,  ]000/);
+    }
+    for (const text of Object.values(cover!.disclosure)) expect(text).toMatch(/100/);
+    expect(cover?.translations.he.title).toBe("COVER");
     expect(cover?.translations.en.title).toBe("COVER");
     expect(cover?.translations.ru.title).toBe("COVER");
   });
@@ -126,22 +127,16 @@ describe("shared benefits catalog", () => {
             {
               ...(cloneRaw().offers[0] as Record<string, unknown>),
               featured: undefined,
-              referralLink: undefined,
             },
           ],
         }),
       ) as unknown,
     );
     expect(parsed[0].featured).toBe(false);
-    expect(parsed[0].referralLink).toBe(false);
 
     const badFeatured = cloneRaw();
     badFeatured.offers[0].featured = "yes";
     expect(() => parseBenefitCatalog(badFeatured)).toThrow(/featured/);
-
-    const badReferral = cloneRaw();
-    badReferral.offers[0].referralLink = 1;
-    expect(() => parseBenefitCatalog(badReferral)).toThrow(/referralLink/);
   });
 
   it("rejects a duplicated id", () => {

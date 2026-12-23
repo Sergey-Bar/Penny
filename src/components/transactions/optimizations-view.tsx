@@ -110,7 +110,7 @@ export function OptimizationsView() {
               key={tool.id}
               id={`tool-${tool.id}`}
               aria-label={t(`${tool.id}Title`)}
-              className="rounded-2xl border border-border bg-card p-4"
+              className="rounded-3xl bg-card p-4"
             >
               {tool.body}
             </section>

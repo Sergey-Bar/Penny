@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import {
 } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
 import { shekels } from "@/lib/money";
-import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
+import { useAccountGroupsPref } from "@/lib/use-account-groups-pref";
 import { SettingCard } from "@/components/settings/section-shell";
 
 /** Account groups: each account listed under its group, with a picker to move it to another. */
@@ -23,7 +24,7 @@ export function AccountGroupsEditor() {
   const locale = useLocale();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["assets"], queryFn: getAssets });
-  const { hidden, moves } = useSidebarAccountsPref();
+  const { hidden, moves } = useAccountGroupsPref();
   const tBanks = useTranslations("banks");
   const assets = (q.data?.assets ?? []).map((a) => ({ ...a, name: accountLabel(a, tBanks) }));
 
@@ -43,12 +44,7 @@ export function AccountGroupsEditor() {
         {t("failed")}
       </p>
     );
-  if (!q.data)
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("loading")}
-      </p>
-    );
+  if (!q.data) return <LoadingRows label={t("loading")} />;
   if (assets.length === 0) return <p className="text-sm text-muted-foreground">{t("empty")}</p>;
   return (
     <>

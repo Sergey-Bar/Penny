@@ -9,7 +9,7 @@ export default async function ReconciliationPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} largeTitle={false} />
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <ReconciliationList />
       </div>
     </AppShell>

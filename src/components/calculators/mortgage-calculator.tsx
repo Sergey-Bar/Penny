@@ -131,7 +131,7 @@ export function MortgageCalculator() {
         <p className="mb-4 text-footnote text-muted-foreground text-pretty">{t("tracksHint")}</p>
         <ul className="space-y-4">
           {v.tracks.map((tr, i) => (
-            <li key={i} className="rounded-xl border border-border/60 p-3">
+            <li key={i} className="rounded-2xl bg-hover p-3">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <Select
                   value={tr.kind}
@@ -231,9 +231,12 @@ export function MortgageCalculator() {
         {warnings.length > 0 && (
           <ul className="mt-5 space-y-2">
             {warnings.map((w) => (
-              <li key={w} className="flex gap-2 rounded-xl bg-amber-500/10 p-3 text-sm text-pretty">
+              <li
+                key={w}
+                className="flex gap-2 rounded-xl bg-status-heads-up/10 p-3 text-sm text-pretty"
+              >
                 <AlertTriangle
-                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  className="mt-0.5 size-4 shrink-0 text-status-heads-up"
                   aria-hidden
                 />
                 {w}

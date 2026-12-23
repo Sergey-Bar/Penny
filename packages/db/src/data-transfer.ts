@@ -15,6 +15,7 @@ const EXPORT_DENY = new Set([
   "device_token_lookup",
   "device_tokens",
   "devices",
+  "export_jobs",
   "idempotency_keys",
   "job_attempts",
   "jobs",
@@ -27,6 +28,8 @@ const EXPORT_DENY = new Set([
   "workspace_member_links",
   "workspace_members",
 ]);
+/** Tables the export never includes, sorted for the Exit preview and manifest. */
+export const EXPORT_EXCLUDED_TABLES: readonly string[] = [...EXPORT_DENY].sort();
 // Tables without workspace_id, exported through the parent that owns them: [parent, foreign key].
 const CHILD_TABLES: Record<string, [string, string]> = {
   asset_snapshots: ["assets", "asset_id"],
@@ -86,6 +89,45 @@ export interface WorkspaceExport {
   workspaceId: string;
   workspace: Record<string, unknown> | null;
   tables: Record<string, Array<Record<string, unknown>>>;
+}
+
+/** Tables whose rows describe household documents; the Exit manifest reports their count. */
+export const EXPORT_DOCUMENT_TABLES = [
+  "document_inbox",
+  "insurance_documents",
+  "vault_documents",
+] as const;
+
+export interface WorkspaceExportPreview {
+  format: "penny-workspace-v3";
+  workspaceId: string;
+  totalRows: number;
+  tables: Array<{ table: string; rows: number }>;
+  documents: number;
+  /** Tables and kinds of fields intentionally left out (credentials, devices, tokens, settings). */
+  excluded: string[];
+}
+
+/** Dry-run of the full export: per-table row counts and the document count, with no writes. */
+export async function previewWorkspaceExport(
+  client: SqlClient,
+  workspaceId: string | number | bigint,
+): Promise<WorkspaceExportPreview> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const allowed = (await workspaceTables(tx)).filter((table) => !EXPORT_DENY.has(table));
+    const rows = await counts(tx, allowed, String(workspaceId));
+    const present = rows.filter((row) => row.rows > 0);
+    return {
+      format: "penny-workspace-v3",
+      workspaceId: String(workspaceId),
+      totalRows: rows.reduce((sum, row) => sum + row.rows, 0),
+      tables: present,
+      documents: present
+        .filter((row) => (EXPORT_DOCUMENT_TABLES as readonly string[]).includes(row.table))
+        .reduce((sum, row) => sum + row.rows, 0),
+      excluded: [...EXPORT_DENY].sort(),
+    };
+  });
 }
 
 /**

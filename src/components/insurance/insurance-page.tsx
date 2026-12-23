@@ -61,6 +61,7 @@ import {
   registryImportPlan,
   toInsurancePolicy,
 } from "@/lib/har-habituach";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { shekels } from "@/lib/money";
 import { formatDate } from "@/lib/formatters";
 import {
@@ -256,8 +257,6 @@ export function InsurancePage() {
 
   return (
     <div className="space-y-5">
-      <p className="text-footnote text-pretty text-muted-foreground">{t("subtitle")}</p>
-
       {query.isLoading && <Skeleton className="h-32 w-full rounded-2xl" />}
       {query.isError && (
         <CardShell>
@@ -272,12 +271,21 @@ export function InsurancePage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label={t("monthly")} value={shekels(data.totals.monthly, locale)} />
-            <Stat label={t("paidLast12")} value={shekels(data.totals.paidLast12, locale)} />
-            <Stat label={t("renewalsSoon")} value={String(data.totals.renewalsSoon)} />
-            <Stat label={t("documentsCount")} value={String(data.totals.documents)} />
-          </div>
+          <FigureHero
+            name={t("monthly")}
+            label={t("monthly")}
+            amount={data.totals.monthly}
+            sentence={t("subtitle")}
+            stats={[
+              {
+                key: "paid",
+                label: t("paidLast12"),
+                value: <bdi data-money>{shekels(data.totals.paidLast12, locale)}</bdi>,
+              },
+              { key: "renewals", label: t("renewalsSoon"), value: data.totals.renewalsSoon },
+              { key: "documents", label: t("documentsCount"), value: data.totals.documents },
+            ]}
+          />
 
           {coverRows.length > 0 && (
             <CardShell label={t("coverageTitle")}>
@@ -484,15 +492,6 @@ export function InsurancePage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="card-surface px-4 py-3">
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p className="mt-1 text-title font-semibold tabular-nums">{value}</p>
-    </div>
-  );
-}
-
 function PolicyRow({
   policy,
   onEdit,
@@ -648,7 +647,7 @@ function PolicyRow({
                 className="h-6 w-auto gap-1 border-0 bg-transparent px-1 text-caption"
                 aria-label={t("documents")}
               >
-                <SelectValue />
+                <SelectValue>{(v: string) => t(`docKind_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {(["policy", "appendix", "renewal", "claim", "other"] as const).map((k) => (
@@ -667,7 +666,7 @@ function PolicyRow({
                   className="h-6 w-auto gap-1 border-0 bg-transparent px-1 text-caption"
                   aria-label={t("claimStatus")}
                 >
-                  <SelectValue />
+                  <SelectValue>{(v: string) => t(`claim_${v}`)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {(["open", "submitted", "approved", "paid", "rejected"] as const).map((s) => (
@@ -844,7 +843,9 @@ function PolicyDialog({
               onValueChange={(v) => set("paymentAccount", v === ANY_ACCOUNT ? "" : (v ?? ""))}
             >
               <SelectTrigger aria-label={t("paymentAccount")} className="w-full">
-                <SelectValue />
+                <SelectValue>
+                  {(v: string) => (v === ANY_ACCOUNT ? t("anyAccount") : v)}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY_ACCOUNT}>{t("anyAccount")}</SelectItem>

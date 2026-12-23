@@ -206,6 +206,8 @@ describe("BudgetTable", () => {
 
   it("has no serious or critical axe violations", async () => {
     const { container } = renderWithQuery(<BudgetTable categories={categories} frame={0.5} />);
-    await expectNoSeriousA11yViolations(within(container).getByRole("table"));
+    await expectNoSeriousA11yViolations(
+      within(container).getByRole("group", { name: "budgetTable.caption" }),
+    );
   });
 });

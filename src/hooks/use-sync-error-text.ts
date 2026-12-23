@@ -10,8 +10,7 @@ export function useSyncErrorText() {
     if (key) return { message: t(key), detail: detail || null };
     // Unmapped scraper text is English; non-English apps show a generic translated line and keep
     // the raw text as detail.
-    const localized = locale === "he" || locale === "ru" || locale === "fr";
-    if (localized && !/[\u0590-\u05FF]/.test(message))
+    if (locale !== "en" && !/[\u0590-\u05FF]/.test(message))
       return { message: t("unknown"), detail: message || null };
     return { message, detail: null };
   };

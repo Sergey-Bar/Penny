@@ -1,3 +1,4 @@
+import { uiText } from "@/content/ui-text";
 import "server-only";
 
 import { getDb } from "../db/index";
@@ -169,7 +170,7 @@ export function getCalendar(
       events.push({
         id: `aliyah:${item.id}`,
         date: item.lastDay,
-        title: settings.language === "en" ? item.label.en : item.label.he,
+        title: uiText(item.label, settings.language),
         kind: "deadline",
         source: "aliyah",
         amount: null,

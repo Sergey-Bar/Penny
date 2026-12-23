@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -18,7 +19,7 @@ export function NotificationQuietCard() {
   if (!settings.data) {
     return (
       <SettingCard title={t("title")}>
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <LoadingRows label={t("loading")} />
       </SettingCard>
     );
   }

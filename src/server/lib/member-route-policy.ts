@@ -18,12 +18,12 @@ export function allowedMemberRoute(
   // The v3 PostgreSQL surface: reads for every member, writes for editors. Health is open.
   if (/^\/api\/v3(\/|$)/.test(path)) {
     if (path === "/api/v3/health") return true;
-    // Whole-workspace export and wipe, diagnostics, sync tokens, test pushes and install-wide
-    // settings stay with admins, as their v1 versions do. Reading the install-wide switches is
-    // allowed for every member; changing them is admin-only.
+    // Whole-workspace export and wipe, diagnostics, the audit history, sync tokens, test pushes
+    // and install-wide settings stay with admins, as their v1 versions do. Reading the
+    // install-wide switches is allowed for every member; changing them is admin-only.
     if (/^\/api\/v3\/(usage|update)$/.test(path) && method === "GET") return true;
     if (
-      /^\/api\/v3\/(data|diagnostics|devices|metrics|push\/test|backup|usage|update|companion)(\/|$)/.test(
+      /^\/api\/v3\/(data|diagnostics|audit|devices|metrics|push\/test|backup|usage|update|companion)(\/|$)/.test(
         path,
       )
     )

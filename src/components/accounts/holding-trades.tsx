@@ -74,7 +74,7 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
   const trades = q.data?.trades ?? [];
 
   return (
-    <section aria-label={t("title")} className="rounded-2xl border border-border bg-card p-5">
+    <section aria-label={t("title")} className="rounded-3xl bg-card p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-footnote font-semibold">{t("title")}</h2>
         {!draft && (
@@ -118,7 +118,7 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
 
       {draft && (
         <form
-          className="mb-4 space-y-3 rounded-xl border border-border p-3"
+          className="mb-4 space-y-3 rounded-2xl bg-hover p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (valid) add.mutate();

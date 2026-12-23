@@ -39,16 +39,8 @@ describe("benefits translations", () => {
     expect(at(en, "navGroups.pages.benefits")).toBeTruthy();
   });
 
-  it("has the featured offer and referral-link strings in all three languages", () => {
-    for (const key of [
-      "featuredTitle",
-      "referralLinkLabel",
-      "copyLink",
-      "copied",
-      "copyFailed",
-      "openOffer",
-      "opensInNewTab",
-    ]) {
+  it("has the featured offer strings in all three languages", () => {
+    for (const key of ["featuredTitle", "copied", "openOffer", "opensInNewTab"]) {
       expect(at(he, `benefits.${key}`), `he ${key}`).toBeTruthy();
       expect(at(en, `benefits.${key}`), `en ${key}`).toBeTruthy();
       expect(at(ru, `benefits.${key}`), `ru ${key}`).toBeTruthy();

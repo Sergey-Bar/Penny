@@ -101,8 +101,8 @@ export function aliyahWindows(aliyahDate: string, year = IL.year): AliyahWindow[
     id: `creditYear${index + 1}`,
     kind: "creditPoints" as const,
     label: {
-      he: `נקודות זיכוי — שנה ${index + 1} לעלייה`,
-      en: `Credit points — aliyah year ${index + 1}`,
+      he: `נקודות זיכוי, שנה ${index + 1} לעלייה`,
+      en: `Credit points, aliyah year ${index + 1}`,
     },
     start: addMonths(aliyahDate, index * 12),
     end: addMonths(aliyahDate, (index + 1) * 12),

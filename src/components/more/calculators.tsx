@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ShieldCheck, SearchCheck, HandHeart, Building2 } from "lucide-react";
 import {
   Banknote,
   Calculator,
@@ -11,20 +10,13 @@ import {
   Car,
   CreditCard,
   Briefcase,
-  Coins,
-  Receipt,
   TrendingDown,
-  Compass,
-  FileSearch,
   Flame,
   House,
   Landmark,
   LifeBuoy,
   PieChart,
   Percent,
-  PiggyBank,
-  Plane,
-  Scale,
   Sunset,
   Target,
   TrendingUp,
@@ -455,42 +447,6 @@ const UNITLESS = new Set([
   "yearsToRetire",
 ]);
 
-/** Calculators that already live on the investments page. */
-const ELSEWHERE = [
-  { key: "rentBuy", Icon: Scale, group: "planning" },
-  { key: "investTools", Icon: PiggyBank, group: "savings" },
-  { key: "vacation", Icon: Plane, group: "savings", href: "/journey#vacation" },
-  { key: "creditPoints", Icon: Receipt, group: "income", href: "/calculators/credit-points" },
-  { key: "deposits", Icon: Coins, group: "savings", href: "/calculators/deposits" },
-  { key: "track", Icon: Compass, group: "savings", href: "/calculators/track" },
-  { key: "clearingHouse", Icon: FileSearch, group: "savings", href: "/calculators/clearing-house" },
-  { key: "insurance", Icon: ShieldCheck, group: "planning", href: "/fi?tab=safety" },
-  { key: "lostMoney", Icon: SearchCheck, group: "savings", href: "/calculators/lost-money" },
-  { key: "rights", Icon: HandHeart, group: "income", href: "/calculators/rights" },
-  { key: "bankFees", Icon: Building2, group: "income", href: "/calculators/bank-fees" },
-] as const;
-
-/** The order a household meets money decisions in: month → safety → debt → goals → invest → big moves → freedom. */
-const STAGES = [
-  ["month", ["budget", "net", "creditPoints", "rights", "bankFees"]],
-  ["safety", ["emergency", "insurance", "lostMoney"]],
-  ["debt", ["credit", "loan"]],
-  ["goals", ["goal", "inflation", "vacation"]],
-  [
-    "invest",
-    ["deposits", "compound", "fees", "lossOffset", "track", "clearingHouse", "investTools"],
-  ],
-  ["decisions", ["mortgage", "rentBuy", "leaseBuy", "severance"]],
-  ["freedom", ["fire", "annuity"]],
-] as const;
-
-function tool(key: string): { Icon: LucideIcon; href: string } {
-  const e = ELSEWHERE.find((x) => x.key === key);
-  return e
-    ? { Icon: e.Icon, href: "href" in e ? e.href : "/investments?tab=tools" }
-    : { Icon: CALCS[key as CalcSlug].Icon, href: `/calculators/${key}` };
-}
-
 /** One row of an inset grouped list: icon, title, one-line hint, chevron. */
 export function NavRow({
   href,
@@ -501,7 +457,7 @@ export function NavRow({
   href: string;
   Icon: LucideIcon;
   title: string;
-  hint: string;
+  hint?: string;
 }) {
   return (
     <Link
@@ -509,14 +465,16 @@ export function NavRow({
       className="flex min-h-16 items-center gap-3 px-4 py-3 transition-[background-color] duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5"
     >
       <span
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-selection text-accent-c"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-selection text-accent-c"
         aria-hidden
       >
         <Icon className="size-[1.125rem]" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{title}</span>
-        <span className="block text-footnote text-pretty text-muted-foreground">{hint}</span>
+        {hint && (
+          <span className="block text-footnote text-pretty text-muted-foreground">{hint}</span>
+        )}
       </span>
       <ChevronLeft
         className="size-4 shrink-0 text-muted-foreground/70 ltr:rotate-180"
@@ -526,62 +484,7 @@ export function NavRow({
   );
 }
 
-export const groupedList =
-  "overflow-hidden rounded-2xl border border-border/60 bg-card divide-y divide-border/60";
-
-/** One saturated colour per life stage, so the seven groups read apart at a glance (white icons stay above 3:1). */
-
-export function CalculatorTiles() {
-  const t = useTranslations("calculators");
-  return (
-    <section aria-labelledby="calc-title" className="space-y-4">
-      <div className="px-1">
-        <h2 id="calc-title" className="text-title font-semibold">
-          {t("title")}
-        </h2>
-        <p className="mt-1 text-footnote text-pretty text-muted-foreground">{t("stagesIntro")}</p>
-      </div>
-      <ol className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
-        {STAGES.map(([stage, keys], i) => (
-          <li key={stage} aria-labelledby={`stage-${stage}`}>
-            <div className="mb-2 flex items-start gap-3 px-1">
-              <span
-                className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-primary text-caption font-semibold text-primary-foreground tabular-nums"
-                aria-hidden
-              >
-                {i + 1}
-              </span>
-              <div className="min-w-0">
-                <h3 id={`stage-${stage}`} className="text-headline font-semibold">
-                  <span className="sr-only">{t("stageN", { n: i + 1 })} </span>
-                  {t(`stage_${stage}`)}
-                </h3>
-                <p className="text-footnote text-pretty text-muted-foreground">
-                  {t(`stage_${stage}_why`)}
-                </p>
-              </div>
-            </div>
-            <ul className={groupedList}>
-              {keys.map((key) => {
-                const { Icon, href } = tool(key);
-                return (
-                  <li key={key}>
-                    <NavRow
-                      href={href}
-                      Icon={Icon}
-                      title={t(`${key}_title`)}
-                      hint={t(`${key}_q`)}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
+export const groupedList = "overflow-hidden rounded-3xl bg-card divide-y divide-border/60";
 
 export function CalculatorView({ slug }: { slug: CalcSlug }) {
   const t = useTranslations("calculators");

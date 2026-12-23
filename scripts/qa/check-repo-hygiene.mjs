@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { isReleaseTag } from "./lib/semver-tag.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const failures = [];
@@ -11,7 +12,7 @@ const tags = execFileSync("git", ["tag"], { cwd: ROOT, encoding: "utf8" })
   .split(/\r?\n/)
   .filter(Boolean);
 for (const tag of tags) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag)) failures.push(`tag ${tag} is not vX.Y.Z`);
+  if (!isReleaseTag(tag)) failures.push(`tag ${tag} is not semver (vX.Y.Z or vX.Y.Z-rc.N)`);
 }
 
 const labels = fs.readFileSync(path.join(ROOT, ".github/labels.yml"), "utf8");

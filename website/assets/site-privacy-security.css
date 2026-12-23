@@ -144,7 +144,7 @@
   margin: 0 0 5px;
   color: var(--brand-fg);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -510,7 +510,7 @@ html:not(.js) .ps-wire .ps-dot {
   margin: 0 0 3px;
   color: var(--ink-3);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -579,7 +579,7 @@ html:not(.js) .ps-wire .ps-dot {
   margin: 18px 0 9px;
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
 }
 
@@ -639,14 +639,14 @@ html:not(.js) .ps-wire .ps-dot {
 .ps-matrix thead th {
   color: var(--ink-3);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.03em;
   background: var(--canvas);
   white-space: nowrap;
 }
 .ps-matrix tbody th {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .ps-matrix tbody td {
   color: var(--ink-2);
@@ -699,7 +699,7 @@ html:not(.js) .ps-wire .ps-dot {
     margin-bottom: 2px;
     color: var(--ink-3);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.03em;
   }
 }

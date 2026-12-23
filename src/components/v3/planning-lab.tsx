@@ -227,7 +227,7 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
           </div>
         </div>
         {initial.missing.length > 0 ? (
-          <p className="text-xs text-amber-700 dark:text-amber-300">
+          <p className="text-xs text-status-heads-up">
             {t("missing", { fields: initial.missing.join(", ") })}
           </p>
         ) : null}
@@ -237,7 +237,7 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
         <div
           className={`space-y-1 rounded-xl border px-3 py-2 text-xs ${
             tax.taxPack.provisional
-              ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+              ? "border-status-heads-up/40 bg-status-heads-up/10 text-status-heads-up"
               : "border-border bg-background text-muted-foreground"
           }`}
           role="note"

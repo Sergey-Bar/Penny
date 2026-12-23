@@ -1,57 +1,37 @@
 #!/usr/bin/env node
-// The website's social preview (website/assets/og-{he,en}.jpg, 1200×630): the brand, one line, and the real
-// dashboard from the demo screenshots. Run after scripts/capture-demo-tour.mjs: node scripts/make-og-image.mjs
+// The website's icon files (website/assets/{favicon,apple-touch-icon}.png, from favicon.svg) and its social preview
+// (website/assets/og-{he,en}.{png,jpg}, 1200×630, from scripts/site/og-card.html and the home screenshot).
+// Run after scripts/capture-site-shots.mjs: node scripts/make-og-image.mjs
+// Chat apps cache the preview by address: when it changes, raise the ?v= of og-{he,en} across website/ and scripts/site/.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const COPY = {
-  he: {
-    dir: "rtl",
-    title: "כל הכסף של הבית. במחשב שלכם.",
-    line: "בנקים, אשראי, פנסיה ותקציב בתמונה אחת. בלי מנוי ובלי ענן.",
-    tag: "חינם וקוד פתוח",
-  },
-  en: {
-    dir: "ltr",
-    title: "All your household money. On your computer.",
-    line: "Banks, cards, pension and budget in one picture. No subscription, no cloud.",
-    tag: "Free and open source",
-  },
-};
+const ASSETS = path.join(ROOT, "website", "assets");
+
+const icon = fs.readFileSync(path.join(ASSETS, "favicon.svg"));
+await sharp(icon, { density: 432 }).resize(96).png().toFile(path.join(ASSETS, "favicon.png"));
+// iOS rounds the corners itself, so its icon is a full square.
+const square = Buffer.from(icon.toString().replace(' rx="9.5"', ""));
+await sharp(square, { density: 432 })
+  .resize(180)
+  .png()
+  .toFile(path.join(ASSETS, "apple-touch-icon.png"));
 
 const browser = await chromium.launch({ channel: process.env.CI ? undefined : "chrome" });
-const page = await browser.newPage({
-  viewport: { width: 1200, height: 630 },
-  deviceScaleFactor: 1,
-});
-for (const [lang, c] of Object.entries(COPY)) {
-  const shot = fs
-    .readFileSync(path.join(ROOT, "website", "demo", lang, "home.webp"))
-    .toString("base64");
-  await page.setContent(`<!doctype html><html><head><style>
-    /* The page stays LTR (an RTL page with an image past its edge scrolls sideways); only the text is RTL. */
-    body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",Rubik,Arial,sans-serif;color:#f5f3f0;
-      background:radial-gradient(900px 500px at ${c.dir === "rtl" ? "100%" : "0%"} 0%,rgb(130 100 205 / 55%),transparent 70%),#0b0908}
-    .text{position:absolute;top:70px;${c.dir === "rtl" ? "right" : "left"}:70px;width:470px}
-    .brand{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700}
-    .mark{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#b9a6f0,#7355be);display:flex;align-items:center;justify-content:center;gap:6px}
-    .mark i{width:9px;height:15px;background:#fff;border-radius:5px}
-    h1{font-size:50px;line-height:1.08;margin:44px 0 18px;letter-spacing:-.01em}
-    p{font-size:25px;line-height:1.4;margin:0;color:#a9a6a1}
-    .tag{display:inline-block;margin-top:30px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.14);font-size:20px}
-    .shot{position:absolute;top:80px;${c.dir === "rtl" ? "left" : "right"}:-170px;width:760px;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);transform:perspective(1600px) rotateY(${c.dir === "rtl" ? 10 : -10}deg)}
-  </style></head><body>
-    <img class="shot" src="data:image/webp;base64,${shot}">
-    <div class="text" dir="${c.dir}"><div class="brand"><span class="mark"><i></i><i></i></span>Penny</div><h1>${c.title}</h1><p>${c.line}</p><span class="tag">${c.tag}</span></div>
-  </body></html>`);
-  await page.waitForTimeout(200);
-  await sharp(await page.screenshot())
-    .jpeg({ quality: 86, mozjpeg: true })
-    .toFile(path.join(ROOT, "website", "assets", `og-${lang}.jpg`));
-  console.log(`og-${lang}.jpg`);
+for (const lang of ["he", "en"]) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.goto(`${pathToFileURL(path.join(ROOT, "scripts/site/og-card.html"))}#${lang}`);
+  await page.evaluate(() =>
+    Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode())]),
+  );
+  const shot = await page.screenshot();
+  const out = path.join(ASSETS, `og-${lang}`);
+  await sharp(shot).png({ palette: true, quality: 92 }).toFile(`${out}.png`);
+  await sharp(shot).jpeg({ quality: 86, mozjpeg: true }).toFile(`${out}.jpg`);
+  await page.close();
 }
 await browser.close();

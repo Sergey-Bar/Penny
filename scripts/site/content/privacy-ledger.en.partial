@@ -1,0 +1,49 @@
+<ul class="ledger">
+                <li>
+                  <b>Your transactions, budgets and balances</b
+                  ><span>Stored on your computer, in one database file</span
+                  ><em class="stay">Stays home</em>
+                </li>
+                <li>
+                  <b>Bank passwords</b
+                  ><span
+                    >Encrypted with AES-256-GCM, sent only to your bank's own site during direct
+                    sync</span
+                  ><em class="opt">Bank only</em>
+                </li>
+                <li>
+                  <b>Transactions to sort</b
+                  ><span>To the cloud AI you chose. With Ollama or no AI, nothing goes out</span
+                  ><em class="opt">If you choose</em>
+                </li>
+                <li>
+                  <b>Summaries and alerts</b> <span>To Telegram, if you link the bot</span
+                  ><em class="opt">If you choose</em>
+                </li>
+                <li>
+                  <b>Encrypted backup</b
+                  ><span
+                    >To a folder your Google Drive, OneDrive, Dropbox or iCloud syncs, readable only
+                    with your passphrase</span
+                  ><em class="opt">If you choose</em>
+                </li>
+                <li>
+                  <b>Market prices</b
+                  ><span
+                    >Only the ticker or series name, to Yahoo Finance and public data sites, if you
+                    track investments</span
+                  ><em class="opt">If you choose</em>
+                </li>
+                <li>
+                  <b>Update check</b
+                  ><span>Asks GitHub for the newest version, and can be turned off</span
+                  ><em class="opt">On by default</em>
+                </li>
+                <li>
+                  <b>Usage count</b
+                  ><span
+                    >One daily heartbeat: a random install ID, version, install type and first-run
+                    flag. No IP, OS, account or amounts, and can be turned off</span
+                  ><em class="opt">On by default</em>
+                </li>
+              </ul>

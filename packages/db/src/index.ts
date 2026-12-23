@@ -171,6 +171,13 @@ export {
 } from "./repositories/payees";
 export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./repositories/currencies";
 export {
+  AUDIT_ACTION_PREFIX,
+  listWorkspaceAudit,
+  type AuditEntry,
+  type AuditPage,
+  type AuditQuery,
+} from "./repositories/audit";
+export {
   getAppSettings,
   getProfileName,
   saveAiProviderConfig,
@@ -228,6 +235,23 @@ export {
 export { chooseWorkspaceId } from "./workspace-policy";
 export { collectDiagnostics } from "./diagnostics";
 export { exportWorkspaceData, previewWorkspaceWipe, wipeWorkspaceData } from "./data-transfer";
+export {
+  EXIT_BUNDLE_FORMAT,
+  MAX_ACTIVE_EXPORT_JOBS,
+  buildExitBundle,
+  completeExportJob,
+  createExportJob,
+  failExportJob,
+  getExportJob,
+  listExportJobs,
+  markExportJobRunning,
+  previewExitBundle,
+  sha256Hex,
+  type ExitBundle,
+  type ExitBundleManifest,
+  type ExportJob,
+  type ExportJobStatus,
+} from "./exit-bundle";
 export {
   listWorkspaceDevices,
   pairWorkspaceDevice,
@@ -413,10 +437,12 @@ export {
   defineJob,
   findJobDefinition,
   JOB_SCHEDULES,
+  exportBundleJob,
   jobRegistry,
   maintenanceJob,
   outboxDispatchJob,
   restoreDrillJob,
+  type ExportBundlePayload,
   type JobDefinition,
   type JobOptions,
   type MaintenancePayload,
@@ -426,6 +452,7 @@ export {
   latestWorkerHeartbeat,
   recordWorkerHeartbeat,
   sendTypedJob,
+  sendTypedJobFromConnection,
   startWorker,
   type RunningWorker,
   type SendJobInput,

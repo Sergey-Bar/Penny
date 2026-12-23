@@ -1,14 +1,25 @@
-// Locale metadata shared by the app, desktop shell and launchers. The locale list itself lives in
-// routing.ts (already used by Next.js), so there is one source of truth for the union.
 import { locales, type Locale } from "./routing";
+
+const INTL_TAG: Record<Locale, string> = {
+  he: "he-IL",
+  en: "en-US",
+  ru: "ru-RU",
+  fr: "fr-FR",
+};
+
+export function isAppLocale(value: unknown): value is Locale {
+  return (locales as readonly unknown[]).includes(value);
+}
+
+/** The Intl tag for a next-intl locale string, so dates and numbers follow the reader's language. */
+export function intlLocale(locale: string): string {
+  return isAppLocale(locale) ? INTL_TAG[locale] : INTL_TAG.en;
+}
 
 export const ALL_APP_LOCALES = locales;
 export type AppLocale = Locale;
-
-/** Every supported locale ships a complete dictionary (checked by check:localization). */
 export const PUBLISHED_APP_LOCALES = locales;
 export type PublishedAppLocale = Locale;
-
 export interface LocaleMeta {
   code: AppLocale;
   name: string;
@@ -17,7 +28,6 @@ export interface LocaleMeta {
   intlLocale: string;
   desktopLocale: "he" | "en" | "ru" | "fr";
 }
-
 export const LOCALE_META: Record<AppLocale, LocaleMeta> = {
   he: {
     code: "he",
@@ -52,24 +62,9 @@ export const LOCALE_META: Record<AppLocale, LocaleMeta> = {
     desktopLocale: "fr",
   },
 };
-
-export function isAppLocale(value: unknown): value is AppLocale {
-  return typeof value === "string" && (ALL_APP_LOCALES as readonly string[]).includes(value);
-}
-
 export function isPublishedAppLocale(value: unknown): value is PublishedAppLocale {
-  return typeof value === "string" && (PUBLISHED_APP_LOCALES as readonly string[]).includes(value);
+  return isAppLocale(value);
 }
-
 export function localeMeta(locale: AppLocale): LocaleMeta {
   return LOCALE_META[locale];
-}
-
-export function canSelectLocale(locale: unknown): locale is PublishedAppLocale {
-  return isPublishedAppLocale(locale);
-}
-
-/** The Intl tag for a next-intl locale string, so dates and numbers follow the reader's language. */
-export function intlLocale(locale: string): string {
-  return isAppLocale(locale) ? LOCALE_META[locale].intlLocale : LOCALE_META.en.intlLocale;
 }

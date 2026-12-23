@@ -8,13 +8,13 @@ export default async function StatusPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("hint")} />
-      <div className="mx-auto w-full max-w-4xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
         <div className="grid gap-3 sm:grid-cols-2">
           {STATUS_MATRIX.map((row) => (
             <section
               key={row.key}
               aria-labelledby={`status-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
+              className="rounded-3xl bg-card p-4"
             >
               <h2 id={`status-${row.key}`} className="font-semibold text-strong">
                 {t(`rows.${row.key}.title`)}

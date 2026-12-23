@@ -19,10 +19,8 @@ const HOME_API = /\/api\/home(\?|$)/;
 const FAILED = "המקטע לא נטען. נסו לרענן את העמוד."; // home.couldntLoad
 
 async function expectVisibleFailure(page: Page) {
-  // Home opens on Focus by default; this is about the detailed dashboard's tiles, so choose it first.
-  const base = `http://127.0.0.1:${process.env.PENNY_E2E_PORT ?? 3100}`;
-  await page.context().addCookies([{ name: "home_view", value: "detailed", url: base }]);
-  await page.goto("/");
+  // This is about the detailed dashboard's tiles, one page behind Home.
+  await page.goto("/?view=full");
   // The page itself still renders: header and navigation are there.
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // The query retries a server fault twice before giving up, so allow for its back-off.

@@ -8,18 +8,20 @@
 <meta name="description" content="ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, וגם PDF עם שכבת טקסט או תמונה בתנאים המתאימים.">
 <meta property="og:title" content="קבצים וייבוא — יכולת · Penny">
 <meta property="og:description" content="ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, וגם PDF עם שכבת טקסט או תמונה בתנאים המתאימים.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.png" sizes="96x96">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/transactions.webp" imagesrcset="demo/he/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/transactions.webp" imagesrcset="assets/shots/he/dark/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=e69a661c">
-<link rel="stylesheet" href="assets/site.features.css?v=b12093a2">
-<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
+<link rel="stylesheet" href="assets/site.bundle.css?v=d9224252">
+<link rel="stylesheet" href="assets/site.features.css?v=ce935e10">
+<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-import-files.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/feature-import-files.html">
@@ -32,7 +34,7 @@
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="קבצים וייבוא — יכולת · Penny">
     <meta name="twitter:description" content="ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, וגם PDF עם שכבת טקסט או תמונה בתנאים המתאימים.">
-    <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
+    <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg?v=2">
     <meta name="twitter:image:alt" content="קבצים וייבוא — יכולת">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-import-files.html","mainEntity":[{"@type":"Question","name":"אילו סוגי קבצים אפשר לייבא?","acceptedAnswer":{"@type":"Answer","text":"CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה ולבחור preset של ייצוא אפליקציית סקרייפר (CSV או JSON). PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך."}},{"@type":"Question","name":"מה קורה אם ייבאתי את אותו קובץ פעמיים?","acceptedAnswer":{"@type":"Answer","text":"תנועה שכבר קיימת באותו חשבון, באותו סכום ובהפרש של יום לכל היותר, מסומנת ומדולגת. אפשר לכלול אותה בכל זאת אם היא באמת תנועה נפרדת."}},{"@type":"Question","name":"אפשר לעבור מאפליקציה אחרת או מ-Excel?","acceptedAnswer":{"@type":"Answer","text":"כן. מייצאים משם קובץ CSV או Excel ומייבאים, או מדביקים את הטבלה לגיליון החכם וממפים את העמודות."}},{"@type":"Question","name":"צריך AI בשביל לייבא?","acceptedAnswer":{"@type":"Answer","text":"ייבוא CSV, Excel, HTML וטבלה מודבקת עובד בלי AI. הפקת תנועות מטקסט או מ-PDF צריכה ספק AI; קריאת תמונה צריכה Claude או OpenAI. PDF סרוק ללא שכבת טקסט אינו נתמך."}},{"@type":"Question","name":"אפשר לבטל ייבוא?","acceptedAnswer":{"@type":"Answer","text":"כן, אצווה אחת או את כל חלקי הקובץ. שורות שהסנכרון אימץ נשארות."}},{"@type":"Question","name":"מה קורה לקובץ בתיקיית הייבוא?","acceptedAnswer":{"@type":"Answer","text":"הוא עובר ל-imported/, או ל-failed/ עם הערה שמסבירה למה."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"פיצ'רים","item":"https://sergey-bar.github.io/Penny/features.html"},{"@type":"ListItem","position":2,"name":"קבצים וייבוא","item":"https://sergey-bar.github.io/Penny/feature-import-files.html"}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-import-files.html">
@@ -227,7 +229,7 @@
 
 <script type="module" src="assets/site-chrome.js?v=4"></script>
 <script type="module" src="theme.js?v=0.5.0-29"></script>
-<script type="module" src="site.js?v=1.2.0-2"></script>
+<script type="module" src="site.js?v=1.3.0"></script>
 <script type="module" src="assets/site-docs-nav.js?v=1"></script>
 <script type="module" src="os-lead.js"></script>
 </body>

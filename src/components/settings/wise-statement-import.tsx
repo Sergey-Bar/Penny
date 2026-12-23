@@ -55,10 +55,8 @@ export function WiseStatementImport({ credentialId }: { credentialId: number }) 
 
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {t("wiseImportTitle")}
-      </div>
-      <div className="mt-2 space-y-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
+      <div className="text-xs font-semibold text-muted-foreground">{t("wiseImportTitle")}</div>
+      <div className="mt-2 space-y-3 rounded-2xl bg-muted/30 px-4 py-3 text-sm">
         <p className="text-xs text-muted-foreground">{t("wiseImportHint")}</p>
         <input
           ref={input}
@@ -78,10 +76,7 @@ export function WiseStatementImport({ credentialId }: { credentialId: number }) 
           {busy ? t("wiseImporting") : t("wiseImportButton")}
         </Button>
         {result && (
-          <p
-            role="status"
-            className={result.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}
-          >
+          <p role="status" className={result.ok ? "text-status-on-track" : "text-destructive"}>
             {result.text}
           </p>
         )}

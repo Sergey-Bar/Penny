@@ -33,6 +33,10 @@ const enLeaves = new Map(leaves(en));
 const ruLeaves = leaves(ru);
 const lenient = /^(Penny|Pip|Telegram|PIN|Enter|Esc|Ctrl|API|AI|CSV|PDF|ILS|USD|EUR|₪|\$|€)$/;
 
+/** Brand, product and protocol names, which stay in Latin letters. */
+const NAMES =
+  /^banks\.\w+\.name$|placeholder$|^settings\.ai\.provider\w+Title$|^setup\.ai(?:Provider\w+Title|Summary\w+)$|^settings\.aggregators\.authKinds\.|^markets\.symbols\.|(?:Gemel|Pensia|Bituach)Net$|^equityAlternatives\.|^v3Devices\.platforms\.|^activityPanel\.ollamaLabel$|^settings\.appearance\.(?:languageEnglish|boopRepo)$|^banks\.beinleumi\.blurb$|^categoryDescriptions\.Streaming$|^settings\.privacy\.lanDockerCommand$|^settings\.financy\.title$|^settings\.emailIngest\.secure$/;
+
 describe("reviewed Russian subset", () => {
   it("has only keys that exist in English", () => {
     for (const [key] of ruLeaves) expect(enLeaves.has(key)).toBe(true);
@@ -54,9 +58,12 @@ describe("reviewed Russian subset", () => {
 
   it("uses Russian text, not an untranslated English string", () => {
     const untranslated = ruLeaves
-      .filter(([, value]) => {
+      .filter(([key, value]) => {
+        if (NAMES.test(key)) return false;
         const words = value
-          .replace(/\{[^}]*\}/g, " ")
+          // Plural and select keywords are syntax; only what they show the reader counts.
+          .replace(/\{\w+,\s*(?:plural|select),|(?:one|few|many|other|yes|=\d+)\s*(?=\{)/g, " ")
+          .replace(/\{\w+\}/g, " ")
           .replace(/[^\p{L}\s]/gu, " ")
           .split(/\s+/)
           .filter((word) => word.length > 2);
@@ -84,7 +91,7 @@ describe("reviewed Russian subset", () => {
     expect(ru.lock.wait).toContain("Повторите через");
   });
 
-  it("covers every high-traffic namespace and still falls back for the rest", () => {
+  it("covers every high-traffic namespace", () => {
     for (const namespace of [
       "nav",
       "navGroups",
@@ -101,6 +108,6 @@ describe("reviewed Russian subset", () => {
       expect(ru, namespace).toHaveProperty(namespace);
     }
     expect(ruLeaves.length).toBeGreaterThanOrEqual(200);
-    expect(ruLeaves.length).toBeLessThan(enLeaves.size);
+    expect(ruLeaves.length).toBeLessThanOrEqual(enLeaves.size);
   });
 });

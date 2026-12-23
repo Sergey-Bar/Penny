@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import { Plus, Split } from "lucide-react";
 
-import { CardShell } from "@/components/home/card-shell";
+import { Fold } from "@/components/ui/fold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,8 +52,8 @@ export function CorporateActionsCard() {
   }
 
   return (
-    <CardShell label={t("title")}>
-      <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+    <Fold title={t("title")} Icon={Split}>
+      <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <Label htmlFor="ca-kind">{t("kind")}</Label>
           <Select
@@ -63,7 +63,7 @@ export function CorporateActionsCard() {
             }
           >
             <SelectTrigger id="ca-kind">
-              <SelectValue />
+              <SelectValue>{(v: string) => t(`kind_${v}`)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {["buy", "sell", "dividend", "withholding", "split"].map((kind) => (
@@ -167,6 +167,6 @@ export function CorporateActionsCard() {
           ))}
         </ul>
       </div>
-    </CardShell>
+    </Fold>
   );
 }

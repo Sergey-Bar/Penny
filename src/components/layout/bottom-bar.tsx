@@ -7,14 +7,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getHome } from "@/lib/api";
+import { useDemoState } from "@/lib/demo";
 import { formatLastSync } from "@/lib/formatters";
 import { useFormatterLabels } from "@/lib/i18n-data";
-import { CommandPalette, OPEN_COMMAND_PALETTE, OPEN_INLINE_SEARCH } from "./command-palette";
+import { CommandPalette, OPEN_COMMAND_PALETTE } from "./command-palette";
 
 const NUDGED_KEY = "penny-stale-nudged";
 
 /**
- * Floating search, opened from the sidebar's Search button, "/" or Ctrl/⌘K; closes with Esc or a click outside.
+ * Floating search, opened from the quick bar or the phone header, "/" or Ctrl/⌘K; closes with Esc or a click outside.
  * Also owns the once-per-session "your data is out of date" nudge.
  */
 export function BottomBar() {
@@ -25,12 +26,9 @@ export function BottomBar() {
   const hide = useCallback(() => setShown(false), []);
   const home = useQuery({ queryKey: ["home"], queryFn: () => getHome() });
 
-  // Wide screens search in place in the top bar; phones keep the floating bar.
-  const openSearch = useCallback(() => {
-    if (matchMedia("(min-width: 768px)").matches)
-      window.dispatchEvent(new Event(OPEN_INLINE_SEARCH));
-    else setShown(true);
-  }, []);
+  const openSearch = useCallback(() => setShown(true), []);
+  // Demo mode refuses writes; do not make N a dead shortcut there.
+  const demoActive = useDemoState().data?.active === true;
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const typing =
@@ -42,6 +40,16 @@ export function BottomBar() {
       ) {
         e.preventDefault();
         openSearch();
+      } else if (
+        !demoActive &&
+        !typing &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === "n"
+      ) {
+        e.preventDefault();
+        router.push("/transactions?add=1");
       }
     }
     const open = () => openSearch();
@@ -51,7 +59,7 @@ export function BottomBar() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_COMMAND_PALETTE, open);
     };
-  }, [openSearch]);
+  }, [openSearch, router, demoActive]);
 
   // Once per browser session: if any bank is stale, failed or never synced, suggest updating.
   const health = home.data?.bankHealth;

@@ -284,10 +284,7 @@ export function RecapStory() {
       {query.isPending ? (
         <Skeleton className="h-80 w-full rounded-3xl" />
       ) : query.isError ? (
-        <p
-          role="alert"
-          className="rounded-3xl border border-border p-8 text-center text-muted-foreground"
-        >
+        <p role="alert" className="rounded-3xl bg-card p-8 text-center text-muted-foreground">
           {t("loadFailed")}
         </p>
       ) : !card ? null : (

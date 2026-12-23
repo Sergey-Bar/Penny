@@ -5,10 +5,14 @@ import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { CircleAlert, CircleCheck, FileUp, Landmark, Loader2, Plus } from "lucide-react";
+import { ChevronLeft, CircleCheck, FileUp, Landmark, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
-import { SettingCard } from "@/components/settings/section-shell";
+import { BetaBadge, SettingCard } from "@/components/settings/section-shell";
+import { EmailIngestCard } from "@/components/settings/email-ingest-card";
+import { SourceRow } from "@/components/settings/source-row";
+import { SyncSchedule } from "@/components/settings/sync-schedule-card";
+import { FoldList } from "@/components/ui/fold";
 import { InstitutionGrid, InstitutionTile } from "@/components/settings/institution-grid";
 import { ManualImport } from "@/components/settings/manual-import";
 import { OpenBankingCard } from "@/components/settings/open-banking-card";
@@ -31,10 +35,6 @@ interface SheetState {
   mode: "edit" | "add";
   providerId: string | null;
   credentialId: number | null;
-}
-
-function statusFor(integration: Integration): "ok" | "warn" {
-  return integration.lastSyncAt ? "ok" : "warn";
 }
 
 /**
@@ -81,7 +81,10 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
   } = useQuery({ queryKey: ["integrations"], queryFn: listIntegrations });
   const openBanking = integrations.find((i) => i.provider === "openBanking") ?? null;
   const connected = new Set(integrations.map((i) => i.provider));
-  const available = CONNECTABLE_SOURCES.map((source) => source.bank!);
+  // Israeli banks and cards first; the international services after them.
+  const available = CONNECTABLE_SOURCES.map((source) => source.bank!).sort(
+    (a, b) => Number(b.domain.endsWith(".il")) - Number(a.domain.endsWith(".il")),
+  );
 
   const openAdd = (providerId: string) =>
     setSheet({ open: true, mode: "add", providerId, credentialId: null });
@@ -116,10 +119,11 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                 ]
           }
         />
-        {!demoActive && (
-          <Button variant="outline" size="sm" render={<Link href="/settings/data" />}>
-            {tConnections("dataLink")}
-          </Button>
+        {!demoActive && tab === "connected" && integrations.length > 0 && (
+          <Suspense fallback={null}>
+            {/* One sync action for every connected source; ?sync=1 starts it immediately. */}
+            <SyncActions />
+          </Suspense>
         )}
       </div>
 
@@ -131,14 +135,14 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
               {t("loading")}
             </p>
           ) : isError ? (
-            <div role="alert" className="rounded-xl border border-border bg-card p-4 text-sm">
+            <div role="alert" className="rounded-2xl bg-card p-4 text-sm">
               <p>{t("loadFailed")}</p>
               <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
                 {t("retry")}
               </Button>
             </div>
           ) : integrations.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border px-5 py-10 text-center">
+            <div className="rounded-3xl bg-hover px-5 py-10 text-center">
               <Landmark className="mx-auto mb-3 size-6 text-muted-foreground" aria-hidden />
               <p className="text-sm font-medium">{tConnections("emptyTitle")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("noneConnectedPrompt")}</p>
@@ -151,21 +155,10 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
             </div>
           ) : (
             <>
-              {!demoActive && (
-                <div className="flex items-center justify-end">
-                  <Suspense fallback={null}>
-                    {/* One sync action for every connected source; ?sync=1 starts it immediately. */}
-                    <SyncActions />
-                  </Suspense>
-                </div>
-              )}
-              {openBanking && (
-                <OpenBankingCard connected={openBanking} onOpen={() => openEdit(openBanking)} />
-              )}
               {!demoActive && integrations.some((integration) => integration.needsOwnerReview) && (
                 <div
                   role="status"
-                  className="rounded-xl border border-[var(--status-heads-up)]/40 bg-[var(--status-heads-up)]/10 p-4 text-sm"
+                  className="rounded-3xl bg-[var(--status-heads-up)]/10 p-5 text-sm"
                 >
                   <p className="font-medium">{tConnections("ownerReviewTitle")}</p>
                   <p className="mt-1 text-muted-foreground">{tConnections("ownerReviewBody")}</p>
@@ -173,6 +166,8 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                     variant="outline"
                     size="sm"
                     className="mt-3"
+                    nativeButton={false}
+                    role="link"
                     render={<Link href="/settings/household" />}
                   >
                     {tConnections("ownerReviewAction")}
@@ -180,70 +175,61 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                 </div>
               )}
               <SettingCard title={t("groupConnected", { count: integrations.length })}>
-                <InstitutionGrid>
-                  {integrations
-                    .filter((integration) => integration.provider !== "openBanking")
+                <ul className="divide-y divide-border/60">
+                  {[...integrations]
                     .sort((a, b) => a.label.localeCompare(b.label, locale))
                     .map((integration) => {
                       const info = BANK_PROVIDERS.find((b) => b.id === integration.provider);
                       const name = info
                         ? translateProviderName(info.id, info.name, tBanks)
-                        : integration.provider;
-                      const tone = statusFor(integration);
+                        : integration.label;
                       return (
-                        <InstitutionTile
+                        <SourceRow
                           key={integration.id}
-                          label={integration.label}
+                          name={integration.label || name}
                           color={info?.color ?? "var(--muted-foreground)"}
-                          domain={info?.domain ?? ""}
-                          labelFor={t("openDetails", { name: integration.label })}
-                          onClick={() => openEdit(integration)}
-                          subline={
+                          domain={info?.domain}
+                          tone={integration.lastSyncAt ? "ok" : "warn"}
+                          badge={
+                            integration.provider === "openBanking" && (
+                              <BetaBadge label={t("beta")} />
+                            )
+                          }
+                          openLabel={t("openDetails", { name: integration.label })}
+                          onOpen={() => openEdit(integration)}
+                          status={
                             integration.lastSyncAt
                               ? t("transactionsCountWithSync", {
                                   count: integration.transactionCount,
                                   time: formatLastSync(integration.lastSyncAt, labels),
                                 })
-                              : t("transactionsCountNever", {
-                                  count: integration.transactionCount,
-                                })
+                              : t("transactionsCountNever", { count: integration.transactionCount })
                           }
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
-                                tone === "ok"
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                  : "bg-[var(--status-heads-up)]/15 text-[var(--status-heads-up)]"
-                              }`}
-                            >
-                              {tone === "ok" ? (
-                                <CircleCheck className="size-3" aria-hidden />
-                              ) : (
-                                <CircleAlert className="size-3" aria-hidden />
-                              )}
-                              {tone === "ok" ? t("statusConnected") : t("statusNeverSynced")}
-                            </span>
-                            <span className="text-muted-foreground">{name}</span>
-                          </div>
-                        </InstitutionTile>
+                          trailing={
+                            <ChevronLeft
+                              className="size-4 shrink-0 text-muted-foreground ltr:rotate-180"
+                              aria-hidden
+                            />
+                          }
+                        />
                       );
                     })}
-                </InstitutionGrid>
+                </ul>
               </SettingCard>
               <InvestmentHouses mode="connected" />
             </>
+          )}
+          {!demoActive && (
+            <FoldList inset>
+              <SyncSchedule />
+              <EmailIngestCard />
+            </FoldList>
           )}
         </div>
       )}
 
       {tab === "add" && (
         <div className="space-y-5">
-          <OpenBankingCard
-            connected={openBanking}
-            onOpen={() => (openBanking ? openEdit(openBanking) : openAdd("openBanking"))}
-          />
-          <ScraperDisclaimer />
           <SettingCard title={tConnections("addTitle")} description={tConnections("addHint")}>
             <InstitutionGrid>
               {available.map((provider) => {
@@ -257,20 +243,23 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                     domain={provider.domain}
                     labelFor={`${isConnected ? tConnections("manage") : t("connect")} · ${name}`}
                     onClick={() => (isConnected ? editOrAdd(provider.id) : openAdd(provider.id))}
-                  >
-                    <Button
-                      variant={isConnected ? "outline" : "default"}
-                      size="sm"
-                      onClick={() => (isConnected ? editOrAdd(provider.id) : openAdd(provider.id))}
-                    >
-                      {isConnected ? tConnections("manage") : t("connect")}
-                    </Button>
-                  </InstitutionTile>
+                    trailing={
+                      isConnected ? (
+                        <CircleCheck className="size-5 shrink-0 text-status-on-track" aria-hidden />
+                      ) : (
+                        <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                      )
+                    }
+                  />
                 );
               })}
             </InstitutionGrid>
           </SettingCard>
           <InvestmentHouses mode="catalog" />
+          <FoldList inset>
+            {!openBanking && <OpenBankingCard />}
+            <ScraperDisclaimer />
+          </FoldList>
         </div>
       )}
 

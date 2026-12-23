@@ -118,7 +118,7 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
 
 function Nudge({ text, link }: { text: string; link: string }) {
   return (
-    <div className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-pretty">
+    <div className="mt-5 rounded-xl bg-status-on-track/10 p-4 text-sm text-pretty">
       <p>{text}</p>
       <Link
         href="/investments"
@@ -192,20 +192,20 @@ export function GrowthCalculator() {
               style={{ height: `${(y.balance / max) * 100}%` }}
             >
               <div
-                className="rounded-t bg-emerald-500"
+                className="rounded-t bg-status-on-track"
                 style={{ flexGrow: Math.max(0, y.balance - y.deposited) }}
               />
-              <div className="bg-indigo-400" style={{ flexGrow: y.deposited }} />
+              <div className="bg-primary" style={{ flexGrow: y.deposited }} />
             </div>
           ))}
         </div>
         <ul className="mt-3 flex gap-4 text-footnote text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-indigo-400" aria-hidden />
+            <span className="size-2.5 rounded-full bg-primary" aria-hidden />
             {t("deposited")}
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="size-2.5 rounded-full bg-status-on-track" aria-hidden />
             {t("earned")}
           </li>
         </ul>
@@ -254,7 +254,7 @@ export function DebtCalculator() {
           {debts.map((d, i) => (
             <li
               key={i}
-              className="grid grid-cols-2 gap-3 rounded-xl border border-border/60 p-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto] md:items-end"
+              className="grid grid-cols-2 gap-3 rounded-2xl bg-hover p-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto] md:items-end"
             >
               <div className="col-span-2 space-y-1.5 md:col-span-1">
                 <label htmlFor={`debt-name-${i}`} className="text-sm font-medium">

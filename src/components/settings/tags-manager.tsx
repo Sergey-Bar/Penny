@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -66,9 +67,7 @@ export function TagsManager() {
           {t("failed")}
         </p>
       ) : !q.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : list.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           {q.data.tags.length ? t("noMatch") : t("empty")}

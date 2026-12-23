@@ -453,7 +453,7 @@ export function briefingText(
 ): string {
   const he = locale === "he";
   const head = he
-    ? "התדריך היומי של Pip (פיפ)"
+    ? "התדריך היומי של פיפ"
     : locale === "fr"
       ? "Le point du jour de Pip"
       : locale === "ru"

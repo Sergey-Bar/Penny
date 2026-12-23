@@ -7,6 +7,7 @@ import { getCashAhead, getHome, getResilience } from "@/lib/api";
 import { usePlan } from "@/hooks/use-plan";
 import { petLines, petMood, petToday, petTodo } from "@/lib/pet";
 import { PetFace } from "@/components/home/pet-face";
+import { useNotifications } from "@/components/layout/notifications-list";
 import { PipBody } from "@/components/home/pet-sheet";
 
 /** The pet's state from the finances (shared by Home's hero and the corner pet); null until loaded, or when it is off. */
@@ -34,6 +35,7 @@ export function usePet() {
       uncategorized: home.data.needsAttention?.uncategorized ?? 0,
     });
   }, [home.data, res.data, cash.data, plan.emergencyMonths]);
+  const { fresh } = useNotifications();
   if (!on || !lines) return null;
   const today = petToday();
   const todo = petTodo(lines, plan.pet.snooze, today);
@@ -44,8 +46,8 @@ export function usePet() {
     mood: petMood(lines.filter((l) => l.ok || todo.includes(l))),
     todo,
     today,
-    // The badge counts only what needs doing. Suggestions wait inside the panel: a badge that is always lit says nothing.
-    count: todo.length,
+    // The badge counts what needs doing and what happened since the last look. Suggestions wait inside the panel: a badge that is always lit says nothing.
+    count: todo.length + fresh.length,
   };
 }
 export type PetState = NonNullable<ReturnType<typeof usePet>>;

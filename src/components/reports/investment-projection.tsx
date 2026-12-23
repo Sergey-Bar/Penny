@@ -58,19 +58,19 @@ export function InvestmentProjection() {
         </label>
       </div>
       <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-border p-3">
+        <div className="rounded-2xl bg-hover p-3">
           <dt className="text-xs text-muted-foreground">{t("projected")}</dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums">
             {shekels(result.finalValue, locale)}
           </dd>
         </div>
-        <div className="rounded-xl border border-border p-3">
+        <div className="rounded-2xl bg-hover p-3">
           <dt className="text-xs text-muted-foreground">{t("contributed")}</dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums">
             {shekels(result.contributed, locale)}
           </dd>
         </div>
-        <div className="rounded-xl border border-border p-3">
+        <div className="rounded-2xl bg-hover p-3">
           <dt className="text-xs text-muted-foreground">{t("growth")}</dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums">
             {shekels(result.growth, locale)}
