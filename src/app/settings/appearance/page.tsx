@@ -5,26 +5,24 @@ import { usePlan } from "@/hooks/use-plan";
 import { Segmented } from "@/components/ui/segmented";
 import { HOME_STYLES, type HomeStyle } from "@/lib/plan";
 import { useState } from "react";
-import { Monitor, Moon, Palette, Sun } from "lucide-react";
+import { ChartPie, Monitor, Moon, Palette, PawPrint, Sun } from "lucide-react";
 import { useStudio } from "@/components/studio-provider";
 
-import { StudioEditor } from "@/components/dashboard/studio-editor";
+import { BudgetScreenRows, DisplayRows } from "@/components/dashboard/studio-editor";
+import { Fold, FoldList } from "@/components/ui/fold";
 import { PetCustomizer } from "@/components/home/pet-card";
 import { LanguageCard } from "@/components/settings/language-card";
 import { useStudioCopy } from "@/components/dashboard/studio-copy";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { InfoTip } from "@/components/ui/info-tip";
 import {
   SectionShell,
   SettingCard,
   SettingList,
   SettingRow,
 } from "@/components/settings/section-shell";
-import { ACCOUNT_GROUPS, type AccountGroupKey } from "@/lib/account-groups";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
-import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
 import { useShowUpcoming } from "@/components/transactions/upcoming-charges";
 import { useShowMarkets } from "@/components/markets/markets-view";
 
@@ -35,25 +33,24 @@ export default function AppearanceSettingsPage() {
   return (
     <SectionShell title={t("title")} description={t("description")} icon={<Palette aria-hidden />}>
       <ThemeCard />
+      <LanguageCard />
       <ComfortCard />
-      <SidebarSectionsCard />
-      <QuickStartCard />
-      <UpcomingCard />
-      <MarketsCard />
-
-      <PetSettingsCard />
-
-      <section>
-        <div className="mb-2 flex items-center gap-1 px-4">
-          <h3 className="text-sm font-semibold text-muted-foreground">{c.globalSettings}</h3>
-          <InfoTip text={c.studioHint} />
-        </div>
-        <StudioEditor inline />
-      </section>
-
-      <div id="language" className="scroll-mt-20">
-        <LanguageCard />
-      </div>
+      <SettingCard title={t("shownTitle")}>
+        <SettingList>
+          <UpcomingRow />
+          <MarketsRow />
+          <QuickStartRow />
+        </SettingList>
+      </SettingCard>
+      <SettingCard title={c.globalSettings}>
+        <DisplayRows />
+      </SettingCard>
+      <FoldList inset>
+        <Fold title={c.budgetSettings} Icon={ChartPie}>
+          <BudgetScreenRows />
+        </Fold>
+        <PetSettings />
+      </FoldList>
     </SectionShell>
   );
 }
@@ -74,9 +71,8 @@ function useSavePlan() {
     );
 }
 
-/** Focus settings: fewer moving parts for people who lose their place easily. */
 /** "Show upcoming transactions": the pinned coming-up section above the transactions list. */
-function UpcomingCard() {
+function UpcomingRow() {
   const t = useTranslations("settings.appearance");
   const qc = useQueryClient();
   const shown = useShowUpcoming();
@@ -88,18 +84,14 @@ function UpcomingCard() {
     );
   };
   return (
-    <SettingCard title={t("upcomingTitle")}>
-      <SettingList>
-        <SettingRow label={t("upcomingShow")} hint={t("upcomingHint")} htmlFor="upcoming-show">
-          <Switch id="upcoming-show" checked={shown} onCheckedChange={set} />
-        </SettingRow>
-      </SettingList>
-    </SettingCard>
+    <SettingRow label={t("upcomingShow")} hint={t("upcomingHint")} htmlFor="upcoming-show">
+      <Switch id="upcoming-show" checked={shown} onCheckedChange={set} />
+    </SettingRow>
   );
 }
 
 /** "Show markets": the market indices & currency cards at the bottom of Assets & Liabilities. */
-function MarketsCard() {
+function MarketsRow() {
   const t = useTranslations("settings.appearance");
   const qc = useQueryClient();
   const shown = useShowMarkets();
@@ -111,18 +103,14 @@ function MarketsCard() {
     );
   };
   return (
-    <SettingCard title={t("marketsTitle")}>
-      <SettingList>
-        <SettingRow label={t("marketsShow")} hint={t("marketsHint")} htmlFor="markets-show">
-          <Switch id="markets-show" checked={shown} onCheckedChange={set} />
-        </SettingRow>
-      </SettingList>
-    </SettingCard>
+    <SettingRow label={t("marketsShow")} hint={t("marketsHint")} htmlFor="markets-show">
+      <Switch id="markets-show" checked={shown} onCheckedChange={set} />
+    </SettingRow>
   );
 }
 
 /** Brings back the dashboard's Quick start after "Dismiss permanently" (or hides it). Household setting, like its tasks. */
-function QuickStartCard() {
+function QuickStartRow() {
   const t = useTranslations("settings.appearance");
   const qc = useQueryClient();
   const q = useQuery({
@@ -141,52 +129,9 @@ function QuickStartCard() {
     void storePreference("activation", next).catch(() => toast.error(t("sidebarSectionsFailed")));
   };
   return (
-    <SettingCard title={t("quickStart")}>
-      <SettingList>
-        <SettingRow
-          label={t("quickStartShow")}
-          hint={t("quickStartHint")}
-          htmlFor="quick-start-show"
-        >
-          <Switch
-            id="quick-start-show"
-            checked={shown}
-            disabled={!q.isFetched}
-            onCheckedChange={set}
-          />
-        </SettingRow>
-      </SettingList>
-    </SettingCard>
-  );
-}
-
-/** Which account groups the sidebar lists. Saved per profile. */
-function SidebarSectionsCard() {
-  const t = useTranslations("settings.appearance");
-  const tGroups = useTranslations("accountsView.groups");
-  const qc = useQueryClient();
-  const { hidden, moves } = useSidebarAccountsPref();
-  const toggle = (key: AccountGroupKey, show: boolean) => {
-    const next = show ? hidden.filter((k) => k !== key) : [...hidden, key];
-    qc.setQueryData(["preference", "sidebar-accounts"], { hidden: next, moves });
-    void storePreference("sidebar-accounts", { hidden: next, moves }).catch(() =>
-      toast.error(t("sidebarSectionsFailed")),
-    );
-  };
-  return (
-    <SettingCard title={t("sidebarSections")} description={t("sidebarSectionsHint")}>
-      <SettingList>
-        {ACCOUNT_GROUPS.map((key) => (
-          <SettingRow key={key} label={tGroups(key)} htmlFor={`sidebar-${key}`}>
-            <Switch
-              id={`sidebar-${key}`}
-              checked={!hidden.includes(key)}
-              onCheckedChange={(v) => toggle(key, v)}
-            />
-          </SettingRow>
-        ))}
-      </SettingList>
-    </SettingCard>
+    <SettingRow label={t("quickStartShow")} hint={t("quickStartHint")} htmlFor="quick-start-show">
+      <Switch id="quick-start-show" checked={shown} disabled={!q.isFetched} onCheckedChange={set} />
+    </SettingRow>
   );
 }
 
@@ -235,12 +180,12 @@ function ComfortCard() {
 }
 
 /** Pocket Pal: its own section, apart from the app's look, with the customization right under the switch. */
-function PetSettingsCard() {
+function PetSettings() {
   const t = useTranslations("settings.appearance");
   const { plan, loaded } = usePlan();
   const update = useSavePlan();
   return (
-    <SettingCard title={t("petMode")} description={t("petModeHint")}>
+    <Fold title={t("petMode")} hint={t("petModeHint")} Icon={PawPrint}>
       <SettingList>
         <SettingRow label={t("petShow")} htmlFor="pet-mode">
           <Switch
@@ -258,7 +203,7 @@ function PetSettingsCard() {
           </div>
         )}
       </SettingList>
-    </SettingCard>
+    </Fold>
   );
 }
 
@@ -283,7 +228,7 @@ function ThemeCard() {
             role="radio"
             aria-checked={current === value}
             onClick={() => save({ ...preferences, theme })}
-            className={`press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${current === value ? "border-transparent bg-primary text-primary-foreground" : "border-interactive bg-transparent text-foreground hover:bg-hover active:bg-press"}`}
+            className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${current === value ? "bg-selection text-accent-c" : "bg-muted text-foreground hover:bg-hover active:bg-press"}`}
           >
             <Icon className="size-4" aria-hidden />
             {t(`theme_${value}`)}

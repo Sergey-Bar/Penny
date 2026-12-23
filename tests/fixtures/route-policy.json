@@ -1,4 +1,17 @@
 {
+  "/api/v3/audit": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/access": {
     "methods": [
       "GET",

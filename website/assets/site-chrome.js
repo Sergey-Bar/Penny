@@ -1,4 +1,4 @@
-// Shared glue for every subpage, from the homepage's poc-home.js: screenshots follow the theme, and the footer folds on a
+// Shared glue for every subpage, screenshots follow the theme, and the footer folds on a
 // phone. The pages are complete without this file (light screenshots, open footer columns).
 const root = globalThis.document?.documentElement;
 

@@ -29,15 +29,15 @@ export default async function TrustPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("subtitle")} />
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm leading-6 text-muted-foreground">
+      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        <p className="rounded-3xl bg-card p-4 text-sm leading-6 text-muted-foreground">
           {t("intro")}
         </p>
         {SECTIONS.map((section) => (
           <section
             key={section}
             aria-labelledby={`trust-${section}`}
-            className="rounded-2xl border border-border bg-card p-5"
+            className="rounded-3xl bg-card p-5"
           >
             <h2 id={`trust-${section}`} className="font-semibold text-strong">
               {t(`${section}_title`)}

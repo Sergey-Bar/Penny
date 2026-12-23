@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { getAssets } from "@/lib/api";
 import { shekels } from "@/lib/money";
-import { SettingCard } from "@/components/settings/section-shell";
+import { QueryState } from "@/components/ui/data-state";
 
 const PORTFOLIO_TYPES = new Set(["stock", "fund", "bond", "crypto", "metal"]);
 
@@ -17,16 +17,10 @@ export function Portfolios() {
   );
   const total = holdings.reduce((sum, asset) => sum + (asset.valueIls ?? 0), 0);
   return (
-    <SettingCard title={t("title")}>
+    <section className="rounded-3xl bg-card p-5 sm:p-6">
       <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
-      {q.isError ? (
-        <p role="alert" className="text-sm">
-          {t("empty")}
-        </p>
-      ) : !q.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+      {q.isError || !q.data ? (
+        <QueryState bare loading={!q.isError} error={q.isError} onRetry={() => void q.refetch()} />
       ) : holdings.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
@@ -68,6 +62,6 @@ export function Portfolios() {
           </table>
         </div>
       )}
-    </SettingCard>
+    </section>
   );
 }

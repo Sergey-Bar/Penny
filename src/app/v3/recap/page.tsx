@@ -59,9 +59,7 @@ export default async function V3RecapPage({ searchParams }: RecapPageProps) {
           <Card label={t("income")} value={recap.income} />
           <Card label={t("kept")} value={recap.kept} tone />
           <div className="rounded-2xl border border-border bg-card p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("savingsRate")}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{t("savingsRate")}</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">
               {recap.savingsRate === null ? t("none") : `${Math.round(recap.savingsRate * 100)}%`}
             </p>
@@ -184,7 +182,7 @@ export default async function V3RecapPage({ searchParams }: RecapPageProps) {
 function Card({ label, value, tone = false }: { label: string; value: number; tone?: boolean }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums">
         <Money value={value} tone={tone} />
       </p>

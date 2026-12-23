@@ -50,7 +50,7 @@ describe("settings defaults and readers", () => {
 
   it("falls back from malformed stored values instead of surfacing them", () => {
     s.setGlobalSetting("auto_sync_time", "25:99");
-    s.setGlobalSetting("language", "fr");
+    s.setGlobalSetting("language", "de");
     s.setWorkspaceSetting(ws, "monthly_target", "not-a-number");
     s.setWorkspaceSetting(ws, "notify_quiet_start", "9:5");
     s.setWorkspaceSetting(ws, "notify_quiet_end", "tomorrow");
@@ -214,8 +214,8 @@ describe("settings updates", () => {
     );
     expect(() => s.updateAppSettings(ws, { monthlyTarget: Number.NaN })).toThrow("positive number");
     expect(() => s.updateAppSettings(ws, { autoSyncTime: "6:00" })).toThrow("HH:MM");
-    expect(() => s.updateAppSettings(ws, { language: "fr" as unknown as "en" })).toThrow(
-      "'en' or 'he'",
+    expect(() => s.updateAppSettings(ws, { language: "de" as unknown as "en" })).toThrow(
+      "'en', 'he', 'ru' or 'fr'",
     );
   });
 

@@ -77,7 +77,7 @@ describe("payslip decoder", () => {
     expect(explained.explanation).toContain("Income tax");
     expect(explained.source).toMatch(/^https:\/\//);
     expect(explained.year).toBe(2026);
-    expect(explainLine(line("tax", "tax", -3_000), "he").explanation).toContain("מס הכנסה");
+    expect(explainLine(line("tax", "tax", -3_000)).explanationHe).toContain("מס הכנסה");
   });
 
   it("flags a significant month-to-month change", () => {

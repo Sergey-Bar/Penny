@@ -109,7 +109,7 @@ function toneClass(tone: BriefingItem["tone"]): string {
 
 export function PipPanel({ onClose, page = false }: { onClose?: () => void; page?: boolean }) {
   const t = useTranslations("pip");
-  const locale = useLocale() === "en" ? "en" : "he";
+  const locale = useLocale();
   const [status, setStatus] = useState<PipStatus | null>(null);
   const [briefing, setBriefing] = useState<Briefing | null>(null);
   const [briefingFeedback, setBriefingFeedback] = useState<string | null>(null);
@@ -458,7 +458,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       </div>
 
       {needsConsent && (
-        <div className="rounded-xl border border-border bg-muted/40 p-3 text-caption">
+        <div className="rounded-2xl bg-muted/40 p-3 text-caption">
           <p className="font-medium">{t("consentTitle")}</p>
           <p className="mt-1 text-muted-foreground">
             {t("consentBody", { provider: status.provider ?? "" })}
@@ -476,7 +476,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       )}
 
       {historyOpen && (
-        <div className="rounded-xl border border-border bg-card p-2">
+        <div className="rounded-2xl bg-card p-2">
           {threads.length === 0 ? (
             <p className="p-2 text-caption text-muted-foreground">{t("empty")}</p>
           ) : (
@@ -506,7 +506,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       )}
 
       {briefing && briefing.items.length > 0 && messages.length === 0 && !stream && (
-        <section className="rounded-xl border border-border bg-card p-3">
+        <section className="rounded-2xl bg-card p-3">
           <h3 className="flex items-center gap-1.5 text-caption font-medium">
             <Lightbulb className="size-3.5" aria-hidden />
             {t("briefing")}
@@ -564,7 +564,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
         aria-live="polite"
       >
         {messages.length === 0 && !stream && (
-          <div className="rounded-xl border border-dashed border-border p-4 text-caption text-muted-foreground">
+          <div className="rounded-2xl bg-hover p-4 text-caption text-muted-foreground">
             <p>{t("empty")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(t.raw("suggestions") as string[]).map((suggestion) => (
@@ -598,7 +598,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
                 </summary>
                 <ul className="mt-1 space-y-1">
                   {message.evidence.map((item) => (
-                    <li key={item.id} className="rounded-lg border border-border bg-card/60 p-2">
+                    <li key={item.id} className="rounded-xl bg-card/60 p-2">
                       <span className="font-medium">{item.kind}</span>
                       <span className="text-muted-foreground"> · {item.label}</span>
                       {item.sourceIds && item.sourceIds.length > 0 && (
@@ -691,7 +691,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       </div>
 
       {whatSees && (
-        <details className="rounded-xl border border-border bg-card p-2 text-caption">
+        <details className="rounded-2xl bg-card p-2 text-caption">
           <summary className="flex cursor-pointer items-center gap-1.5 font-medium">
             <Eye className="size-3.5" aria-hidden />
             {t("whatSees")}
@@ -712,7 +712,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       )}
 
       {memories.length > 0 && (
-        <details className="rounded-xl border border-border bg-card p-2 text-caption">
+        <details className="rounded-2xl bg-card p-2 text-caption">
           <summary className="flex cursor-pointer items-center gap-1.5 font-medium">
             <BookOpen className="size-3.5" aria-hidden />
             {t("memory")} ({memories.length})

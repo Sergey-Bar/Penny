@@ -55,6 +55,7 @@ function sizeLabel(bytes: number): string {
 
 export function VaultView() {
   const t = useTranslations("vault");
+  const tInbox = useTranslations("inbox");
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -121,7 +122,7 @@ export function VaultView() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-3xl bg-card p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-selection text-primary">
             <LockKeyhole className="size-5" aria-hidden />
@@ -139,12 +140,13 @@ export function VaultView() {
             if (file) upload.mutate();
           }}
         >
-          <label className="grid gap-1 text-sm sm:col-span-2 lg:col-span-1">
-            {t("file")}
-            <Input
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
+            <input
               ref={input}
               type="file"
-              required
+              className="sr-only"
+              aria-hidden
+              tabIndex={-1}
               accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.docx,.xlsx"
               onChange={(e) => {
                 const next = e.target.files?.[0] ?? null;
@@ -152,93 +154,112 @@ export function VaultView() {
                 if (next && !name) setName(next.name.replace(/\.[^.]+$/, ""));
               }}
             />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("displayName")}
-            <Input
-              value={name}
-              maxLength={200}
-              placeholder={t("displayNamePlaceholder")}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("category")}
-            <Select value={category} onValueChange={(v) => v && setCategory(v)}>
-              <SelectTrigger aria-label={t("category")}>
-                <SelectValue>{(v: string) => t(`categories.${v}`)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`categories.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("tags")}
-            <Input
-              value={tags}
-              maxLength={200}
-              placeholder={t("tagsPlaceholder")}
-              onChange={(e) => setTags(e.target.value)}
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("expiresAt")}
-            <Input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("owner")}
-            <Input
-              value={owner}
-              maxLength={80}
-              placeholder={t("ownerPlaceholder")}
-              onChange={(e) => setOwner(e.target.value)}
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {t("linkedTo")}
-            <Select value={linkedType} onValueChange={(v) => v && setLinkedType(v)}>
-              <SelectTrigger aria-label={t("linkedTo")}>
-                <SelectValue>{(v: string) => t(`linkTypes.${v}`)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {["none", "account", "policy", "property", "person"].map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`linkTypes.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
-          {linkedType !== "none" && (
-            <label className="grid gap-1 text-sm">
-              {t("linkedId")}
-              <Input
-                type="number"
-                min={1}
-                inputMode="numeric"
-                value={linkedId}
-                onChange={(e) => setLinkedId(e.target.value)}
-              />
-            </label>
-          )}
-          <div className="flex items-end">
-            <Button type="submit" disabled={!file || upload.isPending} className="w-full">
+            <Button
+              type="button"
+              variant={file ? "outline" : "default"}
+              onClick={() => input.current?.click()}
+            >
               <Upload className="size-4" aria-hidden />
-              {upload.isPending ? t("uploading") : t("upload")}
+              {tInbox("chooseFile")}
             </Button>
+            <span className="min-w-0 truncate text-sm text-muted-foreground" role="status">
+              {file ? file.name : tInbox("noFileChosen")}
+            </span>
           </div>
+          {file && (
+            <>
+              <label className="grid gap-1 text-sm">
+                {t("displayName")}
+                <Input
+                  value={name}
+                  maxLength={200}
+                  placeholder={t("displayNamePlaceholder")}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t("category")}
+                <Select value={category} onValueChange={(v) => v && setCategory(v)}>
+                  <SelectTrigger aria-label={t("category")}>
+                    <SelectValue>{(v: string) => t(`categories.${v}`)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {t(`categories.${value}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t("tags")}
+                <Input
+                  value={tags}
+                  maxLength={200}
+                  placeholder={t("tagsPlaceholder")}
+                  onChange={(e) => setTags(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t("expiresAt")}
+                <Input
+                  type="date"
+                  value={expiresAt}
+                  onChange={(e) => setExpiresAt(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t("owner")}
+                <Input
+                  value={owner}
+                  maxLength={80}
+                  placeholder={t("ownerPlaceholder")}
+                  onChange={(e) => setOwner(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t("linkedTo")}
+                <Select value={linkedType} onValueChange={(v) => v && setLinkedType(v)}>
+                  <SelectTrigger aria-label={t("linkedTo")}>
+                    <SelectValue>{(v: string) => t(`linkTypes.${v}`)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["none", "account", "policy", "property", "person"].map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {t(`linkTypes.${value}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </label>
+              {linkedType !== "none" && (
+                <label className="grid gap-1 text-sm">
+                  {t("linkedId")}
+                  <Input
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    value={linkedId}
+                    onChange={(e) => setLinkedId(e.target.value)}
+                  />
+                </label>
+              )}
+              <div className="flex items-end">
+                <Button type="submit" disabled={!file || upload.isPending} className="w-full">
+                  <Upload className="size-4" aria-hidden />
+                  {upload.isPending ? t("uploading") : t("upload")}
+                </Button>
+              </div>
+            </>
+          )}
         </form>
       </section>
 
       {expiring.length > 0 && (
         <section
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+          className="flex items-start gap-3 rounded-2xl bg-status-heads-up/10 p-4 text-sm"
         >
           <CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />
           <div>
@@ -290,7 +311,7 @@ export function VaultView() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((doc) => (
-            <li key={doc.id} className="rounded-2xl border border-border bg-card p-4">
+            <li key={doc.id} className="rounded-3xl bg-card p-4">
               <div className="flex items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
                   <FileText className="size-5" aria-hidden />

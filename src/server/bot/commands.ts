@@ -204,12 +204,19 @@ export async function handleCommand(
           botLocale(),
           "שאלו: /ask כמה הוצאתי השבוע",
           "Ask: /ask how much did I spend this week",
+          "Demander : /demander combien ai-je dépensé cette semaine",
         );
       return answerForTelegram(workspaceId, question, hide);
     }
     case "/find": {
       const query = text.trim().split(/\s+/).slice(1).join(" ");
-      if (!query) return txt(botLocale(), "חפשו: /find שופרסל", "Search: /find supermarket");
+      if (!query)
+        return txt(
+          botLocale(),
+          "חפשו: /find שופרסל",
+          "Search: /find supermarket",
+          "Rechercher : /trouver un supermarché",
+        );
       return findForTelegram(workspaceId, query, hide);
     }
     case "/vat":
@@ -223,12 +230,14 @@ export async function handleCommand(
             botLocale(),
             "מצב עסקי כבוי. הפעילו אותו באפליקציה.",
             "Business mode is off. Enable it in the app.",
+            "Le mode affaires est désactivé. Activez-le dans l'application.",
           );
     case "/accountant":
       return txt(
         botLocale(),
         "חבילת רואה החשבון נשלחת כקובץ כשאפשר. אם לא, פתחו עסק באפליקציה.",
         "The accountant package is sent as a file when possible. Otherwise open Business in the app.",
+        "Le dossier du comptable est envoyé sous forme de fichier lorsque cela est possible. Sinon, ouvrez Business dans l'application.",
       );
     case "/status": {
       const run = getLastSyncRun(workspaceId);

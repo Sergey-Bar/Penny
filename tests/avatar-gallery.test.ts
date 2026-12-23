@@ -7,6 +7,7 @@ import {
   galleryCategories,
   surpriseAvatar,
 } from "@/lib/avatar-gallery";
+import { AVATAR_DRAWINGS } from "@/components/profiles/avatar-drawings";
 import { AVATAR_ART, avatarArtId, parseAvatar } from "@/lib/profile-avatar";
 
 describe("avatar gallery", () => {
@@ -26,6 +27,12 @@ describe("avatar gallery", () => {
       expect(galleryCategories().find((c) => c.id === category)?.count).toBeGreaterThanOrEqual(8);
     }
     expect(AVATAR_GALLERY.every((item) => AVATAR_CATEGORIES.includes(item.category))).toBe(true);
+  });
+
+  it("draws every id, each with a picture of its own", () => {
+    expect(Object.keys(AVATAR_DRAWINGS).sort()).toEqual([...AVATAR_GALLERY_IDS].sort());
+    const pictures = AVATAR_GALLERY_IDS.map((id) => JSON.stringify(AVATAR_DRAWINGS[id].shapes));
+    expect(new Set(pictures).size).toBe(72);
   });
 
   it("resolves only real gallery ids", () => {

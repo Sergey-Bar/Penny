@@ -1,8 +1,8 @@
-import { createReadStream, readFileSync, statSync } from "node:fs";
+import { createReadStream, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // The homepage is plain static files, so it gets a tiny server of its own instead of the Next app.
 const ROOT = join(process.cwd(), "website");
@@ -58,184 +58,179 @@ test.beforeAll(async () => {
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 test.afterAll(() => new Promise<void>((done) => server.close(() => done())));
+const DEMO_URL = "https://penny-demo-wdzc.onrender.com/";
+const openHeroDownload = (page: Page) => page.locator("#top [data-download-open]").click();
+/** Brings a section into view the way a reader does, without smooth scrolling. */
+const show = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
 test.describe("no-js render", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("no-js: the hero shows both of its options as plain links with their words", async ({
-    page,
-  }) => {
+  test("no-js: the hero links to the download page and to the live demo", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".ch-1 .start-go")).toBeHidden();
-    const demo = page.locator(".ch-1 .opt-demo");
-    const download = page.locator(".ch-1 .opt-download");
-    await expect(demo).toBeVisible();
-    await expect(demo).toHaveText("נסו אותי");
-    await expect(demo).toHaveAttribute("href", "https://penny-demo-wdzc.onrender.com/");
-    await expect(download).toBeVisible();
-    await expect(download).toHaveText("הורדה בחינם");
-    await expect(download).toHaveAttribute("href", "install.html");
+    await expect(page.locator("#top .btn-primary")).toHaveAttribute("href", "install.html");
+    await expect(page.locator("#top .cta-sub a")).toHaveAttribute("href", DEMO_URL);
+    await expect(page.locator("#top .motion")).toBeHidden(); // a motion switch without motion has nothing to do
   });
 
-  test("no-js render shows every heading", async ({ page }) => {
+  test("no-js render shows every heading, and every life stage", async ({ page }) => {
     await page.goto("/");
-    // Closed dialogs, and the deep dive collapsed under its own name, live inside <main> but are hidden by design.
-    const headings = page.locator("main h2:not(dialog h2, details:not([open]) h2)");
+    // Closed dialogs live inside <main> but are hidden by design.
+    const headings = page.locator("main h2:not(dialog h2)");
     expect(await headings.count()).toBeGreaterThan(6);
     for (const h of await headings.all()) {
       await expect(h).toBeVisible();
       expect(await h.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
+    for (const panel of await page.locator("#life [role=tabpanel]").all())
+      await expect(panel).toBeVisible();
   });
 });
 
-// WCAG relative luminance contrast; accepts rgb()/rgba() and color(srgb ...) computed values.
-const contrast = (a: string, b: string) => {
-  const lum = (c: string) => {
-    const nums = (c.match(/[\d.]+/g) ?? []).map(Number);
-    const rgb = c.startsWith("color(") ? nums.slice(0, 3) : nums.slice(0, 3).map((n) => n / 255);
-    const [r, g, bl] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-
-for (const colorScheme of ["light", "dark"] as const) {
-  test(`ch-5 buttons are readable (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.goto("/");
-    const btns = page.locator("#start .btn");
-    await expect(btns).toHaveCount(2);
-    for (const btn of await btns.all()) {
-      await expect(btn).toBeVisible();
-      // Against the first opaque background: the button's own, or the brand panel behind an outline button.
-      const { fg, bg } = await btn.evaluate((el) => {
-        let bg = "rgba(0, 0, 0, 0)";
-        for (
-          let n: Element | null = el;
-          n && /rgba\(0, 0, 0, 0\)|transparent/.test(bg);
-          n = n.parentElement
-        )
-          bg = getComputedStyle(n).backgroundColor;
-        return { fg: getComputedStyle(el).color, bg };
-      });
-      expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-}
-
-test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
+test("the closing numbers stay when the snapshot file fails", async ({ page }) => {
   await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  for (const key of ["contributors"]) {
-    const el = page.locator(`.hero-stats [data-gh="${key}"]`);
-    await expect(el).toBeVisible();
-    await expect(el).toHaveText(/^\d[\d,]*$/);
-  }
-  // Baked from the committed snapshot, never fetched, so it survives a GitHub failure.
-  const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toHaveText(/^(\d[\d,]*|בקרוב)$/);
-  // A metric with no number yet is hidden, never shown as a placeholder.
-  for (const el of await page.locator("[data-usage]").all()) {
-    const early = (await el.getAttribute("data-early")) !== null;
-    await expect(el).toBeVisible({ visible: !early });
-  }
+  await expect(page.locator('#start [data-gh="downloads"]')).toHaveText(/^\d[\d,]*$/);
+  await expect(page.locator('#start [data-gh="contributors"]')).toHaveText(/^\d+$/);
 });
 
-test("map is enhanced", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 3000 });
-  await expect(page.locator(".hub-scene svg")).toHaveCount(1);
-  // The centre tile names the whole; the island keeps its own name.
-  await expect(page.locator(".hub-scene .hub-vault-label")).toHaveText("הכספת");
-  await expect(page.locator(".hub-scene .hub-source-label")).toBeHidden();
-});
-
-test("a failed map script brings back the plain cards, not an empty block", async ({ page }) => {
-  await page.route(/hub-map\.js/, (route) => route.abort());
-  await page.goto("/");
-  await page.waitForLoadState("load");
-  const cards = page.locator(".hero-board .board-fallback .fallback-card");
-  await expect(cards).toHaveCount(4);
-  for (const card of await cards.all()) await expect(card).toBeVisible();
-  await expect(page.locator(".hero-board .hub-wrap")).toBeHidden();
-  // The board is no taller than its cards: no reserved, empty map space.
-  const { board, fallback } = await page.evaluate(() => ({
-    board: document.querySelector(".hero-board")!.getBoundingClientRect().height,
-    fallback: document.querySelector(".hero-board .board-fallback")!.getBoundingClientRect().height,
-  }));
-  expect(board - fallback).toBeLessThan(40);
-});
-
-// The coverage organisations, counted from the page's own markup (a logo each; a sister bank that shares its group's
-// mark shows a text monogram instead).
-const indexLogos = () => {
-  const html = readFileSync(join(ROOT, "index.html"), "utf8");
-  const start = html.indexOf('id="coverage"');
-  return (html.slice(start, html.indexOf("</section>", start)).match(/class="org-logo[" ]/g) ?? [])
-    .length;
-};
-
-test("logo wall copies are hidden from assistive tech", async ({ page }) => {
-  const expected = indexLogos();
-  expect(expected).toBeGreaterThan(20);
-  await page.goto("/");
-  const wall = page.locator("#coverage .coverage-grid");
-  await expect(wall.locator(".logo-track")).toHaveCount(2);
-  const { total, shown } = await wall.evaluate((el) => {
-    const orgs = [...el.querySelectorAll("li:has(.org-logo)")];
-    return {
-      total: orgs.length,
-      shown: orgs.filter((li) => !li.closest('[aria-hidden="true"]')).length,
-    };
+test("the vault draws, and without WebGL the flat mark takes its place", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
   });
-  expect(shown).toBe(expected);
-  expect(total).toBe(expected * 2); // every copy sits under aria-hidden="true"
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/no-gl/);
+  await expect(page.locator("#top .fallback i").first()).toBeVisible();
+  await expect(page.locator("#top h1")).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
-test("under reduced motion chapter 2 rests: static logos, settled pipeline, no tour autoplay", async ({
-  page,
-}) => {
+test("scrolling the stage opens the vault on the app", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const screen = page.locator("#top .screen");
+  await expect(screen).toBeHidden();
+  await page.evaluate(() => {
+    const stage = document.querySelector("#top")!;
+    scrollTo({ top: stage.clientHeight - innerHeight, behavior: "instant" });
+  });
+  await expect(screen).toBeVisible();
+  await expect(screen).toBeInViewport({ ratio: 0.9 });
+});
+
+test("the fee calculator adds up", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("#coverage .logo-track")).toHaveCount(0);
-  await expect(page.locator("#coverage li:has(.org-logo)")).toHaveCount(indexLogos());
-  await expect(page.locator("#demo .tour-progress")).toHaveCount(0);
+  const read = async (id: string) =>
+    Number((await page.locator(id).innerText()).replace(/[^\d.]/g, ""));
+  const lost = page.locator("#fees .lost");
+  const check = async (balance: number, fee: number, years: number) => {
+    const gross = balance * 1.04 ** years;
+    const net = balance * (1.04 - fee / 100) ** years;
+    expect(await read("#o-g")).toBe(Math.round(gross));
+    expect(await read("#o-n")).toBe(Math.round(net));
+    expect(Number((await lost.innerText()).replace(/\D/g, ""))).toBe(Math.round(gross - net));
+  };
+  await check(300_000, 0.5, 25);
+  const [balance, fee, years] = await page.locator("#fees input[type=range]").all();
+  await balance.fill("500000");
+  await fee.fill("1");
+  await years.fill("30");
+  await check(500_000, 1, 30);
+  await expect(page.locator("#o-b")).toHaveText("₪500,000");
+  await expect(page.locator("#o-f")).toHaveText("1.00%");
 });
 
-for (const colorScheme of ["light", "dark"] as const) {
-  test(`dark stage text contrast (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.goto("/");
-    // Each p and li against the first opaque background behind it: the ink stage, or the light compare card on it.
-    const pairs = await page.locator(".ch-4").evaluate((stage) =>
-      [...stage.querySelectorAll("p, li")].map((el) => {
-        let bg = "rgba(0, 0, 0, 0)";
-        for (
-          let n: Element | null = el;
-          n && /rgba\(0, 0, 0, 0\)|transparent/.test(bg);
-          n = n.parentElement
-        )
-          bg = getComputedStyle(n).backgroundColor;
-        return {
-          text: (el.textContent ?? "").trim().slice(0, 40),
-          fg: getComputedStyle(el).color,
-          bg,
-        };
-      }),
-    );
-    expect(pairs.length).toBeGreaterThan(20);
-    for (const { text, fg, bg } of pairs)
-      expect(contrast(fg, bg), `"${text}": ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-    // The stage itself is ink in both page themes.
-    const stage = await page
-      .locator(".ch-4")
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(contrast(stage, "rgb(0, 0, 0)")).toBeLessThan(1.3);
-  });
-}
+test("life stages: a tab list for the keyboard, one checklist at a time, each with a real link", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const tabs = page.locator("#life [role=tab]");
+  const panels = page.locator("#life [role=tabpanel]");
+  await expect(tabs).toHaveText([
+    "לבד",
+    "זוגות ונשואים",
+    "הורים",
+    "הורים יחידים",
+    "עצמאים",
+    "לקראת פרישה",
+  ]);
+  await expect(panels.filter({ visible: true })).toHaveCount(1);
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(tabs.last()).toBeFocused();
+  await page.keyboard.press("ArrowDown"); // wraps
+  await expect(tabs.first()).toBeFocused();
+  for (const [i, tab] of (await tabs.all()).entries()) {
+    await tab.click();
+    await expect(panels.filter({ visible: true })).toHaveCount(1);
+    await expect(panels.nth(i)).toBeVisible();
+    expect(await panels.nth(i).locator("li").count()).toBeGreaterThan(2);
+    const link = panels.nth(i).locator("a.link");
+    const href = new URL((await link.getAttribute("href"))!, page.url()).href;
+    expect((await page.request.get(href)).ok(), href).toBe(true);
+  }
+});
+
+test("the forecast follows the reader's hand and says the day and the sum", async ({ page }) => {
+  await page.goto("/");
+  await show(page, "#day");
+  const day = page.locator("#day");
+  await day.fill("0");
+  await expect(day).toHaveAttribute("aria-valuetext", /₪24,680$/);
+  await expect(page.locator(".tip b")).toHaveText("₪24,680");
+  await day.press("End");
+  await expect(page.locator(".tip b")).toHaveText("₪54,591");
+});
+
+test("the price settles on zero and the bars match the numbers beside them", async ({ page }) => {
+  await page.goto("/");
+  await show(page, "#price .zero");
+  await expect(page.locator("#price .zero .n")).toHaveText("0", { timeout: 10_000 });
+  await expect(page.locator("#price .prices")).toHaveClass(/\bgo\b/);
+  const rows = await page.locator("#price .prices li").evaluateAll((lis) =>
+    lis.map((li) => ({
+      price: Number(li.querySelector("b, strong")!.textContent!.replace(/[^\d.]/g, "")),
+      width: li.querySelector("i")!.getBoundingClientRect().width,
+    })),
+  );
+  expect(rows.length).toBe(5);
+  for (let i = 1; i < rows.length; i++) {
+    expect(rows[i].price).toBeLessThan(rows[i - 1].price);
+    expect(rows[i].width).toBeLessThan(rows[i - 1].width);
+  }
+});
+
+test("the pause button stops the page's motion and starts it again", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
+  const toggle = page.locator("#top .motion");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(root).not.toHaveClass(/\bintro\b/, { timeout: 5000 }); // until then the button is still rising
+  await page.waitForTimeout(300);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(root).toHaveClass(/\bcalm\b/);
+  await expect(page.locator("#top .screen")).toBeVisible(); // everything is laid out, nothing waits for a scroll
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(root).not.toHaveClass(/\bcalm\b/);
+});
+
+test("the opening doors play once a visit", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/\bintro\b/, { timeout: 5000 });
+  await page.reload();
+  await expect(page.locator(".doors")).toBeHidden();
+});
 
 test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
   await page.route("**/assets/github.json", (route) => route.abort());
@@ -281,530 +276,15 @@ test("contributors: a heading and a sub-line, then photos only, each named", asy
     expect((await img.getAttribute("alt"))?.trim()).toBeTruthy();
   }
 });
-
-test("under reduced motion chapter 4 rests: lines drawn, every step lit", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
-  expect(
-    await page
-      .locator("#privacy .lane-in")
-      .first()
-      .evaluate((el) => getComputedStyle(el).strokeDashoffset),
-  ).toBe("0px");
-});
-
 test("under reduced motion the about page's deep dive rests: every step lit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/about.html");
   await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
 });
-
-const MOTION_SECTIONS = ["#privacy"];
-// Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
-const snapshot = (el: Element) =>
-  JSON.stringify([
-    el.innerHTML,
-    el
-      .getAnimations({ subtree: true })
-      .filter((a) => a.playState === "running")
-      .map((a) => a.currentTime),
-  ]);
-
-test("motion sections have a pause control", async ({ page }) => {
-  await page.goto("/");
-  for (const id of MOTION_SECTIONS) {
-    const section = page.locator(id);
-    await section.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2500); // the demo is under way
-    const toggle = section.locator("button[aria-pressed]");
-    await expect(toggle).toHaveCount(1);
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
-    await expect(section.locator(".motion-restart")).toHaveAttribute(
-      "aria-label",
-      "הפעלה מחדש של ההדגמה",
-    );
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
-    await page.mouse.move(0, 0); // no hover transitions in the samples
-    await page.waitForTimeout(400);
-    const before = await section.evaluate(snapshot);
-    await page.waitForTimeout(1500);
-    expect(await section.evaluate(snapshot), `${id} still changes while paused`).toBe(before);
-    // Play carries on from where it was.
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  }
-});
-
-// Every demo plays once, then rests: the pause button goes, the restart button stays, nothing moves any more.
-test("a demo plays once and settles", async ({ page }) => {
-  await page.goto("/");
-  const map = page.locator("#privacy .boundary-map");
-  await map.scrollIntoViewIfNeeded();
-  await expect(map.locator(".motion-toggle")).toBeVisible();
-  await expect(map.locator(".lane-packet").first()).toBeAttached({ timeout: 8000 });
-  await expect(map.locator(".motion-toggle")).toBeHidden({ timeout: 20_000 });
-  await expect(map.locator(".motion-restart")).toBeVisible();
-  await expect(map.locator(".lane-packet")).toHaveCount(0);
-  const before = await map.evaluate(snapshot);
-  await page.waitForTimeout(1500);
-  expect(await map.evaluate(snapshot)).toBe(before);
-});
-
-// The board's own figures: what the map ends on, and what reduced motion, motion off and no animation show.
-const MAP_END = { worth: "₪80,000", left: "₪5,700", used: "72%" };
-const mapFigures = (scene: import("@playwright/test").Locator) =>
-  scene.evaluate((s) => ({
-    worth: s.querySelector(".t-val-a")!.textContent,
-    left: s.querySelector(".t-val-b")!.textContent,
-    used: s.querySelector(".t-val-c")!.textContent,
-  }));
-
-test("the hero map: data packets travel each hairline into the vault once, with no amounts, and the board lands on its own figures", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const scene = page.locator(".hub-scene");
-  // The islands show their names only: no amount under any of them.
-  await expect(scene.locator(".island-sum")).toHaveCount(0);
-  for (const label of await scene.locator(".island-label").allTextContents())
-    expect(label).not.toMatch(/\d/);
-  // Under way: plain packets, no words or amounts, each moving towards the vault (the map's centre, 0 0).
-  const routes = await scene.locator(".hub-route .link[data-route-for]").count();
-  const seen = new Map<string, number[]>(); // island → its packet's distances from the centre, in order
-  let most = 0;
-  const started = Date.now();
-  while (Date.now() - started < 10_000) {
-    const now = await scene.locator(".map-flow").evaluate((lane) => ({
-      text: lane.textContent,
-      at: [...lane.querySelectorAll(".map-packet")].map((g) => {
-        const m = (g as SVGGElement).transform.baseVal.consolidate()?.matrix;
-        return [(g as SVGGElement).dataset.from!, m ? Math.hypot(m.e, m.f) : NaN] as const;
-      }),
-    }));
-    expect(now.text).toBe("");
-    most = Math.max(most, now.at.length);
-    for (const [from, d] of now.at) seen.set(from, [...(seen.get(from) ?? []), d]);
-    if (most && !now.at.length) break;
-    await page.waitForTimeout(40);
-  }
-  expect(routes).toBeGreaterThan(1);
-  expect(most).toBeGreaterThan(1); // staggered: several on their way at once
-  expect(most).toBeLessThanOrEqual(routes);
-  expect(seen.size).toBe(routes); // one from every island
-  for (const [from, ds] of seen) {
-    const d = ds.filter(Number.isFinite);
-    expect(d.at(-1)!, from).toBeLessThan(d[0]);
-  } // inward
-  await expect(page.locator(".hub-scene-wrap .motion-toggle")).toBeHidden({ timeout: 15_000 });
-  await expect(scene.locator(".map-packet")).toHaveCount(0);
-  expect(await mapFigures(scene)).toEqual(MAP_END);
-  // Restart: the figures begin a little below and ease up to the same final values as the data arrives.
-  await page.locator(".hub-scene-wrap .motion-restart").click();
-  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪76,000");
-  await expect(scene.locator(".map-packet").first()).toBeAttached({ timeout: 5000 });
-  await expect.poll(() => mapFigures(scene), { timeout: 15_000 }).toEqual(MAP_END);
-});
-test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const scene = page.locator(".hub-scene");
-  await expect(scene.locator(".t-val-a")).toHaveText(MAP_END.worth);
-  expect(await mapFigures(scene)).toEqual(MAP_END);
-  await expect(scene.locator(".map-packet, .island-sum")).toHaveCount(0);
-});
-
-test("the hero map's restart sits inside the map frame's top start corner", async ({ browser }) => {
-  for (const width of [375, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "he-IL" });
-    const page = await context.newPage();
-    await page.goto("/");
-    const { ctrl, frame, hub } = await page.evaluate(() => {
-      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().toJSON();
-      return {
-        ctrl: r(".hub-scene-wrap > .motion-ctrl"),
-        frame: r(".hub-scene-wrap"),
-        hub: r(".ch-1 .hub"),
-      };
-    });
-    // In the frame (the panel that holds map, chips and card), near its top and its right (start) edge.
-    expect(ctrl.top - hub.top).toBeGreaterThanOrEqual(8);
-    expect(ctrl.top - frame.top).toBeLessThan(32);
-    expect(hub.right - ctrl.right).toBeGreaterThanOrEqual(8);
-    expect(hub.right - ctrl.right).toBeLessThan(32);
-    await context.close();
-  }
-});
-
-test("the tour's own pause and restart act at once, under the pointer and under keyboard focus", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const tour = page.locator(".ch-2 .product-tour");
-  await tour.scrollIntoViewIfNeeded();
-  const tabs = tour.locator('[role="tab"]');
-  const restart = tour.locator(".motion-restart");
-  // Mouse: ↻ with the pointer left resting on it; the demo still moves on to the next tab.
-  await restart.waitFor();
-  await restart.hover();
-  await restart.click();
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
-  // Keyboard: focus on pause, pause, then play again; the demo moves on while focus stays on the control.
-  await page.mouse.move(5, 5);
-  const pause = tour.locator(".motion-toggle");
-  await pause.focus();
-  await page.keyboard.press("Enter");
-  await expect(pause).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Enter");
-  await expect(pause).toHaveAttribute("aria-pressed", "false");
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
-});
-
-// Every progress or loading line stays inside its own element, ends included: no line poking past a rounded edge.
-const inside = (
-  a: DOMRect | { left: number; top: number; right: number; bottom: number },
-  b: { left: number; top: number; right: number; bottom: number },
-) =>
-  a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
-for (const width of [375, 1440]) {
-  test(`progress indicators stay inside their containers (${width})`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const rect = (sel: string) =>
-      page
-        .locator(sel)
-        .first()
-        .evaluate((el) => el.getBoundingClientRect().toJSON());
-    // The tour: a fill inside the chosen pill, clipped to its rounded shape.
-    await page.locator("#demo .product-tour").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2500);
-    const track = page.locator("#demo .tour-progress");
-    const style = await track.evaluate((el) => ({
-      overflow: getComputedStyle(el).overflow,
-      radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
-      h: el.getBoundingClientRect().height,
-    }));
-    expect(style.overflow).toBe("hidden");
-    expect(style.radius).toBeGreaterThanOrEqual(style.h / 2);
-    const fill = await rect("#demo .tour-progress i");
-    expect(fill.width).toBeGreaterThan(2); // under way
-    expect(inside(fill, await rect("#demo .tour-progress"))).toBe(true);
-    expect(
-      inside(
-        await rect("#demo .tour-progress"),
-        await rect('#demo [role="tab"][aria-selected="true"]'),
-      ),
-    ).toBe(true);
-    expect(inside(await rect("#demo .tour-progress"), await rect("#demo .tabs"))).toBe(true);
-    // The vault's scene line. A phone does not show the sample vault: the demo above is the one product screen there.
-    if (width > 640) {
-      await page.locator("#sample-vault").scrollIntoViewIfNeeded();
-      expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
-    }
-  });
-}
-
-// The hero's one call to action. With a mouse its two options open on hover or focus, icon-only, each widening to its
-// words; on touch the first tap opens them with their words; without JS or under reduced motion both show as plain
-// links with their words. The demo keeps today's address and the download its dialog hook.
-const DEMO_URL = "https://penny-demo-wdzc.onrender.com/";
-async function openHeroDownload(page: import("@playwright/test").Page) {
-  await page.locator(".ch-1 .start-go").hover();
-  await page.locator(".ch-1 .opt-download").click();
-}
-
-test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const cta = page.locator(".ch-1 .start-cta");
-  const go = cta.locator(".start-go");
-  const demo = cta.locator(".opt-demo");
-  const download = cta.locator(".opt-download");
-  await expect(go).toHaveText("בואו נתחיל");
-  await expect(go).toHaveAttribute("aria-expanded", "false");
-  await expect(demo).toBeHidden();
-  await expect(download).toBeHidden();
-  // The visible group (the button, plus the options once open) against the hero's centre line, in page coordinates.
-  const measure = () =>
-    page.evaluate(() => {
-      const go = document.querySelector(".ch-1 .start-go")!.getBoundingClientRect();
-      const shown =
-        getComputedStyle(document.querySelector(".ch-1 .start-options")!).visibility === "visible";
-      const boxes = [
-        go,
-        ...(shown
-          ? [...document.querySelectorAll(".ch-1 .start-opt")].map((e) => e.getBoundingClientRect())
-          : []),
-      ];
-      const hero = document.querySelector(".ch-1 .hero-stats")!.getBoundingClientRect();
-      return {
-        boxes: boxes.length,
-        go: { top: go.top + scrollY, height: go.height },
-        stats: hero.top + scrollY,
-        mid: (Math.min(...boxes.map((r) => r.left)) + Math.max(...boxes.map((r) => r.right))) / 2,
-        centre: innerWidth / 2,
-      };
-    });
-  const rest = await measure();
-  expect(Math.abs(rest.mid - rest.centre)).toBeLessThanOrEqual(2);
-  await go.hover();
-  await expect(demo).toBeVisible();
-  await expect(download).toBeVisible();
-  await expect(go).toHaveAttribute("aria-expanded", "true");
-  await expect(demo).toHaveAttribute("href", DEMO_URL);
-  await expect(demo).toHaveAccessibleName("נסו אותי");
-  await expect(download).toHaveAttribute("data-download-open", "");
-  await expect(download).toHaveAttribute("aria-controls", "download-dialog");
-  await expect(download).toHaveAccessibleName("הורדה בחינם");
-  // Icon-only until hovered; then the option widens to its words.
-  const width = (l: typeof demo) => l.evaluate((el) => el.getBoundingClientRect().width);
-  await expect.poll(() => width(demo)).toBeLessThanOrEqual(56);
-  await download.hover();
-  await expect.poll(() => width(download)).toBeGreaterThan(100);
-  await expect(download.locator("span")).toBeVisible();
-  // Open, the whole group (button and options) is centred; the row height and the line under it did not move.
-  await expect
-    .poll(async () => {
-      const o = await measure();
-      return o.boxes === 3 && Math.abs(o.mid - o.centre) <= 2;
-    })
-    .toBe(true);
-  const open = await measure();
-  expect(open.go.top).toBeCloseTo(rest.go.top, 0);
-  expect(open.stats).toBeCloseTo(rest.stats, 0);
-  await download.click();
-  await expect(page.locator("#download-dialog")).toBeVisible();
-});
-
-test("the hero's call to action by keyboard: Tab reaches both options, Escape folds them", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const go = page.locator(".ch-1 .start-go");
-  await go.focus();
-  await expect(go).toBeFocused();
-  await expect(go).toHaveAttribute("aria-expanded", "true");
-  for (const name of ["נסו אותי", "הורדה בחינם"]) {
-    await page.keyboard.press("Tab");
-    const focused = page.locator(":focus");
-    await expect(focused).toHaveAccessibleName(name);
-    await expect(focused).toBeVisible();
-    // A visible focus ring, and the option shows its words.
-    expect(await focused.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
-    await expect(focused.locator("span")).toBeVisible();
-  }
-  await page.keyboard.press("Escape");
-  await expect(go).toBeFocused();
-  await expect(go).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator(".ch-1 .opt-demo")).toBeHidden();
-});
-
-for (const colorScheme of ["light", "dark"] as const) {
-  test(`the phone hero: one tap turns the button into the two options in its own row, and the stats pill is one card (${colorScheme})`, async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({
-      viewport: { width: 375, height: 812 },
-      hasTouch: true,
-      isMobile: true,
-      locale: "he-IL",
-      colorScheme,
-    });
-    const page = await context.newPage();
-    await page.route("**/assets/github.json", (route) => route.abort());
-    await page.goto("/");
-    const go = page.locator(".ch-1 .start-go");
-    await expect(go).toBeVisible();
-    await expect(page.locator(".ch-1 .start-options")).toBeHidden();
-    const goBox = (await go.boundingBox())!;
-    expect(goBox.height).toBeGreaterThanOrEqual(44);
-    expect(goBox.height).toBeLessThanOrEqual(48);
-    const goTop = goBox.y + (await page.evaluate(() => scrollY));
-    await go.tap();
-    await expect(go).toHaveAttribute("aria-expanded", "true");
-    // The button gives way to the options in the same row; the focus moves on to the first of them.
-    await expect(go).toBeHidden();
-    await expect(page.locator(".ch-1 .opt-demo")).toBeFocused();
-    await expect
-      .poll(() =>
-        page.locator(".ch-1 .start-options").evaluate((el) => getComputedStyle(el).opacity),
-      )
-      .toBe("1");
-    const opts = await page.locator(".ch-1 .start-opt").evaluateAll((els) =>
-      els.map((e) => ({
-        r: e.getBoundingClientRect().toJSON(),
-        label: e.querySelector("span")!.getBoundingClientRect().width,
-      })),
-    );
-    expect(opts).toHaveLength(2);
-    const scrolled = await page.evaluate(() => scrollY);
-    for (const o of opts) {
-      expect(Math.abs(o.r.top + scrolled - goTop)).toBeLessThanOrEqual(2);
-      expect(Math.abs(o.r.height - goBox.height)).toBeLessThanOrEqual(2);
-    }
-    expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1); // one compact row
-    expect(Math.abs(opts[0].r.width - opts[1].r.width)).toBeLessThanOrEqual(1);
-    for (const o of opts) {
-      expect(o.label).toBeGreaterThan(20); // the words show: nothing hover-only on touch
-      expect(o.r.height).toBeGreaterThanOrEqual(44);
-      expect(o.r.height).toBeLessThanOrEqual(48);
-      expect(o.r.left).toBeGreaterThanOrEqual(0);
-      expect(o.r.right).toBeLessThanOrEqual(375);
-    }
-    await expect(page.locator(".ch-1 .opt-demo")).toHaveAttribute("href", DEMO_URL);
-    await page.locator(".ch-1 .opt-download").tap();
-    await expect(page.locator("#download-dialog")).toBeVisible();
-    // The stats pill: "קוד פתוח" as quiet text over an even row of counts; "חינם" moved into the download.
-    const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) =>
-      els.map((e) => ({
-        text: e.textContent,
-        r: e.getBoundingClientRect().toJSON(),
-        bg: getComputedStyle(e).backgroundColor,
-      })),
-    );
-    expect(facts.map((f) => f.text)).toEqual(["קוד פתוח"]);
-    expect(facts[0].bg).toBe("rgba(0, 0, 0, 0)");
-    // A usage metric with no number yet is hidden, so only the counts that show are measured.
-    const counts = await page
-      .locator(".hero-stats li:not(.hero-fact)")
-      .evaluateAll((els) =>
-        els.map((e) => e.getBoundingClientRect().toJSON()).filter((r) => r.width > 0),
-      );
-    expect(counts.length).toBeGreaterThanOrEqual(2);
-    for (const c of counts) {
-      expect(Math.abs(c.top - counts[0].top)).toBeLessThanOrEqual(1);
-      expect(Math.abs(c.width - counts[0].width)).toBeLessThanOrEqual(1);
-      expect(c.top).toBeGreaterThanOrEqual(facts[0].r.bottom);
-    }
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-    ).toBeLessThanOrEqual(0);
-    await context.close();
-  });
-}
-
-test("under reduced motion the hero shows both options as plain links with their words", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator(".ch-1 .start-go")).toBeHidden();
-  await expect(page.locator(".ch-1 .opt-demo")).toHaveText("נסו אותי");
-  await expect(page.locator(".ch-1 .opt-download")).toHaveText("הורדה בחינם");
-  for (const l of await page.locator(".ch-1 .start-opt").all()) await expect(l).toBeVisible();
-});
-
-// #privacy: the whole computer (screen, chin, stand and its shadow) sits inside its own box, and the lanes still end on
-// its screen's edge. A phone shows the box without the monitor.
-for (const width of [768, 1440]) {
-  test(`the privacy computer fits inside its box (${width})`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const device = page.locator("#privacy .privacy-device");
-    await device.scrollIntoViewIfNeeded();
-    const { box, desk, parts } = await device.evaluate((el) => ({
-      box: el.getBoundingClientRect().toJSON(),
-      desk: el.querySelector(".desk")!.getBoundingClientRect().toJSON(),
-      parts: [...el.querySelectorAll(".desk-display, .desk-chin, .desk-stand")].map((p) =>
-        p.getBoundingClientRect().toJSON(),
-      ),
-    }));
-    expect(inside(desk, box)).toBe(true);
-    for (const p of parts) expect(inside(p, box)).toBe(true);
-    expect(desk.left - box.left).toBeGreaterThanOrEqual(16); // comfortable padding
-    expect(box.right - desk.right).toBeGreaterThanOrEqual(16);
-    if (width === 1440) {
-      const display = await rect(page, "#privacy .desk-display");
-      const ports = await page.locator("#privacy .lane-port").evaluateAll((els) =>
-        els.map((e) => {
-          const r = e.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        }),
-      );
-      expect(ports.length).toBeGreaterThan(0);
-      for (const p of ports) {
-        expect(Math.abs(p.x - display.left)).toBeLessThanOrEqual(2);
-        expect(p.y).toBeGreaterThan(display.top);
-        expect(p.y).toBeLessThan(display.bottom);
-      }
-    }
-  });
-}
-const rect = (page: import("@playwright/test").Page, sel: string) =>
-  page
-    .locator(sel)
-    .first()
-    .evaluate((el) => el.getBoundingClientRect().toJSON());
-
-// A demo's first play must not move the page. The visitor has scrolled on so that only the lower part of the demo (or
-// of the window's height of it) still shows: the browser's scroll anchoring would pick a node inside the demo there,
-// and every message or row the demo adds would drag the page (seen on a chat demo). Scroll position and the footer
-// stay put, to the pixel, for the whole first play.
-test.describe("first plays do not move the page", () => {
-  test.describe.configure({ mode: "parallel" });
-  for (const key of ["financial-map", "sample-vault", "demo", "privacy"]) {
-    test(`no shift: ${key}`, async ({ page }) => {
-      test.setTimeout(90_000);
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/");
-      await page.evaluate(() => document.fonts.ready);
-      const ctrl = page.locator(`.motion-ctrl[data-motion-key="${key}"]`);
-      await expect(ctrl).toHaveCount(1);
-      // About 40% of the demo (at most 40% of a window) still in view, its top above the window.
-      // Scrolled there the way a visitor does, a wheel step at a time: the demo starts on the way, as it does for them.
-      const target = await ctrl.evaluate((c) => {
-        const r = c.parentElement!.getBoundingClientRect();
-        return (
-          scrollY +
-          r.top +
-          r.height -
-          Math.max(Math.min(r.height, innerHeight) * 0.4, innerHeight * 0.3)
-        );
-      });
-      for (let y = 120; y < target + 120; y += 120) {
-        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), Math.min(y, target));
-        await page.waitForTimeout(25);
-      }
-      await page.waitForTimeout(400);
-      const where = () =>
-        page.evaluate(() => ({
-          y: Math.round(scrollY),
-          footer: Math.round(document.querySelector("footer")!.getBoundingClientRect().top),
-        }));
-      const before = await where();
-      await expect(ctrl.locator(".motion-toggle")).toBeVisible({ timeout: 5000 }); // it plays
-      await expect(ctrl.locator(".motion-toggle")).toBeHidden({ timeout: 70_000 }); // and has ended
-      const after = await where();
-      expect(Math.abs(after.y - before.y), "scrollY").toBeLessThanOrEqual(1);
-      expect(Math.abs(after.footer - before.footer), "content below").toBeLessThanOrEqual(1);
-    });
-  }
-});
-
-test("reduced motion shows final states and no toggles", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator(".motion-ctrl")).toHaveCount(0);
-  for (const id of MOTION_SECTIONS)
-    await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
-  // #privacy: lanes drawn, no packets.
-  await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
-});
-
 // The floating stack (back to top) never rests on a call to action or a pause control: it steps aside where it
 // would. The accessibility button lives in the top bar on every page and every width, and never hides.
 const FLOATING = [".a11y-trigger", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
-const floatingBoxes = (page: import("@playwright/test").Page) =>
+const floatingBoxes = (page: Page) =>
   page.evaluate((sels) => {
     const shown = (el: Element) => {
       for (let n: Element | null = el; n; n = n.parentElement)
@@ -984,7 +464,7 @@ for (const [width, touch] of [
       );
       expect(words.filter((w) => /הורדה|דמו|נסו/.test(w))).toEqual([]);
     }
-    for (const where of [".ch-1 .cta", "#start .cta", "footer", "#mobile-menu"])
+    for (const where of ["#top .cta", "#start", "footer", "#mobile-menu"])
       expect(await page.locator(`${where} [data-download-open]`).count(), where).toBeGreaterThan(0);
     if (touch) {
       await page.locator(".menu-btn").click();
@@ -1142,10 +622,9 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// Product screenshots: the dark set under the dark theme, the light set under the light one, including a live switch
-// from the theme control and the preview dialog. Without JS (fail-open) they are the light ones.
-const PRODUCT_SHOTS = "img[src*='shots/'], img[src^='demo/'], source[srcset*='shots/']";
-const shotUrls = (page: import("@playwright/test").Page) =>
+// The product screenshot: the dark one under the dark theme, the light one under the light theme, including a live switch.
+const PRODUCT_SHOTS = "main img[src*='shots/'], main source[srcset*='shots/']";
+const shotUrls = (page: Page) =>
   page
     .locator(PRODUCT_SHOTS)
     .evaluateAll((els) =>
@@ -1157,55 +636,23 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
     const urls = await shotUrls(page);
-    expect(urls.length).toBe(8); // 6 screenshots (tour, net worth, portfolio), 4 phone variants, the computer's screen
+    expect(urls.length).toBe(2); // the wide one and the phone's
     for (const url of urls) {
       if (colorScheme === "dark") expect(url, url).toContain("/dark/");
       else expect(url, url).not.toContain("/dark/");
-    }
-    await expect(page.locator("#privacy .desk-screen img")).toHaveAttribute(
-      "src",
-      colorScheme === "dark" ? /\/dark\/home\.webp$/ : /^assets\/shots\/he\/home\.webp$/,
-    );
-    // Every picture really loads: the images this viewport shows decode, and each phone variant's file is there.
-    const widths = await page.evaluate(() =>
-      Promise.all(
-        [...document.querySelectorAll<HTMLImageElement>('img[src*="assets/shots/"]')].map(
-          async (img) => {
-            img.loading = "eager";
-            await img.decode().catch(() => {});
-            return [img.currentSrc, img.naturalWidth] as const;
-          },
-        ),
-      ),
-    );
-    for (const [src, width] of widths) expect(width, src).toBeGreaterThan(0);
-    for (const url of urls)
       expect((await page.request.get(new URL(url, page.url()).href)).ok(), url).toBe(true);
+    }
   });
 }
 
-test("screenshots switch with the theme control, preview included", async ({ page }) => {
+test("screenshots switch with the theme control", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.locator("#demo .shot").first().click();
-  const preview = page.locator("#shot-dialog img");
-  await expect(page.locator("#shot-dialog")).toBeVisible();
-  await expect(preview).not.toHaveAttribute("src", /\/dark\//);
-  // The theme changes under the open preview (another tab, or the OS while on System): the preview follows.
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = "dark";
-  });
-  await expect(preview).toHaveAttribute("src", /\/dark\/home\.webp$/);
-  await page.keyboard.press("Escape");
   for (const url of await shotUrls(page)) expect(url, url).toContain("/dark/");
-  // And back to light from the bar's own control.
   await page.locator(".nav-prefs .pref-menu:has([data-theme-control]) > summary").click();
   await page.locator('.nav-prefs [data-theme-control] [data-set="light"]').click();
   for (const url of await shotUrls(page)) expect(url, url).not.toContain("/dark/");
-  // A light preview image now opens.
-  await page.locator("#demo .shot").first().click();
-  await expect(preview).toHaveAttribute("src", /\/assets\/shots\/he\/home\.webp$/);
 });
 
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
@@ -1304,10 +751,9 @@ for (const width of [375, 768, 1440]) {
     ).toBeLessThanOrEqual(0);
     // main clips its overflow (overflow-x: clip), so the page width alone cannot see a box that sticks out inside it.
     // Every rendered box must sit within the window (±1px), except content that is meant to run past it inside its own
-    // scroller, mask or crop: the drifting logo rows, the phone's scrolling row of map chips, the map's masked grid,
-    // the cropped screenshots (the full image behind a panel-sized frame) and words kept only for assistive tech.
+    // scroller or crop, and words kept only for assistive tech. The banks slide in from the sides, and the budget bars fill inside their tracks.
     const INTENTIONAL =
-      ".logo-track, .hub-chips, .hub-scene svg > rect[mask], .crop > *, .sr, #contributors :is(.project-links, .cta):not(:focus-within)";
+      ".sr, .stage h1 *, .tiles *, .p-left i, #contributors :is(.project-links, .cta):not(:focus-within)";
     const out = await page.evaluate(
       (skip) =>
         [...document.querySelectorAll("main *, footer *")]
@@ -1351,7 +797,7 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
           [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) &&
           el.checkVisibility({ visibilityProperty: true }),
       )
-      .filter((el) => !el.closest(".shot-zoom-label")) // a hover/focus hint on pointer devices, not motion-gated content
+      .filter((el) => !el.matches(".names s")) // the bank's raw text, replaced by the clean name on the same line
       .map((el) => {
         let opacity = 1;
         for (let n: Element | null = el; n && n.tagName !== "MAIN"; n = n.parentElement)
@@ -1367,10 +813,7 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
       () => document.getAnimations().filter((a) => a.playState === "running").length,
     ),
   ).toBe(0);
-  // Lockstep with the motion amendment: no motion controls at all.
-  await expect(page.locator(".motion-ctrl")).toHaveCount(0);
-  for (const id of MOTION_SECTIONS)
-    await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
+  await expect(page.locator("#top .motion")).toHaveAttribute("aria-pressed", "true");
 });
 
 // Artifacts for review, not baselines: test-results/home/{width}-{scheme}.png. Reduced motion, so every demo is
@@ -1415,12 +858,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
-
-// A slow map script used to paint the short fallback first and then swap in the map (CLS 0.44), and the stats count-up
-// used to reflow its line. With the script held back 1.5s, the page must still not shift.
 test("the page does not shift while it loads", async ({ page }) => {
   await page.setViewportSize({ width: 1350, height: 940 });
-  await page.route(/hub-map\.js/, async (route) => {
+  await page.route(/site-home-scene\.js/, async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue();
   });
@@ -1432,7 +872,6 @@ test("the page does not shift while it loads", async ({ page }) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/");
-  await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 5000 });
-  await page.waitForTimeout(2000); // the count-up ends
+  await page.waitForTimeout(4000); // the doors, the held-back scene and the coins
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.01);
 });

@@ -24,6 +24,7 @@ import {
   type BotMarkup,
 } from "./format";
 import type { InboxDetail, InboxDocument } from "@/lib/documents";
+import type { BotLocale } from "./format";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const PREFIX = "d1";
@@ -35,36 +36,43 @@ const publicBase = (): string | null => {
   return host ? `https://${host.replace(/\/$/, "")}` : null;
 };
 
-const appLink = (path: string, locale: "he" | "en"): string => {
+const appLink = (path: string, locale: BotLocale): string => {
   const base = publicBase();
   if (base)
-    return `<a href="${esc(base + path)}">${txt(locale, "פתח באפליקציה", "Open in app")}</a>`;
+    return `<a href="${esc(base + path)}">${txt(locale, "פתח באפליקציה", "Open in app", "Ouvrir dans l'application")}</a>`;
   return txt(
     locale,
     `פתחו באפליקציה: ${esc(path)} (או <code>npm run dev</code> ואז http://127.0.0.1:3000${esc(path)})`,
     `Open the app at ${esc(path)} (or run <code>npm run dev</code>, then http://127.0.0.1:3000${esc(path)})`,
+    `Ouvrez l'application à l'adresse ${esc(path)} (ou exécutez <code>npm run dev</code>, puis http://127.0.0.1:3000${esc(path)})`,
   );
 };
 
-export function inboxMarkup(detail: InboxDetail, locale: "he" | "en"): BotMarkup {
+export function inboxMarkup(detail: InboxDetail, locale: BotLocale): BotMarkup {
   const rows: { text: string; callback_data: string }[][] = [];
   if (detail.status !== "approved" && detail.status !== "rejected") {
     rows.push([
-      { text: txt(locale, "✅ אישור", "✅ Approve"), callback_data: `${PREFIX}:a:${detail.id}` },
-      { text: txt(locale, "❌ דחייה", "❌ Reject"), callback_data: `${PREFIX}:r:${detail.id}` },
+      {
+        text: txt(locale, "✅ אישור", "✅ Approve", "✅ Approuver"),
+        callback_data: `${PREFIX}:a:${detail.id}`,
+      },
+      {
+        text: txt(locale, "❌ דחייה", "❌ Reject", "❌ Rejeter"),
+        callback_data: `${PREFIX}:r:${detail.id}`,
+      },
     ]);
   }
   if (detail.extraction?.needsConsent || detail.extraction?.manual) {
     rows.push([
       {
-        text: txt(locale, "✨ חילוץ עם AI", "✨ Extract with AI"),
+        text: txt(locale, "✨ חילוץ עם AI", "✨ Extract with AI", "✨ Extraire avec l'IA"),
         callback_data: `${PREFIX}:x:${detail.id}`,
       },
     ]);
   }
   rows.push([
     {
-      text: txt(locale, "📝 עריכה באפליקציה", "📝 Edit in app"),
+      text: txt(locale, "📝 עריכה באפליקציה", "📝 Edit in app", "📝 Modifier dans l'application"),
       callback_data: `${PREFIX}:e:${detail.id}`,
     },
   ]);
@@ -98,6 +106,7 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
           locale,
           `${extraction.transactions.length} תנועות · נטו ${hide ? HIDDEN : formatCurrency(total, "ILS", locale, 0)}`,
           `${extraction.transactions.length} transactions · net ${hide ? HIDDEN : formatCurrency(total, "ILS", locale, 0)}`,
+          `${extraction.transactions.length} opérations · net ${hide ? HIDDEN : formatCurrency(total, "ILS", locale, 0)}`,
         ),
       );
     }
@@ -108,7 +117,14 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
         }`,
       );
       if (extraction.receipt.transactionId != null)
-        lines.push(txt(locale, "הוצעה התאמה לתנועה קיימת", "A matching expense was proposed"));
+        lines.push(
+          txt(
+            locale,
+            "הוצעה התאמה לתנועה קיימת",
+            "A matching expense was proposed",
+            "Une dépense correspondante a été proposée",
+          ),
+        );
     }
     if (extraction.pension)
       lines.push(
@@ -116,11 +132,12 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
           locale,
           `${extraction.pension.products.length} מוצרים · סה״כ ${hide ? HIDDEN : formatCurrency(extraction.pension.totalSavings, "ILS", locale, 0)}`,
           `${extraction.pension.products.length} products · total ${hide ? HIDDEN : formatCurrency(extraction.pension.totalSavings, "ILS", locale, 0)}`,
+          `${extraction.pension.products.length} produits · total ${hide ? HIDDEN : formatCurrency(extraction.pension.totalSavings, "ILS", locale, 0)}`,
         ),
       );
     if (extraction.insurancePolicy)
       lines.push(
-        `${esc(extraction.insurancePolicy.name)} · ${txt(locale, "פרמיה", "premium")} ${
+        `${esc(extraction.insurancePolicy.name)} · ${txt(locale, "פרמיה", "premium", "prime")} ${
           hide
             ? HIDDEN
             : formatCurrency(extraction.insurancePolicy.monthlyPremium, "ILS", locale, 0)
@@ -132,6 +149,7 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
           locale,
           `טופס ${extraction.taxForm.form} · ${extraction.taxForm.year}`,
           `Form ${extraction.taxForm.form} · ${extraction.taxForm.year}`,
+          `Formulaire ${extraction.taxForm.form} · ${extraction.taxForm.year}`,
         ),
       );
     if (extraction.warnings.length)
@@ -147,10 +165,15 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
       );
   } else {
     lines.push(
-      txt(locale, "אין חילוץ עדיין. אפשר לנסות עם AI.", "No extraction yet. You can try AI."),
+      txt(
+        locale,
+        "אין חילוץ עדיין. אפשר לנסות עם AI.",
+        "No extraction yet. You can try AI.",
+        "Pas encore d'extraction. Vous pouvez essayer l'IA.",
+      ),
     );
   }
-  if (detail.result) lines.push(`<b>${txt(locale, "אושר", "Approved")}</b>`);
+  if (detail.result) lines.push(`<b>${txt(locale, "אושר", "Approved", "Approuvé")}</b>`);
   return lines.join("\n");
 }
 
@@ -168,7 +191,14 @@ export async function intakeTelegramFile(
   if (!fileId) return null;
   const size = document?.file_size ?? photo?.file_size ?? 0;
   if (size > MAX_BYTES)
-    return { text: txt(locale, "הקובץ גדול מדי (מעל 10MB).", "The file is larger than 10MB.") };
+    return {
+      text: txt(
+        locale,
+        "הקובץ גדול מדי (מעל 10MB).",
+        "The file is larger than 10MB.",
+        "Le fichier fait plus de 10 Mo.",
+      ),
+    };
 
   const { token } = getBotConfig();
   if (!token) return null;
@@ -180,15 +210,36 @@ export async function intakeTelegramFile(
     if (!res.ok) throw new Error(`download ${res.status}`);
     bytes = Buffer.from(await res.arrayBuffer());
   } catch {
-    return { text: txt(locale, "לא הצלחנו להוריד את הקובץ.", "Could not download the file.") };
+    return {
+      text: txt(
+        locale,
+        "לא הצלחנו להוריד את הקובץ.",
+        "Could not download the file.",
+        "Impossible de télécharger le fichier.",
+      ),
+    };
   }
   if (!bytes.length || bytes.length > MAX_BYTES)
-    return { text: txt(locale, "הקובץ ריק או גדול מדי.", "The file is empty or too large.") };
+    return {
+      text: txt(
+        locale,
+        "הקובץ ריק או גדול מדי.",
+        "The file is empty or too large.",
+        "Le fichier est vide ou trop volumineux.",
+      ),
+    };
 
   const name = document?.file_name ?? (photo ? `photo-${message.message_id}.jpg` : "document");
   const mime = document?.mime_type ?? (photo ? "image/jpeg" : "application/octet-stream");
   if (!/^(application\/(pdf|json)|text\/(csv|plain)|image\/)/.test(mime))
-    return { text: txt(locale, "סוג הקובץ לא נתמך.", "This file type is not supported.") };
+    return {
+      text: txt(
+        locale,
+        "סוג הקובץ לא נתמך.",
+        "This file type is not supported.",
+        "Ce type de fichier n'est pas pris en charge.",
+      ),
+    };
 
   const kind = classifyBytes(name, mime, bytes);
   const created: CreateInboxResult = createInbox(workspaceId, {
@@ -210,17 +261,19 @@ export async function intakeTelegramFile(
         locale,
         "הקובץ הוסר מהצ׳אט ונשמר מקומית.",
         "The file was removed from the chat and stored locally.",
+        "Le fichier a été supprimé du chat et stocké localement.",
       )
     : txt(
         locale,
         "לא הצלחנו למחוק את הקובץ מהצ׳אט. מחקו אותו ידנית; טלגרם אינה אחסון.",
         "Could not delete the file from the chat. Delete it yourself; Telegram is not storage.",
+        "Impossible de supprimer le fichier du chat. Supprimez-le vous-même ; Le télégramme n'est pas un stockage.",
       );
 
   if (created.duplicate) {
     const detail = getInboxDetail(workspaceId, created.document.id);
     return {
-      text: `${txt(locale, "המסמך הזה כבר התקבל.", "This document was already received.")}\n${warning}${
+      text: `${txt(locale, "המסמך הזה כבר התקבל.", "This document was already received.", "Ce document a déjà été reçu.")}\n${warning}${
         detail ? `\n\n${inboxCard(detail, false)}` : ""
       }`,
       markup: detail ? inboxMarkup(detail, locale) : undefined,
@@ -252,9 +305,24 @@ export async function inboxCallback(
   if (prefix !== PREFIX) return null;
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0)
-    return { text: txt(locale, "פג תוקף. פתחו את היום.", "Expired. Open Today.") };
+    return {
+      text: txt(
+        locale,
+        "פג תוקף. פתחו את היום.",
+        "Expired. Open Today.",
+        "Expiré. Ouvert aujourd'hui.",
+      ),
+    };
   const detail = getInboxDetail(workspaceId, id);
-  if (!detail) return { text: txt(locale, "המסמך לא נמצא.", "The document was not found.") };
+  if (!detail)
+    return {
+      text: txt(
+        locale,
+        "המסמך לא נמצא.",
+        "The document was not found.",
+        "Le document n'a pas été trouvé.",
+      ),
+    };
 
   if (action === "e")
     return {
@@ -263,21 +331,35 @@ export async function inboxCallback(
     };
   if (action === "r") {
     markInboxRejected(workspaceId, id);
-    return { text: txt(locale, "המסמך נדחה. לא נכתבו נתונים.", "Rejected. Nothing was written.") };
+    return {
+      text: txt(
+        locale,
+        "המסמך נדחה. לא נכתבו נתונים.",
+        "Rejected. Nothing was written.",
+        "Rejeté. Rien n'était écrit.",
+      ),
+    };
   }
   if (action === "x") {
     await processInboxDocument(workspaceId, id, { consent: true, force: true });
     const next = getInboxDetail(workspaceId, id);
     return next
       ? { text: inboxCard(next, false), markup: inboxMarkup(next, locale) }
-      : { text: txt(locale, "המסמך לא נמצא.", "The document was not found.") };
+      : {
+          text: txt(
+            locale,
+            "המסמך לא נמצא.",
+            "The document was not found.",
+            "Le document n'a pas été trouvé.",
+          ),
+        };
   }
   if (action === "a") {
     try {
       approveInbox(workspaceId, id);
       const next = getInboxDetail(workspaceId, id);
       return {
-        text: `${txt(locale, "אושר ונכתב.", "Approved and written.")}${
+        text: `${txt(locale, "אושר ונכתב.", "Approved and written.", "Approuvé et écrit.")}${
           next ? `\n\n${inboxCard(next, false)}` : ""
         }`,
         markup: next ? inboxMarkup(next, locale) : undefined,
@@ -285,19 +367,32 @@ export async function inboxCallback(
     } catch (error) {
       const message = error instanceof Error ? error.message : "error";
       return {
-        text: `${txt(locale, "לא ניתן לאשר כאן.", "Could not approve here.")}\n${esc(message)}\n\n${appLink(`/inbox?id=${id}`, locale)}`,
+        text: `${txt(locale, "לא ניתן לאשר כאן.", "Could not approve here.", "Impossible d'approuver ici.")}\n${esc(message)}\n\n${appLink(`/inbox?id=${id}`, locale)}`,
         markup: inboxMarkup(detail, locale),
       };
     }
   }
-  return { text: txt(locale, "פג תוקף. פתחו את היום.", "Expired. Open Today.") };
+  return {
+    text: txt(
+      locale,
+      "פג תוקף. פתחו את היום.",
+      "Expired. Open Today.",
+      "Expiré. Ouvert aujourd'hui.",
+    ),
+  };
 }
 
 export function inboxListText(_workspaceId: number, documents: InboxDocument[]): string {
   const locale = botLocale();
-  if (!documents.length) return txt(locale, "אין מסמכים ממתינים.", "No documents waiting.");
+  if (!documents.length)
+    return txt(
+      locale,
+      "אין מסמכים ממתינים.",
+      "No documents waiting.",
+      "Aucun document en attente.",
+    );
   return [
-    `<b>${txt(locale, "מסמכים ממתינים", "Documents waiting")}: ${documents.length}</b>`,
+    `<b>${txt(locale, "מסמכים ממתינים", "Documents waiting", "Documents en attente")}: ${documents.length}</b>`,
     ...documents
       .slice(0, 8)
       .map(

@@ -59,10 +59,7 @@ export function CreditScoreCard() {
     "h-11 rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring";
 
   return (
-    <section
-      aria-labelledby="credit-title"
-      className="rounded-2xl border border-border bg-card p-4"
-    >
+    <section aria-labelledby="credit-title" className="rounded-3xl bg-card p-5 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="credit-title" className="flex items-center gap-2 text-base font-semibold">
           <Gauge className="size-4 text-primary" aria-hidden />
@@ -72,7 +69,7 @@ export function CreditScoreCard() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="h-11 rounded-lg border border-border px-3 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            className="h-11 rounded-full bg-muted px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
           >
             {t("add")}
           </button>

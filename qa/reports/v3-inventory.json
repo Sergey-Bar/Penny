@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 347,
+    "routeCount": 348,
     "methods": {
-      "GET": 245,
+      "GET": 246,
       "POST": 173,
       "DELETE": 73,
       "PATCH": 37,
@@ -5012,6 +5012,13 @@
         ]
       },
       {
+        "route": "/api/v3/audit",
+        "file": "src/app/api/v3/audit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/backup",
         "file": "src/app/api/v3/backup/route.ts",
         "methods": [
@@ -6042,7 +6049,7 @@
     ]
   },
   "pages": {
-    "pageCount": 139,
+    "pageCount": 140,
     "redirectCount": 17,
     "pages": [
       {
@@ -7004,6 +7011,14 @@
         "dynamic": false
       },
       {
+        "route": "/v3/audit",
+        "file": "src/app/v3/audit/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/business",
         "file": "src/app/v3/business/page.tsx",
         "redirect": null,
@@ -7205,7 +7220,7 @@
     ]
   },
   "navigation": {
-    "hrefCount": 52,
+    "hrefCount": 51,
     "hrefs": [
       "/",
       "/accounts",
@@ -7233,7 +7248,6 @@
       "/learn",
       "/life",
       "/loans",
-      "/markets",
       "/more",
       "/net-worth",
       "/optimizations",

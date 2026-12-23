@@ -1,13 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,70 +13,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  Check,
-  FileUp,
-  Landmark,
-  Plus,
-  RefreshCw,
-  SlidersHorizontal,
-  TriangleAlert,
-  WalletCards,
-} from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { getBalanceForecast } from "@/lib/api";
 import { useHousehold } from "@/hooks/use-household";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
+import { CountUp } from "@/hooks/use-count-up";
 import { useMoney } from "./board-tile";
-
-/** One round action under the balance: an icon in a glass circle with its name below. */
-function HeroAction({
-  label,
-  icon,
-  href,
-  onClick,
-  primary,
-  badge,
-  pressed,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  href?: string;
-  onClick?: () => void;
-  primary?: boolean;
-  badge?: number;
-  pressed?: boolean;
-}) {
-  const body = (
-    <>
-      <span className={`hero-circle ${primary ? "is-primary" : ""}`}>
-        {icon}
-        {badge ? (
-          <span className="hero-badge" dir="ltr">
-            {badge}
-          </span>
-        ) : null}
-      </span>
-      <span className="text-footnote font-medium">{label}</span>
-    </>
-  );
-  const cls =
-    "press group grid w-16 justify-items-center gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
-  return href ? (
-    <Link href={href} className={cls}>
-      {body}
-    </Link>
-  ) : (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={pressed}
-      aria-controls="board-customize"
-      className={cls}
-    >
-      {body}
-    </button>
-  );
-}
+import { HeroActions } from "./hero-actions";
 
 /**
  * The top of Home: whose money and which month, the balance today, the lowest point ahead, the things people do
@@ -113,9 +49,6 @@ export function HomeHero({
   const t = useTranslations("board");
   const tData = useTranslations("dataState");
   const tOwner = useTranslations("ownerFilter");
-  const tShell = useTranslations("shell");
-  const tTop = useTranslations("topBar");
-  const router = useRouter();
   const money = useMoney();
   const locale = useLocale();
   const { household } = useHousehold();
@@ -215,7 +148,9 @@ export function HomeHero({
               data-money
               data-figure
             >
-              <bdi>{money(first)}</bdi>
+              <bdi>
+                <CountUp value={first}>{money}</CountUp>
+              </bdi>
             </p>
             {low && (
               <p
@@ -229,52 +164,7 @@ export function HomeHero({
           </>
         ))}
 
-      <div className="mt-7 flex justify-center gap-3 sm:gap-6">
-        {/* Add opens the same choices as the + in the top bar: a transaction, a file, a bank, an account. */}
-        <DropdownMenu>
-          <DropdownMenuTrigger className="press group grid w-16 justify-items-center gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-            <span className="hero-circle is-primary">
-              <Plus className="size-[22px]" strokeWidth={2.4} aria-hidden />
-            </span>
-            <span className="text-footnote font-medium">{t("heroAdd")}</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="min-w-56 bg-popover">
-            <DropdownMenuItem onClick={() => router.push("/transactions?add=1")}>
-              <Plus className="size-4" aria-hidden />
-              {tShell("addTransaction")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=import")}>
-              <FileUp className="size-4" aria-hidden />
-              {tTop("importFile")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=add")}>
-              <Landmark className="size-4" aria-hidden />
-              {tTop("connectBank")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/investments")}>
-              <WalletCards className="size-4" aria-hidden />
-              {tTop("addAccount")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <HeroAction
-          label={t("heroReview")}
-          href="/transactions?review=1"
-          badge={review}
-          icon={<Check className="size-5" strokeWidth={2.2} aria-hidden />}
-        />
-        <HeroAction
-          label={t("heroSync")}
-          href="/settings/connections?sync=1"
-          icon={<RefreshCw className="size-5" strokeWidth={2.2} aria-hidden />}
-        />
-        <HeroAction
-          label={t("customize")}
-          onClick={onEdit}
-          pressed={editing}
-          icon={<SlidersHorizontal className="size-5" strokeWidth={2.2} aria-hidden />}
-        />
-      </div>
+      <HeroActions review={review} editing={editing} onEdit={onEdit} />
 
       {showBalance && points.length > 1 && (
         <Link

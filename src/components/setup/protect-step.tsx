@@ -11,7 +11,6 @@ import { getAutoBackup, type AutoBackupConfig } from "@/lib/api";
 import { fetchJSON } from "@/lib/api";
 
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 
 interface LanStatus {
   enabled: boolean;
@@ -61,7 +60,6 @@ export function ProtectStep({
   return (
     <div className="mx-auto w-full max-w-[620px] space-y-7">
       <header className="space-y-2">
-        <div className={eyebrow}>{tOn("stepProtect")}</div>
         <h1 className={title}>{t("title")}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{t("body")}</p>
       </header>

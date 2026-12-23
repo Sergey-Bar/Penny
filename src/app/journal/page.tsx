@@ -82,8 +82,8 @@ export default function JournalPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("meta", { due: summary.due, total: summary.total })} />
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <section className="rounded-2xl border border-border bg-card p-4">
+      <div className="mx-auto w-full max-w-5xl space-y-5 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        <section className="rounded-3xl bg-card p-4">
           <h2 className="font-semibold text-strong">{t("newDecision")}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
@@ -139,13 +139,11 @@ export default function JournalPage() {
         </section>
 
         {entries.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            {t("empty")}
-          </p>
+          <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
           <ul className="space-y-3">
             {entries.map((entry) => (
-              <li key={entry.id} className="rounded-2xl border border-border bg-card p-4">
+              <li key={entry.id} className="rounded-3xl bg-card p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-semibold text-strong">{entry.title}</h2>
                   <span

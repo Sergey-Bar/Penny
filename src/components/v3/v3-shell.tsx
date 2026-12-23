@@ -56,6 +56,7 @@ const LANGUAGES: { value: Locale; label: string }[] = [
   { value: "he", label: "עברית" },
   { value: "en", label: "English" },
   { value: "ru", label: "Русский" },
+  { value: "fr", label: "Français" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -115,9 +116,7 @@ function CommunityLinks({ onNavigate }: { onNavigate?: () => void }) {
     "flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
   return (
     <div className="border-t border-border px-3 pb-1 pt-3">
-      <p className="pb-1 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-        {t("community")}
-      </p>
+      <p className="pb-1 text-caption font-semibold text-muted-foreground">{t("community")}</p>
       <ul className="space-y-0.5">
         <li>
           <a

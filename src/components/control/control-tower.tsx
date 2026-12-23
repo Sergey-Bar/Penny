@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/api/v3";
 import type { TransactionWithCategory } from "@/lib/types";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
+import { translateCategoryName, translateProviderName } from "@/lib/i18n-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Money } from "@/components/ui/money";
@@ -85,6 +87,8 @@ function isSavedView(value: unknown): value is SavedView {
 
 export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" } = {}) {
   const t = useTranslations("controlTower");
+  const tCat = useTranslations("categoriesSeeded");
+  const tBanks = useTranslations("banks");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Filters>(initialFilters);
@@ -255,7 +259,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
 
   const dateFormat = useMemo(
     () =>
-      new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-IL", {
+      new Intl.DateTimeFormat(intlLocale(locale), {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -265,10 +269,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
 
   return (
     <div className="space-y-5">
-      <section
-        aria-label={t("filters")}
-        className="rounded-2xl border border-border bg-card p-4 shadow-sm"
-      >
+      <section aria-label={t("filters")} className="rounded-3xl bg-card p-4 shadow-sm">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
           <label className="grid gap-1 text-xs font-medium text-muted-foreground">
             <span>{t("from")}</span>
@@ -320,7 +321,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
               <option value="">{t("allCategories")}</option>
               {(categories.data ?? []).map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {translateCategoryName(category.name, tCat)}
                 </option>
               ))}
             </select>
@@ -401,7 +402,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card shadow-sm">
+      <section className="rounded-3xl bg-card shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
           <span className="text-sm text-muted-foreground">
             {selectedRows.length} {t("selected")} · {total} {t("rows")}
@@ -416,7 +417,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
               <option value="">{t("categorize")}</option>
               {(categories.data ?? []).map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {translateCategoryName(category.name, tCat)}
                 </option>
               ))}
             </select>
@@ -506,7 +507,10 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                   <TableCell className="max-w-72 truncate text-sm" title={row.description}>
                     {row.description}
                   </TableCell>
-                  <TableCell className="text-sm">{row.accountLabel ?? row.accountNumber}</TableCell>
+                  <TableCell className="text-sm">
+                    {row.accountLabel?.trim() ||
+                      translateProviderName(row.provider, row.provider, tBanks)}
+                  </TableCell>
                   <TableCell className="text-sm">
                     <span className="inline-flex items-center gap-2">
                       <span
@@ -514,7 +518,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                         className="size-2.5 rounded-full border border-border"
                         style={{ backgroundColor: row.categoryColor ?? "transparent" }}
                       />
-                      {row.categoryName ?? "—"}
+                      {row.categoryName ? translateCategoryName(row.categoryName, tCat) : "—"}
                     </span>
                   </TableCell>
                   <TableCell className="text-sm">{row.owner ?? "—"}</TableCell>

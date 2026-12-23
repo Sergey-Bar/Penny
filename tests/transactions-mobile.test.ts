@@ -5,22 +5,21 @@ const page = readFileSync("src/components/transactions/transactions-page.tsx", "
 const table = readFileSync("src/components/dashboard/transactions-table.tsx", "utf8");
 
 describe("transactions on a phone (I22)", () => {
-  it("hides the duplicate page header and the large totals below sm", () => {
-    expect(page).toContain('<div className="max-sm:hidden">');
+  it("keeps one page header and hides the large totals below sm", () => {
+    expect(page.match(/<PageHeader/g)).toHaveLength(1);
     expect(page).toContain("max-sm:hidden");
     expect(page).toContain("sm:hidden");
   });
 
-  it("shows one compact net line and hides the count and week header", () => {
+  it("shows one compact net line, hides the count and keeps the day headers", () => {
     expect(page).toContain('{t("sumNet")}');
     expect(page).toContain("signedShekels(summaryQuery.data.net, locale)");
     expect(table).toContain("max-sm:hidden");
-    expect(table).toContain('className="max-sm:hidden"');
-    expect(table).toContain('<tr className="max-sm:hidden">');
+    expect(table).toContain("dayHeading(day.date)");
   });
 
-  it("keeps the filters folded and the table header hidden", () => {
+  it("keeps the filters folded and leaves the area tabs to the header", () => {
     expect(table).toContain('filtersOpen ? "" : "hidden"');
-    expect(table).toContain('TableHeader className="max-sm:hidden"');
+    expect(page).not.toContain("<SectionTabs />");
   });
 });

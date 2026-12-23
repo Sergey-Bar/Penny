@@ -3,6 +3,7 @@ function bcp47(locale: string | undefined): string {
   if (locale === "he") return "he-IL";
   if (locale === "en") return "en-IL";
   if (locale === "ru") return "ru-RU";
+  if (locale === "fr") return "fr-FR";
   return locale;
 }
 

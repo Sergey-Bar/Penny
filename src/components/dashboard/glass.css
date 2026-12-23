@@ -1,0 +1,173 @@
+/* Liquid glass. Light and colour live on the page behind; everything on top is a clear pane that lets them through.
+   Two materials:
+   - content panes (cards): translucent, no blur. The page behind them is already smooth, so blur would cost and show nothing.
+   - floating glass (tabs, dock, header edge, menus, dialogs, toasts): blurred, because content passes under it.
+   High contrast and "reduce transparency" keep the solid look from studio.css. */
+@media not (prefers-reduced-transparency: reduce) {
+  html.app-studio:not(.a11y-hc),
+  html.app-studio:not(.a11y-hc) .budget-studio {
+    --canvas: #e9f0fa;
+    --pane: rgb(255 255 255 / 62%);
+    --pane-strong: rgb(255 255 255 / 62%);
+    --pane-clear: rgb(255 255 255 / 40%);
+    --field-opacity: 1;
+    --field-sky: #b3d0fb;
+    --field-sea: #bdebe6;
+    --field-sun: #fde0cf;
+    --hero-tint: rgb(255 255 255 / 55%);
+    --text-secondary: #4a515d;
+    --accent-color: #2f58ab;
+    --focus: #2f58ab;
+    --segmented: rgb(25 44 78 / 8%);
+    --glass: rgb(255 255 255 / 58%);
+    --glass-menu: rgb(250 252 255 / 80%);
+    --glass-thumb: rgb(255 255 255 / 88%);
+    --shine:
+      inset 0 1px 0 rgb(255 255 255 / 95%), inset 1px 0 0 rgb(255 255 255 / 45%),
+      inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 35%);
+    --card-elevation: var(--shine), 0 12px 32px -18px rgb(32 62 118 / 32%);
+    --float: var(--shine), 0 0 0 0.5px rgb(32 62 118 / 12%), 0 16px 40px -14px rgb(32 62 118 / 38%);
+  }
+  html.app-studio:not(.a11y-hc)[data-studio-theme="midnight"],
+  html.app-studio:not(.a11y-hc)[data-studio-theme="midnight"] .budget-studio {
+    --canvas: #090d14;
+    --pane: rgb(214 228 255 / 8%);
+    --pane-strong: rgb(214 228 255 / 8%);
+    --pane-clear: rgb(214 228 255 / 6%);
+    --field-sky: #17305c;
+    --field-sea: #0d3a40;
+    --field-sun: #35262a;
+    --hero-tint: rgb(143 176 234 / 14%);
+    --text-secondary: #b4bccb;
+    --accent-color: #8fb0ea;
+    --focus: #8fb0ea;
+    --segmented: rgb(214 228 255 / 9%);
+    --glass: rgb(38 50 72 / 55%);
+    --glass-menu: rgb(24 32 46 / 82%);
+    --glass-thumb: rgb(214 228 255 / 20%);
+    --shine:
+      inset 0 1px 0 rgb(255 255 255 / 20%), inset 1px 0 0 rgb(255 255 255 / 6%),
+      inset -1px 0 0 rgb(255 255 255 / 6%), inset 0 -1px 0 rgb(255 255 255 / 5%);
+    --card-elevation: var(--shine), 0 16px 36px -20px rgb(0 0 0 / 70%);
+    --float: var(--shine), 0 0 0 0.5px rgb(255 255 255 / 10%), 0 18px 44px -14px rgb(0 0 0 / 75%);
+  }
+
+  /* The light behind the glass. Fixed, so panes pick up different colour as they scroll past it. */
+  html.app-studio:not(.a11y-hc),
+  html.app-studio:not(.a11y-hc) .profiles-screen {
+    background:
+      radial-gradient(58% 52% at 84% 4%, var(--field-sky), transparent 72%),
+      radial-gradient(48% 46% at 6% 34%, var(--field-sea), transparent 72%),
+      radial-gradient(56% 48% at 62% 104%, var(--field-sun), transparent 74%), var(--canvas);
+    background-attachment: fixed;
+  }
+  html.app-studio:not(.a11y-hc) body {
+    background: none;
+  }
+  html.app-studio:not(.a11y-hc) body::before {
+    display: none;
+  }
+  /* Phones do not pin a page background reliably, so there it is a fixed layer of its own. */
+  @media (hover: none) {
+    html.app-studio:not(.a11y-hc) {
+      background: var(--canvas);
+    }
+    html.app-studio:not(.a11y-hc) body::before {
+      display: block;
+      inset: 0;
+      background:
+        radial-gradient(58% 52% at 84% 4%, var(--field-sky), transparent 72%),
+        radial-gradient(48% 46% at 6% 34%, var(--field-sea), transparent 72%),
+        radial-gradient(56% 48% at 62% 104%, var(--field-sun), transparent 74%);
+    }
+  }
+
+  /* A pane inside a pane is part of it, not a second sheet of glass. */
+  html.app-studio:not(.a11y-hc) :is(.bg-card, .card-surface, [data-slot="card"]) .bg-card {
+    box-shadow: none;
+  }
+
+  /* Floating glass. */
+  html.app-studio:not(.a11y-hc) :is(.glass-bar, .mobile-dock) {
+    background: var(--glass);
+    border: 0;
+    box-shadow: var(--float);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
+    backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
+  }
+  html.app-studio:not(.a11y-hc)
+    :is(
+      .glass,
+      .glass-popover,
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="select-content"],
+      [data-slot="popover-content"],
+      .bg-card:is(.absolute, .fixed)
+    ) {
+    background-color: var(--glass-menu);
+    border-color: transparent;
+    box-shadow: var(--float);
+    -webkit-backdrop-filter: blur(36px) saturate(1.9);
+    backdrop-filter: blur(36px) saturate(1.9);
+  }
+
+  /* The chosen tab or option: a drop of clearer glass. */
+  html.app-studio:not(.a11y-hc) :is(.glass-thumb, [data-slot="sidebar-menu-button"][data-active]) {
+    background: var(--glass-thumb);
+    box-shadow:
+      var(--shine),
+      0 4px 12px -5px rgb(16 34 70 / 35%);
+  }
+
+  /* The side menu is a pane of its own, the twin of Pip's strip on the other side. */
+  html.app-studio:not(.a11y-hc) [data-slot="sidebar-inner"] {
+    background: var(--pane);
+    box-shadow: var(--card-elevation);
+    border-radius: 1.5rem;
+    margin: 0.5rem 0.25rem;
+    height: calc(100% - 1rem);
+    width: calc(100% - 0.5rem);
+  }
+  html.app-studio:not(.a11y-hc) .bg-card.glass-pane {
+    background-color: var(--pane);
+    box-shadow: var(--card-elevation);
+  }
+
+  /* Pinned rows and columns: rows pass under them, so they blur what is behind. */
+  html.app-studio:not(.a11y-hc) :is(th, td).bg-card.sticky {
+    background-color: var(--glass-menu);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  /* Content fades out under the title instead of meeting a bar. The blur sits on a layer of its own:
+     on the header itself it would stop the tabs from seeing the page behind them. */
+  html.app-studio:not(.a11y-hc) .header-bar {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.app-studio:not(.a11y-hc) .header-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.25rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(color-mix(in srgb, var(--canvas) 82%, transparent), transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+
+  /* The one filled action keeps its colour and gets the same lit edge. */
+  html.app-studio:not(.a11y-hc) :is(button, a).bg-primary,
+  html.app-studio:not(.a11y-hc) .mobile-dock .mobile-dock-add > span {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 32%),
+      inset 0 -1px 0 rgb(255 255 255 / 10%),
+      0 8px 20px -10px rgb(16 34 70 / 60%);
+  }
+}

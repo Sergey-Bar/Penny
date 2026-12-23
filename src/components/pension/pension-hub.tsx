@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { BriefcaseBusiness, GraduationCap, Landmark, PiggyBank, ShieldCheck } from "lucide-react";
+import { PiggyBank } from "lucide-react";
 import { PensionCards } from "@/components/investments/pension-cards";
 import { ClearingHouseGuide, TrackHelper } from "@/components/more/retirement-tools";
 import type { PensionHolding } from "@/lib/pension-overview";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { formatCurrency } from "@/lib/money";
 
 const money = (value: number) => formatCurrency(value, "ILS", "he", 0);
@@ -23,17 +24,10 @@ export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
     .reduce((sum, fund) => sum + fund.balance, 0);
   const inactive = holdings.filter((fund) => fund.status === "inactive" && fund.balance > 0).length;
 
-  const cards = [
-    { label: t("total"), value: total, Icon: Landmark },
-    { label: t("pension"), value: pension, Icon: BriefcaseBusiness },
-    { label: t("provident"), value: provident, Icon: ShieldCheck },
-    { label: t("studyFund"), value: study, Icon: GraduationCap },
-  ];
-
   return (
     <div className="space-y-6">
       {holdings.length === 0 ? (
-        <section className="rounded-3xl border border-border bg-card p-6">
+        <section className="rounded-3xl bg-card p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center rounded-2xl bg-selection text-primary">
               <PiggyBank className="size-5" aria-hidden />
@@ -52,29 +46,26 @@ export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
         </section>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {cards.map(({ label, value, Icon }) => (
-              <section key={label} className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </div>
-                <p className="mt-2 text-2xl font-semibold tabular-nums text-strong">
-                  {money(value)}
-                </p>
-              </section>
-            ))}
-          </div>
+          <FigureHero
+            name={t("total")}
+            label={t("total")}
+            amount={total}
+            stats={[
+              { key: "pension", label: t("pension"), n: pension },
+              { key: "provident", label: t("provident"), n: provident },
+              { key: "study", label: t("studyFund"), n: study },
+            ].map(({ n, ...x }) => ({ ...x, value: <bdi data-money>{money(n)}</bdi> }))}
+          />
 
           {inactive > 0 && (
-            <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+            <p className="rounded-2xl bg-status-heads-up/10 p-4 text-sm">
               {t("inactiveHint", { count: inactive })}
             </p>
           )}
 
           <PensionCards holdings={holdings} />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-card p-4">
             <p className="text-sm text-muted-foreground">{t("accuracyHint")}</p>
             <a
               href="/settings/connections?tab=investments"
@@ -87,12 +78,12 @@ export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-3xl bg-card p-5">
           <h2 className="font-semibold text-strong">{t("trackTitle")}</h2>
           <p className="mb-3 text-sm text-muted-foreground">{t("trackHint")}</p>
           <TrackHelper />
         </section>
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-3xl bg-card p-5">
           <h2 className="font-semibold text-strong">{t("clearingTitle")}</h2>
           <p className="mb-3 text-sm text-muted-foreground">{t("clearingHint")}</p>
           <ClearingHouseGuide />

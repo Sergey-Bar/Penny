@@ -48,7 +48,12 @@ export const PUT = handle("settings", async (request: Request) => {
       reschedule();
     }
     const res = NextResponse.json(updated);
-    if (body.language === "en" || body.language === "he" || body.language === "ru") {
+    if (
+      body.language === "en" ||
+      body.language === "he" ||
+      body.language === "ru" ||
+      body.language === "fr"
+    ) {
       res.cookies.set(LOCALE_COOKIE, body.language, {
         path: "/",
         maxAge: 60 * 60 * 24 * 365,

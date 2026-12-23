@@ -36,10 +36,7 @@ export function SharesCard() {
   const total = balances.reduce((s, b) => s + b.owed, 0);
 
   return (
-    <section
-      aria-labelledby="shares-title"
-      className="rounded-2xl border border-border bg-card p-4"
-    >
+    <section aria-labelledby="shares-title" className="rounded-3xl bg-card p-4">
       <h2 id="shares-title" className="mb-1 flex items-center gap-2 text-base font-semibold">
         <HandCoins className="size-4 text-primary" aria-hidden />
         {t("cardTitle")}

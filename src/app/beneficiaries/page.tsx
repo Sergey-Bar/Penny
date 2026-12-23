@@ -50,19 +50,17 @@ export default function BeneficiariesPage() {
             : t("neverReviewed")
         }
       />
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="mx-auto w-full max-w-5xl space-y-5 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-card p-4">
           <p className="text-sm text-muted-foreground">{t("hint")}</p>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
             {t("markReviewed")}
           </Button>
         </div>
         {items.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            {t("empty")}
-          </p>
+          <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <ul className="divide-y divide-border/60 rounded-2xl border border-border bg-card px-4">
+          <ul className="divide-y divide-border/60 rounded-3xl bg-card px-4">
             {items.map((item) => (
               <li key={item.key} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">

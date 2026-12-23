@@ -164,11 +164,13 @@ export function parseBenefitCatalog(raw: unknown): BenefitOffer[] {
         he: String(disclosure.he),
         en: String(disclosure.en),
         ru: String(disclosure.ru),
+        fr: String(disclosure.fr),
       },
       translations: {
         he: translationOf(translations.he, `${path}.translations.he`),
         en: translationOf(translations.en, `${path}.translations.en`),
         ru: translationOf(translations.ru, `${path}.translations.ru`),
+        fr: translationOf(translations.fr, `${path}.translations.fr`),
       },
       match: {
         opportunityTypes: match.opportunityTypes as BenefitOpportunityType[],

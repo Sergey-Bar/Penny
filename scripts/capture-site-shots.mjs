@@ -97,11 +97,7 @@ for (const theme of ["light", "dark"])
         locale: lang === "he" ? "he-IL" : "en-US",
         reducedMotion: "reduce",
       });
-      // home_view: the pictures show the detailed dashboard, which is no longer what Home opens on.
-      await ctx.addCookies([
-        { name: "NEXT_LOCALE", value: lang, url: BASE },
-        { name: "home_view", value: "detailed", url: BASE },
-      ]);
+      await ctx.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE }]);
       // The app keeps its theme in localStorage "theme" (src/app/layout.tsx applies it before first paint).
       await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
       const page = await ctx.newPage();

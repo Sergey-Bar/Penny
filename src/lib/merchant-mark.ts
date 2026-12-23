@@ -1,3 +1,4 @@
+import { CATEGORY_COLORS } from "./chart-palettes";
 import { LOCAL_MERCHANT_LOGOS } from "./merchant-logos.generated";
 
 /**
@@ -147,18 +148,7 @@ export const BRANDS: [RegExp, string, string, string][] = [
   [/facebook|\bmeta\b/i, "F", "#0866ff", "facebook.com"],
 ];
 
-const PALETTE = [
-  "#7c5cff",
-  "#0ea5e9",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#ec4899",
-  "#14b8a6",
-  "#8b5cf6",
-  "#f97316",
-  "#64748b",
-];
+const PALETTE = CATEGORY_COLORS;
 
 /** First letter or digit of the name, for a mark with no brand. */
 const initial = (name: string) => (name.trim().match(/[\p{L}\p{N}]/u)?.[0] ?? "•").toUpperCase();

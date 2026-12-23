@@ -70,7 +70,7 @@ export function MoneyOnTableCard({ limit }: { limit?: number } = {}) {
   const shown = limit ? table.items.slice(0, limit) : table.items;
 
   return (
-    <section aria-labelledby="mot-title" className="rounded-2xl border border-border bg-card p-4">
+    <section aria-labelledby="mot-title" className="rounded-3xl bg-card p-4">
       <h2 id="mot-title" className="flex items-center gap-2 text-base font-semibold">
         <HandCoins className="size-4 text-primary" aria-hidden />
         {t("title")}

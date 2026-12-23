@@ -9,17 +9,21 @@ import { UsageNoticeBanner } from "./usage-notice-banner";
 import { UsagePing } from "./usage-ping";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { BottomBar } from "./bottom-bar";
-import { TopBar } from "./top-bar";
-import { SideRail } from "./side-rail";
+import { QuickBar } from "./quick-bar";
+import { AppTour } from "./app-tour";
+import { OPEN_COMMAND_PALETTE } from "./command-palette";
+import { SideRail, type SideRailState } from "./side-rail";
 import { PrivacyHotkey } from "@/components/settings/privacy-mode-switch";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "@/lib/navigation";
+import { areaOf, navPath } from "@/lib/navigation";
 import { SETTINGS_GROUPS, SETTINGS_HELP } from "@/components/settings/settings-sidebar";
 import { InfoTip } from "@/components/ui/info-tip";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { usePlan } from "@/hooks/use-plan";
 import { wantsExplanations } from "@/lib/plan";
 import { pagePurposeKey } from "@/lib/orientation";
+import { Search } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
 import { MobileDock } from "./mobile-dock";
 import { PetMini } from "@/components/home/pet-card";
 import { PipLife } from "@/components/home/pip-life";
@@ -44,10 +48,10 @@ export function SidebarRoot({
 const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 
 /**
- * The app's frame (side menu, top bar, side rail, dock), mounted once in the root layout so it stays put
- * while pages change: only the page content fades in. Settings keep their own menu card mounted the same way.
+ * The app's frame (side menu, quick bar, side rail, dock), mounted once in the root layout so it stays put
+ * while pages change: only the content under the title and tabs fades in. Settings keep their own menu card mounted the same way.
  */
-export function PersistentShell({ children }: { children: ReactNode }) {
+export function PersistentShell({ children, rail }: { children: ReactNode; rail: SideRailState }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   if (FRAMELESS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <>{children}</>;
@@ -68,18 +72,21 @@ export function PersistentShell({ children }: { children: ReactNode }) {
         <UsagePing />
         <DemoBanner />
         <InstallPrompt />
-        <TopBar />
         <div key={key} className="page-in">
           {children}
         </div>
+        <QuickBar />
         <AlertNotifier />
         <PipDock />
         <BottomBar />
         <PrivacyHotkey />
         <PipLife />
         <GlobalOtpDialog />
+        <Suspense fallback={null}>
+          <AppTour />
+        </Suspense>
       </SidebarInset>
-      <SideRail />
+      <SideRail initial={rail} />
       <MobileDock />
     </>
   );
@@ -99,7 +106,7 @@ export function PageHeader({
   titleSlot,
   forceTitle = false,
 }: {
-  /** Sits in the title's place on a phone where the title is hidden: Home's Focus/Detailed switch. */
+  /** Sits in the title's place where the title is hidden: the way back to Home from its two detail pages. */
   titleSlot?: ReactNode;
   title: string;
   meta?: string;
@@ -109,6 +116,7 @@ export function PageHeader({
   /** Show `title` even on Home, for a Home tab with its own named screen (the Money Center tab). */
   forceTitle?: boolean;
 }) {
+  const tNav = useTranslations("nav");
   const tPurpose = useTranslations("purpose");
   const tNavGroups = useTranslations("navGroups");
   const pathname = usePathname();
@@ -119,10 +127,9 @@ export function PageHeader({
   const settingsItem = pathname.startsWith("/settings/")
     ? [...SETTINGS_GROUPS.flatMap((g) => g.items), SETTINGS_HELP].find((i) => i.match(pathname))
     : undefined;
-  const group = settingsItem
-    ? undefined
-    : NAVIGATION_GROUPS.find((g) => g.items.some((item) => item.match(pathname)));
-  const page = group?.items.find((item) => item.href === pathname);
+  const at = navPath(pathname, useSearchParams().get("tab"));
+  const own = settingsItem ? undefined : areaOf(at)?.page;
+  const page = own?.href === at ? own : undefined;
   const heading = settingsItem
     ? settingsItem.labelKey.includes(".")
       ? tRoot(settingsItem.labelKey)
@@ -136,11 +143,6 @@ export function PageHeader({
           : title;
   // The dashboard speaks for itself: its title is kept for screen readers and the tab, not shown.
   const hideTitle = !forceTitle && (pathname === "/" || pathname === "/focus");
-  const eyebrow = settingsItem
-    ? tSettings("title")
-    : group && group.items.length > 1
-      ? tNavGroups(`groups.${group.key}`)
-      : null;
   const { plan } = usePlan();
   // One plain line on what this page is for, only for those who asked for more explanations.
   const key = wantsExplanations(plan) ? pagePurposeKey(pathname) : null;
@@ -181,23 +183,32 @@ export function PageHeader({
   return (
     <header
       ref={headerRef}
+      data-page-header
       className={`sticky top-0 z-20 transition-[box-shadow,background-color] duration-150 ${scrolled ? "header-bar shadow-[0_0.5px_0_var(--border)]" : "bg-transparent"}`}
     >
       {/* Nothing to show on desktop folds the row away, but the menu keeps its corner: it is the only way around in Simple mode. */}
       <div
-        className={`mx-auto grid min-h-16 max-w-[1920px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:px-6 lg:px-8 ${hideTitle && !actions ? "md:min-h-0 md:py-0" : ""}`}
+        className={`mx-auto grid min-h-17 max-w-5xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:gap-x-0 md:px-6 lg:px-8 ${hideTitle && !actions && !titleSlot ? "md:min-h-0 md:py-0" : ""}`}
       >
         {/* The menu sits at the page's top corner: Simple mode's own hamburger, or the side menu's trigger on phones. */}
         <div className="col-start-1 row-start-1 -ms-1 flex items-center gap-1 self-center justify-self-start">
           <div className="flex items-center gap-1 md:hidden">
             <SidebarTrigger />
+            <IconButton
+              label={tNav("search")}
+              variant="ghost"
+              size="icon-sm"
+              data-tour="quick"
+              onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE))}
+            >
+              <Search aria-hidden />
+            </IconButton>
             <PetMini />
           </div>
         </div>
         {/* self-start: the title sits on the same line on every page, with or without a meta line under it. */}
         <div className="col-start-2 row-start-1 flex min-w-0 flex-col items-start text-start">
-          {hideTitle && titleSlot ? <div className="w-full md:hidden">{titleSlot}</div> : null}
-          {eyebrow && <p className="mb-0.5 text-xs text-muted-foreground">{eyebrow}</p>}
+          {hideTitle && titleSlot ? <div className="w-full">{titleSlot}</div> : null}
           {/* Room is kept for the "i" that hangs off the title's end, so a long title cannot push it off a phone screen. */}
           <div
             className={`relative min-w-0 ${purpose || (meta && meta.length > 24) ? "max-w-[calc(100%-2.75rem)]" : "max-w-full"}`}
@@ -207,7 +218,7 @@ export function PageHeader({
               className={
                 hideTitle
                   ? "sr-only"
-                  : "truncate text-[1.625rem] leading-8 font-bold tracking-tight"
+                  : `truncate text-[1.625rem] leading-8 font-bold tracking-tight ${heading.length > 18 ? "max-sm:text-lg max-sm:leading-8" : ""}`
               }
             >
               {heading}
@@ -223,7 +234,7 @@ export function PageHeader({
             <p className="truncate text-footnote text-muted-foreground">{meta}</p>
           )}
         </div>
-        <div className="col-start-3 row-start-1 flex flex-wrap items-center justify-end gap-2 max-sm:col-span-3 max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-center">
+        <div className="col-start-3 row-start-1 flex flex-wrap items-center justify-end gap-2 md:ps-4 max-sm:col-span-3 max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-center">
           {actions}
         </div>
       </div>

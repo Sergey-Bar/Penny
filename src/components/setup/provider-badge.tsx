@@ -45,6 +45,10 @@ export function ProviderBadge({ color, name, domain, size = 44, radius = 12 }: P
           alt=""
           width={imageSize}
           height={imageSize}
+          // A server-rendered logo can finish loading before React listens for it.
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth > 0 && imageOk === null) setImageOk(true);
+          }}
           onLoad={() => setImageOk(true)}
           onError={() => setImageOk(false)}
           className={showImage ? "block object-contain" : "pointer-events-none absolute opacity-0"}

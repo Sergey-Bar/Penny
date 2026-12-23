@@ -14,11 +14,11 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 347 |
-| API methods | DELETE 73 · GET 245 · PATCH 37 · POST 173 · PUT 29 |
-| Pages | 139 |
+| API route files | 348 |
+| API methods | DELETE 73 · GET 246 · PATCH 37 · POST 173 · PUT 29 |
+| Pages | 140 |
 | Thin redirect pages | 17 |
-| Navigation hrefs | 52 |
+| Navigation hrefs | 51 |
 
 The plan's planning baseline named 130 migrations, 73 screens and 85 APIs. The repository is the source
 of truth: every route file, page and table is listed here, including pages that are redirects and API
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 134 |
+| `/api/v3` | 135 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -595,6 +595,7 @@ routes that expose more than one method.
 | `/api/v3/accounts` | GET, POST |
 | `/api/v3/alerts` | DELETE, GET, POST |
 | `/api/v3/assets` | POST |
+| `/api/v3/audit` | GET |
 | `/api/v3/backup` | GET, POST |
 | `/api/v3/backup/restore` | POST |
 | `/api/v3/business` | GET |
@@ -854,6 +855,7 @@ routes that expose more than one method.
 | `/trash` | `src/app/trash/page.tsx` |  |
 | `/trust` | `src/app/trust/page.tsx` |  |
 | `/v3` | `src/app/v3/page.tsx` |  |
+| `/v3/audit` | `src/app/v3/audit/page.tsx` |  |
 | `/v3/business` | `src/app/v3/business/page.tsx` |  |
 | `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
 | `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data`, `/v3/data?error=lock_${body.error === `, `/v3/data?error=confirm`, `/v3/data?done=wipe` |
@@ -907,7 +909,6 @@ routes that expose more than one method.
 - `/learn`
 - `/life`
 - `/loans`
-- `/markets`
 - `/more`
 - `/net-worth`
 - `/optimizations`

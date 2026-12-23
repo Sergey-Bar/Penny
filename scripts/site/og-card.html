@@ -21,12 +21,12 @@
     height: 630px;
     overflow: hidden;
     font-family: Rubik, sans-serif;
-    background: #fff;
+    background: #eaf0fb;
     color: #0b0d14;
     display: flex;
     align-items: center;
-    padding: 0 48px;
-    gap: 24px;
+    padding: 0 56px;
+    gap: 48px;
     position: relative;
   }
   .t {
@@ -60,7 +60,7 @@
   .pill {
     display: inline-block;
     margin-top: 28px;
-    background: #1d4ed8;
+    background: #0b0d14;
     color: #fff;
     border-radius: 999px;
     padding: 10px 22px;
@@ -69,18 +69,19 @@
   }
   .s {
     flex: 1;
-    height: 560px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    align-self: flex-end;
+    height: 550px;
     min-width: 0;
-    margin-inline-end: -24px;
+    overflow: hidden;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 24px 60px rgb(30 60 120 / 0.18);
   }
   .s img {
+    display: block;
+    height: 100%;
     width: 100%;
-    height: auto;
-    max-height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 </style>
 <body id="b">
@@ -100,7 +101,7 @@
         "הורדה חינם",
       ],
       en: [
-        "Your household’s financial vault",
+        "The financial vault for your home",
         "Every account, saving and obligation in one place. Free, open source, on your computer.",
         "Free download",
       ],
@@ -110,6 +111,6 @@
     h.textContent = T[0];
     p.textContent = T[1];
     c.textContent = T[2];
-    i.src = `og/map-${L}.png`;
+    i.src = `../../website/assets/shots/${L}/home.webp`;
   </script>
 </body>

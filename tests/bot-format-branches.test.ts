@@ -25,6 +25,8 @@ describe("bot format branches", () => {
     settings.setGlobalSetting("language", "en");
     expect(format.botLocale()).toBe("en");
     settings.setGlobalSetting("language", "fr");
+    expect(format.botLocale()).toBe("fr");
+    settings.setGlobalSetting("language", "xx");
     expect(format.botLocale()).toBe("he");
   });
 
@@ -38,12 +40,16 @@ describe("bot format branches", () => {
     expect(format.botDate("not-a-date", "en")).toBe("not-a-date");
     expect(format.botDate("2026-01-02", "en")).toBe("Jan 2");
     expect(format.botDate("2026-01-02", "he")).not.toBe("Jan 2");
+    expect(format.botDate("2026-01-02", "fr")).toBe("2 janv.");
+    expect(format.botDate("2026-01-02", "ru")).toMatch(/^2 янв/);
   });
 
   it("escapes markup and picks the matching translation", () => {
     expect(format.esc(`<a href="x">&`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;");
     expect(format.txt("he", "שלום", "Hello")).toBe("שלום");
     expect(format.txt("en", "שלום", "Hello")).toBe("Hello");
+    expect(format.txt("fr", "שלום", "Hello", "Bonjour")).toBe("Bonjour");
+    expect(format.txt("fr", "שלום", "Hello")).toBe("Hello");
   });
 
   it("exposes labels for every document kind and status", () => {

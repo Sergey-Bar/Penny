@@ -38,10 +38,7 @@ export function SetupChecklist({ initialData }: { initialData?: OnboardingData }
   if (dismissed || checklist.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="setup-checklist-title"
-      className="rounded-2xl border border-border bg-card p-5 shadow-sm"
-    >
+    <section aria-labelledby="setup-checklist-title" className="rounded-3xl bg-card p-5 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 id="setup-checklist-title" className="text-sm font-semibold">

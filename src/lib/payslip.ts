@@ -88,11 +88,10 @@ const EXPLAIN: Record<PayslipLineKind, { he: string; en: string; source: string 
 };
 
 /** Explain a line with its dated source. */
-export function explainLine(
-  line: PayslipLine,
-  locale = "en",
-): {
+export function explainLine(line: PayslipLine): {
+  /** English; shown through uiText together with explanationHe. */
   explanation: string;
+  explanationHe: string;
   source: string;
   year: number;
 } {
@@ -105,7 +104,8 @@ export function explainLine(
     payslip: "https://www.gov.il/he/departments/israel_tax_authority",
   };
   return {
-    explanation: locale.toLowerCase().startsWith("he") ? explain.he : explain.en,
+    explanation: explain.en,
+    explanationHe: explain.he,
     source: links[explain.source] ?? links.payslip,
     year: IL.year,
   };

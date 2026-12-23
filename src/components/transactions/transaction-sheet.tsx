@@ -432,7 +432,7 @@ function Form({
             />
           </div>
         </div>
-        <details open={hasDetails} className="group rounded-xl border border-border/60">
+        <details open={hasDetails} className="group rounded-2xl bg-hover">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
             {t("moreDetails")}
             <ChevronDown
