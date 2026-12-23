@@ -97,11 +97,12 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0019_entity_versions.sql",
       "0020_keyset_indexes.sql",
       "0021_export_jobs.sql",
+      "0022_companion_auth.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(21);
+    expect(second.skipped).toHaveLength(22);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -109,7 +110,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(139);
+    expect(Number(tables?.n)).toBe(141);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -121,7 +122,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(117);
+    expect(Number(policies?.n)).toBe(118);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
@@ -202,6 +203,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     // explicitly so a new unprotected table cannot appear silently.
     expect(missing.map((row) => row.table)).toEqual([
       "device_access_lookup",
+      "device_pairing_lookup",
       "device_refresh_lookup",
       "device_token_lookup",
     ]);

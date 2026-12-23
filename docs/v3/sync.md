@@ -132,7 +132,7 @@ The companion app uses the same Ed25519 device primitives but a narrower profile
   canonical path+query, body SHA-256, timestamp and nonce, and `If-None-Match` support. Responses
   are `Cache-Control: no-store`; 304 has no body. A locked Core answers `423 core_locked` on `/pair`,
   `/token` and `/snapshot` without reading financial data.
-- Every companion request consumes a nonce in `device_request_nonces` (migration `0021`); a replay
+- Every companion request consumes a nonce in `device_request_nonces` (migration `0022`); a replay
   is rejected. The snapshot payload is the closed schema in `packages/contracts/src/companion.ts`:
   no account names/numbers, merchant names, descriptions, transaction ids, categories, free text,
   tokens or identifiers.
