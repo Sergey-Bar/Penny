@@ -1,7 +1,7 @@
 // Small locale helper for the Electron shell. All surfaces (loading page, dialogs, errors) use
 // these dictionaries so Chinese/Hebrew/English/Russian users never see a hardcoded language.
 
-const LOCALES = ["he", "en", "ru"];
+const LOCALES = ["he", "en", "ru", "fr"];
 
 const MESSAGES = {
   he: {
@@ -17,12 +17,10 @@ const MESSAGES = {
     quit: "יציאה",
     openLogs: "הצגת יומן",
     errorTitle: "Penny לא הצליחה להתחיל",
-    missingFiles:
-      "קבצי האפליקציה חסרים ({entry}). התקינו מחדש את Penny.",
+    missingFiles: "קבצי האפליקציה חסרים ({entry}). התקינו מחדש את Penny.",
     dbStartFailed: "Penny לא הצליחה להפעיל את מסד הנתונים המקומי.",
     timeoutTitle: "Penny לא הגיעה למצב מוכן בזמן",
-    timeoutBody:
-      "מסד הנתונים או השרת לא היו מוכנים תוך 10 דקות. בדקו את היומן ונסו שוב.",
+    timeoutBody: "מסד הנתונים או השרת לא היו מוכנים תוך 10 דקות. בדקו את היומן ונסו שוב.",
     serverStopped: "Penny נעצרה unexpectedly (קוד {code}).",
     restart: "הפעלה מחדש",
     quitApp: "יציאה",
@@ -95,8 +93,7 @@ const MESSAGES = {
     missingFiles: "Файлы приложения отсутствуют ({entry}). Переустановите Penny.",
     dbStartFailed: "Penny не удалось запустить локальную базу данных.",
     timeoutTitle: "Penny не стала готовой вовремя",
-    timeoutBody:
-      "База данных или сервер не были готовы за 10 минут. Проверьте журнал и повторите.",
+    timeoutBody: "База данных или сервер не были готовы за 10 минут. Проверьте журнал и повторите.",
     serverStopped: "Penny неожиданно остановилась (код {code}).",
     restart: "Перезапустить",
     quitApp: "Выход",
@@ -116,6 +113,44 @@ const MESSAGES = {
     updateLater: "Позже",
     updateWindowsOnly: "Автообновление доступно только в Windows.",
   },
+  fr: {
+    loadingTitle: "Penny démarre",
+    loadingBody: "Un instant, chargement de vos données.",
+    stageStartingDb: "Démarrage de la base de données locale…",
+    stageStartingServer: "Démarrage du serveur Penny…",
+    stageWaitingReady: "En attente de la base de données…",
+    stageLoadingApp: "Chargement de l’application…",
+    stageRetrying: "Nouvelle tentative…",
+    waitingFor: "Statut :",
+    retry: "Réessayer",
+    quit: "Quitter",
+    openLogs: "Afficher le journal",
+    errorTitle: "Penny n’a pas pu démarrer",
+    missingFiles: "Les fichiers de l’application sont manquants ({entry}). Réinstallez Penny.",
+    dbStartFailed: "Penny n’a pas pu démarrer sa base de données locale.",
+    timeoutTitle: "Penny n’est pas prête à temps",
+    timeoutBody:
+      "La base de données ou le serveur n’était pas prêt sous 10 minutes. Vérifiez le journal et réessayez.",
+    serverStopped: "Penny s’est arrêtée inopinément (code {code}).",
+    restart: "Redémarrer",
+    quitApp: "Quitter",
+    detailsLog: "Détails : {log}",
+    versionMismatchTitle: "Les versions du shell et du serveur diffèrent",
+    versionMismatchBody:
+      "Le shell est en version {shell} et le serveur signale {server}. La mise à jour n’est peut-être pas terminée ; téléchargez la dernière version et installez-la à nouveau.",
+    migrationTitle: "Penny 3.0",
+    migrationMessage: "Vos données 2.x ont été déplacées vers PostgreSQL.",
+    migrationDetail:
+      "{tables} tables, {rows} lignes. Une sauvegarde a été conservée dans le dossier des sauvegardes.",
+    migrationWarnings: "Remarques de vérification : {warnings}",
+    continue: "Continuer",
+    updateReadyTitle: "Penny {version} est prête",
+    updateReadyDetail:
+      "L’installation prend quelques secondes et vos données restent inchangées. Les mises à jour automatiques sont disponibles sous Windows ; sous macOS/Linux, téléchargez la nouvelle version depuis GitHub. Choisissez Plus tard pour l’installer à la fermeture de Penny.",
+    updateNow: "Redémarrer maintenant",
+    updateLater: "Plus tard",
+    updateWindowsOnly: "Les mises à jour automatiques sont disponibles sous Windows uniquement.",
+  },
 };
 
 function normalizeLocale(value) {
@@ -124,6 +159,7 @@ function normalizeLocale(value) {
     .toLowerCase();
   if (raw.startsWith("he") || raw.startsWith("iw")) return "he";
   if (raw.startsWith("ru")) return "ru";
+  if (raw.startsWith("fr")) return "fr";
   if (raw.startsWith("en")) return "en";
   return null;
 }
@@ -131,10 +167,7 @@ function normalizeLocale(value) {
 /** Picks a supported locale from an explicit saved setting, the OS app locale, or env. */
 function resolveLocale(appLocale, savedLocale, envLocale = process.env.PENNY_LOCALE) {
   return (
-    normalizeLocale(savedLocale) ||
-    normalizeLocale(envLocale) ||
-    normalizeLocale(appLocale) ||
-    "en"
+    normalizeLocale(savedLocale) || normalizeLocale(envLocale) || normalizeLocale(appLocale) || "en"
   );
 }
 

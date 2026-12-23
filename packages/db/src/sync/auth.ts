@@ -147,6 +147,28 @@ export async function revokeDevice(
     "UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1 AND workspace_id = $2",
     [deviceId, workspace],
   );
+  // Companion access and refresh tokens are separate tables; a revoked device loses them at once.
+  await client.query(
+    `UPDATE device_access_tokens SET revoked_at = now()
+      WHERE device_id = $1 AND workspace_id = $2 AND revoked_at IS NULL`,
+    [deviceId, workspace],
+  );
+  await client.query(
+    `UPDATE device_access_lookup SET revoked_at = now()
+      WHERE device_id = $1 AND workspace_id = $2 AND revoked_at IS NULL`,
+    [deviceId, workspace],
+  );
+  await client.query(
+    `UPDATE device_refresh_tokens SET revoked_at = now()
+      WHERE device_id = $1 AND workspace_id = $2 AND revoked_at IS NULL`,
+    [deviceId, workspace],
+  );
+  await client.query(
+    `UPDATE device_refresh_lookup SET revoked_at = now()
+      WHERE device_id = $1 AND workspace_id = $2 AND revoked_at IS NULL`,
+    [deviceId, workspace],
+  );
+  await client.query("DELETE FROM device_request_nonces WHERE device_id = $1", [deviceId]);
   return true;
 }
 

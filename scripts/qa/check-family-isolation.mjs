@@ -22,9 +22,16 @@ if (!/Number\.isInteger|parseInt|parseWorkspaceId/.test(context))
 
 const roles = read("src/server/v3/http/route-roles.ts");
 const policy = JSON.parse(read("tests/fixtures/route-policy.json"));
-// Routes that are intentionally not tied to one household workspace (operational metrics and the
-// server-wide push configuration). Everything else must be scoped to a workspace.
-const NON_WORKSPACE = new Set(["/api/v3/metrics", "/api/v3/push/config"]);
+// Routes that are intentionally not tied to one household workspace header: operational metrics and
+// server-wide push configuration, plus the native companion routes whose workspace comes from the
+// signed device token rather than the workspace header.
+const NON_WORKSPACE = new Set([
+  "/api/v3/metrics",
+  "/api/v3/push/config",
+  "/api/v3/companion/pair",
+  "/api/v3/companion/snapshot",
+  "/api/v3/companion/token",
+]);
 for (const [route, entry] of Object.entries(policy)) {
   if (!route.startsWith("/api/v3/")) continue;
   if (!entry || typeof entry !== "object") continue;

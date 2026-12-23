@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Penny · Finances personnelles locales et budgétisation pour les ménages israéliens</title>
+    <meta
+      name="description"
+      content="Penny rassemble les comptes, les cartes, les investissements et les pensions dans une seule image qui se met à jour. Budget, prévisions et 36 calculateurs — locaux, gratuits et open source."
+    />
+    <meta
+      name="robots"
+      content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+    />
+    <meta name="author" content="Penny" />
+    <meta property="og:title" content="Penny · Tout l'argent du ménage, en une seule image" />
+    <meta
+      property="og:description"
+      content="Comptes, cartes, investissements et pensions en une seule image. Budget, prévisions et 36 calculateurs — locaux, gratuits et open source."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/rubik-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon.png" sizes="96x96">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)" />
+    <script>
+      (function () {
+        var d = document.documentElement,
+          t = null;
+        try {
+          t = localStorage.getItem("penny.site.theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        d.dataset.theme = t;
+        d.classList.add("js");
+        var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try {
+          if (localStorage.getItem("penny.site.motion") === "off") {
+            d.classList.add("motion-off");
+            calm = true;
+          }
+        } catch (e) {}
+        if (calm) d.classList.add("calm");
+        // The opening doors play once a visit, and never over a link into the page.
+        try {
+          if (!calm && !location.hash && !sessionStorage.getItem("penny.site.doors")) d.classList.add("intro");
+          sessionStorage.setItem("penny.site.doors", "1");
+        } catch (e) {}
+      })();
+    </script>
+    <script src="../lang.js?v=2"></script>
+    <link rel="stylesheet" href="../assets/site.bundle.css?v=02b81a33">
+    <link rel="stylesheet" href="../assets/site-home.css?v=1">
+    <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png?v=2" />
+    <link rel="canonical" href="https://sergey-bar.github.io/Penny/fr/" />
+                <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sergey-bar.github.io/Penny/fr/" />
+    <meta property="og:site_name" content="Penny" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="he_IL" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Penny: all your money, organized automatically" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://sergey-bar.github.io/Penny/#org",
+            "name": "Penny",
+            "url": "https://sergey-bar.github.io/Penny/",
+            "logo": "https://sergey-bar.github.io/Penny/assets/og-en.png?v=2",
+            "sameAs": ["https://github.com/Sergey-Bar/Penny"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sergey-bar.github.io/Penny/#site",
+            "name": "Penny",
+            "url": "https://sergey-bar.github.io/Penny/en/",
+            "inLanguage": ["en", "he"],
+            "publisher": { "@id": "https://sergey-bar.github.io/Penny/#org" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://sergey-bar.github.io/Penny/en/docs.html?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://sergey-bar.github.io/Penny/#app",
+            "name": "Penny",
+            "applicationCategory": "FinanceApplication",
+            "applicationSubCategory": "Personal finance",
+            "operatingSystem": "Windows, macOS, Linux",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
+            "license": "https://opensource.org/licenses/MIT",
+            "url": "https://sergey-bar.github.io/Penny/en/",
+            "image": "https://sergey-bar.github.io/Penny/assets/og-en.png?v=2",
+            "screenshot": "https://sergey-bar.github.io/Penny/assets/shots/en/home.webp",
+            "description": "Penny brings accounts, cards, investments and pensions into one picture that updates itself. Budget, forecast and 36 calculators — local, free and open source.",
+            "inLanguage": "en",
+            "downloadUrl": "https://github.com/Sergey-Bar/Penny/releases/latest",
+            "isAccessibleForFree": true,
+            "featureList": [
+              "Bank and card sync",
+              "Budgets and forecast",
+              "Net worth and goals",
+              "Pension and investments",
+              "Israeli tools and calculators",
+              "Telegram bot and MCP"
+            ],
+            "creator": { "@id": "https://sergey-bar.github.io/Penny/#org" }
+          }
+        ]
+      }
+    </script>
+  <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
+<link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
+<link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/">
+<link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/">
+<link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/">
+</head>
+  <body class="home">
+    <a class="skip" href="#main">Passer au contenu</a>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-bar">
+      <a class="brand" href="./" aria-label="Penny, à la maison"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a>
+      <nav aria-label="Principal">
+        <ul class="nav-links">
+          <li><details class="mega"><summary>Caractéristiques<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mega-pop"><div class="feat-index"><div><strong>Suivez votre argent</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Synchronisation bancaire et carte</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Fichiers et importation</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions et règles</a></li></ul></div><div><strong>Planifier et analyser</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Budgets et trackers</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Prévisions et informations</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>L'argent sur la table</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Pension et épargne</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Investissements et marchés</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Valeur nette et objectifs</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Document d'assurance et de famille</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Outils monétaires israéliens</a></li></ul></div><div><strong>L'IA, la famille et vos données</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>IA et MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Bot de télégramme</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Ménage et profils</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Confidentialité et sécurité</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Ordinateur de bureau, Docker et téléphone</a></li></ul></div></div><a class="mega-all more" href="features.html"><span>Parcourez toutes les fonctionnalités </span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details></li>
+          <li><a href="benefits.html">Offres</a></li>
+          <li><a href="docs.html">Connaissance</a></li>
+          <li><a href="calculators.html">Calculatrices</a></li>
+          <li><a href="whats-new.html">Quoi de neuf</a></li>
+          <li><a href="privacy-security.html">Confidentialité et sécurité</a></li>
+        </ul>
+      </nav>
+      <div class="nav-end">
+        <div class="nav-prefs hide-md"><details class="pref-menu"><summary title="Langue"><span class="sr">Langue</span><svg class="pref-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-lang-value>Français</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="lang-switch" role="group" aria-label="Langue" data-lang-control><button type="button" data-lang="auto" hidden>Automatique</button><a data-lang="he" href="../" hreflang="he" lang="he">עברית</a><a data-lang="en" href="../en/" hreflang="en" lang="en">Anglais</a><a data-lang="ru" href="../ru/" hreflang="ru" lang="ru">Русский</a><a data-lang="fr" href="./" hreflang="fr" lang="fr" aria-current="true">Français</a></div></div></details><details class="pref-menu"><summary aria-label="Thème" title="Thème"><svg class="pref-appear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg><span class="pref-theme-label">Thème</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="theme" role="group" aria-label="Thème" data-theme-control><button type="button" data-set="system" aria-pressed="true" aria-label="Faites correspondre le système" title="Faites correspondre le système"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-set="light" aria-pressed="false" aria-label="Lumière" title="Lumière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-set="dark" aria-pressed="false" aria-label="Sombre" title="Sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg></button></div></div></details></div>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="sr">Menus</span><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Principal, mobile" hidden>
+      <ul class="menu-main">
+        <li><details class="menu-feat"><summary>Caractéristiques</summary><div class="feat-index"><div><strong>Suivez votre argent</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Synchronisation bancaire et carte</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Fichiers et importation</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Transactions et règles</a></li></ul></div><div><strong>Planifier et analyser</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Budgets et trackers</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Prévisions et informations</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>L'argent sur la table</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Pension et épargne</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Investissements et marchés</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Valeur nette et objectifs</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Document d'assurance et de famille</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Outils monétaires israéliens</a></li></ul></div><div><strong>L'IA, la famille et vos données</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>IA et MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Bot de télégramme</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Ménage et profils</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Confidentialité et sécurité</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Ordinateur de bureau, Docker et téléphone</a></li></ul></div></div><a class="menu-feat-all" href="features.html">Parcourez toutes les fonctionnalités </a></details></li>
+        <li><a href="benefits.html">Offres</a></li>
+        <li><a href="docs.html">Connaissance</a></li>
+        <li><a href="calculators.html">Calculatrices</a></li>
+          <li><a href="whats-new.html">Quoi de neuf</a></li>
+          <li><a href="privacy-security.html">Confidentialité et sécurité</a></li>
+      </ul>
+      <a class="menu-download" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Télécharger</a>
+      <ul class="menu-more">
+        <li><a href="docs-how-penny-works.html">Comment ça marche</a></li>
+        <li><a href="./#privacy">Confidentialité</a></li>
+        <li><a href="compare.html">Comparez</a></li>
+        <li><a href="install.html">Installer</a></li>
+                <li><a href="help.html">Aide</a></li>
+      </ul>
+      <div class="menu-prefs"><div class="menu-pref"><span aria-hidden="true">Langue</span><div class="lang-switch" role="group" aria-label="Langue" data-lang-control><button type="button" data-lang="auto" hidden>Automatique</button><a data-lang="he" href="../" hreflang="he" lang="he">עברית</a><a data-lang="en" href="../en/" hreflang="en" lang="en">Anglais</a><a data-lang="ru" href="../ru/" hreflang="ru" lang="ru">Русский</a><a data-lang="fr" href="./" hreflang="fr" lang="fr">Français</a></div></div><div class="menu-pref menu-pref-theme"><span aria-hidden="true">Thème</span><div class="theme" role="group" aria-label="Thème" data-theme-control><button type="button" data-set="system" aria-pressed="true" aria-label="Faites correspondre le système" title="Faites correspondre le système"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-set="light" aria-pressed="false" aria-label="Lumière" title="Lumière"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-set="dark" aria-pressed="false" aria-label="Sombre" title="Sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg></button></div></div></div>
+    </nav>
+  </div>
+</header>
+
+    <div class="doors" aria-hidden="true"><div class="door r"><i></i></div><div class="door l"><i></i></div></div>
+
+    <main id="main">
+      <section class="stage" id="top" aria-labelledby="h1">
+        <div class="pin">
+          <h1 id="h1"><span class="wa"><span class="rise">Le coffre-fort financier</span></span> <span class="wb"><span class="rise">pour votre maison</span></span></h1>
+          <p class="mid">Chaque compte, carte et investissement. Un coffre-fort.</p>
+          <canvas class="scene" aria-hidden="true"></canvas>
+          <div class="fallback" aria-hidden="true"><i></i><i></i></div>
+          <div class="hero-foot">
+            <p>Tout l’argent du ménage en une seule image, avec un budget et des prévisions. Les données restent sur votre ordinateur.</p>
+            <div class="cta">
+              <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Téléchargement gratuit<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+              <div class="cta-sub"><a href="https://penny-demo-wdzc.onrender.com/">Essayez la démo en direct</a><span>Windows, macOS et Linux</span><button class="motion" type="button" aria-pressed="false" aria-label="Arrêtez le mouvement sur cette page"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button></div>
+            </div>
+          </div>
+          <div class="screen"><picture><source media="(max-width: 760px)" srcset="../assets/shots/en/m-home.webp" width="563" height="1218"><img src="../assets/shots/en/home.webp" width="1440" height="900" alt="L'écran d'accueil de Penny avec des données de démonstration : ce qui doit rester à la fin du mois, ce qui a été dépensé jusqu'à présent et l'activité récente"></picture></div>
+        </div>
+      </section>
+
+      <section class="banks" id="coverage" aria-labelledby="h-banks">
+        <div class="pin">
+          <h2 id="h-banks">18 banques et sociétés de cartes. Une liste.</h2>
+          <ul class="tiles">
+          <li><img src="../assets/logos/hapoalim.png" width="44" height="44" alt="" loading="lazy"><span>Hapoalim</span></li>
+          <li><img src="../assets/logos/leumi.png" width="44" height="44" alt="" loading="lazy"><span>Léumi</span></li>
+          <li><img src="../assets/logos/discount.png" width="44" height="44" alt="" loading="lazy"><span>Remise</span></li>
+          <li><img src="../assets/logos/mizrahi.png" width="44" height="44" alt="" loading="lazy"><span>Mizrahi Tefahot</span></li>
+          <li><img src="../assets/logos/mercantile.png" width="44" height="44" alt="" loading="lazy"><span>Mercantile</span></li>
+          <li><img src="../assets/logos/fibi.png" width="44" height="44" alt="" loading="lazy"><span>Première Internationale</span></li>
+          <li><img class="wide" src="../assets/logos/otsar.png" width="44" height="44" alt="" loading="lazy"><span>Otsar Ha-Hayal</span></li>
+          <li><img class="wide" src="../assets/logos/pagi.png" width="44" height="44" alt="" loading="lazy"><span>Pagi</span></li>
+          <li><img src="../assets/logos/yahav.png" width="44" height="44" alt="" loading="lazy"><span>Yahav</span></li>
+          <li><img src="../assets/logos/massad.png" width="44" height="44" alt="" loading="lazy"><span>Massad</span></li>
+          <li><img src="../assets/logos/union.png" width="44" height="44" alt="" loading="lazy"><span>Syndicat</span></li>
+          <li><img src="../assets/logos/onezero.png" width="44" height="44" alt="" loading="lazy"><span>UN ZÉRO</span></li>
+          <li><img src="../assets/logos/max.png" width="44" height="44" alt="" loading="lazy"><span>maximum</span></li>
+          <li><img src="../assets/logos/cal.png" width="44" height="44" alt="" loading="lazy"><span>Cal</span></li>
+          <li><img src="../assets/logos/isracard.png" width="44" height="44" alt="" loading="lazy"><span>Isracard</span></li>
+          <li><img src="../assets/logos/amex.png" width="44" height="44" alt="" loading="lazy"><span>American Express</span></li>
+          <li><img src="../assets/logos/behatsdaa.png" width="44" height="44" alt="" loading="lazy"><span>Behatsdaa</span></li>
+          <li><img class="wide" src="../assets/logos/beyahad.png" width="44" height="44" alt="" loading="lazy"><span>Beyahad Bichvilha</span></li>
+          </ul>
+          <p class="after">Les transactions arrivent directement du site de la banque vers votre ordinateur. La banque n'est pas là ? Importez un fichier Excel ou CSV.</p>
+        </div>
+      </section>
+
+      <section class="fees" id="fees" aria-labelledby="h-fees">
+        <div class="wrap">
+          <h2 id="h-fees">Que vous coûtent les frais de gestion ?</h2>
+          <div class="calc">
+            <form>
+              <label for="f-b">Des économies aujourd'hui<output id="o-b" for="f-b">₪300,000</output></label><input id="f-b" type="range" min="50000" max="1500000" step="10000" value="300000">
+              <label for="f-f">Frais annuels sur l'épargne<output id="o-f" for="f-f">0.50%</output></label><input id="f-f" type="range" min="0.05" max="1.05" step="0.01" value="0.5">
+              <label for="f-y">Années jusqu'à la retraite<output id="o-y" for="f-y">25</output></label><input id="f-y" type="range" min="5" max="35" step="1" value="25">
+            </form>
+            <div class="result">
+              <p>Pris sur votre épargne</p>
+              <strong class="lost" dir="ltr">₪90,777</strong>
+              <svg class="curve" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true"><path class="gap"/><path class="gross"/><path class="net"/></svg>
+              <div class="ends"><span>Sans frais <b id="o-g" dir="ltr">₪799,751</b></span><span>Après frais <b id="o-n" dir="ltr">₪708,973</b></span></div>
+            </div>
+          </div>
+          <p class="note">Suppose un rendement annuel de 4 % avant frais et aucun nouveau dépôt. Une illustration seulement, pas un conseil. <a href="calculators.html">Voir les 36 calculatrices</a></p>
+        </div>
+      </section>
+
+      <section class="inside" id="demo" aria-labelledby="h-in">
+        <h2 id="h-in">Qu'y a-t-il à l'intérieur</h2>
+        <div class="stack">
+          <article class="panel p-sort">
+            <div class="panel-copy"><h3>Où est passé l'argent</h3><p>Chaque transaction reçoit un nom clair et une catégorie, et vous pouvez enseigner vos propres règles à l'application.</p><a class="link" href="feature-transactions-rules.html">Transactions et règles<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="sort">
+              <ul>
+              <li style="--i:0"><img src="../assets/logos/shufersal.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Choufersal</b><s aria-hidden="true" dir="ltr">AFFAIRE SHUFERSAL 0342</s></span><em class="c0">Épicerie</em><strong dir="ltr">₪412.30</strong></li>
+              <li style="--i:1"><img src="../assets/logos/paz.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Paix</b><s aria-hidden="true" dir="ltr">JAUNE PAZ TLV 118</s></span><em class="c1">Carburant</em><strong dir="ltr">₪217.47</strong></li>
+              <li style="--i:2"><img src="../assets/logos/super-pharm.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Super-Pharm</b><s aria-hidden="true" dir="ltr">SUPERPHARME 0071</s></span><em class="c2">Pharmacie</em><strong dir="ltr">₪128.60</strong></li>
+              <li style="--i:3"><img src="../assets/logos/netflix.com.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Netflix</b><s aria-hidden="true" dir="ltr">NETFLIX.COM 866</s></span><em class="c3">Abonnements</em><strong dir="ltr">₪54.90</strong></li>
+              <li style="--i:4"><img src="../assets/logos/aroma.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Arôme</b><s aria-hidden="true" dir="ltr">ARÔME IBN GVIROL</s></span><em class="c4">Cafés</em><strong dir="ltr">₪46.00</strong></li>
+              </ul>
+              <div class="split" aria-hidden="true"><i class="c0" style="--i:0;flex:0.48"></i><i class="c1" style="--i:1;flex:0.253"></i><i class="c2" style="--i:2;flex:0.15"></i><i class="c3" style="--i:3;flex:0.064"></i><i class="c4" style="--i:4;flex:0.054"></i></div>
+              <small>Données de démonstration</small>
+            </div>
+          </article>
+          <article class="panel p-left">
+            <div class="panel-copy"><h3>Que reste-t-il ce mois-ci</h3><a class="link" href="feature-budgeting.html">Budget et trackers<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="left">
+              <strong class="big" dir="ltr" data-from="18000" data-to="12106">₪12,106</strong>
+              <div class="gauge" aria-hidden="true"><i></i></div>
+              <ul>
+              <li style="--i:0;--v:0.279"><span>Épicerie</span><b>781 ₪ sur 2 800 ₪</b><u aria-hidden="true"><i></i></u></li>
+              <li style="--i:1;--v:0.171"><span>Restaurants</span><b>154 ₪ sur 900 ₪</b><u aria-hidden="true"><i></i></u></li>
+              <li class="over" style="--i:2;--v:1"><span>Vêtements et chaussures</span><b>1 243 ₪ sur 600 ₪</b><u aria-hidden="true"><i></i></u></li>
+              </ul>
+              <small>Vous avez dépensé 5 894 ₪ sur un budget de 18 000 ₪. Données de démonstration</small>
+            </div>
+          </article>
+          <article class="panel p-next">
+            <div class="panel-copy"><h3>Ce qui vient ensuite</h3><p>Votre solde pour les 90 prochains jours, factures de carte en route incluses. Faites glisser le long de la ligne.</p><a class="link" href="feature-forecasts-insights.html">Prévisions et informations<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="next">
+              <output class="tip" for="day"><b dir="ltr"></b><span></span></output>
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#8fb0ea" stop-opacity=".42"/><stop offset="1" stop-color="#8fb0ea" stop-opacity="0"/></linearGradient></defs><path class="area" fill="url(#g)"/><path class="line"/></svg>
+              <i class="dot" aria-hidden="true"></i>
+              <input id="day" type="range" min="0" max="89" value="21" dir="ltr" aria-label="Jour dans les prévisions">
+              <small>Données de démonstration</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="life" id="life" aria-labelledby="h-life">
+        <div class="wrap">
+          <h2 id="h-life">Pour chaque étape de la vie</h2>
+          <p class="lead">À chaque étape, l'application ouvre une courte liste de ce qui mérite d'être trié maintenant, avec des liens vers les sources officielles.</p>
+          <div class="life-grid">
+            <div class="life-tabs" role="tablist" aria-orientation="vertical" aria-label="Étapes de la vie">
+            <button type="button" role="tab" id="lt-single" aria-controls="lp-single" aria-selected="true">Tout seul</button>
+            <button type="button" role="tab" id="lt-couple" aria-controls="lp-couple" aria-selected="false" tabindex="-1">Couples</button>
+            <button type="button" role="tab" id="lt-parents" aria-controls="lp-parents" aria-selected="false" tabindex="-1">Parents</button>
+            <button type="button" role="tab" id="lt-lone" aria-controls="lp-lone" aria-selected="false" tabindex="-1">Parents célibataires</button>
+            <button type="button" role="tab" id="lt-freelance" aria-controls="lp-freelance" aria-selected="false" tabindex="-1">Indépendants</button>
+            <button type="button" role="tab" id="lt-retire" aria-controls="lp-retire" aria-selected="false" tabindex="-1">À l’approche de la retraite</button>
+            </div>
+            <div class="life-cards">
+            <div class="life-card" role="tabpanel" id="lp-single" aria-labelledby="lt-single">
+              <h3>Un seul revenu permet de conserver la maison</h3>
+              <ul><li>Ouvrir un fonds d’urgence : il n’y a pas de deuxième revenu sur lequel s’appuyer</li><li>Vérifiez que vous disposez d'une couverture invalidité, dans la pension ou dans un contrat</li><li>Nommer les bénéficiaires de pension et d’assurance</li><li>Choisissez un objectif qui n'appartient qu'au vôtre</li></ul>
+              <a class="link" href="calculators/emergency.html">Calculateur de fonds d'urgence<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-couple" aria-labelledby="lt-couple">
+              <h3>Deux comptes, une photo</h3>
+              <ul><li>Asseyez-vous ensemble autour de l'image de l'argent complet</li><li>Décider : conjoint, séparé ou mixte</li><li>Ouvrez un objectif de mariage si vous en planifiez un</li><li>Mettre à jour les bénéficiaires sur la pension et l'assurance</li></ul>
+              <a class="link" href="feature-household-profiles.html">Ménage et profils<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-parents" aria-labelledby="lt-parents">
+              <h3>De la naissance à l'argent de poche</h3>
+              <ul><li>Vérifiez l'allocation de naissance et l'indemnité de maternité</li><li>Assurez-vous que l'allocation familiale arrive</li><li>Mettez de l'argent de côté pour les camps de septembre et d'été</li><li>D'accord sur l'argent de poche régulier</li></ul>
+              <a class="link" href="learn-kids-savings.html">Épargner pour les enfants<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-lone" aria-labelledby="lt-lone">
+              <h3>Le contrôle des droits répertorie ce qui mérite d'être vérifié</h3>
+              <ul><li>Bourse d'études pour parents isolés</li><li>Allocation de travail plus élevée</li><li>Réduction de la taxe foncière (arnona)</li><li>Priorité garderie</li></ul>
+              <a class="link" href="calculators/rights.html">Ouvrir le contrôle des droits<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-freelance" aria-labelledby="lt-freelance">
+              <h3>L'entreprise à part, la maison à part</h3>
+              <ul><li>Séparer les dépenses professionnelles et domestiques</li><li>Mettez de côté la TVA et les taxes sur chaque paiement</li><li>Payez-vous un « salaire » stable</li><li>Construisez un coussin pour les mois lents</li></ul>
+              <a class="link" href="docs-splitting-and-business.html">Fractionnement et affaires<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-retire" aria-labelledby="lt-retire">
+              <h3>Sachez à l'avance ce qui arrivera chaque mois</h3>
+              <ul><li>Téléchargez le rapport du centre d'échange et découvrez toutes les économies</li><li>Comparez les frais de gestion</li><li>Vérifiez votre âge de la retraite</li><li>Estimez ce dont vous aurez besoin chaque mois</li></ul>
+              <a class="link" href="docs-retirement-tools.html">Outils de retraite<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="h-priv">
+        <div class="pin">
+          <div class="wrap">
+            <h2 id="h-priv" class="lit">Vos transactions, budgets et soldes sont conservés sur votre ordinateur, dans un seul fichier. Les mots de passe bancaires sont cryptés et envoyés uniquement sur le site propre de la banque.</h2>
+            <p>Le nombre d'utilisations (un ID d'installation aléatoire) et la vérification des mises à jour sont activés par défaut, et vous pouvez les désactiver tous les deux. <a href="privacy-security.html">Tout ce qui quitte votre ordinateur et quand</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="price" id="price" aria-labelledby="h-price">
+        <div class="wrap">
+          <h2 id="h-price"><span class="sr">0 ₪ par an, pour tout le foyer</span><span class="zero" dir="ltr" aria-hidden="true">₪<span class="n">0</span></span></h2>
+          <div class="price-side">
+            <p class="lead">Par an, pour tout le foyer. Pas d'abonnement, pas de carte de crédit et pas d'inscription.</p>
+            <ul class="prices">
+            <li style="--v:1"><span>Se lever</span><i></i><b dir="ltr">₪528</b></li>
+            <li style="--v:0.928"><span>Moneytor Premium</span><i></i><b dir="ltr">₪490</b></li>
+            <li style="--v:0.663"><span>FamilyBiz Premium</span><i></i><b dir="ltr">₪349.90</b></li>
+            <li style="--v:0.377"><span>Rasage Pro</span><i></i><b dir="ltr">₪199</b></li>
+            <li class="us" style="--v:0"><span>Penny</span><i></i><b dir="ltr">₪0</b></li>
+            </ul>
+            <p class="note">Prix par an, vérifié le 22 novembre 2026 par rapport à la grille tarifaire de chaque service. Certains d’entre eux proposent également un forfait gratuit. <a href="compare.html">Voir le comparatif complet</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="close" id="start" aria-labelledby="h-close">
+        <div class="pin">
+          <div class="half r" aria-hidden="true"><i></i></div>
+          <div class="half l" aria-hidden="true"><i></i></div>
+          <div class="close-in">
+            <h2 id="h-close">Votre argent. Votre ordinateur.</h2>
+            <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Téléchargement gratuit<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            <p>Open source sous licence MIT. <a href="https://github.com/Sergey-Bar/Penny">Coder sur GitHub</a></p>
+            <ul class="proof" data-gh-stats aria-label="Penny en chiffres">
+              <li><a href="https://github.com/Sergey-Bar/Penny/releases"><b data-gh="downloads">447</b> <span>téléchargements</span></a></li>
+              <li><a href="about.html#contributors"><b data-gh="contributors">9</b> <span>contributeurs</span></a></li>
+              <li><a href="privacy.html"><b data-usage="households30d" data-early>accès anticipé</b> <span>ménages actifs (30 jours)</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-brand">
+          <a class="brand" href="./"
+            ><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a
+          >
+          <p>Tout l’argent du ménage, en une seule image. Open source sous licence MIT.</p>
+          <a href="../" hreflang="he" lang="he">עברית</a>
+        </div>
+        <div class="foot-usage">
+          <ul class="repo-activity usage-facts" aria-label="Penny en chiffres">
+            <li><b data-usage="installsTotal" data-early>accès anticipé</b> <span>installations (13 mois)</span></li>
+            <li><b data-usage="households7d" data-early>accès anticipé</b> <span>actif cette semaine</span></li>
+          </ul>
+          <p class="usage-note">
+            Les décomptes proviennent d'installations qui partagent le décompte d'utilisation (un ID d'installation aléatoire, non lié à votre nom). Éteignez-le avec un seul interrupteur
+            <a href="privacy.html">Paramètres → Confidentialité</a>. Dès
+            <time data-usage-asof datetime="2026-12-22">2026-12-22</time>.
+          </p>
+        </div>
+        <nav class="foot-cols" aria-label="Pied de page">
+          <details class="foot-col" open>
+            <summary role="heading" aria-level="2">Caractéristiques</summary>
+            <ul>
+              <li><a href="feature-bank-sync.html">Synchronisation bancaire et carte</a></li>
+              <li><a href="feature-import-files.html">Fichiers et importation</a></li>
+              <li><a href="feature-budgeting.html">Budgets et trackers</a></li>
+              <li><a href="feature-pension-savings.html">Pension et épargne</a></li>
+              <li><a href="feature-telegram-bot.html">Bot de télégramme</a></li>
+              <li><a href="feature-privacy-security.html">Confidentialité et sécurité</a></li>
+              <li><a href="features.html">Toutes les fonctionnalités</a></li>
+            </ul>
+          </details>
+          <details class="foot-col" open>
+            <summary role="heading" aria-level="2">Produit</summary>
+            <ul>
+              <li>
+                <a
+                  href="install.html"
+                  data-download-open
+                  aria-haspopup="dialog"
+                  aria-controls="download-dialog"
+                  >Téléchargez et installez</a
+                >
+              </li>
+              <li><a href="docs-how-penny-works.html">Comment ça marche</a></li>
+              <li><a href="compare.html#limits">Ce qui manque encore</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </details>
+          <details class="foot-col" open>
+            <summary role="heading" aria-level="2">Ressources</summary>
+            <ul>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="help.html">Aide et ressources</a></li>
+              <li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li>
+              <li><a href="https://github.com/Sergey-Bar/Penny">Source ouverte</a></li>
+              <li><a href="about.html#contributors">Contributeurs</a></li>
+              <li><a href="about.html#architecture">Sous le capot</a></li>
+              <li>
+                <a href="https://github.com/Sergey-Bar/Penny/releases">Versions et modifications</a>
+              </li>
+              <li>
+                <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md"
+                  >Guide d'installation complet</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md"
+                  >Connecter un agent IA (MCP)</a
+                >
+              </li>
+              <li><a href="https://github.com/Sergey-Bar/Penny/issues">Signaler un problème</a></li>
+            </ul>
+          </details>
+          <details class="foot-col" open><summary role="heading" aria-level="2">Confiance et juridique</summary><ul><li><a href="trust.html">Centre de confiance</a></li><li><a href="privacy.html">Confidentialité</a></li><li><a href="cookies.html">Biscuits</a></li><li><a href="terms.html">Conditions</a></li><li><a href="disclaimer.html">Statut juridique</a></li><li><a href="risk.html">Risque</a></li><li><a href="security.html">Sécurité</a></li><li><a href="privacy-security.html">Confidentialité et sécurité</a></li><li><a href="accessibility.html">Accessibilité</a></li><li><a href="privacy-rights.html#choices">Droits à la vie privée</a></li><li><a href="subprocessors.html">Sous-traitants</a></li></ul></details><details class="foot-col" open><summary role="heading" aria-level="2">Projet</summary><ul><li><a href="verify.html">Vérifier un téléchargement</a></li><li><a href="whats-new.html">Quoi de neuf</a></li><li><a href="roadmap.html">Feuille de route</a></li><li><a href="about.html">À propos</a></li><li><a href="contact.html">Contacter</a></li><li><a href="licenses.html">Licences</a></li></ul></details>
+        </nav>
+        <nav class="foot-compare" aria-labelledby="foot-compare-title">
+          <h2 id="foot-compare-title">Comparez</h2>
+          <ul>
+            <li><a href="compare-riseup.html">Se lever</a></li>
+            <li><a href="compare-shavve.html">Raser</a></li>
+            <li><a href="compare-moneytor.html">Moneytor</a></li>
+            <li><a href="compare-bank-app.html">Application bancaire</a></li>
+            <li><a href="compare-excel.html">Exceller</a></li>
+            <li><a href="compare.html">Toutes les comparaisons</a></li>
+          </ul>
+        </nav>
+        <div class="foot-bar">
+          <p class="foot-legal">© 2026 Penny · Open source sous licence MIT</p>
+          <p class="disclaimer">
+            Pas de conseils financiers. Penny est un logiciel que vous exécutez vous-même, pas un logiciel financier agréé service de renseignements.
+          </p>
+          <ul class="foot-contact">
+            <li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li>
+            <li>
+              <a href="https://github.com/Sergey-Bar/Penny/issues">Questions et rapports de bogues</a>
+            </li>
+            <li>
+              <a href="https://t.me/+BVmk9Ai6pwUxNGRk" target="_blank" rel="noopener noreferrer">Communauté de télégrammes</a>
+            </li>
+            <li>
+              <a href="https://discord.gg/uazs6VBD8" target="_blank" rel="noopener noreferrer">Communauté Discorde</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+<dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title"><div class="download-head"><div><div class="download-title"><h2 id="download-title" tabindex="-1" autofocus>Télécharger Penny</h2><bdi class="download-ver" dir="ltr" data-release-version>Dernier</bdi></div><p>Choisissez une version pour votre ordinateur.</p></div><button type="button" class="tests-close download-close" data-download-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="download-options"><a class="download-option" data-os="win" data-arch="x64" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg></span><span class="download-copy"><b>Fenêtres</b><small>Installateur</small></span><bdi class="download-ext" dir="ltr">.exe</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="arm64" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Pomme Silicium</span></b><small>M1 et plus récent</small></span><bdi class="download-ext" dir="ltr">.tar.gz</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="x64" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Intel</span></b><small>Mac avec un processeur Intel</small></span><bdi class="download-ext" dir="ltr">.tar.gz</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="linux" data-arch="x64" data-download-file="linux" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg></span><span class="download-copy"><b>Linux</b><small>Installateur</small></span><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></div><div class="download-foot"><a class="btn btn-ghost" href="install.html">Instructions d'installation complètes</a><span class="download-links"><a class="download-all" data-download-file="checksums" href="https://github.com/Sergey-Bar/Penny/releases/latest">Sommes de contrôle <bdi dir="ltr">SHA-256</bdi></a><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases">Toutes les versions sur GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></span></div></dialog>
+
+    <script type="module" src="../assets/site-chrome.js?v=4"></script>
+    <script type="module" src="../theme.js?v=0.5.0-29"></script>
+    <script type="module" src="../site.js?v=1.3.0"></script>
+    <script type="module" src="../gh-stats.js?v=7"></script>
+    <script type="module" src="../usage-stats.js?v=1"></script>
+    <script type="module" src="../assets/site-home.js?v=1"></script>
+  </body>
+</html>

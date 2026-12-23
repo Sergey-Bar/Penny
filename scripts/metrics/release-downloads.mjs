@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Internal download counts from GitHub release assets. Not published on the site.
+ * Internal thin-installer download counts from GitHub release assets. Not published on the site.
  * Downloads are downloads, not installs: re-downloads, CI runs and mirrors all count.
  *
  *   node scripts/metrics/release-downloads.mjs [--json] [--write] [--out=path]
  */
 import fs from "node:fs";
 import path from "node:path";
+import { isThinInstallerAsset } from "../release/assets.mjs";
 
 const REPO = "Sergey-Bar/Penny";
 const DEFAULT_OUT = path.join("docs", "metrics", "release-downloads.md");
@@ -33,7 +34,9 @@ async function fetchReleases() {
 }
 
 const downloads = (release) =>
-  (release.assets ?? []).reduce((sum, asset) => sum + (Number(asset.download_count) || 0), 0);
+  (release.assets ?? [])
+    .filter((asset) => isThinInstallerAsset(asset.name))
+    .reduce((sum, asset) => sum + (Number(asset.download_count) || 0), 0);
 
 const snapshot = (releases) => {
   const rows = releases.map((release) => ({
@@ -44,6 +47,7 @@ const snapshot = (releases) => {
     assets: (release.assets ?? []).map((asset) => ({
       name: asset.name,
       downloads: Number(asset.download_count) || 0,
+      thinInstaller: isThinInstallerAsset(asset.name),
     })),
   }));
   return {
@@ -56,8 +60,9 @@ const snapshot = (releases) => {
 
 function markdown(data) {
   const caveat =
-    "> Downloads are downloads, not installs. Re-downloads, CI runs and mirrors all count.\n" +
-    "> These numbers are internal reporting only and are not published on the website.\n";
+    "> Downloads count the thin installer assets only. Components, manifests, checksums, source archives\n" +
+    "> and legacy installers are excluded. Downloads are downloads, not installs: re-downloads, CI runs\n" +
+    "> and mirrors all count. These numbers are internal reporting only and are not published on the website.\n";
   const table = [
     "| Release | Published | Downloads |",
     "| --- | --- | ---: |",

@@ -185,3 +185,25 @@ adds its threat and test here before it ships.
   throwaway database are separate checks. Wrong key or any modified byte fails closed.
 - **Databases**: validated inputs are bound as $n; request values are never interpolated into SQL;
   money stays `numeric`/bigint. The hygiene gate blocks SQLite imports and ad-hoc pools in v3.
+
+## 11. Companion mobile app (2026-12-22)
+
+- The companion is read-only over Tailscale Serve (`proxy` mode). There is no Penny relay, cloud
+  account, push service, SSE/WebSocket or write queue.
+- Snapshot responses are closed-schema aggregates: amounts as decimal strings per currency with no
+  cross-currency addition, month totals, goals and alert counts. Free text and identifiers are
+  forbidden by contract tests.
+- Signed companion requests bind method, canonical path+query, body hash, timestamp and a one-time
+  nonce (`device_request_nonces`) to defeat replay. Scope is `companion:read` only; there is no
+  `sync:write` or admin scope for companion tokens.
+- The app-lock is never bypassed: a locked Core returns `423 core_locked` for pairing, token refresh
+  and snapshot. There is no remote unlock and the device key never decrypts Core data.
+- Refresh tokens rotate on every use; reuse revokes the family. Revocation from desktop blocks the
+  next request immediately, but deleting cached data on a stolen offline phone is best-effort until
+  it connects.
+- On-device: access token in memory, refresh token and Ed25519 private key in OS secure storage,
+  encrypted SQLCipher cache with a SecureStore key, biometric/passcode lock after a background
+  timeout, blurred app-switcher screen, best-effort screen capture protection, strict ATS and no
+  cleartext traffic, no analytics/crash SDK, no location/contacts/notification permissions.
+- A rooted/jailbroken device is out of scope for secrecy; the Ed25519 key is not guaranteed to be
+  hardware-bound on every device.

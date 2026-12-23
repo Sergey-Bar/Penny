@@ -332,7 +332,7 @@ describe("generated documentation site", () => {
       expect(sitemap).not.toContain(`/calculator-${calculator.id}.html`);
     }
     expect(sitemap.match(/<loc>[^<]*\/calculators\/[^<]+\.html<\/loc>/g)?.length).toBe(
-      CALCULATORS.length * 3,
+      CALCULATORS.length * 4,
     );
   });
 

@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 351 |
-| API methods | DELETE 73 · GET 247 · PATCH 37 · POST 175 · PUT 29 |
+| API route files | 355 |
+| API methods | DELETE 73 · GET 248 · PATCH 37 · POST 178 · PUT 29 |
 | Pages | 141 |
 | Thin redirect pages | 17 |
 | Navigation hrefs | 51 |
@@ -376,7 +376,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 138 |
+| `/api/v3` | 142 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -607,6 +607,10 @@ routes that expose more than one method.
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
 | `/api/v3/categories/budget-modes` | PUT |
+| `/api/v3/companion/challenges` | POST |
+| `/api/v3/companion/pair` | POST |
+| `/api/v3/companion/snapshot` | GET |
+| `/api/v3/companion/token` | POST |
 | `/api/v3/credit-scores` | GET, POST |
 | `/api/v3/credit-scores/[id]` | DELETE |
 | `/api/v3/currencies` | GET |

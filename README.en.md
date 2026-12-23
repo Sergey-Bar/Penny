@@ -51,11 +51,11 @@ Also: 36 calculators (mortgage, tax credit points, rent vs. buy), household prof
 
 **Easiest, the desktop app:**
 
-1. Download the Windows installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it. On macOS, use source or Docker until the published DMG passes a real-Mac smoke; the DMGs are unsigned and unverified.
+1. Download the thin installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it (Windows `.exe`; Linux/macOS `.tar.gz`). On macOS, use source or Docker until the unsigned thin installer is signed/notarized and passes a real-Mac smoke.
 2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
 3. That's it. From here your transactions update every day.
 
-On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps and how to check `SHA256SUMS.txt` are in [docs/install.md](docs/install.md).
+The desktop app updates itself on Windows, Linux and macOS. The Windows and Linux installers are unsigned, so the system may warn you on first launch; the steps and how to check `SHA256SUMS.txt` are in [docs/install.md](docs/install.md).
 
 **Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
 
@@ -140,7 +140,7 @@ The details: [docs/security.md](docs/security.md).
 
 **Do I need AI?** No. Sorting, budgets and forecasts work without it. AI (Claude, or a local Ollama model) only improves sorting and answers free-form questions.
 
-**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; 3.0.5 is the current patch. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The Windows installer includes an embedded cluster; macOS stays source/Docker until its binaries are verified. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
+**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; 3.0.5 is the current patch. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The thin desktop installer ships an embedded PostgreSQL cluster per platform; macOS stays source/Docker until its binaries are verified and signed/notarized. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
 
 More answers in the [FAQ](https://sergey-bar.github.io/Penny/en/faq.html) and the [guides](https://sergey-bar.github.io/Penny/en/guides.html).
 

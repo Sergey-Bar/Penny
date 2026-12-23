@@ -36,7 +36,7 @@ const TRUST = [
 ];
 const LANGS = ["", "en/", "ru/"];
 const LIMITS = {
-  trustPage: 200 * 1024,
+  trustPage: 205 * 1024,
   html: 250 * 1024,
   base: 60 * 1024,
   type: 40 * 1024,

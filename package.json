@@ -12,7 +12,7 @@
     "predev": "npm run security:deps",
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "demo": "node scripts/demo.mjs",
-    "site:build": "node scripts/site/build-pages.mjs && node scripts/site/build-calculators.mjs && node scripts/site/build-trust.mjs && node scripts/site/translate-ru.mjs",
+    "site:build": "node scripts/site/build-pages.mjs && node scripts/site/build-calculators.mjs && node scripts/site/build-trust.mjs && node scripts/site/translate-ru.mjs && node scripts/site/translate-fr.mjs",
     "site:trust": "node scripts/site/build-trust.mjs",
     "site:og": "node scripts/site/build-og.mjs",
     "video:check": "node scripts/video/check.mjs",
@@ -193,7 +193,9 @@
     "test:backend:chaos": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/backup.test.ts tests/v3/readiness.test.ts tests/v3/route-authz.test.ts tests/v3/device-auth.test.ts tests/v3/rls-introspection.test.ts",
     "v3:worker": "tsx src/server/v3/workers/run.ts",
     "test:backend": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/idempotency.test.ts tests/v3/concurrency.test.ts tests/v3/route-authz.test.ts tests/v3/rls-introspection.test.ts tests/v3/jobs.test.ts tests/v3/backup.test.ts tests/v3/device-auth.test.ts tests/v3/readiness.test.ts",
-    "e2e:v3": "playwright test --config playwright.v3.config.ts"
+    "e2e:v3": "playwright test --config playwright.v3.config.ts",
+    "translate:fr": "node scripts/site/translate-fr.mjs --fetch",
+    "check:fr": "node scripts/qa/check-fr.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

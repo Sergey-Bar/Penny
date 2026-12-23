@@ -156,3 +156,12 @@ Verify with `ss -ltnp` and `tailscale serve status` that nothing is published.
 - A stolen Access session still needs the app-lock session.
 - A stolen database file is SQLCipher-encrypted, but whoever also gets `data/.db-key` can decrypt it; the app lock keeps only the credential key wrapped while locked and is not a substitute for LUKS or full-disk encryption. Cloudflare can see request metadata and, because it terminates TLS, the request content in transit. It does not receive the database or the key.
 - Tailscale sees connection metadata; WireGuard encrypts traffic, and Serve terminates TLS on the server.
+
+## Companion mobile app
+
+The native companion app (ADR 0011) connects only through Tailscale Serve in `proxy` mode on the
+configured `https://<host>.ts.net` MagicDNS host with a non-empty user allowlist. Cloudflare Access
+(`named`) and LAN access are not supported for companion pairing; the challenge route refuses to
+issue a QR payload unless the effective remote mode is `proxy`. Tailscale Serve still verifies the
+`Tailscale-Headers-Info` marker and `Tailscale-User-Login` allowlist before any companion route
+runs, and the companion routes perform their own Ed25519 device authentication and app-lock check.

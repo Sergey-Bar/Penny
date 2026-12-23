@@ -515,7 +515,7 @@ export async function disablePlatformTwoFactor(client: SqlClient, userId: number
   );
 }
 
-export type PlatformSecondFactorResult = "totp" | "recovery" | "invalid";
+type PlatformSecondFactorResult = "totp" | "recovery" | "invalid";
 
 /** Checks a TOTP code (rejecting replay of the last step) or consumes one recovery code. */
 export async function verifyPlatformSecondFactor(

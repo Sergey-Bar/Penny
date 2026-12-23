@@ -420,13 +420,13 @@ export const PAGES = [
     guides: ["install-step-by-step", "remote-access-and-self-host"],
     he: {
       title: "איפה Penny רצה",
-      desc: "מתקין Windows עם עדכון עצמי, macOS דרך source או Docker עד אימות ה-DMG, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.",
+      desc: "מתקין דק ל-Windows, Linux ו-macOS עם עדכון עצמי, macOS דרך source או Docker עד חתימה/notarization ואימות של המתקין הדק, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.",
       h1: "איפה Penny רצה: Desktop, שירות, Docker וטלפון.",
       lead: "אותה אפליקציה רצה במספר אריזות. הבחירה תלויה במערכת ההפעלה, בשאלה אם המחשב דלוק תמיד, ובמידת הבידוד שאתם רוצים.",
       sections: [
         {
           h: "אפליקציית Desktop",
-          p: "ב-Windows מתקינים את קובץ ההתקנה ופותחים את האפליקציה; יש עדכון עצמי והנתונים נשמרים בתיקיית האפליקציה. ב-macOS עובדים דרך source או Docker עד שה-DMG יעבור בדיקת חומרה אמיתית; ה-DMG מפורסם אבל אינו חתום ואינו מאומת.",
+          p: "ב-Windows מתקינים את קובץ ההתקנה ופותחים את האפליקציה; יש עדכון עצמי והנתונים נשמרים בתיקיית האפליקציה. ב-macOS עובדים דרך source או Docker עד שהמתקין הדק יחתם, יאושר ויעבור בדיקת חומרה אמיתית; הוא אינו חתום ואינו מאומת.",
         },
         {
           h: "שירות מקומי",
@@ -462,7 +462,7 @@ export const PAGES = [
       faq: [
         [
           "מה מומלץ לרוב המשתמשים?",
-          "מתקין Desktop ב-Windows; ב-macOS source או Docker עד אימות ה-DMG.",
+          "מתקין דק ל-Windows, Linux ו-macOS; ב-macOS source או Docker עד חתימה/notarization ואימות של המתקין הדק.",
         ],
         ["Docker שומר נתונים אחרי עדכון?", "כן, ב-volume penny-data. מחיקת ה-volume מוחקת אותם."],
         ["אפשר להשתמש מהטלפון?", "כן, ברשת הביתית עם קוד גישה. לגישה מהאינטרנט יש remote access."],
@@ -476,13 +476,13 @@ export const PAGES = [
     },
     en: {
       title: "Where Penny runs",
-      desc: "Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.",
+      desc: "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker while the thin installer is unsigned until the thin installer is signed/notarized, an auto-start service, Docker, and a phone on the home network as a PWA.",
       h1: "Where Penny runs: Desktop, service, Docker and phone.",
       lead: "The same app runs in several packages. The choice depends on the operating system, whether the computer is always on, and how much isolation you want.",
       sections: [
         {
           h: "Desktop app",
-          p: "On Windows, run the installer and open the app; it self-updates and the data stays in the app's folder. On macOS, use source or Docker until the published DMG passes a real-Mac smoke; the DMG is unsigned and unverified.",
+          p: "Download the thin installer for Windows, Linux or macOS, run it and open the app; it self-updates and the data stays in the app's folder. On macOS, use source or Docker until the thin installer is signed/notarized and passes a real-Mac smoke; it is unsigned and unverified.",
         },
         {
           h: "Local service",
@@ -518,7 +518,7 @@ export const PAGES = [
       faq: [
         [
           "What is best for most people?",
-          "The Windows desktop installer; on macOS use source or Docker until the DMG is verified.",
+          "The Windows desktop installer; on macOS use source or Docker until the thin installer is signed/notarized.",
         ],
         [
           "Does Docker keep data after an update?",

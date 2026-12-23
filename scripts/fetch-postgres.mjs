@@ -31,6 +31,15 @@ function assetsFor(hostPlatform, hostArch) {
       },
     ];
   }
+  if (hostPlatform === "linux" && (hostArch === "x64" || hostArch === "arm64")) {
+    const triple = hostArch === "x64" ? "x86_64-unknown-linux-gnu" : "aarch64-unknown-linux-gnu";
+    return [
+      {
+        asset: `postgresql-${VERSION}-${triple}.tar.gz`,
+        dest: path.join(target, `linux-${hostArch}`),
+      },
+    ];
+  }
   throw new Error(
     `No pinned PostgreSQL binary for ${hostPlatform}-${hostArch}. Add one in fetch-postgres.mjs.`,
   );
