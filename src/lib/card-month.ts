@@ -86,11 +86,18 @@ export function nextChargeDate(cycle: CardCycle, today: string): string {
       );
 }
 
+const numeric = (value: unknown): number => {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return Number.NaN;
+};
+
 /** A cycle is valid when the day is real and the posting delay is plausible. */
 export function parseCardCycle(raw: unknown): CardCycle | string {
   const body = (raw ?? {}) as Record<string, unknown>;
-  const chargeDay = Number(body.chargeDay);
-  const postingDays = Number(body.postingDays ?? 0);
+  const chargeDay = numeric(body.chargeDay);
+  const postingDays =
+    body.postingDays === undefined || body.postingDays === null ? 0 : numeric(body.postingDays);
   if (!Number.isInteger(chargeDay) || chargeDay < 1 || chargeDay > 28)
     return "chargeDay must be 1-28";
   if (!Number.isInteger(postingDays) || postingDays < 0 || postingDays > 30)
