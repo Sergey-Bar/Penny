@@ -2764,8 +2764,8 @@
     "tab_ahead": "À venir",
     "tab_recurring": "Débits récurrents",
     "tab_tags": "Étiquettes",
-    "tab_back": "Retour à l'aperçu",
-    "tab_recap": "Récapitulatif"
+    "tab_recap": "Récapitulatif",
+    "tab_back": "Retour à l'aperçu"
   },
   "investments": {
     "title": "Investissements",
@@ -9683,7 +9683,8 @@
     "settingsPrivacy": "Verrouillage de l’application, statistiques d’utilisation et recherche de mises à jour",
     "community": "Communauté",
     "communityTelegram": "Telegram",
-    "communityDiscord": "Discord"
+    "communityDiscord": "Discord",
+    "audit": "Historique des actions"
   },
   "v3SetupWizard": {
     "title": "Configurer Penny",
@@ -10130,5 +10131,27 @@
     "stage_body": "La page Étapes de vie propose une courte liste pour chaque période : études, couple, enfants, logement et retraite.",
     "stage_for": "Pour vous en ce moment : {stage}",
     "stageLink": "Voir toutes les étapes"
+  },
+  "v3Audit": {
+    "title": "Historique des actions",
+    "subtitle": "Qui a modifié quoi : approbations, brouillons, exports, actions de l’IA et paramètres, du plus récent au plus ancien. Seuls les administrateurs du foyer peuvent l’ouvrir.",
+    "setup": "Connectez PostgreSQL pour voir l’historique des actions.",
+    "forbiddenTitle": "Réservé aux administrateurs",
+    "forbiddenHint": "Demandez à un administrateur du foyer d’ouvrir l’historique des actions.",
+    "filterLabel": "Type d’action",
+    "filterAll": "Toutes les actions",
+    "filterData": "Données et export",
+    "filterMcp": "Actions MCP",
+    "filterAi": "IA (Pip)",
+    "filterSettings": "Paramètres",
+    "loading": "Chargement de l’historique…",
+    "error": "Impossible de charger l’historique des actions.",
+    "retry": "Réessayer",
+    "empty": "Aucune action correspondante pour le moment.",
+    "actor": "Auteur",
+    "entity": "Élément",
+    "details": "Détails",
+    "loadMore": "Charger les actions plus anciennes",
+    "loadingMore": "Chargement…"
   }
 }

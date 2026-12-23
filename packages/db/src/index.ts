@@ -171,6 +171,13 @@ export {
 } from "./repositories/payees";
 export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./repositories/currencies";
 export {
+  AUDIT_ACTION_PREFIX,
+  listWorkspaceAudit,
+  type AuditEntry,
+  type AuditPage,
+  type AuditQuery,
+} from "./repositories/audit";
+export {
   getAppSettings,
   getProfileName,
   saveAiProviderConfig,
