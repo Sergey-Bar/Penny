@@ -333,6 +333,7 @@ export function PipPanel({
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let settled = false;
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -343,6 +344,7 @@ export function PipPanel({
         const line = frame.split("\n").find((row) => row.startsWith("data: "));
         if (!line) continue;
         const event = JSON.parse(line.slice(6)) as PipStreamEvent;
+        settled ||= event.type === "done" || event.type === "error";
         if (event.type === "meta") {
           setThreadId(event.threadId);
         } else if (event.type === "tool") {
@@ -379,6 +381,8 @@ export function PipPanel({
         }
       }
     }
+    // A connection cut midway must not leave the chat, and the bar with it, waiting forever.
+    if (!settled) throw new Error("stream ended early");
   }
 
   async function send(question: string) {

@@ -30,7 +30,7 @@ vi.mock("next/navigation", () => ({
 
 function mount({
   demo = false,
-  status = Promise.resolve({ enabled: false }) as Promise<object>,
+  statuses = [Promise.resolve({ enabled: false })] as Promise<object>[],
 } = {}) {
   const asked: string[] = [];
   stubFetch(async (input, init) => {
@@ -41,7 +41,9 @@ function mount({
       const sentence = `Answer to ${question}`;
       return jsonResponse({ source: "rules", sentence, numbers: [], rows: [] });
     }
-    if (url.includes("/api/pip/status")) return jsonResponse(await status);
+    if (url.includes("/api/pip/status"))
+      // One answer per caller (the bar, then the panel); the last one repeats.
+      return jsonResponse(await (statuses.length > 1 ? statuses.shift() : statuses[0]));
     if (url.includes("/api/pip/chat")) {
       asked.push(`pip: ${(JSON.parse(String(init?.body)) as { message: string }).message}`);
       return new Response("");
@@ -88,7 +90,7 @@ describe("BottomBar", () => {
 
   it("waits to learn whether the assistant is on before sending a question anywhere", async () => {
     let answer = (_: object) => {};
-    const asked = mount({ status: new Promise<object>((resolve) => (answer = resolve)) });
+    const asked = mount({ statuses: [new Promise<object>((resolve) => (answer = resolve))] });
     type("How much did I spend on food?");
     enter();
     enter();
@@ -97,6 +99,24 @@ describe("BottomBar", () => {
     expect(field()).toHaveValue("How much did I spend on food?");
     await act(async () => answer({ enabled: true }));
     await waitFor(() => expect(asked).toEqual(["pip: How much did I spend on food?"]));
+  });
+
+  it("keeps a second question back until the panel has sent the first", async () => {
+    let answer = (_: object) => {};
+    const panel = new Promise<object>((resolve) => (answer = resolve));
+    const asked = mount({ statuses: [Promise.resolve({ enabled: true }), panel] });
+    // The bar knows the assistant is on; the panel it opens is still loading its own status.
+    await screen.findByText(en.bottomBar.connectAi);
+    type("First question?");
+    enter();
+    await waitFor(() => expect(field()).toHaveValue(""));
+    type("Second question?");
+    enter();
+    await act(() => Promise.resolve());
+    expect(asked).toEqual([]);
+    expect(field()).toHaveValue("Second question?");
+    await act(async () => answer({ enabled: true }));
+    await waitFor(() => expect(asked).toEqual(["pip: First question?"]));
   });
 
   it("opens the page behind each + item", async () => {
