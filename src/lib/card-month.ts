@@ -3,7 +3,7 @@
  * made in. The billing cycle is defined by the card's charge day and the posting delay, so the
  * budget month, the statement and the cash-flow forecast all agree on where a charge lands.
  */
-import { addDays, addMonths, monthKey, monthDate } from "./dates";
+import { addDays, addMonths, isCalendarDate, monthKey, monthDate } from "./dates";
 
 export interface CardCycle {
   /** Day of month the card is charged, 1..28. */
@@ -57,7 +57,7 @@ export function cardMonthTotals(
 ): { month: string; total: number; count: number }[] {
   const map = new Map<string, { month: string; total: number; count: number }>();
   for (const purchase of purchases) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(purchase.date) || !Number.isFinite(purchase.amount)) continue;
+    if (!isCalendarDate(purchase.date) || !Number.isFinite(purchase.amount)) continue;
     const month = cardBillingMonth(purchase.date, cycle);
     const found = map.get(month) ?? { month, total: 0, count: 0 };
     found.total += purchase.amount;

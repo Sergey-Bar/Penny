@@ -6,6 +6,7 @@
  * updates the matched policy and never duplicates it. Policy numbers are stored and displayed
  * masked to the last four digits; the full number is never exported.
  */
+import { isCalendarDate } from "./dates";
 import { POLICY_KINDS, type InsurancePolicy } from "./types";
 import { splitCsvLine } from "./pension-clearing";
 import { readXlsxWorkbook } from "./xlsx";
@@ -41,7 +42,6 @@ const KIND_ALIASES: Record<RegistryPolicyKind, string[]> = {
   other: ["other", "אחר", "כללי"],
 };
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const text = (value: unknown, max: number): string | null =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
@@ -72,8 +72,7 @@ function registryKind(value: unknown): RegistryPolicyKind | null {
 
 function date(value: unknown): string | null {
   const raw = text(value, 10);
-  if (raw && DATE.test(raw) && !Number.isNaN(Date.parse(raw))) return raw;
-  return null;
+  return isCalendarDate(raw) ? raw : null;
 }
 
 function normalizeRow(row: Record<string, unknown>): RegistryPolicy | null {

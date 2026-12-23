@@ -5,6 +5,7 @@
  * A dividend is income net of the tax withheld; withholding never silently disappears. Every event
  * carries its own date and source, which is what the evidence column shows.
  */
+import { isCalendarDate } from "./dates";
 import type { HoldingTrade } from "./holding-trades";
 
 export type HoldingEventKind = "buy" | "sell" | "dividend" | "split" | "withholding";
@@ -141,12 +142,7 @@ export function eventsFromTrades(trades: HoldingTrade[]): HoldingEvent[] {
 export function parseHoldingEvent(raw: unknown): Omit<HoldingEvent, "id"> | string {
   const body = (raw ?? {}) as Record<string, unknown>;
   const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
-  if (
-    typeof body.date !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(body.date) ||
-    Number.isNaN(Date.parse(body.date))
-  )
-    return "date must be YYYY-MM-DD";
+  if (!isCalendarDate(body.date)) return "date must be YYYY-MM-DD";
   const kind = body.kind;
   if (
     kind !== "buy" &&
