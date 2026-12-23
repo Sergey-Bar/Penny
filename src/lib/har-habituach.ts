@@ -152,6 +152,8 @@ export async function parseHarHaBituachXlsx(
 
 function parseRows(rows: Record<string, unknown>[]): RegistryPolicy[] | string {
   if (rows.length > 200) return "registry file: more than 200 policies";
+  if (rows.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+    return "registry file: every policy must be an object";
   const policies = rows.map(normalizeRow).filter((row): row is RegistryPolicy => row != null);
   if (policies.length === 0) return "registry file: no usable policy rows";
   if (policies.length !== rows.filter((row) => Object.keys(row).length > 0).length)
