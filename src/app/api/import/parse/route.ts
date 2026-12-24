@@ -12,6 +12,7 @@ import {
 import { parsePending } from "@/server/lib/import/pending";
 import type { ImportMapping, SignConvention } from "@/lib/import/types";
 import { ApiError } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 type ParseBody = ParseOptions & {
   pendingId?: number;
@@ -47,9 +48,12 @@ export const POST = handle("import/parse", async (request: Request) => {
   }
   const body = await readBody<ParseBody>(request);
   if (body.pendingId != null) {
-    const pending = getPendingFile(workspaceId, body.pendingId);
+    const pendingId = safePositiveInt(body.pendingId);
+    if (pendingId == null)
+      throw new ApiError("pendingId must be a positive integer", 400, "bad_json");
+    const pending = getPendingFile(workspaceId, pendingId);
     if (!pending) throw new ApiError("Pending file not found", 404, "notFound");
-    return NextResponse.json(await parsePending(workspaceId, body.pendingId, body));
+    return NextResponse.json(await parsePending(workspaceId, pendingId, body));
   }
   throw new ApiError("pendingId or a file is required", 400, "noRows");
 });
