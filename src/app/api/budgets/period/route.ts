@@ -19,6 +19,7 @@ import {
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { isISODate } from "@/lib/finance-period";
 
 export const dynamic = "force-dynamic";
 
@@ -63,16 +64,28 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
     goalDue?: unknown;
     period?: unknown;
   } | null;
-  const categoryId = Number(body?.categoryId);
+  const categoryId =
+    typeof body?.categoryId === "number"
+      ? body.categoryId
+      : typeof body?.categoryId === "string" && body.categoryId.trim() !== ""
+        ? Number(body.categoryId)
+        : Number.NaN;
   if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
     return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
   }
   if (body && ("goalAmount" in body || "goalDue" in body)) {
-    const amount = body.goalAmount == null ? null : Number(body.goalAmount);
+    const amount =
+      body.goalAmount == null
+        ? null
+        : typeof body.goalAmount === "number"
+          ? body.goalAmount
+          : typeof body.goalAmount === "string" && body.goalAmount.trim() !== ""
+            ? Number(body.goalAmount)
+            : Number.NaN;
     const due = body.goalDue == null ? null : String(body.goalDue);
     if (amount != null && (!Number.isFinite(amount) || amount < 0))
       return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
-    if (due != null && !/^\d{4}-\d{2}-\d{2}$/.test(due))
+    if (due != null && !isISODate(due))
       return NextResponse.json({ error: "goalDue must be YYYY-MM-DD" }, { status: 400 });
     const plan = getPlan(workspaceId);
     const schedule = budgetScheduleOf(plan);

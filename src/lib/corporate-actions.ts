@@ -141,7 +141,12 @@ export function eventsFromTrades(trades: HoldingTrade[]): HoldingEvent[] {
 /** Validate an event body. Splits use quantity as the ratio; dividends use price as the gross. */
 export function parseHoldingEvent(raw: unknown): Omit<HoldingEvent, "id"> | string {
   const body = (raw ?? {}) as Record<string, unknown>;
-  const num = (value: unknown) => (typeof value === "number" ? value : Number(value));
+  const num = (value: unknown) =>
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
   if (!isCalendarDate(body.date)) return "date must be YYYY-MM-DD";
   const kind = body.kind;
   if (

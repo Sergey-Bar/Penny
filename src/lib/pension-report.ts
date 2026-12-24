@@ -91,7 +91,8 @@ const text = (v: unknown, max: number): string | null =>
 /** A number, null when absent, undefined when it is not a usable amount. */
 function optNum(v: unknown): number | null | undefined {
   if (v === null || v === undefined || v === "") return null;
-  const n = typeof v === "number" ? v : Number(v);
+  const n =
+    typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
   return Number.isFinite(n) && n >= 0 && n < MAX_AMOUNT ? n : undefined;
 }
 

@@ -27,6 +27,8 @@ export function addReminder(workspaceId: number, input: ReminderInput): number {
   if (!validDay(input.date)) throw new ApiError("date must be YYYY-MM-DD", 400, "badDate");
   if (input.endDate && !validDay(input.endDate))
     throw new ApiError("endDate must be YYYY-MM-DD", 400, "badDate");
+  if (input.endDate && input.endDate < input.date)
+    throw new ApiError("endDate cannot be before date", 400, "badDate");
   const title = input.title.trim().slice(0, 120);
   if (!title) throw new ApiError("title is required", 400, "badTitle");
   const kind = KINDS.includes(input.kind ?? "custom") ? (input.kind ?? "custom") : "custom";

@@ -8,6 +8,7 @@ import {
   type AccountVisibility,
 } from "@/server/db/queries/account-shares";
 import { writeAudit } from "@/server/audit/audit";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,9 @@ interface PutBody {
 export const PUT = handle("household/shares", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = (await request.json().catch(() => null)) as PutBody | null;
-  const accountId = Number(body?.accountId);
+  const accountId = safePositiveInt(body?.accountId);
   const visibility = body?.visibility;
-  if (!Number.isInteger(accountId) || accountId <= 0)
+  if (accountId == null)
     return NextResponse.json({ error: "accountId is required" }, { status: 400 });
   if (!VISIBILITIES.includes(visibility as AccountVisibility))
     return NextResponse.json({ error: "invalid visibility" }, { status: 400 });

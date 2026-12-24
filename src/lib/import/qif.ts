@@ -60,7 +60,8 @@ export function parseQif(content: string): QifTransaction[] {
       if (!current) current = {};
       if (date) current.date = date;
     } else if (code === "T") {
-      const amount = Number(value.replace(/[,$]/g, ""));
+      const cleaned = value.replace(/[,$]/g, "");
+      const amount = cleaned === "" ? Number.NaN : Number(cleaned);
       if (!current) current = {};
       if (Number.isFinite(amount)) current.amount = amount;
     } else if (code === "P") {

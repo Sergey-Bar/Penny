@@ -7,7 +7,7 @@ import { roundCents } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
-const MONTH = /^\d{4}-\d{2}$/;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const GET = handle("budgets/moves", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);

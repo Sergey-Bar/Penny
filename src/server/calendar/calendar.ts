@@ -185,10 +185,12 @@ export function getCalendar(
     .prepare(
       `SELECT id, title, date, end_date, kind, notes
        FROM calendar_reminders
-       WHERE workspace_id = ? AND date >= ? AND date <= ?
+       WHERE workspace_id = ?
+         AND date <= ?
+         AND COALESCE(NULLIF(end_date, ''), date) >= ?
        ORDER BY date, title`,
     )
-    .all(workspaceId, from, to) as ReminderRow[];
+    .all(workspaceId, to, from) as ReminderRow[];
   for (const reminder of reminders) {
     events.push({
       id: `custom:${reminder.id}`,

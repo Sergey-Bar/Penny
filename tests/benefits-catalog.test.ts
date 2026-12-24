@@ -151,6 +151,14 @@ describe("shared benefits catalog", () => {
     expect(() => parseBenefitCatalog(broken)).toThrow(/HTTPS/);
   });
 
+  it("rejects an HTTPS URL with no host", () => {
+    for (const bad of ["https://", "https:///path", "https://?x=1"]) {
+      const broken = cloneRaw();
+      broken.offers[0].ctaUrl = bad;
+      expect(() => parseBenefitCatalog(broken)).toThrow(/HTTPS/);
+    }
+  });
+
   it("rejects an offer without Russian strings", () => {
     const broken = cloneRaw();
     delete (broken.offers[0].translations as Record<string, unknown>).ru;

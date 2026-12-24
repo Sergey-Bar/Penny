@@ -218,7 +218,7 @@ const COPY = {
     evidenceMonths: "Basé sur {months} mois de données.",
     evidenceThin: "Il y a moins de trois mois de données, donc la confiance est faible.",
     evidenceFunds: "Fonds avec un écart : {names}.",
-    evidencePolicies: "Règles qui se chevauchent : {names}.",
+    evidencePolicies: "Polices qui se chevauchent : {names}.",
     evidenceItems: "Objets : {names}.",
   },
 } as const;
@@ -236,6 +236,7 @@ function shortDate(value: string, locale: BenefitLocale): string {
       day: "numeric",
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     },
   ).format(new Date(`${value}T12:00:00Z`));
 }

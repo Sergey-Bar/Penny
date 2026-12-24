@@ -49,7 +49,12 @@ function nullableString(value: unknown, path: string): string | null {
 
 function https(value: unknown, path: string): string {
   const url = text(value, path);
-  if (!url.startsWith("https://")) throw new Error(`${path} must be an HTTPS URL`);
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !parsed.hostname.includes(".")) throw new Error("bad url");
+  } catch {
+    throw new Error(`${path} must be an HTTPS URL`);
+  }
   return url;
 }
 

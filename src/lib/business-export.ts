@@ -1,14 +1,14 @@
 import { israelToday, monthKey } from "@/lib/dates";
+import { isISODate } from "@/lib/finance-period";
 import { toCsv } from "@/lib/csv";
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-
 export function businessRange(url: URL, today = israelToday()): { from: string; to: string } {
-  const from = ISO.test(url.searchParams.get("from") ?? "")
-    ? url.searchParams.get("from")!
-    : `${monthKey(today, -11)}-01`;
-  const to = ISO.test(url.searchParams.get("to") ?? "") ? url.searchParams.get("to")! : today;
-  return { from, to };
+  const rawFrom = url.searchParams.get("from");
+  const rawTo = url.searchParams.get("to");
+  const fallbackFrom = `${monthKey(today, -11)}-01`;
+  const from = isISODate(rawFrom) ? rawFrom : fallbackFrom;
+  const to = isISODate(rawTo) ? rawTo : today;
+  return from <= to ? { from, to } : { from: to, to: from };
 }
 
 export interface BusinessReportCsvInput {
