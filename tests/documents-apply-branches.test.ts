@@ -120,6 +120,34 @@ describe("document apply branches", () => {
     const missing = inbox(1, "insurance_policy", base({ kind: "insurance_policy" }));
     expect(() => apply.approveInbox(1, missing)).toThrow(/name and a premium/);
 
+    const badDate = inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: 80, startDate: "2026-02-30" },
+      }),
+    );
+    expect(() => apply.approveInbox(1, badDate)).toThrow(/start date/);
+    const badMonth = inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: 80, renewalMonth: "2026-13" },
+      }),
+    );
+    expect(() => apply.approveInbox(1, badMonth)).toThrow(/renewal month/);
+    const negative = inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: -5 },
+      }),
+    );
+    expect(() => apply.approveInbox(1, negative)).toThrow(/monthly premium/);
+
     const noKind = inbox(
       1,
       "insurance_policy",

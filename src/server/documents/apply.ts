@@ -10,6 +10,7 @@ import { deleteImportBatch } from "@/server/db/queries/imports";
 import { saveImport } from "@/server/lib/import/save";
 import { writeAudit } from "@/server/audit/audit";
 import { getTaxPack } from "@/lib/tax-pack";
+import { parsePolicyInput } from "@/server/lib/insurance-input";
 import { ApiError } from "@/server/lib/api-error";
 import type {
   DocumentExtraction,
@@ -128,25 +129,15 @@ function applyInsurance(
   const proposal = { ...extraction.insurancePolicy, ...edits.insurancePolicy };
   if (!proposal.name || proposal.monthlyPremium == null)
     throw new ApiError("a policy needs a name and a premium", 422, "badPolicy");
-  const policyId = upsertInsurancePolicy(workspaceId, {
-    name: proposal.name,
+  const clean = parsePolicyInput({
+    ...proposal,
     kind: proposal.kind ?? "other",
-    provider: proposal.provider ?? null,
-    monthlyPremium: Math.max(0, proposal.monthlyPremium),
-    renewalMonth: proposal.renewalMonth ?? null,
-    insured: proposal.insured ?? null,
-    policyNumber: proposal.policyNumber ?? null,
     paymentAccount: null,
     matchPattern: null,
-    startDate: proposal.startDate ?? null,
-    endDate: proposal.endDate ?? null,
-    coverage: proposal.coverage ?? null,
-    deductible: proposal.deductible ?? null,
-    agentName: proposal.agentName ?? null,
-    agentPhone: proposal.agentPhone ?? null,
-    notes: proposal.notes ?? null,
     archived: false,
   });
+  if (typeof clean === "string") throw new ApiError(clean, 422, "badPolicy");
+  const policyId = upsertInsurancePolicy(workspaceId, clean);
   if (policyId == null) throw new ApiError("could not save the policy", 500, "policyFailed");
   const file = readInboxFile(workspaceId, detail);
   const document =
