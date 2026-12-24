@@ -57,6 +57,11 @@ describe("companion snapshot contract", () => {
     expect(typeof parsed.currencyView.netWorth.amount).toBe("string");
     expect(parsed.month.budget?.remaining).toBe("1799.75");
     expect(COMPANION_SNAPSHOT_FIELDS).toEqual(Object.keys(snapshot()).sort((_a, _b) => 0) as never);
+    expect(
+      companionSnapshotSchema.safeParse({ ...snapshot(), dataAsOf: "2026-02-30" }).success,
+    ).toBe(false);
+    const badMonth = { ...snapshot(), month: { ...snapshot().month, to: "2026-13-01" } };
+    expect(companionSnapshotSchema.safeParse(badMonth).success).toBe(false);
   });
 
   it("rejects forbidden free-text fields at every level", () => {
