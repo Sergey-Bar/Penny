@@ -54,10 +54,11 @@ export function addDays(date: string, days: number): string {
   return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
 }
 
-/** Same day of month, clamped to the target month's length. */
+/** Same day of month, clamped to a real day in the target month. */
 export function monthDate(year: number, month1: number, day: number): string {
   const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-  return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
+  const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+  return `${year}-${pad(month1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
 }
 
 export function addMonths(date: string, months: number): string {
