@@ -2,6 +2,7 @@ import "server-only";
 
 import { roundSums } from "@/lib/money";
 import { ApiError } from "@/server/lib/api-error";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { getDb } from "../index";
 import { getWorkspaceSetting } from "./settings";
 import { israelToday } from "@/server/lib/date-utils";
@@ -305,9 +306,14 @@ export function controlCommand(
       return { success: true };
     }
     if (action === "link") {
-      const id = Number(body.transactionId),
-        goal = Number(body.goalId),
-        contribution = Number(body.contribution);
+      const id = safePositiveInt(body.transactionId);
+      const goal = safePositiveInt(body.goalId);
+      const contribution = finiteNumber(body.contribution);
+      if (id == null || goal == null || contribution == null)
+        throw new ApiError(
+          "Link a completed transfer and an amount no larger than the transfer",
+          400,
+        );
       const txn = db
         .prepare(
           "SELECT charged_amount,kind,status FROM transactions WHERE workspace_id=? AND id=?",
@@ -386,11 +392,13 @@ export function controlCommand(
       return { success: true };
     }
     if (action === "undo-rule") {
+      const undoId = safePositiveInt(body.id);
+      if (undoId == null) throw new ApiError("Undo unavailable", 400);
       const entry = db
         .prepare(
           "SELECT after_json FROM control_audit WHERE workspace_id=? AND id=? AND action='rule-apply'",
         )
-        .get(ws, Number(body.id)) as { after_json: string } | undefined;
+        .get(ws, undoId) as { after_json: string } | undefined;
       if (!entry) throw new ApiError("Undo unavailable", 400);
       const after = JSON.parse(entry.after_json) as GoalLink[];
       const current = goalLinks(ws);
@@ -409,7 +417,7 @@ export function controlCommand(
       for (const a of after)
         db.prepare("DELETE FROM goal_links WHERE transaction_id=?").run(a.transactionId);
       db.prepare("UPDATE control_audit SET action='rule-undone' WHERE id=? AND workspace_id=?").run(
-        body.id,
+        undoId,
         ws,
       );
       audit(after, []);
