@@ -96,5 +96,9 @@ describe("moneyOnTable", () => {
       }),
     ]);
     expect(moneyOnTable({ ...base, donations: [{ year: 2025, total: 150 }] }).items).toEqual([]);
+    expect(moneyOnTable({ ...base, donations: [{ year: 2025, total: 206 }] }).items).toEqual([]);
+    expect(moneyOnTable({ ...base, donations: [{ year: 2025, total: 207 }] }).items).toEqual([
+      expect.objectContaining({ key: "donation:2025", kind: "donationCredit", yearly: 72 }),
+    ]);
   });
 });
