@@ -7,7 +7,13 @@ export const dynamic = "force-dynamic";
 
 const numericList = (value: unknown): number[] =>
   Array.isArray(value)
-    ? value.map((entry) => Number(entry)).filter((entry) => Number.isInteger(entry) && entry > 0)
+    ? value
+        .map((entry) => {
+          if (typeof entry === "number") return entry;
+          if (typeof entry === "string" && /^\d+$/.test(entry.trim())) return Number(entry.trim());
+          return Number.NaN;
+        })
+        .filter((entry) => Number.isSafeInteger(entry) && entry > 0)
     : [];
 
 /**
