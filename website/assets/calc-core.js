@@ -509,7 +509,7 @@ export function compute(id, v, lang = "he") {
           total,
           loan,
           monthly,
-          interest: Math.max(0, monthly * Math.max(1, v.years * 12) - loan),
+          interest: Math.max(0, monthly * Math.max(1, Math.round(v.years * 12)) - loan),
         },
       };
     }
