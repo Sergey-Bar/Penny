@@ -616,7 +616,7 @@ export const FIELDS = {
   goal: [
     { k: "target", he: "סכום היעד", en: "Target amount", v: 100000, step: 5000, unit: "₪" },
     { k: "saved", he: "כבר נחסך", en: "Already saved", v: 10000, step: 1000, unit: "₪" },
-    { k: "months", he: "חודשים", en: "Months", v: 36, step: 1, unit: "" },
+    { min: 1, k: "months", he: "חודשים", en: "Months", v: 36, step: 1, unit: "" },
     { min: -100, k: "ret", he: "תשואה שנתית", en: "Annual return", v: 3, step: 0.5, unit: "%" },
   ],
   inflation: [
@@ -660,7 +660,15 @@ export const FIELDS = {
     { k: "saved", he: "תיק היום", en: "Portfolio today", v: 200000, step: 10000, unit: "₪" },
     { k: "monthly", he: "הפקדה חודשית", en: "Monthly deposit", v: 4000, step: 500, unit: "₪" },
     { min: -100, k: "ret", he: "תשואה שנתית", en: "Annual return", v: 5, step: 0.5, unit: "%" },
-    { k: "withdraw", he: "שיעור משיכה", en: "Withdrawal rate", v: 4, step: 0.25, unit: "%" },
+    {
+      min: 0.1,
+      k: "withdraw",
+      he: "שיעור משיכה",
+      en: "Withdrawal rate",
+      v: 4,
+      step: 0.25,
+      unit: "%",
+    },
   ],
 };
 
@@ -855,7 +863,7 @@ Object.assign(FIELDS, {
   ],
   annuity: [
     { k: "balance", he: "יתרה", en: "Balance", v: 1200000, step: 50000, unit: "₪" },
-    { k: "factor", he: "מקדם המרה", en: "Conversion factor", v: 200, step: 1, unit: "" },
+    { min: 1, k: "factor", he: "מקדם המרה", en: "Conversion factor", v: 200, step: 1, unit: "" },
     { k: "age", he: "גיל היום", en: "Age today", v: 67, step: 1, unit: "" },
     { k: "until", he: "עד גיל", en: "Until age", v: 87, step: 1, unit: "" },
     { min: -100, k: "ret", he: "תשואה", en: "Return", v: 4, step: 0.5, unit: "%" },
