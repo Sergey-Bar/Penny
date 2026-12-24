@@ -196,6 +196,7 @@ describe("open banking connect branches", () => {
     });
     expect(rows[2]).toMatchObject({
       identifier: "p1",
+      date: "2026-01-10",
       originalAmount: 7,
       originalCurrency: "ILS",
       description: "Open banking transaction",
@@ -210,6 +211,7 @@ describe("open banking connect branches", () => {
     });
     expect(calls.filter((call) => call.url.includes("page=2"))).toHaveLength(1);
     expect(calls.some((call) => call.url.includes("page=3"))).toBe(true);
+    expect(calls[1].url).toContain("dateTo=2026-01-10");
   });
 
   it("falls back across account ids, balances, dates and descriptions", async () => {

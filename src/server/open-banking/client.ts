@@ -1,4 +1,5 @@
 import "server-only";
+import { isISODate } from "@penny/core/dates";
 import { israelToday, utcDay } from "@/server/lib/date-utils";
 
 import { normalizeCharge } from "@/lib/fx-convert";
@@ -191,7 +192,7 @@ function balanceOf(account: BgAccount): number | undefined {
 
 function isoDate(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
+  return isISODate(value) ? value : fallback;
 }
 
 function descriptionOf(txn: BgTransaction): string {
@@ -266,7 +267,7 @@ export async function connectOpenBanking(
       };
     }
 
-    const today = israelToday();
+    const today = options.today ?? israelToday();
     const dateFrom = utcDay(startDate);
     const fetched: {
       accountNumber: string;
@@ -307,7 +308,7 @@ export async function connectOpenBanking(
             ),
           ),
         ],
-        options.today ?? today,
+        today,
       ));
     const warnings: string[] = [];
     const scraped: ScrapedAccount[] = fetched.map((account) => ({
