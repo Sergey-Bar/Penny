@@ -7,6 +7,10 @@ describe("digest settings", () => {
   it("defaults to a daily morning action and a weekly review", () => {
     expect(parseDigestSettings(null)).toEqual(DEFAULT_DIGEST_SETTINGS);
     expect(parseDigestSettings({ daily: { time: "7:00" } }).daily.time).toBe("09:00");
+    expect(parseDigestSettings({ weekly: { weekday: true } }).weekly.weekday).toBe(0);
+    expect(parseDigestSettings({ weekly: { weekday: "  " } }).weekly.weekday).toBe(0);
+    expect(parseDigestSettings({ weekly: { weekday: "3" } }).weekly.weekday).toBe(3);
+    expect(parseDigestSettings({ weekly: { weekday: 4 } }).weekly.weekday).toBe(4);
   });
 
   it("sends the daily digest once, after its time", () => {
