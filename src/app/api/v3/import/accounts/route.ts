@@ -6,6 +6,7 @@ import {
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +26,12 @@ export const POST = defineRoute({
   handler: async ({ client, workspace, body }) => {
     const raw = (body ?? {}) as Record<string, unknown>;
     if (raw.action === "merge") {
-      const sourceId = Number(raw.sourceId);
-      const targetId = Number(raw.targetId);
-      if (!Number.isInteger(sourceId) || !Number.isInteger(targetId))
+      const sourceId = safePositiveInt(raw.sourceId);
+      const targetId = safePositiveInt(raw.targetId);
+      if (sourceId == null || targetId == null)
         throw new ApiError("sourceId and targetId are required", 400, "bad_json");
+      if (sourceId === targetId)
+        throw new ApiError("cannot merge an account into itself", 400, "bad_json");
       return mergeImportAccounts(client, workspace.workspaceId, sourceId, targetId);
     }
     if (raw.action === "resolve") {
