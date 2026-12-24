@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isISODate } from "@penny/core/dates";
 import { getTrackerSpend, type TrackerDimension } from "@penny/db";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -7,8 +8,8 @@ export const dynamic = "force-dynamic";
 const querySchema = z.object({
   dimension: z.enum(["category", "tag", "account", "payee"]),
   target: z.string().max(200).default(""),
-  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  from: z.string().refine(isISODate, "expected YYYY-MM-DD"),
+  to: z.string().refine(isISODate, "expected YYYY-MM-DD"),
 });
 
 export const GET = defineRoute({

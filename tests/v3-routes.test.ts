@@ -189,6 +189,20 @@ describe("v3 API routes", () => {
       "1",
       expect.objectContaining({ search: "market", kind: "expense", hidden: true, limit: 10 }),
     );
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-30&to=2026-03-01"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-01&to=2026-04-31"),
+        )
+      ).status,
+    ).toBe(400);
   });
 
   it("validates the recap query and passes the workspace through", async () => {
@@ -866,6 +880,15 @@ describe("v3 API routes", () => {
       (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=tag")))
         .status,
     ).toBe(400);
+    expect(
+      (
+        await trackerSpendRoute(
+          new Request(
+            "http://localhost/api/v3/trackers/spend?dimension=tag&from=2026-02-30&to=2026-02-28",
+          ),
+        )
+      ).status,
+    ).toBe(400);
     state.db = null;
     expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
       503,
@@ -896,6 +919,20 @@ describe("v3 API routes", () => {
       (
         await transactionsSummaryRoute(
           new Request("http://localhost/api/v3/transactions/summary?from=bad&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-30&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-01&to=2026-13-01"),
         )
       ).status,
     ).toBe(400);
