@@ -66,5 +66,9 @@ describe("Israel calendar days across DST and month boundaries", () => {
     expect(addDays("2026-03-31", 1)).toBe("2026-04-01");
     expect(daysBetween("2026-03-01", "2026-03-31")).toBe(30);
     expect(monthDate(2026, 2, 31)).toBe("2026-02-28");
+    expect(monthDate(2026, 2, 0)).toBe("2026-02-01");
+    expect(monthDate(2026, 2, -5)).toBe("2026-02-01");
+    expect(monthDate(2026, 2, 1.9)).toBe("2026-02-01");
+    expect(monthDate(2026, 2, Number.NaN)).toBe("2026-02-01");
   });
 });
