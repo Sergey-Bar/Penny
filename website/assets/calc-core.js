@@ -317,10 +317,16 @@ export function compute(id, v, lang = "he") {
       };
     }
     case "deposits": {
-      const benefit = 0.35 * Math.min(v.pension, 0.07 * Math.min(v.salary, 9_700)) * 12;
+      const gross = v.salary;
+      const marginal = TAX_BRACKETS.find(([upTo]) => gross < upTo)?.[1] ?? 0.5;
+      const pensionCap = 0.07 * Math.min(gross, 9_700) * 12;
+      const studyCap = 0.1 * Math.min(gross, 15_712) * 12;
+      const benefit =
+        0.35 * Math.min(v.pension * 12, pensionCap) +
+        marginal * 0.75 * Math.min(v.study * 12, studyCap);
       return {
         primary: "benefit",
-        rows: { benefit, ceiling: 0.07 * Math.min(v.salary, 9_700) * 12 },
+        rows: { benefit, ceiling: pensionCap + studyCap },
       };
     }
     case "lossOffset": {
