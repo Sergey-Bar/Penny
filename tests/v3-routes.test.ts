@@ -926,6 +926,8 @@ describe("v3 API routes", () => {
     expect(state.repo.setTransactionCategory).toHaveBeenCalledWith(expect.anything(), "1", 5, 3);
 
     expect((await setCategory(post({ categoryId: 0 }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: true }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: "3" }), ctx())).status).toBe(200);
     state.repo.setTransactionCategory.mockResolvedValue(false);
     expect((await setCategory(post({ categoryId: 3 }), ctx())).status).toBe(404);
 
