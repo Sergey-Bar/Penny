@@ -522,7 +522,7 @@ export function compute(id, v, lang = "he") {
         primary: "total",
         rows: {
           total,
-          perYear: total / Math.max(1, v.years),
+          perYear: total / Math.max(0.01, v.years),
           perKm: v.km * v.years > 0 ? total / (v.km * v.years) : 0,
         },
       };
