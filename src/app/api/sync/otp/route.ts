@@ -2,6 +2,7 @@ import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { deliverOtp, listPendingOtps } from "@/server/sync/otp-bridge";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +24,10 @@ export const POST = handle("sync/otp", async (request: Request) => {
     return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
   }
 
-  const syncRunId = Number(body.syncRunId);
-  const code = (body.code ?? "").trim();
+  const syncRunId = safePositiveInt(body.syncRunId);
+  const code = typeof body.code === "string" ? body.code.trim() : "";
 
-  if (!Number.isFinite(syncRunId) || syncRunId === 0) {
+  if (syncRunId == null) {
     return NextResponse.json(
       { success: false, message: "syncRunId is required." },
       { status: 400 },

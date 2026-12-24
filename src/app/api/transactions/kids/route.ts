@@ -15,7 +15,7 @@ export const GET = handle("transactions/kids", async (request: Request) => {
   const child = getAppSettings(workspaceId).household.members.find(
     (m) => m.id === member && m.role === "child",
   );
-  if (!child || !/^\d{4}-\d{2}$/.test(month))
+  if (!child || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
     return NextResponse.json({ error: "child member and month required" }, { status: 400 });
   let accountOwners: AccountOwners = {};
   try {
