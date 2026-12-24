@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COPY, shortDate } from "@/lib/benefits/display";
 
 type Messages = Record<string, unknown>;
 
@@ -29,6 +30,12 @@ function at(messages: Messages, dotted: string): unknown {
 }
 
 describe("benefits translations", () => {
+  it("formats offer check dates in UTC and uses policy wording in French", () => {
+    expect(shortDate("2026-12-22", "en")).toContain("22");
+    expect(shortDate("2026-12-22", "en")).toContain("2026");
+    expect(COPY.fr.evidencePolicies).toContain("Polices");
+  });
+
   it("has the same keys in Hebrew and English", () => {
     expect(keys(at(he, "benefits"))).toEqual(keys(at(en, "benefits")));
     expect(at(he, "nav.benefits")).toBeTruthy();
