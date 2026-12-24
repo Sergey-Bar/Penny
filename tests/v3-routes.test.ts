@@ -111,7 +111,10 @@ import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
-import { DELETE as pipMemoryDeleteRoute } from "@/app/api/v3/pip/memory/route";
+import {
+  DELETE as pipMemoryDeleteRoute,
+  POST as pipMemoryPostRoute,
+} from "@/app/api/v3/pip/memory/route";
 import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
   GET as getPreferenceRoute,
@@ -585,6 +588,43 @@ describe("v3 API routes", () => {
       expect.anything(),
       "1",
       expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
+
+  it("validates pip memory expiry dates", async () => {
+    state.repo.addPipMemory.mockResolvedValue({ id: 1 });
+    const invalid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-30",
+        }),
+      }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(state.repo.addPipMemory).not.toHaveBeenCalled();
+
+    const valid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-28",
+        }),
+      }),
+    );
+    expect(valid.status).toBe(201);
+    expect(state.repo.addPipMemory).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ expiresAt: "2026-02-28" }),
     );
   });
 
