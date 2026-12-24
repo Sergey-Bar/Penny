@@ -168,15 +168,35 @@ describe("alternative assets", () => {
       }),
     ).toEqual({ ok: true, missing: [] });
     expect(
+      validateAlternative("real_estate", {
+        address: "Herzl 1",
+        purchasePrice: 1,
+        purchaseDate: "2020-02-30",
+        rentMonthly: 1,
+        mortgageBalance: 0,
+      }),
+    ).toMatchObject({ ok: false, missing: ["purchaseDate"] });
+    expect(
+      validateAlternative("private_equity", {
+        fund: "Fund",
+        commitment: 1,
+        paidIn: 1,
+        nav: 1,
+        asOf: "not-a-date",
+        lockup: "3y",
+      }),
+    ).toMatchObject({ ok: false, missing: ["asOf"] });
+    expect(
       staleAlternatives(
         [
           { name: "Flat", kind: "real_estate", asOf: "2026-01-01" },
           { name: "REIT", kind: "reit", asOf: "2026-12-01" },
           { name: "Fund", kind: "private_equity", asOf: null },
+          { name: "Broken", kind: "private_equity", asOf: "not-a-date" },
         ],
         "2026-12-08",
       ).map((row) => row.name),
-    ).toEqual(["Fund", "Flat"]);
+    ).toEqual(["Fund", "Broken", "Flat"]);
   });
 });
 
