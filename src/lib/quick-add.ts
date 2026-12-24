@@ -94,7 +94,7 @@ export function parseBankSms(raw: string, today: string): CapturedCharge | null 
     !a[2] &&
     FOREIGN_CURRENCY.test(
       text
-        .slice(a.index + a[0].length)
+        .slice((a.index ?? 0) + a[0].length)
         .trimStart()
         .split(/\s+/)[0] ?? "",
     )
