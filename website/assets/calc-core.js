@@ -113,6 +113,15 @@ function remainingMortgage(amount, annualPct, years, afterYears) {
   return Math.max(0, balance);
 }
 
+function projectBalance(balance, monthlyDeposit, years, grossReturn, feeDepositPct, feeBalancePct) {
+  const monthly = Math.pow(1 + grossReturn - feeBalancePct / 100, 1 / 12) - 1;
+  let b = balance;
+  const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
+  for (let m = 0; m < months; m++)
+    b = b * (1 + monthly) + monthlyDeposit * (1 - feeDepositPct / 100);
+  return b;
+}
+
 export function compute(id, v, lang = "he") {
   const locale = ["he", "en", "ru", "fr"].includes(lang) ? lang : "he";
   const he = locale === "he";
@@ -169,21 +178,37 @@ export function compute(id, v, lang = "he") {
       if (v.children > 0)
         rows.push([
           locale === "fr" ? "Épargne enfants" : he ? "חיסכון לילדים" : "Child savings",
-          locale === "fr" ? "Vérifiez le compte et le dépôt correspondant." : he ? "בדקו את החשבון וחברו את ההפקדה." : "Check the account and the matching deposit.",
+          locale === "fr"
+            ? "Vérifiez le compte et le dépôt correspondant."
+            : he
+              ? "בדקו את החשבון וחברו את ההפקדה."
+              : "Check the account and the matching deposit.",
         ]);
       if (v.reserve > 0)
         rows.push([
           locale === "fr" ? "Indemnité de réserve" : he ? "תשלום מילואים" : "Reserve pay",
-          locale === "fr" ? "Déclarez les jours de réserve à l’employeur." : he ? "הגישו דיווח ימי מילואים למעסיק." : "Report the reserve days to the employer.",
+          locale === "fr"
+            ? "Déclarez les jours de réserve à l’employeur."
+            : he
+              ? "הגישו דיווח ימי מילואים למעסיק."
+              : "Report the reserve days to the employer.",
         ]);
       if (v.rent > 0)
         rows.push([
           locale === "fr" ? "Remise d’arnona" : he ? "הנחת ארנונה" : "Arnona discount",
-          locale === "fr" ? "Vérifiez les remises auprès de la municipalité." : he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
+          locale === "fr"
+            ? "Vérifiez les remises auprès de la municipalité."
+            : he
+              ? "בדקו הנחות ברשות המקומית."
+              : "Check discounts at the municipality.",
         ]);
       const first = rows[0] ?? [
         locale === "fr" ? "Aucun droit manifeste" : he ? "אין זכות בולטת" : "No obvious right",
-        locale === "fr" ? "Saisissez le revenu, les enfants ou les jours de réserve." : he ? "הזינו הכנסה, ילדים או מילואים." : "Enter income, children or reserve days.",
+        locale === "fr"
+          ? "Saisissez le revenu, les enfants ou les jours de réserve."
+          : he
+            ? "הזינו הכנסה, ילדים או מילואים."
+            : "Enter income, children or reserve days.",
       ];
       return { primary: "right", rows: { right: first[0], action: first[1] } };
     }
@@ -235,16 +260,19 @@ export function compute(id, v, lang = "he") {
     }
     case "credit": {
       const r = v.rate / 100 / 12;
+      if (v.balance <= 0) return { primary: "months", rows: { months: 0, interest: 0 } };
       if (v.payment <= v.balance * r)
         return { primary: "months", rows: { months: null, interest: null } };
-      const months =
-        r === 0
-          ? Math.ceil(v.balance / v.payment)
-          : Math.ceil(-Math.log(1 - (v.balance * r) / v.payment) / Math.log(1 + r));
-      return {
-        primary: "months",
-        rows: { months, interest: Math.max(0, v.payment * months - v.balance) },
-      };
+      let balance = v.balance;
+      let interest = 0;
+      let months = 0;
+      while (balance > 0.005 && months < 1200) {
+        const i = balance * r;
+        interest += i;
+        balance = balance + i - v.payment;
+        months += 1;
+      }
+      return { primary: "months", rows: { months, interest: Math.max(0, interest) } };
     }
     case "loan": {
       const monthly = payment(v.amount, v.rate, v.years);
@@ -269,23 +297,22 @@ export function compute(id, v, lang = "he") {
       return { primary: "balance", rows: g };
     }
     case "fees": {
-      const months = Number.isFinite(v.years)
-        ? Math.min(1200, Math.max(0, Math.round(v.years * 12)))
-        : 0;
-      const r = monthlyRate(v.ret);
-      const withF = { balance: v.balance };
-      const noF = { balance: v.balance };
-      for (let m = 0; m < months; m++) {
-        withF.balance =
-          withF.balance * (1 + r - v.feeBalance / 100 / 12) + v.monthly * (1 - v.feeDeposit / 100);
-        noF.balance = noF.balance * (1 + r) + v.monthly;
-      }
+      const grossReturn = v.ret / 100;
+      const withFees = projectBalance(
+        v.balance,
+        v.monthly,
+        v.years,
+        grossReturn,
+        v.feeDeposit,
+        v.feeBalance,
+      );
+      const withoutFees = projectBalance(v.balance, v.monthly, v.years, grossReturn, 0, 0);
       return {
         primary: "cost",
         rows: {
-          withFees: withF.balance,
-          withoutFees: noF.balance,
-          cost: noF.balance - withF.balance,
+          withFees,
+          withoutFees,
+          cost: withoutFees - withFees,
         },
       };
     }
@@ -326,22 +353,22 @@ export function compute(id, v, lang = "he") {
                 self: "Самостоятельно",
               }
             : he
-        ? {
-            bonds: "אג״ח",
-            general: "כללי",
-            ageBased: "לפי גיל",
-            stocks: "מנייתי",
-            sp500: "מדד S&P 500",
-            self: "ניהול עצמי",
-          }
-        : {
-            bonds: "Bonds",
-            general: "General",
-            ageBased: "Age-based",
-            stocks: "Equity",
-            sp500: "S&P 500",
-            self: "Self-managed",
-          };
+              ? {
+                  bonds: "אג״ח",
+                  general: "כללי",
+                  ageBased: "לפי גיל",
+                  stocks: "מנייתי",
+                  sp500: "מדד S&P 500",
+                  self: "ניהול עצמי",
+                }
+              : {
+                  bonds: "Bonds",
+                  general: "General",
+                  ageBased: "Age-based",
+                  stocks: "Equity",
+                  sp500: "S&P 500",
+                  self: "Self-managed",
+                };
       const order =
         v.horizon < 3
           ? ["bonds", "general"]
