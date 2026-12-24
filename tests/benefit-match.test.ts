@@ -143,6 +143,38 @@ describe("benefit matching", () => {
     expect(matches[0].eligibility).toBe("checkTerms");
   });
 
+  it("adds bank and deposit balances instead of taking only the larger pool", () => {
+    const matches = match(
+      [{ key: "commissions:2026", type: "commissions", yearly: 250, count: 12 }],
+      {
+        checking: undefined,
+        liquid: undefined,
+        assets: [
+          {
+            id: 1,
+            name: "Checking",
+            type: "bank",
+            valueIls: 6_000,
+            monthlyDeposit: null,
+            feeDeposit: null,
+            feeBalance: null,
+          },
+          {
+            id: 2,
+            name: "Savings",
+            type: "deposit",
+            valueIls: 6_000,
+            monthlyDeposit: null,
+            feeDeposit: null,
+            feeBalance: null,
+          },
+        ],
+      },
+    );
+    expect(matches[0].benefitId).toBe("psagot-trade");
+    expect(matches[0].estimatedAnnualSaving).toBe(200);
+  });
+
   it("keeps overdraft interest review-only", () => {
     const matches = match([{ key: "interest:2026", type: "interest", yearly: 420 }]);
     expect(matches[0]).toMatchObject({
