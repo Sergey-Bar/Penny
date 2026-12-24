@@ -59,6 +59,22 @@ describe("parsePlan", () => {
     });
     expect(p.allocation).toEqual({ equity: 80, bonds: 20, cash: 10 });
   });
+
+  it("does not coerce booleans or whitespace into plan numbers", () => {
+    const p = parsePlan({
+      monthStartDay: true,
+      emergencyMonths: true,
+      allocation: { equity: true, bonds: " ", cash: "50" },
+      events: [{ name: "x", year: true, amount: true, monthlyChange: " " }],
+      checkin: { streak: true },
+    });
+    expect(p.monthStartDay).toBe(1);
+    expect(p.emergencyMonths).toBe(6);
+    expect(p.allocation).toEqual({ equity: 70, bonds: 20, cash: 50 });
+    expect(p.events[0]).toMatchObject({ amount: 0, monthlyChange: 0 });
+    expect(p.events[0].year).toBeGreaterThan(2000);
+    expect(p.checkin.streak).toBe(0);
+  });
 });
 
 describe("plan view defaults", () => {

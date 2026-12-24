@@ -18,8 +18,8 @@ function text(value: unknown, path: string): string {
 }
 
 function integer(value: unknown, path: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error(`${path} must be a finite number`);
+  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value)) {
+    throw new Error(`${path} must be an integer`);
   }
   return value;
 }

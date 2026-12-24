@@ -42,7 +42,12 @@ export interface PersonLoanBalance {
 const MAX_AMOUNT = 1e12;
 
 function amount(value: unknown): number | null {
-  const n = Number(value);
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   return Number.isFinite(n) && n >= 0 && n <= MAX_AMOUNT ? Math.round(n * 100) / 100 : null;
 }
 

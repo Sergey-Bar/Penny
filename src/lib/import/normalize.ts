@@ -1,5 +1,5 @@
 import { parseAmount } from "@/lib/csv";
-import { utcDay } from "@/lib/dates";
+import { israelToday, utcDay } from "@/lib/dates";
 import { roundCents } from "@/lib/money";
 import { classifyKind } from "@/lib/import/classify";
 import { parseImportDate } from "@/lib/file-import";
@@ -305,7 +305,7 @@ export function parseImportDateRobust(
   const text = (raw ?? "").trim();
   if (!text) return null;
   const order = options.order ?? "dmy";
-  const today = options.today ?? utcDay(new Date());
+  const today = options.today ?? israelToday();
 
   const relative = parseRelative(text, today);
   if (relative !== undefined) return relative;

@@ -12,6 +12,7 @@ import { deliverOtp } from "@/server/sync/otp-bridge";
 import { otpKey } from "@/server/pension/sync";
 import { isPensionFund, LOGIN_FIELDS } from "@/lib/pension";
 import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +22,8 @@ export const GET = handle("pension", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const credId = new URL(request.url).searchParams.get("credentialsId");
   if (credId != null) {
-    const id = Number(credId);
-    if (!Number.isInteger(id) || id <= 0) return bad("invalid connection id");
+    const id = safePositiveInt(credId);
+    if (id == null) return bad("invalid connection id");
     const item = getPensionCredentials(ws, id);
     if (!item) return NextResponse.json({ error: "not found" }, { status: 404 });
     return NextResponse.json({ connection: item });
@@ -48,17 +49,17 @@ export const POST = handle("pension", async (request: Request) => {
   if (!body) return bad("invalid JSON");
 
   if (body.otp != null) {
-    const id = Number(body.otp);
-    const code = String(body.code ?? "").trim();
-    if (!Number.isInteger(id) || id <= 0 || !/^\d{4,8}$/.test(code))
+    const id = safePositiveInt(body.otp);
+    const code = typeof body.code === "string" ? body.code.trim() : "";
+    if (id == null || !/^\d{4,8}$/.test(code))
       return bad("needs a connection id and a 4-8 digit code");
     const r = deliverOtp(otpKey(id), ws, code);
     return r.ok ? NextResponse.json({ success: true }) : bad(r.reason ?? "no pending code request");
   }
 
   if (body.sync != null) {
-    const id = Number(body.sync);
-    if (!Number.isInteger(id) || id <= 0) return bad("invalid connection id");
+    const id = safePositiveInt(body.sync);
+    if (id == null) return bad("invalid connection id");
     return NextResponse.json({ started: startPensionSync(ws, id) });
   }
 
@@ -74,7 +75,11 @@ export const POST = handle("pension", async (request: Request) => {
     return bad("phone must be an Israeli number like 0501234567");
   if (fields.includes("username") && !username) return bad("username is required");
   if (fields.includes("password") && !password) return bad("password is required");
-  const connectionIdParam = body.connectionId != null ? Number(body.connectionId) : undefined;
+  let connectionIdParam: number | undefined;
+  if (body.connectionId != null) {
+    connectionIdParam = safePositiveInt(body.connectionId) ?? Number.NaN;
+    if (Number.isNaN(connectionIdParam)) return bad("invalid connection id");
+  }
   const label = typeof body.label === "string" ? body.label.trim() : "";
   // Only what this fund asks for is stored.
   const given = { id: id.padStart(9, "0"), phone, username, password };
@@ -90,8 +95,8 @@ export const POST = handle("pension", async (request: Request) => {
 
 export const DELETE = handle("pension", async (request: Request) => {
   const url = new URL(request.url);
-  const id = Number(url.searchParams.get("id"));
-  if (!Number.isInteger(id) || id <= 0) return bad("invalid connection id");
+  const id = safePositiveInt(url.searchParams.get("id"));
+  if (id == null) return bad("invalid connection id");
   const deleteAssets = url.searchParams.get("deleteAssets") === "1";
   deletePensionConnection(getWorkspaceIdFromRequest(request), id, { deleteAssets });
   return NextResponse.json({ success: true });

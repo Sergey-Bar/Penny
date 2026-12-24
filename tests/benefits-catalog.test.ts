@@ -68,7 +68,7 @@ describe("shared benefits catalog", () => {
   });
 
   it("marks offers not verified for 90 days as stale", () => {
-    expect(isStale(catalog[0], "2026-12-19")).toBe(false);
+    expect(isStale(catalog[0], "2026-12-24")).toBe(false);
     expect(isStale(catalog[0], "2027-06-01")).toBe(true);
   });
 
@@ -137,6 +137,15 @@ describe("shared benefits catalog", () => {
     const badFeatured = cloneRaw();
     badFeatured.offers[0].featured = "yes";
     expect(() => parseBenefitCatalog(badFeatured)).toThrow(/featured/);
+  });
+
+  it("rejects fractional saving caps and sort values", () => {
+    const badMax = cloneRaw();
+    (badMax.offers[0].match as Record<string, unknown>).maxSaving = 125.5;
+    expect(() => parseBenefitCatalog(badMax)).toThrow(/integer/);
+    const badSort = cloneRaw();
+    badSort.offers[0].sortValue = 1.5;
+    expect(() => parseBenefitCatalog(badSort)).toThrow(/integer/);
   });
 
   it("rejects a duplicated id", () => {

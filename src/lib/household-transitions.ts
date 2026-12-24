@@ -249,7 +249,7 @@ export function managedPeriodReport(input: {
     ) / 100;
   const closingBalance = Math.round((input.openingBalance + income - expenses) * 100) / 100;
   const escape = (value: string) => {
-    const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    const guarded = /^\s*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
     return `"${guarded.replace(/"/g, '""')}"`;
   };
   const csv = [

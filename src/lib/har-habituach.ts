@@ -89,9 +89,11 @@ function normalizeRow(row: Record<string, unknown>): RegistryPolicy | null {
   const insurer = text(pick("insurer", "company", "מבטח", "חברה"), 120);
   const kind = registryKind(pick("type", "policy_type", "סוג", "סוג ביטוח"));
   const policyNumber = text(pick("policy_number", "policy", "מספר פוליסה", "פוליסה"), 40);
-  const premium = Number(
-    String(pick("premium", "monthly_premium", "פרמיה", "דמי ביטוח") ?? "").replace(/[₪,\s]/g, ""),
+  const premiumRaw = String(pick("premium", "monthly_premium", "פרמיה", "דמי ביטוח") ?? "").replace(
+    /[₪,\s]/g,
+    "",
   );
+  const premium = premiumRaw === "" ? Number.NaN : Number(premiumRaw);
   if (!insurer || !kind || !policyNumber || !Number.isFinite(premium) || premium < 0) return null;
   const coverageRaw = Number(
     String(pick("coverage", "sum_insured", "סכום ביטוח") ?? "").replace(/[₪,\s]/g, ""),

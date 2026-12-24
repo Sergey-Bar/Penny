@@ -8,6 +8,7 @@ import {
 } from "@/server/db/queries/planned";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -26,19 +27,19 @@ export const POST = handle("planned/act", async (request: Request) => {
     txnId?: unknown;
   } | null;
   const action = body?.action;
-  const itemId = body?.itemId == null ? null : Number(body.itemId);
-  const txnId = body?.txnId == null ? null : Number(body.txnId);
+  const itemId = body?.itemId == null ? null : safePositiveInt(body.itemId);
+  const txnId = body?.txnId == null ? null : safePositiveInt(body.txnId);
 
   if (action === "match") return NextResponse.json(matchPlanned(workspaceId, israelToday()));
   if (action !== "link" && action !== "reject" && action !== "unlink") return bad("unknown action");
-  if (itemId == null || !Number.isInteger(itemId)) return bad("invalid item");
+  if (itemId == null) return bad("invalid item");
 
   if (action === "unlink") {
     return unlinkPlanned(workspaceId, itemId)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
   }
-  if (txnId == null || !Number.isInteger(txnId)) return bad("invalid transaction");
+  if (txnId == null) return bad("invalid transaction");
   const done =
     action === "link"
       ? linkPlanned(workspaceId, itemId, txnId)

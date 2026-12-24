@@ -160,14 +160,26 @@ export function jsonRecordsToRows(value: unknown): string[][] | null {
     for (const [key, raw] of Object.entries(record)) {
       if (key === "installments" && raw && typeof raw === "object" && !Array.isArray(raw)) {
         const installment = raw as { number?: unknown; total?: unknown };
+        const part = (value: unknown) =>
+          typeof value === "number"
+            ? value
+            : typeof value === "string" && value.trim() !== ""
+              ? Number(value)
+              : Number.NaN;
+        const number = part(installment.number);
+        const total = part(installment.total);
         if (
-          Number.isFinite(Number(installment.number)) &&
-          Number.isFinite(Number(installment.total))
+          Number.isFinite(number) &&
+          Number.isFinite(total) &&
+          number >= 1 &&
+          total >= 1 &&
+          Number.isInteger(number) &&
+          Number.isInteger(total)
         ) {
           addHeader("Installment Number");
           addHeader("Installments");
-          out["Installment Number"] = String(installment.number);
-          out["Installments"] = String(installment.total);
+          out["Installment Number"] = String(number);
+          out["Installments"] = String(total);
           continue;
         }
       }

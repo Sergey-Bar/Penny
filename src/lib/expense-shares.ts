@@ -14,7 +14,7 @@ export function shareBalances(shares: Pick<ExpenseShare, "person" | "amount" | "
   const by = new Map<string, { person: string; owed: number; count: number }>();
   for (const s of shares) {
     if (s.settledAt) continue;
-    const key = s.person.trim().toLowerCase();
+    const key = s.person.trim().replace(/\s+/g, " ").toLowerCase();
     const row = by.get(key) ?? { person: s.person.trim(), owed: 0, count: 0 };
     row.owed += s.amount;
     row.count++;

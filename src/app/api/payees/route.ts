@@ -1,6 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 import {
   addPayeeAlias,
   assignPayee,
@@ -30,37 +31,39 @@ export const POST = handle("payees", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const action = body.action;
-  const id = Number(body?.id);
+  const id = safePositiveInt(body?.id);
   if (action === "backfill") return NextResponse.json(backfillPayees(workspaceId));
   if (action === "create" && typeof body?.name === "string") {
     const payee = createPayee(workspaceId, body.name, {
-      defaultCategoryId: Number.isSafeInteger(body.defaultCategoryId)
-        ? Number(body.defaultCategoryId)
-        : null,
+      defaultCategoryId: safePositiveInt(body.defaultCategoryId),
     });
     return NextResponse.json({ payee });
   }
-  if (action === "alias" && Number.isSafeInteger(id) && typeof body?.pattern === "string") {
+  if (action === "alias" && id != null && typeof body?.pattern === "string") {
     return NextResponse.json({
       added: addPayeeAlias(workspaceId, id, body.pattern, String(body.sourceKey ?? "") || null),
     });
   }
-  if (action === "assign" && Number.isSafeInteger(body?.transactionId)) {
-    const payeeId = body.payeeId == null ? null : Number(body.payeeId);
-    if (payeeId != null && !Number.isSafeInteger(payeeId))
+  if (action === "assign" && safePositiveInt(body?.transactionId) != null) {
+    const payeeId = body.payeeId == null ? null : safePositiveInt(body.payeeId);
+    if (body.payeeId != null && payeeId == null)
       return NextResponse.json({ error: "bad payeeId" }, { status: 400 });
     return NextResponse.json({
-      assigned: assignPayee(workspaceId, Number(body.transactionId), payeeId),
+      assigned: assignPayee(workspaceId, safePositiveInt(body.transactionId)!, payeeId),
     });
   }
-  if (action === "merge-preview" && Number.isSafeInteger(id)) {
-    const preview = previewPayeeMerge(workspaceId, id, Number(body?.targetId));
+  if (action === "merge-preview" && id != null) {
+    const targetId = safePositiveInt(body?.targetId);
+    if (targetId == null) return NextResponse.json({ error: "bad targetId" }, { status: 400 });
+    const preview = previewPayeeMerge(workspaceId, id, targetId);
     return preview
       ? NextResponse.json({ preview })
       : NextResponse.json({ error: "payee not found" }, { status: 404 });
   }
-  if (action === "merge" && Number.isSafeInteger(id)) {
-    const merged = mergePayees(workspaceId, id, Number(body?.targetId));
+  if (action === "merge" && id != null) {
+    const targetId = safePositiveInt(body?.targetId);
+    if (targetId == null) return NextResponse.json({ error: "bad targetId" }, { status: 400 });
+    const merged = mergePayees(workspaceId, id, targetId);
     return merged
       ? NextResponse.json(merged)
       : NextResponse.json({ error: "payee not found" }, { status: 404 });

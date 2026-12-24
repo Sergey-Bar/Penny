@@ -48,9 +48,22 @@ describe("lifetimeBalances", () => {
     const b = lifetimeBalances([
       { type: "cash", valueIls: null },
       { type: "loan", valueIls: 0, isLiability: true },
+      { type: "cash", valueIls: true as unknown as number },
     ]);
     expect(b.cash).toBe(0);
     expect(b.debts).toHaveLength(0);
+  });
+
+  it("does not coerce booleans for lifetime inputs", () => {
+    const r = simulateLifetime(
+      base({
+        startAge: true as unknown as number,
+        monthlyIncome: true as unknown as number,
+        monthlyExpenses: " " as unknown as number,
+      }),
+    );
+    expect(r.startAge).toBe(0);
+    expect(r.liquidNow).toBe(0);
   });
 });
 

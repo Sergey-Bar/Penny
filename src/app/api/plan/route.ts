@@ -20,6 +20,8 @@ import {
 import { deleteManualNetWorth, saveManualNetWorth } from "@/server/db/queries/assets";
 import { goalPace, goalProgress, setGoalAccountShares } from "@/server/db/queries/goal-accounts";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
+import { isISODate } from "@/lib/finance-period";
 import { POLICY_KINDS, type PlanPayload } from "@/lib/types";
 import { profileFromRequest } from "@/server/db/queries/profiles";
 import { getDb } from "@/server/db";
@@ -56,8 +58,8 @@ const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 const text = (v: unknown, max: number) =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 const amount = (v: unknown) => {
-  const n = Number(v);
-  return v !== "" && v != null && Number.isFinite(n) && n >= 0 && n < 1e10 ? n : null;
+  const n = finiteNumber(v);
+  return n != null && n >= 0 && n < 1e10 ? n : null;
 };
 
 export const GET = handle("plan", async (request: Request) => {
@@ -110,8 +112,13 @@ export const POST = handle("plan", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const body = await request.json().catch(() => null);
   const item = (body?.item ?? {}) as Record<string, unknown>;
-  const id = item.id == null ? undefined : Number(item.id);
-  if (id !== undefined && !Number.isInteger(id)) return bad("invalid id");
+  let id: number | undefined;
+  if (item.id != null && item.id !== "") {
+    const parsed = safePositiveInt(item.id);
+    if (parsed == null) return bad("invalid id");
+    id = parsed;
+  }
+  const shareId = safePositiveInt(item.id);
 
   if (body?.kind === "goal") {
     const name = text(item.name, 60);
@@ -153,17 +160,22 @@ export const POST = handle("plan", async (request: Request) => {
       : NextResponse.json({ error: "not found" }, { status: 404 });
   }
   if (body?.kind === "goalShares") {
-    const id = Number(item.id);
     const shares = Array.isArray(item.shares) ? item.shares : null;
-    if (!Number.isSafeInteger(id) || !shares) return bad("goal shares need an id and a list");
+    if (shareId == null || !shares) return bad("goal shares need an id and a list");
     const clean = shares
-      .map((share) => ({
-        accountId: Number((share as { accountId?: unknown }).accountId),
-        sharePct: Number((share as { sharePct?: unknown }).sharePct),
-      }))
-      .filter((share) => Number.isSafeInteger(share.accountId) && Number.isFinite(share.sharePct));
+      .map((share) => {
+        const raw = share as { accountId?: unknown; sharePct?: unknown };
+        return {
+          accountId: safePositiveInt(raw.accountId),
+          sharePct: finiteNumber(raw.sharePct),
+        };
+      })
+      .filter(
+        (share): share is { accountId: number; sharePct: number } =>
+          share.accountId != null && share.sharePct != null,
+      );
     if (clean.length !== shares.length) return bad("invalid share");
-    return setGoalAccountShares(ws, id, clean)
+    return setGoalAccountShares(ws, shareId, clean)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "accounts or shares are invalid" }, { status: 400 });
   }
@@ -191,10 +203,9 @@ export const POST = handle("plan", async (request: Request) => {
       : NextResponse.json({ error: "not found" }, { status: 404 });
   }
   if (body?.kind === "netWorth") {
-    const date =
-      typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : null;
-    const netWorth = Number(item.netWorth);
-    if (!date || !Number.isFinite(netWorth) || Math.abs(netWorth) >= 1e10)
+    const date = isISODate(item.date) ? item.date : null;
+    const netWorth = finiteNumber(item.netWorth);
+    if (!date || netWorth == null || Math.abs(netWorth) >= 1e10)
       return bad("net worth needs a date and an amount");
     saveManualNetWorth(ws, date, netWorth);
     return NextResponse.json({ success: true });
@@ -209,11 +220,13 @@ export const DELETE = handle("plan", async (request: Request) => {
   const kind = q.get("kind");
   let ok = false;
   if (kind === "goal" || kind === "policy") {
-    const id = Number(q.get("id"));
-    if (!Number.isInteger(id)) return bad("invalid id");
+    const id = safePositiveInt(q.get("id"));
+    if (id == null) return bad("invalid id");
     ok = deleteRow(kind === "goal" ? "goals" : "insurance_policies", ws, id);
   } else if (kind === "netWorth") {
-    ok = deleteManualNetWorth(ws, q.get("date") ?? "");
+    const date = q.get("date") ?? "";
+    if (!isISODate(date)) return bad("invalid date");
+    ok = deleteManualNetWorth(ws, date);
   } else return bad("unknown kind");
   return ok
     ? NextResponse.json({ success: true })

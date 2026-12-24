@@ -85,6 +85,13 @@ describe("buildMoneyMap", () => {
       ),
     ).toMatchObject({ value: 40, count: 2 });
   });
+  it("does not report a net worth that treats an unknown liability as zero", () => {
+    const m = buildMoneyMap({
+      ...base,
+      assets: [a("cash", 1000), a("stock", 2000), a("loan", null, true)],
+    });
+    expect(row(m, "netWorth").value).toBeNull();
+  });
   it("net worth appears at exactly 2 areas, not with cash + zero debts", () => {
     const two = buildMoneyMap({ ...base, assets: [a("cash", 100), a("stock", 50)] });
     expect(two.rows[two.rows.length - 1]).toMatchObject({ area: "netWorth", value: 150 });

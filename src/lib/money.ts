@@ -148,17 +148,18 @@ export function formatPercent(
   return `${LTR_ISOLATE}${prefix}${fmt(Math.abs(percent), locale, digits)}%${POP_DIRECTIONAL_ISOLATE}`;
 }
 
+const localeTag = (locale: string) =>
+  locale === "he" || locale === "he-IL"
+    ? "he-IL"
+    : locale === "ru" || locale === "ru-RU"
+      ? "ru-RU"
+      : locale === "fr" || locale === "fr-FR"
+        ? "fr-FR"
+        : "en-US";
+
 /** Compact plain numbers for chart axes and counts (1.5K, 2.4M). */
 export function formatCompactNumber(n: number, locale: string, digits = 1): string {
-  const tag =
-    locale === "he"
-      ? "he-IL"
-      : locale === "ru"
-        ? "ru-RU"
-        : locale === "fr" || locale === "fr-FR"
-          ? "fr-FR"
-          : "en-US";
-  return new Intl.NumberFormat(tag, {
+  return new Intl.NumberFormat(localeTag(locale), {
     notation: "compact",
     maximumFractionDigits: digits,
   })
@@ -168,15 +169,7 @@ export function formatCompactNumber(n: number, locale: string, digits = 1): stri
 
 /** Narrow unit formatting for durations such as "3 min". */
 export function formatUnit(n: number, unit: string, locale: string): string {
-  const tag =
-    locale === "he"
-      ? "he-IL"
-      : locale === "ru"
-        ? "ru-RU"
-        : locale === "fr" || locale === "fr-FR"
-          ? "fr-FR"
-          : "en-US";
-  return new Intl.NumberFormat(tag, {
+  return new Intl.NumberFormat(localeTag(locale), {
     style: "unit",
     unit,
     unitDisplay: "narrow",

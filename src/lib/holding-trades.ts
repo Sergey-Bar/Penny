@@ -42,7 +42,8 @@ export function holdingFromTrades(
 /** A trade from a request body, or an error message. */
 export function parseTradeInput(raw: unknown): Omit<HoldingTrade, "id"> | string {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
+  const num = (v: unknown) =>
+    typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
   const quantity = num(r.quantity),
     price = num(r.price),
     fee = r.fee == null || r.fee === "" ? 0 : num(r.fee);
