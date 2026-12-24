@@ -146,11 +146,16 @@ export interface XlsxWorkbook {
 
 // Some XLSX writers qualify spreadsheet tags (e.g. <x:row>). Normalize only the
 // element names the reader uses, leaving text and attributes such as r:id intact.
+// Comments are dropped so markup inside them is never read as cells. An unclosed
+// comment or CDATA runs to the end of the text, which keeps the scan linear.
+const SPREADSHEET_XML =
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<(\/?)[A-Za-z_][\w.-]*:(workbookPr|sheet|Relationship|si|rPh|t|row|c|v)(?=[\s/>])/g;
+
 function spreadsheetXml(xml: string | undefined): string {
-  return (xml ?? "").replace(
-    /<(\/?)[A-Za-z_][\w.-]*:(workbookPr|sheet|Relationship|si|rPh|t|row|c|v)(?=[\s/>])/g,
-    "<$1$2",
-  );
+  return (xml ?? "").replace(SPREADSHEET_XML, (match, slash: string, name?: string) => {
+    if (name) return `<${slash}${name}`;
+    return match.startsWith("<!--") ? "" : match;
+  });
 }
 
 async function sheetIndex(

@@ -95,6 +95,17 @@ describe("readXlsx", () => {
     });
   });
 
+  it.each(["", "x:"])("ignores cells inside XML comments (prefix %j)", async (p) => {
+    const cell = (value: number) => `<${p}c r="A1"><${p}v>${value}</${p}v></${p}c>`;
+    const bytes = await zip(
+      {
+        "xl/worksheets/sheet1.xml": `<${p}worksheet><${p}sheetData><${p}row r="1">${cell(42)}<!-- ${cell(7)} <x:c r="A1"><x:v>8</x:v></x:c> --></${p}row></${p}sheetData></${p}worksheet>`,
+      },
+      [],
+    );
+    expect(await readXlsx(bytes)).toEqual([["42"]]);
+  });
+
   it("reads shared, inline and numeric cells from a deflated sheet", async () => {
     const bytes = await zip(
       {
