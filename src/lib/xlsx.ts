@@ -144,11 +144,20 @@ export interface XlsxWorkbook {
   date1904: boolean;
 }
 
+// Some XLSX writers qualify spreadsheet tags (e.g. <x:row>). Normalize only the
+// element names the reader uses, leaving text and attributes such as r:id intact.
+function spreadsheetXml(xml: string | undefined): string {
+  return (xml ?? "").replace(
+    /<(\/?)[A-Za-z_][\w.-]*:(workbookPr|sheet|Relationship|si|rPh|t|row|c|v)(?=[\s/>])/g,
+    "<$1$2",
+  );
+}
+
 async function sheetIndex(
   files: Map<string, ZipEntry>,
+  workbook: string,
 ): Promise<{ name: string; file: string; hidden: boolean }[]> {
-  const workbook = await files.get("xl/workbook.xml")?.load();
-  const rels = await files.get("xl/_rels/workbook.xml.rels")?.load();
+  const rels = spreadsheetXml(await files.get("xl/_rels/workbook.xml.rels")?.load());
   const targets = new Map<string, string>();
   for (const rel of rels?.matchAll(/<Relationship\b[^>]*>/g) ?? []) {
     const id = /\bId="([^"]+)"/.exec(rel[0])?.[1];
@@ -250,22 +259,22 @@ export async function readXlsxWorkbook(
   limits: XlsxLimits = {},
 ): Promise<XlsxWorkbook> {
   const files = await unzip(input instanceof Uint8Array ? input : new Uint8Array(input), limits);
-  const workbookXml = await files.get("xl/workbook.xml")?.load();
+  const workbookXml = spreadsheetXml(await files.get("xl/workbook.xml")?.load());
   const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/i.test(workbookXml ?? "");
   const shared: string[] = [];
-  const ss = await files.get("xl/sharedStrings.xml")?.load();
+  const ss = spreadsheetXml(await files.get("xl/sharedStrings.xml")?.load());
   for (const si of elements(ss ?? "", "si")) {
     // Phonetic runs (<rPh>) are hints, not cell text; the schema puts them after every <t>/<r>.
     const body = si.inner ?? "";
     const ph = body.search(/<rPh\b/);
     shared.push(decodeXml(textRuns(ph === -1 ? body : body.slice(0, ph))));
   }
-  const entries = await sheetIndex(files);
+  const entries = await sheetIndex(files, workbookXml);
   const maxRows = limits.maxRows ?? MAX_ROWS;
   const sheets: WorkbookSheet[] = [];
   let remaining = maxRows;
   for (const entry of entries) {
-    const xml = await files.get(entry.file)!.load();
+    const xml = spreadsheetXml(await files.get(entry.file)!.load());
     const rows = await readSheet(xml, shared, remaining);
     remaining -= rows.length;
     if (remaining < 0) throw new Error("tooManyRows");
