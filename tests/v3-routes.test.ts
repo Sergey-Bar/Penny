@@ -57,6 +57,9 @@ const state = vi.hoisted(() => ({
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
+    getPipThread: vi.fn(),
+    listPipMessages: vi.fn(),
+    addPipMessage: vi.fn(),
   },
 }));
 
@@ -89,6 +92,7 @@ import {
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
+import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -414,6 +418,31 @@ describe("v3 API routes", () => {
     expect(
       (await listCategoriesRoute(new Request("http://localhost/api/v3/categories"))).status,
     ).toBe(503);
+  });
+
+  it("validates the pip messages thread id and existence", async () => {
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    state.repo.listPipMessages.mockResolvedValue([{ id: 1, content: "hi" }]);
+    const ok = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/messages"),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.listPipMessages).toHaveBeenCalledWith(expect.anything(), "1", 5);
+
+    for (const id of ["abc", "0", "-2", "1.5"]) {
+      const response = await pipMessagesRoute(
+        new Request(`http://localhost/api/v3/pip/threads/${id}/messages`),
+        ctx(id),
+      );
+      expect(response.status).toBe(404);
+    }
+    state.repo.getPipThread.mockResolvedValue(null);
+    const missing = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/999/messages"),
+      ctx("999"),
+    );
+    expect(missing.status).toBe(404);
   });
 
   it("serves the category detail and validates its inputs", async () => {
