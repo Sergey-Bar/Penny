@@ -52,7 +52,9 @@ export function rolloverBalance(input: {
   previousRollover?: number;
   rule: RolloverRule;
 }): number {
-  const difference = round2(positive(input.budget) - positive(input.spent));
+  const previous = input.previousRollover ?? 0;
+  const carried = Number.isFinite(previous) ? previous : 0;
+  const difference = round2(positive(input.budget) + carried - positive(input.spent));
   if (input.rule === "none") return 0;
   if (input.rule === "positive") return round2(Math.max(0, difference));
   return difference;

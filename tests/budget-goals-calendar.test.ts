@@ -160,6 +160,15 @@ describe("budget insights", () => {
     expect(rolloverBalance({ budget: 1_000, spent: 1_200, rule: "positive" })).toBe(0);
     expect(rolloverBalance({ budget: 1_000, spent: 1_200, rule: "all" })).toBe(-200);
     expect(rolloverBalance({ budget: 1_000, spent: 800, rule: "none" })).toBe(0);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 1_000, previousRollover: 200, rule: "positive" }),
+    ).toBe(200);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 500, previousRollover: -300, rule: "all" }),
+    ).toBe(200);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 800, previousRollover: -500, rule: "positive" }),
+    ).toBe(0);
   });
 
   it("speaks once outside quiet hours", () => {
