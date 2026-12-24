@@ -13,10 +13,11 @@ const lang =
 const money = new Intl.NumberFormat(
   lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : lang === "fr" ? "fr-FR" : "en-US",
   {
-  style: "currency",
-  currency: "ILS",
-  maximumFractionDigits: 0,
-});
+    style: "currency",
+    currency: "ILS",
+    maximumFractionDigits: 0,
+  },
+);
 const stage = document.querySelector("[data-calc-stage]");
 const labels = stage
   ? {
@@ -58,10 +59,15 @@ let active = null;
 
 const read = (panel) =>
   Object.fromEntries(
-    [...panel.querySelectorAll("[data-calc-field]")].map((input) => [
-      input.dataset.calcField,
-      Math.max(0, Number(input.value) || 0),
-    ]),
+    [...panel.querySelectorAll("[data-calc-field]")].map((input) => {
+      const raw = Number(input.value);
+      let n = Number.isFinite(raw) ? raw : Number(input.dataset.default) || 0;
+      const min = input.min === "" ? -Infinity : Number(input.min);
+      const max = input.max === "" ? Infinity : Number(input.max);
+      if (Number.isFinite(min)) n = Math.max(min, n);
+      if (Number.isFinite(max)) n = Math.min(max, n);
+      return [input.dataset.calcField, n];
+    }),
   );
 
 const render = (panel) => {

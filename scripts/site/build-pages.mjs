@@ -1746,7 +1746,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     return calcMoney(n);
   };
   const calcField = (c, f) =>
-    `<label class="cf-field" for="cf-${c.id}-${f.k}"><span>${f[lang]}</span><span class="cf-input"><input id="cf-${c.id}-${f.k}" data-calc-field="${f.k}" data-default="${f.v}" type="number" inputmode="decimal" min="0" step="${f.step}" value="${f.v}"><small>${f.unit}</small></span></label>`;
+    `<label class="cf-field" for="cf-${c.id}-${f.k}"><span>${f[lang]}</span><span class="cf-input"><input id="cf-${c.id}-${f.k}" data-calc-field="${f.k}" data-default="${f.v}" type="number" inputmode="decimal" min="${esc(f.min ?? 0)}" step="${f.step}" value="${f.v}"><small>${f.unit}</small></span></label>`;
   const calcDocs = (c) =>
     (c.docs ?? [])
       .map((slug) => {
