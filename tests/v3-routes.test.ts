@@ -62,6 +62,11 @@ const state = vi.hoisted(() => ({
     addPipMessage: vi.fn(),
     getManagedPerson: vi.fn(),
     managedPersonReport: vi.fn(),
+    matchInboxDocument: vi.fn(),
+    addPipFeedback: vi.fn(),
+    addPipMemory: vi.fn(),
+    deletePipMemory: vi.fn(),
+    readPipMemory: vi.fn(),
   },
 }));
 
@@ -96,6 +101,9 @@ import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
+import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { DELETE as pipMemoryDeleteRoute } from "@/app/api/v3/pip/memory/route";
+import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -478,6 +486,42 @@ describe("v3 API routes", () => {
       );
       expect(toResponse.status).toBe(400);
     }
+  });
+
+  it("rejects boolean ids in JSON bodies instead of coercing them to 1", async () => {
+    state.repo.matchInboxDocument.mockResolvedValue({ id: 5 });
+    const match = await documentMatchRoute(
+      new Request("http://localhost/api/v3/documents/5/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: true }),
+      }),
+      ctx("5"),
+    );
+    expect(match.status).toBe(400);
+    expect(state.repo.matchInboxDocument).not.toHaveBeenCalled();
+
+    const memory = await pipMemoryDeleteRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: true }),
+      }),
+    );
+    expect(memory.status).toBe(400);
+    expect(state.repo.deletePipMemory).not.toHaveBeenCalled();
+
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    const feedback = await pipFeedbackRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: true, helpful: true }),
+      }),
+      ctx("5"),
+    );
+    expect(feedback.status).toBe(400);
+    expect(state.repo.addPipFeedback).not.toHaveBeenCalled();
   });
 
   it("serves the category detail and validates its inputs", async () => {
