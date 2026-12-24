@@ -128,7 +128,7 @@ export function creditCheck(a: CreditAnswers) {
   const income = a.monthlyGross * 12;
   const d = IL.donationCredit;
   const donation =
-    a.donations > d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
+    a.donations >= d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
   const life = IL.lifeInsuranceCreditRate * a.lifeInsurance;
   const se = IL.selfEmployedDeposits;
   // shortcut: treats all salary as eligible for the 5.5% credit part, ignores the 11% deduction; fine for a "worth checking" flag.
