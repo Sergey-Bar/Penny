@@ -90,6 +90,24 @@ describe("import v2 routes", () => {
     });
   });
 
+  it("rejects malformed save pendingId and balance before importing", async () => {
+    const account = await accountId();
+    const pending = await saveRoute.POST(
+      json("/api/import/save", { accountId: account, rows: [], pendingId: true }),
+    );
+    expect(pending.status).toBe(400);
+    expect(((await pending.json()) as { error: string }).error).toMatch(/pendingId/);
+    const balance = await saveRoute.POST(
+      json("/api/import/save", {
+        accountId: account,
+        rows: [],
+        balance: { value: 1, asOf: "2026-02-30" },
+      }),
+    );
+    expect(balance.status).toBe(400);
+    expect(((await balance.json()) as { error: string }).error).toMatch(/balance/);
+  });
+
   it("previews, saves, reads and undoes a batch", async () => {
     const account = await accountId();
     const parseResponse = await parseRoute.POST(json("/api/import/parse", {}));
