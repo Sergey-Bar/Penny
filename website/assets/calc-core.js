@@ -565,7 +565,7 @@ export function compute(id, v, lang = "he") {
       };
     }
     case "fire": {
-      const target = (v.spend * 12) / (v.withdraw / 100);
+      const target = v.withdraw > 0 ? (v.spend * 12) / (v.withdraw / 100) : 0;
       const r = monthlyRate(v.ret);
       let balance = v.saved;
       let months = 0;
