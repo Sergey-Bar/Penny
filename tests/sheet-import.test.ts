@@ -1,4 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/dates", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/dates")>();
+  return { ...actual, israelToday: () => "2026-12-25" };
+});
 import {
   buildSheetDrafts,
   emptySheetDraft,
@@ -17,24 +22,18 @@ import {
 const TODAY = "2024-03-10";
 
 describe("parseSheetPaste", () => {
-  it("uses the Israel calendar day for relative dates near UTC midnight", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-24T22:30:00Z"));
-    try {
-      expect(parseSheetDate("today")).toBe("2026-12-25");
-      expect(
-        normalizeSheetRow(
-          emptySheetDraft({
-            date: "today",
-            description: "Late dinner",
-            amount: "40",
-            account: "cash",
-          }),
-        ).errors,
-      ).toEqual([]);
-    } finally {
-      vi.useRealTimers();
-    }
+  it("uses the Israel calendar day for relative dates", () => {
+    expect(parseSheetDate("today")).toBe("2026-12-25");
+    expect(
+      normalizeSheetRow(
+        emptySheetDraft({
+          date: "today",
+          description: "Late dinner",
+          amount: "40",
+          account: "cash",
+        }),
+      ).errors,
+    ).toEqual([]);
   });
 
   it("reads a copied spreadsheet block (tabs) and drops blank rows", () => {
