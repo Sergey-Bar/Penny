@@ -604,7 +604,8 @@
     "pensionNoData": "Aucun produit n’a été trouvé sur le site du fournisseur ; vos actifs sont donc restés inchangés. Le site a peut-être été modifié ; réessayez plus tard.",
     "pensionIncomplete": "Certains produits du site du fournisseur n’ont pas pu être lus ; rien n’a été enregistré. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
     "pensionExportFailed": "L’export du portefeuille n’a pas pu être téléchargé ou lu ; rien n’a été enregistré. Réessayez plus tard.",
-    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
+    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
+    "maxLoginFailed": "Max n’a pas terminé la connexion. Il peut s’agir d’une vérification anti-robot temporaire ou d’un changement côté Max. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
   },
   "aiBanner": {
     "notConnected": "IA non connectée",

@@ -459,4 +459,34 @@ describe("scrapeBank branch coverage", () => {
     expect(result.retryable).toBe(false);
     expect(result.errorMessage).toBe("the page structure changed");
   });
+
+  it("wraps the MAX page evaluate hook and classifies the login selector fixture", async () => {
+    await scrapeBank(1, "max", {}, date);
+    const options = h.createScraper.mock.calls[0][0] as {
+      preparePage: (page: unknown) => Promise<void>;
+    };
+    expect(options.preparePage).not.toBe(h.preparePage);
+
+    const page = {
+      browser: () => ({ userAgent: async () => "Chrome/140.0" }),
+      setUserAgent: () => Promise.resolve(),
+      evaluate: async () => [
+        JSON.stringify({
+          result: { transactions: [{ planName: "העברה לסל מצטבר", planTypeId: 5 }] },
+        }),
+        200,
+      ],
+    };
+    await options.preparePage(page);
+    const [text] = (await page.evaluate()) as [string, number];
+    expect(JSON.parse(text).result.transactions[0].planName).toBe("רגילה");
+
+    h.scrape.mockClear();
+    h.scrape.mockRejectedValue(
+      new Error("Waiting for selector `.personal-area > a.go-to-personal-area` failed"),
+    );
+    const result = await scrapeBank(1, "max", {}, date);
+    expect(h.scrape).toHaveBeenCalledTimes(1);
+    expect(result.errorMessage).toContain("Max did not finish the sign-in step");
+  });
 });

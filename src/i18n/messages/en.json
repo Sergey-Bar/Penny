@@ -604,7 +604,8 @@
     "pensionNoData": "No products were found on the provider's site, so your assets were left as they were. Its site may have changed; try again later.",
     "pensionIncomplete": "Some products on the provider's site could not be read, so nothing was saved. Try again later; if it keeps happening, update the app.",
     "pensionExportFailed": "The portfolio export from the provider did not download or could not be read, so nothing was saved. Try again later.",
-    "pensionUnexpected": "The sync stopped unexpectedly and your assets were left as they were. Try again later; if it keeps happening, update the app."
+    "pensionUnexpected": "The sync stopped unexpectedly and your assets were left as they were. Try again later; if it keeps happening, update the app.",
+    "maxLoginFailed": "Max did not finish the sign-in step. This can be a temporary bot check or a change on Max's side. Try again later; if it keeps failing, update the app."
   },
   "aiBanner": {
     "notConnected": "AI not connected",
