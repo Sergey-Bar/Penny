@@ -26,6 +26,19 @@ describe("app import date normalization", () => {
     expect(read("2026-02-30T10:00:00Z", "actual").rows).toEqual([]);
   });
 
+  it("reads quoted memos that span multiple lines", () => {
+    const csv = [
+      "Date,Payee,Amount,Memo",
+      '2026-01-05,Coffee,-12,"line one',
+      'line two"',
+      "2026-01-06,Tea,-8,ok",
+    ].join("\r\n");
+    const result = readAppCsv(csv, appPreset("ynab")!);
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows[0].memo).toBe("line one\r\nline two");
+    expect(result.rows[1].description).toBe("Tea");
+  });
+
   it("parses both decimal conventions and accounting negatives", () => {
     const amount = (value: string) => {
       const csv = `Date,Payee,Amount\n2026-01-05,Coffee,${value}`;
