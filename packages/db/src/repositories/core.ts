@@ -776,7 +776,7 @@ export async function createGoal(
       throw new DomainError("Goal name is required", "validation_failed", 400, {
         fields: { name: "required" },
       });
-    if (input.targetDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.targetDate)) {
+    if (input.targetDate && !isISODate(input.targetDate)) {
       throw new DomainError("Invalid target date", "bad_request", 400, {
         fields: { targetDate: "expected YYYY-MM-DD" },
       });
