@@ -16,7 +16,7 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-24";
 
 const tx = (
   date: string,
@@ -295,6 +295,15 @@ describe("benefit matching", () => {
     const matches = match([feesSuggestion], { catalog: expired });
     expect(matches.some((entry) => entry.benefitId === "onezero-bank")).toBe(false);
     expect(forYouMatches(matches, expired, TODAY)).toEqual([]);
+  });
+
+  it("marks future-dated verification as stale", () => {
+    const future = catalog.map((offer) =>
+      offer.id === "onezero-bank" ? { ...offer, lastVerified: "2027-01-15" } : offer,
+    );
+    const matches = match([feesSuggestion], { catalog: future });
+    expect(matches[0].stale).toBe(true);
+    expect(forYouMatches(matches, future, TODAY)).toEqual([]);
   });
 
   it("marks stale offers and keeps them out of For you", () => {
