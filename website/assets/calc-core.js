@@ -443,7 +443,9 @@ export function compute(id, v, lang = "he") {
       const remaining = remainingMortgage(loan, v.rate, v.years, v.horizon);
       const buy = v.price * Math.pow(1 + v.appreciation / 100, v.horizon) - remaining;
       const monthlyGap = Math.max(0, pay + (v.price * 0.01) / 12 - v.rent);
-      const rent = v.down * Math.pow(1 + v.invest / 100, v.horizon) + monthlyGap * 12 * v.horizon;
+      const rent =
+        v.down * Math.pow(1 + v.invest / 100, v.horizon) +
+        growth(0, monthlyGap, v.horizon, v.invest).balance;
       return { primary: "diff", rows: { buy, rent, diff: buy - rent } };
     }
     case "leaseBuy": {

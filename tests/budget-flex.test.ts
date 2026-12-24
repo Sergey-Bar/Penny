@@ -44,10 +44,12 @@ describe("budget moves", () => {
   it("parses only valid months and moves", () => {
     expect(
       parseMoves({
+        "2026-13": [{ from: 1, to: 2, amount: 50 }],
         "2026-11": [
           { from: 1, to: 2, amount: 50 },
           { from: 1, to: 1, amount: 5 },
           { from: 1, to: 2, amount: -3 },
+          { from: 0, to: 2, amount: 5 },
         ],
         bad: [],
       }),

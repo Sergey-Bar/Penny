@@ -139,6 +139,15 @@ describe("shared benefits catalog", () => {
     expect(() => parseBenefitCatalog(badFeatured)).toThrow(/featured/);
   });
 
+  it("rejects fractional saving caps and sort values", () => {
+    const badMax = cloneRaw();
+    (badMax.offers[0].match as Record<string, unknown>).maxSaving = 125.5;
+    expect(() => parseBenefitCatalog(badMax)).toThrow(/integer/);
+    const badSort = cloneRaw();
+    badSort.offers[0].sortValue = 1.5;
+    expect(() => parseBenefitCatalog(badSort)).toThrow(/integer/);
+  });
+
   it("rejects a duplicated id", () => {
     const broken = cloneRaw();
     broken.offers[1].id = broken.offers[0].id;

@@ -13,7 +13,7 @@ export function parseMoves(raw: unknown): BudgetMoves {
   const out: BudgetMoves = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [month, list] of Object.entries(raw as Record<string, unknown>)) {
-    if (!/^\d{4}-\d{2}$/.test(month) || !Array.isArray(list)) continue;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !Array.isArray(list)) continue;
     const moves = list.filter(isMove);
     if (moves.length) out[month] = moves;
   }
@@ -26,6 +26,8 @@ export function isMove(m: unknown): m is BudgetMove {
     !!v &&
     Number.isInteger(v.from) &&
     Number.isInteger(v.to) &&
+    v.from > 0 &&
+    v.to > 0 &&
     v.from !== v.to &&
     Number.isFinite(v.amount) &&
     v.amount > 0

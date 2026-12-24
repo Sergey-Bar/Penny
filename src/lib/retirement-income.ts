@@ -75,6 +75,15 @@ export const NATIONAL_INSURANCE_2026 = {
   reviewed: true,
 } as const;
 
+function numeric(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 /** A National Insurance old-age pension estimate for one member. */
 export function nationalInsuranceSource(input: {
   id?: string;
@@ -82,18 +91,19 @@ export function nationalInsuranceSource(input: {
   monthlyAmount?: number | null;
   year?: number;
 }): RetirementIncomeSource {
-  if (input.monthlyAmount != null && Number.isFinite(input.monthlyAmount)) {
+  const explicit = numeric(input.monthlyAmount);
+  if (explicit != null) {
     return {
       id: input.id ?? "national-insurance",
       label: "National Insurance old-age pension",
       kind: "national_insurance",
-      monthlyAmount: Math.max(0, round2(input.monthlyAmount)),
+      monthlyAmount: Math.max(0, round2(explicit)),
       asOf: null,
       source: NATIONAL_INSURANCE_2026.source,
       official: true,
     };
   }
-  const years = Math.max(0, Math.min(80, input.contributionYears ?? 0));
+  const years = Math.max(0, Math.min(80, numeric(input.contributionYears) ?? 0));
   const addition = Math.min(
     NATIONAL_INSURANCE_2026.maxAddition,
     years * NATIONAL_INSURANCE_2026.perYear,
@@ -142,11 +152,12 @@ export function otherAnnuitySource(input: {
   asOf?: string | null;
   source?: string;
 }): RetirementIncomeSource {
+  const amount = numeric(input.monthlyAmount);
   return {
     id: input.id,
     label: input.label,
     kind: "annuity",
-    monthlyAmount: input.monthlyAmount == null ? null : Math.max(0, round2(input.monthlyAmount)),
+    monthlyAmount: amount == null ? null : Math.max(0, round2(amount)),
     asOf: input.asOf ?? null,
     source: input.source ?? "User entered",
     official: false,

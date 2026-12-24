@@ -276,7 +276,14 @@ export function parseCustomCurrency(raw: unknown): CurrencyInfo | string {
   if (DEFAULT_LIST.some((currency) => currency.code === code)) return "code is already a currency";
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
   if (!name) return "name is required";
-  const decimals = Number(body.decimals ?? 2);
+  const decimals =
+    body.decimals == null || body.decimals === ""
+      ? 2
+      : typeof body.decimals === "number"
+        ? body.decimals
+        : typeof body.decimals === "string" && body.decimals.trim() !== ""
+          ? Number(body.decimals)
+          : Number.NaN;
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 8) return "decimals must be 0-8";
   const symbol =
     typeof body.symbol === "string" && body.symbol.trim() ? body.symbol.trim().slice(0, 5) : code;

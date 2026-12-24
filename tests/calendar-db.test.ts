@@ -86,6 +86,16 @@ describe("calendar with a database", () => {
     );
     expect(events.some((event) => event.source === "planned")).toBe(true);
     expect(events.some((event) => event.source === "insurance")).toBe(true);
+    const tripId = reminders.addReminder(1, {
+      title: "Winter trip",
+      date: "2026-12-29",
+      endDate: "2027-01-03",
+    });
+    const january = calendar.getCalendar(1, "2027-01-01", "2027-01-31", "2027-01-01");
+    expect(
+      january.some((event) => event.title === "Winter trip" && event.sourceId === tripId),
+    ).toBe(true);
+    expect(reminders.deleteReminder(1, tripId)).toBe(true);
     expect(reminders.deleteReminder(1, id)).toBe(true);
     expect(
       calendar
@@ -138,5 +148,12 @@ describe("calendar with a database", () => {
   it("rejects invalid reminders", () => {
     expect(() => reminders.addReminder(1, { title: "", date: "2026-04-01" })).toThrow();
     expect(() => reminders.addReminder(1, { title: "x", date: "2026-02-30" })).toThrow();
+    expect(() =>
+      reminders.addReminder(1, {
+        title: "x",
+        date: "2026-04-10",
+        endDate: "2026-04-09",
+      }),
+    ).toThrow(/before/);
   });
 });

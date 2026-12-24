@@ -102,13 +102,13 @@ function sumMatching(txns: SuggestionTxn[], regex: RegExp, today: string, exclud
   let total = 0;
   let count = 0;
   for (const txn of txns) {
-    if (txn.amount >= 0 || txn.date <= since) continue;
+    if (txn.amount === 0 || txn.date <= since) continue;
     if (!regex.test(txn.description)) continue;
     if (exclude?.test(txn.description)) continue;
-    total += -txn.amount;
-    count++;
+    total -= txn.amount;
+    if (txn.amount < 0) count++;
   }
-  return { total, count };
+  return { total: Math.max(0, total), count };
 }
 
 function fundNames(assets: BenefitAsset[]): { names: string[]; gap: number } {
