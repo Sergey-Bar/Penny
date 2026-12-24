@@ -57,6 +57,10 @@ const state = vi.hoisted(() => ({
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
+    setTransactionNeedsReview: vi.fn(),
+    getTransactionContext: vi.fn(),
+    softDeleteTransaction: vi.fn(),
+    updateTransactionMetadata: vi.fn(),
     getPipThread: vi.fn(),
     listPipMessages: vi.fn(),
     addPipMessage: vi.fn(),
@@ -138,6 +142,7 @@ import { dailyRates } from "@/server/insights/fx-rates";
 import { POST as setCategory } from "@/app/api/v3/transactions/[id]/category/route";
 import { POST as setExcluded } from "@/app/api/v3/transactions/[id]/exclude/route";
 import { POST as setApproved } from "@/app/api/v3/transactions/[id]/approve/route";
+import { PATCH as transactionPatchRoute } from "@/app/api/v3/transactions/[id]/route";
 
 const ctx = (id = "5") => ({ params: Promise.resolve({ id }) });
 const post = (body: unknown) =>
@@ -1017,6 +1022,42 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("validates tags and owner on transaction metadata patch", async () => {
+    state.repo.getAppSettings.mockResolvedValue({ household: { members: [{ id: "m1" }] } });
+    state.repo.updateTransactionMetadata.mockResolvedValue(true);
+    state.repo.setTransactionNeedsReview.mockResolvedValue(true);
+    const patch = (body: unknown) =>
+      transactionPatchRoute(
+        new Request("http://localhost/api/v3/transactions/5", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        ctx(),
+      );
+
+    expect((await patch({ tags: "abc" })).status).toBe(400);
+    expect((await patch({ tags: ["trip", ""] })).status).toBe(400);
+    expect((await patch({ owner: "stranger" })).status).toBe(400);
+    expect((await patch({ owner: true })).status).toBe(400);
+    expect(state.repo.updateTransactionMetadata).not.toHaveBeenCalled();
+
+    expect((await patch({ tags: [" trip ", "trip"], owner: "m1" })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { tags: ["trip"], owner: "m1" },
+    );
+    expect((await patch({ owner: null })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { owner: null },
+    );
   });
 
   it("answers a repository error on a mutation without leaking the message", async () => {
