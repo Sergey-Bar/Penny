@@ -170,7 +170,12 @@ export function validateAlternative(
   if (!type) return { ok: false, missing: ["kind"] };
   const missing = type.fields.filter((field) => {
     const value = values[field];
-    return value == null || value === "" || (typeof value === "number" && !Number.isFinite(value));
+    return (
+      value == null ||
+      value === "" ||
+      typeof value === "boolean" ||
+      (typeof value === "number" && !Number.isFinite(value))
+    );
   });
   return missing.length === 0 ? { ok: true, missing: [] } : { ok: false, missing };
 }
