@@ -62,6 +62,10 @@ const state = vi.hoisted(() => ({
     addPipMessage: vi.fn(),
     getManagedPerson: vi.fn(),
     managedPersonReport: vi.fn(),
+    listManagedPersons: vi.fn(),
+    managedPersonReminder: vi.fn(),
+    createManagedPerson: vi.fn(),
+    updateManagedPerson: vi.fn(),
     matchInboxDocument: vi.fn(),
     addPipFeedback: vi.fn(),
     addPipMemory: vi.fn(),
@@ -101,6 +105,8 @@ import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
+import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
+import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { DELETE as pipMemoryDeleteRoute } from "@/app/api/v3/pip/memory/route";
 import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
@@ -486,6 +492,62 @@ describe("v3 API routes", () => {
       );
       expect(toResponse.status).toBe(400);
     }
+  });
+
+  it("validates managed person dates on create and update", async () => {
+    state.repo.createManagedPerson.mockResolvedValue({ id: 1 });
+    const createInvalid = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-02-30" }),
+      }),
+    );
+    expect(createInvalid.status).toBe(400);
+    expect(state.repo.createManagedPerson).not.toHaveBeenCalled();
+
+    const created = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-01-01", reviewDate: null }),
+      }),
+    );
+    expect(created.status).toBe(201);
+    expect(state.repo.createManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ poaDate: "2026-01-01", reviewDate: null }),
+    );
+
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.updateManagedPerson.mockResolvedValue({ id: 5 });
+    const patchInvalid = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: "2026-04-31" }),
+      }),
+      ctx("5"),
+    );
+    expect(patchInvalid.status).toBe(400);
+    expect(state.repo.updateManagedPerson).not.toHaveBeenCalled();
+
+    const cleared = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: null }),
+      }),
+      ctx("5"),
+    );
+    expect(cleared.status).toBe(200);
+    expect(state.repo.updateManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      expect.objectContaining({ reviewDate: null }),
+    );
   });
 
   it("rejects boolean ids in JSON bodies instead of coercing them to 1", async () => {

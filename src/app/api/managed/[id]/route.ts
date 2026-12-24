@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/server/lib/user-access";
 import {
@@ -9,6 +10,11 @@ import {
 import { israelToday } from "@/server/lib/date-utils";
 
 export const dynamic = "force-dynamic";
+
+function dateError(value: unknown, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" && isISODate(value) ? null : `${field} must be YYYY-MM-DD`;
+}
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
@@ -35,17 +41,30 @@ export const PATCH = handle(
     if (!getManagedPersonFor(id, currentUser(request)))
       return NextResponse.json({ error: "not found" }, { status: 404 });
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const invalidDate =
+      dateError(body?.poaDate, "poaDate") ?? dateError(body?.reviewDate, "reviewDate");
+    if (invalidDate) return NextResponse.json({ error: invalidDate }, { status: 400 });
     const role = body?.guardianRole;
     const status = body?.poaStatus;
     const person = updateManagedPerson(id, {
       guardianRole:
         role === "viewer" || role === "editor" || role === "guardian" ? role : undefined,
-      poaDate: typeof body?.poaDate === "string" ? body.poaDate : undefined,
+      poaDate:
+        body?.poaDate === null
+          ? null
+          : typeof body?.poaDate === "string"
+            ? body.poaDate
+            : undefined,
       poaStatus:
         status === "none" || status === "active" || status === "expired" || status === "pending"
           ? status
           : undefined,
-      reviewDate: typeof body?.reviewDate === "string" ? body.reviewDate : undefined,
+      reviewDate:
+        body?.reviewDate === null
+          ? null
+          : typeof body?.reviewDate === "string"
+            ? body.reviewDate
+            : undefined,
       notes: typeof body?.notes === "string" ? body.notes : undefined,
     });
     return person
