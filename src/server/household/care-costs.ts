@@ -1,8 +1,17 @@
 import "server-only";
 
+import { isISODate } from "@penny/core/dates";
 import { getDb } from "@/server/db";
 
 const round = (value: number) => Math.round(value * 100) / 100;
+const strictNumber = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
 
 export interface CareCost {
   id: number;
@@ -53,14 +62,14 @@ export function createCareCost(
   },
 ): CareCost | null {
   const person = typeof input.person === "string" ? input.person.trim().slice(0, 120) : "";
-  const amount = Number(input.amount);
-  const benefit = input.benefit == null ? 0 : Number(input.benefit);
+  const amount = strictNumber(input.amount);
+  const benefit = input.benefit == null ? 0 : strictNumber(input.benefit);
   if (
     !person ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(input.date)) ||
-    !Number.isFinite(amount) ||
+    !isISODate(input.date) ||
+    amount == null ||
     amount < 0 ||
-    !Number.isFinite(benefit) ||
+    benefit == null ||
     benefit < 0
   )
     return null;

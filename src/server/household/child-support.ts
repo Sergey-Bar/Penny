@@ -6,6 +6,14 @@ import { isISODate } from "@penny/core/dates";
 import { supportSchedule, type SupportSchedule } from "@/lib/child-support";
 
 const round = (value: number) => Math.round(value * 100) / 100;
+const strictNumber = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
 
 export interface ChildSupportArrangement {
   id: number;
@@ -74,15 +82,15 @@ export function createChildSupport(
 ): ChildSupportArrangement | null {
   const payer = typeof input.payer === "string" ? input.payer.trim().slice(0, 120) : "";
   const recipient = typeof input.recipient === "string" ? input.recipient.trim().slice(0, 120) : "";
-  const baseMonthly = Number(input.baseMonthly);
-  const annualIndexPct = input.annualIndexPct == null ? 0 : Number(input.annualIndexPct);
+  const baseMonthly = strictNumber(input.baseMonthly);
+  const annualIndexPct = input.annualIndexPct == null ? 0 : strictNumber(input.annualIndexPct);
   if (
     !payer ||
     !recipient ||
     !isISODate(input.startDate) ||
-    !Number.isFinite(baseMonthly) ||
+    baseMonthly == null ||
     baseMonthly < 0 ||
-    !Number.isFinite(annualIndexPct) ||
+    annualIndexPct == null ||
     annualIndexPct < 0
   )
     return null;
@@ -122,8 +130,8 @@ export function addChildSupportPayment(
   const owned = getDb()
     .prepare("SELECT 1 FROM child_support WHERE workspace_id = ? AND id = ?")
     .get(workspaceId, supportId);
-  const amount = Number(input.amount);
-  if (!owned || !isISODate(input.paidAt) || !Number.isFinite(amount) || amount < 0) return false;
+  const amount = strictNumber(input.amount);
+  if (!owned || !isISODate(input.paidAt) || amount == null || amount < 0) return false;
   getDb()
     .prepare(
       `INSERT INTO child_support_payments (support_id, paid_at, amount, notes)
