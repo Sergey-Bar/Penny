@@ -112,6 +112,9 @@ describe("import v2 routes", () => {
     const account = await accountId();
     const parseResponse = await parseRoute.POST(json("/api/import/parse", {}));
     expect(parseResponse.status).toBe(400);
+    const badPending = await parseRoute.POST(json("/api/import/parse", { pendingId: true }));
+    expect(badPending.status).toBe(400);
+    expect(((await badPending.json()) as { error: string }).error).toMatch(/pendingId/);
 
     const form = new FormData();
     form.append(
