@@ -1,4 +1,4 @@
-/** "Ask your money": a small rule-based Hebrew/English question parser. No AI. */
+/** "Ask your money": a small rule-based question parser for Hebrew, English, Russian and French. No AI. */
 
 import { intlLocale } from "@/i18n/locales";
 import { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey } from "./finance-period";
@@ -22,7 +22,7 @@ export interface ParsedQuestion {
 
 export interface AskCategory {
   id: number;
-  /** Raw name plus its Hebrew and English translations. */
+  /** Raw name plus its translations. */
   names: string[];
 }
 
@@ -63,11 +63,17 @@ const EN_MONTHS = [
   "december",
 ];
 
+// Any case form: "в августе", "за август".
+const RU_MONTHS =
+  "январ феврал март апрел ма[йяе]$ июн июл август сентябр октябр ноябр декабр".split(" ");
+const FR_MONTHS =
+  "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" ");
+
 /** Lowercase, drop punctuation and Hebrew geresh/maqaf so "ב-3" reads as "ב 3". */
 function normalize(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[?!.,:;"'׳״()\-־–]/g, " ")
+    .replace(/[?!.,:;"'’«»׳״()\-־–]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -80,6 +86,8 @@ function variants(word: string): string[] {
   for (const w of [...forms]) {
     if (/(ים|ות)$/.test(w) && w.length > 4) forms.push(w.slice(0, -2));
     if (/[a-z]s$/.test(w) && w.length > 3) forms.push(w.slice(0, -1));
+    // Russian case endings: "одежду" and "Одежда" meet at "одежд".
+    if (/^[а-яё]{4,}$/.test(w)) forms.push(w.replace(/[аяоёеуюыиьй]{1,2}$/, ""));
   }
   return [...new Set(forms)];
 }
@@ -94,23 +102,27 @@ function parsePeriod(q: string, today: Date, startDay = 1): AskPeriod {
   const key = current.key;
   const year = today.getFullYear();
   const monthIndex = today.getMonth();
-  const lastN = q.match(/(\d+)\s*(?:החודשים|חודשים|months)/);
+  const lastN = q.match(/(\d+)\s*(?:החודשים|חודשים|months|месяц|mois)/);
   if (lastN) {
     const n = Math.max(1, Math.min(36, Number(lastN[1])));
     return { from: budgetMonthRange(startDay, t, -(n - 1)).from, to: t, explicit: true };
   }
-  if (/היום|today/.test(q)) return { from: t, to: t, explicit: true };
-  if (/השבוע|this week/.test(q))
+  if (/היום|today|сегодня|aujourd/.test(q)) return { from: t, to: t, explicit: true };
+  if (/השבוע|this week|этой неделе|cette semaine/.test(q))
     return {
       from: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay())),
       to: t,
       explicit: true,
     };
-  if (/חודש שעבר|החודש הקודם|last month|previous month/.test(q)) {
+  if (
+    /חודש שעבר|החודש הקודם|last month|previous month|прошл\S* месяц|mois (?:dernier|passé|précédent)/.test(
+      q,
+    )
+  ) {
     const previous = budgetMonthRange(startDay, t, -1);
     return { from: previous.from, to: previous.to, explicit: true };
   }
-  if (/רבעון שעבר|הרבעון הקודם|last quarter/.test(q)) {
+  if (/רבעון שעבר|הרבעון הקודם|last quarter|прошл\S* квартал|trimestre dernier/.test(q)) {
     const start = quarterStartKey(key);
     return {
       from: budgetMonthByKey(startDay, shiftBudgetMonthKey(start, -3)).from,
@@ -118,47 +130,86 @@ function parsePeriod(q: string, today: Date, startDay = 1): AskPeriod {
       explicit: true,
     };
   }
-  if (/רבעון|quarter/.test(q))
+  if (/רבעון|quarter|квартал|trimestre/.test(q))
     return { from: budgetMonthByKey(startDay, quarterStartKey(key)).from, to: t, explicit: true };
-  if (/שנה שעברה|השנה הקודמת|last year/.test(q)) {
+  if (
+    /שנה שעברה|השנה הקודמת|last year|прошл\S* год|(?:année|an) (?:dernière|dernier|passée?)/.test(q)
+  ) {
     return {
       from: budgetMonthByKey(startDay, `${year - 1}-01`).from,
       to: budgetMonthByKey(startDay, `${year - 1}-12`).to,
       explicit: true,
     };
   }
-  if (/השנה|this year|year to date/.test(q)) {
+  if (/השנה|this year|year to date|этом году|этот год|cette année/.test(q)) {
     const start = budgetMonthByKey(startDay, `${year}-01`).from;
     return { from: start <= t ? start : `${year}-01-01`, to: t, explicit: true };
   }
   const words = q.split(" ");
   for (let i = 0; i < 12; i++) {
-    if (words.some((w) => variants(w).includes(HE_MONTHS[i])) || words.includes(EN_MONTHS[i])) {
+    const ru = new RegExp(`^${RU_MONTHS[i]}`);
+    if (
+      words.some((w) => variants(w).includes(HE_MONTHS[i]) || ru.test(w)) ||
+      words.includes(EN_MONTHS[i]) ||
+      words.includes(FR_MONTHS[i])
+    ) {
       const named = `${i <= monthIndex ? year : year - 1}-${pad(i + 1)}`;
       const range = budgetMonthByKey(startDay, named);
       return { from: range.from, to: named === key ? t : range.to, explicit: true };
     }
   }
-  if (/החודש|this month/.test(q)) return { from: current.from, to: t, explicit: true };
+  if (/החודש|this month|этом месяце|этот месяц|ce mois/.test(q))
+    return { from: current.from, to: t, explicit: true };
   return { from: current.from, to: t, explicit: false };
 }
 
 function parseIntent(q: string): AskIntent | null {
-  if (/מנוי|subscription/.test(q)) return "subscriptions";
-  if (/משכורת|payday|paycheck|salary/.test(q) && /נשאר|left|until|עד/.test(q)) return "untilPayday";
-  if (/חוסכ|חוסך|חיסכון|חסכתי|saving|save/.test(q)) return "savings";
-  if (/הכי גדול|הגדולה|הגדול ביותר|biggest|largest/.test(q)) return "biggest";
-  if (/נכנס|הכנסה|הכנסות|הרווחתי|קיבלתי|income|earn/.test(q)) return "income";
-  if (/הוצאתי|שילמתי|הוצאה|הוצאות|בזבזתי|spen[dt]|pay|paid|cost/.test(q)) return "spent";
+  if (/מנוי|subscription|подпис|abonnement/.test(q)) return "subscriptions";
+  if (
+    /משכורת|payday|paycheck|salary|зарплат|paie|salaire/.test(q) &&
+    /נשאר|left|until|עד|остал|reste/.test(q)
+  )
+    return "untilPayday";
+  if (/חוסכ|חוסך|חיסכון|חסכתי|saving|save|откладыва|сбереж|накоп|épargn/.test(q)) return "savings";
+  if (/הכי גדול|הגדולה|הגדול ביותר|biggest|largest|сам\S* (крупн|больш)|plus (gros|grand)/.test(q))
+    return "biggest";
+  if (
+    /נכנס|הכנסה|הכנסות|הרווחתי|קיבלתי|income|earn|came in|пришло|поступил|доход|заработ|получил|revenu|gagné|reçu|arrivé/.test(
+      q,
+    )
+  )
+    return "income";
+  if (
+    /הוצאתי|שילמתי|הוצאה|הוצאות|בזבזתי|spen[dt]|pay|paid|cost|ушл[оаи]|потрат|трат|расход|заплат|оплат|dépens|payé|coûté/.test(
+      q,
+    )
+  )
+    return "spent";
   return null;
 }
 
+/** "How can we save?" asks for advice; no total answers it. */
+const ADVICE = /איך (אפשר|ניתן|לחסוך|נוכל|אוכל|כדאי)|how (can|to|should)|сэконом|économiser/;
+
 // Words that never name a category or merchant.
 const STOP = new Set(
-  "כמה מה מתי איך אני לי שלי שלך על את זה הזה הזאת היה היו עד יותר הכי בחודש החודש חודש שעבר השנה שנה שעברה השבוע היום רבעון הרבעון הקודם האחרונים חודשים הוצאתי שילמתי הוצאה הוצאות נכנס הכנסה ההוצאה גדולה גדול נשאר how much what did i on at for in the this last my spend spent pay paid month year week today quarter".split(
+  "כמה מה מתי איך אני לי שלי שלך על את זה הזה הזאת היה היו עד יותר הכי בחודש החודש חודש שעבר השנה שנה שעברה השבוע היום רבעון הרבעון הקודם האחרונים חודשים הוצאתי שילמתי הוצאה הוצאות נכנס הכנסה ההוצאה גדולה גדול נשאר how much what did i on at for in the this last my spend spent pay paid month year week today quarter months total altogether so far and why which was were we us our is are do does all everything בסך הכל הכול יצא עלה סה כ сколько я мы у меня нас мне нам на в во за с и это этом этот эта эту последние последних прошлом прошлый прошлую месяце месяц месяца месяцев месяцы году год года неделе неделю квартале квартал сегодня какой какая какие самый самая крупный крупная большой большая ушло ушла ушли потратил потратила потратили потрачено трат траты расход расхода расходы расходов было всего заплатил заплатила заплатили оплатил оплатила combien ai je j nous avons on a est il le la les l de du des d en au aux un une ce cette ces ci mois an année semaine trimestre derniers dernier dernière dernières passé passée aujourd hui dépensé dépense dépenses payé coûté quelle quel quels quelles sont ma mon mes nos plus gros grosse grande pour sur chez à et tout".split(
     " ",
   ),
 );
+
+const isMonth = (word: string) =>
+  variants(word).some((v) => HE_MONTHS.includes(v)) ||
+  EN_MONTHS.includes(word) ||
+  FR_MONTHS.includes(word) ||
+  RU_MONTHS.some((m) => new RegExp(`^${m}`).test(word));
+
+/** The word when the question clearly uses it as a payee ("on Wolt", "שילמתי לוולט"), otherwise null. */
+function namedMerchant(asked: string[], word: string): string | null {
+  const before = asked[asked.indexOf(word) - 1] ?? "";
+  if (/^(שילמתי|שילמנו)$/.test(before) && /^ל../.test(word)) return word.slice(1);
+  return /^(על|on|at|to|pay|paid|на|в|chez|à|payé)$/.test(before) ? word : null;
+}
 
 /** Parse a question. `descriptions` are the workspace's transaction descriptions, used for merchant matching. */
 export function parseQuestion(
@@ -170,6 +221,7 @@ export function parseQuestion(
 ): ParsedQuestion {
   const q = normalize(question);
   const period = parsePeriod(q, today, startDay);
+  if (ADVICE.test(q)) return { intent: null, period };
   let intent = parseIntent(q);
   const words = q.split(" ").filter((w) => !STOP.has(w) && !/^\d+$/.test(w));
   const result: ParsedQuestion = { intent, period };
@@ -192,12 +244,14 @@ export function parseQuestion(
   // shorter one: "food delivery" is Food Delivery, "food" is Food.
   const asked = q.split(" ");
   const names = categories
-    // "אוכל" is what people call Food, whose Hebrew name is "מזון".
+    // What people call Food when its translated name differs or is too short to decline by rule.
     .flatMap((c) =>
-      [...c.names, ...(c.names.includes("Food") ? ["אוכל"] : [])].map((n) => ({
-        id: c.id,
-        parts: normalize(n).split(" "),
-      })),
+      [...c.names, ...(c.names.includes("Food") ? ["אוכל", "nourriture", "еду", "еды"] : [])].map(
+        (n) => ({
+          id: c.id,
+          parts: normalize(n).split(" "),
+        }),
+      ),
     )
     .sort((a, b) => b.parts.length - a.parts.length);
   const whole = names.find(({ parts: [first, ...rest] }) =>
@@ -215,13 +269,13 @@ export function parseQuestion(
   const category = whole ?? partial;
   if (category) result.categoryId = category.id;
   if (result.categoryId == null) {
-    const lower = descriptions.map((d) => d.toLowerCase());
+    const starts = descriptions.flatMap((d) => d.toLowerCase().split(/[^\p{L}\p{N}]+/u));
     outer: for (const w of words) {
       // Longest form first, so "לוולט" tries "לוולט" before "וולט".
       for (const v of variants(w)
         .filter((v) => v.length >= 3)
         .sort((a, b) => b.length - a.length)) {
-        if (lower.some((d) => d.includes(v))) {
+        if (starts.some((word) => word.startsWith(v))) {
           result.merchant = v;
           break outer;
         }
@@ -229,6 +283,13 @@ export function parseQuestion(
     }
   }
   if (!intent && (result.categoryId != null || result.merchant)) intent = "spent";
+  // Something was named that is not in the data. The household total would be a wrong answer to that.
+  if (intent === "spent" && result.categoryId == null && !result.merchant) {
+    const unknown = words.filter((w) => !isMonth(w));
+    const named = unknown.length === 1 ? namedMerchant(asked, unknown[0]) : null;
+    if (named) result.merchant = named;
+    else if (unknown.length > 0) intent = null;
+  }
   return { ...result, intent };
 }
 
@@ -259,7 +320,13 @@ export function periodLabel(p: { from: string; to: string }, locale: string): st
 /** Typed text that looks like a question rather than a page name. */
 export function looksLikeQuestion(text: string): boolean {
   const s = text.trim();
-  return s.length > 3 && (/[?？]$/.test(s) || /^(כמה|מה|מתי|איך|האם|how|what|when|did)\s/i.test(s));
+  return (
+    s.length > 3 &&
+    (/[?？]$/.test(s) ||
+      /^(כמה|מה|מתי|איך|האם|how|what|when|did|сколько|как|какой|какая|какие|когда|combien|quel|quelle|quels|quelles|quand|comment)\s/i.test(
+        s,
+      ))
+  );
 }
 
 /** What POST /api/ask returns: one sentence first, then the numbers and up to 5 rows. */

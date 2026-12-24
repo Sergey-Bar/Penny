@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { looksLikeQuestion, parseQuestion, periodLabel } from "@/lib/ask";
+import he from "@/i18n/messages/he.json";
+import en from "@/i18n/messages/en.json";
+import ru from "@/i18n/messages/ru.json";
+import fr from "@/i18n/messages/fr.json";
 
 const today = new Date(2026, 10, 6); // 6 Nov 2026, a Friday
 const cats = [
@@ -153,5 +157,74 @@ describe("looksLikeQuestion", () => {
     expect(looksLikeQuestion("כמה הוצאתי")).toBe(true);
     expect(looksLikeQuestion("wolt?")).toBe(true);
     expect(looksLikeQuestion("הגדרות")).toBe(false);
+  });
+});
+
+describe("every suggested question is understood", () => {
+  const messages = { he, en, ru, fr };
+  const seeded = Object.keys(en.categoriesSeeded).map((name, i) => ({
+    id: i + 1,
+    names: [
+      name,
+      ...Object.values(messages).map(
+        (m) => (m.categoriesSeeded as Record<string, string>)[name] ?? name,
+      ),
+    ],
+  }));
+  const food = seeded.find((c) => c.names[0] === "Food")?.id;
+  const month = { from: "2026-11-01", to: "2026-11-06" };
+  const want = [
+    { intent: "spent", categoryId: food, period: { from: "2026-10-01", to: "2026-10-31" } },
+    { intent: "spent", period: { from: "2026-01-01", to: "2026-11-06" } },
+    { intent: "biggest", period: month },
+    { intent: "income", period: { from: "2026-10-01", to: "2026-11-06" } },
+    { intent: "untilPayday" },
+    { intent: "subscriptions" },
+  ];
+  it.each(Object.entries(messages))("%s", (_locale, m) => {
+    m.ask.examples.forEach((q, i) => {
+      const got = parseQuestion(q, today, seeded, descs);
+      expect(got, q).toMatchObject(want[i]);
+      if (i === 1) expect(got.merchant, q).toMatch(/^(wolt|וולט)$/);
+    });
+  });
+});
+
+describe("something that is not in the data", () => {
+  const unknown = (q: string) => parseQuestion(q, today, cats, ["NETFLIX.COM"]);
+
+  it("asks about that payee, never the household total", () => {
+    expect(unknown("כמה שילמתי לוולט השנה")).toMatchObject({ intent: "spent", merchant: "וולט" });
+    expect(unknown("How much did I pay Wolt this year?")).toMatchObject({ merchant: "wolt" });
+    expect(unknown("Сколько ушло на Wolt в августе?")).toMatchObject({
+      merchant: "wolt",
+      period: { from: "2026-08-01", to: "2026-08-31" },
+    });
+  });
+
+  it("leaves open questions to the AI or the examples", () => {
+    for (const q of [
+      "איך אפשר להוריד את ההוצאות שלנו לפי הנתונים?",
+      "How can we save more?",
+      "На чём нам проще всего сэкономить?",
+      "Which month was the most unusual and why?",
+    ])
+      expect(parseQuestion(q, today, cats, ["Candy land"]).intent, q).toBeNull();
+  });
+
+  it("still answers a plain total", () => {
+    for (const q of [
+      "כמה הוצאתי בסך הכל החודש",
+      "How much did we spend in total?",
+      "Сколько мы потратили в августе?",
+      "Combien avons-nous dépensé en août ?",
+    ])
+      expect(unknown(q), q).toMatchObject({ intent: "spent" });
+    expect(unknown("How much did we spend in total?").merchant).toBeUndefined();
+  });
+
+  it("meets a Russian category in another case", () => {
+    const got = parseQuestion("Сколько ушло на одежду?", today, [{ id: 9, names: ["Одежда"] }], []);
+    expect(got).toMatchObject({ intent: "spent", categoryId: 9 });
   });
 });
