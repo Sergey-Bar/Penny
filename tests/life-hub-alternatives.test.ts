@@ -37,7 +37,8 @@ describe("child plan and teen mode", () => {
     expect(plan.age).toBe(2);
     expect(plan.stage).toBe("baby");
     expect(plan.monthlyTotal).toBe(116);
-    expect(plan.stateAccountAt18).toBe(58 * 12 * 16);
+    expect(plan.stateAccountAt18).toBe(116 * 12 * 16);
+    expect(plan.stateAccountAt21).toBe(116 * 12 * 19);
     expect(plan.allowanceCoversPct).toBe(13.33);
     expect(plan.teenMode).toBeNull();
   });

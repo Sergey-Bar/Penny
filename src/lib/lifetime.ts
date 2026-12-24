@@ -63,7 +63,8 @@ export interface LifetimeBalances {
 }
 
 const finite = (n: unknown, fallback = 0) => {
-  const value = Number(n);
+  const value =
+    typeof n === "number" ? n : typeof n === "string" && n.trim() !== "" ? Number(n) : Number.NaN;
   return Number.isFinite(value) ? value : fallback;
 };
 

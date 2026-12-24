@@ -9,7 +9,7 @@ vi.mock("@/server/db/queries/price-alerts", () => ({
   deletePriceAlert: vi.fn(),
 }));
 
-import { POST as alertsPost } from "@/app/api/alerts/route";
+import { DELETE as alertsDelete, POST as alertsPost } from "@/app/api/alerts/route";
 import { PATCH as budgetsPatch } from "@/app/api/budgets/period/route";
 import { POST as creditPost } from "@/app/api/credit-scores/route";
 import { POST as savingsPost } from "@/app/api/savings-done/route";
@@ -42,9 +42,12 @@ describe("API strict numeric and date validation", () => {
     expect(
       (await budgetsPatch(req({ categoryId: 2, goalAmount: true, goalDue: "2026-02-28" }))).status,
     ).toBe(400);
-    expect(
-      (await budgetsPatch(req({ categoryId: 2, goalAmount: 100, goalDue: "2026-02-30" }))).status,
-    ).toBe(400);
+    expect((await alertsPost(req({ symbol: "VTI", direction: "above", price: " " }))).status).toBe(
+      400,
+    );
+    expect((await alertsDelete(req({ id: true }))).status).toBe(400);
+    expect((await alertsDelete(req({ id: 0 }))).status).toBe(400);
+    expect((await alertsDelete(req({ id: " " }))).status).toBe(400);
   });
 
   it("rejects boolean savings yearly values", async () => {

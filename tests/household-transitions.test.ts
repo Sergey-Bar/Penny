@@ -145,6 +145,14 @@ describe("managed person and power of attorney", () => {
       entries: [{ date: "2026-01-05", description: '=HYPERLINK("https://evil")', amount: 10 }],
     });
     expect(dangerous.csv).toContain('"\'=HYPERLINK(""https://evil"")"');
+    const spaced = managedPeriodReport({
+      person,
+      from: "2026-01-01",
+      to: "2026-01-31",
+      openingBalance: 0,
+      entries: [{ date: "2026-01-05", description: " =1+1", amount: 10 }],
+    });
+    expect(spaced.csv).toContain('"\' =1+1"');
   });
 
   it("reminds before activation and when the review is close", () => {

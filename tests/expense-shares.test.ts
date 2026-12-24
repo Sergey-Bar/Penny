@@ -13,6 +13,12 @@ describe("shareBalances", () => {
       { person: "Avi", owed: 300, count: 1 },
       { person: "דנה", owed: 150, count: 2 },
     ]);
+    expect(
+      shareBalances([
+        { person: "Dana  Cohen", amount: 20, settledAt: null },
+        { person: "dana cohen", amount: 30, settledAt: null },
+      ]),
+    ).toEqual([{ person: "Dana  Cohen", owed: 50, count: 2 }]);
   });
   it("is empty when everyone paid back", () => {
     expect(shareBalances([{ person: "x", amount: 5, settledAt: "2026-01-01" }])).toEqual([]);

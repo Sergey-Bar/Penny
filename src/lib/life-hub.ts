@@ -81,8 +81,8 @@ export function childPlan(input: ChildPlanInput): ChildPlan {
   const yearsTo18 = Math.max(0, 18 - age);
   const yearsTo21 = Math.max(0, 21 - age);
   // No return assumption here: the savings plan projects with the rate the user sets elsewhere.
-  const stateAccountAt18 = round2(stateMonthly * 12 * yearsTo18);
-  const stateAccountAt21 = round2(stateAccountAt18 + stateMonthly * 12 * (yearsTo21 - yearsTo18));
+  const stateAccountAt18 = round2(monthlyTotal * 12 * yearsTo18);
+  const stateAccountAt21 = round2(monthlyTotal * 12 * yearsTo21);
   const budget = positive(input.monthlyBudget);
   return {
     age,
