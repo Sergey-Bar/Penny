@@ -870,7 +870,7 @@ export async function createBudget(
   input: CreateBudgetInput,
 ): Promise<{ budgetId: number; lineId: number }> {
   return inWorkspace(client, workspaceId, async (tx) => {
-    if (!/^\d{4}-\d{2}$/.test(input.period))
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period))
       throw new DomainError("Invalid period", "bad_request", 400, {
         fields: { period: "expected YYYY-MM" },
       });
