@@ -452,6 +452,34 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    for (const id of ["0", "-3", "1.5"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/${id}/detail`),
+            ctx(id),
+          )
+        ).status,
+      ).toBe(400);
+    }
+    for (const date of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?from=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?to=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+    }
 
     state.repo.getCategoryDetail.mockResolvedValue(null);
     expect(
