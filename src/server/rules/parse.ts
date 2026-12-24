@@ -108,14 +108,9 @@ function parseActions(raw: unknown): RuleActions | null {
     if (typeof body.excludeFromReports !== "boolean") return null;
     actions.excludeFromReports = body.excludeFromReports;
   }
-  if (body.setDestination !== undefined) {
-    if (
-      body.setDestination !== null &&
-      (!Number.isInteger(body.setDestination) || (body.setDestination as number) <= 0)
-    )
-      return null;
-    actions.setDestination = body.setDestination as number | null;
-  }
+  // Marking a recipient moves asset values and is manual only (markTransactionDestination), so a
+  // rule that would silently do nothing is refused.
+  if (body.setDestination !== undefined) return null;
   return actions;
 }
 

@@ -38,7 +38,6 @@ describe("parseRuleBody", () => {
       setNote: "n",
       setPayeeName: null,
       excludeFromReports: true,
-      setDestination: 2,
     };
     expect(withActions(actions)?.actions).toMatchObject(actions);
   });
@@ -54,7 +53,7 @@ describe("parseRuleBody", () => {
     [{ setBusinessPct: 101 }],
     [{ setNote: 5 }],
     [{ excludeFromReports: "yes" }],
-    [{ setDestination: 0 }],
+    [{ setDestination: 2 }],
   ])("rejects the action %j", (actions) => {
     expect(withActions(actions)).toBeNull();
   });

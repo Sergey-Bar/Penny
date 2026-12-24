@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import { writeAudit } from "@/server/audit/audit";
+import { envelope, openEnvelope } from "@/server/email/config";
 import {
   generateWebhookSecret,
   nextWebhookAttempt,
@@ -14,7 +15,6 @@ import {
 export interface WebhookEndpoint {
   id: number;
   url: string;
-  secret: string;
   events: WebhookEvent[];
   active: boolean;
   createdAt: string;
@@ -23,7 +23,6 @@ export interface WebhookEndpoint {
 interface EndpointRow {
   id: number;
   url: string;
-  secret: string;
   eventsJson: string;
   active: number;
   createdAt: string;
@@ -49,7 +48,6 @@ function endpointOf(row: EndpointRow): WebhookEndpoint {
   return {
     id: row.id,
     url: row.url,
-    secret: row.secret,
     events,
     active: row.active === 1,
     createdAt: row.createdAt,
@@ -60,7 +58,7 @@ export function listWebhookEndpoints(workspaceId: number): WebhookEndpoint[] {
   return (
     getDb()
       .prepare(
-        `SELECT id, url, secret, events_json AS eventsJson, active, created_at AS createdAt
+        `SELECT id, url, events_json AS eventsJson, active, created_at AS createdAt
            FROM webhook_endpoints WHERE workspace_id = ? ORDER BY id DESC`,
       )
       .all(workspaceId) as EndpointRow[]
@@ -81,7 +79,7 @@ export function registerWebhookEndpoint(
       `INSERT INTO webhook_endpoints (workspace_id, url, secret, events_json)
        VALUES (?, ?, ?, ?)`,
     )
-    .run(workspaceId, checked.url.toString(), secret, JSON.stringify(events))
+    .run(workspaceId, checked.url.toString(), envelope(secret), JSON.stringify(events))
     .lastInsertRowid as number;
   writeAudit({
     workspaceId,
@@ -224,7 +222,11 @@ export async function deliverDueWebhooks(
           "Content-Type": "application/json",
           "X-Penny-Event": delivery.event,
           "X-Penny-Delivery": String(delivery.id),
-          "X-Penny-Signature": webhookSignature(delivery.secret, delivery.payloadJson, timestamp),
+          "X-Penny-Signature": webhookSignature(
+            openEnvelope(delivery.secret),
+            delivery.payloadJson,
+            timestamp,
+          ),
         },
         body: delivery.payloadJson,
         signal: controller.signal,

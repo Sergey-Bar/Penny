@@ -64,6 +64,26 @@ describe("webhook addresses", () => {
 });
 
 describe("webhook delivery", () => {
+  it("stores the signing secret encrypted and signs with the original", async () => {
+    const { id, secret } = webhooks.registerWebhookEndpoint(ws, {
+      url: "https://example.com/x",
+      events: ["sync.failed"],
+    });
+    const row = db.prepare("SELECT secret FROM webhook_endpoints WHERE id = ?").get(id);
+    expect(JSON.stringify(row)).not.toContain(secret);
+    expect(webhooks.listWebhookEndpoints(ws)[0]).not.toHaveProperty("secret");
+    webhooks.enqueueWebhookEvent(ws, "sync.failed", { run: 1 });
+    let signed = false;
+    const receive: typeof fetch = async (_url, init) => {
+      const signature = new Headers(init?.headers).get("X-Penny-Signature")!;
+      signed = verifyWebhookSignature(secret, String(init?.body), signature);
+      return new Response(null, { status: 204 });
+    };
+    await webhooks.deliverDueWebhooks(ws, receive, new Date(Date.now() + 1000));
+    expect(signed).toBe(true);
+    webhooks.deleteWebhookEndpoint(ws, id);
+  });
+
   it("gives up after the last retry and records why", async () => {
     expect(() =>
       webhooks.registerWebhookEndpoint(ws, { url: "https://example.com/x", events: [] }),
@@ -118,6 +138,23 @@ describe("API tokens", () => {
     expect(tokens.listApiTokens(ws)[0].scopes).toEqual([]);
     expect(tokens.revokeApiToken(ws, id)).toBe(true);
     expect(tokens.revokeApiToken(ws, id)).toBe(false);
+  });
+
+  it.each(["lan", "remote"])("refuses a forged loopback address while %s access is on", (mode) => {
+    const { token } = tokens.createApiToken(ws, { name: "x" });
+    const read = () =>
+      tokens.verifyApiToken(token, "read:transactions", { remoteAddress: "127.0.0.1" });
+    expect(read()).not.toBeNull();
+    const flag = path.join(process.env.PENNY_DATA_DIR!, "lan-access.json");
+    if (mode === "lan") fs.writeFileSync(flag, "{}");
+    else process.env.PENNY_REMOTE_ACCESS = "proxy";
+    try {
+      expect(read()).toBeNull();
+    } finally {
+      fs.rmSync(flag, { force: true });
+      delete process.env.PENNY_REMOTE_ACCESS;
+    }
+    expect(read()).not.toBeNull();
   });
 
   it("reads the bearer header", () => {

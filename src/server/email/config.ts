@@ -89,7 +89,7 @@ export function normalizeEmailConfig(
   };
 }
 
-function envelope(value: string): string {
+export function envelope(value: string): string {
   const encrypted = encrypt(value);
   return JSON.stringify({
     e: encrypted.encrypted.toString("base64"),
@@ -98,7 +98,7 @@ function envelope(value: string): string {
   });
 }
 
-function openEnvelope(raw: string): string {
+export function openEnvelope(raw: string): string {
   const parsed = JSON.parse(raw) as { e?: string; i?: string; t?: string };
   if (!parsed.e || !parsed.i || !parsed.t) throw new Error("invalid envelope");
   return decrypt({

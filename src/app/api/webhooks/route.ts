@@ -14,9 +14,7 @@ export const dynamic = "force-dynamic";
 export const GET = handle("webhooks", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    endpoints: listWebhookEndpoints(workspaceId).map(
-      ({ secret: _secret, ...endpoint }) => endpoint,
-    ),
+    endpoints: listWebhookEndpoints(workspaceId),
     deliveries: listWebhookDeliveries(workspaceId),
   });
 });

@@ -2,6 +2,8 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import { writeAudit } from "@/server/audit/audit";
+import { isLanEnabled } from "@/server/lib/lan-access";
+import { getRemoteAccess } from "@/server/remote-access/config";
 import {
   checkRateLimit,
   generateApiToken,
@@ -137,7 +139,12 @@ export function verifyApiToken(
   if (!isValidTokenFormat(token)) return null;
   const now = options.now ?? Date.now();
   const remote = options.remoteAddress;
-  if (remote != null && !options.allowRemote && !isLoopbackAddress(remote)) return null;
+  if (!options.allowRemote) {
+    if (remote != null && !isLoopbackAddress(remote)) return null;
+    // x-forwarded-for can be forged, so it cannot prove a caller is local while the server is
+    // reachable from other devices. Tokens stay off until phone and remote access are off.
+    if (isLanEnabled() || getRemoteAccess().mode !== "off") return null;
+  }
   const hash = hashApiToken(token);
   const row = getDb()
     .prepare(
