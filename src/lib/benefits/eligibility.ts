@@ -56,8 +56,7 @@ function eligibilityFor(
   }
   if (offer.eligibility.minMonthlyTransfer != null) {
     if (input.monthlyIncome == null) return "checkTerms";
-    if (input.monthlyIncome > 0 && input.monthlyIncome < offer.eligibility.minMonthlyTransfer)
-      return "unlikely";
+    if (input.monthlyIncome < offer.eligibility.minMonthlyTransfer) return "unlikely";
   }
   // Never infer "new customer"; thin data or a minimum activity history asks for a terms check.
   const minDays = offer.eligibility.minActivityDays ?? 90;
