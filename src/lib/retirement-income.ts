@@ -232,13 +232,12 @@ export function pensionLiquidity(
   fund: Pick<PensionHolding, "type" | "joinDate" | "liquidityDate" | "status">,
   today: string = israelToday(),
 ): PensionLiquidity {
-  if (fund.status === "inactive" && fund.type === "study_fund") {
-    return { state: "conditionally_liquid", date: fund.liquidityDate, reason: "inactiveStudyFund" };
-  }
   if (fund.type === "study_fund") {
     const liquidAt =
       fund.liquidityDate ??
       (fund.joinDate ? addYears(fund.joinDate, IL.studyFundLiquidYears) : null);
+    if (fund.status === "inactive")
+      return { state: "conditionally_liquid", date: liquidAt, reason: "inactiveStudyFund" };
     if (!liquidAt) return { state: "locked", date: null, reason: "noJoinDate" };
     return liquidAt <= today
       ? { state: "liquid", date: liquidAt, reason: "studyFundMature" }
