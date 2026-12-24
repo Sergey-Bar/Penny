@@ -79,6 +79,8 @@ function payoff(d1, r1, m1, d2, r2, m2, budget) {
     interest += ia + ib;
     const minA = Math.min(a + ia, m1);
     const minB = Math.min(b + ib, m2);
+    if (budget < minA + minB)
+      return { months: null, interest: null, order: highFirst ? "1 → 2" : "2 → 1" };
     let left = Math.max(0, budget - minA - minB);
     let nextA = Math.max(0, a + ia - minA);
     let nextB = Math.max(0, b + ib - minB);
