@@ -143,7 +143,11 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
   const body = (raw ?? {}) as Record<string, unknown>;
   const text = (value: unknown, max: number) =>
     typeof value === "string" && value.trim() ? value.trim().slice(0, max) : "";
-  const number = (value: unknown) => (value == null || value === "" ? null : Number(value));
+  const number = (value: unknown) => {
+    if (value == null || value === "") return null;
+    if (typeof value === "number") return value;
+    return typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+  };
   const kind = body.kind;
   if (kind !== "rsu" && kind !== "option" && kind !== "espp")
     return "kind must be rsu, option or espp";
@@ -159,6 +163,8 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
   const strike = number(body.strike);
   const discount = number(body.discountPct);
   const price = number(body.price);
+  const cliffMonths = number(body.cliffMonths) ?? 0;
+  if (!Number.isFinite(cliffMonths) || cliffMonths < 0) return "cliffMonths must be zero or more";
   if (strike != null && (!Number.isFinite(strike) || strike < 0))
     return "strike must be zero or more";
   if (discount != null && (!Number.isFinite(discount) || discount < 0 || discount > 100))
@@ -172,7 +178,7 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
     grantDate: body.grantDate,
     totalUnits: totalUnits as number,
     vestingMonths: vestingMonths as number,
-    cliffMonths: number(body.cliffMonths) ?? 0,
+    cliffMonths,
     strike,
     discountPct: discount,
     price,

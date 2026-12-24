@@ -28,11 +28,17 @@ export function parseTrip(raw: unknown): Trip | null {
   const start = isCalendarDate(r.start) ? r.start : null;
   const end = isCalendarDate(r.end) ? r.end : null;
   if (!start || !end || end < start) return null;
-  const travelers = Number(r.travelers);
+  const number = (value: unknown) =>
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
+  const travelers = number(r.travelers);
   const l = (r.lines ?? {}) as Record<string, unknown>;
   const lines: Trip["lines"] = {};
   for (const k of TRIP_LINES) {
-    const n = Number(l[k]);
+    const n = number(l[k]);
     if (Number.isFinite(n) && n > 0 && n < 1e8) lines[k] = Math.round(n);
   }
   return {
