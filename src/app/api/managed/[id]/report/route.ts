@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getManagedPersonFor, managedPersonReport } from "@/server/household/managed";
 import { currentUser } from "@/server/lib/user-access";
@@ -19,8 +20,7 @@ export const GET = handle(
     const from = searchParams.get("from") ?? `${year}-01-01`;
     const to = searchParams.get("to") ?? `${year}-12-31`;
     // Both go into the Content-Disposition filename.
-    const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
-    if (!isDate(from) || !isDate(to))
+    if (!isISODate(from) || !isISODate(to))
       return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
     const report = managedPersonReport(person, from, to);
     return new NextResponse(report.csv, {
