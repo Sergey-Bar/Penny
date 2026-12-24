@@ -7,6 +7,7 @@ import {
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
@@ -28,19 +29,19 @@ export const POST = defineRoute({
   handler: async ({ client, workspace, body }) => {
     const input = body as { action?: unknown; itemId?: unknown; txnId?: unknown } | null;
     const action = input?.action;
-    const itemId = input?.itemId == null ? null : Number(input.itemId);
-    const txnId = input?.txnId == null ? null : Number(input.txnId);
+    const itemId = input?.itemId == null ? null : safePositiveInt(input.itemId);
+    const txnId = input?.txnId == null ? null : safePositiveInt(input.txnId);
     try {
       if (action === "match")
         return matchPlanned(client, workspace.workspaceId, { today: israelToday() });
       if (!ITEM_ACTIONS.has(String(action))) return bad("unknown action");
-      if (itemId == null || !Number.isInteger(itemId)) return bad("invalid item");
+      if (itemId == null) return bad("invalid item");
       if (action === "unlink") {
         const done = await unlinkPlannedItem(client, workspace.workspaceId, itemId);
         if (!done) throw new ApiError("not found", 404, "not-found");
         return { success: true };
       }
-      if (txnId == null || !Number.isInteger(txnId)) return bad("invalid transaction");
+      if (txnId == null) return bad("invalid transaction");
       const done =
         action === "link"
           ? await linkPlannedItem(client, workspace.workspaceId, itemId, txnId)

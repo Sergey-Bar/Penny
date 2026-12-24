@@ -2,6 +2,7 @@ import { getBankCredential } from "@penny/db";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,9 @@ export const POST = defineRoute({
   idempotent: true,
   handler: async ({ client, workspace, body }) => {
     const raw = (body ?? {}) as { provider?: unknown; credentialId?: unknown };
-    const credentialId = raw.credentialId === undefined ? undefined : Number(raw.credentialId);
-    if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
-      throw new ApiError("Invalid credential", 400, "bad_request");
+    const credentialId =
+      raw.credentialId === undefined ? undefined : safePositiveInt(raw.credentialId);
+    if (credentialId === null) throw new ApiError("Invalid credential", 400, "bad_request");
     const existing =
       credentialId !== undefined
         ? await getBankCredential(client, workspace.workspaceId, credentialId)

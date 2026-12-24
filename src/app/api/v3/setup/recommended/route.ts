@@ -17,6 +17,7 @@ import {
 import { parsePlan } from "@/lib/plan";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { finiteNumber } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +50,8 @@ export const POST = defineRoute({
     if (raw.monthlyTarget !== undefined) {
       if (raw.monthlyTarget === null || raw.monthlyTarget === "") monthlyTarget = null;
       else {
-        const n = Number(raw.monthlyTarget);
-        if (!Number.isFinite(n) || n < 0) throw bad("monthlyTarget must be a positive amount");
+        const n = finiteNumber(raw.monthlyTarget);
+        if (n == null || n < 0) throw bad("monthlyTarget must be a positive amount");
         monthlyTarget = n > 0 ? Math.round(n) : null;
       }
     }
