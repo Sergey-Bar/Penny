@@ -122,6 +122,12 @@ const numberField = (v: unknown): { ok: true; value: number | null } | { ok: fal
     ? { ok: true, value: Math.round(parsed * 100) / 100 }
     : { ok: false };
 };
+const monthField = (v: unknown): { ok: true; value: string | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
+    ? { ok: true, value: v }
+    : { ok: false };
+};
 
 export async function upsertInsurancePolicy(
   client: SqlClient,
@@ -133,6 +139,7 @@ export async function upsertInsurancePolicy(
   const premium = numberField(item.monthlyPremium ?? item.monthly_premium);
   const startDate = dateField(item.startDate ?? item.start_date);
   const endDate = dateField(item.endDate ?? item.end_date);
+  const renewalMonth = monthField(item.renewalMonth ?? item.renewal_month);
   const coverage = numberField(item.coverage);
   const deductible = numberField(item.deductible);
   if (
@@ -143,6 +150,7 @@ export async function upsertInsurancePolicy(
     premium.value < 0 ||
     !startDate.ok ||
     !endDate.ok ||
+    !renewalMonth.ok ||
     !coverage.ok ||
     !deductible.ok
   )
@@ -152,7 +160,7 @@ export async function upsertInsurancePolicy(
     kind,
     strOrNull(item.provider),
     premium.value,
-    strOrNull(item.renewalMonth ?? item.renewal_month),
+    renewalMonth.value,
     strOrNull(item.insured),
     strOrNull(item.beneficiary),
     strOrNull(item.policyNumber ?? item.policy_number),

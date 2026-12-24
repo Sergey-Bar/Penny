@@ -20,6 +20,12 @@ describe("v3 insurance and credit score strict validation", () => {
     ).toBeNull();
   });
 
+  it("rejects malformed renewal months in policies", async () => {
+    for (const renewalMonth of ["2026-13", "2026-00", "2026-7", "abc", true, 202607]) {
+      expect(await upsertInsurancePolicy(client, "1", { ...basePolicy, renewalMonth })).toBeNull();
+    }
+  });
+
   it("rejects boolean and blank policy amounts", async () => {
     expect(
       await upsertInsurancePolicy(client, "1", { ...basePolicy, monthlyPremium: true }),
