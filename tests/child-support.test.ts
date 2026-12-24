@@ -116,6 +116,20 @@ describe("child support", () => {
         baseMonthly: 1000,
       }),
     ).toBeNull();
+    expect(
+      support.createChildSupport(ws, {
+        payer: "Dana",
+        recipient: "Noa",
+        startDate: "2026-01-01",
+        baseMonthly: true as unknown as number,
+      }),
+    ).toBeNull();
+    expect(
+      support.addChildSupportPayment(ws, arrangement.id, {
+        paidAt: "2026-01-01",
+        amount: true as unknown as number,
+      }),
+    ).toBe(false);
     expect(support.addChildSupportPayment(ws, 99999, { paidAt: "2026-01-01", amount: 10 })).toBe(
       false,
     );
