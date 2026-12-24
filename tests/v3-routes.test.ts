@@ -247,6 +247,24 @@ describe("v3 API routes", () => {
       totals: { planned: 0, matched: 0, overdue: 0, upcoming: 0 },
     });
     expect((await plannedGet(new Request("http://localhost/api/v3/planned"))).status).toBe(200);
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=1.5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=-5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=15"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 15 }),
+    );
 
     state.repo.savePlannedItem.mockResolvedValue(9);
     expect(

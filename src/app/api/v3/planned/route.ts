@@ -11,9 +11,9 @@ export const GET = defineRoute({
   route: "v3/planned",
   method: "GET",
   handler: async ({ client, workspace, request }) => {
-    const billingDay =
-      Number(new URL(request.url).searchParams.get("billingDay") ?? process.env.CARD_BILLING_DAY) ||
-      10;
+    const raw = new URL(request.url).searchParams.get("billingDay") ?? process.env.CARD_BILLING_DAY;
+    const parsed = raw == null || raw.trim() === "" ? Number.NaN : Number(raw);
+    const billingDay = Number.isInteger(parsed) && parsed >= 1 && parsed <= 31 ? parsed : 10;
     return getPlannedPayload(client, workspace.workspaceId, {
       today: israelToday(),
       billingDay,
