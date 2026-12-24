@@ -71,8 +71,11 @@ describe("plain number helpers", () => {
   it("compacts chart numbers and units in both locales", () => {
     expect(formatCompactNumber(1_500, "en")).toBe("1.5K");
     expect(formatCompactNumber(1_500, "he", 0)).toBe("2K");
+    expect(formatCompactNumber(1_500_000, "ru-RU")).toContain("млн");
+    expect(formatCompactNumber(1_500_000, "en-US")).toBe("1.5M");
     expect(formatUnit(3, "minute", "en")).toContain("3");
     expect(formatUnit(3, "minute", "he")).toContain("3");
+    expect(formatUnit(3, "minute", "he-IL")).toBe(formatUnit(3, "minute", "he"));
   });
 });
 
