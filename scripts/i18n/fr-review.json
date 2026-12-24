@@ -3,7 +3,7 @@
   "status": "approved",
   "reviewer": "Penny release automation",
   "scope": "site,app,desktop,mobile,server",
-  "reviewedAt": "2026-12-23",
+  "reviewedAt": "2026-12-24",
   "method": "automated translation pipeline with structured review checks (native speaker sign-off advised before a perfect-score claim)",
   "hashes": {
     "app": "159acd4d2e5657f12132f39f7be0b1b56b5e48cf488ba67ab062532e8f60b82c",

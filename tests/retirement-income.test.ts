@@ -69,6 +69,22 @@ describe("retirement income from all sources", () => {
     expect(household.missing).toEqual(["dan:fund:2"]);
   });
 
+  it("rejects coerced boolean anniversary amounts and contribution years", () => {
+    expect(
+      otherAnnuitySource({
+        id: "a",
+        label: "Annuity",
+        monthlyAmount: true as unknown as number,
+      }).monthlyAmount,
+    ).toBeNull();
+    expect(
+      nationalInsuranceSource({ contributionYears: true as unknown as number }).monthlyAmount,
+    ).toBe(NATIONAL_INSURANCE_2026.baseMonthly);
+    expect(nationalInsuranceSource({ monthlyAmount: " " as unknown as number }).monthlyAmount).toBe(
+      NATIONAL_INSURANCE_2026.baseMonthly,
+    );
+  });
+
   it("shows a missing annuity as missing, never zero", () => {
     const source = fundIncomeSource(
       fund({ expectedAnnuity: null, expectedAnnuityWithDeposits: null }),

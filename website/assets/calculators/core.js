@@ -412,8 +412,9 @@ define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defau
             at21: state21 + parent21,
         };
     }
+    const numeric = (v) => typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
     const num = (v, max) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
     };
     function parseOtherHomeCosts(raw) {
@@ -421,12 +422,12 @@ define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defau
             .filter((c) => !!c &&
             typeof c === "object" &&
             (0, dates_1.isCalendarDate)(c.date) &&
-            Number.isFinite(Number(c.amount)) &&
-            Number(c.amount) >= 0)
+            Number.isFinite(numeric(c.amount)) &&
+            numeric(c.amount) >= 0)
             .slice(0, 100)
             .map((c) => ({
             date: String(c.date),
-            amount: Math.min(1e8, Number(c.amount)),
+            amount: Math.min(1e8, numeric(c.amount)),
             category: typeof c.category === "string" && c.category.trim() ? c.category.trim().slice(0, 80) : null,
         }));
     }
@@ -441,9 +442,9 @@ define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defau
             track: exports.KID_TRACKS.includes(k.track) ? k.track : "medium",
             doubling: k.doubling === true,
             extraMonthly: num(k.extraMonthly, 1e6),
-            returnPct: k.returnPct == null || !Number.isFinite(Number(k.returnPct))
+            returnPct: k.returnPct == null || !Number.isFinite(numeric(k.returnPct))
                 ? 4
-                : Math.min(15, Math.max(0, Number(k.returnPct))),
+                : Math.min(15, Math.max(0, numeric(k.returnPct))),
             assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
                 .filter((n) => Number.isInteger(n))
                 .slice(0, 50),
@@ -1733,12 +1734,19 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
         kids: [],
         pet: (0, pet_1.parsePet)(undefined),
     };
+    const numeric = (v) => {
+        if (typeof v === "number")
+            return v;
+        if (typeof v === "string" && v.trim() !== "")
+            return Number(v);
+        return Number.NaN;
+    };
     const finite = (v, limit) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
     };
     const int = (v, min, max, fallback) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
     };
     /** Validate a plan from the client or storage; unknown or bad fields fall back to defaults. */
