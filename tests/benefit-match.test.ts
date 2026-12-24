@@ -86,6 +86,15 @@ describe("benefit matching", () => {
     expect(matches).toEqual([]);
   });
 
+  it("nets fee refunds in the account/card fee breakdown", () => {
+    const withRefund = match([feesSuggestion], {
+      transactions: [...baseTxns, tx("2026-07-01", "דמי ניהול חשבון החזר", 60, "income")],
+    });
+    const evidence = withRefund[0].evidence.join(" ");
+    expect(evidence).toContain("120");
+    expect(evidence).not.toContain("180");
+  });
+
   it("matches conversion fees to a bank offer with no FX fees", () => {
     const matches = match([{ key: "fx:2026", type: "fx", yearly: 240 }]);
     expect(matches[0]).toMatchObject({ opportunityType: "fx", benefitId: "onezero-bank" });
