@@ -1,4 +1,4 @@
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import {
   createManagedPerson,
   listManagedPersons,
@@ -9,6 +9,12 @@ import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
+
+function dateField(value: unknown, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === "string" && isISODate(value)) return value;
+  throw new ApiError(`${field} must be YYYY-MM-DD`, 400, "bad_request");
+}
 
 export const GET = defineRoute({
   route: "v3/managed",
@@ -36,7 +42,7 @@ export const POST = defineRoute({
       personName,
       guardianUserId: null,
       guardianRole: role === "viewer" || role === "editor" ? role : "guardian",
-      poaDate: typeof raw.poaDate === "string" ? raw.poaDate : null,
+      poaDate: dateField(raw.poaDate, "poaDate"),
       poaStatus:
         poaStatus === "none" ||
         poaStatus === "active" ||
@@ -44,7 +50,7 @@ export const POST = defineRoute({
         poaStatus === "pending"
           ? poaStatus
           : "pending",
-      reviewDate: typeof raw.reviewDate === "string" ? raw.reviewDate : null,
+      reviewDate: dateField(raw.reviewDate, "reviewDate"),
       notes: typeof raw.notes === "string" ? raw.notes : null,
     } as unknown as ManagedPersonInput);
     return { person };

@@ -54,6 +54,21 @@ describe("clearing house parser", () => {
     expect(parseClearingHouseJson({ products: [null, "x"] })).toContain("every product");
   });
 
+  it("treats whitespace-only JSON numbers as missing, not zero", () => {
+    const report = parseClearingHouseJson({
+      products: [
+        {
+          policyNumber: "1",
+          provider: "A",
+          type: "pension",
+          balance: "  ",
+          asOf: "2026-06-30",
+        },
+      ],
+    });
+    expect(report).toContain("balance");
+  });
+
   it("reads JSON with camelCase keys and maps every clearing kind", () => {
     const report = parseClearingHouseJson({
       member: "Dana",
