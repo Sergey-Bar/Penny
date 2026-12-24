@@ -68,7 +68,7 @@ describe("shared benefits catalog", () => {
   });
 
   it("marks offers not verified for 90 days as stale", () => {
-    expect(isStale(catalog[0], "2026-12-19")).toBe(false);
+    expect(isStale(catalog[0], "2026-12-24")).toBe(false);
     expect(isStale(catalog[0], "2027-06-01")).toBe(true);
   });
 
