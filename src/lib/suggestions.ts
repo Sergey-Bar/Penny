@@ -423,5 +423,8 @@ function rawSuggestions(txns: SuggestionTxn[], ctx: SuggestionContext): Suggesti
 }
 
 function daysBetween(a: string, b: string) {
-  return Math.abs((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 86_400_000);
+  return Math.abs(
+    (Date.parse(`${b.slice(0, 10)}T12:00:00Z`) - Date.parse(`${a.slice(0, 10)}T12:00:00Z`)) /
+      86_400_000,
+  );
 }
