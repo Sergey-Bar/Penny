@@ -86,7 +86,13 @@ export function clearingKind(value: unknown): ClearingProductKind | null {
 
 function num(value: unknown): number | null | undefined {
   if (value === null || value === undefined || value === "") return null;
-  const cleaned = typeof value === "number" ? value : Number(String(value).replace(/[,\s₪%]/g, ""));
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value < 0 || value >= MAX_AMOUNT) return undefined;
+    return value;
+  }
+  const raw = String(value).replace(/[,\s₪%]/g, "");
+  if (raw === "") return null;
+  const cleaned = Number(raw);
   if (!Number.isFinite(cleaned) || cleaned < 0 || cleaned >= MAX_AMOUNT) return undefined;
   return cleaned;
 }
