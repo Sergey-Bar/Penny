@@ -54,10 +54,12 @@ const MIN_FUND_GAP = 100;
 /** What this year's fees cost over the market benchmark: % of balance plus % of a year's deposits. */
 export function fundFeeGap(a: FundAsset): number {
   const bench = BENCHMARK_FEES[a.type];
-  if (!bench || !a.valueIls || a.valueIls <= 0) return 0;
-  const onBalance = (a.valueIls * Math.max(0, (a.feeBalance ?? 0) - bench.balance)) / 100;
+  if (!bench) return 0;
+  const value = Math.max(0, a.valueIls ?? 0);
+  const onBalance = (value * Math.max(0, (a.feeBalance ?? 0) - bench.balance)) / 100;
   const onDeposits =
-    ((a.monthlyDeposit ?? 0) * 12 * Math.max(0, (a.feeDeposit ?? 0) - bench.deposit)) / 100;
+    (Math.max(0, a.monthlyDeposit ?? 0) * 12 * Math.max(0, (a.feeDeposit ?? 0) - bench.deposit)) /
+    100;
   return Math.round(onBalance + onDeposits);
 }
 
