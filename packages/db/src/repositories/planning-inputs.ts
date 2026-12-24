@@ -119,7 +119,12 @@ export function parsePlanningOverrides(raw: string | null): {
 
 const num = (value: unknown, min = 0, max = 1_000_000_000): number | undefined => {
   if (value === null || value === undefined || value === "") return undefined;
-  const parsed = toNumber(value);
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   if (!Number.isFinite(parsed)) return undefined;
   return Math.max(min, Math.min(max, parsed));
 };
