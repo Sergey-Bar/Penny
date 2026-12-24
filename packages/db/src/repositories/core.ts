@@ -9,6 +9,7 @@ import {
   type Money,
 } from "@penny/core/money";
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
+import { isISODate } from "@penny/core/dates";
 import { DomainError, inWorkspace, type SqlClient } from "../client";
 import { assertExpectedVersion } from "../runtime/concurrency";
 import { enqueueOutboxEvent } from "../jobs/outbox";
@@ -638,7 +639,7 @@ export async function createManualTransaction(
       [workspaceId, input.accountNumber],
     );
     if (!account) throw new DomainError("Unknown account", "not_found", 404);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date))
+    if (!isISODate(input.date))
       throw new DomainError("Invalid date", "bad_request", 400, {
         fields: { date: "expected YYYY-MM-DD" },
       });
