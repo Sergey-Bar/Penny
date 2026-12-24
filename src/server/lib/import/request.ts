@@ -163,7 +163,9 @@ export function coerceNormalizedRows(
       categoryId: typeof r.categoryId === "number" ? r.categoryId : null,
       categorySource: (r.categorySource as NormalizedRow["categorySource"]) ?? "none",
       tags: Array.isArray(r.tags)
-        ? r.tags.filter((t): t is string => typeof t === "string").slice(0, 20)
+        ? r.tags
+            .filter((t): t is string => typeof t === "string")
+            .slice(0, IMPORT_LIMITS.maxTags + 1)
         : [],
       owner: typeof r.owner === "string" ? r.owner : null,
       businessSharePct: typeof r.businessSharePct === "number" ? r.businessSharePct : 0,
