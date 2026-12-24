@@ -67,6 +67,8 @@ const state = vi.hoisted(() => ({
     createManagedPerson: vi.fn(),
     updateManagedPerson: vi.fn(),
     matchInboxDocument: vi.fn(),
+    listInbox: vi.fn(),
+    countPendingInbox: vi.fn(),
     addPipFeedback: vi.fn(),
     addPipMemory: vi.fn(),
     deletePipMemory: vi.fn(),
@@ -108,6 +110,7 @@ import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/rout
 import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import { DELETE as pipMemoryDeleteRoute } from "@/app/api/v3/pip/memory/route";
 import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
@@ -547,6 +550,27 @@ describe("v3 API routes", () => {
       "1",
       5,
       expect.objectContaining({ reviewDate: null }),
+    );
+  });
+
+  it("passes integer limit and offset to the inbox repository", async () => {
+    state.repo.listInbox.mockResolvedValue([]);
+    state.repo.countPendingInbox.mockResolvedValue(0);
+    const response = await inboxRoute(
+      new Request("http://localhost/api/v3/inbox?limit=1.5&offset=2.9"),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.listInbox).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 1, offset: 2 }),
+    );
+
+    await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=abc&offset=Infinity"));
+    expect(state.repo.listInbox).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 100, offset: 0 }),
     );
   });
 
