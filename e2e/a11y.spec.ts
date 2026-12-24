@@ -35,6 +35,11 @@ for (const theme of ["light", "dark"] as const) {
             timeout: 15_000,
           })
           .toBe(0);
+        // A switch gets its label when the page hydrates, which WebKit does later than the first paint. One that
+        // never gets a name still fails here.
+        await expect(
+          page.locator('[data-slot="switch"]:not([aria-labelledby], [aria-label])'),
+        ).toHaveCount(0);
         // Two frames let the committed client tree paint before axe reads it.
         await page.evaluate(
           () =>

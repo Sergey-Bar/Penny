@@ -9,6 +9,7 @@ import {
 import { parsePersonLoanEventInput, parsePersonLoanInput } from "@/lib/person-loans";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +48,8 @@ export const PATCH = defineRoute({
   idempotent: true,
   handler: async ({ client, workspace, body }) => {
     const raw = ((body ?? {}) as { loan?: unknown }).loan;
-    const id = Number((raw as { id?: unknown } | null)?.id);
-    if (!Number.isInteger(id) || id <= 0)
-      throw new ApiError("loan id is required", 400, "bad_request");
+    const id = safePositiveInt((raw as { id?: unknown } | null)?.id);
+    if (id == null) throw new ApiError("loan id is required", 400, "bad_request");
     const parsed = parsePersonLoanInput(raw);
     if (typeof parsed === "string") throw new ApiError(parsed, 400, "bad_request");
     if (!(await updatePersonLoan(client, workspace.workspaceId, id, parsed)))
@@ -64,15 +64,14 @@ export const DELETE = defineRoute({
   idempotent: true,
   handler: async ({ client, workspace, request }) => {
     const q = new URL(request.url).searchParams;
-    const eventId = Number(q.get("eventId"));
-    if (Number.isInteger(eventId) && eventId > 0) {
+    const eventId = safePositiveInt(q.get("eventId"));
+    if (eventId != null) {
       if (!(await deletePersonLoanEvent(client, workspace.workspaceId, eventId)))
         throw new ApiError("event not found", 404, "not_found");
       return getPersonLoans(client, workspace.workspaceId);
     }
-    const id = Number(q.get("id"));
-    if (!Number.isInteger(id) || id <= 0)
-      throw new ApiError("id or eventId is required", 400, "bad_request");
+    const id = safePositiveInt(q.get("id"));
+    if (id == null) throw new ApiError("id or eventId is required", 400, "bad_request");
     if (!(await deletePersonLoan(client, workspace.workspaceId, id)))
       throw new ApiError("loan not found", 404, "not_found");
     return getPersonLoans(client, workspace.workspaceId);

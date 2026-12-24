@@ -186,7 +186,12 @@ function computedKnownBalance(assets: BenefitAsset[]): number | undefined {
       asset.valueIls != null &&
       (types.has(asset.type) || (asset.type === "fund" && moneyMarket.test(asset.name))),
   );
-  return rows.length ? rows.reduce((sum, asset) => sum + (asset.valueIls ?? 0), 0) : undefined;
+  return rows.length
+    ? rows.reduce((sum, asset) => {
+        const liability = (asset as BenefitAsset & { isLiability?: boolean }).isLiability === true;
+        return sum + (liability ? -1 : 1) * (asset.valueIls ?? 0);
+      }, 0)
+    : undefined;
 }
 
 /**

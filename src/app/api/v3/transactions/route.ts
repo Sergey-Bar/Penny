@@ -1,4 +1,5 @@
 ﻿import { z } from "zod";
+import { isISODate } from "@penny/core/dates";
 import { listTransactions, type TransactionFilter } from "@penny/db";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -11,14 +12,8 @@ const numberParam = z
   .optional();
 
 const querySchema = z.object({
-  from: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
-  to: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  from: z.string().refine(isISODate, "expected YYYY-MM-DD").optional(),
+  to: z.string().refine(isISODate, "expected YYYY-MM-DD").optional(),
   search: z.string().max(200).optional(),
   category: numberParam,
   categoryId: numberParam,

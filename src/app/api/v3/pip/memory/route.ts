@@ -1,9 +1,17 @@
 import { addPipMemory, deletePipMemory, readPipMemory } from "@penny/db";
+import { isPipExpiry } from "@/lib/pip-memory";
 import { ApiError } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 const KINDS = ["goal", "preference", "constraint", "decision", "life-event"];
+
+function expiresField(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (!isPipExpiry(value)) throw new ApiError("expiresAt must be YYYY-MM-DD", 400, "bad_request");
+  return value;
+}
 
 export const GET = defineRoute({
   route: "v3/pip/memory",
@@ -37,7 +45,7 @@ export const POST = defineRoute({
       value: raw.value,
       source: "user",
       confidence,
-      expiresAt: typeof raw.expiresAt === "string" ? raw.expiresAt : null,
+      expiresAt: expiresField(raw.expiresAt),
     });
   },
 });
@@ -47,8 +55,8 @@ export const DELETE = defineRoute({
   method: "DELETE",
   idempotent: true,
   handler: async ({ client, workspace, body }) => {
-    const id = Number((body as { id?: unknown } | null)?.id);
-    if (!Number.isInteger(id) || id <= 0) throw new ApiError("id is required", 400, "bad_request");
+    const id = safePositiveInt((body as { id?: unknown } | null)?.id);
+    if (id === null) throw new ApiError("id is required", 400, "bad_request");
     if (!(await deletePipMemory(client, workspace.workspaceId, null, id)))
       throw new ApiError("Memory not found", 404, "not_found");
     return { ok: true };

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, SlidersHorizontal } from "lucide-react";
 
 const ACTION =
-  "press group grid w-16 justify-items-center gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+  "press group grid min-w-16 justify-items-center gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 /** One round action under the balance: an icon in a circle with its name below. */
 function Action({

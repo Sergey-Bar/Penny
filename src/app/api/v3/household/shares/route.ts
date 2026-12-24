@@ -1,6 +1,7 @@
 import { getHouseholdShares, setAccountShare, type AccountVisibility } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 const VISIBILITIES: AccountVisibility[] = ["private", "totals", "shared"];
@@ -21,9 +22,8 @@ export const PUT = defineRoute({
       visibility?: unknown;
       ownerMemberId?: unknown;
     };
-    const accountId = Number(raw.accountId);
-    if (!Number.isInteger(accountId) || accountId <= 0)
-      throw new ApiError("accountId is required", 400, "bad_request");
+    const accountId = safePositiveInt(raw.accountId);
+    if (accountId == null) throw new ApiError("accountId is required", 400, "bad_request");
     if (!VISIBILITIES.includes(raw.visibility as AccountVisibility))
       throw new ApiError("invalid visibility", 400, "bad_request");
     const ownerMemberId =

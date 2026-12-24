@@ -5,6 +5,7 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { profileFromRequest } from "@/server/db/queries/profiles";
 import { addMemory, deleteMemory, readMemory, updateMemory } from "@/server/pip/repository";
+import { isPipExpiry } from "@/lib/pip-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,7 @@ const createSchema = z.object({
   key: z.string().trim().min(1).max(80),
   value: z.unknown(),
   confidence: z.number().min(0).max(1).default(1),
-  expiresAt: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d{3})?Z)?$/)
-    .nullable()
-    .optional(),
+  expiresAt: z.string().refine(isPipExpiry, "expiresAt must be YYYY-MM-DD").nullable().optional(),
 });
 
 const updateSchema = createSchema.extend({ id: z.number().int().positive() });

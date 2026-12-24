@@ -57,6 +57,22 @@ const state = vi.hoisted(() => ({
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
+    getPipThread: vi.fn(),
+    listPipMessages: vi.fn(),
+    addPipMessage: vi.fn(),
+    getManagedPerson: vi.fn(),
+    managedPersonReport: vi.fn(),
+    listManagedPersons: vi.fn(),
+    managedPersonReminder: vi.fn(),
+    createManagedPerson: vi.fn(),
+    updateManagedPerson: vi.fn(),
+    matchInboxDocument: vi.fn(),
+    listInbox: vi.fn(),
+    countPendingInbox: vi.fn(),
+    addPipFeedback: vi.fn(),
+    addPipMemory: vi.fn(),
+    deletePipMemory: vi.fn(),
+    readPipMemory: vi.fn(),
   },
 }));
 
@@ -89,6 +105,17 @@ import {
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
+import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
+import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
+import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
+import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
+import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
+import {
+  DELETE as pipMemoryDeleteRoute,
+  POST as pipMemoryPostRoute,
+} from "@/app/api/v3/pip/memory/route";
+import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -165,6 +192,20 @@ describe("v3 API routes", () => {
       "1",
       expect.objectContaining({ search: "market", kind: "expense", hidden: true, limit: 10 }),
     );
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-30&to=2026-03-01"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-01&to=2026-04-31"),
+        )
+      ).status,
+    ).toBe(400);
   });
 
   it("validates the recap query and passes the workspace through", async () => {
@@ -416,6 +457,213 @@ describe("v3 API routes", () => {
     ).toBe(503);
   });
 
+  it("validates the pip messages thread id and existence", async () => {
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    state.repo.listPipMessages.mockResolvedValue([{ id: 1, content: "hi" }]);
+    const ok = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/messages"),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.listPipMessages).toHaveBeenCalledWith(expect.anything(), "1", 5);
+
+    for (const id of ["abc", "0", "-2", "1.5"]) {
+      const response = await pipMessagesRoute(
+        new Request(`http://localhost/api/v3/pip/threads/${id}/messages`),
+        ctx(id),
+      );
+      expect(response.status).toBe(404);
+    }
+    state.repo.getPipThread.mockResolvedValue(null);
+    const missing = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/999/messages"),
+      ctx("999"),
+    );
+    expect(missing.status).toBe(404);
+  });
+
+  it("validates managed report dates before querying", async () => {
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.managedPersonReport.mockResolvedValue({ from: "2026-01-01", to: "2026-01-31" });
+    const ok = await managedReportRoute(
+      new Request(
+        "http://localhost/api/v3/managed/5/report?from=2026-01-01&to=2026-01-31&openingBalance=100",
+      ),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.managedPersonReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      { id: 5 },
+      "2026-01-01",
+      "2026-01-31",
+      100,
+    );
+    for (const value of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      const fromResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?from=${value}`),
+        ctx("5"),
+      );
+      expect(fromResponse.status).toBe(400);
+      const toResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?to=${value}`),
+        ctx("5"),
+      );
+      expect(toResponse.status).toBe(400);
+    }
+  });
+
+  it("validates managed person dates on create and update", async () => {
+    state.repo.createManagedPerson.mockResolvedValue({ id: 1 });
+    const createInvalid = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-02-30" }),
+      }),
+    );
+    expect(createInvalid.status).toBe(400);
+    expect(state.repo.createManagedPerson).not.toHaveBeenCalled();
+
+    const created = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-01-01", reviewDate: null }),
+      }),
+    );
+    expect(created.status).toBe(201);
+    expect(state.repo.createManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ poaDate: "2026-01-01", reviewDate: null }),
+    );
+
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.updateManagedPerson.mockResolvedValue({ id: 5 });
+    const patchInvalid = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: "2026-04-31" }),
+      }),
+      ctx("5"),
+    );
+    expect(patchInvalid.status).toBe(400);
+    expect(state.repo.updateManagedPerson).not.toHaveBeenCalled();
+
+    const cleared = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: null }),
+      }),
+      ctx("5"),
+    );
+    expect(cleared.status).toBe(200);
+    expect(state.repo.updateManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      expect.objectContaining({ reviewDate: null }),
+    );
+  });
+
+  it("passes integer limit and offset to the inbox repository", async () => {
+    state.repo.listInbox.mockResolvedValue([]);
+    state.repo.countPendingInbox.mockResolvedValue(0);
+    const response = await inboxRoute(
+      new Request("http://localhost/api/v3/inbox?limit=1.5&offset=2.9"),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.listInbox).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 1, offset: 2 }),
+    );
+
+    await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=abc&offset=Infinity"));
+    expect(state.repo.listInbox).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
+
+  it("validates pip memory expiry dates", async () => {
+    state.repo.addPipMemory.mockResolvedValue({ id: 1 });
+    const invalid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-30",
+        }),
+      }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(state.repo.addPipMemory).not.toHaveBeenCalled();
+
+    const valid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-28",
+        }),
+      }),
+    );
+    expect(valid.status).toBe(201);
+    expect(state.repo.addPipMemory).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ expiresAt: "2026-02-28" }),
+    );
+  });
+
+  it("rejects boolean ids in JSON bodies instead of coercing them to 1", async () => {
+    state.repo.matchInboxDocument.mockResolvedValue({ id: 5 });
+    const match = await documentMatchRoute(
+      new Request("http://localhost/api/v3/documents/5/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: true }),
+      }),
+      ctx("5"),
+    );
+    expect(match.status).toBe(400);
+    expect(state.repo.matchInboxDocument).not.toHaveBeenCalled();
+
+    const memory = await pipMemoryDeleteRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: true }),
+      }),
+    );
+    expect(memory.status).toBe(400);
+    expect(state.repo.deletePipMemory).not.toHaveBeenCalled();
+
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    const feedback = await pipFeedbackRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: true, helpful: true }),
+      }),
+      ctx("5"),
+    );
+    expect(feedback.status).toBe(400);
+    expect(state.repo.addPipFeedback).not.toHaveBeenCalled();
+  });
+
   it("serves the category detail and validates its inputs", async () => {
     state.db = {};
     state.repo.getCategoryDetail.mockResolvedValue({ category: { id: 7 }, spent: 10 });
@@ -452,6 +700,34 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    for (const id of ["0", "-3", "1.5"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/${id}/detail`),
+            ctx(id),
+          )
+        ).status,
+      ).toBe(400);
+    }
+    for (const date of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?from=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?to=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+    }
 
     state.repo.getCategoryDetail.mockResolvedValue(null);
     expect(
@@ -644,6 +920,15 @@ describe("v3 API routes", () => {
       (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=tag")))
         .status,
     ).toBe(400);
+    expect(
+      (
+        await trackerSpendRoute(
+          new Request(
+            "http://localhost/api/v3/trackers/spend?dimension=tag&from=2026-02-30&to=2026-02-28",
+          ),
+        )
+      ).status,
+    ).toBe(400);
     state.db = null;
     expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
       503,
@@ -677,6 +962,20 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-30&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-01&to=2026-13-01"),
+        )
+      ).status,
+    ).toBe(400);
     state.repo.getMerchantRows.mockResolvedValue([]);
     expect(
       (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
@@ -704,6 +1003,8 @@ describe("v3 API routes", () => {
     expect(state.repo.setTransactionCategory).toHaveBeenCalledWith(expect.anything(), "1", 5, 3);
 
     expect((await setCategory(post({ categoryId: 0 }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: true }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: "3" }), ctx())).status).toBe(200);
     state.repo.setTransactionCategory.mockResolvedValue(false);
     expect((await setCategory(post({ categoryId: 3 }), ctx())).status).toBe(404);
 

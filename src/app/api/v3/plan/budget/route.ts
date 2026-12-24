@@ -2,6 +2,7 @@
 import { createBudget } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +15,8 @@ export const POST = defineRoute({
       monthlyAmount?: unknown;
       period?: unknown;
     } | null;
-    const categoryId = Number(input?.categoryId);
-    if (
-      !Number.isSafeInteger(categoryId) ||
-      categoryId <= 0 ||
-      typeof input?.monthlyAmount !== "string"
-    ) {
+    const categoryId = safePositiveInt(input?.categoryId);
+    if (categoryId == null || typeof input?.monthlyAmount !== "string") {
       throw new ApiError("categoryId and monthlyAmount are required", 400, "bad_request");
     }
     return createBudget(client, workspace.workspaceId, {

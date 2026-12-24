@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isISODate } from "@penny/core/dates";
 import {
   createManualTransaction,
   deleteManualTransaction,
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const manualTransactionSchema = z.object({
   accountNumber: z.string().trim().min(1).max(100),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z.string().refine(isISODate, "expected YYYY-MM-DD"),
   description: z.string().trim().min(1).max(500),
   amount: z.string().min(1).max(40),
   kind: z.enum(["expense", "income"]),

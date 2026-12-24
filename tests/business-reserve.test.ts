@@ -15,4 +15,9 @@ describe("taxReserve", () => {
     expect(taxReserve(1_000, 150).reserve).toBe(1_000);
     expect(taxReserve(1_000, Number.NaN).reserve).toBe(0);
   });
+
+  it("rounds reserve and free to agorot and ignores non-finite net", () => {
+    expect(taxReserve(100.01, 30)).toEqual({ pct: 30, reserve: 30, free: 70.01 });
+    expect(taxReserve(Number.NaN, 30)).toEqual({ pct: 30, reserve: 0, free: 0 });
+  });
 });
