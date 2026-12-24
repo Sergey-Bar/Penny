@@ -94,7 +94,13 @@ export function parseTagBudgets(raw: unknown): TagBudget[] | string {
     if (!entry || typeof entry !== "object") return "invalid tag budget";
     const body = entry as Record<string, unknown>;
     const tag = typeof body.tag === "string" ? body.tag.trim().slice(0, 40) : "";
-    const amount = Number(body.monthlyAmount);
+    const rawAmount = body.monthlyAmount;
+    const amount =
+      typeof rawAmount === "number"
+        ? rawAmount
+        : typeof rawAmount === "string" && rawAmount.trim() !== ""
+          ? Number(rawAmount)
+          : Number.NaN;
     if (!tag) return "a tag budget needs a tag";
     if (seen.has(tag)) return `duplicate tag: ${tag}`;
     if (!Number.isFinite(amount) || amount < 0 || amount > 1e9) return `invalid amount for ${tag}`;
