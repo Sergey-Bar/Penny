@@ -54,7 +54,12 @@ export const POST = handle("setup/recommended", async (request: Request) => {
   if (body.monthlyTarget !== undefined) {
     if (body.monthlyTarget === null || body.monthlyTarget === "") monthlyTarget = null;
     else {
-      const n = Number(body.monthlyTarget);
+      const n =
+        typeof body.monthlyTarget === "number"
+          ? body.monthlyTarget
+          : typeof body.monthlyTarget === "string" && body.monthlyTarget.trim() !== ""
+            ? Number(body.monthlyTarget)
+            : Number.NaN;
       if (!Number.isFinite(n) || n < 0) return bad("monthlyTarget must be a positive amount");
       monthlyTarget = n > 0 ? Math.round(n) : null;
     }

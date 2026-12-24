@@ -17,7 +17,7 @@ export const GET = defineRoute({
     const child = (settings.household as { members: { id: string; role: string }[] }).members.find(
       (m) => m.id === member && m.role === "child",
     );
-    if (!child || !/^\d{4}-\d{2}$/.test(month))
+    if (!child || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
       throw new ApiError("child member and month required", 400, "bad_request");
     const settingRows = await getWorkspaceSettingRows(client, workspace.workspaceId);
     let accountOwners: AccountOwners = {};
