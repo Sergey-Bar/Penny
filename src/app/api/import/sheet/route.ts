@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { createManualTransaction } from "@/server/db/queries/manual-transactions";
@@ -76,8 +77,7 @@ function readRow(
   memberIds: string[],
 ): { row: IncomingRow; code: null } | { row: null; code: string } {
   const date = typeof raw.date === "string" ? raw.date.trim() : "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))
-    return { row: null, code: "dateInvalid" };
+  if (!isISODate(date)) return { row: null, code: "dateInvalid" };
   if (date < "1990-01-01" || date > "2100-01-01") return { row: null, code: "dateInvalid" };
 
   const description =
