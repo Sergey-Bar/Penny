@@ -20,9 +20,12 @@ export interface CalendarRange {
   to: string;
 }
 
-/** Inclusive on both ends; YYYY-MM-DD strings compare correctly. */
+/** Inclusive on both ends; YYYY-MM-DD strings compare correctly. Multi-day events overlap too. */
 export function eventsInRange(events: CalendarEvent[], range: CalendarRange): CalendarEvent[] {
   return events
-    .filter((event) => event.date >= range.from && event.date <= range.to)
+    .filter((event) => {
+      const end = event.endDate && event.endDate >= event.date ? event.endDate : event.date;
+      return event.date <= range.to && end >= range.from;
+    })
     .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }

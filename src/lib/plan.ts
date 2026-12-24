@@ -239,13 +239,19 @@ export const DEFAULT_PLAN: FinancialPlan = {
   pet: parsePet(undefined),
 };
 
+const numeric = (v: unknown) => {
+  if (typeof v === "number") return v;
+  if (typeof v === "string" && v.trim() !== "") return Number(v);
+  return Number.NaN;
+};
+
 const finite = (v: unknown, limit: number) => {
-  const n = Number(v);
+  const n = numeric(v);
   return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
 };
 
 const int = (v: unknown, min: number, max: number, fallback: number) => {
-  const n = Number(v);
+  const n = numeric(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 };
 

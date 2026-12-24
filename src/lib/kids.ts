@@ -134,8 +134,10 @@ export function kidProjection(
   };
 }
 
+const numeric = (v: unknown) =>
+  typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
 const num = (v: unknown, max: number) => {
-  const n = Number(v);
+  const n = numeric(v);
   return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
 };
 function parseOtherHomeCosts(raw: unknown): OtherHomeCost[] {
@@ -145,13 +147,13 @@ function parseOtherHomeCosts(raw: unknown): OtherHomeCost[] {
         !!c &&
         typeof c === "object" &&
         isCalendarDate(c.date) &&
-        Number.isFinite(Number(c.amount)) &&
-        Number(c.amount) >= 0,
+        Number.isFinite(numeric(c.amount)) &&
+        numeric(c.amount) >= 0,
     )
     .slice(0, 100)
     .map((c) => ({
       date: String(c.date),
-      amount: Math.min(1e8, Number(c.amount)),
+      amount: Math.min(1e8, numeric(c.amount)),
       category:
         typeof c.category === "string" && c.category.trim() ? c.category.trim().slice(0, 80) : null,
     }));
@@ -172,9 +174,9 @@ export function parseKids(raw: unknown): KidPlan[] {
       doubling: k.doubling === true,
       extraMonthly: num(k.extraMonthly, 1e6),
       returnPct:
-        k.returnPct == null || !Number.isFinite(Number(k.returnPct))
+        k.returnPct == null || !Number.isFinite(numeric(k.returnPct))
           ? 4
-          : Math.min(15, Math.max(0, Number(k.returnPct))),
+          : Math.min(15, Math.max(0, numeric(k.returnPct))),
       assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
         .filter((n): n is number => Number.isInteger(n))
         .slice(0, 50),
