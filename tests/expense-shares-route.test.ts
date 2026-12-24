@@ -39,6 +39,12 @@ describe("expense shares API", () => {
     const one = await import("@/app/api/shares/[id]/route");
 
     expect((await perTx.POST(req("POST", { person: "", amount: 10 }), ctx(txId))).status).toBe(400);
+    expect(
+      (await perTx.POST(req("POST", { person: "Dana", amount: true }), ctx(txId))).status,
+    ).toBe(400);
+    expect((await perTx.POST(req("POST", { person: "Dana", amount: " " }), ctx(txId))).status).toBe(
+      400,
+    );
     expect((await perTx.POST(req("POST", { person: "Dana", amount: -1 }), ctx(txId))).status).toBe(
       400,
     );
