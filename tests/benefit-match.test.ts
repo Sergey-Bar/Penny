@@ -308,14 +308,14 @@ describe("benefit matching", () => {
 
   it("checks the terms when income is unknown for an offer with a transfer minimum", () => {
     const matches = match([feesSuggestion], {
-      transactions: baseTxns,
+      transactions: monthlyFees,
       checking: 20_000,
       liquid: undefined,
     });
     expect(matches[0].eligibility).toBe("checkTerms");
 
     const lowIncome = match([feesSuggestion], {
-      transactions: [...baseTxns, tx("2026-07-01", "משכורת", 3_000, "income")],
+      transactions: [...monthlyFees, tx("2026-07-01", "משכורת", 3_000, "income")],
       checking: 20_000,
       liquid: undefined,
     });
