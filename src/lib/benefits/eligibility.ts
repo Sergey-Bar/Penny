@@ -59,8 +59,9 @@ function eligibilityFor(
     if (input.monthlyIncome > 0 && input.monthlyIncome < offer.eligibility.minMonthlyTransfer)
       return "unlikely";
   }
-  // Never infer "new customer"; and thin data always asks the reader to check the terms.
-  if (offer.eligibility.newCustomerOnly || input.months < 3) return "checkTerms";
+  // Never infer "new customer"; thin data or a minimum activity history asks for a terms check.
+  const minDays = offer.eligibility.minActivityDays ?? 90;
+  if (offer.eligibility.newCustomerOnly || input.months * 30 < minDays) return "checkTerms";
   return "likely";
 }
 
