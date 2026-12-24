@@ -7,10 +7,7 @@ const loadSiteCore = async () =>
   (await import(
     pathToFileURL(path.join(process.cwd(), "website", "assets", "calc-core.js")).href
   )) as {
-    compute: (
-      id: string,
-      inputs: Record<string, number>,
-    ) => { rows: Record<string, number> };
+    compute: (id: string, inputs: Record<string, number>) => { rows: Record<string, number> };
   };
 
 describe("site deposits calculator", () => {

@@ -1,4 +1,4 @@
-import { addDays } from "@penny/core/dates";
+import { addDays, isISODate } from "@penny/core/dates";
 import {
   cardTiming,
   isOverdue,
@@ -148,11 +148,15 @@ export async function getPlannedPayload(
   query: PlannedQuery,
 ): Promise<PlannedPayload> {
   const { today, billingDay = 10 } = query;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error("[planned] today must be YYYY-MM-DD");
+  if (!isISODate(today)) throw new Error("[planned] today must be YYYY-MM-DD");
+  const safeBillingDay = Math.min(
+    31,
+    Math.max(1, Number.isFinite(billingDay) ? Math.trunc(billingDay) : 10),
+  );
   return withWorkspace(client, workspaceId, async (tx) => {
     const all = await allItems(tx, workspaceId);
     const charges = await loadCharges(tx, workspaceId, today);
-    const timings = timingsFor(all, charges, billingDay);
+    const timings = timingsFor(all, charges, safeBillingDay);
     const claimed = new Set(
       all.map((item) => item.matchedTxnId).filter((id): id is number => id != null),
     );

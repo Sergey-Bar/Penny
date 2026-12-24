@@ -17,6 +17,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { useDictation } from "@/hooks/use-dictation";
 import { usePipStatus } from "@/hooks/use-pip-status";
+import { useRoomAbove } from "@/hooks/use-room-above";
 import { askQuestion, getHome } from "@/lib/api";
 import { looksLikeQuestion, type AskAnswer } from "@/lib/ask";
 import { useDemoState } from "@/lib/demo";
@@ -109,6 +110,7 @@ export function BottomBar() {
   const list = useRef<HTMLUListElement>(null);
   const chat = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
+  useRoomAbove(root, view !== "closed");
 
   const text = q.trim();
   const slash = text.startsWith("/");
@@ -306,7 +308,7 @@ export function BottomBar() {
         )}
       >
         {panel !== "closed" && (
-          <div className="absolute inset-x-0 bottom-full z-50 mb-2 flex max-h-[min(34rem,60dvh)] flex-col overflow-hidden rounded-3xl bg-popover shadow-xl ring-1 ring-foreground/10 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">
+          <div className="absolute inset-x-0 bottom-full z-50 mb-2 flex max-h-[min(34rem,60dvh,var(--room-above,60dvh))] flex-col overflow-hidden rounded-3xl bg-popover shadow-xl ring-1 ring-foreground/10 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">
             {/* Kept mounted under the "/" list, so looking for an action does not end the chat. */}
             {view === "chat" && (
               <div className={cn("flex min-h-0 flex-1 flex-col", panel !== "chat" && "hidden")}>

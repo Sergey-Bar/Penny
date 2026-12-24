@@ -338,7 +338,7 @@ function decodeTransactionCursor(cursor: string): { date: string; id: number } {
       Array.isArray(parsed) &&
       parsed.length === 2 &&
       typeof parsed[0] === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(parsed[0]) &&
+      isISODate(parsed[0]) &&
       typeof parsed[1] === "number" &&
       Number.isSafeInteger(parsed[1]) &&
       parsed[1] > 0

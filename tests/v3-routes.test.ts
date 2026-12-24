@@ -57,6 +57,10 @@ const state = vi.hoisted(() => ({
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
+    setTransactionNeedsReview: vi.fn(),
+    getTransactionContext: vi.fn(),
+    softDeleteTransaction: vi.fn(),
+    updateTransactionMetadata: vi.fn(),
     getPipThread: vi.fn(),
     listPipMessages: vi.fn(),
     addPipMessage: vi.fn(),
@@ -111,7 +115,10 @@ import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
-import { DELETE as pipMemoryDeleteRoute } from "@/app/api/v3/pip/memory/route";
+import {
+  DELETE as pipMemoryDeleteRoute,
+  POST as pipMemoryPostRoute,
+} from "@/app/api/v3/pip/memory/route";
 import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
   GET as getPreferenceRoute,
@@ -135,6 +142,7 @@ import { dailyRates } from "@/server/insights/fx-rates";
 import { POST as setCategory } from "@/app/api/v3/transactions/[id]/category/route";
 import { POST as setExcluded } from "@/app/api/v3/transactions/[id]/exclude/route";
 import { POST as setApproved } from "@/app/api/v3/transactions/[id]/approve/route";
+import { PATCH as transactionPatchRoute } from "@/app/api/v3/transactions/[id]/route";
 
 const ctx = (id = "5") => ({ params: Promise.resolve({ id }) });
 const post = (body: unknown) =>
@@ -239,6 +247,24 @@ describe("v3 API routes", () => {
       totals: { planned: 0, matched: 0, overdue: 0, upcoming: 0 },
     });
     expect((await plannedGet(new Request("http://localhost/api/v3/planned"))).status).toBe(200);
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=1.5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=-5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=15"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 15 }),
+    );
 
     state.repo.savePlannedItem.mockResolvedValue(9);
     expect(
@@ -585,6 +611,43 @@ describe("v3 API routes", () => {
       expect.anything(),
       "1",
       expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
+
+  it("validates pip memory expiry dates", async () => {
+    state.repo.addPipMemory.mockResolvedValue({ id: 1 });
+    const invalid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-30",
+        }),
+      }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(state.repo.addPipMemory).not.toHaveBeenCalled();
+
+    const valid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-28",
+        }),
+      }),
+    );
+    expect(valid.status).toBe(201);
+    expect(state.repo.addPipMemory).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ expiresAt: "2026-02-28" }),
     );
   });
 
@@ -977,6 +1040,42 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("validates tags and owner on transaction metadata patch", async () => {
+    state.repo.getAppSettings.mockResolvedValue({ household: { members: [{ id: "m1" }] } });
+    state.repo.updateTransactionMetadata.mockResolvedValue(true);
+    state.repo.setTransactionNeedsReview.mockResolvedValue(true);
+    const patch = (body: unknown) =>
+      transactionPatchRoute(
+        new Request("http://localhost/api/v3/transactions/5", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        ctx(),
+      );
+
+    expect((await patch({ tags: "abc" })).status).toBe(400);
+    expect((await patch({ tags: ["trip", ""] })).status).toBe(400);
+    expect((await patch({ owner: "stranger" })).status).toBe(400);
+    expect((await patch({ owner: true })).status).toBe(400);
+    expect(state.repo.updateTransactionMetadata).not.toHaveBeenCalled();
+
+    expect((await patch({ tags: [" trip ", "trip"], owner: "m1" })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { tags: ["trip"], owner: "m1" },
+    );
+    expect((await patch({ owner: null })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { owner: null },
+    );
   });
 
   it("answers a repository error on a mutation without leaking the message", async () => {

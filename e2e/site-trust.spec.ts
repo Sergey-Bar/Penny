@@ -192,7 +192,7 @@ test("Russian search labels are localized", async ({ page }) => {
   await expect(page.locator("[data-kind-term]")).toHaveAttribute("data-kind-term", "Термин");
   await expect(page.locator("[data-docs-suggest]").first()).toHaveAttribute(
     "data-docs-suggest",
-    "Установить",
+    "Установка",
   );
 });
 
