@@ -207,6 +207,12 @@ describe("email configuration edge cases", () => {
     expect(() => normalizeEmailConfig({ host: "imap.example.com", port: 0 }, previous)).toThrow(
       /port/,
     );
+    expect(() => normalizeEmailConfig({ host: "imap.example.com", port: true }, previous)).toThrow(
+      /port/,
+    );
+    expect(() => normalizeEmailConfig({ host: "imap.example.com", port: " " }, previous)).toThrow(
+      /port/,
+    );
     expect(() => normalizeEmailConfig({ host: "imap.example.com", password: "x" }, null)).toThrow(
       /user/,
     );
