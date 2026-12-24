@@ -306,6 +306,22 @@ describe("benefit matching", () => {
     expect(forYouMatches(matches, future, TODAY)).toEqual([]);
   });
 
+  it("checks the terms when income is unknown for an offer with a transfer minimum", () => {
+    const matches = match([feesSuggestion], {
+      transactions: baseTxns,
+      checking: 20_000,
+      liquid: undefined,
+    });
+    expect(matches[0].eligibility).toBe("checkTerms");
+
+    const lowIncome = match([feesSuggestion], {
+      transactions: [...baseTxns, tx("2026-07-01", "משכורת", 3_000, "income")],
+      checking: 20_000,
+      liquid: undefined,
+    });
+    expect(lowIncome[0].eligibility).toBe("unlikely");
+  });
+
   it("marks stale offers and keeps them out of For you", () => {
     const stale = catalog.map((offer) =>
       offer.id === "onezero-bank" ? { ...offer, lastVerified: "2026-01-01" } : offer,
