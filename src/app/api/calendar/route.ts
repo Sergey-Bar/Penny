@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { getCalendar } from "@/server/calendar/calendar";
@@ -7,8 +8,6 @@ import { addDays, israelToday } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
 /** GET /api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD — derived and custom events in one range. */
 export const GET = handle("calendar", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
@@ -16,7 +15,7 @@ export const GET = handle("calendar", async (request: Request) => {
   const today = israelToday();
   const from = url.searchParams.get("from") ?? today;
   const to = url.searchParams.get("to") ?? addDays(from, 90);
-  if (!DAY.test(from) || !DAY.test(to) || to < from)
+  if (!isISODate(from) || !isISODate(to) || to < from)
     return NextResponse.json(
       { error: "from/to must be YYYY-MM-DD and to >= from" },
       { status: 400 },
