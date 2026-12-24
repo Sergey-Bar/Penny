@@ -29,8 +29,9 @@ export function addReminder(workspaceId: number, input: ReminderInput): number {
     throw new ApiError("endDate must be YYYY-MM-DD", 400, "badDate");
   if (input.endDate && input.endDate < input.date)
     throw new ApiError("endDate cannot be before date", 400, "badDate");
-  const title = input.title.trim().slice(0, 120);
+  const title = typeof input.title === "string" ? input.title.trim().slice(0, 120) : "";
   if (!title) throw new ApiError("title is required", 400, "badTitle");
+  const notes = typeof input.notes === "string" ? input.notes.slice(0, 2000) : null;
   const kind = KINDS.includes(input.kind ?? "custom") ? (input.kind ?? "custom") : "custom";
   return Number(
     getDb()
@@ -38,8 +39,7 @@ export function addReminder(workspaceId: number, input: ReminderInput): number {
         `INSERT INTO calendar_reminders (workspace_id, title, date, end_date, kind, notes)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(workspaceId, title, input.date, input.endDate ?? null, kind, input.notes ?? null)
-      .lastInsertRowid,
+      .run(workspaceId, title, input.date, input.endDate ?? null, kind, notes).lastInsertRowid,
   );
 }
 
