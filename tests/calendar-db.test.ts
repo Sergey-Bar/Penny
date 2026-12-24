@@ -147,6 +147,12 @@ describe("calendar with a database", () => {
 
   it("rejects invalid reminders", () => {
     expect(() => reminders.addReminder(1, { title: "", date: "2026-04-01" })).toThrow();
+    expect(() =>
+      reminders.addReminder(1, { title: undefined as never, date: "2026-04-01" }),
+    ).toThrow(/title is required/);
+    expect(() => reminders.addReminder(1, { title: 42 as never, date: "2026-04-01" })).toThrow(
+      /title is required/,
+    );
     expect(() => reminders.addReminder(1, { title: "x", date: "2026-02-30" })).toThrow();
     expect(() =>
       reminders.addReminder(1, {
