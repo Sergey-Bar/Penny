@@ -74,14 +74,20 @@ export function parseRecommendedOptions(raw: unknown): Record<RecommendedOption,
   return result;
 }
 
+function finiteNumber(value: unknown): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return Number.NaN;
+}
+
 /** Payday is a day of the month we can always represent, clamped like the settings API. */
 export function clampPayday(value: unknown, fallback = 1): number {
-  const n = Number(value);
+  const n = finiteNumber(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(1, Math.min(28, Math.round(n)));
 }
 
 export function recommendedSetupVersion(value: unknown): number {
-  const n = Number(value);
+  const n = finiteNumber(value);
   return Number.isInteger(n) && n >= 0 ? n : 0;
 }
