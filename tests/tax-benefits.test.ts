@@ -61,8 +61,9 @@ describe("creditCheck", () => {
     expect(r.checks).toEqual(["form101", "donations"]);
   });
 
-  it("donation at or below the minimum gives nothing", () => {
-    expect(creditCheck({ ...base, donations: 207 }).refund).toBe(0);
+  it("donation below the minimum gives nothing, and the minimum itself qualifies", () => {
+    expect(creditCheck({ ...base, donations: 206 }).refund).toBe(0);
+    expect(creditCheck({ ...base, donations: 207 }).refund).toBeCloseTo(207 * 0.35, 2);
   });
 
   it("refund never exceeds the tax actually paid", () => {
