@@ -80,6 +80,8 @@ describe("tag budgets", () => {
       ]),
     ).toContain("duplicate");
     expect(parseTagBudgets([{ tag: "", monthlyAmount: 1 }])).toContain("needs a tag");
+    expect(parseTagBudgets([{ tag: "food", monthlyAmount: true }])).toContain("invalid amount");
+    expect(parseTagBudgets([{ tag: "food", monthlyAmount: "  " }])).toContain("invalid amount");
     expect(parseTagBudgets("x")).toContain("list");
   });
 
