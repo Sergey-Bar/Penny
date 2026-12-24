@@ -55,6 +55,8 @@ const state = vi.hoisted(() => ({
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     getPlanSummary: vi.fn(),
+    previewSplit: vi.fn(),
+    applySplit: vi.fn(),
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
@@ -111,6 +113,7 @@ import {
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import { GET as planGetRoute } from "@/app/api/v3/plan/route";
+import { POST as workspaceSplitRoute } from "@/app/api/v3/workspaces/split/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
 import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
@@ -505,6 +508,36 @@ describe("v3 API routes", () => {
       ctx("999"),
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("does not coerce boolean split ids to item 1", async () => {
+    state.repo.previewSplit.mockResolvedValue({
+      accounts: { total: 0, moving: 0, staying: 0 },
+      transactions: { total: 0, moving: 0, staying: 0 },
+      assets: { total: 0, moving: 0, staying: 0 },
+      goals: { total: 0, moving: 0, staying: 0 },
+      membersRemoved: [],
+      warnings: [],
+    });
+    const response = await workspaceSplitRoute(
+      new Request("http://localhost/api/v3/workspaces/split", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          preview: true,
+          accountIds: [true],
+          assetIds: [false, 2],
+          goalIds: ["3"],
+        }),
+      }),
+      ctx(),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.previewSplit).toHaveBeenCalledWith(expect.anything(), "1", {
+      accountIds: [],
+      assetIds: [2],
+      goalIds: [3],
+    });
   });
 
   it("validates the plan period before querying", async () => {
