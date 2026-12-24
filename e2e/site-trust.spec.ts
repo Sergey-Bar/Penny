@@ -369,6 +369,20 @@ test("calculators open on a grid, deep-link to one panel and filter from search"
   await expect(page).not.toHaveURL(/#budget$/);
 });
 
+test("calculator hub keeps negative return inputs instead of clamping them to zero", async ({
+  page,
+}) => {
+  await page.goto("/calculators.html#compound");
+  const ret = page.locator("#cf-compound-ret");
+  await expect(ret).toHaveAttribute("min", "-100");
+  const primary = page.locator('[data-calc-panel="compound"] [data-calc-primary]');
+  await ret.fill("0");
+  const atZero = await primary.textContent();
+  await ret.fill("-5");
+  const negative = await primary.textContent();
+  expect(negative).not.toBe(atZero);
+});
+
 test("canonical calculator pages wear the shared site chrome and language links", async ({
   page,
   request,
