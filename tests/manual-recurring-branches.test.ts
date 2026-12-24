@@ -251,6 +251,7 @@ describe("createManualRecurring validation", () => {
       "Day must be 1",
     );
     expect(() => api.create({ ...ok, startDate: "01/01/2024" })).toThrow("Invalid start date");
+    expect(() => api.create({ ...ok, startDate: "2024-02-30" })).toThrow("Invalid start date");
     expect(() => api.create({ ...ok, startDate: 20240101 as unknown as string })).toThrow(
       "Invalid start date",
     );
