@@ -1,6 +1,6 @@
 // Assets, insurance, credit-scores, shares and pension investment repository.
 
-
+import { isISODate } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const toNumber = (raw: unknown): number =>
@@ -33,12 +33,25 @@ export interface InsurancePolicy {
 }
 
 interface PolicyRow {
-  id: string; name: string; kind: string; provider: string | null; monthly_premium: string;
-  renewal_month: string | null; insured: string | null; beneficiary: string | null;
-  policy_number: string | null; payment_account: string | null; match_pattern: string | null;
-  start_date: string | null; end_date: string | null; coverage: string | null;
-  deductible: string | null; agent_name: string | null; agent_phone: string | null;
-  notes: string | null; archived: boolean;
+  id: string;
+  name: string;
+  kind: string;
+  provider: string | null;
+  monthly_premium: string;
+  renewal_month: string | null;
+  insured: string | null;
+  beneficiary: string | null;
+  policy_number: string | null;
+  payment_account: string | null;
+  match_pattern: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  coverage: string | null;
+  deductible: string | null;
+  agent_name: string | null;
+  agent_phone: string | null;
+  notes: string | null;
+  archived: boolean;
 }
 
 const policyOf = (row: PolicyRow): InsurancePolicy => ({
@@ -68,7 +81,10 @@ const POLICY_COLS = `id::text AS id, name, kind, provider, monthly_premium::text
   start_date::text AS start_date, end_date::text AS end_date, coverage::text AS coverage,
   deductible::text AS deductible, agent_name, agent_phone, notes, archived`;
 
-export async function listInsurancePolicies(client: SqlClient, workspaceId: string): Promise<InsurancePolicy[]> {
+export async function listInsurancePolicies(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<InsurancePolicy[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<PolicyRow>(
       `SELECT ${POLICY_COLS} FROM insurance_policies WHERE workspace_id = $1 ORDER BY archived, kind, name, id`,
@@ -78,13 +94,33 @@ export async function listInsurancePolicies(client: SqlClient, workspaceId: stri
   });
 }
 
-const KIND_SET = new Set(["health","life","disability","long_term_care","home","car","travel","other","shaban","mortgage_life"]);
-const strOrNull = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, 500) : null);
-const dateOrNull = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
-const numOrNull = (v: unknown): number | null => {
-  if (v === "" || v == null) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+const KIND_SET = new Set([
+  "health",
+  "life",
+  "disability",
+  "long_term_care",
+  "home",
+  "car",
+  "travel",
+  "other",
+  "shaban",
+  "mortgage_life",
+]);
+const strOrNull = (v: unknown): string | null =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, 500) : null;
+const dateOrNull = (v: unknown): string | null =>
+  typeof v === "string" && isISODate(v) ? v : null;
+const dateField = (v: unknown): { ok: true; value: string | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  return typeof v === "string" && isISODate(v) ? { ok: true, value: v } : { ok: false };
+};
+const numberField = (v: unknown): { ok: true; value: number | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  const parsed =
+    typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
+  return Number.isFinite(parsed)
+    ? { ok: true, value: Math.round(parsed * 100) / 100 }
+    : { ok: false };
 };
 
 export async function upsertInsurancePolicy(
@@ -94,15 +130,41 @@ export async function upsertInsurancePolicy(
 ): Promise<number | null> {
   const name = typeof item.name === "string" ? item.name.trim().slice(0, 120) : "";
   const kind = typeof item.kind === "string" && KIND_SET.has(item.kind) ? item.kind : "";
-  const premium = numOrNull(item.monthlyPremium ?? item.monthly_premium);
-  if (!name || !kind || premium == null || premium < 0) return null;
+  const premium = numberField(item.monthlyPremium ?? item.monthly_premium);
+  const startDate = dateField(item.startDate ?? item.start_date);
+  const endDate = dateField(item.endDate ?? item.end_date);
+  const coverage = numberField(item.coverage);
+  const deductible = numberField(item.deductible);
+  if (
+    !name ||
+    !kind ||
+    !premium.ok ||
+    premium.value == null ||
+    premium.value < 0 ||
+    !startDate.ok ||
+    !endDate.ok ||
+    !coverage.ok ||
+    !deductible.ok
+  )
+    return null;
   const values = [
-    name, kind, strOrNull(item.provider), premium, strOrNull(item.renewalMonth ?? item.renewal_month),
-    strOrNull(item.insured), strOrNull(item.beneficiary), strOrNull(item.policyNumber ?? item.policy_number),
-    strOrNull(item.paymentAccount ?? item.payment_account), strOrNull(item.matchPattern ?? item.match_pattern),
-    dateOrNull(item.startDate ?? item.start_date), dateOrNull(item.endDate ?? item.end_date),
-    numOrNull(item.coverage), numOrNull(item.deductible), strOrNull(item.agentName ?? item.agent_name),
-    strOrNull(item.agentPhone ?? item.agent_phone), strOrNull(item.notes),
+    name,
+    kind,
+    strOrNull(item.provider),
+    premium.value,
+    strOrNull(item.renewalMonth ?? item.renewal_month),
+    strOrNull(item.insured),
+    strOrNull(item.beneficiary),
+    strOrNull(item.policyNumber ?? item.policy_number),
+    strOrNull(item.paymentAccount ?? item.payment_account),
+    strOrNull(item.matchPattern ?? item.match_pattern),
+    startDate.value,
+    endDate.value,
+    coverage.value,
+    deductible.value,
+    strOrNull(item.agentName ?? item.agent_name),
+    strOrNull(item.agentPhone ?? item.agent_phone),
+    strOrNull(item.notes),
     item.archived === true,
   ];
   return withWorkspace(client, workspaceId, async (tx) => {
@@ -155,9 +217,18 @@ export interface CreditScoreRow {
   note: string;
 }
 
-export async function listCreditScores(client: SqlClient, workspaceId: string): Promise<CreditScoreRow[]> {
+export async function listCreditScores(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<CreditScoreRow[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
-    const rows = await tx.all<{ id: string; date: string; bureau: string; score: string; note: string }>(
+    const rows = await tx.all<{
+      id: string;
+      date: string;
+      bureau: string;
+      score: string;
+      note: string;
+    }>(
       `SELECT id::text AS id, date::text AS date, bureau, score::text AS score, note
        FROM credit_scores WHERE workspace_id = $1 ORDER BY date DESC, id DESC`,
       [workspaceId],
@@ -172,7 +243,13 @@ export async function addCreditScore(
   input: { date?: unknown; score?: unknown; bureau?: unknown; note?: unknown },
 ): Promise<CreditScoreRow | null> {
   const date = dateOrNull(input.date);
-  const score = Number(input.score);
+  const rawScore = input.score;
+  const score =
+    typeof rawScore === "number"
+      ? rawScore
+      : typeof rawScore === "string" && rawScore.trim() !== ""
+        ? Number(rawScore)
+        : Number.NaN;
   if (!date || !Number.isInteger(score) || score < 0 || score > 1000) return null;
   const bureau = typeof input.bureau === "string" ? input.bureau.trim().slice(0, 60) : "";
   const note = typeof input.note === "string" ? input.note.trim().slice(0, 200) : "";
@@ -193,14 +270,21 @@ export async function addCreditScore(
   });
 }
 
-export async function deleteCreditScore(client: SqlClient, workspaceId: string, id: number): Promise<boolean> {
+export async function deleteCreditScore(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+): Promise<boolean> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const before = await tx.get<{ id: string; score: string }>(
       "SELECT id::text AS id, score::text AS score FROM credit_scores WHERE workspace_id = $1 AND id = $2",
       [workspaceId, id],
     );
     if (!before) return false;
-    await tx.query("DELETE FROM credit_scores WHERE workspace_id = $1 AND id = $2", [workspaceId, id]);
+    await tx.query("DELETE FROM credit_scores WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      id,
+    ]);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, before_json)
        VALUES ($1, 'user', 'credit.score.delete', 'credit_scores', $2, $3)`,
@@ -220,11 +304,19 @@ export interface ExpenseShareRow {
   date: string | null;
 }
 
-export async function listExpenseShares(client: SqlClient, workspaceId: string): Promise<ExpenseShareRow[]> {
+export async function listExpenseShares(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<ExpenseShareRow[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
-      id: string; transactionId: string; person: string; amount: string; settledAt: string | null;
-      description: string | null; date: string | null;
+      id: string;
+      transactionId: string;
+      person: string;
+      amount: string;
+      settledAt: string | null;
+      description: string | null;
+      date: string | null;
     }>(
       `SELECT s.id::text AS id, s.transaction_id::text AS "transactionId", s.person, s.amount::text AS amount,
               to_char(s.settled_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "settledAt",
@@ -234,11 +326,20 @@ export async function listExpenseShares(client: SqlClient, workspaceId: string):
         WHERE s.workspace_id = $1 ORDER BY s.settled_at IS NOT NULL, COALESCE(t.date, s.date) DESC, s.id DESC`,
       [workspaceId],
     );
-    return rows.map((r) => ({ ...r, id: toNumber(r.id), transactionId: toNumber(r.transactionId), amount: round2(toNumber(r.amount)) }));
+    return rows.map((r) => ({
+      ...r,
+      id: toNumber(r.id),
+      transactionId: toNumber(r.transactionId),
+      amount: round2(toNumber(r.amount)),
+    }));
   });
 }
 
-export async function settlePersonShares(client: SqlClient, workspaceId: string, person: string): Promise<number> {
+export async function settlePersonShares(
+  client: SqlClient,
+  workspaceId: string,
+  person: string,
+): Promise<number> {
   const clean = person.trim();
   if (!clean) return 0;
   return withWorkspace(client, workspaceId, async (tx) => {
