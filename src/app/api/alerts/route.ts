@@ -24,9 +24,15 @@ export const POST = handle("alerts", async (request: Request) => {
     return NextResponse.json({ error: "symbol and direction are required" }, { status: 400 });
   const direction =
     body.direction === "above" ? "above" : body.direction === "below" ? "below" : null;
-  const alert = direction
-    ? createPriceAlert(workspaceId, body.symbol, direction, Number(body.price))
-    : null;
+  const price =
+    typeof body.price === "number"
+      ? body.price
+      : typeof body.price === "string" && body.price.trim() !== ""
+        ? Number(body.price)
+        : Number.NaN;
+  if (!direction || !Number.isFinite(price) || price <= 0)
+    return NextResponse.json({ error: "invalid alert" }, { status: 400 });
+  const alert = createPriceAlert(workspaceId, body.symbol, direction, price);
   return alert
     ? NextResponse.json({ alert }, { status: 201 })
     : NextResponse.json({ error: "invalid alert" }, { status: 400 });
