@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calendarDateSchema } from "./calendar";
 
 const currency = z.string().regex(/^[A-Z]{3,10}$/);
 const decimal = z.string().regex(/^-?\d+(?:\.\d{1,12})?$/);
@@ -19,7 +20,7 @@ export const minorMoneySchema = z.object({
 export const fxRateSchema = z.object({
   currency,
   ilsPerUnit: decimal.refine((value) => Number(value) > 0, "rate must be positive"),
-  asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  asOf: calendarDateSchema,
 });
 
 export const moneyPairSchema = z.object({

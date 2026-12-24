@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calendarDateSchema } from "./calendar";
 
 /**
  * Shared companion (mobile) contract. The companion API is a read-only, metadata-free snapshot:
@@ -37,8 +38,8 @@ export const companionCurrencyViewSchema = z
 
 export const companionMonthSchema = z
   .object({
-    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    from: calendarDateSchema,
+    to: calendarDateSchema,
     income: companionDecimalSchema,
     expense: companionDecimalSchema,
     net: companionDecimalSchema,
@@ -107,7 +108,7 @@ export const companionSnapshotSchema = z
     schemaVersion: z.literal(COMPANION_SCHEMA_VERSION),
     revision: z.string().regex(/^[a-f0-9]{16,64}$/),
     generatedAt: z.string().datetime(),
-    dataAsOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    dataAsOf: calendarDateSchema,
     sync: companionSyncSchema,
     currencyView: companionCurrencyViewSchema,
     month: companionMonthSchema,
