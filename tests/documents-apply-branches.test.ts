@@ -183,6 +183,39 @@ describe("document apply branches", () => {
     );
     expect(() => apply.approveInbox(1, bad)).toThrow(/merchant, date and amount/);
 
+    const badDate = inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: { merchant: "Cafe", date: "2026-02-30", amount: 22 },
+      }),
+    );
+    expect(() => apply.approveInbox(1, badDate)).toThrow(/merchant, date and amount/);
+    const badAmount = inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: { merchant: "Cafe", date: "2026-11-02", amount: true as unknown as number },
+      }),
+    );
+    expect(() => apply.approveInbox(1, badAmount)).toThrow(/merchant, date and amount/);
+    const badLink = inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: {
+          merchant: "Cafe",
+          date: "2026-11-02",
+          amount: 22,
+          transactionId: true as unknown as number,
+        },
+      }),
+    );
+    expect(() => apply.approveInbox(1, badLink)).toThrow(/invalid receipt transaction/);
+
     const missing = inbox(
       1,
       "receipt",
