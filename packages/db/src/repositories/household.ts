@@ -1,12 +1,10 @@
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const round = (value: number) => Math.round(value * 100) / 100;
 const toNumber = (raw: unknown): number =>
   typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" && DATE_RE.test(value) && !Number.isNaN(Date.parse(value));
+const isDate = isISODate;
 const sqlTime = (column: string) =>
   `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')`;
 

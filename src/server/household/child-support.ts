@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import { israelToday } from "@/lib/dates";
+import { isISODate } from "@penny/core/dates";
 import { supportSchedule, type SupportSchedule } from "@/lib/child-support";
 
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -78,7 +79,7 @@ export function createChildSupport(
   if (
     !payer ||
     !recipient ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(input.startDate)) ||
+    !isISODate(input.startDate) ||
     !Number.isFinite(baseMonthly) ||
     baseMonthly < 0 ||
     !Number.isFinite(annualIndexPct) ||
@@ -122,13 +123,7 @@ export function addChildSupportPayment(
     .prepare("SELECT 1 FROM child_support WHERE workspace_id = ? AND id = ?")
     .get(workspaceId, supportId);
   const amount = Number(input.amount);
-  if (
-    !owned ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(input.paidAt)) ||
-    !Number.isFinite(amount) ||
-    amount < 0
-  )
-    return false;
+  if (!owned || !isISODate(input.paidAt) || !Number.isFinite(amount) || amount < 0) return false;
   getDb()
     .prepare(
       `INSERT INTO child_support_payments (support_id, paid_at, amount, notes)
