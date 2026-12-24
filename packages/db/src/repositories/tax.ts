@@ -1,3 +1,4 @@
+import { isISODate } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const toNumber = (raw: unknown): number =>
@@ -157,10 +158,7 @@ export interface TaxDividendInput {
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value));
+const isDate = isISODate;
 const positive = (value: unknown): number | null => {
   const number = toNumber(value);
   return Number.isFinite(number) && number > 0 ? number : null;
