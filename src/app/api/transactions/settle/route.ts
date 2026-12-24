@@ -15,10 +15,11 @@ import {
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isValidOwner, type AccountOwners } from "@/lib/tags";
 import { DEFAULT_RULE, ledger, parseSplitRule, parseSplitRules } from "@/lib/settle";
+import { isISODate } from "@/lib/finance-period";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 const RULES_KEY = "split_rules";
 const COUNTERPART_ROLES = ["partner", "roommate", "exPartner", "sibling", "parent"];
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function readJSON(workspaceId: number, key: string): unknown {
   try {
@@ -99,8 +100,7 @@ export const POST = handle("transactions/settle", async (request: Request) => {
   const { counterparts } = context(workspaceId);
   if (!counterparts.some((m) => m.id === body.counterpart))
     return NextResponse.json({ error: "unknown counterpart" }, { status: 400 });
-  if (typeof body.date !== "string" || !DATE_RE.test(body.date))
-    return NextResponse.json({ error: "invalid date" }, { status: 400 });
+  if (!isISODate(body.date)) return NextResponse.json({ error: "invalid date" }, { status: 400 });
   if (
     typeof body.amount !== "number" ||
     !Number.isFinite(body.amount) ||
@@ -115,8 +115,9 @@ export const POST = handle("transactions/settle", async (request: Request) => {
 /** Undo a settle-up: ?id= */
 export const DELETE = handle("transactions/settle", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || !deleteSettleEntry(workspaceId, id))
+  const id = safePositiveInt(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+  if (!deleteSettleEntry(workspaceId, id))
     return NextResponse.json({ error: "not found" }, { status: 404 });
   return NextResponse.json({ ok: true });
 });

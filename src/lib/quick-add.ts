@@ -85,10 +85,21 @@ function smsDate(text: string, today: string): string {
 export function parseBankSms(raw: string, today: string): CapturedCharge | null {
   const text = norm(raw);
   if (text.startsWith("/") || !TRIGGER.test(text)) return null;
-  if (FOREIGN_CURRENCY.test(text)) return null;
   const a = text.match(AMOUNT);
   if (!a) return null;
   if (a[2] && !/ש"ח|₪|ILS|שקלים/.test(a[2])) return null;
+  // Reject a foreign-currency amount only when the currency follows the amount; a shekel charge
+  // at a merchant whose name contains "Dollar" must not be dropped.
+  if (
+    !a[2] &&
+    FOREIGN_CURRENCY.test(
+      text
+        .slice((a.index ?? 0) + a[0].length)
+        .trimStart()
+        .split(/\s+/)[0] ?? "",
+    )
+  )
+    return null;
   const amount = parseAmount(a[1]);
   if (!amount || amount <= 0) return null;
   let description: string | undefined;

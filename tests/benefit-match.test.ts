@@ -16,7 +16,7 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-24";
 
 const tx = (
   date: string,
@@ -143,6 +143,38 @@ describe("benefit matching", () => {
     expect(matches[0].eligibility).toBe("checkTerms");
   });
 
+  it("adds bank and deposit balances instead of taking only the larger pool", () => {
+    const matches = match(
+      [{ key: "commissions:2026", type: "commissions", yearly: 250, count: 12 }],
+      {
+        checking: undefined,
+        liquid: undefined,
+        assets: [
+          {
+            id: 1,
+            name: "Checking",
+            type: "bank",
+            valueIls: 6_000,
+            monthlyDeposit: null,
+            feeDeposit: null,
+            feeBalance: null,
+          },
+          {
+            id: 2,
+            name: "Savings",
+            type: "deposit",
+            valueIls: 6_000,
+            monthlyDeposit: null,
+            feeDeposit: null,
+            feeBalance: null,
+          },
+        ],
+      },
+    );
+    expect(matches[0].benefitId).toBe("psagot-trade");
+    expect(matches[0].estimatedAnnualSaving).toBe(200);
+  });
+
   it("keeps overdraft interest review-only", () => {
     const matches = match([{ key: "interest:2026", type: "interest", yearly: 420 }]);
     expect(matches[0]).toMatchObject({
@@ -263,6 +295,31 @@ describe("benefit matching", () => {
     const matches = match([feesSuggestion], { catalog: expired });
     expect(matches.some((entry) => entry.benefitId === "onezero-bank")).toBe(false);
     expect(forYouMatches(matches, expired, TODAY)).toEqual([]);
+  });
+
+  it("marks future-dated verification as stale", () => {
+    const future = catalog.map((offer) =>
+      offer.id === "onezero-bank" ? { ...offer, lastVerified: "2027-01-15" } : offer,
+    );
+    const matches = match([feesSuggestion], { catalog: future });
+    expect(matches[0].stale).toBe(true);
+    expect(forYouMatches(matches, future, TODAY)).toEqual([]);
+  });
+
+  it("checks the terms when income is unknown for an offer with a transfer minimum", () => {
+    const matches = match([feesSuggestion], {
+      transactions: monthlyFees,
+      checking: 20_000,
+      liquid: undefined,
+    });
+    expect(matches[0].eligibility).toBe("checkTerms");
+
+    const lowIncome = match([feesSuggestion], {
+      transactions: [...monthlyFees, tx("2026-07-01", "משכורת", 3_000, "income")],
+      checking: 20_000,
+      liquid: undefined,
+    });
+    expect(lowIncome[0].eligibility).toBe("unlikely");
   });
 
   it("marks stale offers and keeps them out of For you", () => {

@@ -100,6 +100,12 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
     return `fee or rate out of range for ${name}`;
   if (symbol && quantity === null) return `quantity is required with a symbol for ${name}`;
   if (!symbol && manualValue === null) return `a value or a symbol is required for ${name}`;
+  const fundIdValue =
+    typeof r.fundId === "number"
+      ? r.fundId
+      : typeof r.fundId === "string" && r.fundId.trim() !== ""
+        ? Number(r.fundId)
+        : Number.NaN;
   return {
     name,
     type: r.type as AssetInput["type"],
@@ -112,7 +118,7 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
     liquid: r.liquid !== false,
     note: typeof r.note === "string" && r.note.trim() ? r.note.trim().slice(0, 200) : null,
     ...extra,
-    fundId: Number.isInteger(Number(r.fundId)) && Number(r.fundId) > 0 ? Number(r.fundId) : null,
+    fundId: Number.isInteger(fundIdValue) && fundIdValue > 0 ? fundIdValue : null,
     fundSource: r.fundSource === "gemel" || r.fundSource === "pension" ? r.fundSource : null,
     expiresOn,
     ...home,

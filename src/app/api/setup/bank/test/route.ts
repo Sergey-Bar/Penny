@@ -11,6 +11,7 @@ import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { BANK_PROVIDERS, type BankProvider } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { tryAcquireSync } from "@/server/sync/lock";
 
@@ -27,8 +28,11 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
     credentials?: unknown;
   };
 
-  const credentialId = body.credentialId === undefined ? undefined : Number(body.credentialId);
-  if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
+  const credentialId =
+    body.credentialId === undefined
+      ? undefined
+      : (safePositiveInt(body.credentialId) ?? Number.NaN);
+  if (credentialId !== undefined && Number.isNaN(credentialId))
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
   const meta =

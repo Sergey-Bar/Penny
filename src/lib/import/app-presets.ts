@@ -6,7 +6,7 @@
  * remembered category mapping survives a second import, and the dry-run counts new, duplicate,
  * skipped and unmapped rows before anything is written.
  */
-import { splitCsvLine } from "@/lib/pension-clearing";
+import { parseCsv } from "@/lib/csv";
 import { isISODate } from "@/lib/finance-period";
 import type { ImportMapping } from "./types";
 
@@ -259,18 +259,14 @@ export function readAppCsv(
   textCsv: string,
   preset: AppImportPreset,
 ): { rows: AppImportRow[]; skipped: number; unmapped: number } {
-  const lines = textCsv
-    .replace(/^\uFEFF/, "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim());
+  const lines = parseCsv(textCsv);
   if (lines.length < 2) return { rows: [], skipped: 0, unmapped: 0 };
-  const header = splitCsvLine(lines[0]).map((cell) => cell.trim());
+  const header = lines[0].map((cell) => cell.trim());
   const columns = resolveColumns(preset, header);
   const rows: AppImportRow[] = [];
   let skipped = 0;
   let unmapped = 0;
-  for (const line of lines.slice(1)) {
-    const cells = splitCsvLine(line);
+  for (const cells of lines.slice(1)) {
     const date =
       columns.date != null ? normalizeDate(cells[columns.date] ?? "", preset.dateOrder) : null;
     let amount = columns.amount != null ? parseNumber(cells[columns.amount] ?? "") : null;
