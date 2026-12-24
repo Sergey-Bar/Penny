@@ -60,6 +60,8 @@ const state = vi.hoisted(() => ({
     getPipThread: vi.fn(),
     listPipMessages: vi.fn(),
     addPipMessage: vi.fn(),
+    getManagedPerson: vi.fn(),
+    managedPersonReport: vi.fn(),
   },
 }));
 
@@ -93,6 +95,7 @@ import {
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
+import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -443,6 +446,38 @@ describe("v3 API routes", () => {
       ctx("999"),
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("validates managed report dates before querying", async () => {
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.managedPersonReport.mockResolvedValue({ from: "2026-01-01", to: "2026-01-31" });
+    const ok = await managedReportRoute(
+      new Request(
+        "http://localhost/api/v3/managed/5/report?from=2026-01-01&to=2026-01-31&openingBalance=100",
+      ),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.managedPersonReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      { id: 5 },
+      "2026-01-01",
+      "2026-01-31",
+      100,
+    );
+    for (const value of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      const fromResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?from=${value}`),
+        ctx("5"),
+      );
+      expect(fromResponse.status).toBe(400);
+      const toResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?to=${value}`),
+        ctx("5"),
+      );
+      expect(toResponse.status).toBe(400);
+    }
   });
 
   it("serves the category detail and validates its inputs", async () => {
