@@ -8,6 +8,7 @@ import { BANK_PROVIDERS } from "@/lib/types";
 import { ApiError } from "@/server/lib/api-error";
 import { encryptSecret } from "@/server/v3/crypto";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +46,9 @@ export const POST = defineRoute({
     };
     if (!raw || typeof raw !== "object" || Array.isArray(raw))
       throw new ApiError("Missing provider or credentials", 400, "bad_request");
-    const credentialId = raw.credentialId === undefined ? undefined : Number(raw.credentialId);
-    if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
-      throw new ApiError("Invalid credential", 400, "bad_request");
+    const credentialId =
+      raw.credentialId === undefined ? undefined : safePositiveInt(raw.credentialId);
+    if (credentialId === null) throw new ApiError("Invalid credential", 400, "bad_request");
     const existing =
       credentialId !== undefined
         ? await getBankCredential(client, workspace.workspaceId, credentialId)
