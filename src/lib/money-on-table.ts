@@ -129,7 +129,7 @@ export function moneyOnTable(input: {
   // which only very large donors reach, so it isn't modelled here.
   const lastYear = Number((input.today ?? new Date().toISOString()).slice(0, 4)) - 1;
   const gave = input.donations?.find((d) => d.year === lastYear)?.total ?? 0;
-  if (gave > IL.donationCredit.min) {
+  if (gave >= IL.donationCredit.min) {
     items.push({
       key: `donation:${lastYear}`,
       kind: "donationCredit",
