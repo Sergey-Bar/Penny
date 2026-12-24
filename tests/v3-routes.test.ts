@@ -54,6 +54,7 @@ const state = vi.hoisted(() => ({
     getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
+    getPlanSummary: vi.fn(),
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
@@ -109,6 +110,7 @@ import {
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
+import { GET as planGetRoute } from "@/app/api/v3/plan/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
 import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
@@ -503,6 +505,24 @@ describe("v3 API routes", () => {
       ctx("999"),
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("validates the plan period before querying", async () => {
+    state.repo.getPlanSummary.mockResolvedValue({
+      period: "2026-11",
+      budgetsTotal: "0",
+      lines: [],
+      goals: { count: 0, target: "0", saved: "0" },
+    });
+    const ok = await planGetRoute(new Request("http://localhost/api/v3/plan?period=2026-11"));
+    expect(ok.status).toBe(200);
+    expect(state.repo.getPlanSummary).toHaveBeenCalledWith(expect.anything(), "1", "2026-11");
+    for (const period of ["2026-13", "2026-00", "2026-1", "99-2026"]) {
+      const response = await planGetRoute(
+        new Request(`http://localhost/api/v3/plan?period=${period}`),
+      );
+      expect(response.status).toBe(400);
+    }
   });
 
   it("validates managed report dates before querying", async () => {
