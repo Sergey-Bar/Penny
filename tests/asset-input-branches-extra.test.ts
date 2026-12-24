@@ -189,6 +189,14 @@ describe("parseAssetInput validation branches", () => {
         fundSource: "pension",
       }),
     ).toMatchObject({ fundId: null, fundSource: "pension" });
+    expect(
+      parseAssetInput({
+        name: "Fund",
+        type: "study_fund",
+        manualValue: 100,
+        fundId: true,
+      }),
+    ).toMatchObject({ fundId: null });
   });
 
   it("adds home details only for real estate", () => {
