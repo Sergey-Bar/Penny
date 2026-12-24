@@ -135,7 +135,7 @@ function insuranceGap(policies: BenefitPolicy[]): { names: string[]; yearly: num
       .filter(
         (policy) =>
           overlap.names.includes(policy.name) &&
-          (policy.insured ?? "").trim() === overlap.who &&
+          (policy.insured ?? "").trim().toLowerCase() === overlap.who.toLowerCase() &&
           (policy.kind === kind || (kind === "life" && policy.kind === "mortgage_life")),
       )
       .map((policy) => policy.monthlyPremium)

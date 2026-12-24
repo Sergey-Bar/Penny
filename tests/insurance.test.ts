@@ -166,6 +166,19 @@ it("spots household overlaps without double counting the household itself", () =
   });
 });
 
+it("groups the same insured person regardless of name casing", () => {
+  const overlaps = insuranceOverlaps([
+    { name: "Health A", kind: "health", insured: "Dana" },
+    { name: "Health B", kind: "health", insured: "dana" },
+  ]);
+  expect(overlaps).toHaveLength(1);
+  expect(overlaps[0]).toMatchObject({
+    kind: "health",
+    who: "Dana",
+    names: ["Health A", "Health B"],
+  });
+});
+
 function viewDoc(id: number) {
   return {
     id,
