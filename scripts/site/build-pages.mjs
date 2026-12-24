@@ -667,7 +667,7 @@ const LANGS = {
       navSearch: "Search",
       heroKicker: "Penny · Knowledge center",
       heroShot: "From the app",
-      tabOverview: "Start",
+      tabOverview: "Quick start",
       browseTitle: "What is here",
       browseLead: "Pick by what you need now.",
       browseGuides: "How to do something, step by step, and how long it takes.",

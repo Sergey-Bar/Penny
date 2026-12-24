@@ -8,6 +8,18 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => Object.assign((key: string) => key, { raw: () => [] as string[] }),
 }));
 
+const cash = {
+  safeToSpend: -25_616,
+  bank: 21_190,
+  billsDue: 11_191,
+  bankDebitsDue: 5_615,
+  reservedCash: 30_000,
+  salaryExpected: 0,
+  until: "2027-01-10",
+  daysLeft: 17,
+};
+vi.mock("@/app/api/cash-ahead/route", () => ({ GET: async () => Response.json(cash) }));
+
 let POST: typeof import("@/app/api/ask/route").POST;
 let ws: number;
 
@@ -77,6 +89,7 @@ const ask = async (question: string) =>
       }),
     )
   ).json()) as {
+    sentence: string;
     numbers: { label: string; value: string }[];
     rows: { label: string; amount: string }[];
   };
@@ -97,5 +110,27 @@ describe("/api/ask totals", () => {
     const a = await ask("how much did I earn today");
     expect(num(a, "nTotal")).toContain("₪8,000");
     expect(num(a, "nCount")).toBe("1");
+  });
+});
+
+describe("/api/ask until payday", () => {
+  it("says the money is short and shows every part of the sum", async () => {
+    const a = await ask("how much is left until payday");
+    expect(a.sentence).toBe("paydayShort");
+    expect(a.numbers.map((n) => n.label)).toEqual([
+      "nBank",
+      "nBills",
+      "nDebits",
+      "nReserved",
+      "nSalary",
+    ]);
+    expect(num(a, "nReserved")).toContain("30,000");
+  });
+
+  it("keeps the plain answer when money is left", async () => {
+    Object.assign(cash, { safeToSpend: 4_384, bankDebitsDue: 0, reservedCash: 0 });
+    const a = await ask("how much is left until payday");
+    expect(a.sentence).toBe("payday");
+    expect(a.numbers.map((n) => n.label)).toEqual(["nBank", "nBills", "nSalary"]);
   });
 });

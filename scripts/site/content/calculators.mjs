@@ -465,12 +465,12 @@ export const CALCULATORS = [
     he: {
       title: "ליסינג או קנייה",
       q: "ליסינג או לקנות רכב?",
-      what: "עלות כוללת לשתי הדרכים: מחיר פחות ערך מכירה וריבית, מול מקדמה ותשלומים.",
+      what: "עלות כוללת לשתי הדרכים: מחיר פחות ערך מכירה ועוד ריבית, מול מקדמה ותשלומים.",
     },
     en: {
       title: "Lease or buy",
       q: "Lease a car or buy it?",
-      what: "Total cost both ways: price minus resale and interest, versus upfront and monthly payments.",
+      what: "Total cost both ways: price minus resale plus interest, versus upfront and monthly payments.",
     },
   },
   {
