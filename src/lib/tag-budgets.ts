@@ -166,7 +166,7 @@ export function fiftyThirtyTwenty(
   };
   const seen = new Set<TagRow>();
   for (const row of rows) {
-    if (row.kind !== "expense" || row.amount <= 0 || seen.has(row)) continue;
+    if (row.kind !== "expense" || row.amount === 0 || seen.has(row)) continue;
     seen.add(row);
     const classes = new Set(
       row.tags.map((tag) => classOf.get(tag)).filter((value): value is TagClass => Boolean(value)),
@@ -175,6 +175,9 @@ export function fiftyThirtyTwenty(
       const cls = [...classes][0];
       spent[cls] += row.amount;
     } else spent.unclassified += row.amount;
+  }
+  for (const key of Object.keys(spent) as (TagClass | "unclassified")[]) {
+    spent[key] = Math.max(0, spent[key]);
   }
   const total = spent.need + spent.want + spent.saving + spent.unclassified;
   const base = positive(income);

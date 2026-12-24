@@ -117,6 +117,24 @@ describe("tag budgets", () => {
     expect(result.pct.need).toBe(44.44);
     expect(result.deviation).toEqual({ need: -1_000, want: -1_000, saving: 1_000 });
     expect(result.unclassified).toBe(0);
+
+    const refunded = fiftyThirtyTwenty(
+      [
+        row({ amount: 4_000, tags: ["rent"] }),
+        row({ amount: 2_000, tags: ["dining"] }),
+        row({ amount: -500, tags: ["dining"] }),
+        row({ amount: 100, tags: ["rent", "dining"] }),
+        row({ amount: -50, tags: ["rent", "dining"] }),
+      ],
+      [
+        { tag: "rent", monthlyAmount: 4_000, class: "need" },
+        { tag: "dining", monthlyAmount: 2_000, class: "want" },
+      ],
+      10_000,
+    );
+    expect(refunded.need).toBe(4_000);
+    expect(refunded.want).toBe(1_500);
+    expect(refunded.unclassified).toBe(50);
   });
 });
 
