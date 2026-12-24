@@ -2403,7 +2403,7 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
         const extra = parentPoint + sharedCustody + exSpouseSupport + disabledChild + degree + service + aliyah;
         const income = a.monthlyGross * 12;
         const d = il_defaults_4.IL.donationCredit;
-        const donation = a.donations > d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
+        const donation = a.donations >= d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
         const life = il_defaults_4.IL.lifeInsuranceCreditRate * a.lifeInsurance;
         const se = il_defaults_4.IL.selfEmployedDeposits;
         // shortcut: treats all salary as eligible for the 5.5% credit part, ignores the 11% deduction; fine for a "worth checking" flag.
