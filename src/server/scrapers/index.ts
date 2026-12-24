@@ -13,6 +13,7 @@ import { scrapeHapoalimSecurities } from "./hapoalim-securities";
 import { needsSiteIsolationDisabled, usesScraperFork } from "./select";
 import { chromiumProxyArgs } from "./proxy";
 import { preparePage } from "./user-agent";
+import { isMaxLoginFailed, prepareMaxPage } from "./max-compat";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redact, redactKnownSecrets } from "@/server/lib/redact";
 import type { BankProvider } from "@/lib/types";
@@ -73,6 +74,10 @@ function classifyError(error: unknown): {
   // must match BEFORE the ValidateIdData credential check below.
   if (/Block Automation|Cloudflare|captcha|recaptcha/i.test(msg)) {
     return { retryable: false, friendly: SYNC_ERRORS.botBlocked };
+  }
+
+  if (isMaxLoginFailed(msg)) {
+    return { retryable: false, friendly: SYNC_ERRORS.maxLoginFailed };
   }
 
   // Isracard ValidateIdData returns an empty body when the ID/card-suffix
@@ -181,7 +186,7 @@ async function runScrape(
       verbose: false,
       timeout: 60000,
       args: chromiumArgs,
-      preparePage,
+      preparePage: provider === "max" ? prepareMaxPage : preparePage,
     });
     if (provider === "hapoalim") {
       const s = scraper as unknown as {
