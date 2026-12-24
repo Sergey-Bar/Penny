@@ -1,5 +1,6 @@
 import { addPipFeedback, getPipThread } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +16,8 @@ export const POST = defineRoute({
     if (!(await getPipThread(client, workspace.workspaceId, threadId)))
       throw new ApiError("Thread not found", 404, "not_found");
     const raw = (body ?? {}) as { messageId?: unknown; helpful?: unknown; reason?: unknown };
-    const messageId = Number(raw.messageId);
-    if (!Number.isInteger(messageId) || messageId <= 0 || typeof raw.helpful !== "boolean")
+    const messageId = safePositiveInt(raw.messageId);
+    if (messageId === null || typeof raw.helpful !== "boolean")
       throw new ApiError("messageId and helpful are required", 400, "bad_request");
     await addPipFeedback(client, workspace.workspaceId, {
       threadId,
