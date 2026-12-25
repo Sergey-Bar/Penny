@@ -123,6 +123,7 @@ import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
+import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import {
   DELETE as pipMemoryDeleteRoute,
@@ -1097,6 +1098,44 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("validates payee report dates and default category ids", async () => {
+    state.repo.listPayees.mockResolvedValue([]);
+    state.repo.payeeReport.mockResolvedValue([]);
+    state.repo.createPayee.mockResolvedValue({ id: 1, name: "Wolt" });
+    for (const query of ["from=2026-02-30&to=2026-03-01", "from=2026-02-01&to=2026-13-01"]) {
+      const response = await payeesGetRoute(new Request(`http://localhost/api/v3/payees?${query}`));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.payeeReport).not.toHaveBeenCalled();
+    const ok = await payeesGetRoute(
+      new Request("http://localhost/api/v3/payees?from=2026-02-01&to=2026-02-28"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.payeeReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
+
+    const post = (defaultCategoryId: unknown) =>
+      payeesPostRoute(
+        new Request("http://localhost/api/v3/payees", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "create", name: "Wolt", defaultCategoryId }),
+        }),
+      );
+    expect((await post(-3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: null,
+    });
+    expect((await post(3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: 3,
+    });
   });
 
   it("rejects invalid ids when restoring a trashed transaction", async () => {

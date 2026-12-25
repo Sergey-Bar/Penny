@@ -9,6 +9,7 @@ import {
   previewPayeeMerge,
   type Payee,
 } from "@penny/db";
+import { isISODate } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { safePositiveInt } from "@/server/lib/api-input";
@@ -27,6 +28,8 @@ export const GET = defineRoute({
     const url = new URL(request.url);
     const from = url.searchParams.get("from");
     const to = url.searchParams.get("to");
+    if ((from !== null && !isISODate(from)) || (to !== null && !isISODate(to)))
+      throw new ApiError("from and to must be YYYY-MM-DD", 400, "bad_request");
     return {
       payees: await listPayees(client, workspace.workspaceId),
       ...(from && to ? { report: await payeeReport(client, workspace.workspaceId, from, to) } : {}),
@@ -47,10 +50,12 @@ export const POST = defineRoute({
     try {
       if (action === "backfill") return backfillPayees(client, workspaceId);
       if (action === "create" && typeof input.name === "string") {
-        const payee: Payee = await createPayee(client, workspaceId, input.name, {
-          defaultCategoryId: Number.isSafeInteger(input.defaultCategoryId)
+        const defaultCategoryId =
+          Number.isSafeInteger(input.defaultCategoryId) && Number(input.defaultCategoryId) > 0
             ? Number(input.defaultCategoryId)
-            : null,
+            : null;
+        const payee: Payee = await createPayee(client, workspaceId, input.name, {
+          defaultCategoryId,
         });
         return { payee };
       }
