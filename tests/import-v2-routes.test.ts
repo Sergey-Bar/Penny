@@ -109,6 +109,16 @@ describe("import v2 routes", () => {
     );
     expect(balance.status).toBe(400);
     expect(((await balance.json()) as { error: string }).error).toMatch(/balance/);
+    const badChunk = await saveRoute.POST(
+      json("/api/import/save", { accountId: account, rows: [], chunkIndex: 1.5 }),
+    );
+    expect(badChunk.status).toBe(400);
+    expect(((await badChunk.json()) as { error: string }).error).toMatch(/chunkIndex/);
+    const badSize = await saveRoute.POST(
+      json("/api/import/save", { accountId: account, rows: [], fileSize: -1 }),
+    );
+    expect(badSize.status).toBe(400);
+    expect(((await badSize.json()) as { error: string }).error).toMatch(/fileSize/);
   });
 
   it("previews, saves, reads and undoes a batch", async () => {
