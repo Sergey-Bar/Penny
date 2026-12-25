@@ -36,5 +36,6 @@ describe("addDaysISO", () => {
     expect(addDaysISO("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDaysISO("2026-11-29", Number.NaN)).toBe("2026-11-29");
     expect(addDaysISO("2026-11-29", Number.POSITIVE_INFINITY)).toBe("2026-11-29");
+    expect(addDaysISO("2026-02-30", 1)).toBe("2026-02-30");
   });
 });
