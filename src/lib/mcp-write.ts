@@ -103,7 +103,7 @@ function numberValue(value: unknown): number | null {
 
 function positiveInteger(value: unknown): boolean {
   const parsed = numberValue(value);
-  return parsed != null && Number.isInteger(parsed) && parsed > 0;
+  return parsed != null && Number.isSafeInteger(parsed) && parsed > 0;
 }
 
 /** Validate the arguments of each write tool before a draft exists. */
@@ -136,7 +136,10 @@ export function validateWriteArgs(tool: MCPToolName, args: Record<string, unknow
       if (
         !Array.isArray(args.tags) ||
         args.tags.length === 0 ||
-        !args.tags.every((tag) => typeof tag === "string" && tag.trim() !== "")
+        args.tags.length > 20 ||
+        !args.tags.every(
+          (tag) => typeof tag === "string" && tag.trim() !== "" && tag.trim().length <= 40,
+        )
       )
         return "tags are required";
       return null;

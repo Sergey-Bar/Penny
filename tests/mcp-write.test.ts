@@ -107,6 +107,21 @@ describe("MCP write opt-in", () => {
     expect(
       validateWriteArgs("tag_transaction", { transactionId: 1, tags: ["food", " "] }),
     ).toContain("tags");
+    expect(
+      validateWriteArgs("tag_transaction", {
+        transactionId: 1,
+        tags: Array.from({ length: 21 }, (_, index) => `tag${index}`),
+      }),
+    ).toContain("tags");
+    expect(
+      validateWriteArgs("tag_transaction", {
+        transactionId: 1,
+        tags: ["x".repeat(41)],
+      }),
+    ).toContain("tags");
+    expect(validateWriteArgs("set_budget", { categoryId: "1e20", amount: 1 })).toContain(
+      "categoryId",
+    );
   });
 
   it("keeps every write as a draft until a person decides", () => {
