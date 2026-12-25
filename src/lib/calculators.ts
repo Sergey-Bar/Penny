@@ -211,6 +211,6 @@ export function renovationBudget(
     fromSavings: Math.min(savings, total),
     loan,
     monthly,
-    interest: monthly * n - loan,
+    interest: monthly > 0 && n > 0 ? monthly * n - loan : 0,
   };
 }
