@@ -62,7 +62,7 @@ export function validateNormalizedRow(
   }
   if (row.kind !== "expense" && row.kind !== "income" && row.kind !== "transfer")
     reasons.push({ code: "kindAmbiguous", field: "kind" });
-  if (!Number.isInteger(row.accountId) || row.accountId <= 0)
+  if (!Number.isSafeInteger(row.accountId) || row.accountId <= 0)
     reasons.push({ code: "accountMissing", field: "account" });
   else if (context.accountExists && !context.accountExists(row.accountId))
     reasons.push({ code: "accountMissing", field: "account" });
