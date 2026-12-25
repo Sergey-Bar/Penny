@@ -227,6 +227,15 @@ describe("parseImportBytes mapping and warnings", () => {
 
     const clamped = await parse(text, { offset: -5, limit: 0 });
     expect(clamped.rows).toMatchObject({ offset: 0, limit: 1 });
+
+    const fractional = await parse(text, { offset: 1.9, limit: 1.5 });
+    expect(fractional.rows).toMatchObject({ offset: 1, limit: 1 });
+    expect(fractional.rows.page.map((row) => row.description)).toEqual(["B"]);
+    const nonFinite = await parse(text, {
+      offset: Number.NaN,
+      limit: Number.POSITIVE_INFINITY,
+    });
+    expect(nonFinite.rows).toMatchObject({ offset: 0, limit: 200 });
   });
 });
 
