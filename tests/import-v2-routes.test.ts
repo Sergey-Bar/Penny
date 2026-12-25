@@ -61,6 +61,21 @@ function normalized(draft: ImportDraftRow, account: number): NormalizedRow {
 }
 
 describe("import v2 routes", () => {
+  it("treats null, array and non-JSON multipart options as defaults", async () => {
+    for (const raw of ["null", "[]", "not json"]) {
+      const form = new FormData();
+      form.append(
+        "file",
+        new File([new TextEncoder().encode(CSV)], "leumi.csv", { type: "text/csv" }),
+      );
+      form.append("options", raw);
+      const response = await parseRoute.POST(
+        new Request("http://127.0.0.1/api/import/parse", { method: "POST", body: form }),
+      );
+      expect(response.status).toBe(200);
+    }
+  });
+
   it("parses an uploaded CSV into drafts", async () => {
     const form = new FormData();
     form.append(
