@@ -103,6 +103,21 @@ describe("detectPeriodic", () => {
       nextDue: "2027-09",
     });
   });
+
+  it("uses the latest holiday month when the 13-month window contains two", () => {
+    const charges = [
+      { description: "Groceries", amount: 2_500, date: "2025-09-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2025-10-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2025-11-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2026-01-10", category: "Groceries" },
+      { description: "Groceries", amount: 3_000, date: "2026-09-10", category: "Groceries" },
+    ];
+    const s = detectPeriodic(charges, [], "2026-09-20", new Set());
+    expect(s.find((x) => x.autoKey === "holidays-tishrei")).toMatchObject({
+      amount: 1000,
+      nextDue: "2027-09",
+    });
+  });
 });
 
 it("does not turn an unsupported yearly classification or bookstore visit into an annual bill", () => {
