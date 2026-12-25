@@ -3,7 +3,7 @@ import type { InsightState } from "./insight-lifecycle";
 export const RECURRING_REVIEW_DAYS = 90;
 
 export function recurringReviewKey(merchant: string): string {
-  return `recurring:${merchant.trim().toLowerCase()}`;
+  return `recurring:${merchant.trim().replace(/\s+/g, " ").toLowerCase()}`;
 }
 
 export interface ReviewableSeries {
