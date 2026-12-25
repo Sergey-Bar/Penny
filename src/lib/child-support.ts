@@ -3,9 +3,10 @@
  * told to apply; Penny compounds it and shows expected versus paid. It is not a legal calculation.
  */
 function monthsBetween(start: string, through: string): number {
-  const [sy, sm] = start.split("-").map(Number);
-  const [ty, tm] = through.split("-").map(Number);
+  const [sy, sm, sd = 1] = start.split("-").map(Number);
+  const [ty, tm, td = 1] = through.split("-").map(Number);
   if (!sy || !sm || !ty || !tm) return 0;
+  if (ty < sy || (ty === sy && (tm < sm || (tm === sm && td < sd)))) return 0;
   return Math.max(0, (ty - sy) * 12 + (tm - sm) + 1);
 }
 

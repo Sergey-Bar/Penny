@@ -36,6 +36,17 @@ describe("child support", () => {
     });
   });
 
+  it("counts zero months when the through date is before the start date in the same month", () => {
+    const schedule = supportSchedule({
+      baseMonthly: 1_000,
+      annualIndexPct: 10,
+      startDate: "2026-01-20",
+      throughDate: "2026-01-10",
+      payments: [],
+    });
+    expect(schedule).toMatchObject({ months: 0, expected: 0, paid: 0, arrears: 0 });
+  });
+
   it("indexes after full years from the start month, not at the calendar year change", () => {
     const schedule = supportSchedule({
       baseMonthly: 1000,
