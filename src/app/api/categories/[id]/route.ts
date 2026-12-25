@@ -1,4 +1,5 @@
 import { handle, readJson } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
   deleteCategory,
@@ -19,8 +20,8 @@ export const PATCH = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const categoryId = Number(id);
-    if (!Number.isFinite(categoryId)) {
+    const categoryId = positiveIdString(id);
+    if (categoryId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
@@ -140,8 +141,16 @@ export const PATCH = handle(
     }
 
     if (typed.parentId !== undefined) {
-      if (typed.parentId !== null && typeof typed.parentId !== "number") {
-        return NextResponse.json({ error: "parentId must be a number or null" }, { status: 400 });
+      if (
+        typed.parentId !== null &&
+        (typeof typed.parentId !== "number" ||
+          !Number.isSafeInteger(typed.parentId) ||
+          typed.parentId <= 0)
+      ) {
+        return NextResponse.json(
+          { error: "parentId must be a positive number or null" },
+          { status: 400 },
+        );
       }
       const result = setCategoryParent(workspaceId, categoryId, typed.parentId as number | null);
       if (!result.ok) {
@@ -165,8 +174,8 @@ export const DELETE = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const categoryId = Number(id);
-    if (!Number.isFinite(categoryId)) {
+    const categoryId = positiveIdString(id);
+    if (categoryId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
