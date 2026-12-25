@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAppSettings, getProfileName, SettingsError, updateAppSettings } from "@penny/db";
 import { LOCALE_COOKIE } from "@/i18n/routing";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,8 @@ async function profileOf(
   workspaceId: string,
   request: Request,
 ) {
-  const id = Number(request.headers.get("x-profile-id"));
-  if (!Number.isSafeInteger(id) || id < 1) return null;
+  const id = positiveIdString(request.headers.get("x-profile-id"));
+  if (id == null) return null;
   return getProfileName(client, workspaceId, id);
 }
 

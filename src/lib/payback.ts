@@ -53,6 +53,6 @@ export function paybackPair(
  * and a credit larger than what is left does not. The cent of slack absorbs float noise.
  */
 export function coversExpense(expenseAbs: number, coveredAbs: number, creditAbs: number): boolean {
-  if (!(creditAbs > 0) || !(expenseAbs > 0)) return false;
+  if (!(creditAbs > 0) || !(expenseAbs > 0) || !(coveredAbs >= 0)) return false;
   return coveredAbs + creditAbs <= expenseAbs + 0.005;
 }

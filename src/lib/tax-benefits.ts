@@ -1,6 +1,7 @@
 import { IL } from "./il-defaults";
 import { bracketTax } from "./net-salary";
 import { RELATIONSHIP_STATUSES, type RelationshipStatus } from "./household";
+import { positiveOrZero } from "./finite";
 
 const annualTax = (annualIncome: number) => bracketTax(Math.max(0, annualIncome) / 12) * 12;
 const deductionSaving = (annualIncome: number, deduction: number) =>
@@ -208,7 +209,7 @@ export function depositPlan({
   pensionMonthly,
   studyMonthly,
 }: DepositInput) {
-  const income = Number.isFinite(monthlyIncome) ? Math.max(0, monthlyIncome) : 0;
+  const income = positiveOrZero(monthlyIncome);
   const annual = income * 12;
   const m = marginalRate(income);
   const se = IL.selfEmployedDeposits;
@@ -240,7 +241,7 @@ export function depositPlan({
     };
   }
   const row = (p: typeof pension, monthly: number) => {
-    const now = (Number.isFinite(monthly) ? Math.max(0, monthly) : 0) * 12;
+    const now = positiveOrZero(monthly) * 12;
     return {
       max: p.max,
       now,
@@ -261,8 +262,8 @@ export function depositPlan({
 /** Tax saved by selling at a loss in the same year as a gain (Form 867 / annual report). Real gains, 25%. */
 export function lossOffset(gains: number, losses: number) {
   const r = IL.capitalGainsTax;
-  const g = Number.isFinite(gains) ? Math.max(0, gains) : 0;
-  const l = Number.isFinite(losses) ? Math.max(0, losses) : 0;
+  const g = positiveOrZero(gains);
+  const l = positiveOrZero(losses);
   return {
     taxBefore: r * g,
     taxAfter: r * Math.max(0, g - l),
@@ -335,7 +336,7 @@ export function depositCeilingProgress(input: {
 }): DepositCeilingProgress {
   const official = depositCeilingFor(input.product);
   const ceiling = Math.max(0, input.ceiling ?? official.amount);
-  const ytdDeposits = Number.isFinite(input.ytdDeposits) ? Math.max(0, input.ytdDeposits) : 0;
+  const ytdDeposits = positiveOrZero(input.ytdDeposits);
   return {
     product: input.product,
     year: IL.depositCeilings.year,

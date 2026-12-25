@@ -28,6 +28,7 @@ import {
   type ImportRow,
 } from "@/lib/file-import";
 import { IMPORT_LIMITS } from "@/lib/import/types";
+import { finiteNumber as parsedMinutes } from "@/lib/finite";
 
 /** Dedupe against stored rows, insert, then the same merchant memory and rules a bank sync gets. Shared by /api/import and the folder scan. */
 export function saveStatementImport(
@@ -178,14 +179,6 @@ const KEY = "folder_import";
 const SEEN = "folder_import_seen";
 export const defaultImportDir = () => path.join(dataDir(), "import");
 const DEFAULT_ACCOUNT = "תיקיית ייבוא";
-const parsedMinutes = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
 const clampMinutes = (n: unknown) => {
   const value = parsedMinutes(n);
   return value == null ? 5 : Math.min(60, Math.max(1, Math.round(value)));

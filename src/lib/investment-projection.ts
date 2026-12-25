@@ -1,4 +1,6 @@
 /** Compound a portfolio with end-of-month contributions; return in ILS, never a forecast promise. */
+
+import { positiveOrZero } from "./finite";
 export interface ProjectionInput {
   currentValue: number;
   monthlyContribution: number;
@@ -24,7 +26,7 @@ export function projectPortfolio(input: ProjectionInput): ProjectionResult {
   const years = Number.isFinite(input.years)
     ? Math.min(60, Math.max(0, Math.trunc(input.years)))
     : 0;
-  const current = Number.isFinite(input.currentValue) ? Math.max(0, input.currentValue) : 0;
+  const current = positiveOrZero(input.currentValue);
   const monthly = Number.isFinite(input.monthlyContribution)
     ? Math.max(0, input.monthlyContribution)
     : 0;

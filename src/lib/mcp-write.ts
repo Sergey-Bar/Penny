@@ -1,4 +1,5 @@
 import { isISODate } from "./finance-period";
+import { finiteNumber as numberValue } from "./finite";
 
 /**
  * MCP write tools, off by default.
@@ -92,18 +93,9 @@ export function checkWriteCall(
   return null;
 }
 
-function numberValue(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
-
 function positiveInteger(value: unknown): boolean {
   const parsed = numberValue(value);
-  return parsed != null && Number.isInteger(parsed) && parsed > 0;
+  return parsed != null && Number.isSafeInteger(parsed) && parsed > 0;
 }
 
 /** Validate the arguments of each write tool before a draft exists. */
@@ -136,7 +128,10 @@ export function validateWriteArgs(tool: MCPToolName, args: Record<string, unknow
       if (
         !Array.isArray(args.tags) ||
         args.tags.length === 0 ||
-        !args.tags.every((tag) => typeof tag === "string" && tag.trim() !== "")
+        args.tags.length > 20 ||
+        !args.tags.every(
+          (tag) => typeof tag === "string" && tag.trim() !== "" && tag.trim().length <= 40,
+        )
       )
         return "tags are required";
       return null;

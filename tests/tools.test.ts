@@ -52,6 +52,27 @@ describe("gemelVsBroker", () => {
   it("uses the dated capital-gains rate", () => {
     expect(CAPITAL_GAINS_TAX).toBe(IL.capitalGainsTax);
   });
+  it("keeps non-finite and extreme broker/gemel inputs finite", async () => {
+    const extreme = gemelVsBroker({
+      ...base,
+      grossReturn: -1.5,
+      inflation: -1.5,
+      gemelFeePct: Number.NaN,
+      initial: Number.NaN,
+      years: Number.NaN,
+    });
+    for (const value of Object.values(extreme)) expect(Number.isFinite(value)).toBe(true);
+    const broker = await import("@/lib/tools").then(({ brokerOutcome }) =>
+      brokerOutcome(
+        { perTrade: Number.NaN, pct: Number.NaN, custodyMonthly: Number.NaN },
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+      ),
+    );
+    expect(broker).toEqual({ value: 0, fees: 0 });
+  });
 });
 
 describe("brokerOutcome", () => {
@@ -154,6 +175,17 @@ describe("rentVsBuy", () => {
     const r = rentVsBuy(base);
     expect(r.yearly).toHaveLength(15);
     expect(r.diff).toBeCloseTo(r.buy - r.rent);
+    const extreme = rentVsBuy({
+      ...base,
+      appreciation: -1.5,
+      investReturn: -1.5,
+      rentGrowth: -1.5,
+      price: Number.NaN,
+      down: Number.NaN,
+      years: Number.NaN,
+    });
+    expect(Number.isFinite(extreme.diff)).toBe(true);
+    expect(Number.isFinite(extreme.payment)).toBe(true);
   });
   it("cheap rent with high returns favours renting; strong appreciation favours buying", () => {
     expect(
@@ -268,5 +300,10 @@ describe("competitor-gap calculators", () => {
     const { moneyMarket } = await import("@/lib/tools");
     expect(moneyMarket(100_000, 1, 4, 0, 2).net).toBeCloseTo(103_500);
     expect(moneyMarket(100_000, 1, 1, 0, 2).net).toBeCloseTo(101_000);
+    const extreme = moneyMarket(100_000, 1, -150, 0, 0);
+    expect(extreme.net).toBe(0);
+    expect(extreme.gain).toBe(-100_000);
+    const missing = moneyMarket(Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN);
+    expect(missing).toEqual({ net: 0, gain: 0 });
   });
 });

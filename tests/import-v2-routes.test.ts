@@ -92,6 +92,9 @@ describe("import v2 routes", () => {
 
   it("rejects malformed save pendingId and balance before importing", async () => {
     const account = await accountId();
+    const badAccount = await saveRoute.POST(json("/api/import/save", { accountId: -1, rows: [] }));
+    expect(badAccount.status).toBe(400);
+    expect(((await badAccount.json()) as { code: string }).code).toBe("accountMissing");
     const pending = await saveRoute.POST(
       json("/api/import/save", { accountId: account, rows: [], pendingId: true }),
     );
@@ -137,6 +140,11 @@ describe("import v2 routes", () => {
     };
     expect(previewBody.summary.ready).toBe(2);
     expect(previewBody.summary.autoCategorized).toBeGreaterThanOrEqual(1);
+    const negativeAccount = await previewRoute.POST(
+      json("/api/import/preview", { accountId: -1, rows }),
+    );
+    expect(negativeAccount.status).toBe(400);
+    expect(((await negativeAccount.json()) as { code: string }).code).toBe("accountMissing");
 
     const savedResponse = await saveRoute.POST(
       json("/api/import/save", {

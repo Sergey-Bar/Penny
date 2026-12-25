@@ -4,6 +4,8 @@
  * from the values already on screen; no trading, no forecast.
  */
 
+import { positiveOrZero as positive } from "./finite";
+
 export interface AnalyticsHolding {
   id: number | string;
   name: string;
@@ -47,8 +49,6 @@ export interface PortfolioAnalytics {
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number | null) =>
-  Number.isFinite(value) && (value as number) > 0 ? (value as number) : 0;
 
 function group(
   holdings: AnalyticsHolding[],

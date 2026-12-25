@@ -36,6 +36,10 @@ const state = vi.hoisted(() => ({
     addPayeeAlias: vi.fn(),
     assignPayee: vi.fn(),
     previewPayeeMerge: vi.fn(),
+    listWorkspaceAudit: vi.fn(),
+    AUDIT_ACTION_PREFIX: /^[a-z0-9._-]+$/,
+    getPendingFile: vi.fn(),
+    setPendingStatus: vi.fn(),
     mergePayees: vi.fn(),
     backfillPayees: vi.fn(),
     payeeReport: vi.fn(),
@@ -54,6 +58,9 @@ const state = vi.hoisted(() => ({
     getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
+    listDeletedTransactions: vi.fn(),
+    purgeDeletedTransactions: vi.fn(),
+    restoreTransaction: vi.fn(),
     getPlanSummary: vi.fn(),
     previewSplit: vi.fn(),
     applySplit: vi.fn(),
@@ -119,6 +126,10 @@ import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/rout
 import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
+import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
+import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
+import { POST as pendingActionRoute } from "@/app/api/v3/import/pending/[id]/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import {
   DELETE as pipMemoryDeleteRoute,
@@ -166,7 +177,8 @@ const jsonRequest = (body: unknown) =>
 
 beforeEach(() => {
   state.db = {};
-  for (const fn of Object.values(state.repo)) fn.mockReset();
+  for (const fn of Object.values(state.repo))
+    if (typeof fn === "function") (fn as ReturnType<typeof vi.fn>).mockReset();
 });
 
 describe("v3 API routes", () => {
@@ -945,6 +957,32 @@ describe("v3 API routes", () => {
     );
   });
 
+  it("ignores non-decimal profile id headers", async () => {
+    state.db = {};
+    state.repo.isPreferenceKey.mockReturnValue(true);
+    state.repo.preferenceProfile.mockResolvedValue("local");
+    state.repo.getPreference.mockResolvedValue({ value: null, revision: 0 });
+    const pref = await getPreferenceRoute(
+      new Request("http://localhost/api/v3/preferences?key=studio", {
+        headers: { "x-profile-id": "0x1" },
+      }),
+    );
+    expect(pref.status).toBe(200);
+    expect(state.repo.preferenceProfile).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "studio",
+      null,
+    );
+    state.repo.getProfileName.mockResolvedValue(null);
+    state.repo.getAppSettings.mockResolvedValue({});
+    const settings = await getSettingsRoute(
+      new Request("http://localhost/api/v3/settings", { headers: { "x-profile-id": "0x1" } }),
+    );
+    expect(settings.status).toBe(200);
+    expect(state.repo.getProfileName).not.toHaveBeenCalled();
+  });
+
   it("serves the report read endpoints", async () => {
     state.db = {};
     state.repo.getPivot.mockResolvedValue({ months: [], rows: [] });
@@ -1093,6 +1131,115 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("rejects prototype keys as pending import actions", async () => {
+    state.repo.getPendingFile.mockResolvedValue({ id: 5 });
+    state.repo.setPendingStatus.mockResolvedValue(true);
+    const request = (action: string) =>
+      pendingActionRoute(
+        new Request("http://localhost/api/v3/import/pending/5", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action }),
+        }),
+        ctx("5"),
+      );
+    for (const action of ["__proto__", "toString", "constructor"]) {
+      expect((await request(action)).status).toBe(400);
+    }
+    expect(state.repo.setPendingStatus).not.toHaveBeenCalled();
+    const ok = await request("ignore");
+    expect(ok.status).toBe(200);
+    expect(state.repo.setPendingStatus).toHaveBeenCalledWith(expect.anything(), "1", 5, "ignored");
+  });
+
+  it("requires a safe positive before id in audit pagination", async () => {
+    state.repo.listWorkspaceAudit.mockResolvedValue({ rows: [], nextBefore: null });
+    for (const before of ["0", "-2", "1.5", "true", "999999999999999999999"]) {
+      const response = await auditGetRoute(
+        new Request(`http://localhost/api/v3/audit?before=${before}`),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.listWorkspaceAudit).not.toHaveBeenCalled();
+    const ok = await auditGetRoute(new Request("http://localhost/api/v3/audit?before=5"));
+    expect(ok.status).toBe(200);
+    expect(state.repo.listWorkspaceAudit).toHaveBeenCalledWith(expect.anything(), "1", {
+      limit: 50,
+      before: 5,
+      actionPrefix: undefined,
+    });
+  });
+
+  it("rejects non-decimal transaction ids in v3 paths", async () => {
+    for (const id of ["0x5", "1e1", "01", "-1", "abc"]) {
+      const response = await setApproved(post({ approved: true }), ctx(id));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.setTransactionReviewed).not.toHaveBeenCalled();
+  });
+
+  it("validates payee report dates and default category ids", async () => {
+    state.repo.listPayees.mockResolvedValue([]);
+    state.repo.payeeReport.mockResolvedValue([]);
+    state.repo.createPayee.mockResolvedValue({ id: 1, name: "Wolt" });
+    for (const query of ["from=2026-02-30&to=2026-03-01", "from=2026-02-01&to=2026-13-01"]) {
+      const response = await payeesGetRoute(new Request(`http://localhost/api/v3/payees?${query}`));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.payeeReport).not.toHaveBeenCalled();
+    const ok = await payeesGetRoute(
+      new Request("http://localhost/api/v3/payees?from=2026-02-01&to=2026-02-28"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.payeeReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
+
+    const post = (defaultCategoryId: unknown) =>
+      payeesPostRoute(
+        new Request("http://localhost/api/v3/payees", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "create", name: "Wolt", defaultCategoryId }),
+        }),
+      );
+    expect((await post(-3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: null,
+    });
+    expect((await post(3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: 3,
+    });
+  });
+
+  it("rejects invalid ids when restoring a trashed transaction", async () => {
+    state.repo.restoreTransaction.mockResolvedValue({ id: 7 });
+    for (const id of [-1, 0, 1.5, true, "7x"]) {
+      const response = await trashPostRoute(
+        new Request("http://localhost/api/v3/trash", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "restore", id }),
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.restoreTransaction).not.toHaveBeenCalled();
+    const response = await trashPostRoute(
+      new Request("http://localhost/api/v3/trash", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "restore", id: 7 }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.restoreTransaction).toHaveBeenCalledWith(expect.anything(), "1", 7);
   });
 
   it("validates tags and owner on transaction metadata patch", async () => {

@@ -127,7 +127,9 @@ export function coerceNormalizedRows(
       );
 
     const rowIndex =
-      typeof r.rowIndex === "number" && Number.isInteger(r.rowIndex) ? r.rowIndex : index + 1;
+      typeof r.rowIndex === "number" && Number.isSafeInteger(r.rowIndex) && r.rowIndex > 0
+        ? r.rowIndex
+        : index + 1;
     if (seenRowIndexes.has(rowIndex))
       throw new ApiError("duplicate rowIndex", 400, "duplicateRowIndex");
     seenRowIndexes.add(rowIndex);
@@ -160,7 +162,10 @@ export function coerceNormalizedRows(
       signedAmount,
       refund,
       accountId: r.accountId,
-      categoryId: typeof r.categoryId === "number" ? r.categoryId : null,
+      categoryId:
+        typeof r.categoryId === "number" && Number.isSafeInteger(r.categoryId) && r.categoryId > 0
+          ? r.categoryId
+          : null,
       categorySource: (r.categorySource as NormalizedRow["categorySource"]) ?? "none",
       tags: Array.isArray(r.tags)
         ? r.tags
@@ -170,14 +175,30 @@ export function coerceNormalizedRows(
       owner: typeof r.owner === "string" ? r.owner : null,
       businessSharePct: typeof r.businessSharePct === "number" ? r.businessSharePct : 0,
       memo: typeof r.memo === "string" ? r.memo : null,
-      originalAmount: typeof r.originalAmount === "number" ? r.originalAmount : null,
+      originalAmount:
+        typeof r.originalAmount === "number" && Number.isFinite(r.originalAmount)
+          ? r.originalAmount
+          : null,
       originalCurrency: typeof r.originalCurrency === "string" ? r.originalCurrency : null,
-      installmentNumber: typeof r.installmentNumber === "number" ? r.installmentNumber : null,
-      installmentTotal: typeof r.installmentTotal === "number" ? r.installmentTotal : null,
+      installmentNumber:
+        typeof r.installmentNumber === "number" &&
+        Number.isSafeInteger(r.installmentNumber) &&
+        r.installmentNumber > 0
+          ? r.installmentNumber
+          : null,
+      installmentTotal:
+        typeof r.installmentTotal === "number" &&
+        Number.isSafeInteger(r.installmentTotal) &&
+        r.installmentTotal > 0
+          ? r.installmentTotal
+          : null,
       identifier: typeof r.identifier === "string" ? r.identifier : null,
-      balance: typeof r.balance === "number" ? r.balance : null,
+      balance: typeof r.balance === "number" && Number.isFinite(r.balance) ? r.balance : null,
       kindSource: (r.kindSource as NormalizedRow["kindSource"]) ?? "default",
-      confidence: typeof r.confidence === "number" ? r.confidence : 0,
+      confidence:
+        typeof r.confidence === "number" && Number.isFinite(r.confidence)
+          ? Math.min(1, Math.max(0, r.confidence))
+          : 0,
       reasons: Array.isArray(r.reasons)
         ? r.reasons.filter(
             (reason): reason is NormalizedRow["reasons"][number] =>

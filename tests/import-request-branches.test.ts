@@ -326,6 +326,44 @@ describe("normalized row coercion branches", () => {
     });
   });
 
+  it("replaces zero, negative and fractional row indexes with the sequence", () => {
+    const rows = coerceNormalizedRows([
+      base({ rowIndex: 0 }),
+      base({ rowIndex: -2 }),
+      base({ rowIndex: 1.5 }),
+    ]);
+    expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
+  });
+
+  it("drops non-finite optional amounts and invalid installment numbers", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base(),
+        originalAmount: Number.NaN,
+        balance: Number.POSITIVE_INFINITY,
+        installmentNumber: 0,
+        installmentTotal: 1.5,
+      },
+    ]);
+    expect(row.originalAmount).toBeNull();
+    expect(row.balance).toBeNull();
+    expect(row.installmentNumber).toBeNull();
+    expect(row.installmentTotal).toBeNull();
+  });
+
+  it("clamps confidence and rejects invalid category ids", () => {
+    const [high] = coerceNormalizedRows([
+      { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },
+    ]);
+    expect(high.categoryId).toBeNull();
+    expect(high.confidence).toBe(0);
+    const [low] = coerceNormalizedRows([{ ...base(), categoryId: 1.5, confidence: -2 }]);
+    expect(low.categoryId).toBeNull();
+    expect(low.confidence).toBe(0);
+    const [missing] = coerceNormalizedRows([{ ...base(), confidence: Number.NaN }]);
+    expect(missing.confidence).toBe(0);
+  });
+
   it("maps a row directly onto a NormalizedRow shape", () => {
     const [row] = coerceNormalizedRows([base()]);
     const typed: NormalizedRow = row;

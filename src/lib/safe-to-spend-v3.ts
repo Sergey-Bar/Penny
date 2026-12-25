@@ -1,5 +1,6 @@
 import { money } from "@penny/core/money";
 import { safeToSpend } from "@penny/core/safe-to-spend";
+import { finiteOrZero } from "./finite";
 
 export interface SafeToSpendSummaryInput {
   accounts: { balance: number | string }[];
@@ -23,7 +24,7 @@ export interface SafeToSpendView {
 
 const numberOrZero = (value: number | string): number => {
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return finiteOrZero(parsed);
 };
 
 const emptyView: SafeToSpendView = {
@@ -73,7 +74,7 @@ export function safeToSpendForToday(
     available: Number(result.available.minor) / 100,
     perDay: Number(result.perDay.minor) / 100,
     overspent: result.overspent,
-    balance: Number.isFinite(balance) ? balance : 0,
+    balance: finiteOrZero(balance),
     committed: remainingBudget,
     goals: remainingGoals,
     buffer: 0,

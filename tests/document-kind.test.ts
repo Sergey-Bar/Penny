@@ -12,6 +12,13 @@ describe("classifyDocument", () => {
     expect(classifyDocument("דוח גמל 2026.csv", "text/csv")).toBe("pension_report");
     expect(classifyDocument("פוליסת ביטוח חיים.pdf", "application/pdf")).toBe("insurance_policy");
     expect(classifyDocument("טופס 106 2025.pdf", "application/pdf")).toBe("tax_form");
+    expect(classifyDocument("דוח מס 2025.pdf", "application/pdf")).toBe("tax_form");
+    expect(classifyDocument("tax_form.pdf", "application/pdf")).toBe("tax_form");
+  });
+
+  it("does not match tax inside longer words", () => {
+    expect(classifyDocument("מסמך סרוק.pdf", "application/pdf")).toBe("statement");
+    expect(classifyDocument("syntax notes.pdf", "application/pdf")).toBe("statement");
   });
 
   it("falls back to other", () => {

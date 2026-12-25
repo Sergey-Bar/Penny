@@ -1,3 +1,5 @@
+import { positiveOrZero as positive } from "./finite";
+
 export interface ReserveInput {
   days: number;
   dailyPay: number;
@@ -17,8 +19,6 @@ export interface ReserveResult {
   cashGap: number;
   reserveMonthGap: number;
 }
-
-const positive = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
 /** Financial estimate only: the user enters the figures from the order/payslip, no legal rights. */
 export function reserveDuty(input: ReserveInput): ReserveResult {

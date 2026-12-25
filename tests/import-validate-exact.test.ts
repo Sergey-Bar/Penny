@@ -200,5 +200,8 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(rowsTooMany(IMPORT_LIMITS.maxRows)).toBe(false);
     expect(chunkRows([], 2)).toEqual([]);
     expect(chunkRows([1, 2, 3], 2)).toEqual([[1, 2], [3]]);
+    expect(chunkRows([1, 2, 3], 0)).toEqual([[1, 2, 3]]);
+    expect(chunkRows([1, 2, 3], -1)).toEqual([[1, 2, 3]]);
+    expect(chunkRows([1, 2, 3], Number.NaN)).toEqual([[1, 2, 3]]);
   });
 });

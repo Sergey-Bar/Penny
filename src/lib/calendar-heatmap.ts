@@ -5,6 +5,7 @@
  */
 import { addDays, daysBetween } from "./dates";
 import type { CalendarEvent } from "./calendar";
+import { positiveOrZero as positive } from "./finite";
 
 export interface HeatCell {
   date: string;
@@ -23,8 +24,6 @@ export interface Heatmap {
   maxCount: number;
   busiest: HeatCell[];
 }
-
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /** Bucket events per day; a day's amount is the sum of the event amounts that exist. */
 export function calendarHeatmap(events: CalendarEvent[], from: string, to: string): Heatmap {

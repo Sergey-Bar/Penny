@@ -6,6 +6,7 @@
  * official source table carries the year and the last-checked date so a stale figure is visible.
  */
 import { IL } from "./il-defaults";
+import { positiveOrZero } from "./finite";
 
 export interface TaxSource {
   id: string;
@@ -244,7 +245,7 @@ export function whatIfSell(
   },
 ): WhatIfSell {
   const now = estimateSale(profile, sale);
-  const years = Number.isFinite(later.years) ? Math.max(0, later.years) : 0;
+  const years = positiveOrZero(later.years);
   // A what-if may assume a negative return or deflation; do not coerce it to zero.
   const signed = (value: number) => (Number.isFinite(value) ? Math.max(-100, value) / 100 : 0);
   const laterProceeds = round2(

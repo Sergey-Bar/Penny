@@ -7,6 +7,7 @@
  */
 import { isCalendarDate } from "./dates";
 import type { HoldingTrade } from "./holding-trades";
+import { finiteOrZero, positiveOrZero } from "./finite";
 
 export type HoldingEventKind = "buy" | "sell" | "dividend" | "split" | "withholding";
 
@@ -102,11 +103,13 @@ export function splitAdjustedBasis(
   quantity: number,
   ratio: number,
 ): { quantity: number; costBasis: number; costPerUnit: number } {
-  const newQuantity = quantity * Math.max(0, ratio);
+  const baseQuantity = finiteOrZero(quantity);
+  const baseCost = finiteOrZero(costBasis);
+  const newQuantity = baseQuantity * positiveOrZero(ratio);
   return {
     quantity: round6(newQuantity),
-    costBasis: round6(costBasis),
-    costPerUnit: newQuantity > 0 ? round6(costBasis / newQuantity) : 0,
+    costBasis: round6(baseCost),
+    costPerUnit: newQuantity > 0 ? round6(baseCost / newQuantity) : 0,
   };
 }
 

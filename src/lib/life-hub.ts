@@ -5,9 +5,9 @@
  */
 import { addMonths as addCalendarMonths } from "./dates";
 import { IL } from "./il-defaults";
+import { positiveOrZero as positive } from "./finite";
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 // ---- Child plan ----
 
@@ -40,7 +40,8 @@ export interface ChildPlan {
 
 /** Age on 1 January of the given year; a missing birth year returns null. */
 function childAge(birthYear: number | null, year = IL.year): number | null {
-  return birthYear == null ? null : Math.max(0, year - birthYear);
+  if (birthYear == null || !Number.isFinite(birthYear) || !Number.isFinite(year)) return null;
+  return Math.max(0, year - birthYear);
 }
 
 function childStage(age: number | null): ChildPlan["stage"] {
@@ -62,7 +63,7 @@ export interface TeenMode {
 }
 
 export function teenMode(age: number | null, monthlyLimit: number): TeenMode | null {
-  if (age == null || age < 13 || age >= 18) return null;
+  if (age == null || !Number.isFinite(age) || age < 13 || age >= 18) return null;
   return {
     age,
     monthlyLimit: round2(positive(monthlyLimit)),
@@ -127,10 +128,11 @@ export function serviceGrantStatus(
   const releaseDay = grant.releaseDate.slice(0, 10);
   const todayDay = today.slice(0, 10);
   const deadline = addMonthsIso(releaseDay, 12);
+  const serviceMonths = Number.isFinite(grant.serviceMonths) ? Math.max(1, grant.serviceMonths) : 1;
   return {
     monthsSince: Math.max(0, months),
     eligible: !grant.claimed && todayDay >= releaseDay && todayDay <= deadline,
-    amount: round2(positive(grant.monthlyGrant) * Math.max(1, grant.serviceMonths)),
+    amount: round2(positive(grant.monthlyGrant) * serviceMonths),
     deadline,
   };
 }

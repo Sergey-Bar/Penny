@@ -132,6 +132,18 @@ describe("MCP write flag", () => {
     );
     expect(validateMcpWrite("penny_add_tag", { transactionId: 1, tags: ["a"] })).toBeNull();
     expect(
+      validateMcpWrite("penny_set_category", { transactionId: "1e20", categoryId: 1 }),
+    ).toContain("transactionId");
+    expect(
+      validateMcpWrite("penny_add_tag", {
+        transactionId: 1,
+        tags: Array.from({ length: 21 }, (_, index) => `t${index}`),
+      }),
+    ).toContain("tags");
+    expect(
+      validateMcpWrite("penny_add_tag", { transactionId: 1, tags: ["x".repeat(41)] }),
+    ).toContain("every tag");
+    expect(
       validateMcpWrite("penny_add_note", { transactionId: 1, note: "x".repeat(2001) }),
     ).toContain("too long");
     expect(

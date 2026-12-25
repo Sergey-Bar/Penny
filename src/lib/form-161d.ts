@@ -8,6 +8,7 @@
  * to check with the Tax Authority. Penny never files Form 161d or advises on the choice.
  */
 import { IL } from "./il-defaults";
+import { positiveOrZero as nonNegative } from "./finite";
 
 export interface Form161dParameters {
   year: number;
@@ -103,7 +104,6 @@ export function form161dChecklist(parameters = FORM_161D_2026): Form161dChecklis
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const nonNegative = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /**
  * Estimate the basket and the monthly exemption with and without past severance. The result is a

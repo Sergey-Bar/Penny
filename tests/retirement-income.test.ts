@@ -95,6 +95,18 @@ describe("retirement income from all sources", () => {
     expect(row.missing).toEqual(["fund:1"]);
   });
 
+  it("treats non-finite fund annuities as missing and negative values as zero", () => {
+    const broken = fundIncomeSource(
+      fund({ expectedAnnuity: Number.NaN, expectedAnnuityWithDeposits: null }),
+    );
+    expect(broken.monthlyAmount).toBeNull();
+    expect(memberRetirementIncome(member({ sources: [broken] })).missing).toEqual(["fund:1"]);
+    const negative = fundIncomeSource(
+      fund({ expectedAnnuity: -200, expectedAnnuityWithDeposits: null }),
+    );
+    expect(negative.monthlyAmount).toBe(0);
+  });
+
   it("prefers a fund's expected annuity with deposits and falls back to the report date", () => {
     const source = fundIncomeSource(fund({ expectedAnnuityWithDeposits: null }));
     expect(source.monthlyAmount).toBe(2_000);
