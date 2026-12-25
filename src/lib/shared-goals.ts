@@ -151,10 +151,11 @@ export function splitGoal(
   )
     return { valid: false, rows: [], error: "a share must be 0..100" };
   const total = round2(shares.reduce((sum, share) => sum + share.sharePct, 0));
+  const monthly = positive(goal.monthlyContribution);
   const rows = shares.map((share) => ({
     memberId: share.memberId,
     sharePct: share.sharePct,
-    monthly: round2((goal.monthlyContribution * share.sharePct) / 100),
+    monthly: round2((monthly * share.sharePct) / 100),
   }));
   return total === 100
     ? { valid: true, rows }
