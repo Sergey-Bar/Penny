@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { getBankCredentials } from "@/server/db/queries/bank-credentials";
 import { visibleCredentialMeta } from "@/server/lib/credential-access";
 import { createSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
@@ -18,7 +19,6 @@ import {
 import { readStatementTable } from "@/lib/file-import";
 import { readBoundedFormData } from "@/server/lib/import/request";
 import { parseWiseStatement } from "@/lib/wise-statement";
-import { positiveIdString } from "@/server/lib/api-input";
 
 const MAX_FILE = 1024 * 1024;
 

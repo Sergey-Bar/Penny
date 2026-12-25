@@ -1,10 +1,10 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { decideDraft, applyDraft, getDraft } from "@/server/mcp/drafts";
 import { mcpWriteEnabled } from "@/server/lib/mcp-write";
 import { isV3PostgresAuthMode } from "@/server/v3/auth/proxy-auth";
-import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 

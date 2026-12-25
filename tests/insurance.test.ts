@@ -74,6 +74,15 @@ it("groups the same charge description and account even with different spacing o
   expect(out[0]).toMatchObject({ count: 2, total: 150 });
 });
 
+it("ignores archived policies when looking for overlaps", () => {
+  expect(
+    insuranceOverlaps([
+      { name: "Active", kind: "health", insured: "Dana" },
+      { name: "Old", kind: "health", insured: "Dana", archived: true },
+    ]),
+  ).toEqual([]);
+});
+
 it("groups coverage rows whose insured names differ only in internal spacing", () => {
   const rows = coverageMap([
     { name: "A", kind: "health", insured: "Dana  Cohen", monthlyPremium: 100, archived: false },

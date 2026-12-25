@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import {
@@ -10,7 +11,6 @@ import {
 import { processInboxDocument } from "@/server/documents/service";
 import { approveInbox, undoInbox, type ApproveEdits } from "@/server/documents/apply";
 import type { DocumentKind } from "@/lib/documents";
-import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 

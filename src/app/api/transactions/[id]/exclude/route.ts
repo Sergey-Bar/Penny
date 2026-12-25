@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
   addExcludedMerchant,
@@ -7,7 +8,6 @@ import {
 } from "@/server/db/queries/excluded-merchants";
 import { getTransactionContext } from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { positiveIdString } from "@/server/lib/api-input";
 
 export const POST = handle(
   "transactions/[id]/exclude",

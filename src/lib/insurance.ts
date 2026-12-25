@@ -17,11 +17,12 @@ export interface Overlap {
   names: string[];
 }
 
-type P = Pick<InsurancePolicy, "name" | "kind" | "insured">;
+type P = Pick<InsurancePolicy, "name" | "kind" | "insured"> & { archived?: boolean };
 
 export function insuranceOverlaps(policies: P[]): Overlap[] {
   const byWho = new Map<string, { who: string; list: P[] }>();
   for (const p of policies) {
+    if (p.archived) continue;
     const label = (p.insured ?? "").trim().replace(/\s+/g, " ");
     const key = label.toLowerCase();
     const group = byWho.get(key) ?? { who: label, list: [] };

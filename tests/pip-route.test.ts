@@ -6,6 +6,8 @@ process.env.PENNY_PIP_V2 = "on";
 
 const { POST } = await import("@/app/api/pip/chat/route");
 const threadsRoute = await import("@/app/api/pip/threads/route");
+const threadRoute = await import("@/app/api/pip/threads/[id]/route");
+const feedbackRoute = await import("@/app/api/pip/threads/[id]/feedback/route");
 
 afterAll(() => {
   if (previous === undefined) delete process.env.PENNY_PIP_V2;
@@ -55,6 +57,39 @@ describe("Pip chat route", () => {
       expect(response.status).toBe(409);
     } finally {
       delete process.env.PENNY_PIP_KILL;
+    }
+  });
+
+  it("rejects non-decimal thread and feedback message ids", async () => {
+    const headers = { "x-workspace-id": "1" };
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5", " 1"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect(
+        (
+          await threadRoute.GET(
+            new Request("http://localhost/api/pip/threads/1", { headers }),
+            params,
+          )
+        ).status,
+      ).toBe(404);
+      expect(
+        (
+          await feedbackRoute.GET(
+            new Request("http://localhost/api/pip/threads/1/feedback?messageId=1", { headers }),
+            params,
+          )
+        ).status,
+      ).toBe(404);
+    }
+    for (const messageId of ["0x1", "1e1", "01", "0", "-1", "1.5", " 1"]) {
+      const response = await feedbackRoute.GET(
+        new Request(
+          `http://localhost/api/pip/threads/1/feedback?messageId=${encodeURIComponent(messageId)}`,
+          { headers },
+        ),
+        { params: Promise.resolve({ id: "1" }) },
+      );
+      expect(response.status).toBe(400);
     }
   });
 });
