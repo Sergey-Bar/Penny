@@ -218,7 +218,7 @@ export function coverageMap(
   const map = new Map<string, CoverageRow>();
   for (const policy of policies) {
     if (policy.archived) continue;
-    const who = (policy.insured ?? "").trim();
+    const who = (policy.insured ?? "").trim().replace(/\s+/g, " ");
     const key = `${who.toLowerCase()}|${policy.kind}`;
     const row = map.get(key) ?? { kind: policy.kind, who, monthly: 0, count: 0, names: [] };
     row.monthly = round(row.monthly + policy.monthlyPremium);
