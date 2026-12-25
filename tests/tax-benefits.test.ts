@@ -210,6 +210,21 @@ describe("depositPlan", () => {
       }).pension.max,
     ).toBeCloseTo(38_412, 0);
   });
+
+  it("treats negative deposits and income as zero instead of negative benefits", () => {
+    const r = depositPlan({
+      selfEmployed: false,
+      monthlyIncome: -5_000,
+      pensionMonthly: -500,
+      studyMonthly: -100,
+    });
+    expect(r.pension.max).toBe(0);
+    expect(r.pension.now).toBe(0);
+    expect(r.pension.benefit).toBe(0);
+    expect(r.study.now).toBe(0);
+    expect(r.study.benefit).toBe(0);
+    expect(Number.isFinite(r.missed)).toBe(true);
+  });
 });
 
 describe("lossOffset", () => {
@@ -225,6 +240,18 @@ describe("lossOffset", () => {
       taxAfter: 0,
       saved: 1_250,
       carryForward: 3_000,
+    });
+    expect(lossOffset(-5_000, -1_000)).toEqual({
+      taxBefore: 0,
+      taxAfter: 0,
+      saved: 0,
+      carryForward: 0,
+    });
+    expect(lossOffset(Number.NaN, 4_000)).toEqual({
+      taxBefore: 0,
+      taxAfter: 0,
+      saved: 0,
+      carryForward: 4_000,
     });
   });
 });
