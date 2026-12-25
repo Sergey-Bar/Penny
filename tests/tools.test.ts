@@ -52,6 +52,27 @@ describe("gemelVsBroker", () => {
   it("uses the dated capital-gains rate", () => {
     expect(CAPITAL_GAINS_TAX).toBe(IL.capitalGainsTax);
   });
+  it("keeps non-finite and extreme broker/gemel inputs finite", async () => {
+    const extreme = gemelVsBroker({
+      ...base,
+      grossReturn: -1.5,
+      inflation: -1.5,
+      gemelFeePct: Number.NaN,
+      initial: Number.NaN,
+      years: Number.NaN,
+    });
+    for (const value of Object.values(extreme)) expect(Number.isFinite(value)).toBe(true);
+    const broker = await import("@/lib/tools").then(({ brokerOutcome }) =>
+      brokerOutcome(
+        { perTrade: Number.NaN, pct: Number.NaN, custodyMonthly: Number.NaN },
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+      ),
+    );
+    expect(broker).toEqual({ value: 0, fees: 0 });
+  });
 });
 
 describe("brokerOutcome", () => {

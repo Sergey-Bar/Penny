@@ -48,19 +48,28 @@ export interface GemelVsBrokerInputs {
  * Gemel as a monthly annuity after 60: tax-free, so the full balance.
  */
 export function gemelVsBroker(i: GemelVsBrokerInputs) {
-  const months = Math.min(1200, Math.round(i.years * 12)); // 100-year cap: huge typed years would freeze the page
-  const mGemel = Math.pow(1 + i.grossReturn - i.gemelFeePct / 100, 1 / 12) - 1;
-  const mEtf = Math.pow(1 + i.grossReturn - i.etfFeePct / 100, 1 / 12) - 1;
-  const mInf = Math.pow(1 + i.inflation, 1 / 12) - 1;
-  let gemel = i.initial;
-  let broker = i.initial;
-  let basis = i.initial;
-  let indexedBasis = i.initial;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const nonNegative = (value: number) => Math.max(0, finite(value));
+  const months = Number.isFinite(i.years)
+    ? Math.min(1200, Math.max(0, Math.round(i.years * 12)))
+    : 0; // 100-year cap: huge typed years would freeze the page
+  const gross = Math.max(-1, finite(i.grossReturn));
+  const inflation = Math.max(-1, finite(i.inflation));
+  const mGemel = Math.pow(Math.max(0, 1 + gross - nonNegative(i.gemelFeePct) / 100), 1 / 12) - 1;
+  const mEtf = Math.pow(Math.max(0, 1 + gross - nonNegative(i.etfFeePct) / 100), 1 / 12) - 1;
+  const mInf = Math.pow(1 + inflation, 1 / 12) - 1;
+  const initial = nonNegative(i.initial);
+  const monthly = nonNegative(i.monthly);
+  const custody = nonNegative(i.custodyMonthly);
+  let gemel = initial;
+  let broker = initial;
+  let basis = initial;
+  let indexedBasis = initial;
   for (let m = 0; m < months; m++) {
-    gemel = gemel * (1 + mGemel) + i.monthly;
-    broker = Math.max(0, broker * (1 + mEtf) - i.custodyMonthly) + i.monthly;
-    indexedBasis = indexedBasis * (1 + mInf) + i.monthly;
-    basis += i.monthly;
+    gemel = gemel * (1 + mGemel) + monthly;
+    broker = Math.max(0, broker * (1 + mEtf) - custody) + monthly;
+    indexedBasis = indexedBasis * (1 + mInf) + monthly;
+    basis += monthly;
   }
   const brokerNet = broker - CAPITAL_GAINS_TAX * Math.max(0, broker - indexedBasis);
   const gemelLump = gemel - CAPITAL_GAINS_TAX * Math.max(0, gemel - basis);
@@ -81,14 +90,23 @@ export function brokerOutcome(
   years: number,
   grossReturn: number,
 ) {
-  const r = Math.pow(1 + grossReturn, 1 / 12) - 1;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const nonNegative = (value: number) => Math.max(0, finite(value));
+  const safeMonthly = nonNegative(monthly);
+  const safeTrades = nonNegative(tradesPerMonth);
+  const perTrade = nonNegative(b.perTrade);
+  const pct = nonNegative(b.pct);
+  const custody = nonNegative(b.custodyMonthly);
+  const gross = Math.max(-1, finite(grossReturn));
+  const r = Math.pow(1 + gross, 1 / 12) - 1;
+  const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
   let value = 0;
   let fees = 0;
-  for (let m = 0; m < Math.min(1200, Math.round(years * 12)); m++) {
+  for (let m = 0; m < months; m++) {
     // 100-year cap, as above
-    const fee = tradesPerMonth * b.perTrade + (monthly * b.pct) / 100 + b.custodyMonthly;
+    const fee = safeTrades * perTrade + (safeMonthly * pct) / 100 + custody;
     fees += fee;
-    value = Math.max(0, value * (1 + r) + monthly - fee);
+    value = Math.max(0, value * (1 + r) + safeMonthly - fee);
   }
   return { value, fees };
 }
