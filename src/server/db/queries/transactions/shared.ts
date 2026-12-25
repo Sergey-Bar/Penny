@@ -102,6 +102,8 @@ export interface QueryParams {
   tag?: string;
   /** Account numbers the viewer may not see (private or totals-only accounts). */
   excludeAccountNumbers?: string[];
+  /** Include net totals per day over the whole filtered range (not just the requested page). */
+  withDayTotals?: boolean;
 }
 
 export function appendCredentialIdsFilter(
@@ -166,6 +168,7 @@ interface TransactionRow {
   needs_review: number;
   is_excluded: number;
   owner?: string | null;
+  destination_id?: number | null;
   tags_concat?: string | null;
   created_at: string;
   updated_at: string;
@@ -211,6 +214,7 @@ export function mapTransactionRow(row: unknown): TransactionWithCategory {
     categoryName: r.category_name ?? null,
     categoryColor: r.category_color ?? null,
     owner: r.owner ?? null,
+    destinationId: r.destination_id ?? null,
     tags: r.tags_concat ? r.tags_concat.split("\u001f") : [],
   };
 }

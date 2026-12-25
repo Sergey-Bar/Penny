@@ -16,6 +16,7 @@ import {
   type GoalLink,
   type QualityFinding,
 } from "@/lib/financial-control";
+import { positiveOrZero } from "@/lib/finite";
 
 export function listCommitments(ws: number): Commitment[] {
   return getDb()
@@ -26,7 +27,7 @@ export function listCommitments(ws: number): Commitment[] {
 }
 export function cashReserve(ws: number) {
   const n = Number(getWorkspaceSetting(ws, "cash_reserve") ?? 0);
-  return Number.isFinite(n) ? Math.max(0, n) : 0;
+  return positiveOrZero(n);
 }
 function goalLinks(ws: number): GoalLink[] {
   return getDb()

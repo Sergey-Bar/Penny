@@ -42,7 +42,7 @@ const EXPENSE_SOURCES: Record<Exclude<CategorySource, "none">, number> = {
   ai: 0.6,
 };
 
-export function categoryKey(value: string): string {
+function categoryKey(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 

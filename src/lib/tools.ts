@@ -1,6 +1,7 @@
 /** Small calculators after "המשקיע העצל" (lazyinvestor.co.il). Estimates, not advice. */
 import { projectBalance } from "./plan";
 import { IL } from "./il-defaults";
+import { finiteOrZero as finite } from "./finite";
 
 export interface Fees {
   depositPct: number;
@@ -48,7 +49,6 @@ export interface GemelVsBrokerInputs {
  * Gemel as a monthly annuity after 60: tax-free, so the full balance.
  */
 export function gemelVsBroker(i: GemelVsBrokerInputs) {
-  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
   const nonNegative = (value: number) => Math.max(0, finite(value));
   const months = Number.isFinite(i.years)
     ? Math.min(1200, Math.max(0, Math.round(i.years * 12)))
@@ -90,7 +90,6 @@ export function brokerOutcome(
   years: number,
   grossReturn: number,
 ) {
-  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
   const nonNegative = (value: number) => Math.max(0, finite(value));
   const safeMonthly = nonNegative(monthly);
   const safeTrades = nonNegative(tradesPerMonth);
@@ -152,7 +151,6 @@ export interface RentBuyInputs {
  * invests what the buyer paid upfront. Owner costs grow with rent. Ignores selling costs and taxes on gains.
  */
 export function rentVsBuy(i: RentBuyInputs) {
-  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
   const price = Math.max(0, finite(i.price));
   const down = Math.max(0, finite(i.down));
   const mortgageRate = Math.max(0, finite(i.mortgageRate));
@@ -287,7 +285,6 @@ export function moneyMarket(
   feePct: number,
   inflation: number,
 ) {
-  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
   const safeAmount = Math.max(0, finite(amount));
   const safeYears = Math.max(0, finite(years));
   const netYield = Math.max(-100, finite(yieldPct) - finite(feePct));

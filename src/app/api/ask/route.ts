@@ -4,7 +4,7 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
-import { getPlan } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { israelToday } from "@/server/lib/date-utils";
@@ -47,7 +47,7 @@ export const POST = handle("ask", async (request: Request) => {
   const tCat = (name: string) => CATS[locale]?.[name] ?? name;
   const money = (n: number) => shekels(n, locale);
   const db = getDb();
-  const startDay = getPlan(ws).monthStartDay;
+  const startDay = activeBudgetPeriod(ws, israelToday()).schedule.anchorDay;
   const todayIso = israelToday();
   const today = new Date(`${todayIso}T12:00:00`);
 

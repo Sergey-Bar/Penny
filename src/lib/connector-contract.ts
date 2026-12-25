@@ -7,6 +7,7 @@
  */
 
 import { isCalendarDate } from "./dates";
+import { finiteNumber as numeric } from "./finite";
 
 export const CONNECTOR_CONTRACT_VERSION = 1;
 
@@ -56,14 +57,6 @@ const CURRENCY = /^[A-Z0-9]{2,8}$/;
 const MAX_ACCOUNTS = 200;
 const MAX_TRANSACTIONS = 50_000;
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const numeric = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
 
 /** Validate a connector output; a bad row names the row and the field, never silently drops it. */
 export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {

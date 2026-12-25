@@ -6,6 +6,7 @@
  * an estimate with a source and a year. Nothing here is a mortgage offer, a valuation or advice.
  */
 import { monthlyPayment, totalInterest } from "./debt";
+import { positiveOrZero as positive } from "./finite";
 
 export type PurchaseKind = "first" | "additional" | "immigrant" | "non_residential";
 
@@ -82,8 +83,6 @@ export const PURCHASE_TAX_2026: Record<PurchaseKind, PurchaseTaxTable> = {
 };
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number | null | undefined) =>
-  Number.isFinite(value) && (value as number) > 0 ? (value as number) : 0;
 
 /** The progressive tax on a price: each bracket applies only to the part inside it. */
 export function purchaseTax(

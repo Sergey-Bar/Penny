@@ -440,6 +440,7 @@ export function TransactionsPage() {
               accountOwners={ownersQuery.data?.accountOwners}
               transactions={transactionsQuery.data?.transactions ?? []}
               total={transactionsQuery.data?.total ?? 0}
+              dayTotals={transactionsQuery.data?.dayTotals}
               categories={categoriesQuery.data ?? []}
               integrations={integrationsQuery.data ?? []}
               loading={tableInitialLoading}

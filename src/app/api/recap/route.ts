@@ -2,7 +2,7 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getAllBudgets } from "@/server/db/queries/budgets";
-import { getPlan } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
 import { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey } from "@/lib/finance-period";
@@ -32,7 +32,7 @@ export const GET = handle("recap", async (request: Request) => {
   ) {
     return NextResponse.json({ error: "invalid month or year" }, { status: 400 });
   }
-  const startDay = getPlan(workspaceId).monthStartDay;
+  const startDay = activeBudgetPeriod(workspaceId, today).schedule.anchorDay;
   // Nothing asked: the last complete household month.
   const target = month ?? shiftBudgetMonthKey(budgetMonthRange(startDay, today).key, -1);
   // Month mode looks back two years for the "under budget" run.

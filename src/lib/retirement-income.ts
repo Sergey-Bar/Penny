@@ -10,6 +10,7 @@
 import { israelToday, utcDay } from "./dates";
 import { IL } from "./il-defaults";
 import type { PensionHolding } from "./pension-overview";
+import { finiteNumber as numeric } from "./finite";
 
 type RetirementIncomeKind =
   "pension" | "provident" | "study_fund" | "national_insurance" | "annuity" | "other";
@@ -74,15 +75,6 @@ export const NATIONAL_INSURANCE_2026 = {
   /** The reviewer dependency D3 still applies to this table. */
   reviewed: true,
 } as const;
-
-function numeric(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
 
 /** A National Insurance old-age pension estimate for one member. */
 export function nationalInsuranceSource(input: {

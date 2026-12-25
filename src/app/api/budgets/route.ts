@@ -26,8 +26,8 @@ export const PUT = handle("budgets", async (request: Request) => {
 
   if (body.amount == null) {
     const plan = getPlan(workspaceId);
-    const startDay = plan.monthStartDay;
     const schedule = budgetScheduleOf(plan);
+    const startDay = schedule.anchorDay;
     const range = budgetSchedulePeriod(schedule, israelToday());
     if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, 0, schedule)) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
@@ -53,8 +53,8 @@ export const PUT = handle("budgets", async (request: Request) => {
 
   // Writes this period's line and the default later periods inherit, so history stays intact.
   const plan = getPlan(workspaceId);
-  const startDay = plan.monthStartDay;
   const schedule = budgetScheduleOf(plan);
+  const startDay = schedule.anchorDay;
   const range = budgetSchedulePeriod(schedule, israelToday());
   if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, amount, schedule)) {
     return NextResponse.json({ error: "not found" }, { status: 404 });

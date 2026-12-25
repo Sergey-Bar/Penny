@@ -99,11 +99,19 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0021_export_jobs.sql",
       "0022_companion_auth.sql",
       "0023_pip_locales.sql",
+      "0024_rules_v2.sql",
+      "0025_card_cycles.sql",
+      "0026_sms_proposals.sql",
+      "0027_transfer_destinations.sql",
+      "0028_api_tokens.sql",
+      "0029_webhooks.sql",
+      "0030_watch_only_wallets.sql",
+      "0031_transactions_external_flow.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(23);
+    expect(second.skipped).toHaveLength(31);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -111,7 +119,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(141);
+    expect(Number(tables?.n)).toBe(147);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -123,7 +131,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(118);
+    expect(Number(policies?.n)).toBe(124);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {

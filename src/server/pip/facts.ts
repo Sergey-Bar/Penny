@@ -1,7 +1,8 @@
 import "server-only";
 
 import { getDb } from "@/server/db";
-import { getPlan, listGoals, listPolicies } from "@/server/db/queries/plan";
+import { listGoals, listPolicies } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { listAssets, listAccountBalances } from "@/server/db/queries/assets";
 import { getAllCategories } from "@/server/db/queries/categories";
 import { listRules } from "@/server/db/queries/rules";
@@ -14,7 +15,6 @@ import { buildAccountsForecast } from "@/server/insights/accounts-forecast";
 import { plannedPayload } from "@/server/db/queries/planned";
 import { getBankHealth } from "@/server/db/queries/home";
 import { latestSyncStartMs } from "@/server/db/queries/sync-runs";
-import { budgetMonthRange } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
@@ -50,15 +50,13 @@ function safeErrorMessage(value: string | null): string | null {
 }
 
 export function currentBudgetPeriod(workspaceId: number, today = israelToday()): PipFactPeriod {
-  const startDay = getPlan(workspaceId).monthStartDay;
-  const range = budgetMonthRange(startDay, today);
-  return { from: range.from, to: range.to, label: range.key };
+  const active = activeBudgetPeriod(workspaceId, today);
+  return { from: active.period.from, to: active.period.to, label: active.label };
 }
 
 export function previousBudgetPeriod(workspaceId: number, today = israelToday()): PipFactPeriod {
-  const startDay = getPlan(workspaceId).monthStartDay;
-  const range = budgetMonthRange(startDay, today, -1);
-  return { from: range.from, to: range.to, label: range.key };
+  const active = activeBudgetPeriod(workspaceId, today, -1);
+  return { from: active.period.from, to: active.period.to, label: active.label };
 }
 
 export interface AccountsFact {
@@ -857,14 +855,19 @@ export interface RulesFact {
 export function rulesFact(workspaceId: number): RulesFact {
   return {
     asOf: new Date().toISOString(),
-    rules: listRules(workspaceId).map((r) => ({
-      id: r.id,
-      field: r.field,
-      op: r.op,
-      value: r.value,
-      categoryId: r.categoryId ?? null,
-      kind: r.kind ?? null,
-    })),
+    rules: listRules(workspaceId).map((r) => {
+      const first = r.conditions?.[0];
+      return {
+        id: r.id,
+        field: r.field ?? first?.field ?? "merchant",
+        op: r.op ?? first?.op ?? "contains",
+        value:
+          r.value ??
+          (Array.isArray(first?.value) ? first.value.join(",") : String(first?.value ?? "")),
+        categoryId: r.categoryId ?? r.actions?.setCategory ?? null,
+        kind: r.kind ?? r.actions?.setKind ?? null,
+      };
+    }),
   };
 }
 

@@ -57,6 +57,21 @@ describe("scraper isolation", () => {
     expect(result.errorMessage).toContain("did not return a result");
   });
 
+  it("kills a cancelled worker through AbortSignal", async () => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 50);
+    const started = Date.now();
+    const result = await scrapeBankIsolated({ ...job("hang"), signal: controller.signal });
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toContain("cancelled");
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it("does not start a worker for a job that is already cancelled", async () => {
+    const result = await scrapeBankIsolated({ ...job("ok"), signal: AbortSignal.abort() });
+    expect(result.errorMessage).toContain("cancelled");
+  });
+
   it("kills a hung worker at the wall clock", async () => {
     process.env.PENNY_SCRAPER_TIMEOUT_MS = "500";
     const started = Date.now();

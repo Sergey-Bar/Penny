@@ -1,5 +1,6 @@
 /** Israeli mortgage made of tracks (מסלולים). Estimates for comparison, not an offer or advice. */
 import { IL } from "./il-defaults";
+import { finiteOrZero, positiveOrZero } from "./finite";
 
 export type TrackKind = "prime" | "fixed" | "fixedLinked" | "var5" | "var5Linked";
 /** Buyer type sets the Bank of Israel loan-to-value cap. */
@@ -188,15 +189,15 @@ export function prepayVsInvest(p: {
   returnPct: number;
   taxRate: number;
 }) {
-  const amount = Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0;
-  const fee = Number.isFinite(p.fee) ? Math.max(0, p.fee) : 0;
-  const years = Number.isFinite(p.years) ? Math.max(0, p.years) : 0;
+  const amount = positiveOrZero(p.amount);
+  const fee = positiveOrZero(p.fee);
+  const years = positiveOrZero(p.years);
   const n = Math.round(years * 12);
   const returnPct = Number.isFinite(p.returnPct) ? Math.max(-100, p.returnPct) : 0;
   const annual = returnPct / 100;
   const i = annual === -1 ? -1 : Math.pow(1 + annual, 1 / 12) - 1;
   const taxRate = Number.isFinite(p.taxRate) ? Math.min(1, Math.max(0, p.taxRate)) : 0;
-  const ratePct = Number.isFinite(p.ratePct) ? p.ratePct : 0;
+  const ratePct = finiteOrZero(p.ratePct);
   const afterTax = (end: number, paidIn: number) => end - Math.max(0, end - paidIn) * taxRate;
   const drop = pmt(Math.max(0, amount - fee), ratePct / 100 / 12, n);
   const fvDrop = i === 0 ? drop * n : (drop * (Math.pow(1 + i, n) - 1)) / i;

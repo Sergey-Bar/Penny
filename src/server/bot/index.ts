@@ -83,7 +83,7 @@ const ignoreUnchanged = (err: unknown) => {
 function reply(text: string, fromChatId: number, chatId: number): Promise<string | null> {
   const cfg: BotConfig = {
     chatId,
-    billingDay: Number(process.env.CARD_BILLING_DAY) || 10,
+    billingDay: 10,
     hideAmounts: getHideAmounts(),
   };
   return handleCommand(text, fromChatId, cfg, {

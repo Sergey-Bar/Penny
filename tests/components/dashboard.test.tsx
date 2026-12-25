@@ -129,6 +129,7 @@ function dashboardFetch(
     banks?: unknown[];
     summaryBody?: typeof summary;
     settingsBody?: typeof settings;
+    plan?: unknown;
   } = {},
 ) {
   return stubFetch((input) => {
@@ -147,7 +148,7 @@ function dashboardFetch(
     if (url.startsWith("/api/overview"))
       return jsonResponse({ monthly: [], period: { months: [] } });
     if (url.startsWith("/api/periodic")) return jsonResponse({ items: [], suggestions: [] });
-    if (url.startsWith("/api/plan")) return jsonResponse({ goals: [] });
+    if (url.startsWith("/api/plan")) return jsonResponse({ goals: [], plan: options.plan });
     return jsonResponse({});
   });
 }
@@ -265,6 +266,20 @@ describe("Dashboard", () => {
         fetch.mock.calls.some(([input]) => String(input).includes(`/api/summary?from=${from}`)),
       ).toBe(true),
     );
+  });
+
+  it("asks for the current week when the budget is weekly", async () => {
+    const fetch = dashboardFetch({
+      plan: { monthStartDay: 1, budgetSchedule: { kind: "weekly", anchorDay: 1, weekStart: 0 } },
+    });
+    renderWithQuery(<Dashboard />);
+    await waitFor(() => {
+      const spans = fetch.mock.calls
+        .map(([url]) => new URL(String(url), "http://localhost"))
+        .filter((url) => url.pathname === "/api/summary")
+        .map(({ searchParams: q }) => Date.parse(q.get("to")!) - Date.parse(q.get("from")!));
+      expect(spans).toContain(6 * 86_400_000);
+    });
   });
 
   it("filters the month by household member", async () => {

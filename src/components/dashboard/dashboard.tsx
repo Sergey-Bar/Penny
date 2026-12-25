@@ -5,14 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { CountUp } from "@/hooks/use-count-up";
 import { BudgetSidePanel } from "./budget-side-panel";
 import { BudgetTable } from "./budget-table";
-import {
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useState, useCallback, useSyncExternalStore, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
@@ -20,7 +13,7 @@ import { shekels } from "@/lib/money";
 import { QueryState } from "@/components/ui/data-state";
 import { getPlan, getSummary, getTransactions, listIntegrations, getBudgetMoves } from "@/lib/api";
 import { IncomeSmoothingCard } from "./income-smoothing-card";
-import { budgetPeriodRange } from "@/lib/finance-period";
+import { activeBudgetPeriodOf, budgetPeriodRange, budgetScheduleOf } from "@/lib/finance-period";
 import { PageHeader } from "@/components/layout/app-shell";
 import { StudioDistribution } from "./studio-distribution";
 import { StudioJourney } from "./studio-journey";
@@ -80,18 +73,21 @@ export function Dashboard({ children }: { children?: ReactNode }) {
   // Budgets are kept by the household period (10th-to-9th by default), not the calendar month.
   // Ask for the period explicitly so the category spend and its budget cover the same dates.
   const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
-  const startDay = plan.data?.plan?.monthStartDay ?? 1;
-  const periodInitialised = useRef(false);
-  useEffect(() => {
-    if (periodInitialised.current || !plan.isSuccess) return;
-    periodInitialised.current = true;
-    const current = budgetPeriodRange(startDay, new Date()).key;
-    setSelectedDate(new Date(`${current}-01T12:00:00`));
-  }, [plan.isSuccess, startDay]);
+  const schedule = budgetScheduleOf(plan.data?.plan);
+  const startDay = schedule.anchorDay;
+  const [periodInitialised, setPeriodInitialised] = useState(false);
+  if (!periodInitialised && plan.isSuccess) {
+    setPeriodInitialised(true);
+    const current = activeBudgetPeriodOf(plan.data?.plan, new Date()).period;
+    if (/^\d{4}-\d{2}$/.test(current.key)) setSelectedDate(new Date(`${current.key}-01T12:00:00`));
+  }
 
   const selectedKey = monthKey(selectedDate);
   const cashDay = String(Math.max(1, Math.min(28, startDay))).padStart(2, "0");
-  const budgetPeriod = budgetPeriodRange(startDay, `${selectedKey}-${cashDay}`);
+  const budgetPeriod =
+    schedule.kind === "monthly"
+      ? budgetPeriodRange(startDay, `${selectedKey}-${cashDay}`)
+      : activeBudgetPeriodOf(plan.data?.plan, new Date()).period;
   const from = budgetPeriod.from;
   const to = budgetPeriod.to;
 
@@ -107,7 +103,7 @@ export function Dashboard({ children }: { children?: ReactNode }) {
   });
 
   const month = budgetPeriod.key;
-  const currentBudgetKey = budgetPeriodRange(startDay, new Date()).key;
+  const currentBudgetKey = activeBudgetPeriodOf(plan.data?.plan, new Date()).period.key;
   const moves = useQuery({
     queryKey: ["budget-moves", month],
     queryFn: () => getBudgetMoves(month),

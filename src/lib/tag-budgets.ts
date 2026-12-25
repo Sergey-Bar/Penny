@@ -2,6 +2,8 @@
  * Tag budgets: a budget per tag across categories, tag analysis for a period, a merge that keeps
  * history, and the 50/30/20 view when the household classifies tags as needs, wants and savings.
  */
+
+import { positiveOrZero as positive } from "./finite";
 type TagClass = "need" | "want" | "saving";
 
 export interface TagBudget {
@@ -29,7 +31,6 @@ export interface TagTotal {
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /** Expense spending per tag. A refund (a negative expense) reduces the tag's net, never goes below 0. */
 export function tagTotals(rows: TagRow[]): TagTotal[] {

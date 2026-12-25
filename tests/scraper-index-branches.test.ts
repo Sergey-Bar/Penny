@@ -104,6 +104,41 @@ describe("scrapeBank branch coverage", () => {
     );
   });
 
+  it("closes the browser and does not log in again after a cancel", async () => {
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const controller = new AbortController();
+    h.createScraper.mockImplementation(() => ({ scrape: h.scrape, terminate }));
+    h.scrape.mockImplementation(async () => {
+      controller.abort();
+      return failure("NETWORK_ERROR", "reset");
+    });
+    const run = () => scrapeBank(1, "leumi", {}, date, { signal: controller.signal });
+    expect(await run()).toMatchObject({ success: false, errorMessage: "Scrape cancelled" });
+    expect(terminate).toHaveBeenCalledWith(false);
+    expect(await run()).toMatchObject({ errorMessage: "Scrape cancelled" });
+    expect(h.scrape).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops waiting for the retry when the cancel comes between attempts", async () => {
+    vi.mocked(globalThis.setTimeout).mockRestore();
+    const controller = new AbortController();
+    h.scrape.mockImplementation(async () => {
+      setTimeout(() => controller.abort(), 30);
+      return failure("NETWORK_ERROR", "reset");
+    });
+    const result = await scrapeBank(1, "leumi", {}, date, { signal: controller.signal });
+    expect(result.errorMessage).toBe("Scrape cancelled");
+    expect(h.scrape).toHaveBeenCalledTimes(1);
+  });
+
+  it("still retries a network failure when nothing was cancelled", async () => {
+    vi.mocked(globalThis.setTimeout).mockRestore();
+    h.scrape.mockResolvedValueOnce(failure("NETWORK_ERROR", "reset"));
+    const { signal } = new AbortController();
+    expect((await scrapeBank(1, "leumi", {}, date, { signal })).success).toBe(true);
+    expect(h.scrape).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects a provider that is not in the provider map without creating a scraper", async () => {
     const result = await scrapeBank(1, "not-a-bank" as never, {}, date);
     expect(result).toEqual({

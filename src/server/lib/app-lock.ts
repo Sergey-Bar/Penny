@@ -385,6 +385,11 @@ export function touchSession(token: string | undefined, now = Date.now()): boole
   return true;
 }
 
+/** True while someone is signed in. Unlike touchSession, asking never keeps a session alive. */
+export function hasLiveSession(now = Date.now()): boolean {
+  return [...sessions().values()].some((expires) => expires > now);
+}
+
 export function endSession(token: string | undefined): void {
   if (token) sessions().delete(token);
 }

@@ -41,6 +41,40 @@ describe("replacePensionAssets", () => {
       )
       .all() as { note: string; value: number; currency: string; symbol: string | null }[];
 
+  it("keeps a completed or interrupted status across a restart", async () => {
+    const { listPensionConnections } = await import("@/server/pension/sync");
+    holder.db
+      .prepare(
+        `INSERT INTO pension_connections (id, workspace_id, fund_id, credentials_encrypted, iv, auth_tag)
+         VALUES (99, 1, 'excellence', x'00', x'00', x'00')`,
+      )
+      .run();
+    holder.db
+      .prepare(
+        `INSERT INTO pension_sync_logs (workspace_id, connection_id, fund_id, status, accounts_count, completed_at)
+         VALUES (1, 99, 'excellence', 'done', 3, datetime('now'))`,
+      )
+      .run();
+    expect(listPensionConnections(1).find((c) => c.id === 99)?.state).toBe("done");
+    expect(listPensionConnections(1).find((c) => c.id === 99)?.message).toBe("3");
+
+    holder.db
+      .prepare(
+        `INSERT INTO pension_connections (id, workspace_id, fund_id, credentials_encrypted, iv, auth_tag)
+         VALUES (98, 1, 'excellence', x'00', x'00', x'00')`,
+      )
+      .run();
+    holder.db
+      .prepare(
+        `INSERT INTO pension_sync_logs (workspace_id, connection_id, fund_id, status, message)
+         VALUES (1, 98, 'excellence', 'running', 'Working')`,
+      )
+      .run();
+    const interrupted = listPensionConnections(1).find((c) => c.id === 98);
+    expect(interrupted?.state).toBe("error");
+    expect(interrupted?.message).toContain("interrupted");
+  });
+
   it("upserts the scraped products and drops the ones the provider no longer shows", () => {
     replacePensionAssets(holder.db, 1, 7, [account("a", 100), account("b", 200)]);
     replacePensionAssets(holder.db, 1, 7, [account("a", 150, { currency: "USD", costBasis: 90 })]);

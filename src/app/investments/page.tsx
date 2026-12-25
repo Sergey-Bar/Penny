@@ -6,6 +6,9 @@ import { InvestmentsView } from "@/components/investments/investments-view";
 import { VolatileHoldings } from "@/components/fi/volatile-holdings";
 import { InvestmentCards } from "@/components/investments/investment-cards";
 import { PortfolioAnalyticsCard } from "@/components/investments/portfolio-analytics-card";
+import { PerformanceCard } from "@/components/investments/performance-card";
+import { WatchOnlyCard } from "@/components/investments/watch-only-card";
+import { ComparablesCard } from "@/components/investments/comparables-card";
 import { EquityAlternativesCard } from "@/components/investments/equity-alternatives-card";
 import { CorporateActionsCard } from "@/components/investments/corporate-actions-card";
 import { ProviderFilterBar } from "@/components/investments/provider-filter-bar";
@@ -34,6 +37,11 @@ export default async function Page() {
           <VolatileHoldings />
         </div>
         <InvestmentsView />
+        <div className="mt-4 grid gap-4 md:mt-6">
+          <PerformanceCard />
+          <WatchOnlyCard />
+          <ComparablesCard />
+        </div>
         <div className="mt-4 md:mt-6">
           <FoldList>
             <EquityAlternativesCard />

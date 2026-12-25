@@ -4,6 +4,7 @@
  * shows the reach month and what a change in the recurring amount does; it never moves money.
  */
 import { addMonths, israelToday, monthKey } from "./dates";
+import { positiveOrZero as positive } from "./finite";
 
 type GoalVisibility = "household" | "private" | "totals";
 
@@ -31,7 +32,6 @@ export interface Goal {
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /** Whole months from one YYYY-MM to another; positive when `to` is later. */
 function monthsBetween(from: string, to: string): number {

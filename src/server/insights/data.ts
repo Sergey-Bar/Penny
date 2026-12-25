@@ -10,6 +10,7 @@ import { projectInstallments, type ProjectedPayment } from "./installments";
 import { averagingMonths, findAnomalies, type Anomaly } from "./anomalies";
 import { upcomingBillingDates, type CardForecastInput } from "./forecast";
 import { listInsightState } from "../db/queries/insight-state";
+import { listCardCycles } from "../db/queries/accounts";
 import { applyRecurringReview } from "@/lib/recurring-review";
 
 interface Row {
@@ -231,12 +232,16 @@ export function loadInsights(
   const accounts = [...new Set([...cardRows.map((r) => r.account), ...pending.keys()])].sort(
     (a, b) => a.localeCompare(b),
   );
+  const storedCycles = listCardCycles(workspaceId);
   const cards: CardForecastInput[] = accounts.map((account) => {
     const own = cardRows.filter((r) => r.account === account);
-    const billingDay = billingDayOf(
-      own.map((r) => r.billingDate),
-      fallbackBillingDay,
-    );
+    const stored = storedCycles.get(account);
+    const billingDay =
+      stored?.chargeDay ??
+      billingDayOf(
+        own.map((r) => r.billingDate),
+        fallbackBillingDay,
+      );
     const posted: Record<string, number> = {};
     for (const r of own) {
       // Charges are negative and refunds positive, so this nets refunds out of the bill.
@@ -269,7 +274,7 @@ export function loadInsights(
       billingDay,
       posted,
       avgDiscretionary: Math.max(0, priorMean - recurring - nextInstallments),
-      lagDays: lags.length ? lags[Math.floor(lags.length / 2)] : undefined,
+      lagDays: stored?.postingDays || (lags.length ? lags[Math.floor(lags.length / 2)] : undefined),
     };
   });
 

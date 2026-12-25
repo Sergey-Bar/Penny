@@ -76,10 +76,14 @@ define("src/lib/dates", ["require", "exports"], function (require, exports) {
         const [y, m, d] = parts(date);
         return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
     }
-    /** Same day of month, clamped to the target month's length. */
+    /** Same day of month, clamped to a real day in the target month. */
     function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${pad(m1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     function addMonths(date, months) {
         const [y, m, d] = parts(date);
@@ -323,18 +327,44 @@ define("src/lib/il-defaults", ["require", "exports", "packages/core/src/il"], fu
     exports.IL = void 0;
     Object.defineProperty(exports, "IL", { enumerable: true, get: function () { return il_1.IL; } });
 });
-define("src/lib/project-balance", ["require", "exports"], function (require, exports) {
+/** Shared guards for numbers that come from people, files and stored rows. */
+define("src/lib/finite", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.positiveOrZero = exports.finiteOrZero = void 0;
+    exports.finiteNumber = finiteNumber;
+    /** Strict parsing: real numbers or non-empty numeric strings only. Booleans and blanks are null. */
+    function finiteNumber(value) {
+        if (typeof value === "number")
+            return Number.isFinite(value) ? value : null;
+        if (typeof value === "string" && value.trim() !== "") {
+            const parsed = Number(value);
+            return Number.isFinite(parsed) ? parsed : null;
+        }
+        return null;
+    }
+    /** NaN, infinities and missing values become 0. */
+    const finiteOrZero = (value) => Number.isFinite(value) ? value : 0;
+    exports.finiteOrZero = finiteOrZero;
+    /** Same as finiteOrZero, and negative values become 0 too. */
+    const positiveOrZero = (value) => Math.max(0, (0, exports.finiteOrZero)(value));
+    exports.positiveOrZero = positiveOrZero;
+});
+/** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
+define("src/lib/project-balance", ["require", "exports", "src/lib/finite"], function (require, exports, finite_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.projectBalance = projectBalance;
-    /** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
     function projectBalance(balance, monthlyDeposit, years, grossReturn, feeDepositPct, feeBalancePct) {
-        const monthly = Math.pow(1 + grossReturn - feeBalancePct / 100, 1 / 12) - 1;
-        let b = balance;
+        const rate = Math.max(-1, (0, finite_1.finiteOrZero)(grossReturn) - (0, finite_1.finiteOrZero)(feeBalancePct) / 100);
+        const monthly = Math.pow(1 + rate, 1 / 12) - 1;
+        const depositFee = Math.min(100, Math.max(0, (0, finite_1.finiteOrZero)(feeDepositPct)));
+        const deposit = Math.max(0, (0, finite_1.finiteOrZero)(monthlyDeposit)) * (1 - depositFee / 100);
+        let b = Math.max(0, (0, finite_1.finiteOrZero)(balance));
         // Capped at 100 years: a typed 1e9 years would otherwise loop billions of times and freeze the page.
-        const months = Math.min(1200, Math.round(years * 12));
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
         for (let m = 0; m < months; m++)
-            b = b * (1 + monthly) + monthlyDeposit * (1 - feeDepositPct / 100);
+            b = b * (1 + monthly) + deposit;
         return b;
     }
 });
@@ -446,7 +476,7 @@ define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defau
                 ? 4
                 : Math.min(15, Math.max(0, numeric(k.returnPct))),
             assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
-                .filter((n) => Number.isInteger(n))
+                .filter((n) => Number.isSafeInteger(n) && n > 0)
                 .slice(0, 50),
             otherHomeCosts: parseOtherHomeCosts(k.otherHomeCosts),
         }));
@@ -506,8 +536,12 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
         return utcDay(new Date(Date.UTC(year, month - 1, day + days)));
     }
     function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${String(m1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
     }
     function addMonths(date, months) {
         const [year, month, day] = parts(date);
@@ -602,7 +636,8 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const y = year + Math.floor(month0 / 12);
         const m0 = ((month0 % 12) + 12) % 12;
         const last = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
-        return `${y}-${pad(m0 + 1)}-${pad(Math.min(day, last))}`;
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${pad(m0 + 1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     /** The k-th expected charge after `lastDate` (k = 1 is the next one). */
     function nthCharge(cadence, lastDate, k) {
@@ -649,9 +684,12 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const add = (date, n) => delta.set(date, (delta.get(date) ?? 0) + n);
         const [y, m] = parts(input.today);
         const paydays = [];
-        for (let k = 0; k <= 4; k++) {
+        const payMonths = Math.min(1200, Math.ceil(Math.max(0, days) / 28) + 2);
+        for (let k = 0; k <= payMonths; k++) {
             const d = monthDay(y, m - 1 + k, input.payday);
-            if (d >= from && d <= end)
+            if (d > end)
+                break;
+            if (d >= from)
                 paydays.push(d);
         }
         if (!(input.monthlyIncome > 0))
@@ -826,6 +864,7 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
     exports.calendarMonthRange = calendarMonthRange;
     exports.budgetPeriodRange = budgetPeriodRange;
     exports.resolvePeriod = resolvePeriod;
+    exports.activeBudgetPeriodOf = activeBudgetPeriodOf;
     exports.budgetMonthByKey = budgetMonthByKey;
     exports.budgetMonthRange = budgetMonthRange;
     exports.elapsedPercent = elapsedPercent;
@@ -905,8 +944,20 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
         const from = isISODate(input.from) ? input.from : null;
         const to = isISODate(input.to) ? input.to : null;
         if (basis === "budget") {
-            const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? to ?? nowIso);
-            return { ...range, basis, label: monthName(range.from) };
+            const schedule = input.schedule ??
+                normalizeBudgetSchedule({ kind: "monthly", anchorDay: input.monthStartDay ?? 1, weekStart: 0 }, input.monthStartDay ?? 1);
+            if (schedule.kind === "monthly") {
+                const range = budgetPeriodRange(schedule.anchorDay, from ?? to ?? nowIso);
+                return { ...range, basis, label: monthName(range.from) };
+            }
+            const period = budgetSchedulePeriod(schedule, from ?? to ?? nowIso, 0);
+            return {
+                key: period.key,
+                from: period.from,
+                to: period.to,
+                basis,
+                label: period.key,
+            };
         }
         let resolvedFrom;
         let resolvedTo;
@@ -936,7 +987,15 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             : `${monthName(resolvedFrom)} - ${monthName(resolvedTo)}`;
         return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
     }
-    /** Household-month arithmetic is shared with `@penny/db` through `@penny/core/period`. */
+    /** The active period for a plan at `now` (or `now` shifted by whole periods). */
+    function activeBudgetPeriodOf(plan, now, offset = 0) {
+        const schedule = budgetScheduleOf(plan);
+        const today = typeof now === "string" ? dayOf(now) : dayOf(now);
+        const period = budgetSchedulePeriod(schedule, today, offset);
+        const label = schedule.kind === "monthly" ? monthName(period.from) : period.key;
+        return { schedule, period, basis: "budget", label };
+    }
+    /** The period that starts in the calendar month `key`. */
     exports.shiftBudgetMonthKey = period_1.shiftBudgetMonthKey;
     /** The period that starts in the calendar month `key`. */
     function budgetMonthByKey(startDay, key) {
@@ -1607,7 +1666,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     /** Peer medians from the fund's public data, when the asset is linked to a fund. */
     peers) {
         const bench = peers ?? exports.BENCHMARK_FEES[type];
-        if (!bench || years <= 0)
+        if (!bench || !Number.isFinite(years) || years <= 0)
             return null;
         const yours = (0, project_balance_2.projectBalance)(balance, monthlyDeposit, years, grossReturn, feeDepositPct, feeBalancePct);
         const benchmark = (0, project_balance_2.projectBalance)(balance, monthlyDeposit, years, grossReturn, Math.min(feeDepositPct, bench.deposit), Math.min(feeBalancePct, bench.balance));
@@ -1616,6 +1675,8 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     /** Months to pay off a debt and the interest paid; null if the payment doesn't cover the interest. */
     function debtPayoff(balance, ratePct, payment) {
         const r = ratePct / 100 / 12;
+        if (!Number.isFinite(balance) || !Number.isFinite(ratePct) || !Number.isFinite(payment))
+            return null;
         if (balance <= 0)
             return { months: 0, interest: 0 };
         if (payment <= balance * r)
@@ -1751,7 +1812,9 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
             razeMode: r.razeMode === true || (r.razeMode == null && r.simpleMode === true),
             wheelPaging: r.wheelPaging === true,
             checkin: {
-                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W\d{2}$/.test(c.lastWeek) ? c.lastWeek : null,
+                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(c.lastWeek)
+                    ? c.lastWeek
+                    : null,
                 streak: int(c.streak, 0, 1000, 0),
             },
             events: (Array.isArray(r.events) ? r.events : [])
@@ -1778,7 +1841,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
         };
     }
 });
-define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defaults"], function (require, exports, plan_1, il_defaults_2) {
+define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defaults", "src/lib/finite"], function (require, exports, plan_1, il_defaults_2, finite_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CAPITAL_GAINS_TAX = void 0;
@@ -1806,19 +1869,27 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      * Gemel as a monthly annuity after 60: tax-free, so the full balance.
      */
     function gemelVsBroker(i) {
-        const months = Math.min(1200, Math.round(i.years * 12)); // 100-year cap: huge typed years would freeze the page
-        const mGemel = Math.pow(1 + i.grossReturn - i.gemelFeePct / 100, 1 / 12) - 1;
-        const mEtf = Math.pow(1 + i.grossReturn - i.etfFeePct / 100, 1 / 12) - 1;
-        const mInf = Math.pow(1 + i.inflation, 1 / 12) - 1;
-        let gemel = i.initial;
-        let broker = i.initial;
-        let basis = i.initial;
-        let indexedBasis = i.initial;
+        const nonNegative = (value) => Math.max(0, (0, finite_2.finiteOrZero)(value));
+        const months = Number.isFinite(i.years)
+            ? Math.min(1200, Math.max(0, Math.round(i.years * 12)))
+            : 0; // 100-year cap: huge typed years would freeze the page
+        const gross = Math.max(-1, (0, finite_2.finiteOrZero)(i.grossReturn));
+        const inflation = Math.max(-1, (0, finite_2.finiteOrZero)(i.inflation));
+        const mGemel = Math.pow(Math.max(0, 1 + gross - nonNegative(i.gemelFeePct) / 100), 1 / 12) - 1;
+        const mEtf = Math.pow(Math.max(0, 1 + gross - nonNegative(i.etfFeePct) / 100), 1 / 12) - 1;
+        const mInf = Math.pow(1 + inflation, 1 / 12) - 1;
+        const initial = nonNegative(i.initial);
+        const monthly = nonNegative(i.monthly);
+        const custody = nonNegative(i.custodyMonthly);
+        let gemel = initial;
+        let broker = initial;
+        let basis = initial;
+        let indexedBasis = initial;
         for (let m = 0; m < months; m++) {
-            gemel = gemel * (1 + mGemel) + i.monthly;
-            broker = Math.max(0, broker * (1 + mEtf) - i.custodyMonthly) + i.monthly;
-            indexedBasis = indexedBasis * (1 + mInf) + i.monthly;
-            basis += i.monthly;
+            gemel = gemel * (1 + mGemel) + monthly;
+            broker = Math.max(0, broker * (1 + mEtf) - custody) + monthly;
+            indexedBasis = indexedBasis * (1 + mInf) + monthly;
+            basis += monthly;
         }
         const brokerNet = broker - exports.CAPITAL_GAINS_TAX * Math.max(0, broker - indexedBasis);
         const gemelLump = gemel - exports.CAPITAL_GAINS_TAX * Math.max(0, gemel - basis);
@@ -1826,14 +1897,22 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
     }
     /** Value after `years` of buying `monthly` in `tradesPerMonth` trades through a broker, and the fees paid along the way. */
     function brokerOutcome(b, monthly, tradesPerMonth, years, grossReturn) {
-        const r = Math.pow(1 + grossReturn, 1 / 12) - 1;
+        const nonNegative = (value) => Math.max(0, (0, finite_2.finiteOrZero)(value));
+        const safeMonthly = nonNegative(monthly);
+        const safeTrades = nonNegative(tradesPerMonth);
+        const perTrade = nonNegative(b.perTrade);
+        const pct = nonNegative(b.pct);
+        const custody = nonNegative(b.custodyMonthly);
+        const gross = Math.max(-1, (0, finite_2.finiteOrZero)(grossReturn));
+        const r = Math.pow(1 + gross, 1 / 12) - 1;
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
         let value = 0;
         let fees = 0;
-        for (let m = 0; m < Math.min(1200, Math.round(years * 12)); m++) {
+        for (let m = 0; m < months; m++) {
             // 100-year cap, as above
-            const fee = tradesPerMonth * b.perTrade + (monthly * b.pct) / 100 + b.custodyMonthly;
+            const fee = safeTrades * perTrade + (safeMonthly * pct) / 100 + custody;
             fees += fee;
-            value = Math.max(0, value * (1 + r) + monthly - fee);
+            value = Math.max(0, value * (1 + r) + safeMonthly - fee);
         }
         return { value, fees };
     }
@@ -1858,31 +1937,48 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      * invests what the buyer paid upfront. Owner costs grow with rent. Ignores selling costs and taxes on gains.
      */
     function rentVsBuy(i) {
-        const loan = Math.max(0, i.price - i.down);
-        const payment = spitzer(loan, i.mortgageRate, i.mortgageYears);
-        const mr = i.mortgageRate / 12, ir = (1 + i.investReturn) ** (1 / 12) - 1;
-        let balance = loan, home = i.price, buyPf = 0, rentPf = i.down + i.purchaseTax + i.oneOffs;
-        let rent = i.rent, owner = i.ownerMonthly;
+        const price = Math.max(0, (0, finite_2.finiteOrZero)(i.price));
+        const down = Math.max(0, (0, finite_2.finiteOrZero)(i.down));
+        const mortgageRate = Math.max(0, (0, finite_2.finiteOrZero)(i.mortgageRate));
+        const mortgageYears = Math.max(0, (0, finite_2.finiteOrZero)(i.mortgageYears));
+        const purchaseTax = Math.max(0, (0, finite_2.finiteOrZero)(i.purchaseTax));
+        const oneOffs = Math.max(0, (0, finite_2.finiteOrZero)(i.oneOffs));
+        const ownerMonthly = Math.max(0, (0, finite_2.finiteOrZero)(i.ownerMonthly));
+        const appreciation = Math.max(-1, (0, finite_2.finiteOrZero)(i.appreciation));
+        const rentStart = Math.max(0, (0, finite_2.finiteOrZero)(i.rent));
+        const rentGrowth = Math.max(-1, (0, finite_2.finiteOrZero)(i.rentGrowth));
+        const investReturn = Math.max(-1, (0, finite_2.finiteOrZero)(i.investReturn));
+        const years = Math.max(0, (0, finite_2.finiteOrZero)(i.years));
+        const loan = Math.max(0, price - down);
+        const payment = spitzer(loan, mortgageRate, mortgageYears);
+        const mr = mortgageRate / 12, ir = (1 + investReturn) ** (1 / 12) - 1;
+        let balance = loan, home = price, buyPf = 0, rentPf = down + purchaseTax + oneOffs;
+        let rent = rentStart, owner = ownerMonthly;
         const yearly = [];
         let breakEven = null;
         const firstMonth = { buy: payment + owner, rent };
-        for (let m = 1; m <= i.years * 12; m++) {
+        const months = Math.min(1200, Math.round(years * 12));
+        for (let m = 1; m <= months; m++) {
             const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
             balance = Math.max(0, balance * (1 + mr) - pay);
             const buyCost = pay + owner;
             buyPf = buyPf * (1 + ir) + Math.max(0, rent - buyCost);
             rentPf = rentPf * (1 + ir) + Math.max(0, buyCost - rent);
-            home *= (1 + i.appreciation) ** (1 / 12);
+            home *= (1 + appreciation) ** (1 / 12);
             if (m % 12 === 0) {
                 const y = { year: m / 12, buy: home - balance + buyPf, rent: rentPf };
                 yearly.push(y);
                 if (breakEven == null && y.buy >= y.rent)
                     breakEven = y.year;
-                rent *= 1 + i.rentGrowth;
-                owner *= 1 + i.rentGrowth;
+                rent *= 1 + rentGrowth;
+                owner *= 1 + rentGrowth;
             }
         }
-        const last = yearly.at(-1) ?? { year: 0, buy: i.price - loan, rent: rentPf };
+        const last = yearly.at(-1) ?? {
+            year: months / 12,
+            buy: home - balance + buyPf,
+            rent: rentPf,
+        };
         return {
             payment,
             firstMonth,
@@ -1914,7 +2010,8 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      */
     function payoffVsInvest(lump, loanRate, investReturn, years) {
         const saved = lump * ((1 + loanRate) ** years - 1);
-        const earned = lump * ((1 + investReturn) ** years - 1) * (1 - exports.CAPITAL_GAINS_TAX);
+        const gain = lump * ((1 + investReturn) ** years - 1);
+        const earned = gain - Math.max(0, gain) * exports.CAPITAL_GAINS_TAX;
         return { saved, earned, diff: earned - saved };
     }
     /** Rental property yields: gross, net of costs, and the cash return on your own money after the mortgage. */
@@ -1931,10 +2028,14 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
     }
     /** Money left in checking vs a money-market fund: fund value after fee and 25% tax on real gains. */
     function moneyMarket(amount, years, yieldPct, feePct, inflation) {
-        const gross = amount * (1 + (yieldPct - feePct) / 100) ** years;
-        const realBasis = amount * (1 + inflation / 100) ** years;
+        const safeAmount = Math.max(0, (0, finite_2.finiteOrZero)(amount));
+        const safeYears = Math.max(0, (0, finite_2.finiteOrZero)(years));
+        const netYield = Math.max(-100, (0, finite_2.finiteOrZero)(yieldPct) - (0, finite_2.finiteOrZero)(feePct));
+        const safeInflation = Math.max(-100, (0, finite_2.finiteOrZero)(inflation));
+        const gross = safeAmount * (1 + netYield / 100) ** safeYears;
+        const realBasis = safeAmount * (1 + safeInflation / 100) ** safeYears;
         const net = gross - exports.CAPITAL_GAINS_TAX * Math.max(0, gross - realBasis);
-        return { net, gain: net - amount };
+        return { net, gain: net - safeAmount };
     }
 });
 define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function (require, exports, tools_1) {
@@ -2083,8 +2184,8 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
                     paidOff.push({ name: d.name, month });
                 }
         }
-        // A budget that never beats the interest keeps the loop at its cap.
-        if (month >= 1200)
+        // A budget that never beats the interest leaves a balance at the loop cap.
+        if (order.some((d) => d.balance > 0.005))
             return null;
         return { months: month, interest, paidOff };
     }
@@ -2113,7 +2214,7 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
             fromSavings: Math.min(savings, total),
             loan,
             monthly,
-            interest: monthly * n - loan,
+            interest: monthly > 0 && n > 0 ? monthly * n - loan : 0,
         };
     }
 });
@@ -2347,7 +2448,7 @@ define("src/lib/household", ["require", "exports", "packages/core/src/household"
      */
     __exportStar(household_1, exports);
 });
-define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/household"], function (require, exports, il_defaults_4, net_salary_1, household_2) {
+define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/household", "src/lib/finite"], function (require, exports, il_defaults_4, net_salary_1, household_2, finite_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.FORM_135_URL = exports.CREDIT_STRUCTURES = void 0;
@@ -2357,6 +2458,8 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     exports.lossOffset = lossOffset;
     exports.depositCeilingFor = depositCeilingFor;
     exports.depositCeilingProgress = depositCeilingProgress;
+    const annualTax = (annualIncome) => (0, net_salary_1.bracketTax)(Math.max(0, annualIncome) / 12) * 12;
+    const deductionSaving = (annualIncome, deduction) => annualTax(annualIncome) - annualTax(Math.max(0, annualIncome - deduction));
     /** Estimates for an Israeli resident, not tax advice. All money is annual unless named monthly. */
     const POINT_YEAR = il_defaults_4.IL.creditPointMonthly * 12;
     const R = il_defaults_4.IL.creditPointRules;
@@ -2469,8 +2572,9 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
      * shortcut: one marginal rate for the whole deduction (ignores dropping a bracket); upgrade if users sit on a bracket edge.
      */
     function depositPlan({ selfEmployed, monthlyIncome, pensionMonthly, studyMonthly, }) {
-        const annual = monthlyIncome * 12;
-        const m = marginalRate(monthlyIncome);
+        const income = (0, finite_3.positiveOrZero)(monthlyIncome);
+        const annual = income * 12;
+        const m = marginalRate(income);
         const se = il_defaults_4.IL.selfEmployedDeposits;
         const credit = il_defaults_4.IL.pensionCredit.rate;
         let pension;
@@ -2481,20 +2585,26 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
             pension = {
                 max: (se.pensionCreditPct + se.pensionDeductPct) * q,
                 value: (d) => credit * Math.min(d, creditPart) +
-                    m * Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q),
+                    deductionSaving(annual, Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q)),
             };
             const sMax = se.studyDeductPct * Math.min(annual, se.studyIncomeCap);
-            study = { max: sMax, value: (d) => m * Math.min(d, sMax) };
+            study = {
+                max: sMax,
+                value: (d) => deductionSaving(annual, Math.min(d, sMax)),
+            };
         }
         else {
-            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(monthlyIncome, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
+            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(income, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
             pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
             // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
-            const sMax = 0.1 * Math.min(monthlyIncome, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
-            study = { max: sMax, value: (d) => m * 0.75 * Math.min(d, sMax) };
+            const sMax = 0.1 * Math.min(income, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
+            study = {
+                max: sMax,
+                value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
+            };
         }
         const row = (p, monthly) => {
-            const now = monthly * 12;
+            const now = (0, finite_3.positiveOrZero)(monthly) * 12;
             return {
                 max: p.max,
                 now,
@@ -2513,11 +2623,13 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     /** Tax saved by selling at a loss in the same year as a gain (Form 867 / annual report). Real gains, 25%. */
     function lossOffset(gains, losses) {
         const r = il_defaults_4.IL.capitalGainsTax;
+        const g = (0, finite_3.positiveOrZero)(gains);
+        const l = (0, finite_3.positiveOrZero)(losses);
         return {
-            taxBefore: r * gains,
-            taxAfter: r * Math.max(0, gains - losses),
-            saved: r * Math.min(gains, losses),
-            carryForward: Math.max(0, losses - gains),
+            taxBefore: r * g,
+            taxAfter: r * Math.max(0, g - l),
+            saved: r * Math.min(g, l),
+            carryForward: Math.max(0, l - g),
         };
     }
     /** The official 2026 ceiling for one product, with its source. */
@@ -2552,7 +2664,7 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     function depositCeilingProgress(input) {
         const official = depositCeilingFor(input.product);
         const ceiling = Math.max(0, input.ceiling ?? official.amount);
-        const ytdDeposits = Number.isFinite(input.ytdDeposits) ? Math.max(0, input.ytdDeposits) : 0;
+        const ytdDeposits = (0, finite_3.positiveOrZero)(input.ytdDeposits);
         return {
             product: input.product,
             year: il_defaults_4.IL.depositCeilings.year,
@@ -3366,6 +3478,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
     exports.coastCheck = coastCheck;
     exports.yearsBySavingsRate = yearsBySavingsRate;
     exports.carCost = carCost;
+    exports.weightedRealReturn = weightedRealReturn;
     exports.yearsToTargetWithEvents = yearsToTargetWithEvents;
     exports.fiOdds = fiOdds;
     exports.fireVariants = fireVariants;
@@ -3395,19 +3508,28 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
      * then only the part of spending the pensions don't cover. Today's money, with `realReturn` a year.
      */
     function fiBridge(i) {
-        const gapYears = Math.max(0, i.pensionAge - i.fiAge);
-        const after = fiNumber(Math.max(0, i.monthlySpend - i.monthlyPension) * 12, i.withdrawalRate);
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const gapYears = Math.max(0, finite(i.pensionAge) - finite(i.fiAge));
+        const monthlySpend = Math.max(0, finite(i.monthlySpend));
+        const monthlyPension = Math.max(0, finite(i.monthlyPension));
+        const after = fiNumber(Math.max(0, monthlySpend - monthlyPension) * 12, finite(i.withdrawalRate));
         // Spend through the gap, then have `after` left at pension age; both discounted back to fiAge.
-        const r = Math.pow(1 + i.realReturn, 1 / 12) - 1;
+        const r = Math.pow(1 + Math.max(-0.99, finite(i.realReturn)), 1 / 12) - 1;
         const n = Math.round(gapYears * 12);
-        const bridge = r === 0 ? i.monthlySpend * n : (i.monthlySpend * (1 - (1 + r) ** -n)) / r;
+        const bridge = r === 0 ? monthlySpend * n : (monthlySpend * (1 - (1 + r) ** -n)) / r;
         const total = bridge + after / (1 + r) ** n;
         return { gapYears, bridge, after, total };
     }
     /** "Can I stop saving now": does today's balance grow, with no more deposits, to `target` in `years`? */
     function coastCheck(current, annualReturn, years, target) {
-        const f = (1 + annualReturn) ** Math.max(0, years);
-        return { atTarget: current * f, coastNumber: target / f, canStop: current * f >= target };
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const f = (1 + Math.max(-1, finite(annualReturn))) ** Math.max(0, finite(years));
+        const atTarget = finite(current) * f;
+        return {
+            atTarget,
+            coastNumber: f === 0 ? Infinity : finite(target) / f,
+            canStop: atTarget >= finite(target),
+        };
     }
     /** Years to FI at each savings rate, for a given income, current savings, return and withdrawal rate. */
     function yearsBySavingsRate(income, current, annualReturn, withdrawalRate, rates = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {
@@ -3427,27 +3549,72 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
         return { years, perYear, perKm: perYear / c.kmPerYear };
     }
     /**
-     * Like yearsToTarget, with life events and an optional return per year (for Monte Carlo).
-     * shortcut: monthlyChange moves the saving only, not the FI number; upgrade if events should change the target too.
+     * Real return weighted by the household's assets, with each holding's own management fee removed
+     * once. Cash and deposits keep their real value (0%); a home, a car or a business is not invested
+     * for FI; liabilities are ignored. Keeps a single fee from being subtracted in two places.
      */
-    function yearsToTargetWithEvents(current, monthlySaving, annualReturn, target, events, startYear, maxYears = MAX_YEARS) {
+    function weightedRealReturn(assets, baseRealReturn) {
+        const CASH = new Set(["cash", "deposit"]);
+        const PENSION = new Set(["pension"]);
+        const ILLIQUID = new Set(["real_estate", "vehicle", "business"]);
+        let invested = 0;
+        let investedFee = 0;
+        let pension = 0;
+        let pensionFee = 0;
+        for (const asset of assets) {
+            const value = Math.max(0, Number(asset.valueIls) || 0);
+            if (value <= 0 || CASH.has(asset.type) || ILLIQUID.has(asset.type))
+                continue;
+            const fee = Math.max(0, Number(asset.feeBalance) || 0) / 100;
+            if (PENSION.has(asset.type)) {
+                pension += value;
+                pensionFee += value * fee;
+            }
+            else {
+                invested += value;
+                investedFee += value * fee;
+            }
+        }
+        const total = invested + pension;
+        if (total <= 0)
+            return { realReturn: baseRealReturn, weightedFee: 0, weighted: 0 };
+        const investedNet = baseRealReturn - (invested > 0 ? investedFee / invested : 0);
+        const pensionNet = baseRealReturn - (pension > 0 ? pensionFee / pension : 0);
+        return {
+            realReturn: (invested * investedNet + pension * pensionNet) / total,
+            weightedFee: (investedFee + pensionFee) / total,
+            weighted: total,
+        };
+    }
+    /**
+     * Like yearsToTarget, with life events and an optional return per year (for Monte Carlo).
+     * Events move the balance (one-off amount), the monthly saving, and the FI target itself: a birth or
+     * a home purchase raises ongoing spending, so the household does not get a cheaper FI just because
+     * the same saving stream is compared with the old target.
+     */
+    function yearsToTargetWithEvents(current, monthlySaving, annualReturn, target, events, startYear, maxYears = MAX_YEARS, withdrawalRate = 0.04) {
         let balance = current;
+        const rate = withdrawalRate > 0 ? withdrawalRate : 0.04;
         for (let y = 0; y < maxYears; y++) {
             const year = startYear + y;
             const ret = typeof annualReturn === "number" ? annualReturn : annualReturn[y];
             const r = Math.pow(1 + Math.max(-0.99, ret), 1 / 12) - 1;
             let saving = monthlySaving;
+            let targetDelta = 0;
             for (const e of events) {
                 if (e.year === year)
                     balance += e.amount;
-                if (e.year <= year)
+                if (e.year <= year) {
                     saving -= e.monthlyChange;
+                    targetDelta += e.targetChange ?? (e.monthlyChange * 12) / rate;
+                }
             }
-            if (y === 0 && balance >= target)
+            const effectiveTarget = Math.max(0, target + targetDelta);
+            if (y === 0 && balance >= effectiveTarget)
                 return 0;
             for (let m = 1; m <= 12; m++) {
                 balance = balance * (1 + r) + saving;
-                if (balance >= target)
+                if (balance >= effectiveTarget)
                     return y + m / 12;
             }
         }
@@ -3466,7 +3633,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
      * Monte Carlo: yearly returns ~ normal(mean, sd). Chance to reach the target within `years`,
      * and the 10th/50th/90th percentile year (null = not within 100 years).
      */
-    function fiOdds(current, monthlySaving, meanReturn, target, years, events = [], startYear = new Date().getFullYear(), runs = 1000, sd = 0.15, seed = 42) {
+    function fiOdds(current, monthlySaving, meanReturn, target, years, events = [], startYear = new Date().getFullYear(), runs = 1000, sd = 0.15, seed = 42, withdrawalRate = 0.04) {
         const rand = mulberry32(seed);
         const results = [];
         for (let i = 0; i < runs; i++) {
@@ -3474,8 +3641,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
                 const u = 1 - rand();
                 return meanReturn + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
             });
-            results.push(yearsToTargetWithEvents(current, monthlySaving, returns, target, events, startYear) ??
-                Infinity);
+            results.push(yearsToTargetWithEvents(current, monthlySaving, returns, target, events, startYear, MAX_YEARS, withdrawalRate) ?? Infinity);
         }
         results.sort((a, b) => a - b);
         const at = (q) => {
@@ -3528,7 +3694,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
      */
     function annuityVsLump(i) {
         const annuity = i.factor > 0 ? i.balance / i.factor : 0;
-        const lumpNet = i.balance * (1 - Math.min(100, i.lumpTaxPct) / 100);
+        const taxPct = Number.isFinite(i.lumpTaxPct) ? Math.min(100, Math.max(0, i.lumpTaxPct)) : 0;
+        const lumpNet = i.balance * (1 - taxPct / 100);
         const months = Math.min(1200, Math.max(0, Math.round((i.untilAge - i.age) * 12)));
         const lumpMonthly = drawdown(lumpNet, (1 + i.returnPct / 100) ** (1 / 12) - 1, months);
         const breakEvenAge = annuity > 0 ? i.age + lumpNet / annuity / 12 : null;
@@ -3546,7 +3713,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
         const net = i.amount - taxNow;
         const growth = (1 + i.returnPct / 100) ** Math.min(100, Math.max(0, i.yearsToRetire));
         const keep = i.amount * growth;
-        const invested = net + (net * growth - net) * (1 - tools_2.CAPITAL_GAINS_TAX);
+        const gain = net * growth - net;
+        const invested = net + gain - Math.max(0, gain) * tools_2.CAPITAL_GAINS_TAX;
         return { exempt, taxNow, net, keep, withdrawInvested: invested, lost: keep - invested };
     }
     /**

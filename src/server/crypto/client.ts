@@ -3,6 +3,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { currencyInfo } from "@/lib/currencies";
 import { redact } from "@/server/lib/redact";
+import { finiteOrZero } from "@/lib/finite";
 
 /**
  * Read-only balances from Coinbase, Binance and Kraken. A key with withdrawal permission is refused
@@ -47,7 +48,7 @@ const record = (value: unknown): Record<string, unknown> =>
   value != null && typeof value === "object" ? (value as Record<string, unknown>) : {};
 const num = (value: unknown): number => {
   const n = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(n) ? n : 0;
+  return finiteOrZero(n);
 };
 const hmac = (algorithm: string, secret: string | Buffer, value: string): string =>
   crypto.createHmac(algorithm, secret).update(value).digest("hex");

@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { shekels } from "@/lib/money";
 import { reserveDuty } from "@/lib/reserve-duty";
+import { positiveOrZero } from "@/lib/finite";
 
 const number = (value: string) => {
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+  return positiveOrZero(parsed);
 };
 
 export default function ReserveDutyPage() {

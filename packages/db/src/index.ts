@@ -114,6 +114,7 @@ export {
   previewRule,
   RuleError,
   undoRuleApplication,
+  updateRule,
   type ExcludedMerchant,
   type NewRule,
   type RuleFailure,

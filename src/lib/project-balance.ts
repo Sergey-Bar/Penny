@@ -1,4 +1,6 @@
 /** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
+
+import { finiteOrZero as finite } from "./finite";
 export function projectBalance(
   balance: number,
   monthlyDeposit: number,
@@ -7,7 +9,6 @@ export function projectBalance(
   feeDepositPct: number,
   feeBalancePct: number,
 ): number {
-  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
   const rate = Math.max(-1, finite(grossReturn) - finite(feeBalancePct) / 100);
   const monthly = Math.pow(1 + rate, 1 / 12) - 1;
   const depositFee = Math.min(100, Math.max(0, finite(feeDepositPct)));

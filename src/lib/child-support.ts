@@ -2,6 +2,8 @@
  * Child-support arithmetic. The user enters the base amount and the annual indexation they were
  * told to apply; Penny compounds it and shows expected versus paid. It is not a legal calculation.
  */
+
+import { finiteOrZero, positiveOrZero } from "./finite";
 function monthsBetween(start: string, through: string): number {
   const [sy, sm, sd = 1] = start.split("-").map(Number);
   const [ty, tm, td = 1] = through.split("-").map(Number);
@@ -12,9 +14,9 @@ function monthsBetween(start: string, through: string): number {
 
 /** The monthly amount after whole years of indexation, from the start date through the month. */
 function indexedMonthly(base: number, annualPct: number, yearsElapsed: number): number {
-  const baseValue = Number.isFinite(base) ? Math.max(0, base) : 0;
-  const pct = Number.isFinite(annualPct) ? Math.max(0, annualPct) : 0;
-  const years = Number.isFinite(yearsElapsed) ? Math.max(0, yearsElapsed) : 0;
+  const baseValue = positiveOrZero(base);
+  const pct = positiveOrZero(annualPct);
+  const years = positiveOrZero(yearsElapsed);
   const value = baseValue * (1 + pct / 100) ** years;
   return Math.round(value * 100) / 100;
 }
@@ -42,10 +44,7 @@ export function supportSchedule(input: {
   }
   const paid = input.payments
     .filter((payment) => payment.paidAt <= input.throughDate)
-    .reduce(
-      (sum, payment) => sum + Math.max(0, Number.isFinite(payment.amount) ? payment.amount : 0),
-      0,
-    );
+    .reduce((sum, payment) => sum + Math.max(0, finiteOrZero(payment.amount)), 0);
   const yearsElapsed = months > 0 ? Math.floor((months - 1) / 12) : 0;
   const round = (value: number) => Math.round(value * 100) / 100;
   return {

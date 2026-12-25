@@ -3,6 +3,8 @@
  * refinance comparison. It only calculates; it never recommends a loan, a settlement or a card.
  */
 
+import { positiveOrZero as positive } from "./finite";
+
 export type DebtKind = "card" | "overdraft" | "installment" | "loan" | "mortgage";
 export type DebtState = "current" | "default" | "settlement";
 
@@ -39,8 +41,6 @@ export interface DebtSummary {
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number | null | undefined) =>
-  Number.isFinite(value) && (value as number) > 0 ? (value as number) : 0;
 
 /** Balance-weighted APR across every debt with a balance. */
 export function weightedApr(debts: Debt[]): number {

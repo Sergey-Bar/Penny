@@ -12,4 +12,14 @@ describe("parseRuleBody", () => {
       ).toBeNull();
     }
   });
+
+  it("requires a positive safe id in the setCategory action too", () => {
+    const conditions = [{ field: "merchant", op: "contains", value: "x" }];
+    expect(parseRuleBody({ conditions, actions: { setCategory: 7 } })?.actions).toMatchObject({
+      setCategory: 7,
+    });
+    for (const setCategory of [-1, 0, 1.5, 2 ** 53, "7"]) {
+      expect(parseRuleBody({ conditions, actions: { setCategory } })).toBeNull();
+    }
+  });
 });

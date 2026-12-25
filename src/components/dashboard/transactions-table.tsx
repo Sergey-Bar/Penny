@@ -54,6 +54,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
     edit,
     categories,
     days,
+    dayNet,
     dayHeading,
     totalPages,
     page,
@@ -225,9 +226,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
             <div className="[&>[data-slot=table-container]]:overflow-x-clip">
               <Table>
                 {days.map((day) => {
-                  const net = day.items
-                    .filter((x) => !x.isExcluded && x.kind !== "transfer")
-                    .reduce((s, x) => s + x.chargedAmount, 0);
+                  const net = dayNet(day);
                   return (
                     <TableBody key={day.date || "all"} className="[&_tr]:border-0">
                       {day.date && (

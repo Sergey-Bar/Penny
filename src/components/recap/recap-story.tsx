@@ -10,7 +10,7 @@ import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { getRecap } from "@/lib/api";
 import type { MonthRecap, YearRecap } from "@/lib/recap";
-import { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey } from "@/lib/finance-period";
+import { activeBudgetPeriodOf, budgetMonthByKey, shiftBudgetMonthKey } from "@/lib/finance-period";
 import { usePlan } from "@/hooks/use-plan";
 import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
@@ -38,8 +38,9 @@ export function RecapStory() {
   // Month keys and their dates are the household's periods, so the picker offers the same range
   // the recap and budgets use, and defaults to the last complete period.
   const { plan, loaded: planLoaded, failed: planFailed } = usePlan();
-  const startDay = plan.monthStartDay;
-  const currentKey = budgetMonthRange(startDay, today).key;
+  const active = activeBudgetPeriodOf(plan, today);
+  const startDay = active.schedule.anchorDay;
+  const currentKey = active.period.key;
   const month = params.get("month") ?? shiftBudgetMonthKey(currentKey, -1);
   const periods = Array.from({ length: 13 }, (_, i) =>
     budgetMonthByKey(startDay, shiftBudgetMonthKey(currentKey, -i)),

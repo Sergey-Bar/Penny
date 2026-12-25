@@ -81,8 +81,9 @@ export interface ProviderResult {
 
 /**
  * The longest one connection may take. The scrapers time out single pages, not a whole run, and one
- * that hangs would hold the sync lock and every connection queued behind it.
- * shortcut: the hung scrape is abandoned, not cancelled; pass an AbortSignal down if browsers pile up.
+ * that hangs would hold the sync lock and every connection queued behind it. When the deadline hits,
+ * the run is aborted: an isolated worker and its Chromium tree are killed, and an in-process
+ * scraper is asked to close its browser.
  */
 const PROVIDER_DEADLINE_MS = 10 * 60_000;
 
@@ -122,6 +123,7 @@ interface RunScrapeArgs {
   syncRunId: number;
   manualTwoFactor: boolean;
   send: SyncEventSender;
+  signal?: AbortSignal;
 }
 
 export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> {
@@ -135,6 +137,7 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     syncRunId,
     manualTwoFactor,
     send,
+    signal,
   } = args;
 
   if (supportsProgrammaticTwoFactor(provider)) {
@@ -240,6 +243,7 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     startDate,
     manualTwoFactor,
     workspaceShowBrowser: getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
+    signal,
   });
 }
 
@@ -348,6 +352,7 @@ async function syncOneCredential(
     const manualTwoFactor = getRequiresManualTwoFactor(workspaceId, meta.id);
 
     let result: ScrapeResult;
+    const abort = new AbortController();
     try {
       inFlight.add(meta.id);
       const scrape = runScrapeForProvider({
@@ -360,13 +365,22 @@ async function syncOneCredential(
         syncRunId,
         manualTwoFactor,
         send,
+        signal: abort.signal,
       }).finally(() => inFlight.delete(meta.id));
-      result = await withDeadline(scrape, PROVIDER_DEADLINE_MS, () => ({
-        success: false,
-        accounts: [],
-        errorMessage: SYNC_ERRORS.timeout,
-        retryable: true,
-      }));
+      result = await withDeadline(
+        scrape,
+        PROVIDER_DEADLINE_MS,
+        () => {
+          abort.abort();
+          return {
+            success: false,
+            accounts: [],
+            errorMessage: SYNC_ERRORS.timeout,
+            retryable: true,
+          };
+        },
+        () => abort.abort(),
+      );
     } finally {
       cancelOtpRequest(syncRunId, "Scrape completed");
     }
@@ -713,9 +727,9 @@ export async function runAllWorkspaces(
   const release = options.lockHeld ? null : tryAcquireSync(kind);
   if (!options.lockHeld && !release) throw new SyncBusyError();
   const send = onEvent ?? NOOP_SEND;
-  markSyncStart(kind);
   const since = new Date().toISOString().slice(0, 19).replace("T", " ");
   try {
+    markSyncStart(kind);
     const workspaceIds = listAllWorkspaceIds();
     const summaries: WorkspaceSummary[] = [];
     for (const workspaceId of workspaceIds) {
@@ -746,7 +760,10 @@ export async function runAllWorkspaces(
       .catch((err) => logError("bot/spend-feedback", err));
     return summaries;
   } finally {
-    markSyncEnd();
-    release?.();
+    try {
+      markSyncEnd();
+    } finally {
+      release?.();
+    }
   }
 }

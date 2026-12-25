@@ -3,9 +3,9 @@
  * sinking fund. These functions calculate and decide when to speak; they never move money.
  */
 import { isWithinQuietHours } from "./quiet-hours";
+import { finiteOrZero, positiveOrZero as positive } from "./finite";
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 export interface SafeToSpendInput {
   budget: number;
@@ -54,7 +54,7 @@ export function rolloverBalance(input: {
   rule: RolloverRule;
 }): number {
   const previous = input.previousRollover ?? 0;
-  const carried = Number.isFinite(previous) ? previous : 0;
+  const carried = finiteOrZero(previous);
   const difference = round2(positive(input.budget) + carried - positive(input.spent));
   if (input.rule === "none") return 0;
   if (input.rule === "positive") return round2(Math.max(0, difference));

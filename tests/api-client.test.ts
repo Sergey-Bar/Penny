@@ -37,6 +37,22 @@ const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const file = new File(["data"], "statement.csv", { type: "text/csv" });
 
 const invocations: Record<string, () => unknown> = {
+  updateAccountCardCycle: () =>
+    api.updateAccountCardCycle(1, { cardChargeDay: 10, cardPostingDays: 0 }),
+  getTransferDestinations: () => api.getTransferDestinations(),
+  createTransferDestination: () => api.createTransferDestination({ name: "x" }),
+  deleteTransferDestination: () => api.deleteTransferDestination(1),
+  markTransactionDestination: () => api.markTransactionDestination(1, null),
+  undoTransactionDestination: () => api.undoTransactionDestination("x"),
+  getWithholding: () => api.getWithholding(),
+  saveWithholding: () => api.saveWithholding([]),
+  getWatchOnlyWallets: () => api.getWatchOnlyWallets(),
+  addWatchOnlyWallet: () =>
+    api.addWatchOnlyWallet({ label: "x", network: "bitcoin", address: "x" }),
+  deleteWatchOnlyWallet: () => api.deleteWatchOnlyWallet(1),
+  syncWatchOnlyWallet: () => api.syncWatchOnlyWallet(1),
+  getPropertyComparables: () => api.getPropertyComparables(),
+  savePropertyComparables: () => api.savePropertyComparables([]),
   listProfiles: () => api.listProfiles(),
   saveProfile: () => api.saveProfile(null, "Name"),
   deleteProfile: () => api.deleteProfile(1),

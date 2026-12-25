@@ -2,6 +2,8 @@
  * A dry-run two-household budget. It is deliberately arithmetic: incomes, shared costs, personal
  * costs and child support. It does not decide custody, rights or what a court would order.
  */
+
+import { positiveOrZero as nonNegative } from "./finite";
 export interface TwoHouseholdInput {
   incomeA: number;
   incomeB: number;
@@ -32,7 +34,6 @@ export interface TwoHouseholdResult {
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const nonNegative = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
 export function modelTwoHouseholds(input: TwoHouseholdInput): TwoHouseholdResult {
   const incomeA = nonNegative(input.incomeA);

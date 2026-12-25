@@ -5,10 +5,10 @@ import type { Account, AccountBalanceRow } from "@/lib/types";
 import { upsertBalance, type BalanceSource } from "./balance-upsert";
 
 const ACCOUNT_COLUMNS =
-  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, created_at as createdAt, updated_at as updatedAt";
+  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, card_charge_day as cardChargeDay, card_posting_days as cardPostingDays, created_at as createdAt, updated_at as updatedAt";
 
 const ACCOUNT_COLUMNS_A =
-  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.ownership_share_pct as ownershipSharePct, a.origin, a.created_at as createdAt, a.updated_at as updatedAt";
+  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.ownership_share_pct as ownershipSharePct, a.origin, a.card_charge_day as cardChargeDay, a.card_posting_days as cardPostingDays, a.created_at as createdAt, a.updated_at as updatedAt";
 
 const CARD_PROVIDERS = new Set(["isracard", "cal", "max", "amex", "beyahadBishvilha", "behatsdaa"]);
 const MANUAL_PROVIDERS = new Set(["cash", "manual"]);
@@ -456,6 +456,44 @@ export function markAccountSynced(workspaceId: number, accountId: number): void 
 }
 
 /** Sets the household share and origin on an existing account (bank, card or manual). */
+/** Stored billing cycle per card account number; cards without one keep the learned/legacy fallback. */
+export function listCardCycles(
+  workspaceId: number,
+): Map<string, { chargeDay: number; postingDays: number }> {
+  const rows = getDb()
+    .prepare(
+      `SELECT number, card_charge_day as chargeDay, card_posting_days as postingDays
+         FROM accounts
+        WHERE workspace_id = ? AND card_charge_day IS NOT NULL`,
+    )
+    .all(workspaceId) as { number: string; chargeDay: number; postingDays: number }[];
+  return new Map(
+    rows.map((row) => [
+      row.number,
+      { chargeDay: Number(row.chargeDay), postingDays: Number(row.postingDays) || 0 },
+    ]),
+  );
+}
+
+export function updateAccountCardCycle(
+  workspaceId: number,
+  id: number,
+  chargeDay: number | null,
+  postingDays: number,
+): boolean {
+  if (chargeDay != null && (!Number.isInteger(chargeDay) || chargeDay < 1 || chargeDay > 28))
+    return false;
+  if (!Number.isInteger(postingDays) || postingDays < 0 || postingDays > 30) return false;
+  return (
+    getDb()
+      .prepare(
+        `UPDATE accounts SET card_charge_day = ?, card_posting_days = ?, updated_at = datetime('now')
+         WHERE workspace_id = ? AND id = ?`,
+      )
+      .run(chargeDay, postingDays, workspaceId, id).changes > 0
+  );
+}
+
 export function updateAccountOwnership(
   workspaceId: number,
   id: number,

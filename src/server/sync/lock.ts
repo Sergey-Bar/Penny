@@ -76,6 +76,11 @@ export function tryAcquireSync(kind: SyncLockKind, ttlSeconds = TTL_SECONDS): Sy
   const owner = `sync:${kind}:${process.pid}:${randomUUID()}`;
   /* v8 ignore next -- another process can take the lock between isSyncRunning and here */
   if (!acquireLock(LOCK_NAME, owner, ttl, { kind, pid: process.pid })) return null;
+  // Close the race with a per-credential run that passed its check just before we inserted.
+  if (hasLiveCredentialLock()) {
+    releaseLock(LOCK_NAME, owner);
+    return null;
+  }
   let released = false;
   const stopHeartbeat = autoHeartbeat(LOCK_NAME, owner, ttl);
   const lease = (() => {
@@ -103,6 +108,11 @@ export function tryAcquireCredentialSync(
   const name = credentialLockName(credentialId);
   const owner = `${name}:${kind}:${process.pid}:${randomUUID()}`;
   if (!acquireLock(name, owner, ttl, { kind, credentialId, pid: process.pid })) return null;
+  // A full sync may have taken the global lock between our check and insert.
+  if (isLockHeld(LOCK_NAME)) {
+    releaseLock(name, owner);
+    return null;
+  }
   let released = false;
   const stopHeartbeat = autoHeartbeat(name, owner, ttl);
   const lease = (() => {

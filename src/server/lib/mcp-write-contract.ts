@@ -1,4 +1,5 @@
 import { isISODate } from "@/lib/finance-period";
+import { finiteNumber as numberValue } from "@/lib/finite";
 
 /**
  * Pure contract for the five opt-in MCP draft tools. Kept free of database imports so the v2.2
@@ -22,15 +23,6 @@ export const MCP_WRITE_TOOLS: readonly McpWriteTool[] = [
 export function isMcpWriteTool(value: unknown): value is McpWriteTool {
   return typeof value === "string" && (MCP_WRITE_TOOLS as readonly string[]).includes(value);
 }
-
-const numberValue = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
 
 const positiveInt = (value: unknown) => {
   const number = numberValue(value);

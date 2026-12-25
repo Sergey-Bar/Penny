@@ -3,7 +3,7 @@
 Generated from `src/server/db/migrations/*.sql` by `npm run docs:schema`. Do not edit by hand;
 run the command after a migration. The migrations win on any difference.
 
-120 table(s).
+126 table(s).
 
 ## Index
 
@@ -16,7 +16,8 @@ run the command after a migration. The migrations win on any difference.
 | `account_aliases` | 4 | 2 |
 | `account_balances` | 9 | 2 |
 | `account_shares` | 6 | 2 |
-| `accounts` | 13 | 1 |
+| `accounts` | 15 | 1 |
+| `api_tokens` | 9 | 1 |
 | `app_users` | 11 | 0 |
 | `asset_snapshots` | 6 | 1 |
 | `assets` | 31 | 1 |
@@ -103,13 +104,14 @@ run the command after a migration. The migrations win on any difference.
 | `reconcile_dismissed` | 4 | 1 |
 | `reconcile_undo` | 4 | 1 |
 | `resource_snapshots` | 10 | 1 |
-| `rules` | 8 | 2 |
+| `rules` | 14 | 2 |
 | `runtime_locks` | 6 | 0 |
 | `savings_done` | 4 | 1 |
 | `settings` | 3 | 0 |
 | `settle_entries` | 6 | 1 |
 | `sheet_import_rows` | 2 | 1 |
 | `sheet_imports` | 5 | 1 |
+| `sms_proposals` | 5 | 1 |
 | `sync_runs` | 15 | 2 |
 | `synced_preferences` | 6 | 1 |
 | `tax_dividends` | 9 | 2 |
@@ -121,10 +123,14 @@ run the command after a migration. The migrations win on any difference.
 | `transaction_receipts` | 8 | 1 |
 | `transaction_tags` | 3 | 2 |
 | `transaction_tasks` | 4 | 2 |
-| `transactions` | 54 | 7 |
+| `transactions` | 55 | 7 |
+| `transfer_destinations` | 9 | 2 |
 | `two_factor_challenges` | 6 | 1 |
 | `user_sessions` | 7 | 1 |
 | `vault_documents` | 14 | 1 |
+| `watch_only_wallets` | 10 | 1 |
+| `webhook_deliveries` | 11 | 2 |
+| `webhook_endpoints` | 7 | 1 |
 | `workspace_member_links` | 3 | 2 |
 | `workspace_members` | 3 | 2 |
 | `workspace_settings` | 4 | 1 |
@@ -230,6 +236,26 @@ Foreign keys:
 | `updated_at` | TEXT | no | `datetime('now')` | - |
 | `ownership_share_pct` | REAL | no | `100` | - |
 | `origin` | TEXT | no | `'self'` | - |
+| `card_charge_day` | INTEGER | yes | - | - |
+| `card_posting_days` | INTEGER | no | `0` | - |
+
+Foreign keys:
+
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## api_tokens
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `name` | TEXT | no | - | - |
+| `token_hash` | TEXT | no | - | - |
+| `token_prefix` | TEXT | no | - | - |
+| `scopes_json` | TEXT | no | - | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
+| `last_used_at` | TEXT | yes | - | - |
+| `revoked_at` | TEXT | yes | - | - |
 
 Foreign keys:
 
@@ -1793,11 +1819,17 @@ Foreign keys:
 | --- | --- | --- | --- | --- |
 | `id` | INTEGER | yes | - | yes |
 | `workspace_id` | INTEGER | no | - | - |
-| `field` | TEXT | no | - | - |
-| `op` | TEXT | no | - | - |
-| `value` | TEXT | no | - | - |
+| `field` | TEXT | yes | - | - |
+| `op` | TEXT | yes | - | - |
+| `value` | TEXT | yes | - | - |
 | `category_id` | INTEGER | yes | - | - |
 | `kind` | TEXT | yes | - | - |
+| `conditions_json` | TEXT | yes | - | - |
+| `actions_json` | TEXT | yes | - | - |
+| `match_mode` | TEXT | no | `'all'` | - |
+| `stop_on_match` | INTEGER | no | `1` | - |
+| `priority` | INTEGER | no | `0` | - |
+| `enabled` | INTEGER | no | `1` | - |
 | `created_at` | TEXT | no | `datetime('now')` | - |
 
 Foreign keys:
@@ -1872,6 +1904,20 @@ Foreign keys:
 | `created_at` | TEXT | no | `datetime('now')` | - |
 | `added` | INTEGER | no | `0` | - |
 | `skipped` | INTEGER | no | `0` | - |
+
+Foreign keys:
+
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## sms_proposals
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `key` | TEXT | no | - | - |
+| `workspace_id` | INTEGER | yes | - | - |
+| `payload_json` | TEXT | no | - | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
 
 Foreign keys:
 
@@ -2128,6 +2174,7 @@ Foreign keys:
 | `payee_id` | INTEGER | yes | - | - |
 | `deleted_at` | TEXT | yes | - | - |
 | `description_source` | TEXT | no | `'bank'` | - |
+| `destination_id` | INTEGER | yes | - | - |
 
 Foreign keys:
 
@@ -2137,6 +2184,25 @@ Foreign keys:
 - `credential_id` → `bank_credentials.id` (on delete SET NULL, on update NO ACTION)
 - `sync_run_id` → `sync_runs.id` (on delete NO ACTION, on update NO ACTION)
 - `category_id` → `categories.id` (on delete NO ACTION, on update NO ACTION)
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## transfer_destinations
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `name` | TEXT | no | - | - |
+| `kind` | TEXT | no | `'person'` | - |
+| `tracked` | INTEGER | no | `0` | - |
+| `asset_id` | INTEGER | yes | - | - |
+| `archived` | INTEGER | no | `0` | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
+| `updated_at` | TEXT | no | `datetime('now')` | - |
+
+Foreign keys:
+
+- `asset_id` → `assets.id` (on delete SET NULL, on update NO ACTION)
 - `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
 
 ## two_factor_challenges
@@ -2188,6 +2254,62 @@ Foreign keys:
 | `owner` | TEXT | yes | - | - |
 | `linked_type` | TEXT | yes | - | - |
 | `linked_id` | INTEGER | yes | - | - |
+
+Foreign keys:
+
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## watch_only_wallets
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `label` | TEXT | no | - | - |
+| `network` | TEXT | no | - | - |
+| `address` | TEXT | no | - | - |
+| `balance` | REAL | yes | - | - |
+| `price_usd` | REAL | yes | - | - |
+| `value_usd` | REAL | yes | - | - |
+| `cached_at` | TEXT | yes | - | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
+
+Foreign keys:
+
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## webhook_deliveries
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `endpoint_id` | INTEGER | no | - | - |
+| `event` | TEXT | no | - | - |
+| `payload_json` | TEXT | no | - | - |
+| `status` | TEXT | no | `'pending'` | - |
+| `attempts` | INTEGER | no | `0` | - |
+| `next_attempt_at` | TEXT | no | `datetime('now')` | - |
+| `last_error` | TEXT | yes | - | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
+| `delivered_at` | TEXT | yes | - | - |
+
+Foreign keys:
+
+- `endpoint_id` → `webhook_endpoints.id` (on delete CASCADE, on update NO ACTION)
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## webhook_endpoints
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `url` | TEXT | no | - | - |
+| `secret` | TEXT | no | - | - |
+| `events_json` | TEXT | no | - | - |
+| `active` | INTEGER | no | `1` | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
 
 Foreign keys:
 

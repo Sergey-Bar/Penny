@@ -5,10 +5,8 @@ import { normalizeMerchant } from "@penny/core/merchant-normalize";
 import { DomainError, withWorkspace, type SqlClient, type SqlValue } from "../client";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const num = (raw: unknown): number =>
-  typeof raw === "number" ? raw : Number(raw ?? 0);
-const numOrNull = (raw: unknown): number | null =>
-  raw == null || raw === "" ? null : Number(raw);
+const num = (raw: unknown): number => (typeof raw === "number" ? raw : Number(raw ?? 0));
+const numOrNull = (raw: unknown): number | null => (raw == null || raw === "" ? null : Number(raw));
 const bool = (raw: unknown): boolean => raw === true || raw === 1 || raw === "1";
 const isoDay = (raw: unknown): string => String(raw ?? "").slice(0, 10);
 
@@ -157,6 +155,7 @@ export interface LegacyTransaction {
   syncRunId: number;
   kind: "expense" | "income" | "transfer";
   businessSharePct: number;
+  destinationId: number | null;
   needsReview: boolean;
   isExcluded: boolean;
   createdAt: string;
@@ -195,6 +194,7 @@ interface LegacyTransactionDbRow extends Record<string, unknown> {
   sync_run_id: string;
   kind: string;
   business_share_pct: number | null;
+  destination_id: string | null;
   needs_review: boolean;
   is_excluded: boolean;
   created_at: string;
@@ -220,7 +220,7 @@ const LEGACY_TXN_SELECT = `
          t.installment_total, t.category_id::text AS category_id, t.category_source,
          t.category_origin, t.category_confidence::text AS category_confidence,
          t.ai_confidence, t.provider, t.credential_id::text AS credential_id,
-         t.sync_run_id::text AS sync_run_id, t.kind, t.business_share_pct, t.needs_review,
+         t.sync_run_id::text AS sync_run_id, t.kind, t.business_share_pct, t.destination_id::text AS destination_id, t.needs_review,
          t.is_excluded, t.created_at, t.updated_at,
          t.owner, c.name AS category_name, c.color AS category_color, bc.label AS account_label,
          (SELECT jsonb_agg(jsonb_build_object('categoryId', a.category_id, 'amount', a.amount_cents / 100.0) ORDER BY a.position)
@@ -275,6 +275,7 @@ function mapLegacyTransaction(row: LegacyTransactionDbRow): LegacyTransaction {
     syncRunId: Number(row.sync_run_id),
     kind: row.kind as "expense" | "income" | "transfer",
     businessSharePct: row.business_share_pct ?? 0,
+    destinationId: row.destination_id == null ? null : Number(row.destination_id),
     needsReview: bool(row.needs_review),
     isExcluded: bool(row.is_excluded),
     createdAt: timestamp(row.created_at),
@@ -344,12 +345,11 @@ export async function queryTransactions(
     if (kind === "income") conditions.push("t.kind = 'income'");
     else if (kind === "expense") conditions.push("t.kind = 'expense'");
     if (params.provider) add("t.provider = $?", params.provider);
-    const credentialIds =
-      params.credentialIds?.length
-        ? params.credentialIds
-        : params.credentialId != null
-          ? [params.credentialId]
-          : undefined;
+    const credentialIds = params.credentialIds?.length
+      ? params.credentialIds
+      : params.credentialId != null
+        ? [params.credentialId]
+        : undefined;
     if (credentialIds?.length) addList("t.credential_id", credentialIds);
     if (params.needsReview) {
       conditions.push(
@@ -903,15 +903,10 @@ export async function ensureCategory(
       ],
     );
     if (!inserted) throw new Error("Unable to create the category");
-    await audit(
-      tx,
-      workspaceId,
-      "category.create",
-      "categories",
-      inserted.id,
-      null,
-      { name: input.name.trim(), kind: input.kind ?? "expense" },
-    );
+    await audit(tx, workspaceId, "category.create", "categories", inserted.id, null, {
+      name: input.name.trim(),
+      kind: input.kind ?? "expense",
+    });
     const category = (await listLegacyCategories(client, workspaceId)).find(
       (row) => row.id === Number(inserted?.id),
     );
@@ -965,15 +960,9 @@ export async function batchUpdateCategories(
       );
       if ((result.rowCount ?? 0) > 0) {
         applied += 1;
-        await audit(
-          tx,
-          workspaceId,
-          "transaction.category.ai",
-          "transactions",
-          update.id,
-          null,
-          { categoryId: update.categoryId },
-        );
+        await audit(tx, workspaceId, "transaction.category.ai", "transactions", update.id, null, {
+          categoryId: update.categoryId,
+        });
       }
     }
     return applied;
@@ -1450,7 +1439,12 @@ export interface TagRow {
 
 export async function getTagRows(client: SqlClient, workspaceId: string): Promise<TagRow[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
-    const rows = await tx.all<{ tag: string; amount: string; date: string; category: string | null }>(
+    const rows = await tx.all<{
+      tag: string;
+      amount: string;
+      date: string;
+      category: string | null;
+    }>(
       `SELECT tt.tag, t.personal_amount::text AS amount, to_char(t.date, 'YYYY-MM-DD') AS date,
               c.name AS category
          FROM transaction_tags tt
@@ -1481,7 +1475,11 @@ export async function getOwnerRows(
   to: string,
 ): Promise<OwnerRowData[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
-    const rows = await tx.all<{ amount: string | null; owner: string | null; accountNumber: string }>(
+    const rows = await tx.all<{
+      amount: string | null;
+      owner: string | null;
+      accountNumber: string;
+    }>(
       `SELECT SUM(spend)::text AS amount, owner, account_number AS "accountNumber"
          FROM v_spend_rows
         WHERE workspace_id = $1 AND date >= $2::date AND date <= $3::date
@@ -1696,7 +1694,11 @@ export async function listDeletedTransactions(
         ORDER BY deleted_at DESC, id DESC LIMIT $2`,
       [workspaceId, limit],
     );
-    return rows.map((row) => ({ ...row, id: Number(row.id), chargedAmount: num(row.chargedAmount) }));
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      chargedAmount: num(row.chargedAmount),
+    }));
   });
 }
 
@@ -1967,7 +1969,12 @@ export async function updateTransactionFields(
   await withWorkspace(client, workspaceId, async (tx) => {
     if (!body || typeof body !== "object" || Array.isArray(body))
       throw new DomainError("Invalid transaction", "invalid_request", 400);
-    const row = await tx.get<{ id: string; provider: string; kind: string; account_number: string }>(
+    const row = await tx.get<{
+      id: string;
+      provider: string;
+      kind: string;
+      account_number: string;
+    }>(
       `SELECT id::text AS id, provider, kind, account_number
          FROM transactions WHERE workspace_id = $1 AND id = $2`,
       [workspaceId, id],
@@ -2028,11 +2035,13 @@ export async function updateTransactionFields(
       let credential: string | null = null;
       if (fields.account !== "cash") {
         credential =
-          (await tx.get<{ c: string | null }>(
-            `SELECT credential_id::text AS c FROM transactions
+          (
+            await tx.get<{ c: string | null }>(
+              `SELECT credential_id::text AS c FROM transactions
               WHERE workspace_id = $1 AND account_number = $2 AND credential_id IS NOT NULL LIMIT 1`,
-            [workspaceId, fields.account],
-          ))?.c ?? null;
+              [workspaceId, fields.account],
+            )
+          )?.c ?? null;
       }
       put("credential_id", credential);
     }
@@ -2495,7 +2504,9 @@ export async function editTransactions(
           snap.row.needs_review,
         ],
       );
-      await tx.query("DELETE FROM transaction_allocations WHERE transaction_id = $1", [snap.row.id]);
+      await tx.query("DELETE FROM transaction_allocations WHERE transaction_id = $1", [
+        snap.row.id,
+      ]);
       for (const part of snap.parts) {
         await tx.query(
           `INSERT INTO transaction_allocations (transaction_id, position, category_id, amount_cents)
@@ -2538,7 +2549,8 @@ export async function editTransactions(
           "SELECT id::text AS id FROM categories WHERE workspace_id = $1 AND id = $2",
           [workspaceId, id],
         );
-        if (!exists) throw new DomainError("A category was removed since this edit", "conflict", 409);
+        if (!exists)
+          throw new DomainError("A category was removed since this edit", "conflict", 409);
       }
       for (const item of before.rows) await restoreRow(item);
       for (const memory of before.memories) {
@@ -2670,7 +2682,11 @@ export async function editTransactions(
               SET category_id = $3, category_source = 'user', category_origin = 'user',
                   needs_review = false, updated_at = now(), version = version + 1
             WHERE workspace_id = $1 AND id = $2`,
-          [workspaceId, Number(row.id), typeof input.categoryId === "number" ? input.categoryId : null],
+          [
+            workspaceId,
+            Number(row.id),
+            typeof input.categoryId === "number" ? input.categoryId : null,
+          ],
         );
       }
       if (keys.length) {
@@ -2683,7 +2699,12 @@ export async function editTransactions(
              ON CONFLICT (workspace_id, merchant_key) DO UPDATE SET
                category_id = EXCLUDED.category_id, kind = EXCLUDED.kind, source = 'user',
                updated_at = now()`,
-            [workspaceId, key, typeof input.categoryId === "number" ? input.categoryId : null, String(row.kind)],
+            [
+              workspaceId,
+              key,
+              typeof input.categoryId === "number" ? input.categoryId : null,
+              String(row.kind),
+            ],
           );
         }
       }
@@ -2695,7 +2716,9 @@ export async function editTransactions(
        VALUES ($1, $2, $3, $4)`,
       [workspaceId, token, JSON.stringify(before), JSON.stringify(after)],
     );
-    await tx.query("DELETE FROM transaction_edit_history WHERE created_at < now() - interval '1 day'");
+    await tx.query(
+      "DELETE FROM transaction_edit_history WHERE created_at < now() - interval '1 day'",
+    );
     await audit(tx, workspaceId, "transaction.edit", "transactions", ids.join(","), null, {
       ids,
       categoryId: input.categoryId ?? null,

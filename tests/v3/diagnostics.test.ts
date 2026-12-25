@@ -73,10 +73,10 @@ describe("v3 diagnostics", () => {
     const bundle = await collectDiagnostics(client, "1", { version: "test", actor: "tester" });
     expect(bundle.format).toBe("penny-diagnostics-v1");
     expect(bundle.schema).toMatchObject({
-      migrations: 23,
-      tables: 141,
-      policies: 118,
-      lastMigration: "0023_pip_locales.sql",
+      migrations: 31,
+      tables: 147,
+      policies: 124,
+      lastMigration: "0031_transactions_external_flow.sql",
     });
     expect(bundle.schema.rlsTables).toBeGreaterThan(0);
     expect(bundle.schema.forcedRlsTables).toBeGreaterThan(0);
@@ -114,6 +114,6 @@ describe("v3 diagnostics", () => {
     expect(response.headers.get("content-disposition")).toContain("penny-diagnostics-");
     const body = (await response.json()) as { format: string; schema: { migrations: number } };
     expect(body.format).toBe("penny-diagnostics-v1");
-    expect(body.schema.migrations).toBe(23);
+    expect(body.schema.migrations).toBe(31);
   });
 });

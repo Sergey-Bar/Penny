@@ -5,9 +5,9 @@
  */
 import { addMonths as addCalendarMonths } from "./dates";
 import { IL } from "./il-defaults";
+import { positiveOrZero as positive } from "./finite";
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 // ---- Child plan ----
 

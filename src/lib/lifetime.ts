@@ -55,6 +55,8 @@ export interface LifetimeBalances {
   pensionDepositYearly: number;
   /** Weighted yearly fee on the pension balance, as a fraction. */
   pensionFee: number;
+  /** Weighted yearly fee on invested (non-pension) assets, as a fraction. */
+  investedFee: number;
   debts: LifetimeDebt[];
   /** A home, a car or a business: counted as wealth, never as spending money. */
   illiquid: number;
@@ -77,6 +79,7 @@ export function lifetimeBalances(assets: LifetimeAssetInput[]): LifetimeBalances
   let pension = 0;
   let pensionDepositYearly = 0;
   let weightedFee = 0;
+  let investedWeightedFee = 0;
   let illiquid = 0;
   const debts: LifetimeDebt[] = [];
 
@@ -103,7 +106,10 @@ export function lifetimeBalances(assets: LifetimeAssetInput[]): LifetimeBalances
       continue;
     }
     if (CASH_TYPES.has(asset.type)) cash += value;
-    else invested += value;
+    else {
+      invested += value;
+      investedWeightedFee += value * positive(asset.feeBalance);
+    }
   }
 
   return {
@@ -112,6 +118,7 @@ export function lifetimeBalances(assets: LifetimeAssetInput[]): LifetimeBalances
     pension,
     pensionDepositYearly,
     pensionFee: pension > 0 ? weightedFee / pension / 100 : 0,
+    investedFee: invested > 0 ? investedWeightedFee / invested / 100 : 0,
     debts,
     illiquid,
   };
@@ -235,10 +242,12 @@ export function simulateLifetime(input: LifetimeInput): LifetimeResult {
       pension = 0;
     }
 
-    invested *= 1 + realReturn;
+    const investedReturn = clamp(realReturn - balances.investedFee, -0.99, 1);
+    const pensionReturn = clamp(realReturn - balances.pensionFee, -0.99, 1);
+    invested *= 1 + investedReturn;
     if (age < pensionStartAge) {
       const deposits = age < retirementAge ? balances.pensionDepositYearly : 0;
-      pension = Math.max(0, pension * (1 + realReturn - balances.pensionFee) + deposits);
+      pension = Math.max(0, pension * (1 + pensionReturn) + deposits);
     }
 
     let oneOff = 0;

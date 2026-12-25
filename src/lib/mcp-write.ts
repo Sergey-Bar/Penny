@@ -1,4 +1,5 @@
 import { isISODate } from "./finance-period";
+import { finiteNumber as numberValue } from "./finite";
 
 /**
  * MCP write tools, off by default.
@@ -89,15 +90,6 @@ export function checkWriteCall(
   if (!token.scopes.includes("write")) return "token has no write scope";
   if (!tokenWorkspaces.includes(call.workspaceId)) return "token is not valid for this workspace";
   if (!ALL_TOOLS.includes(call.tool)) return "unknown write tool";
-  return null;
-}
-
-function numberValue(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
   return null;
 }
 

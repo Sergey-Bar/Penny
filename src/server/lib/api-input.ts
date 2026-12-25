@@ -1,13 +1,9 @@
+import { finiteNumber as parseFinite } from "@/lib/finite";
+
 /** Strict JSON number parsing for API routes: finite numbers or plain decimal strings only. */
 export function finiteNumber(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return null;
-    const parsed = Number(trimmed);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
+  if (typeof value === "string" && !/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim())) return null;
+  return parseFinite(value);
 }
 
 export function safePositiveInt(value: unknown): number | null {

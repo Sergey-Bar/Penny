@@ -4,6 +4,7 @@
  */
 import { IL } from "./il-defaults";
 import { bracketTax, spitzer } from "./tools";
+import { finiteOrZero as finite } from "./finite";
 
 export interface DiscountedHomeInputs {
   /** Market price of a comparable apartment today. */
@@ -63,7 +64,6 @@ export interface HomePath {
   position: number;
 }
 
-const finite = (value: number) => (Number.isFinite(value) ? value : 0);
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, finite(value)));
 

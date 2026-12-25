@@ -7,7 +7,7 @@ import {
   allowedMemberRoute,
 } from "@/server/lib/user-access";
 import { isAllowedHost, allowedHostsFromEnv } from "@/lib/host-guard";
-import { isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
+import { hasLiveSession, isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
 import { isLanEnabled } from "@/server/lib/lan-access";
 import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
 import { remoteAccessCheck } from "@/server/remote-access";
@@ -151,8 +151,36 @@ export function proxy(request: NextRequest) {
     return finish(NextResponse.next({ request: { headers } }));
   }
 
+  // Local read-only API tokens (GET /api/v1/*) authenticate in the route, not with a cookie.
+  if (
+    request.method === "GET" &&
+    request.nextUrl.pathname.startsWith("/api/v1/") &&
+    /^Bearer\s+pny_/i.test(request.headers.get("authorization")?.trim() ?? "")
+  ) {
+    // The data key stays in memory after a lock (background sync needs it), so ask for a live
+    // session instead: once the app is locked, by hand or by idling, a token reads nothing.
+    if (isLockEnabled() && !hasLiveSession())
+      return finish(NextResponse.json({ error: "locked", code: "core_locked" }, { status: 423 }));
+    const headers = new Headers(requestHeaders);
+    headers.delete("cookie");
+    headers.delete("x-workspace-id");
+    headers.delete("x-penny-user");
+    return finishAfterAuth(request, headers, finish);
+  }
+
   const locked = lockGate(request);
   if (locked) return finish(locked);
+
+  // Native companion requests carry a device signature, never a browser cookie. They skip the
+  // session gate (their routes enforce signature/nonce/scope/lock), and browser credentials are
+  // stripped so a cookie can never widen their access.
+  if (isCompanionNativeRequest(request)) {
+    const headers = new Headers(requestHeaders);
+    headers.delete("cookie");
+    headers.delete("x-workspace-id");
+    headers.delete("x-penny-user");
+    return finishAfterAuth(request, headers, finish);
+  }
 
   const path = request.nextUrl.pathname;
   if (
@@ -203,6 +231,27 @@ export function proxy(request: NextRequest) {
 
 // Reachable without a session: the lock screen, its API, the health probe, and static files.
 const LOCK_OPEN = new Set(["/lock", "/api/lock/unlock", "/api/health", "/api/health/ready"]);
+// Native companion routes authenticate with their own Ed25519 device signature and must be able to
+// answer 423 core_locked while the app lock is closed instead of a generic 401.
+export const COMPANION_NATIVE_PATHS: ReadonlySet<string> = new Set([
+  "/api/v3/companion/pair",
+  "/api/v3/companion/token",
+  "/api/v3/companion/snapshot",
+]);
+
+function isCompanionNativeRequest(request: NextRequest): boolean {
+  const path = request.nextUrl.pathname;
+  if (path === "/api/v3/companion/snapshot") {
+    return (
+      request.method === "GET" &&
+      /^Bearer\s+pna_/i.test(request.headers.get("authorization")?.trim() ?? "")
+    );
+  }
+  if (path === "/api/v3/companion/pair" || path === "/api/v3/companion/token") {
+    return request.method === "POST";
+  }
+  return false;
+}
 const isStatic = (p: string) =>
   !p.startsWith("/api/") && (p.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(p));
 
@@ -239,7 +288,13 @@ const MCP_DRAFT_STATUS = "/api/mcp/drafts";
 /** With the app lock on, everything else needs a live session cookie. */
 function lockGate(request: NextRequest): NextResponse | null {
   const path = request.nextUrl.pathname;
-  if (LOCK_OPEN.has(path) || isStatic(path) || !isLockEnabled()) return null;
+  if (
+    LOCK_OPEN.has(path) ||
+    isCompanionNativeRequest(request) ||
+    isStatic(path) ||
+    !isLockEnabled()
+  )
+    return null;
   if (touchSession(request.cookies.get(SESSION_COOKIE)?.value)) return null;
   // The local MCP server has no session. Its token stands in for one on these reads only, and no
   // cookie is issued; the host check above and the user sign-in below still apply.
@@ -281,6 +336,13 @@ function finishAfterAuth(
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite === "cross-site" || fetchSite === "same-site") {
     return finish(new NextResponse("Forbidden: cross-site request blocked", { status: 403 }));
+  }
+
+  // Native companion requests are authenticated with an Ed25519 signature (pairing is bound to a
+  // one-time challenge), so they carry no browser Origin/Referer. Their routes enforce host,
+  // Tailscale Serve identity, rate limits, signature, nonce and app lock.
+  if (isCompanionNativeRequest(request)) {
+    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
   if (!MUTATING_METHODS.has(request.method) && !ORIGIN_CHECKED_GETS.has(request.nextUrl.pathname)) {

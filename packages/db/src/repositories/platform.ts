@@ -2,7 +2,6 @@
 import { withWorkspace, type SqlClient } from "../client";
 import { ensureWorkspace } from "./core";
 
-
 export interface WorkspaceRecord {
   id: number;
   name: string;
@@ -89,14 +88,11 @@ export async function createWorkspaceRecord(
   if (trimmed.length > 60) throw new Error("Workspace name too long");
   const slug = await uniqueSlug(client, slugify(trimmed));
   const boot = await ensureWorkspace(client, { name: trimmed, slug });
-  await client.query(
-    `UPDATE workspaces SET avatar_emoji = $2, avatar_color = $3 WHERE id = $1`,
-    [
-      boot.workspaceId,
-      input.avatarEmoji === undefined ? null : input.avatarEmoji,
-      input.avatarColor === undefined ? null : input.avatarColor,
-    ],
-  );
+  await client.query(`UPDATE workspaces SET avatar_emoji = $2, avatar_color = $3 WHERE id = $1`, [
+    boot.workspaceId,
+    input.avatarEmoji === undefined ? null : input.avatarEmoji,
+    input.avatarColor === undefined ? null : input.avatarColor,
+  ]);
   const row = await getWorkspace(client, boot.workspaceId);
   if (!row) throw new Error("Workspace creation failed");
   return row;
@@ -253,6 +249,14 @@ export async function saveLegacyNotes(
        ON CONFLICT (workspace_id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
       [workspaceId, data],
     );
-    await audit(tx, workspaceId, "legacy.notes.update", "legacy", "notes", before?.data ?? null, data);
+    await audit(
+      tx,
+      workspaceId,
+      "legacy.notes.update",
+      "legacy",
+      "notes",
+      before?.data ?? null,
+      data,
+    );
   });
 }

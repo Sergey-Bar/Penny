@@ -125,11 +125,28 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   GENERAL_ERROR: unexpected,
 };
 
+function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) return new Promise((resolve) => setTimeout(resolve, ms));
+  if (signal.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 async function runScrape(
   provider: BankProvider,
   credentials: Record<string, string>,
   startDate: Date,
   showBrowser: boolean,
+  signal?: AbortSignal,
 ): Promise<ScrapeResult> {
   const companyId = PROVIDER_MAP[provider];
   if (!companyId) {
@@ -170,6 +187,7 @@ async function runScrape(
   let securities: ScrapedSecurity[] | undefined;
   let securitiesAccounts: string[] | undefined;
   let result;
+  if (signal?.aborted) throw new Error("Scrape cancelled");
   if (forkCompany) {
     result = await createForkScraper({
       companyId: forkCompany,
@@ -206,7 +224,17 @@ async function runScrape(
         return res;
       };
     }
-    result = await scraper.scrape(credentials as never);
+    const cleanupOnAbort = () => {
+      const s = scraper as unknown as { terminate?: (success: boolean) => Promise<void> };
+      void s.terminate?.(false).catch(() => undefined);
+    };
+    signal?.addEventListener("abort", cleanupOnAbort, { once: true });
+    try {
+      result = await scraper.scrape(credentials as never);
+    } finally {
+      signal?.removeEventListener("abort", cleanupOnAbort);
+    }
+    if (signal?.aborted) throw new Error("Scrape cancelled");
   }
 
   if (!result.success) {
@@ -246,6 +274,8 @@ interface ScrapeBankOptions {
    * this module lets the whole scraper run in an isolated process without opening the database.
    */
   workspaceShowBrowser?: boolean;
+  /** Aborting closes the browser and stops retries between attempts. */
+  signal?: AbortSignal;
 }
 
 export async function scrapeBank(
@@ -256,20 +286,25 @@ export async function scrapeBank(
   options: ScrapeBankOptions = {},
 ): Promise<ScrapeResult> {
   const showBrowser = options.manualTwoFactor === true || options.workspaceShowBrowser === true;
+  const signal = options.signal;
   const MAX_ATTEMPTS = 2;
   let lastError: unknown = null;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    if (signal?.aborted) break;
     try {
       console.log(
         `[scraper] starting scrape for ${provider} from ${startDate.toISOString()} (attempt ${attempt}/${MAX_ATTEMPTS}, showBrowser=${showBrowser})`,
       );
-      const result = await runScrape(provider, credentials, startDate, showBrowser);
-      if (result.success || !result.retryable || attempt === MAX_ATTEMPTS) return result;
+      const result = await runScrape(provider, credentials, startDate, showBrowser, signal);
+      if (result.success || !result.retryable || attempt === MAX_ATTEMPTS || signal?.aborted)
+        return result;
       const backoffMs = 2000 * attempt;
       console.log(`[scraper] retryable failure, waiting ${backoffMs}ms`);
-      await new Promise((r) => setTimeout(r, backoffMs));
+      await abortableSleep(backoffMs, signal);
     } catch (error) {
+      if (signal?.aborted)
+        return { success: false, accounts: [], errorMessage: "Scrape cancelled" };
       lastError = error;
       /* v8 ignore next -- the redaction path is tested directly */
       logError("scraper", new Error(sanitizeScrapeError(error, credentials)), {
@@ -280,10 +315,11 @@ export async function scrapeBank(
       if (!retryable || attempt === MAX_ATTEMPTS) break;
       const backoffMs = 2000 * attempt;
       console.log(`[scraper] retryable error, waiting ${backoffMs}ms`);
-      await new Promise((r) => setTimeout(r, backoffMs));
+      await abortableSleep(backoffMs, signal);
     }
   }
 
+  if (signal?.aborted) return { success: false, accounts: [], errorMessage: "Scrape cancelled" };
   const { friendly, retryable } = classifyError(lastError);
   const detail = sanitizeScrapeError(lastError, credentials);
   return {
