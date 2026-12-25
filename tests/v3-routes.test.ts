@@ -85,6 +85,8 @@ const state = vi.hoisted(() => ({
     createManagedPerson: vi.fn(),
     updateManagedPerson: vi.fn(),
     matchInboxDocument: vi.fn(),
+    getInboxDocument: vi.fn(),
+    setInboxDocumentStatus: vi.fn(),
     listInbox: vi.fn(),
     countPendingInbox: vi.fn(),
     addPipFeedback: vi.fn(),
@@ -136,6 +138,7 @@ import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/pay
 import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
 import { POST as pendingActionRoute } from "@/app/api/v3/import/pending/[id]/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
+import { GET as inboxDocumentRoute } from "@/app/api/v3/inbox/[id]/route";
 import {
   DELETE as pipMemoryDeleteRoute,
   POST as pipMemoryPostRoute,
@@ -1298,6 +1301,17 @@ describe("v3 API routes", () => {
       before: 5,
       actionPrefix: undefined,
     });
+  });
+
+  it("rejects non-decimal ids on inbox document routes", async () => {
+    for (const id of ["0x5", "1e1", "01", "0", "-1", "1.5", "abc"]) {
+      const response = await inboxDocumentRoute(
+        new Request("http://localhost/api/v3/inbox/x"),
+        ctx(id),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.getInboxDocument).not.toHaveBeenCalled();
   });
 
   it("rejects non-decimal transaction ids in v3 paths", async () => {
