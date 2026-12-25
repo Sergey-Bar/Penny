@@ -6,6 +6,17 @@ import { accessEnabled, currentUser, membership } from "@/server/lib/user-access
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
 
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
+const KIND_SOURCES = new Set(["user", "rule", "column", "sign", "pattern", "default", "ai"]);
+const CATEGORY_SOURCES = new Set([
+  "user",
+  "rule",
+  "memory",
+  "file",
+  "dictionary",
+  "pattern",
+  "ai",
+  "none",
+]);
 
 /** Reject a body over the cap before reading it; 413 with a code the client can word. */
 export function assertBodySize(request: Request, limit = MAX_BODY_BYTES): void {
@@ -172,7 +183,10 @@ export function coerceNormalizedRows(
         typeof r.categoryId === "number" && Number.isSafeInteger(r.categoryId) && r.categoryId > 0
           ? r.categoryId
           : null,
-      categorySource: (r.categorySource as NormalizedRow["categorySource"]) ?? "none",
+      categorySource:
+        typeof r.categorySource === "string" && CATEGORY_SOURCES.has(r.categorySource)
+          ? (r.categorySource as NormalizedRow["categorySource"])
+          : "none",
       tags: Array.isArray(r.tags)
         ? r.tags
             .filter((t): t is string => typeof t === "string")
@@ -203,7 +217,10 @@ export function coerceNormalizedRows(
           : null,
       identifier: typeof r.identifier === "string" ? r.identifier : null,
       balance: typeof r.balance === "number" && Number.isFinite(r.balance) ? r.balance : null,
-      kindSource: (r.kindSource as NormalizedRow["kindSource"]) ?? "default",
+      kindSource:
+        typeof r.kindSource === "string" && KIND_SOURCES.has(r.kindSource)
+          ? (r.kindSource as NormalizedRow["kindSource"])
+          : "default",
       confidence:
         typeof r.confidence === "number" && Number.isFinite(r.confidence)
           ? Math.min(1, Math.max(0, r.confidence))
