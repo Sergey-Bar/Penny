@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getCategoryBreakdown } from "@/server/db/queries/transactions";
 import { getAllCategories } from "@/server/db/queries/categories";
@@ -10,8 +11,8 @@ export const dynamic = "force-dynamic";
 /** Spending by category for the last ?months= months (3 to 24, default 6), grouped under each category's group. */
 export const GET = handle("pivot", (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const asked = Number(new URL(request.url).searchParams.get("months") ?? 6);
-  const n = Number.isInteger(asked) ? Math.min(24, Math.max(3, asked)) : 6;
+  const asked = finiteNumber(new URL(request.url).searchParams.get("months") ?? "6");
+  const n = asked != null && Number.isInteger(asked) ? Math.min(24, Math.max(3, asked)) : 6;
   const months = lastMonths(n);
   // "-31" works for every month: dates are compared as strings.
   const perMonth = months.map((m) =>

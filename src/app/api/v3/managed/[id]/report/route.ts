@@ -1,7 +1,7 @@
 import { getManagedPerson, managedPersonReport } from "@penny/db";
 import { isISODate, israelToday } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
-import { positiveIdString } from "@/server/lib/api-input";
+import { finiteNumber, positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -20,14 +20,7 @@ export const GET = defineRoute({
     const to = q.get("to") ?? `${year}-12-31`;
     if (!isISODate(from) || !isISODate(to))
       throw new ApiError("from and to must be YYYY-MM-DD", 400, "bad_request");
-    const opening = Number(q.get("openingBalance") ?? 0);
-    return managedPersonReport(
-      client,
-      workspace.workspaceId,
-      person,
-      from,
-      to,
-      Number.isFinite(opening) ? opening : 0,
-    );
+    const opening = finiteNumber(q.get("openingBalance") ?? "0");
+    return managedPersonReport(client, workspace.workspaceId, person, from, to, opening ?? 0);
   },
 });

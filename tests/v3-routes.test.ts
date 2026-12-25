@@ -307,6 +307,14 @@ describe("v3 API routes", () => {
       "1",
       expect.objectContaining({ billingDay: 15 }),
     );
+    for (const value of ["0x10", "1e1", ""]) {
+      await plannedGet(new Request(`http://localhost/api/v3/planned?billingDay=${value}`));
+      expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+        expect.anything(),
+        "1",
+        expect.objectContaining({ billingDay: 10 }),
+      );
+    }
 
     state.repo.savePlannedItem.mockResolvedValue(9);
     expect(
@@ -740,6 +748,18 @@ describe("v3 API routes", () => {
       "2026-01-31",
       100,
     );
+    await managedReportRoute(
+      new Request("http://localhost/api/v3/managed/5/report?openingBalance=0x10"),
+      ctx("5"),
+    );
+    expect(state.repo.managedPersonReport).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      { id: 5 },
+      expect.any(String),
+      expect.any(String),
+      0,
+    );
     for (const value of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
       const fromResponse = await managedReportRoute(
         new Request(`http://localhost/api/v3/managed/5/report?from=${value}`),
@@ -824,6 +844,12 @@ describe("v3 API routes", () => {
     );
 
     await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=abc&offset=Infinity"));
+    expect(state.repo.listInbox).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+    await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=0x10&offset=1e1"));
     expect(state.repo.listInbox).toHaveBeenLastCalledWith(
       expect.anything(),
       "1",
@@ -1162,11 +1188,22 @@ describe("v3 API routes", () => {
       200,
     );
     expect(state.repo.getPivot).toHaveBeenCalledWith(expect.anything(), "1", 24);
+    await pivotRoute(new Request("http://localhost/api/v3/pivot?months=0x12"));
+    expect(state.repo.getPivot).toHaveBeenLastCalledWith(expect.anything(), "1", 6);
     state.repo.getNetWorthReport.mockResolvedValue({ history: [], drivers: [] });
     expect(
       (await netWorthRoute(new Request("http://localhost/api/v3/reports/net-worth-drivers")))
         .status,
     ).toBe(200);
+    await netWorthRoute(
+      new Request("http://localhost/api/v3/reports/net-worth-drivers?months=0x10"),
+    );
+    expect(state.repo.getNetWorthReport).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.any(String),
+      12,
+    );
     state.repo.getOverdraft.mockResolvedValue({
       yearlyInterest: 0,
       monthsInOverdraft: 0,
@@ -1364,6 +1401,12 @@ describe("v3 API routes", () => {
     for (const before of ["0", "-2", "1.5", "true", "999999999999999999999"]) {
       const response = await auditGetRoute(
         new Request(`http://localhost/api/v3/audit?before=${before}`),
+      );
+      expect(response.status).toBe(400);
+    }
+    for (const limit of ["0x10", "1e1", "1.5", ""]) {
+      const response = await auditGetRoute(
+        new Request(`http://localhost/api/v3/audit?limit=${limit}`),
       );
       expect(response.status).toBe(400);
     }
