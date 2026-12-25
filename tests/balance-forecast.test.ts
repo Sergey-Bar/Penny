@@ -26,6 +26,20 @@ describe("forecastBalance", () => {
     expect(f.nextPayday).toBe("2026-11-10");
   });
 
+  it("keeps adding paydays past five months for longer horizons", () => {
+    const f = forecastBalance({
+      today: "2026-01-01",
+      bank: 1_000,
+      payday: 10,
+      monthlyIncome: 5_000,
+      bills: [],
+      recurring: [],
+      days: 180,
+    });
+    expect(f.events?.filter((event) => event.kind === "income")).toHaveLength(6);
+    expect(f.points.at(-1)?.balance).toBe(31_000);
+  });
+
   it("reports the first day below zero", () => {
     const f = forecastBalance({
       ...base,

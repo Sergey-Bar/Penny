@@ -99,9 +99,11 @@ export function forecastBalance(input: {
 
   const [y, m] = parts(input.today);
   const paydays: string[] = [];
-  for (let k = 0; k <= 4; k++) {
+  const payMonths = Math.min(1200, Math.ceil(Math.max(0, days) / 28) + 2);
+  for (let k = 0; k <= payMonths; k++) {
     const d = monthDay(y, m - 1 + k, input.payday);
-    if (d >= from && d <= end) paydays.push(d);
+    if (d > end) break;
+    if (d >= from) paydays.push(d);
   }
   if (!(input.monthlyIncome > 0)) paydays.length = 0;
   for (const d of paydays) {
