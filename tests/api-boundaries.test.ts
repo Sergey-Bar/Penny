@@ -77,6 +77,28 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
   it("categorize/apply POST", async () => {
     const m = await import("@/app/api/categorize/apply/route");
     await expect4xx("categorize/apply", m.POST as Handler, "POST");
+    for (const body of [
+      {
+        assignments: [{ transactionId: 1, categoryName: "Food", isNew: true }],
+        approvedNewCategoryNames: "Food",
+      },
+      {
+        assignments: [{ transactionId: 1, categoryName: 5, isNew: true }],
+        approvedNewCategoryNames: [],
+      },
+      {
+        assignments: [{ transactionId: "x", categoryName: "Food", isNew: false }],
+        approvedNewCategoryNames: [],
+      },
+      {
+        assignments: [{ transactionId: 1, categoryName: "Food", isNew: false }],
+        approvedNewCategoryNames: [],
+        rejectionFallbacks: "x",
+      },
+    ]) {
+      const response = await m.POST(req("POST", JSON.stringify(body)));
+      expect(response.status).toBe(400);
+    }
   });
   it("import POST", async () => {
     const m = await import("@/app/api/import/route");
