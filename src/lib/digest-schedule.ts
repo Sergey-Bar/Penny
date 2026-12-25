@@ -42,7 +42,11 @@ export const DEFAULT_DIGEST_SETTINGS: DigestSettings = {
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export function parseDigestSettings(raw: unknown): DigestSettings {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ...DEFAULT_DIGEST_SETTINGS };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw))
+    return {
+      daily: { ...DEFAULT_DIGEST_SETTINGS.daily },
+      weekly: { ...DEFAULT_DIGEST_SETTINGS.weekly },
+    };
   const value = raw as Record<string, unknown>;
   const daily = (value.daily ?? {}) as Record<string, unknown>;
   const weekly = (value.weekly ?? {}) as Record<string, unknown>;

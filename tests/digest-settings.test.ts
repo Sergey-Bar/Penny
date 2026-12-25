@@ -11,6 +11,12 @@ describe("digest settings", () => {
     expect(parseDigestSettings({ weekly: { weekday: "  " } }).weekly.weekday).toBe(0);
     expect(parseDigestSettings({ weekly: { weekday: "3" } }).weekly.weekday).toBe(3);
     expect(parseDigestSettings({ weekly: { weekday: 4 } }).weekly.weekday).toBe(4);
+    const parsed = parseDigestSettings(null);
+    parsed.daily.enabled = false;
+    parsed.weekly.weekday = 5;
+    expect(DEFAULT_DIGEST_SETTINGS.daily.enabled).toBe(true);
+    expect(DEFAULT_DIGEST_SETTINGS.weekly.weekday).toBe(0);
+    expect(parseDigestSettings(null)).toEqual(DEFAULT_DIGEST_SETTINGS);
   });
 
   it("sends the daily digest once, after its time", () => {
