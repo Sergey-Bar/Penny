@@ -42,10 +42,10 @@ export function validateNormalizedRow(
   if (
     !isoDay.test(row.date) ||
     Number.isNaN(parsedDate) ||
-    utcDay(new Date(parsedDate)) !== row.date
+    utcDay(new Date(parsedDate)) !== row.date ||
+    row.date < "1990-01-01" ||
+    row.date > "2100-12-31"
   )
-    reasons.push({ code: "dateInvalid", field: "date" });
-  if (row.date < "1990-01-01" || row.date > "2100-12-31")
     reasons.push({ code: "dateInvalid", field: "date" });
   if (!row.description.trim()) reasons.push({ code: "descriptionMissing", field: "description" });
   if (row.description.length > IMPORT_LIMITS.maxDescription)

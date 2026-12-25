@@ -44,6 +44,11 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(validateNormalizedRow(row())).toEqual([]);
   });
 
+  it("reports a malformed date only once", () => {
+    for (const date of ["bad", "01/02/2024"])
+      expect(reasons(row({ date }))).toEqual([{ code: "dateInvalid", field: "date" }]);
+  });
+
   it.each([
     ["not ISO", row({ date: "bad" }), "date", "dateInvalid"],
     ["impossible day", row({ date: "2024-02-31" }), "date", "dateInvalid"],
