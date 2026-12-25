@@ -100,7 +100,9 @@ export function ownerSummary(
       continue;
     }
     byOwner.set(owner, (byOwner.get(owner) ?? 0) + spent);
-    const payer = accountOwners[r.accountNumber];
+    const payer = Object.hasOwn(accountOwners, r.accountNumber)
+      ? accountOwners[r.accountNumber]
+      : undefined;
     if (owner === SHARED && payer && payingIds.includes(payer) && payingIds.length > 1) {
       net[payer] += spent;
       for (const m of payingIds) net[m] -= spent / payingIds.length;
