@@ -14,7 +14,8 @@ export function monthDay(year: number, month0: number, day: number): string {
   const y = year + Math.floor(month0 / 12);
   const m0 = ((month0 % 12) + 12) % 12;
   const last = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
-  return `${y}-${pad(m0 + 1)}-${pad(Math.min(day, last))}`;
+  const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+  return `${y}-${pad(m0 + 1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
 }
 
 export type Cadence = "weekly" | "monthly" | "yearly";
