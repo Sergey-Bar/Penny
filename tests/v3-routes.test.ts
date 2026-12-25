@@ -469,6 +469,21 @@ describe("v3 API routes", () => {
     expect((await createCategoryRoute(jsonRequest({ name: "QA", kind: "transfer" }))).status).toBe(
       400,
     );
+    expect(
+      (await createCategoryRoute(jsonRequest({ name: "QA", kind: "expense", parentId: -1 })))
+        .status,
+    ).toBe(400);
+    expect(
+      (await createCategoryRoute(jsonRequest({ name: "QA", kind: "expense", parentId: 1e20 })))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await createCategoryRoute(
+          jsonRequest({ name: "QA", kind: "expense", description: "x".repeat(501) }),
+        )
+      ).status,
+    ).toBe(400);
 
     state.repo.updateCategory.mockResolvedValue({ id: 7, name: "QA2" });
     expect(

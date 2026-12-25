@@ -50,11 +50,16 @@ export const POST = defineRoute({
       (typeof input.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(input.color))
     )
       throw new ApiError("invalid color", 400, "bad_request");
-    if (input.description != null && typeof input.description !== "string")
+    if (
+      input.description != null &&
+      (typeof input.description !== "string" || input.description.length > 500)
+    )
       throw new ApiError("invalid description", 400, "bad_request");
     if (
       input.parentId != null &&
-      (typeof input.parentId !== "number" || !Number.isInteger(input.parentId))
+      (typeof input.parentId !== "number" ||
+        !Number.isSafeInteger(input.parentId) ||
+        input.parentId <= 0)
     )
       throw new ApiError("invalid parent", 400, "bad_request");
     try {
