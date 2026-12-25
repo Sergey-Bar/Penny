@@ -12,7 +12,10 @@ function monthsBetween(start: string, through: string): number {
 
 /** The monthly amount after whole years of indexation, from the start date through the month. */
 function indexedMonthly(base: number, annualPct: number, yearsElapsed: number): number {
-  const value = Math.max(0, base) * (1 + Math.max(0, annualPct) / 100) ** Math.max(0, yearsElapsed);
+  const baseValue = Number.isFinite(base) ? Math.max(0, base) : 0;
+  const pct = Number.isFinite(annualPct) ? Math.max(0, annualPct) : 0;
+  const years = Number.isFinite(yearsElapsed) ? Math.max(0, yearsElapsed) : 0;
+  const value = baseValue * (1 + pct / 100) ** years;
   return Math.round(value * 100) / 100;
 }
 
@@ -39,7 +42,10 @@ export function supportSchedule(input: {
   }
   const paid = input.payments
     .filter((payment) => payment.paidAt <= input.throughDate)
-    .reduce((sum, payment) => sum + Math.max(0, payment.amount), 0);
+    .reduce(
+      (sum, payment) => sum + Math.max(0, Number.isFinite(payment.amount) ? payment.amount : 0),
+      0,
+    );
   const yearsElapsed = months > 0 ? Math.floor((months - 1) / 12) : 0;
   const round = (value: number) => Math.round(value * 100) / 100;
   return {
