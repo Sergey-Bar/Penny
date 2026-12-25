@@ -214,19 +214,17 @@ export const PATCH = handle(
     }
 
     const kindBefore = getTransactionContext(workspaceId, numericId);
+    if (!kindBefore) return NextResponse.json({ error: "not found" }, { status: 404 });
     setTransactionKind(workspaceId, numericId, body.kind);
-    if (kindBefore) {
-      writeAudit({
-        workspaceId,
-        actor: "user",
-        action: "transaction.kind.update",
-        entityType: "transactions",
-        entityId: String(numericId),
-        before: { kind: kindBefore.kind },
-        after: { kind: body.kind },
-      });
-    }
-
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: "transaction.kind.update",
+      entityType: "transactions",
+      entityId: String(numericId),
+      before: { kind: kindBefore.kind },
+      after: { kind: body.kind },
+    });
     return NextResponse.json({ success: true });
   },
 );

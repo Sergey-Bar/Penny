@@ -132,6 +132,10 @@ describe("synced row metadata lock (P-24)", () => {
       params: Promise.resolve({ id: "1.5" }),
     });
     expect(badPatch.status).toBe(400);
+    const missingKind = await PATCH(request("PATCH", { kind: "transfer" }), {
+      params: Promise.resolve({ id: "999999999" }),
+    });
+    expect(missingKind.status).toBe(404);
   });
 
   it("edits the category while the amount stays locked, with an audit row", async () => {
