@@ -179,6 +179,13 @@ describe("equity grants", () => {
       value: 5_000,
       discountValue: 750,
     });
+    expect(
+      esppValue({
+        units: -10,
+        marketPrice: Number.NaN,
+        discountPct: Number.NaN,
+      }),
+    ).toEqual({ purchasePrice: 0, cost: 0, value: 0, discountValue: 0 });
   });
 
   it("measures employer-stock concentration", () => {

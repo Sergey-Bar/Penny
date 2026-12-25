@@ -113,13 +113,16 @@ export function esppValue(input: {
   discountPct: number;
   fxRate?: number;
 }) {
-  const price = Math.max(0, input.marketPrice);
-  const discount = Math.min(100, Math.max(0, input.discountPct)) / 100;
+  const units = Number.isFinite(input.units) ? Math.max(0, input.units) : 0;
+  const price = Number.isFinite(input.marketPrice) ? Math.max(0, input.marketPrice) : 0;
+  const discount = Number.isFinite(input.discountPct)
+    ? Math.min(100, Math.max(0, input.discountPct)) / 100
+    : 0;
   const fx =
     Number.isFinite(input.fxRate) && (input.fxRate as number) > 0 ? (input.fxRate as number) : 1;
   const purchasePrice = round2(price * (1 - discount));
-  const cost = round2(input.units * purchasePrice * fx);
-  const value = round2(input.units * price * fx);
+  const cost = round2(units * purchasePrice * fx);
+  const value = round2(units * price * fx);
   return {
     purchasePrice,
     cost,
