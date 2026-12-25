@@ -61,7 +61,10 @@ export const POST = handle("import/parse", async (request: Request) => {
 function parseOptions(raw: FormDataEntryValue | null): ParseOptions {
   if (typeof raw !== "string" || !raw.trim()) return {};
   try {
-    return JSON.parse(raw) as ParseOptions;
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as ParseOptions)
+      : {};
   } catch {
     return {};
   }
