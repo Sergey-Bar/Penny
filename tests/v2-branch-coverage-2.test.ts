@@ -202,6 +202,46 @@ describe("app presets deeper branches", () => {
       skipped: 0,
       unmapped: 0,
     });
+    const dangerous = rememberCategoryMapping(
+      empty,
+      "ynab",
+      JSON.parse('{"__proto__":"Food","constructor":"Bills","A":"B"}'),
+      "2026-12-09",
+    );
+    expect(Object.hasOwn(dangerous.map, "__proto__")).toBe(true);
+    expect(dangerous.map["__proto__"]).toBe("Food");
+    expect(dangerous.map.constructor).toBe("Bills");
+    expect(dangerous.map.A).toBe("B");
+    expect(
+      applyCategoryMapping(
+        [
+          {
+            date: "2026-01-01",
+            description: "Shop",
+            amount: -1,
+            category: "__proto__",
+            memo: null,
+            account: null,
+          },
+        ],
+        dangerous,
+      )[0].mappedCategory,
+    ).toBe("Food");
+    expect(
+      applyCategoryMapping(
+        [
+          {
+            date: "2026-01-01",
+            description: "Shop",
+            amount: -1,
+            category: "toString",
+            memo: null,
+            account: null,
+          },
+        ],
+        empty,
+      )[0].mappedCategory,
+    ).toBe("toString");
   });
 });
 
