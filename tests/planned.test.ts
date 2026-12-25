@@ -40,6 +40,16 @@ it("puts card payments on the estimated statement date, one per statement", () =
   expect(payments.map((p) => p.amount)).toEqual([450, 450]);
 });
 
+it("rounds fractional installments so their amounts still add up", () => {
+  const fractional = plannedPayments({ ...bankItem, installments: 2.5 }, null);
+  expect(fractional).toHaveLength(3);
+  expect(fractional.reduce((sum, payment) => sum + payment.amount, 0)).toBe(1000);
+  expect(fractional.map((p) => p.amount)).toEqual([333.33, 333.33, 333.34]);
+  expect(
+    plannedPayments({ ...bankItem, installments: Number.POSITIVE_INFINITY }, null),
+  ).toHaveLength(1);
+});
+
 it("keeps a single card payment on its purchase date but charges it on the statement date", () => {
   const item = { ...bankItem, accountKind: "card" as const, date: "2026-01-15", installments: 1 };
   const [payment] = plannedPayments(item, { lag: 1, day: 10 });

@@ -143,7 +143,8 @@ export function plannedPayments(
   >,
   timing: CardTiming | null = null,
 ): PlannedPayment[] {
-  const installments = Math.max(1, Math.min(60, item.installments || 1));
+  const rawInstallments = Number.isFinite(item.installments) ? Math.round(item.installments) : 1;
+  const installments = Math.max(1, Math.min(60, rawInstallments || 1));
   const per = round(item.amount / installments);
   const out: PlannedPayment[] = [];
   for (let k = 0; k < installments; k++) {
