@@ -1182,6 +1182,15 @@ describe("v3 API routes", () => {
         }),
         ctx("5"),
       );
+    const badPath = await pendingActionRoute(
+      new Request("http://localhost/api/v3/import/pending/0x5", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "ignore" }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
     for (const action of ["__proto__", "toString", "constructor"]) {
       expect((await request(action)).status).toBe(400);
     }
