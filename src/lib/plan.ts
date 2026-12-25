@@ -286,7 +286,9 @@ export function parsePlan(raw: unknown): FinancialPlan {
     wheelPaging: r.wheelPaging === true,
     checkin: {
       lastWeek:
-        typeof c.lastWeek === "string" && /^\d{4}-W\d{2}$/.test(c.lastWeek) ? c.lastWeek : null,
+        typeof c.lastWeek === "string" && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(c.lastWeek)
+          ? c.lastWeek
+          : null,
       streak: int(c.streak, 0, 1000, 0),
     },
     events: (Array.isArray(r.events) ? r.events : [])

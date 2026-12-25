@@ -4,13 +4,13 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { decideDraft, applyDraft, getDraft } from "@/server/mcp/drafts";
 import { mcpWriteEnabled } from "@/server/lib/mcp-write";
 import { isV3PostgresAuthMode } from "@/server/v3/auth/proxy-auth";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
+  return positiveIdString(id);
 };
 
 export const GET = handle(

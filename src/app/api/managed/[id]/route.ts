@@ -8,6 +8,7 @@ import {
   updateManagedPerson,
 } from "@/server/household/managed";
 import { israelToday } from "@/server/lib/date-utils";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,7 @@ function dateError(value: unknown, field: string): string | null {
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
+  return positiveIdString(id);
 };
 
 export const GET = handle(

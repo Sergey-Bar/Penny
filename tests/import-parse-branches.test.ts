@@ -48,6 +48,20 @@ describe("parseImportBytes mapping and warnings", () => {
       originalCurrency: 4,
     });
     expect(result.warnings.map((w) => w.code)).toContain("headerNotFound");
+    const sanitized = await parse("Date,Description,Amount\n2024-01-01,Shop,10", {
+      headerRow: -1,
+      mapping: { amount: "bad" as never, description: -2 as never },
+      dateOrder: "bad" as never,
+      signConvention: "bad" as never,
+    });
+    expect(sanitized.header.row).toBe(0);
+    expect(sanitized.mapping).toMatchObject({ date: 0, description: 1, amount: 2 });
+    expect(sanitized.dateOrder).toBe("ymd");
+    expect(sanitized.signConvention).not.toBe("bad");
+    const badAccount = await errorOf(
+      parse("Date,Description,Amount\n2024-01-01,Shop,10", { accountId: true as never }),
+    );
+    expect(badAccount).toMatchObject({ status: 400, code: "accountMissing" });
   });
 
   it("rejects an upload above the byte cap before reading it", async () => {

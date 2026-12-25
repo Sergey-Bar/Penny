@@ -220,6 +220,16 @@ describe("profile", () => {
     expect(importProfileKey(profile)).toBe("csv||a|b|c");
     expect(parseImportProfile(JSON.stringify(profile))?.version).toBe(2);
     expect(parseImportProfile("not json")).toBeNull();
+    expect(parseImportProfile(JSON.stringify({ ...profile, accountId: 1e20 }))).toBeNull();
+    expect(
+      parseImportProfile(
+        JSON.stringify({ ...profile, mapping: { ...profile.mapping, date: 1e20 } }),
+      ),
+    ).toBeNull();
+    expect(parseImportProfile(JSON.stringify({ ...profile, sectionMap: { A: 1.5 } }))).toBeNull();
+    expect(
+      parseImportProfile(JSON.stringify({ ...profile, sheetMappings: { Sheet1: { date: 1e20 } } })),
+    ).toBeNull();
   });
 });
 

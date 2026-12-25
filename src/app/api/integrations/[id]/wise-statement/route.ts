@@ -18,6 +18,7 @@ import {
 import { readStatementTable } from "@/lib/file-import";
 import { readBoundedFormData } from "@/server/lib/import/request";
 import { parseWiseStatement } from "@/lib/wise-statement";
+import { positiveIdString } from "@/server/lib/api-input";
 
 const MAX_FILE = 1024 * 1024;
 
@@ -38,8 +39,8 @@ export const POST = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
     if (demoBlocked) return demoBlocked;
-    const credentialId = Number((await params).id);
-    if (!Number.isInteger(credentialId) || credentialId <= 0) return fail("invalid id");
+    const credentialId = positiveIdString((await params).id);
+    if (credentialId == null) return fail("invalid id");
     const meta = visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta || meta.provider !== "wise") return fail("not a Wise connection", 404);
     const credentials = getBankCredentials(workspaceId, credentialId);

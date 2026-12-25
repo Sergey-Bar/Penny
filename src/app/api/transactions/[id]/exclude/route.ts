@@ -7,14 +7,15 @@ import {
 } from "@/server/db/queries/excluded-merchants";
 import { getTransactionContext } from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const POST = handle(
   "transactions/[id]/exclude",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
+    const numericId = positiveIdString(id);
+    if (numericId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 

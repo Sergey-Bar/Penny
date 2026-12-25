@@ -8,6 +8,7 @@ import {
   listWebhookEndpoints,
   registerWebhookEndpoint,
 } from "@/server/webhooks/service";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +46,8 @@ export const POST = handle("webhooks", async (request: Request) => {
 });
 
 export const DELETE = handle("webhooks", async (request: Request) => {
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || id < 1)
-    return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   const ok = deleteWebhookEndpoint(getWorkspaceIdFromRequest(request), id);
   return ok
     ? NextResponse.json({ ok: true })

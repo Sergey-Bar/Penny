@@ -61,6 +61,29 @@ function normalized(draft: ImportDraftRow, account: number): NormalizedRow {
 }
 
 describe("import v2 routes", () => {
+  it("rejects non-boolean import flag values", async () => {
+    const flagRoute = await import("@/app/api/import/flag/route");
+    for (const body of [{}, { enabled: "true" }, { enabled: 1 }, { enabled: null }]) {
+      const response = await flagRoute.PUT(json("/api/import/flag", body));
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("treats null, array and non-JSON multipart options as defaults", async () => {
+    for (const raw of ["null", "[]", "not json"]) {
+      const form = new FormData();
+      form.append(
+        "file",
+        new File([new TextEncoder().encode(CSV)], "leumi.csv", { type: "text/csv" }),
+      );
+      form.append("options", raw);
+      const response = await parseRoute.POST(
+        new Request("http://127.0.0.1/api/import/parse", { method: "POST", body: form }),
+      );
+      expect(response.status).toBe(200);
+    }
+  });
+
   it("parses an uploaded CSV into drafts", async () => {
     const form = new FormData();
     form.append(
@@ -109,6 +132,16 @@ describe("import v2 routes", () => {
     );
     expect(balance.status).toBe(400);
     expect(((await balance.json()) as { error: string }).error).toMatch(/balance/);
+    const badChunk = await saveRoute.POST(
+      json("/api/import/save", { accountId: account, rows: [], chunkIndex: 1.5 }),
+    );
+    expect(badChunk.status).toBe(400);
+    expect(((await badChunk.json()) as { error: string }).error).toMatch(/chunkIndex/);
+    const badSize = await saveRoute.POST(
+      json("/api/import/save", { accountId: account, rows: [], fileSize: -1 }),
+    );
+    expect(badSize.status).toBe(400);
+    expect(((await badSize.json()) as { error: string }).error).toMatch(/fileSize/);
   });
 
   it("previews, saves, reads and undoes a batch", async () => {

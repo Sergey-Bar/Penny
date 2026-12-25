@@ -2,14 +2,14 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getPaybackState, linkPayback, unlinkPayback } from "@/server/db/queries/paybacks";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 const invalid = () => NextResponse.json({ error: "invalid id" }, { status: 400 });
 const STATUS: Record<string, number> = { "not-found": 404, "already-linked": 409 };
 
 async function idOf(params: Promise<{ id: string }>): Promise<number | null> {
   const raw = (await params).id;
-  const id = Number(raw);
-  return /^\d+$/.test(raw) && Number.isSafeInteger(id) && id > 0 ? id : null;
+  return positiveIdString(raw);
 }
 
 /** The links touching this row, plus the rows near it that could still be paired with it. */

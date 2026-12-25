@@ -49,6 +49,15 @@ describe("validateNormalizedRow exact reasons", () => {
       expect(reasons(row({ date }))).toEqual([{ code: "dateInvalid", field: "date" }]);
   });
 
+  it("rejects unsafe account ids", () => {
+    expect(reasons(row({ accountId: 1e20 }))).toEqual([
+      { code: "accountMissing", field: "account" },
+    ]);
+    expect(reasons(row({ categoryId: -1 }), { categoryKind: () => "expense" as const })).toEqual([
+      { code: "categoryUnknown", field: "category" },
+    ]);
+  });
+
   it.each([
     ["not ISO", row({ date: "bad" }), "date", "dateInvalid"],
     ["impossible day", row({ date: "2024-02-31" }), "date", "dateInvalid"],

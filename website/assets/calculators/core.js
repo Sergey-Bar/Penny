@@ -476,7 +476,7 @@ define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defau
                 ? 4
                 : Math.min(15, Math.max(0, numeric(k.returnPct))),
             assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
-                .filter((n) => Number.isInteger(n))
+                .filter((n) => Number.isSafeInteger(n) && n > 0)
                 .slice(0, 50),
             otherHomeCosts: parseOtherHomeCosts(k.otherHomeCosts),
         }));
@@ -1812,7 +1812,9 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
             razeMode: r.razeMode === true || (r.razeMode == null && r.simpleMode === true),
             wheelPaging: r.wheelPaging === true,
             checkin: {
-                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W\d{2}$/.test(c.lastWeek) ? c.lastWeek : null,
+                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(c.lastWeek)
+                    ? c.lastWeek
+                    : null,
                 streak: int(c.streak, 0, 1000, 0),
             },
             events: (Array.isArray(r.events) ? r.events : [])
@@ -3506,19 +3508,28 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
      * then only the part of spending the pensions don't cover. Today's money, with `realReturn` a year.
      */
     function fiBridge(i) {
-        const gapYears = Math.max(0, i.pensionAge - i.fiAge);
-        const after = fiNumber(Math.max(0, i.monthlySpend - i.monthlyPension) * 12, i.withdrawalRate);
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const gapYears = Math.max(0, finite(i.pensionAge) - finite(i.fiAge));
+        const monthlySpend = Math.max(0, finite(i.monthlySpend));
+        const monthlyPension = Math.max(0, finite(i.monthlyPension));
+        const after = fiNumber(Math.max(0, monthlySpend - monthlyPension) * 12, finite(i.withdrawalRate));
         // Spend through the gap, then have `after` left at pension age; both discounted back to fiAge.
-        const r = Math.pow(1 + i.realReturn, 1 / 12) - 1;
+        const r = Math.pow(1 + Math.max(-0.99, finite(i.realReturn)), 1 / 12) - 1;
         const n = Math.round(gapYears * 12);
-        const bridge = r === 0 ? i.monthlySpend * n : (i.monthlySpend * (1 - (1 + r) ** -n)) / r;
+        const bridge = r === 0 ? monthlySpend * n : (monthlySpend * (1 - (1 + r) ** -n)) / r;
         const total = bridge + after / (1 + r) ** n;
         return { gapYears, bridge, after, total };
     }
     /** "Can I stop saving now": does today's balance grow, with no more deposits, to `target` in `years`? */
     function coastCheck(current, annualReturn, years, target) {
-        const f = (1 + annualReturn) ** Math.max(0, years);
-        return { atTarget: current * f, coastNumber: target / f, canStop: current * f >= target };
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const f = (1 + Math.max(-1, finite(annualReturn))) ** Math.max(0, finite(years));
+        const atTarget = finite(current) * f;
+        return {
+            atTarget,
+            coastNumber: f === 0 ? Infinity : finite(target) / f,
+            canStop: atTarget >= finite(target),
+        };
     }
     /** Years to FI at each savings rate, for a given income, current savings, return and withdrawal rate. */
     function yearsBySavingsRate(income, current, annualReturn, withdrawalRate, rates = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {

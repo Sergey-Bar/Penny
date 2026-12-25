@@ -5,15 +5,15 @@ import {
   markTransactionDestination,
   previewTransactionDestination,
 } from "@/server/finance/destinations";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(
   "transactions/[id]/destination",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const id = Number((await params).id);
-    if (!Number.isInteger(id) || id < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    const id = positiveIdString((await params).id);
+    if (id == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     const dest = new URL(request.url).searchParams.get("destinationId");
     try {
       return NextResponse.json(
@@ -35,9 +35,8 @@ export const GET = handle(
 export const POST = handle(
   "transactions/[id]/destination",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const id = Number((await params).id);
-    if (!Number.isInteger(id) || id < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    const id = positiveIdString((await params).id);
+    if (id == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     const body = (await request.json().catch(() => null)) as {
       destinationId?: number | null;
     } | null;

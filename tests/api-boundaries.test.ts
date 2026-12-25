@@ -47,11 +47,38 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
       expect(res.status).toBe(400);
     }
   });
+  it("legacy rule, merchant and vault routes reject non-decimal ids", async () => {
+    const rules = await import("@/app/api/rules/[id]/route");
+    const merchants = await import("@/app/api/excluded-merchants/[id]/route");
+    const vault = await import("@/app/api/vault/[id]/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await rules.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await merchants.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await vault.GET(req("GET"), params)).status).toBe(400);
+      expect((await vault.DELETE(req("DELETE"), params)).status).toBe(400);
+    }
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");
     const ci = await import("@/app/api/categories/[id]/route");
     for (const id of BAD_IDS) await expect4xx("categories/[id]", ci.PATCH as Handler, "PATCH", id);
+    for (const id of ["0x1", "1e1", "01", "1.5", "0", "-1"]) {
+      const res = await ci.DELETE(req("DELETE"), { params: Promise.resolve({ id }) });
+      expect(res.status).toBe(400);
+      const patch = await ci.PATCH(req("PATCH", JSON.stringify({ name: "X" })), {
+        params: Promise.resolve({ id }),
+      });
+      expect(patch.status).toBe(400);
+    }
+    for (const parentId of [-1, 0, 1.5, 1e20]) {
+      const res = await ci.PATCH(req("PATCH", JSON.stringify({ parentId })), {
+        params: Promise.resolve({ id: "1" }),
+      });
+      expect(res.status).toBe(400);
+    }
   });
   it("transactions/manual POST, PATCH and DELETE", async () => {
     const m = await import("@/app/api/transactions/manual/route");

@@ -5,6 +5,7 @@ import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { addFeedback, latestFeedback } from "@/server/pip/repository";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,8 @@ const schema = z.object({
 });
 
 function threadIdOf(raw: string): number {
-  const id = Number(raw);
-  if (!Number.isSafeInteger(id) || id <= 0)
-    throw new ApiError("Thread not found", 404, "thread_not_found");
+  const id = positiveIdString(raw);
+  if (id == null) throw new ApiError("Thread not found", 404, "thread_not_found");
   return id;
 }
 
@@ -34,9 +34,8 @@ export const GET = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
     const threadId = threadIdOf((await context.params).id);
-    const messageId = Number(new URL(request.url).searchParams.get("messageId"));
-    if (!Number.isSafeInteger(messageId) || messageId <= 0)
-      throw new ApiError("messageId is required", 400, "bad_request");
+    const messageId = positiveIdString(new URL(request.url).searchParams.get("messageId"));
+    if (messageId == null) throw new ApiError("messageId is required", 400, "bad_request");
     assertMessage(workspaceId, threadId, messageId);
     return NextResponse.json({ helpful: latestFeedback(workspaceId, messageId) });
   },

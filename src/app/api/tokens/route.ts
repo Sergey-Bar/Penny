@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { handle } from "@/server/lib/api-error";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { createApiToken, listApiTokens, revokeApiToken } from "@/server/auth/api-tokens";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +31,8 @@ export const POST = handle("tokens", async (request: Request) => {
 });
 
 export const DELETE = handle("tokens", async (request: Request) => {
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || id < 1)
-    return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   const ok = revokeApiToken(getWorkspaceIdFromRequest(request), id);
   return ok
     ? NextResponse.json({ ok: true })

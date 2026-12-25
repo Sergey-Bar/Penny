@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { addTrade, listTrades } from "@/server/db/queries/holding-trades";
 import { holdingFromTrades, parseTradeInput } from "@/lib/holding-trades";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
-  const n = Number((await params).id);
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+  return positiveIdString((await params).id);
 };
 
 /** A holding's buys and sells, newest first, with what they add up to. */

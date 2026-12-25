@@ -326,6 +326,11 @@ describe("normalized row coercion branches", () => {
     });
   });
 
+  it("rejects unsafe account ids", () => {
+    expect(() => coerceNormalizedRows([base({ accountId: 1e20 })])).toThrow(/account is required/);
+    expect(() => coerceNormalizedRows([base({ accountId: 1.5 })])).toThrow(/account is required/);
+  });
+
   it("replaces zero, negative and fractional row indexes with the sequence", () => {
     const rows = coerceNormalizedRows([
       base({ rowIndex: 0 }),
@@ -333,6 +338,15 @@ describe("normalized row coercion branches", () => {
       base({ rowIndex: 1.5 }),
     ]);
     expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
+  });
+
+  it("falls back to the transaction date for an impossible processed date", () => {
+    const [row] = coerceNormalizedRows([
+      { ...base({ date: "2024-03-05" }), processedDate: "2024-02-30" },
+    ]);
+    expect(row.processedDate).toBe("2024-03-05");
+    const [share] = coerceNormalizedRows([{ ...base(), businessSharePct: Number.NaN }]);
+    expect(share.businessSharePct).toBe(0);
   });
 
   it("drops non-finite optional amounts and invalid installment numbers", () => {
@@ -349,6 +363,15 @@ describe("normalized row coercion branches", () => {
     expect(row.balance).toBeNull();
     expect(row.installmentNumber).toBeNull();
     expect(row.installmentTotal).toBeNull();
+  });
+
+  it("rejects unknown kinds", () => {
+    expect(() => coerceNormalizedRows([{ ...base(), kind: "weird", signedAmount: -50 }])).toThrow(
+      /invalid kind/,
+    );
+    const [row] = coerceNormalizedRows([{ ...base(), kindSource: "evil", categorySource: "evil" }]);
+    expect(row.kindSource).toBe("default");
+    expect(row.categorySource).toBe("none");
   });
 
   it("clamps confidence and rejects invalid category ids", () => {

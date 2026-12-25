@@ -57,7 +57,7 @@ const KIND_WORDS: Record<string, ImportKind | "refund"> = {
 export function parseKindValue(raw: string | null | undefined): ImportKindChoice | null {
   const key = (raw ?? "").trim().toLowerCase();
   if (!key) return null;
-  const hit = KIND_WORDS[key];
+  const hit = Object.hasOwn(KIND_WORDS, key) ? KIND_WORDS[key] : undefined;
   if (hit) return hit;
   if (isImportKind(key)) return key;
   return null;

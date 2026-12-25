@@ -8,12 +8,12 @@ import {
   RECEIPT_MIME,
 } from "@/server/db/queries/receipts";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
-  const n = Number((await params).id);
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+  return positiveIdString((await params).id);
 };
 
 export const GET = handle(

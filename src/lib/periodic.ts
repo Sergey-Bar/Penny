@@ -118,6 +118,7 @@ export function detectPeriodic(
     const dates = charges
       .filter(
         (c) =>
+          c.date <= today &&
           c.description.trim().toLocaleLowerCase() === s.merchant.trim().toLocaleLowerCase() &&
           c.amount > 0,
       )

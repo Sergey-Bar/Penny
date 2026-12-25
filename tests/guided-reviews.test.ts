@@ -70,6 +70,9 @@ describe("pension report age", () => {
 
   it("has no age without a report", () => {
     expect(pensionAgeMonths(null, "2026-11-18")).toBeNull();
+    expect(pensionAgeMonths("2026-09", "2026-13-01")).toBeNull();
+    expect(pensionAgeMonths("2026-09", "2026-00-01")).toBeNull();
+    expect(pensionAgeMonths("0000-01", "2026-11-18")).toBeNull();
     expect(isPensionStale(null)).toBe(false);
   });
 

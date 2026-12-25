@@ -1,4 +1,5 @@
 import { ApiError, handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { getPendingFile } from "@/server/db/queries/imports";
@@ -19,9 +20,8 @@ export const POST = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     requireImportEditor(request, workspaceId);
     const { id } = await context.params;
-    const pendingId = Number(id);
-    if (!Number.isInteger(pendingId) || pendingId <= 0)
-      throw new ApiError("invalid id", 400, "notFound");
+    const pendingId = positiveIdString(id);
+    if (pendingId == null) throw new ApiError("invalid id", 400, "notFound");
     if (!getPendingFile(workspaceId, pendingId))
       throw new ApiError("Pending file not found", 404, "notFound");
     const body = await readBody<{ action?: Action; sheetName?: string; headerRow?: number }>(

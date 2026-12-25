@@ -1,13 +1,14 @@
 import { deleteProfile, getProfile, updateProfile } from "@penny/db";
 import { parseAvatar } from "@/lib/profile-avatar";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
 async function idOf(params: Record<string, string>): Promise<number> {
-  const id = Number(params.id);
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError("not found", 404, "not_found");
+  const id = positiveIdString(params.id);
+  if (id == null) throw new ApiError("not found", 404, "not_found");
   return id;
 }
 

@@ -1,4 +1,5 @@
 import { handle, domainMessage } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { deleteRule, updateRule } from "@/server/db/queries/rules";
 import { parseRuleBody } from "@/server/rules/parse";
@@ -10,9 +11,8 @@ export const PATCH = handle(
   "rules/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params;
-    const n = Number(id);
-    if (!Number.isInteger(n) || n < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    const n = positiveIdString(id);
+    if (n == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const rule = parseRuleBody(body);
     if (!rule) return NextResponse.json({ error: "Invalid rule" }, { status: 400 });
@@ -32,9 +32,8 @@ export const DELETE = handle(
   "rules/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params;
-    const n = Number(id);
-    if (!Number.isInteger(n) || n < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    const n = positiveIdString(id);
+    if (n == null) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     deleteRule(getWorkspaceIdFromRequest(request), n);
     return new NextResponse(null, { status: 204 });
   },

@@ -6,14 +6,15 @@ import { requireOpsAdmin } from "@/server/lib/ops-auth";
 import { getDb } from "@/server/db";
 import { cancelJob, getJob } from "@/server/jobs/queue";
 import { currentRequestId } from "@/server/lib/request-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const POST = handle(
   "ops/jobs/[id]/cancel",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     requireOpsAdmin(request);
     const { id } = await params;
-    const jobId = Number(id);
-    if (!Number.isSafeInteger(jobId) || jobId <= 0) throw new ApiError("invalid id", 400);
+    const jobId = positiveIdString(id);
+    if (jobId == null) throw new ApiError("invalid id", 400);
     const job = getJob(jobId);
     if (!job) throw new ApiError("not found", 404);
     if (!cancelJob(jobId)) throw new ApiError("Only a queued or leased job can be cancelled", 409);

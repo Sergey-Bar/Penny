@@ -1,10 +1,22 @@
 import "server-only";
 
+import { isISODate } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { accessEnabled, currentUser, membership } from "@/server/lib/user-access";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
 
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
+const KIND_SOURCES = new Set(["user", "rule", "column", "sign", "pattern", "default", "ai"]);
+const CATEGORY_SOURCES = new Set([
+  "user",
+  "rule",
+  "memory",
+  "file",
+  "dictionary",
+  "pattern",
+  "ai",
+  "none",
+]);
 
 /** Reject a body over the cap before reading it; 413 with a code the client can word. */
 export function assertBodySize(request: Request, limit = MAX_BODY_BYTES): void {
@@ -117,7 +129,7 @@ export function coerceNormalizedRows(
       throw new ApiError("invalid amount", 400, "bad_json");
     if (typeof r.kind !== "string" || !KINDS.has(r.kind))
       throw new ApiError("invalid kind", 400, "bad_json");
-    if (typeof r.accountId !== "number" || !Number.isInteger(r.accountId) || r.accountId <= 0)
+    if (typeof r.accountId !== "number" || !Number.isSafeInteger(r.accountId) || r.accountId <= 0)
       throw new ApiError("account is required", 400, "accountMissing");
     if (options.accountId != null && r.accountId !== options.accountId)
       throw new ApiError(
@@ -134,7 +146,9 @@ export function coerceNormalizedRows(
       throw new ApiError("duplicate rowIndex", 400, "duplicateRowIndex");
     seenRowIndexes.add(rowIndex);
 
-    const kind = r.kind as NormalizedRow["kind"];
+    const kind = r.kind;
+    if (kind !== "expense" && kind !== "income" && kind !== "transfer")
+      throw new ApiError("invalid kind", 400, "bad_json");
     const refund = r.refund === true;
     const signedAmount =
       typeof r.signedAmount === "number"
@@ -155,7 +169,10 @@ export function coerceNormalizedRows(
     return {
       rowIndex,
       date: r.date,
-      processedDate: typeof r.processedDate === "string" ? r.processedDate : r.date,
+      processedDate:
+        typeof r.processedDate === "string" && isISODate(r.processedDate)
+          ? r.processedDate
+          : r.date,
       description: r.description,
       amount: Math.abs(r.amount),
       kind,
@@ -166,14 +183,20 @@ export function coerceNormalizedRows(
         typeof r.categoryId === "number" && Number.isSafeInteger(r.categoryId) && r.categoryId > 0
           ? r.categoryId
           : null,
-      categorySource: (r.categorySource as NormalizedRow["categorySource"]) ?? "none",
+      categorySource:
+        typeof r.categorySource === "string" && CATEGORY_SOURCES.has(r.categorySource)
+          ? (r.categorySource as NormalizedRow["categorySource"])
+          : "none",
       tags: Array.isArray(r.tags)
         ? r.tags
             .filter((t): t is string => typeof t === "string")
             .slice(0, IMPORT_LIMITS.maxTags + 1)
         : [],
       owner: typeof r.owner === "string" ? r.owner : null,
-      businessSharePct: typeof r.businessSharePct === "number" ? r.businessSharePct : 0,
+      businessSharePct:
+        typeof r.businessSharePct === "number" && Number.isFinite(r.businessSharePct)
+          ? r.businessSharePct
+          : 0,
       memo: typeof r.memo === "string" ? r.memo : null,
       originalAmount:
         typeof r.originalAmount === "number" && Number.isFinite(r.originalAmount)
@@ -194,7 +217,10 @@ export function coerceNormalizedRows(
           : null,
       identifier: typeof r.identifier === "string" ? r.identifier : null,
       balance: typeof r.balance === "number" && Number.isFinite(r.balance) ? r.balance : null,
-      kindSource: (r.kindSource as NormalizedRow["kindSource"]) ?? "default",
+      kindSource:
+        typeof r.kindSource === "string" && KIND_SOURCES.has(r.kindSource)
+          ? (r.kindSource as NormalizedRow["kindSource"])
+          : "default",
       confidence:
         typeof r.confidence === "number" && Number.isFinite(r.confidence)
           ? Math.min(1, Math.max(0, r.confidence))

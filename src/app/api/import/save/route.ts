@@ -84,6 +84,26 @@ export const POST = handle("import/save", async (request: Request) => {
         );
       balance = { value: raw.value, asOf: raw.asOf };
     }
+    let chunkIndex: number | null = null;
+    if (body.chunkIndex != null) {
+      if (
+        typeof body.chunkIndex !== "number" ||
+        !Number.isSafeInteger(body.chunkIndex) ||
+        body.chunkIndex < 0
+      )
+        throw new ApiError("chunkIndex must be a non-negative integer", 400, "bad_json");
+      chunkIndex = body.chunkIndex;
+    }
+    let fileSize: number | null = null;
+    if (body.fileSize != null) {
+      if (
+        typeof body.fileSize !== "number" ||
+        !Number.isSafeInteger(body.fileSize) ||
+        body.fileSize < 0
+      )
+        throw new ApiError("fileSize must be a non-negative integer", 400, "bad_json");
+      fileSize = body.fileSize;
+    }
     const rows = coerceNormalizedRows(body.rows, { accountId });
     const result = saveImport({
       workspaceId,
@@ -92,10 +112,10 @@ export const POST = handle("import/save", async (request: Request) => {
       rows,
       fileName: body.fileName ?? null,
       fileSha256: body.fileSha256 ?? null,
-      fileSize: body.fileSize ?? null,
+      fileSize,
       sourceFormat: body.sourceFormat ?? null,
       groupId: body.groupId ?? null,
-      chunkIndex: body.chunkIndex ?? null,
+      chunkIndex,
       clientToken: body.clientToken ?? null,
       mappingJson: body.mapping == null ? null : JSON.stringify(body.mapping),
       headerJson: body.header == null ? null : JSON.stringify(body.header),

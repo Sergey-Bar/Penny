@@ -3,13 +3,13 @@ import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { deleteThread, getThread, listMessages } from "@/server/pip/repository";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 function idOf(raw: string): number {
-  const id = Number(raw);
-  if (!Number.isSafeInteger(id) || id <= 0)
-    throw new ApiError("Thread not found", 404, "thread_not_found");
+  const id = positiveIdString(raw);
+  if (id == null) throw new ApiError("Thread not found", 404, "thread_not_found");
   return id;
 }
 

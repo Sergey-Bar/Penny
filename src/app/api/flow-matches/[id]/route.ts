@@ -2,6 +2,7 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { cancelFlowMatch } from "@/server/db/queries/flow-matches";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { positiveIdString } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,8 @@ export const DELETE = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const matchId = Number(id);
-    if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+    const matchId = positiveIdString(id);
+    if (matchId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
     return cancelFlowMatch(workspaceId, matchId)

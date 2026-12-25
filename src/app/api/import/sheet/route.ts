@@ -22,6 +22,7 @@ import {
   SHEET_CASH_ACCOUNT,
   signedSheetAmount,
 } from "@/lib/sheet-import";
+import { positiveIdString } from "@/server/lib/api-input";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -307,7 +308,7 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 /** Undo one sheet save: ?import=. Removes manual rows and file batches together. */
 export const DELETE = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const importId = Number(new URL(request.url).searchParams.get("import"));
-  if (!Number.isInteger(importId) || importId <= 0) return bad("invalid import");
+  const importId = positiveIdString(new URL(request.url).searchParams.get("import"));
+  if (importId == null) return bad("invalid import");
   return NextResponse.json({ removed: deleteSheetImport(workspaceId, importId) });
 });

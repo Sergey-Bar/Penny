@@ -310,14 +310,14 @@ export function rememberCategoryMapping(
   updates: Record<string, string>,
   at: string,
 ): CategoryMapping {
-  const map = { ...(current?.map ?? {}) };
+  const entries = new Map(Object.entries(current?.map ?? {}));
   for (const [from, to] of Object.entries(updates)) {
     const key = from.trim();
     if (!key) continue;
-    if (to.trim()) map[key] = to.trim();
-    else delete map[key];
+    if (to.trim()) entries.set(key, to.trim());
+    else entries.delete(key);
   }
-  return { source, map, updatedAt: at };
+  return { source, map: Object.fromEntries(entries), updatedAt: at };
 }
 
 /** Apply the remembered mapping; an unmapped category stays as the app wrote it. */
@@ -326,7 +326,10 @@ export function applyCategoryMapping(
   mapping: CategoryMapping | null,
 ): (AppImportRow & { mappedCategory: string | null; unmapped: boolean })[] {
   return rows.map((row) => {
-    const mapped = row.category ? (mapping?.map[row.category] ?? null) : null;
+    const mapped =
+      row.category && mapping && Object.hasOwn(mapping.map, row.category)
+        ? mapping.map[row.category]
+        : null;
     return { ...row, mappedCategory: mapped ?? row.category, unmapped: !mapped && !row.category };
   });
 }
@@ -356,5 +359,9 @@ export function dryRunCounts(
 
 /** The identity used to dedupe an app import. */
 export function fingerprint(row: Pick<AppImportRow, "date" | "amount" | "description">): string {
-  return [row.date, row.amount.toFixed(2), row.description.trim().toLowerCase()].join("|");
+  return [
+    row.date,
+    row.amount.toFixed(2),
+    row.description.trim().replace(/\s+/g, " ").toLowerCase(),
+  ].join("|");
 }

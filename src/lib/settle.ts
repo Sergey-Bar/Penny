@@ -66,16 +66,16 @@ export function parseSplitRule(raw: unknown): SplitRule {
 
 /** Stored rules, dropping members that left the household or entries that no longer parse. */
 export function parseSplitRules(raw: unknown, memberIds: string[]): SplitRules {
-  const out: SplitRules = {};
+  const out = new Map<string, SplitRule>();
   for (const [id, r] of Object.entries((raw ?? {}) as Record<string, unknown>)) {
     if (!memberIds.includes(id)) continue;
     try {
-      out[id] = parseSplitRule(r);
+      out.set(id, parseSplitRule(r));
     } catch {
       /* skip */
     }
   }
-  return out;
+  return Object.fromEntries(out);
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -112,7 +112,9 @@ export function ledger(
     if (!open(r.date) || r.amount === 0) continue;
     const spent = -r.amount;
     const owner = effectiveOwner(r.owner, r.accountNumber, accountOwners);
-    const payer = accountOwners[r.accountNumber];
+    const payer = Object.hasOwn(accountOwners, r.accountNumber)
+      ? accountOwners[r.accountNumber]
+      : undefined;
     const add = (kind: LedgerLine["kind"], amount: number) =>
       lines.push({ date: r.date, description: r.description, kind, amount: round(amount) });
     if (payer === me && owner === SHARED) add("shared", (spent * (100 - rule.myShare)) / 100);

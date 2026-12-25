@@ -1,6 +1,7 @@
 import { deletePlannedItem, setPlannedStatus } from "@penny/db";
 import { PLANNED_STATUSES, type PlannedStatus } from "@penny/core/planned";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 
@@ -25,8 +26,8 @@ export const PATCH = defineRoute({
   route: "v3/planned/[id]",
   method: "PATCH",
   handler: async ({ client, workspace, params, body }) => {
-    const numericId = Number(params.id);
-    if (!Number.isInteger(numericId)) return bad("invalid id");
+    const numericId = positiveIdString(params.id);
+    if (numericId == null) return bad("invalid id");
     const status = (body as { status?: unknown } | null)?.status as PlannedStatus | undefined;
     if (!status || !PLANNED_STATUSES.includes(status)) return bad("unknown status");
     try {
@@ -44,8 +45,8 @@ export const DELETE = defineRoute({
   route: "v3/planned/[id]",
   method: "DELETE",
   handler: async ({ client, workspace, params }) => {
-    const numericId = Number(params.id);
-    if (!Number.isInteger(numericId)) return bad("invalid id");
+    const numericId = positiveIdString(params.id);
+    if (numericId == null) return bad("invalid id");
     try {
       const done = await deletePlannedItem(client, workspace.workspaceId, numericId);
       if (!done) throw new ApiError("not found", 404, "not-found");

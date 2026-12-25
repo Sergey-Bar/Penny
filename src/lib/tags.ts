@@ -74,7 +74,9 @@ export function effectiveOwner(
   accountNumber: string,
   accountOwners: AccountOwners,
 ): string | null {
-  return owner ?? accountOwners[accountNumber] ?? null;
+  return (
+    owner ?? (Object.hasOwn(accountOwners, accountNumber) ? accountOwners[accountNumber] : null)
+  );
 }
 
 /**
@@ -87,7 +89,7 @@ export function ownerSummary(
   memberIds: string[],
   payingIds = memberIds,
 ): OwnerSummary {
-  const byOwner: Record<string, number> = {};
+  const byOwner = new Map<string, number>();
   const net: Record<string, number> = Object.fromEntries(payingIds.map((m) => [m, 0])); // kids don't split shared costs
   let unset = 0;
   for (const r of rows) {
@@ -97,8 +99,10 @@ export function ownerSummary(
       unset += spent;
       continue;
     }
-    byOwner[owner] = (byOwner[owner] ?? 0) + spent;
-    const payer = accountOwners[r.accountNumber];
+    byOwner.set(owner, (byOwner.get(owner) ?? 0) + spent);
+    const payer = Object.hasOwn(accountOwners, r.accountNumber)
+      ? accountOwners[r.accountNumber]
+      : undefined;
     if (owner === SHARED && payer && payingIds.includes(payer) && payingIds.length > 1) {
       net[payer] += spent;
       for (const m of payingIds) net[m] -= spent / payingIds.length;
@@ -117,7 +121,7 @@ export function ownerSummary(
     debtor.v += amount;
     creditor.v -= amount;
   }
-  return { byOwner, unset, settlements };
+  return { byOwner: Object.fromEntries(byOwner), unset, settlements };
 }
 
 /** Validates a stored/submitted owner value. */
