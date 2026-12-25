@@ -273,6 +273,7 @@ describe("missing or late pension deposits", () => {
     });
     expect(pensionDepositGap(holding({ lastDeposit: "2026-10-10" }), "2026-12-06")).not.toBeNull();
     expect(pensionDepositGap(holding({ lastDeposit: "2026-11-10" }), "2026-12-06")).toBeNull();
+    expect(pensionDepositGap(holding({ lastDeposit: "2026-09-10" }), "2026-02-30")).toBeNull();
   });
 
   it("never flags an inactive fund and reports a missing last deposit", () => {
