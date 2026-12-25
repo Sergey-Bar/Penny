@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { getExportJob } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { exportFilePath } from "@/server/v3/exit-bundle";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -13,8 +14,8 @@ export const GET = defineRoute({
   method: "GET",
   roles: ["admin"],
   handler: async ({ client, workspace, params }) => {
-    const id = Number(params.id);
-    if (!Number.isInteger(id) || id <= 0) throw new ApiError("bad id", 400, "bad_request");
+    const id = positiveIdString(params.id);
+    if (id == null) throw new ApiError("bad id", 400, "bad_request");
     const job = await getExportJob(client, workspace.workspaceId, id);
     if (!job) throw new ApiError("not found", 404, "not_found");
     if (job.status !== "done" || !job.fileName)
