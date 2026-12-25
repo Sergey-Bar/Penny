@@ -75,6 +75,7 @@ describe("dictionary coverage", () => {
   });
 
   it("covers every built-in leaf with a positive pattern or a documented manual-only reason", () => {
+    expect(categoryKeyForName("  Bank   Fees ")).toBe("bank_fees");
     const covered = new Set(
       [...dictionaryCategoryNames("expense"), ...dictionaryCategoryNames("income")]
         .map((name) => categoryKeyForName(name))
