@@ -133,12 +133,12 @@ export function nationalInsuranceRange(
 
 /** One pension fund as an income source; a missing expected annuity is missing, not zero. */
 export function fundIncomeSource(fund: PensionHolding): RetirementIncomeSource {
-  const amount = fund.expectedAnnuityWithDeposits ?? fund.expectedAnnuity ?? null;
+  const amount = numeric(fund.expectedAnnuityWithDeposits ?? fund.expectedAnnuity);
   return {
     id: `fund:${fund.assetId}`,
     label: fund.name,
     kind: fund.type,
-    monthlyAmount: amount == null ? null : round2(amount),
+    monthlyAmount: amount == null ? null : Math.max(0, round2(amount)),
     asOf: fund.reportAsOf ?? fund.balanceAsOf ?? null,
     source: fund.provider ? `${fund.provider} · report` : "Pension report",
     official: false,
@@ -173,9 +173,11 @@ function latestDate(dates: (string | null)[]): string | null {
 export function memberRetirementIncome(member: MemberRetirementInput): MemberRetirementIncome {
   const sources = member.sources;
   const missing = sources
-    .filter((source) => source.monthlyAmount == null)
+    .filter((source) => numeric(source.monthlyAmount) == null)
     .map((source) => source.id);
-  const total = round2(sources.reduce((sum, source) => sum + (source.monthlyAmount ?? 0), 0));
+  const total = round2(
+    sources.reduce((sum, source) => sum + Math.max(0, numeric(source.monthlyAmount) ?? 0), 0),
+  );
   return {
     id: member.id,
     name: member.name,
