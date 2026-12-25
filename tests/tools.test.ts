@@ -163,6 +163,25 @@ describe("rentVsBuy", () => {
     expect(b.diff).toBeGreaterThan(0);
     expect(b.breakEven).not.toBeNull();
   });
+  it("reflects the months run when years are fractional", () => {
+    const r = rentVsBuy({
+      ...base,
+      price: 100_000,
+      down: 100_000,
+      purchaseTax: 0,
+      oneOffs: 0,
+      rent: 0,
+      ownerMonthly: 100,
+      appreciation: 0,
+      rentGrowth: 0,
+      investReturn: 0,
+      years: 0.5,
+    });
+    expect(r.yearly).toHaveLength(0);
+    expect(r.buy).toBeCloseTo(100_000);
+    expect(r.rent).toBeCloseTo(100_600);
+    expect(r.diff).toBeCloseTo(-600);
+  });
 });
 
 describe("amendment190", () => {

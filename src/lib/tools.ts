@@ -147,7 +147,8 @@ export function rentVsBuy(i: RentBuyInputs) {
   const yearly: { year: number; buy: number; rent: number }[] = [];
   let breakEven: number | null = null;
   const firstMonth = { buy: payment + owner, rent };
-  for (let m = 1; m <= i.years * 12; m++) {
+  const months = Math.min(1200, Math.max(0, Math.round(i.years * 12)));
+  for (let m = 1; m <= months; m++) {
     const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
     balance = Math.max(0, balance * (1 + mr) - pay);
     const buyCost = pay + owner;
@@ -162,7 +163,11 @@ export function rentVsBuy(i: RentBuyInputs) {
       owner *= 1 + i.rentGrowth;
     }
   }
-  const last = yearly.at(-1) ?? { year: 0, buy: i.price - loan, rent: rentPf };
+  const last = yearly.at(-1) ?? {
+    year: months / 12,
+    buy: home - balance + buyPf,
+    rent: rentPf,
+  };
   return {
     payment,
     firstMonth,
