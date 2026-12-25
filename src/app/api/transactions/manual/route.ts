@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -19,10 +20,8 @@ import {
 const manualBodySchema = z.object({ amount: z.number().optional() }).passthrough();
 const memberIds = (ws: number) => getAppSettings(ws).household.members.map((m) => m.id);
 const idParam = (request: Request) => {
-  const raw = new URL(request.url).searchParams.get("id") ?? "";
-  const id = Number(raw);
-  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(id) || id <= 0)
-    throw new EditError("id is required");
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) throw new EditError("id is required");
   return id;
 };
 function run(fn: () => unknown) {

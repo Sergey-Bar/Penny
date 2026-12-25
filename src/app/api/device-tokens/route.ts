@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -26,8 +27,7 @@ export const POST = handle("device-tokens", async (request: Request) => {
 
 export const DELETE = handle("device-tokens", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isSafeInteger(id) || id <= 0)
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   return NextResponse.json({ revoked: revokeDeviceToken(getDb(), ws, id) });
 });

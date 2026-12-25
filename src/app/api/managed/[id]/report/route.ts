@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getManagedPersonFor, managedPersonReport } from "@/server/household/managed";
@@ -12,8 +13,9 @@ export const GET = handle(
   "managed/[id]/report",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const { id: raw } = await params;
-    const id = Number(raw);
-    const person = Number.isInteger(id) ? getManagedPersonFor(id, currentUser(request)) : null;
+    const id = positiveIdString(raw);
+    if (id == null) return NextResponse.json({ error: "bad id" }, { status: 400 });
+    const person = getManagedPersonFor(id, currentUser(request));
     if (!person) return NextResponse.json({ error: "not found" }, { status: 404 });
     const { searchParams } = new URL(request.url);
     const year = israelToday().slice(0, 4);
