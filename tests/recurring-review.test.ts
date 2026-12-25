@@ -10,6 +10,7 @@ const series = (merchant: string) => ({ merchant });
 describe("recurring review", () => {
   it("uses a stable merchant key", () => {
     expect(recurringReviewKey("  Netflix ")).toBe("recurring:netflix");
+    expect(recurringReviewKey("  Netflix   IL ")).toBe("recurring:netflix il");
   });
 
   it("hides a series the household marked as not a subscription", () => {
