@@ -175,6 +175,17 @@ describe("rentVsBuy", () => {
     const r = rentVsBuy(base);
     expect(r.yearly).toHaveLength(15);
     expect(r.diff).toBeCloseTo(r.buy - r.rent);
+    const extreme = rentVsBuy({
+      ...base,
+      appreciation: -1.5,
+      investReturn: -1.5,
+      rentGrowth: -1.5,
+      price: Number.NaN,
+      down: Number.NaN,
+      years: Number.NaN,
+    });
+    expect(Number.isFinite(extreme.diff)).toBe(true);
+    expect(Number.isFinite(extreme.payment)).toBe(true);
   });
   it("cheap rent with high returns favours renting; strong appreciation favours buying", () => {
     expect(

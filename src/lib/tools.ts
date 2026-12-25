@@ -152,33 +152,46 @@ export interface RentBuyInputs {
  * invests what the buyer paid upfront. Owner costs grow with rent. Ignores selling costs and taxes on gains.
  */
 export function rentVsBuy(i: RentBuyInputs) {
-  const loan = Math.max(0, i.price - i.down);
-  const payment = spitzer(loan, i.mortgageRate, i.mortgageYears);
-  const mr = i.mortgageRate / 12,
-    ir = (1 + i.investReturn) ** (1 / 12) - 1;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const price = Math.max(0, finite(i.price));
+  const down = Math.max(0, finite(i.down));
+  const mortgageRate = Math.max(0, finite(i.mortgageRate));
+  const mortgageYears = Math.max(0, finite(i.mortgageYears));
+  const purchaseTax = Math.max(0, finite(i.purchaseTax));
+  const oneOffs = Math.max(0, finite(i.oneOffs));
+  const ownerMonthly = Math.max(0, finite(i.ownerMonthly));
+  const appreciation = Math.max(-1, finite(i.appreciation));
+  const rentStart = Math.max(0, finite(i.rent));
+  const rentGrowth = Math.max(-1, finite(i.rentGrowth));
+  const investReturn = Math.max(-1, finite(i.investReturn));
+  const years = Math.max(0, finite(i.years));
+  const loan = Math.max(0, price - down);
+  const payment = spitzer(loan, mortgageRate, mortgageYears);
+  const mr = mortgageRate / 12,
+    ir = (1 + investReturn) ** (1 / 12) - 1;
   let balance = loan,
-    home = i.price,
+    home = price,
     buyPf = 0,
-    rentPf = i.down + i.purchaseTax + i.oneOffs;
-  let rent = i.rent,
-    owner = i.ownerMonthly;
+    rentPf = down + purchaseTax + oneOffs;
+  let rent = rentStart,
+    owner = ownerMonthly;
   const yearly: { year: number; buy: number; rent: number }[] = [];
   let breakEven: number | null = null;
   const firstMonth = { buy: payment + owner, rent };
-  const months = Math.min(1200, Math.max(0, Math.round(i.years * 12)));
+  const months = Math.min(1200, Math.round(years * 12));
   for (let m = 1; m <= months; m++) {
     const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
     balance = Math.max(0, balance * (1 + mr) - pay);
     const buyCost = pay + owner;
     buyPf = buyPf * (1 + ir) + Math.max(0, rent - buyCost);
     rentPf = rentPf * (1 + ir) + Math.max(0, buyCost - rent);
-    home *= (1 + i.appreciation) ** (1 / 12);
+    home *= (1 + appreciation) ** (1 / 12);
     if (m % 12 === 0) {
       const y = { year: m / 12, buy: home - balance + buyPf, rent: rentPf };
       yearly.push(y);
       if (breakEven == null && y.buy >= y.rent) breakEven = y.year;
-      rent *= 1 + i.rentGrowth;
-      owner *= 1 + i.rentGrowth;
+      rent *= 1 + rentGrowth;
+      owner *= 1 + rentGrowth;
     }
   }
   const last = yearly.at(-1) ?? {
