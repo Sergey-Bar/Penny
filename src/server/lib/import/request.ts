@@ -117,7 +117,7 @@ export function coerceNormalizedRows(
       throw new ApiError("invalid amount", 400, "bad_json");
     if (typeof r.kind !== "string" || !KINDS.has(r.kind))
       throw new ApiError("invalid kind", 400, "bad_json");
-    if (typeof r.accountId !== "number" || !Number.isInteger(r.accountId) || r.accountId <= 0)
+    if (typeof r.accountId !== "number" || !Number.isSafeInteger(r.accountId) || r.accountId <= 0)
       throw new ApiError("account is required", 400, "accountMissing");
     if (options.accountId != null && r.accountId !== options.accountId)
       throw new ApiError(
