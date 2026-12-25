@@ -137,6 +137,11 @@ describe("import v2 routes", () => {
     };
     expect(previewBody.summary.ready).toBe(2);
     expect(previewBody.summary.autoCategorized).toBeGreaterThanOrEqual(1);
+    const negativeAccount = await previewRoute.POST(
+      json("/api/import/preview", { accountId: -1, rows }),
+    );
+    expect(negativeAccount.status).toBe(400);
+    expect(((await negativeAccount.json()) as { code: string }).code).toBe("accountMissing");
 
     const savedResponse = await saveRoute.POST(
       json("/api/import/save", {
