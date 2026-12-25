@@ -177,7 +177,10 @@ export function coerceNormalizedRows(
             .slice(0, IMPORT_LIMITS.maxTags + 1)
         : [],
       owner: typeof r.owner === "string" ? r.owner : null,
-      businessSharePct: typeof r.businessSharePct === "number" ? r.businessSharePct : 0,
+      businessSharePct:
+        typeof r.businessSharePct === "number" && Number.isFinite(r.businessSharePct)
+          ? r.businessSharePct
+          : 0,
       memo: typeof r.memo === "string" ? r.memo : null,
       originalAmount:
         typeof r.originalAmount === "number" && Number.isFinite(r.originalAmount)
