@@ -69,6 +69,12 @@ describe("service, career and couple", () => {
     expect(serviceGrantStatus(grant, "2027-03-02")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus(grant, "2026-02-28")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus({ ...grant, claimed: true }, "2026-12-08").eligible).toBe(false);
+    expect(
+      serviceGrantStatus(
+        { ...grant, serviceMonths: Number.NaN, monthlyGrant: Number.NaN },
+        "2026-12-08",
+      ).amount,
+    ).toBe(0);
   });
 
   it("uses the calendar day, not the whole month, for the 12-month deadline", () => {
