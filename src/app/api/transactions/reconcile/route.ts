@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { createReconcile, ReconcileError } from "@/server/finance/reconcile";
@@ -8,8 +9,8 @@ import { withIdempotency } from "@/server/lib/http/idempotency";
 import { writeAudit } from "@/server/audit/audit";
 
 const days = (v: unknown) => {
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 365 ? n : 14;
+  const n = finiteNumber(v);
+  return n != null && Number.isInteger(n) && n >= 1 && n <= 365 ? n : 14;
 };
 const ids = (v: unknown) =>
   Array.isArray(v) && v.every((x) => Number.isSafeInteger(x) && x > 0) ? (v as number[]) : null;
