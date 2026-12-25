@@ -1,5 +1,6 @@
 import { deleteExcludedMerchant } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 
@@ -9,8 +10,8 @@ export const DELETE = defineRoute({
   route: "v3/excluded-merchants/[id]",
   method: "DELETE",
   handler: async ({ client, workspace, params }) => {
-    const id = Number(params.id);
-    if (!Number.isInteger(id) || id < 1) throw new ApiError("invalid id", 400, "bad_request");
+    const id = positiveIdString(params.id);
+    if (id == null) throw new ApiError("invalid id", 400, "bad_request");
     try {
       const removed = await deleteExcludedMerchant(client, workspace.workspaceId, id);
       if (!removed) throw new ApiError("not found", 404, "not-found");

@@ -410,6 +410,16 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(204);
+    state.repo.deleteRule.mockClear();
+    expect(
+      (
+        await deleteRuleRoute(
+          new Request("http://localhost/api/v3/rules/0x7", { method: "DELETE" }),
+          ctx("0x7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(state.repo.deleteRule).not.toHaveBeenCalled();
 
     state.repo.listExcludedMerchants.mockResolvedValue([]);
     expect(
@@ -424,6 +434,16 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(200);
+    state.repo.deleteExcludedMerchant.mockClear();
+    expect(
+      (
+        await deleteExcludedMerchant(
+          new Request("http://localhost/api/v3/excluded-merchants/0x3", { method: "DELETE" }),
+          ctx("0x3"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(state.repo.deleteExcludedMerchant).not.toHaveBeenCalled();
 
     state.db = null;
     expect((await rules(new Request("http://localhost/api/v3/rules"))).status).toBe(503);
@@ -556,7 +576,7 @@ describe("v3 API routes", () => {
     expect(ok.status).toBe(200);
     expect(state.repo.listPipMessages).toHaveBeenCalledWith(expect.anything(), "1", 5);
 
-    for (const id of ["abc", "0", "-2", "1.5"]) {
+    for (const id of ["abc", "0", "-2", "1.5", "0x5"]) {
       const response = await pipMessagesRoute(
         new Request(`http://localhost/api/v3/pip/threads/${id}/messages`),
         ctx(id),
@@ -804,6 +824,16 @@ describe("v3 API routes", () => {
     expect(memory.status).toBe(400);
     expect(state.repo.deletePipMemory).not.toHaveBeenCalled();
 
+    const badThread = await pipFeedbackRoute(
+      new Request("http://localhost/api/v3/pip/threads/0x5/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: 1, helpful: true }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badThread.status).toBe(404);
+    expect(state.repo.addPipFeedback).not.toHaveBeenCalled();
     state.repo.getPipThread.mockResolvedValue({ id: 5 });
     const feedback = await pipFeedbackRoute(
       new Request("http://localhost/api/v3/pip/threads/5/feedback", {
