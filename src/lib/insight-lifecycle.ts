@@ -17,5 +17,6 @@ export function isInsightSuppressed(state: InsightState | undefined, today: stri
 
 /** ISO date math that keeps the calendar day stable across DST. */
 export function addDaysISO(date: string, days: number): string {
+  if (!Number.isFinite(days)) return date;
   return addDays(date, Math.trunc(days));
 }
