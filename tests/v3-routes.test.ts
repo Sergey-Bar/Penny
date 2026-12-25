@@ -731,6 +731,16 @@ describe("v3 API routes", () => {
 
   it("rejects boolean ids in JSON bodies instead of coercing them to 1", async () => {
     state.repo.matchInboxDocument.mockResolvedValue({ id: 5 });
+    const badPath = await documentMatchRoute(
+      new Request("http://localhost/api/v3/documents/0x5/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: 5 }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
+    expect(state.repo.matchInboxDocument).not.toHaveBeenCalled();
     const match = await documentMatchRoute(
       new Request("http://localhost/api/v3/documents/5/match", {
         method: "POST",
