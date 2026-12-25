@@ -3,10 +3,11 @@ import { setTransactionCategory } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { parseExpectedVersion } from "@/server/v3/http/version";
+import { positiveIdParamsSchema } from "@/server/v3/http/id-params";
 
 export const dynamic = "force-dynamic";
 
-const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
+const paramsSchema = positiveIdParamsSchema;
 const positiveInt = z.preprocess(
   (value) => {
     if (typeof value === "number") return value;

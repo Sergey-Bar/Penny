@@ -9,9 +9,10 @@ import {
 import { isValidOwner, normalizeTag } from "@/lib/tags";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { positiveIdParamsSchema } from "@/server/v3/http/id-params";
 
 export const dynamic = "force-dynamic";
-const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
+const paramsSchema = positiveIdParamsSchema;
 
 export const GET = defineRoute({
   route: "v3/transactions/[id]",

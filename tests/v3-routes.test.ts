@@ -1122,6 +1122,14 @@ describe("v3 API routes", () => {
     });
   });
 
+  it("rejects non-decimal transaction ids in v3 paths", async () => {
+    for (const id of ["0x5", "1e1", "01", "-1", "abc"]) {
+      const response = await setApproved(post({ approved: true }), ctx(id));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.setTransactionReviewed).not.toHaveBeenCalled();
+  });
+
   it("validates payee report dates and default category ids", async () => {
     state.repo.listPayees.mockResolvedValue([]);
     state.repo.payeeReport.mockResolvedValue([]);
