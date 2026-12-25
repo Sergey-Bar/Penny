@@ -153,7 +153,9 @@ function isoOf(y: number, m: number, d: number): string | null {
 function parseRelative(text: string, today: string): string | undefined {
   const relative = relativeMap()[text.toLowerCase()];
   if (relative === undefined) return undefined;
-  return utcDay(new Date(Date.parse(`${today}T00:00:00Z`) + relative * DAY_MS));
+  const base = Date.parse(`${today}T00:00:00Z`);
+  if (!Number.isFinite(base)) return undefined;
+  return utcDay(new Date(base + relative * DAY_MS));
 }
 
 /** Excel serial: the 1900 system expects five integer digits, the 1904 system any count. */
