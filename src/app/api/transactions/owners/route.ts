@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getAccountNumbers, getOwnerRows } from "@/server/db/queries/transactions";
 import { getAppSettings, setWorkspaceSetting } from "@/server/db/queries/settings";
@@ -15,10 +16,14 @@ const memberIdsOf = (workspaceId: number) =>
 export const GET = handle("transactions/owners", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const q = new URL(request.url).searchParams;
+  const rawFrom = q.get("from");
+  const rawTo = q.get("to");
+  if ((rawFrom !== null && !isISODate(rawFrom)) || (rawTo !== null && !isISODate(rawTo)))
+    return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
   const members = getAppSettings(workspaceId).household.members;
   const memberIds = members.map((m) => m.id);
   const accountOwners = readAccountOwners(workspaceId, memberIds);
-  const rows = getOwnerRows(workspaceId, q.get("from") ?? "0000", q.get("to") ?? "9999");
+  const rows = getOwnerRows(workspaceId, rawFrom ?? "0000", rawTo ?? "9999");
   return NextResponse.json({
     accountOwners,
     accounts: getAccountNumbers(workspaceId),
