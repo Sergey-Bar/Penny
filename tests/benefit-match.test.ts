@@ -218,6 +218,18 @@ describe("benefit matching", () => {
     expect(matches[0].estimatedAnnualSaving).toBe(2160);
   });
 
+  it("prices overlapping insurance when insured names differ only in spacing", () => {
+    const policies: BenefitPolicy[] = [
+      { name: "Health A", kind: "health", insured: "Dana  Cohen", monthlyPremium: 200 },
+      { name: "Health B", kind: "health", insured: "dana cohen", monthlyPremium: 180 },
+    ];
+    const matches = match([], { policies });
+    expect(matches[0]).toMatchObject({
+      benefitId: "review:insurance",
+      estimatedAnnualSaving: 2160,
+    });
+  });
+
   it("keeps price rises review-only", () => {
     const matches = match([
       { key: "price:Example:150", type: "price", name: "Example", from: 100, to: 150 },
