@@ -70,5 +70,7 @@ describe("coversExpense", () => {
     expect(coversExpense(0.3, 0.2, 0.1)).toBe(true);
     expect(coversExpense(300, 0, 0)).toBe(false);
     expect(coversExpense(0, 0, 100)).toBe(false);
+    expect(coversExpense(300, -200, 50)).toBe(false);
+    expect(coversExpense(300, Number.NaN, 50)).toBe(false);
   });
 });
