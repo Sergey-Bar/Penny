@@ -60,6 +60,26 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
     }
   });
 
+  it("more legacy resource routes reject non-decimal ids", async () => {
+    const care = await import("@/app/api/household/care-costs/[id]/route");
+    const planned = await import("@/app/api/planned/[id]/route");
+    const shares = await import("@/app/api/shares/[id]/route");
+    const excluded = await import("@/app/api/transactions/[id]/exclude/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await care.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect(
+        (await planned.PATCH(req("PATCH", JSON.stringify({ status: "paid" })), params)).status,
+      ).toBe(400);
+      expect(
+        (await shares.PATCH(req("PATCH", JSON.stringify({ settled: true })), params)).status,
+      ).toBe(400);
+      expect(
+        (await excluded.POST(req("POST", JSON.stringify({ excluded: true })), params)).status,
+      ).toBe(400);
+    }
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");

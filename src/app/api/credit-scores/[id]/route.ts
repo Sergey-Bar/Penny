@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -8,9 +9,8 @@ export const dynamic = "force-dynamic";
 export const DELETE = handle(
   "credit-scores/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const id = Number((await params).id);
-    if (!Number.isSafeInteger(id) || id <= 0)
-      return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const id = positiveIdString((await params).id);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const gone =
       getDb()
         .prepare("DELETE FROM credit_scores WHERE workspace_id = ? AND id = ?")
