@@ -1,5 +1,6 @@
 import { getPreference, isPreferenceKey, preferenceProfile, setPreference } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 
@@ -9,10 +10,8 @@ const bad = (error: string): never => {
   throw new ApiError(error, 400, "bad_request");
 };
 
-const profileId = (request: Request): number | null => {
-  const id = Number(request.headers.get("x-profile-id"));
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-};
+const profileId = (request: Request): number | null =>
+  positiveIdString(request.headers.get("x-profile-id"));
 
 export const GET = defineRoute({
   route: "v3/preferences",

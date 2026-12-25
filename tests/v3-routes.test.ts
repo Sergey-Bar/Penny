@@ -957,6 +957,32 @@ describe("v3 API routes", () => {
     );
   });
 
+  it("ignores non-decimal profile id headers", async () => {
+    state.db = {};
+    state.repo.isPreferenceKey.mockReturnValue(true);
+    state.repo.preferenceProfile.mockResolvedValue("local");
+    state.repo.getPreference.mockResolvedValue({ value: null, revision: 0 });
+    const pref = await getPreferenceRoute(
+      new Request("http://localhost/api/v3/preferences?key=studio", {
+        headers: { "x-profile-id": "0x1" },
+      }),
+    );
+    expect(pref.status).toBe(200);
+    expect(state.repo.preferenceProfile).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "studio",
+      null,
+    );
+    state.repo.getProfileName.mockResolvedValue(null);
+    state.repo.getAppSettings.mockResolvedValue({});
+    const settings = await getSettingsRoute(
+      new Request("http://localhost/api/v3/settings", { headers: { "x-profile-id": "0x1" } }),
+    );
+    expect(settings.status).toBe(200);
+    expect(state.repo.getProfileName).not.toHaveBeenCalled();
+  });
+
   it("serves the report read endpoints", async () => {
     state.db = {};
     state.repo.getPivot.mockResolvedValue({ months: [], rows: [] });
