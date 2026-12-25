@@ -21,7 +21,8 @@ export function annuityVsLump(i: {
   lumpTaxPct: number;
 }) {
   const annuity = i.factor > 0 ? i.balance / i.factor : 0;
-  const lumpNet = i.balance * (1 - Math.min(100, i.lumpTaxPct) / 100);
+  const taxPct = Number.isFinite(i.lumpTaxPct) ? Math.min(100, Math.max(0, i.lumpTaxPct)) : 0;
+  const lumpNet = i.balance * (1 - taxPct / 100);
   const months = Math.min(1200, Math.max(0, Math.round((i.untilAge - i.age) * 12)));
   const lumpMonthly = drawdown(lumpNet, (1 + i.returnPct / 100) ** (1 / 12) - 1, months);
   const breakEvenAge = annuity > 0 ? i.age + lumpNet / annuity / 12 : null;

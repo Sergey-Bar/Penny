@@ -28,6 +28,18 @@ describe("annuityVsLump", () => {
     expect(a.lumpNet).toBe(900_000);
     expect(a.lumpMonthly).toBeGreaterThan(900_000 / 240);
   });
+  it("clamps negative, over-limit and non-finite lump tax rates", () => {
+    const base = {
+      balance: 1_000_000,
+      factor: 200,
+      age: 67,
+      untilAge: 87,
+      returnPct: 0,
+    };
+    expect(annuityVsLump({ ...base, lumpTaxPct: -15 }).lumpNet).toBe(1_000_000);
+    expect(annuityVsLump({ ...base, lumpTaxPct: Number.NaN }).lumpNet).toBe(1_000_000);
+    expect(annuityVsLump({ ...base, lumpTaxPct: 150 }).lumpNet).toBe(0);
+  });
 });
 
 describe("severanceChoice", () => {
