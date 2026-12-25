@@ -285,8 +285,9 @@ function parseShortParts(text: string, order: DateOrder, today: string): string 
   const month = order === "mdy" ? first.value : second.value;
   const year = Number(today.slice(0, 4));
   const thisYear = isoOf(year, month, day);
-  if (thisYear && thisYear <= utcDay(new Date(Date.parse(`${today}T00:00:00Z`) + 14 * DAY_MS)))
-    return thisYear;
+  const base = Date.parse(`${today}T00:00:00Z`);
+  const cutoff = Number.isFinite(base) ? utcDay(new Date(base + 14 * DAY_MS)) : null;
+  if (thisYear && cutoff && thisYear <= cutoff) return thisYear;
   return isoOf(year - 1, month, day);
 }
 
