@@ -143,4 +143,11 @@ describe("renovationBudget", () => {
   it("needs no loan when savings cover it", () => {
     expect(renovationBudget([{ kind: "room", cost: 10_000 }], 0.1, 50_000, 8, 3).loan).toBe(0);
   });
+
+  it("has no negative interest when the loan term is zero", () => {
+    const r = renovationBudget([{ kind: "room", cost: 10_000 }], 0, 0, 5, 0);
+    expect(r.loan).toBe(10_000);
+    expect(r.monthly).toBe(0);
+    expect(r.interest).toBe(0);
+  });
 });
