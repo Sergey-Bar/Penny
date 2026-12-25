@@ -24,8 +24,8 @@ export const POST = handle("credit-scores", async (request: Request) => {
   const score =
     typeof body?.score === "number"
       ? body.score
-      : typeof body?.score === "string" && body.score.trim() !== ""
-        ? Number(body.score)
+      : typeof body?.score === "string" && /^\d+$/.test(body.score.trim())
+        ? Number(body.score.trim())
         : Number.NaN;
   if (!date || !Number.isInteger(score) || score < 0 || score > 1000)
     return NextResponse.json(
