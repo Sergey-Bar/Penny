@@ -178,7 +178,7 @@ export function parseKids(raw: unknown): KidPlan[] {
           ? 4
           : Math.min(15, Math.max(0, numeric(k.returnPct))),
       assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
-        .filter((n): n is number => Number.isInteger(n))
+        .filter((n): n is number => Number.isSafeInteger(n) && n > 0)
         .slice(0, 50),
       otherHomeCosts: parseOtherHomeCosts(k.otherHomeCosts),
     }));

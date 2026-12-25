@@ -71,7 +71,10 @@ describe("kid projection", () => {
   });
   it("parses safely", () => {
     expect(
-      parseKids([{ memberId: "a", track: "x", returnPct: 99, assetIds: [1, "2"] }, { nope: 1 }]),
+      parseKids([
+        { memberId: "a", track: "x", returnPct: 99, assetIds: [0, -2, 1.5, 1e20, 1, "2"] },
+        { nope: 1 },
+      ]),
     ).toEqual([
       {
         memberId: "a",
