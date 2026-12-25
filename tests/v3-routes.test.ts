@@ -62,6 +62,9 @@ const state = vi.hoisted(() => ({
     getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
+    createManualTransaction: vi.fn(),
+    deleteManualTransaction: vi.fn(),
+    updateTransactionFields: vi.fn(),
     listDeletedTransactions: vi.fn(),
     purgeDeletedTransactions: vi.fn(),
     restoreTransaction: vi.fn(),
@@ -126,6 +129,11 @@ import {
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import { GET as planGetRoute } from "@/app/api/v3/plan/route";
+import {
+  DELETE as manualDeleteRoute,
+  PATCH as manualPatchRoute,
+  POST as manualPostRoute,
+} from "@/app/api/v3/transactions/manual/route";
 import { POST as workspaceSplitRoute } from "@/app/api/v3/workspaces/split/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
@@ -637,6 +645,45 @@ describe("v3 API routes", () => {
       assetIds: [2],
       goalIds: [3],
     });
+  });
+
+  it("validates v3 manual transaction category and path ids", async () => {
+    state.repo.createManualTransaction.mockResolvedValue({ id: 1 });
+    const badCategory = await manualPostRoute(
+      new Request("http://localhost/api/v3/transactions/manual", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          accountNumber: "cash",
+          date: "2026-01-01",
+          description: "Shop",
+          amount: "10.00",
+          kind: "expense",
+          categoryId: 1e20,
+        }),
+      }),
+    );
+    expect(badCategory.status).toBe(400);
+    expect(state.repo.createManualTransaction).not.toHaveBeenCalled();
+
+    for (const id of ["01", "0x1", "1e1", "0", "-1", "1.5"]) {
+      const patch = await manualPatchRoute(
+        new Request(`http://localhost/api/v3/transactions/manual?id=${id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: "{}",
+        }),
+      );
+      expect(patch.status).toBe(400);
+      const del = await manualDeleteRoute(
+        new Request(`http://localhost/api/v3/transactions/manual?id=${id}`, {
+          method: "DELETE",
+        }),
+      );
+      expect(del.status).toBe(400);
+    }
+    expect(state.repo.updateTransactionFields).not.toHaveBeenCalled();
+    expect(state.repo.deleteManualTransaction).not.toHaveBeenCalled();
   });
 
   it("validates the plan period before querying", async () => {
