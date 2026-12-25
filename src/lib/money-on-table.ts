@@ -1,4 +1,5 @@
 import type { Suggestion } from "./suggestions";
+import { israelToday } from "./dates";
 import { BENCHMARK_FEES } from "./plan";
 import { insuranceOverlaps } from "./insurance";
 import type { InsurancePolicy } from "./types";
@@ -129,7 +130,7 @@ export function moneyOnTable(input: {
   }
   // Donations last tax year: a 35% credit (§46) most employees only get by asking for it. Capped at 30% of income,
   // which only very large donors reach, so it isn't modelled here.
-  const lastYear = Number((input.today ?? new Date().toISOString()).slice(0, 4)) - 1;
+  const lastYear = Number((input.today ?? israelToday()).slice(0, 4)) - 1;
   const gave = input.donations?.find((d) => d.year === lastYear)?.total ?? 0;
   if (gave >= IL.donationCredit.min) {
     items.push({

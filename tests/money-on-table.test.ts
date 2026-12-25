@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fundFeeGap, moneyOnTable } from "@/lib/money-on-table";
 import type { Suggestion } from "@/lib/suggestions";
 
@@ -109,5 +109,24 @@ describe("moneyOnTable", () => {
     expect(moneyOnTable({ ...base, donations: [{ year: 2025, total: 207 }] }).items).toEqual([
       expect.objectContaining({ key: "donation:2025", kind: "donationCredit", yearly: 72 }),
     ]);
+  });
+
+  it("uses the Israel calendar year at the default New Year boundary", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-31T22:30:00Z"));
+      const r = moneyOnTable({
+        suggestions: [],
+        assets: [],
+        policies: [],
+        done: [],
+        donations: [{ year: 2026, total: 1_000 }],
+      });
+      expect(r.items).toEqual([
+        expect.objectContaining({ key: "donation:2026", yearly: 350, name: "2026" }),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
