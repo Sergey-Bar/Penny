@@ -22,7 +22,11 @@ describe("api input helpers", () => {
     expect(positiveIdString("0x1")).toBeNull();
     expect(positiveIdString(null)).toBeNull();
     expect(finiteNumber(" 12.5 ")).toBe(12.5);
+    expect(finiteNumber("-4.25")).toBe(-4.25);
+    expect(finiteNumber(".5")).toBe(0.5);
     expect(finiteNumber(true)).toBeNull();
     expect(finiteNumber("  ")).toBeNull();
+    for (const value of ["0x10", "1e3", "1_000", "+12", "Infinity", "12.", "1,000"])
+      expect(finiteNumber(value)).toBeNull();
   });
 });
