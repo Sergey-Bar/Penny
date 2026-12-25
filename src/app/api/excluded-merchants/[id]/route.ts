@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { deleteExcludedMerchant } from "@/server/db/queries/excluded-merchants";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -8,8 +9,8 @@ export const DELETE = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
+    const numericId = positiveIdString(id);
+    if (numericId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
     const removed = deleteExcludedMerchant(workspaceId, numericId);

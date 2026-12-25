@@ -47,6 +47,19 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
       expect(res.status).toBe(400);
     }
   });
+  it("legacy rule, merchant and vault routes reject non-decimal ids", async () => {
+    const rules = await import("@/app/api/rules/[id]/route");
+    const merchants = await import("@/app/api/excluded-merchants/[id]/route");
+    const vault = await import("@/app/api/vault/[id]/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await rules.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await merchants.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await vault.GET(req("GET"), params)).status).toBe(400);
+      expect((await vault.DELETE(req("DELETE"), params)).status).toBe(400);
+    }
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");
