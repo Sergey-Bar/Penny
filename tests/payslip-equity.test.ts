@@ -179,12 +179,21 @@ describe("equity grants", () => {
       value: 5_000,
       discountValue: 750,
     });
+    expect(
+      esppValue({
+        units: -10,
+        marketPrice: Number.NaN,
+        discountPct: Number.NaN,
+      }),
+    ).toEqual({ purchasePrice: 0, cost: 0, value: 0, discountValue: 0 });
   });
 
   it("measures employer-stock concentration", () => {
     expect(concentration(40_000, 100_000)).toEqual({ share: 40, level: "high" });
     expect(concentration(20_000, 100_000)).toEqual({ share: 20, level: "moderate" });
     expect(concentration(5_000, 100_000)).toEqual({ share: 5, level: "low" });
+    expect(concentration(Number.NaN, 100_000)).toEqual({ share: 0, level: "low" });
+    expect(concentration(5_000, Number.NaN)).toEqual({ share: 0, level: "low" });
   });
 
   it("adds months without drifting and validates a grant", () => {

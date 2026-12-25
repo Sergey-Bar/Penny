@@ -2,16 +2,9 @@ import "server-only";
 
 import { isISODate } from "@penny/core/dates";
 import { getDb } from "@/server/db";
+import { finiteNumber } from "@/server/lib/api-input";
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const strictNumber = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
 
 export interface ExternalPayment {
   id: number;
@@ -72,8 +65,8 @@ export function createExternalPayment(
     typeof input.category === "string" && input.category.trim()
       ? input.category.trim().slice(0, 60)
       : "other";
-  const amount = strictNumber(input.amount);
-  const share = input.householdSharePct == null ? 50 : strictNumber(input.householdSharePct);
+  const amount = finiteNumber(input.amount);
+  const share = input.householdSharePct == null ? 50 : finiteNumber(input.householdSharePct);
   if (
     !description ||
     !paidBy ||

@@ -187,17 +187,18 @@ export function categoryNameForKey(key: string): string | null {
   return CATEGORY_NAME_BY_KEY[key] ?? null;
 }
 
+const cleanCategoryName = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
 const byLowerName = new Map<string, string>();
 for (const [name, key] of Object.entries(SEEDED_CATEGORY_KEYS)) {
-  byLowerName.set(name.trim().toLowerCase(), key);
+  byLowerName.set(cleanCategoryName(name), key);
 }
 for (const [name, key] of Object.entries(CATEGORY_KEY_HEBREW_ALIASES)) {
-  byLowerName.set(name.trim().toLowerCase(), key);
+  byLowerName.set(cleanCategoryName(name), key);
 }
 
 /** The built-in key for a category name (English or Hebrew), or null for a household-created one. */
 export function categoryKeyForName(name: string | null | undefined): string | null {
-  const clean = (name ?? "").trim().toLowerCase();
+  const clean = cleanCategoryName(name ?? "");
   return clean ? (byLowerName.get(clean) ?? null) : null;
 }
 

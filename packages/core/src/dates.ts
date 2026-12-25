@@ -42,9 +42,12 @@ export function addDays(date: string, days: number): string {
 }
 
 export function monthDate(year: number, month1: number, day: number): string {
-  const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+  const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+  const y = year + Math.floor(shifted / 12);
+  const m1 = (((shifted % 12) + 12) % 12) + 1;
+  const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
   const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
-  return `${year}-${String(month1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
+  return `${y}-${String(m1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
 }
 
 export function addMonths(date: string, months: number): string {

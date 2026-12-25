@@ -78,9 +78,12 @@ define("src/lib/dates", ["require", "exports"], function (require, exports) {
     }
     /** Same day of month, clamped to a real day in the target month. */
     function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
         const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
-        return `${year}-${pad(month1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
+        return `${y}-${pad(m1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     function addMonths(date, months) {
         const [y, m, d] = parts(date);
@@ -507,9 +510,12 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
         return utcDay(new Date(Date.UTC(year, month - 1, day + days)));
     }
     function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
         const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
-        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
+        return `${y}-${String(m1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
     }
     function addMonths(date, months) {
         const [year, month, day] = parts(date);
@@ -604,7 +610,8 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const y = year + Math.floor(month0 / 12);
         const m0 = ((month0 % 12) + 12) % 12;
         const last = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
-        return `${y}-${pad(m0 + 1)}-${pad(Math.min(day, last))}`;
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${pad(m0 + 1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     /** The k-th expected charge after `lastDate` (k = 1 is the next one). */
     function nthCharge(cadence, lastDate, k) {
@@ -651,9 +658,12 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const add = (date, n) => delta.set(date, (delta.get(date) ?? 0) + n);
         const [y, m] = parts(input.today);
         const paydays = [];
-        for (let k = 0; k <= 4; k++) {
+        const payMonths = Math.min(1200, Math.ceil(Math.max(0, days) / 28) + 2);
+        for (let k = 0; k <= payMonths; k++) {
             const d = monthDay(y, m - 1 + k, input.payday);
-            if (d >= from && d <= end)
+            if (d > end)
+                break;
+            if (d >= from)
                 paydays.push(d);
         }
         if (!(input.monthlyIncome > 0))
@@ -1889,7 +1899,8 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
         const yearly = [];
         let breakEven = null;
         const firstMonth = { buy: payment + owner, rent };
-        for (let m = 1; m <= i.years * 12; m++) {
+        const months = Math.min(1200, Math.max(0, Math.round(i.years * 12)));
+        for (let m = 1; m <= months; m++) {
             const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
             balance = Math.max(0, balance * (1 + mr) - pay);
             const buyCost = pay + owner;
@@ -1905,7 +1916,11 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
                 owner *= 1 + i.rentGrowth;
             }
         }
-        const last = yearly.at(-1) ?? { year: 0, buy: i.price - loan, rent: rentPf };
+        const last = yearly.at(-1) ?? {
+            year: months / 12,
+            buy: home - balance + buyPf,
+            rent: rentPf,
+        };
         return {
             payment,
             firstMonth,
@@ -1937,7 +1952,8 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      */
     function payoffVsInvest(lump, loanRate, investReturn, years) {
         const saved = lump * ((1 + loanRate) ** years - 1);
-        const earned = lump * ((1 + investReturn) ** years - 1) * (1 - exports.CAPITAL_GAINS_TAX);
+        const gain = lump * ((1 + investReturn) ** years - 1);
+        const earned = gain - Math.max(0, gain) * exports.CAPITAL_GAINS_TAX;
         return { saved, earned, diff: earned - saved };
     }
     /** Rental property yields: gross, net of costs, and the cash return on your own money after the mortgage. */
@@ -2106,8 +2122,8 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
                     paidOff.push({ name: d.name, month });
                 }
         }
-        // A budget that never beats the interest keeps the loop at its cap.
-        if (month >= 1200)
+        // A budget that never beats the interest leaves a balance at the loop cap.
+        if (order.some((d) => d.balance > 0.005))
             return null;
         return { months: month, interest, paidOff };
     }
@@ -2136,7 +2152,7 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
             fromSavings: Math.min(savings, total),
             loan,
             monthly,
-            interest: monthly * n - loan,
+            interest: monthly > 0 && n > 0 ? monthly * n - loan : 0,
         };
     }
 });
@@ -3607,7 +3623,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
      */
     function annuityVsLump(i) {
         const annuity = i.factor > 0 ? i.balance / i.factor : 0;
-        const lumpNet = i.balance * (1 - Math.min(100, i.lumpTaxPct) / 100);
+        const taxPct = Number.isFinite(i.lumpTaxPct) ? Math.min(100, Math.max(0, i.lumpTaxPct)) : 0;
+        const lumpNet = i.balance * (1 - taxPct / 100);
         const months = Math.min(1200, Math.max(0, Math.round((i.untilAge - i.age) * 12)));
         const lumpMonthly = drawdown(lumpNet, (1 + i.returnPct / 100) ** (1 / 12) - 1, months);
         const breakEvenAge = annuity > 0 ? i.age + lumpNet / annuity / 12 : null;

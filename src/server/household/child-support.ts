@@ -1,19 +1,12 @@
 import "server-only";
 
 import { getDb } from "@/server/db";
+import { finiteNumber } from "@/server/lib/api-input";
 import { israelToday } from "@/lib/dates";
 import { isISODate } from "@penny/core/dates";
 import { supportSchedule, type SupportSchedule } from "@/lib/child-support";
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const strictNumber = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-};
 
 export interface ChildSupportArrangement {
   id: number;
@@ -82,8 +75,8 @@ export function createChildSupport(
 ): ChildSupportArrangement | null {
   const payer = typeof input.payer === "string" ? input.payer.trim().slice(0, 120) : "";
   const recipient = typeof input.recipient === "string" ? input.recipient.trim().slice(0, 120) : "";
-  const baseMonthly = strictNumber(input.baseMonthly);
-  const annualIndexPct = input.annualIndexPct == null ? 0 : strictNumber(input.annualIndexPct);
+  const baseMonthly = finiteNumber(input.baseMonthly);
+  const annualIndexPct = input.annualIndexPct == null ? 0 : finiteNumber(input.annualIndexPct);
   if (
     !payer ||
     !recipient ||
@@ -130,7 +123,7 @@ export function addChildSupportPayment(
   const owned = getDb()
     .prepare("SELECT 1 FROM child_support WHERE workspace_id = ? AND id = ?")
     .get(workspaceId, supportId);
-  const amount = strictNumber(input.amount);
+  const amount = finiteNumber(input.amount);
   if (!owned || !isISODate(input.paidAt) || amount == null || amount < 0) return false;
   getDb()
     .prepare(

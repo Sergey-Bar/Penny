@@ -44,6 +44,15 @@ describe("dueReminders", () => {
     );
     expect(r).toHaveLength(1);
   });
+
+  it("dedups names that differ only in internal spacing", () => {
+    const r = dueReminders(
+      [bill("a", "2026-01-02", "Gym  Club", 100), bill("b", "2026-01-02", "gym club", 100)],
+      "2026-01-01",
+      2,
+    );
+    expect(r).toHaveLength(1);
+  });
 });
 
 describe("pendingToSend", () => {

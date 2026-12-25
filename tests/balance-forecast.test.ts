@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { chargesBetween, forecastBalance, projectAccounts, sizeTier } from "@/lib/balance-forecast";
+import {
+  chargesBetween,
+  forecastBalance,
+  monthDay,
+  projectAccounts,
+  sizeTier,
+} from "@/lib/balance-forecast";
+
+describe("monthDay", () => {
+  it("clamps the day to a real day in the target month", () => {
+    expect(monthDay(2026, 1, 31)).toBe("2026-02-28");
+    expect(monthDay(2026, 1, 0)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, -5)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, 1.9)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, Number.NaN)).toBe("2026-02-01");
+  });
+});
 
 describe("forecastBalance", () => {
   const base = { today: "2026-11-05", payday: 10, monthlyIncome: 10_000, days: 90 };
@@ -24,6 +40,20 @@ describe("forecastBalance", () => {
     expect(f.low).toEqual({ date: "2026-11-08", balance: 500 });
     expect(f.firstNegative).toBeNull();
     expect(f.nextPayday).toBe("2026-11-10");
+  });
+
+  it("keeps adding paydays past five months for longer horizons", () => {
+    const f = forecastBalance({
+      today: "2026-01-01",
+      bank: 1_000,
+      payday: 10,
+      monthlyIncome: 5_000,
+      bills: [],
+      recurring: [],
+      days: 180,
+    });
+    expect(f.events?.filter((event) => event.kind === "income")).toHaveLength(6);
+    expect(f.points.at(-1)?.balance).toBe(31_000);
   });
 
   it("reports the first day below zero", () => {
