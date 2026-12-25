@@ -40,7 +40,8 @@ export interface ChildPlan {
 
 /** Age on 1 January of the given year; a missing birth year returns null. */
 function childAge(birthYear: number | null, year = IL.year): number | null {
-  return birthYear == null ? null : Math.max(0, year - birthYear);
+  if (birthYear == null || !Number.isFinite(birthYear) || !Number.isFinite(year)) return null;
+  return Math.max(0, year - birthYear);
 }
 
 function childStage(age: number | null): ChildPlan["stage"] {
@@ -62,7 +63,7 @@ export interface TeenMode {
 }
 
 export function teenMode(age: number | null, monthlyLimit: number): TeenMode | null {
-  if (age == null || age < 13 || age >= 18) return null;
+  if (age == null || !Number.isFinite(age) || age < 13 || age >= 18) return null;
   return {
     age,
     monthlyLimit: round2(positive(monthlyLimit)),
