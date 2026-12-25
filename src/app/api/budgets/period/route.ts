@@ -18,6 +18,7 @@ import {
   isRolloverRule,
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isISODate } from "@/lib/finance-period";
 
@@ -64,27 +65,18 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
     goalDue?: unknown;
     period?: unknown;
   } | null;
-  const categoryId =
-    typeof body?.categoryId === "number"
-      ? body.categoryId
-      : typeof body?.categoryId === "string" && body.categoryId.trim() !== ""
-        ? Number(body.categoryId)
-        : Number.NaN;
-  if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+  const categoryId = safePositiveInt(body?.categoryId);
+  if (categoryId == null) {
     return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
   }
   if (body && ("goalAmount" in body || "goalDue" in body)) {
-    const amount =
-      body.goalAmount == null
-        ? null
-        : typeof body.goalAmount === "number"
-          ? body.goalAmount
-          : typeof body.goalAmount === "string" && body.goalAmount.trim() !== ""
-            ? Number(body.goalAmount)
-            : Number.NaN;
+    let amount: number | null = null;
+    if (body.goalAmount != null) {
+      amount = finiteNumber(body.goalAmount);
+      if (amount == null || amount < 0)
+        return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
+    }
     const due = body.goalDue == null ? null : String(body.goalDue);
-    if (amount != null && (!Number.isFinite(amount) || amount < 0))
-      return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
     if (due != null && !isISODate(due))
       return NextResponse.json({ error: "goalDue must be YYYY-MM-DD" }, { status: 400 });
     const plan = getPlan(workspaceId);

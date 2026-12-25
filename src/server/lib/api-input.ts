@@ -1,8 +1,10 @@
-/** Strict JSON number parsing for API routes: numbers or non-empty numeric strings only. */
+/** Strict JSON number parsing for API routes: finite numbers or plain decimal strings only. */
 export function finiteNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return null;
+    const parsed = Number(trimmed);
     return Number.isFinite(parsed) ? parsed : null;
   }
   return null;
