@@ -1,5 +1,6 @@
 import { listDeletedTransactions, purgeDeletedTransactions, restoreTransaction } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +21,10 @@ export const POST = defineRoute({
     const raw = (body ?? {}) as { action?: unknown; id?: unknown };
     if (raw.action === "purge")
       return { purged: await purgeDeletedTransactions(client, workspace.workspaceId) };
-    if (raw.action !== "restore" || !Number.isSafeInteger(raw.id))
+    const id = safePositiveInt(raw.id);
+    if (raw.action !== "restore" || id == null)
       throw new ApiError("action must be restore or purge", 400, "bad_request");
-    const restored = await restoreTransaction(client, workspace.workspaceId, Number(raw.id));
+    const restored = await restoreTransaction(client, workspace.workspaceId, id);
     if (!restored) throw new ApiError("not found", 404, "not_found");
     return { success: true };
   },
