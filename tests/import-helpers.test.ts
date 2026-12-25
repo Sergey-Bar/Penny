@@ -172,6 +172,9 @@ describe("drafts", () => {
     expect(parseKindValue("זיכוי")).toBe("refund");
     expect(parseKindValue("")).toBeNull();
     expect(parseKindValue("nonsense")).toBeNull();
+    expect(parseKindValue("__proto__")).toBeNull();
+    expect(parseKindValue("constructor")).toBeNull();
+    expect(parseKindValue("toString")).toBeNull();
     expect(debitCreditFor([["", "1"]], 1, { ...mapping, debit: 0, credit: 1 })).toEqual({
       debit: "",
       credit: "1",
