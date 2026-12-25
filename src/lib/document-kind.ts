@@ -7,7 +7,7 @@ export function classifyDocument(name: string, mime: string): DocumentKind {
   if (lower.endsWith(".json")) return "pension_report";
   if (/pension|גמל|השתלמות|פנסיה/.test(lower)) return "pension_report";
   if (/policy|פוליסה|ביטוח/.test(lower)) return "insurance_policy";
-  if (/106|tax|מס/.test(lower)) return "tax_form";
+  if (/(?:^|[^a-z])tax(?:$|[^a-z])|106|(?:^|[^א-ת])מס(?:$|[^א-ת])/.test(lower)) return "tax_form";
   if (/\.(csv|xlsx?|ofx|qif)$/.test(lower)) return "statement";
   if (mime === "application/pdf") return "statement";
   return "other";
