@@ -96,6 +96,19 @@ describe("benefit matching", () => {
     expect(evidence).not.toContain("180");
   });
 
+  it("limits the fee breakdown to calendar days through today", () => {
+    const matches = match([feesSuggestion], {
+      transactions: [
+        ...baseTxns,
+        tx("2026-12-24T10:00:00", "דמי ניהול חשבון", -60),
+        tx("2026-12-25", "דמי ניהול חשבון", -100),
+      ],
+    });
+    const evidence = matches[0].evidence.join(" ");
+    expect(evidence).toContain("240");
+    expect(evidence).not.toContain("340");
+  });
+
   it("matches conversion fees to a bank offer with no FX fees", () => {
     const matches = match([{ key: "fx:2026", type: "fx", yearly: 240 }]);
     expect(matches[0]).toMatchObject({ opportunityType: "fx", benefitId: "onezero-bank" });
