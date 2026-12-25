@@ -1,6 +1,7 @@
 // Life stages: plain checklists plus links out to official / כל-זכות pages.
 // We never show benefit amounts or eligibility rules ourselves — the linked pages own that.
 
+import { isCalendarDate, addMonths, toLocalISODate } from "./dates";
 import { isGentle, type Household, type LifeEventType } from "./household";
 import type { FinancialPlan } from "./plan";
 
@@ -562,9 +563,9 @@ const RECENT_MONTHS = 24;
 export function relevantStages(h: Household, today = new Date()): string[] {
   const year = today.getFullYear();
   const ids = new Set<string>();
-  const cutoff = new Date(today);
-  cutoff.setMonth(cutoff.getMonth() - RECENT_MONTHS);
-  for (const e of h.events) if (!e.date || new Date(e.date) >= cutoff) ids.add(EVENT_STAGE[e.type]);
+  const cutoff = addMonths(toLocalISODate(today), -RECENT_MONTHS);
+  for (const e of h.events)
+    if (!e.date || (isCalendarDate(e.date) && e.date >= cutoff)) ids.add(EVENT_STAGE[e.type]);
   for (const m of h.members) {
     if (m.role === "parent") ids.add("parents");
     if (m.role === "partner") ids.add("couple");
