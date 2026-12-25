@@ -75,6 +75,19 @@ describe("detectPeriodic", () => {
       ),
     ).toBe(false);
   });
+  it("ignores future-dated charges as yearly evidence", () => {
+    const charges = [
+      { description: "Gym", amount: 100, date: "2026-01-15", category: null },
+      { description: "Gym", amount: 100, date: "2027-01-15", category: null },
+    ];
+    const s = detectPeriodic(
+      charges,
+      [{ merchant: "Gym", expectedAmount: 100, lastDate: "2026-01-15" }],
+      today,
+      new Set(),
+    );
+    expect(s.some((x) => x.autoKey === "yearly:Gym")).toBe(false);
+  });
   it("puts the two-monthly utilities aside too", () => {
     const charges = ["2026-05-10", "2026-07-10", "2026-09-10"].flatMap((date) => [
       { description: "חברת החשמל לישראל", amount: 640, date, category: null },
