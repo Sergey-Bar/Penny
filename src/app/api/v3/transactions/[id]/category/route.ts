@@ -11,7 +11,7 @@ const paramsSchema = positiveIdParamsSchema;
 const positiveInt = z.preprocess(
   (value) => {
     if (typeof value === "number") return value;
-    if (typeof value === "string" && /^\d+$/.test(value.trim())) return Number(value.trim());
+    if (typeof value === "string" && /^[1-9]\d*$/.test(value)) return Number(value);
     return Number.NaN;
   },
   z
@@ -22,7 +22,12 @@ const positiveInt = z.preprocess(
 );
 const bodySchema = z.object({
   categoryId: positiveInt,
-  version: z.number().int().positive().optional(),
+  version: z
+    .number()
+    .int()
+    .positive()
+    .refine((value) => Number.isSafeInteger(value), "invalid version")
+    .optional(),
 });
 
 export const POST = defineRoute({
