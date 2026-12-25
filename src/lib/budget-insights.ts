@@ -29,7 +29,8 @@ export interface SafeToSpend {
 
 /** The amount that is still safe to spend today and per week, after committed charges. */
 export function safeToSpend(input: SafeToSpendInput): SafeToSpend {
-  const budget = positive(input.budget) + Math.max(0, input.rollover ?? 0);
+  const rollover = Number.isFinite(input.rollover ?? 0) ? (input.rollover ?? 0) : 0;
+  const budget = positive(input.budget) + rollover;
   const remaining = round2(budget - positive(input.spent) - Math.max(0, input.committed ?? 0));
   const days = Math.max(1, Math.round(positive(input.daysLeft)));
   const daily = round2(Math.max(0, remaining) / days);
