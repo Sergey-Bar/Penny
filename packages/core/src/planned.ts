@@ -211,7 +211,8 @@ export function plannedCandidates(
   const per = full / installments;
   const close = (value: number, target: number) =>
     Math.abs(value - target) <= Math.max(20, target * 0.1);
-  const pattern = (item.matchPattern ?? "").trim().toLowerCase();
+  const normalizeText = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  const pattern = normalizeText(item.matchPattern ?? "");
   const from = addDays(item.date, -MATCH_BEFORE_DAYS);
   const to = addDays(item.date, MATCH_AFTER_DAYS);
   const rejected = new Set(item.rejectedTxnIds ?? []);
@@ -227,7 +228,7 @@ export function plannedCandidates(
         // An installment purchase is recognised by its first payment (or by the whole amount, if reported so).
         (c.installmentNumber == null || c.installmentNumber <= 1) &&
         (close(c.amount, full) || (installments > 1 && close(c.amount, per))) &&
-        (!pattern || c.description.toLowerCase().includes(pattern)),
+        (!pattern || normalizeText(c.description).includes(pattern)),
     )
     .map((c) => ({ ...c, daysOff: Math.abs(daysBetween(item.date, c.date)) }));
 }
