@@ -196,6 +196,14 @@ describe("mortgage and affordability", () => {
     });
     expect(costs.totalMonthly).toBe(1_400);
     expect(costs.totalYearly).toBe(16_800);
+    const odd = ownershipCosts({
+      arnonaYearly: 6_000,
+      vaadMonthly: 400,
+      insuranceYearly: 2_400,
+      maintenanceYearly: 1_000,
+    });
+    expect(odd.totalMonthly).toBe(1_183.33);
+    expect(odd.totalYearly).toBe(14_200);
   });
 });
 

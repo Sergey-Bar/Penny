@@ -284,21 +284,23 @@ export function ownershipCosts(input: {
   insuranceYearly: number;
   maintenanceYearly: number;
 }): OwnershipCosts {
-  const arnonaMonthly = round2(positive(input.arnonaYearly) / 12);
-  const insuranceMonthly = round2(positive(input.insuranceYearly) / 12);
+  const arnonaYearly = positive(input.arnonaYearly);
+  const vaadYearly = positive(input.vaadMonthly) * 12;
+  const insuranceYearly = positive(input.insuranceYearly);
+  const maintenanceYearly = positive(input.maintenanceYearly);
+  const arnonaMonthly = round2(arnonaYearly / 12);
+  const insuranceMonthly = round2(insuranceYearly / 12);
+  const maintenanceMonthly = round2(maintenanceYearly / 12);
   const totalMonthly = round2(
-    arnonaMonthly +
-      positive(input.vaadMonthly) +
-      insuranceMonthly +
-      positive(input.maintenanceYearly) / 12,
+    arnonaMonthly + positive(input.vaadMonthly) + insuranceMonthly + maintenanceMonthly,
   );
   return {
     arnonaMonthly,
     vaadMonthly: round2(positive(input.vaadMonthly)),
     insuranceMonthly,
-    maintenanceMonthly: round2(positive(input.maintenanceYearly) / 12),
+    maintenanceMonthly,
     totalMonthly,
-    totalYearly: round2(totalMonthly * 12),
+    totalYearly: round2(arnonaYearly + vaadYearly + insuranceYearly + maintenanceYearly),
   };
 }
 
