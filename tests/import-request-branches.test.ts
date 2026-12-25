@@ -345,6 +345,8 @@ describe("normalized row coercion branches", () => {
       { ...base({ date: "2024-03-05" }), processedDate: "2024-02-30" },
     ]);
     expect(row.processedDate).toBe("2024-03-05");
+    const [share] = coerceNormalizedRows([{ ...base(), businessSharePct: Number.NaN }]);
+    expect(share.businessSharePct).toBe(0);
   });
 
   it("drops non-finite optional amounts and invalid installment numbers", () => {
