@@ -128,6 +128,18 @@ describe("what if I sell", () => {
     expect(result.tradeOff).toMatch(/under these assumptions/i);
     expect(result.tradeOff).not.toMatch(/\bshould\b/);
   });
+
+  it("clamps excessive withholding and ignores non-finite later years", () => {
+    const withheld = estimateSale(profile(), { ...sale, withholdingPct: 150 });
+    expect(withheld.withholding).toBe(3_000);
+    const result = whatIfSell(profile(), sale, {
+      years: Number.NaN,
+      annualReturnPct: 10,
+      annualCpiPct: 2,
+    });
+    expect(Number.isFinite(result.keepLater)).toBe(true);
+    expect(Number.isFinite(result.laterTax)).toBe(true);
+  });
 });
 
 describe("annual estimate and forms", () => {
