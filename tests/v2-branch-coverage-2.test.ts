@@ -193,6 +193,9 @@ describe("app presets deeper branches", () => {
     expect(fingerprint({ date: "2026-01-01", amount: -1, description: " A " })).toBe(
       fingerprint({ date: "2026-01-01", amount: -1, description: "a" }),
     );
+    expect(fingerprint({ date: "2026-01-01", amount: -1, description: "Shop  TLV" })).toBe(
+      fingerprint({ date: "2026-01-01", amount: -1, description: "shop tlv" }),
+    );
     const empty = rememberCategoryMapping(null, "ynab", {}, "2026-12-08");
     expect(empty.map).toEqual({});
     expect(applyCategoryMapping([], empty)).toEqual([]);
