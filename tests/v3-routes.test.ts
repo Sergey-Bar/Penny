@@ -584,6 +584,12 @@ describe("v3 API routes", () => {
   });
 
   it("validates managed report dates before querying", async () => {
+    const badPath = await managedReportRoute(
+      new Request("http://localhost/api/v3/managed/5/report"),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
+    expect(state.repo.getManagedPerson).not.toHaveBeenCalled();
     state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
     state.repo.managedPersonReport.mockResolvedValue({ from: "2026-01-01", to: "2026-01-31" });
     const ok = await managedReportRoute(
