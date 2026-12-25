@@ -1,6 +1,7 @@
 import { israelToday } from "@penny/core/dates";
 import { getPlannedPayload, savePlannedItem } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 import { parsePlannedInput } from "@/server/lib/planned-input";
@@ -12,8 +13,9 @@ export const GET = defineRoute({
   method: "GET",
   handler: async ({ client, workspace, request }) => {
     const raw = new URL(request.url).searchParams.get("billingDay") ?? process.env.CARD_BILLING_DAY;
-    const parsed = raw == null || raw.trim() === "" ? Number.NaN : Number(raw);
-    const billingDay = Number.isInteger(parsed) && parsed >= 1 && parsed <= 31 ? parsed : 10;
+    const parsed = raw == null ? null : finiteNumber(raw);
+    const billingDay =
+      parsed != null && Number.isInteger(parsed) && parsed >= 1 && parsed <= 31 ? parsed : 10;
     return getPlannedPayload(client, workspace.workspaceId, {
       today: israelToday(),
       billingDay,

@@ -26,4 +26,13 @@ describe("budget moves route month validation", () => {
     const del = await DELETE(new Request("http://test.local/api/budgets/moves?month=2026-99"));
     expect(del.status).toBe(400);
   });
+
+  it("rejects non-decimal or fractional move indexes", async () => {
+    for (const index of ["0x1", "1e1", "1.5", "", "abc"]) {
+      const response = await DELETE(
+        new Request(`http://test.local/api/budgets/moves?month=2026-11&index=${index}`),
+      );
+      expect(response.status, index).toBe(400);
+    }
+  });
 });

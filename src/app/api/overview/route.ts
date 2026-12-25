@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { israelNoon } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import {
@@ -28,9 +29,10 @@ export const GET = handle("overview", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const params = new URL(request.url).searchParams;
   const kind = (params.get("period") ?? "quarter") as PeriodKind;
-  const offset = Number(params.get("offset") ?? 0);
+  const offset = finiteNumber(params.get("offset") ?? "0");
   if (
     !Object.hasOwn(PERIOD_MONTHS, kind) ||
+    offset == null ||
     !Number.isInteger(offset) ||
     offset < 0 ||
     offset > 120
