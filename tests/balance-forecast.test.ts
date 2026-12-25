@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { chargesBetween, forecastBalance, projectAccounts, sizeTier } from "@/lib/balance-forecast";
+import {
+  chargesBetween,
+  forecastBalance,
+  monthDay,
+  projectAccounts,
+  sizeTier,
+} from "@/lib/balance-forecast";
+
+describe("monthDay", () => {
+  it("clamps the day to a real day in the target month", () => {
+    expect(monthDay(2026, 1, 31)).toBe("2026-02-28");
+    expect(monthDay(2026, 1, 0)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, -5)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, 1.9)).toBe("2026-02-01");
+    expect(monthDay(2026, 1, Number.NaN)).toBe("2026-02-01");
+  });
+});
 
 describe("forecastBalance", () => {
   const base = { today: "2026-11-05", payday: 10, monthlyIncome: 10_000, days: 90 };
