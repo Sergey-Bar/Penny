@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
@@ -307,7 +308,7 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 /** Undo one sheet save: ?import=. Removes manual rows and file batches together. */
 export const DELETE = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const importId = Number(new URL(request.url).searchParams.get("import"));
-  if (!Number.isInteger(importId) || importId <= 0) return bad("invalid import");
+  const importId = positiveIdString(new URL(request.url).searchParams.get("import"));
+  if (importId == null) return bad("invalid import");
   return NextResponse.json({ removed: deleteSheetImport(workspaceId, importId) });
 });

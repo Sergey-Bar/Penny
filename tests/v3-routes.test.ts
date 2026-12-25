@@ -134,6 +134,7 @@ import {
   PATCH as manualPatchRoute,
   POST as manualPostRoute,
 } from "@/app/api/v3/transactions/manual/route";
+import { DELETE as cashDeleteRoute } from "@/app/api/v3/transactions/cash/route";
 import { POST as workspaceSplitRoute } from "@/app/api/v3/workspaces/split/route";
 import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
 import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
@@ -684,6 +685,17 @@ describe("v3 API routes", () => {
     }
     expect(state.repo.updateTransactionFields).not.toHaveBeenCalled();
     expect(state.repo.deleteManualTransaction).not.toHaveBeenCalled();
+  });
+
+  it("validates the cash delete query id strictly", async () => {
+    for (const id of ["01", "0x1", "1e1", "0", "-1", "1.5", " 1", "1 "]) {
+      const response = await cashDeleteRoute(
+        new Request(`http://localhost/api/v3/transactions/cash?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
   });
 
   it("validates the plan period before querying", async () => {

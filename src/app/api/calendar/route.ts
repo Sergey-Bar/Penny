@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -35,9 +36,8 @@ export const POST = handle("calendar", async (request: Request) => {
 /** DELETE /api/calendar?id=123 — remove a custom reminder. */
 export const DELETE = handle("calendar", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || id <= 0)
-    return NextResponse.json({ error: "bad id" }, { status: 400 });
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "bad id" }, { status: 400 });
   return deleteReminder(workspaceId, id)
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });

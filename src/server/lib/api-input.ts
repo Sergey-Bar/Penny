@@ -19,7 +19,7 @@ export function safePositiveInt(value: unknown): number | null {
   return null;
 }
 
-/** A strictly decimal positive identifier from a header or path element. */
+/** A strictly decimal positive identifier from a header, path or query element. */
 export function positiveIdString(value: string | null | undefined): number | null {
   if (!value || !/^[1-9]\d*$/.test(value)) return null;
   const parsed = Number(value);

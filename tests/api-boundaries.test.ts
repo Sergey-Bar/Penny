@@ -80,6 +80,51 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
     }
   });
 
+  it("query-string and pip routes reject non-decimal ids", async () => {
+    const calendar = await import("@/app/api/calendar/route");
+    const tokens = await import("@/app/api/device-tokens/route");
+    const sheet = await import("@/app/api/import/sheet/route");
+    const manual = await import("@/app/api/transactions/manual/route");
+    const payback = await import("@/app/api/transactions/[id]/payback/route");
+    const managedReport = await import("@/app/api/managed/[id]/report/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5", " 1", "1 "]) {
+      const q = encodeURIComponent(id);
+      expect(
+        (
+          await calendar.DELETE(
+            new Request(`http://127.0.0.1/api/calendar?id=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await tokens.DELETE(
+            new Request(`http://127.0.0.1/api/device-tokens?id=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await sheet.DELETE(
+            new Request(`http://127.0.0.1/api/import/sheet?import=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await manual.DELETE(
+            new Request(`http://127.0.0.1/api/transactions/manual?id=${q}`, {
+              method: "DELETE",
+            }),
+          )
+        ).status,
+      ).toBe(400);
+      const params = { params: Promise.resolve({ id }) };
+      expect((await payback.GET(req("GET"), params)).status).toBe(400);
+      expect((await managedReport.GET(req("GET"), params)).status).toBe(400);
+    }
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");
