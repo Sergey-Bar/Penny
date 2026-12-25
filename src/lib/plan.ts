@@ -33,7 +33,7 @@ export function feeCost(
   peers?: { deposit: number; balance: number },
 ): { yours: number; benchmark: number; cost: number } | null {
   const bench = peers ?? BENCHMARK_FEES[type];
-  if (!bench || years <= 0) return null;
+  if (!bench || !Number.isFinite(years) || years <= 0) return null;
   const yours = projectBalance(
     balance,
     monthlyDeposit,
@@ -60,6 +60,8 @@ export function debtPayoff(
   payment: number,
 ): { months: number; interest: number } | null {
   const r = ratePct / 100 / 12;
+  if (!Number.isFinite(balance) || !Number.isFinite(ratePct) || !Number.isFinite(payment))
+    return null;
   if (balance <= 0) return { months: 0, interest: 0 };
   if (payment <= balance * r) return null;
   let b = balance;
