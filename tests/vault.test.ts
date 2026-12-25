@@ -114,6 +114,33 @@ describe("encrypted document vault", () => {
     )!;
     expect(again.id).toBe(doc.id);
     expect(again).toMatchObject({ tags: ["updated"], owner: "Noa", expiresAt: null });
+
+    const badExpiry = vault.addVaultDocument(
+      ws,
+      { name: "bad-expiry.pdf", mime: "application/pdf", data: pdf("bad-expiry") },
+      "insurance",
+      { expiresAt: "2026-02-30" },
+    )!;
+    expect(badExpiry.expiresAt).toBeNull();
+  });
+
+  it("rejects non-decimal linked ids in the vault upload route", async () => {
+    const { POST } = await import("@/app/api/vault/route");
+    const upload = (linkedId: string) => {
+      const form = new FormData();
+      form.set(
+        "file",
+        new File([pdf(`link-${linkedId}`)], `link-${linkedId}.pdf`, { type: "application/pdf" }),
+      );
+      form.set("linkedType", "policy");
+      form.set("linkedId", linkedId);
+      return POST(new Request("http://127.0.0.1/api/vault", { method: "POST", body: form }));
+    };
+    for (const id of ["0x7", "1e2", "07", "0", "-1", "1.5", " 7"])
+      expect((await upload(id)).status, id).toBe(400);
+    const ok = await upload("7");
+    expect(ok.status).toBe(201);
+    expect(await ok.json()).toMatchObject({ linkedType: "policy", linkedId: 7 });
   });
 
   it("soft-deletes the row and removes the encrypted file", () => {

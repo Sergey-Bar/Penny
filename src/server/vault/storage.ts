@@ -6,6 +6,7 @@ import path from "path";
 import { getDb } from "@/server/db";
 import { dataDir } from "@/server/lib/data-dir";
 import { getKey } from "@/server/lib/encryption";
+import { isCalendarDate } from "@/lib/dates";
 
 export const VAULT_CATEGORIES = [
   "identity",
@@ -107,9 +108,7 @@ function cleanMetadata(meta: VaultMetadata): {
   linkedId: number | null;
 } {
   const expiresAt =
-    typeof meta.expiresAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(meta.expiresAt)
-      ? meta.expiresAt
-      : null;
+    typeof meta.expiresAt === "string" && isCalendarDate(meta.expiresAt) ? meta.expiresAt : null;
   const tags = (meta.tags ?? [])
     .filter((tag): tag is string => typeof tag === "string")
     .map((tag) => tag.trim().slice(0, 24))

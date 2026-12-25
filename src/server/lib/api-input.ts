@@ -1,6 +1,10 @@
-import { finiteNumber } from "@/lib/finite";
+import { finiteNumber as parseFinite } from "@/lib/finite";
 
-export { finiteNumber };
+/** Strict JSON number parsing for API routes: finite numbers or plain decimal strings only. */
+export function finiteNumber(value: unknown): number | null {
+  if (typeof value === "string" && !/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim())) return null;
+  return parseFinite(value);
+}
 
 export function safePositiveInt(value: unknown): number | null {
   if (typeof value === "number") {

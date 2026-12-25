@@ -13,6 +13,7 @@ import { DELETE as alertsDelete, POST as alertsPost } from "@/app/api/alerts/rou
 import { PATCH as budgetsPatch } from "@/app/api/budgets/period/route";
 import { POST as creditPost } from "@/app/api/credit-scores/route";
 import { POST as savingsPost } from "@/app/api/savings-done/route";
+import { createPriceAlert } from "@/server/db/queries/price-alerts";
 
 const req = (body: unknown) =>
   new Request("http://test.local/api", {
@@ -29,6 +30,10 @@ describe("API strict numeric and date validation", () => {
     expect((await alertsPost(req({ symbol: "VTI", direction: "above", price: " " }))).status).toBe(
       400,
     );
+    expect(
+      (await alertsPost(req({ symbol: "VTI", direction: "above", price: "0x10" }))).status,
+    ).toBe(400);
+    expect(createPriceAlert).not.toHaveBeenCalled();
   });
 
   it("rejects impossible credit-score dates and boolean scores", async () => {
@@ -42,6 +47,13 @@ describe("API strict numeric and date validation", () => {
     expect(
       (await budgetsPatch(req({ categoryId: 2, goalAmount: true, goalDue: "2026-02-28" }))).status,
     ).toBe(400);
+    expect(
+      (await budgetsPatch(req({ categoryId: 2, goalAmount: "0x10", goalDue: "2026-02-28" })))
+        .status,
+    ).toBe(400);
+    expect((await budgetsPatch(req({ categoryId: "0x10", rollover: "positive" }))).status).toBe(
+      400,
+    );
     expect((await alertsPost(req({ symbol: "VTI", direction: "above", price: " " }))).status).toBe(
       400,
     );

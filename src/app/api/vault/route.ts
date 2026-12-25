@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { readBoundedFormData } from "@/server/lib/import/request";
@@ -51,6 +52,10 @@ export const POST = handle("vault", async (request: Request) => {
     linkedTypeValue === "person"
       ? linkedTypeValue
       : null;
+  const linkedIdRaw = String(form.get("linkedId") ?? "");
+  const linkedId = linkedIdRaw === "" ? null : positiveIdString(linkedIdRaw);
+  if (linkedIdRaw !== "" && linkedId == null)
+    return NextResponse.json({ error: "invalid linkedId" }, { status: 400 });
   const document = addVaultDocument(
     workspaceId,
     {
@@ -64,7 +69,7 @@ export const POST = handle("vault", async (request: Request) => {
       tags,
       owner: String(form.get("owner") ?? "") || null,
       linkedType,
-      linkedId: Number(form.get("linkedId")) || null,
+      linkedId,
     },
   );
   if (!document) {
