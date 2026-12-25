@@ -156,7 +156,7 @@ export function jsonRecordsToRows(value: unknown): string[][] | null {
   };
   const cells: Record<string, string>[] = [];
   for (const record of records as Record<string, unknown>[]) {
-    const out: Record<string, string> = {};
+    const out: Record<string, string> = Object.create(null);
     for (const [key, raw] of Object.entries(record)) {
       if (key === "installments" && raw && typeof raw === "object" && !Array.isArray(raw)) {
         const installment = raw as { number?: unknown; total?: unknown };
