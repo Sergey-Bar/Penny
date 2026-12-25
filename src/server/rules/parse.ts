@@ -15,7 +15,8 @@ export function parseRuleBody(body: Record<string, unknown> | null): Omit<Rule, 
     typeof body.value !== "string" ||
     body.value.trim() === "" ||
     body.value.length > 200 ||
-    (body.categoryId != null && !Number.isInteger(body.categoryId)) ||
+    (body.categoryId != null &&
+      (!Number.isSafeInteger(body.categoryId) || (body.categoryId as number) <= 0)) ||
     (body.kind != null && !KINDS.includes(body.kind as string)) ||
     (body.categoryId == null && body.kind == null)
   ) {
