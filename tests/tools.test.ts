@@ -268,5 +268,10 @@ describe("competitor-gap calculators", () => {
     const { moneyMarket } = await import("@/lib/tools");
     expect(moneyMarket(100_000, 1, 4, 0, 2).net).toBeCloseTo(103_500);
     expect(moneyMarket(100_000, 1, 1, 0, 2).net).toBeCloseTo(101_000);
+    const extreme = moneyMarket(100_000, 1, -150, 0, 0);
+    expect(extreme.net).toBe(0);
+    expect(extreme.gain).toBe(-100_000);
+    const missing = moneyMarket(Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN);
+    expect(missing).toEqual({ net: 0, gain: 0 });
   });
 });

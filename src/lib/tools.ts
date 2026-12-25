@@ -256,8 +256,13 @@ export function moneyMarket(
   feePct: number,
   inflation: number,
 ) {
-  const gross = amount * (1 + (yieldPct - feePct) / 100) ** years;
-  const realBasis = amount * (1 + inflation / 100) ** years;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const safeAmount = Math.max(0, finite(amount));
+  const safeYears = Math.max(0, finite(years));
+  const netYield = Math.max(-100, finite(yieldPct) - finite(feePct));
+  const safeInflation = Math.max(-100, finite(inflation));
+  const gross = safeAmount * (1 + netYield / 100) ** safeYears;
+  const realBasis = safeAmount * (1 + safeInflation / 100) ** safeYears;
   const net = gross - CAPITAL_GAINS_TAX * Math.max(0, gross - realBasis);
-  return { net, gain: net - amount };
+  return { net, gain: net - safeAmount };
 }
