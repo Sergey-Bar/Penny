@@ -72,7 +72,16 @@ export function pensionAgeMonths(newestReport: string | null, today: string): nu
   const m = Number(newestReport.slice(5, 7));
   const todayYear = Number(today.slice(0, 4));
   const todayMonth = Number(today.slice(5, 7));
-  if (![y, m, todayYear, todayMonth].every(Number.isFinite) || m < 1 || m > 12) return null;
+  if (
+    ![y, m, todayYear, todayMonth].every(Number.isFinite) ||
+    m < 1 ||
+    m > 12 ||
+    todayMonth < 1 ||
+    todayMonth > 12 ||
+    y < 1900 ||
+    todayYear < 1900
+  )
+    return null;
   return Math.max(0, (todayYear - y) * 12 + (todayMonth - m));
 }
 
