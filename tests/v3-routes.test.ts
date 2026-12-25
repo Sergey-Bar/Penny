@@ -54,6 +54,9 @@ const state = vi.hoisted(() => ({
     getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
+    listDeletedTransactions: vi.fn(),
+    purgeDeletedTransactions: vi.fn(),
+    restoreTransaction: vi.fn(),
     getPlanSummary: vi.fn(),
     previewSplit: vi.fn(),
     applySplit: vi.fn(),
@@ -119,6 +122,7 @@ import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/rout
 import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import {
   DELETE as pipMemoryDeleteRoute,
@@ -1093,6 +1097,30 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("rejects invalid ids when restoring a trashed transaction", async () => {
+    state.repo.restoreTransaction.mockResolvedValue({ id: 7 });
+    for (const id of [-1, 0, 1.5, true, "7x"]) {
+      const response = await trashPostRoute(
+        new Request("http://localhost/api/v3/trash", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "restore", id }),
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.restoreTransaction).not.toHaveBeenCalled();
+    const response = await trashPostRoute(
+      new Request("http://localhost/api/v3/trash", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "restore", id: 7 }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.restoreTransaction).toHaveBeenCalledWith(expect.anything(), "1", 7);
   });
 
   it("validates tags and owner on transaction metadata patch", async () => {
