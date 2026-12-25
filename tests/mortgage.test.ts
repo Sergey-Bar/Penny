@@ -171,4 +171,20 @@ describe("prepayVsInvest", () => {
       prepayVsInvest({ ...base, returnPct: 5 }).prepay,
     );
   });
+  it("keeps extreme negative returns and invalid tax rounded within finite bounds", () => {
+    const extreme = prepayVsInvest({ ...base, returnPct: -150, taxRate: -2 });
+    expect(Number.isFinite(extreme.prepay)).toBe(true);
+    expect(Number.isFinite(extreme.invest)).toBe(true);
+    expect(extreme.invest).toBe(0);
+    const missing = prepayVsInvest({
+      amount: Number.NaN,
+      fee: Number.NaN,
+      ratePct: Number.NaN,
+      years: Number.NaN,
+      returnPct: Number.NaN,
+      taxRate: Number.NaN,
+    });
+    expect(Number.isFinite(missing.prepay)).toBe(true);
+    expect(Number.isFinite(missing.invest)).toBe(true);
+  });
 });
