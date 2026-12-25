@@ -36,8 +36,9 @@ export const totalSetAside = (items: PeriodicExpense[], today: string) =>
 
 /** First due month on or after `today`, stepping by `every` from the last time it was paid. */
 export function nextDueFrom(lastPaid: string, every: number, today: string) {
-  let due = shiftMonth(lastPaid.slice(0, 7), every);
-  while (due < today.slice(0, 7)) due = shiftMonth(due, every);
+  const step = Number.isFinite(every) ? Math.max(1, Math.round(every)) : 1;
+  let due = shiftMonth(lastPaid.slice(0, 7), step);
+  while (due < today.slice(0, 7)) due = shiftMonth(due, step);
   return due;
 }
 

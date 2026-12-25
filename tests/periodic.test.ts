@@ -36,6 +36,8 @@ describe("set-aside math", () => {
   it("rolls the next due month forward past today", () => {
     expect(nextDueFrom("2025-03-10", 12, "2026-11-06")).toBe("2027-03");
     expect(nextDueFrom("2026-09-01", 2, "2026-11-06")).toBe("2026-11");
+    expect(nextDueFrom("2025-03-10", 0, "2026-11-06")).toBe("2026-11");
+    expect(nextDueFrom("2025-03-10", Number.NaN, "2026-11-06")).toBe("2026-11");
   });
 });
 
