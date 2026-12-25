@@ -393,7 +393,10 @@ export function prepayVsInvest(input: {
   const years = Math.max(0, positive(input.years));
   const interestNow = totalInterest(balance, input.annualRatePct, months);
   const interestAfter = totalInterest(balance - prepay, input.annualRatePct, months);
-  const rate = positive(input.annualReturnPct) / 100;
+  const returnPct = Number.isFinite(input.annualReturnPct)
+    ? Math.max(-100, input.annualReturnPct)
+    : 0;
+  const rate = returnPct / 100;
   const investmentGain = round2(prepay * ((1 + rate) ** years - 1));
   const interestSaved = round2(interestNow - interestAfter);
   return {
