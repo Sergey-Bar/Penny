@@ -151,7 +151,9 @@ function isoOf(y: number, m: number, d: number): string | null {
 }
 
 function parseRelative(text: string, today: string): string | undefined {
-  const relative = relativeMap()[text.toLowerCase()];
+  const map = relativeMap();
+  const key = text.toLowerCase();
+  const relative = Object.hasOwn(map, key) ? map[key] : undefined;
   if (relative === undefined) return undefined;
   const base = Date.parse(`${today}T00:00:00Z`);
   if (!Number.isFinite(base)) return undefined;
