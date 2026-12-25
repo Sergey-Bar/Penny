@@ -2494,8 +2494,9 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
      * shortcut: one marginal rate for the whole deduction (ignores dropping a bracket); upgrade if users sit on a bracket edge.
      */
     function depositPlan({ selfEmployed, monthlyIncome, pensionMonthly, studyMonthly, }) {
-        const annual = monthlyIncome * 12;
-        const m = marginalRate(monthlyIncome);
+        const income = Number.isFinite(monthlyIncome) ? Math.max(0, monthlyIncome) : 0;
+        const annual = income * 12;
+        const m = marginalRate(income);
         const se = il_defaults_4.IL.selfEmployedDeposits;
         const credit = il_defaults_4.IL.pensionCredit.rate;
         let pension;
@@ -2515,17 +2516,17 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
             };
         }
         else {
-            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(monthlyIncome, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
+            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(income, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
             pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
             // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
-            const sMax = 0.1 * Math.min(monthlyIncome, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
+            const sMax = 0.1 * Math.min(income, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
             study = {
                 max: sMax,
                 value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
             };
         }
         const row = (p, monthly) => {
-            const now = monthly * 12;
+            const now = (Number.isFinite(monthly) ? Math.max(0, monthly) : 0) * 12;
             return {
                 max: p.max,
                 now,
@@ -2544,11 +2545,13 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     /** Tax saved by selling at a loss in the same year as a gain (Form 867 / annual report). Real gains, 25%. */
     function lossOffset(gains, losses) {
         const r = il_defaults_4.IL.capitalGainsTax;
+        const g = Number.isFinite(gains) ? Math.max(0, gains) : 0;
+        const l = Number.isFinite(losses) ? Math.max(0, losses) : 0;
         return {
-            taxBefore: r * gains,
-            taxAfter: r * Math.max(0, gains - losses),
-            saved: r * Math.min(gains, losses),
-            carryForward: Math.max(0, losses - gains),
+            taxBefore: r * g,
+            taxAfter: r * Math.max(0, g - l),
+            saved: r * Math.min(g, l),
+            carryForward: Math.max(0, l - g),
         };
     }
     /** The official 2026 ceiling for one product, with its source. */
@@ -3622,7 +3625,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
         const net = i.amount - taxNow;
         const growth = (1 + i.returnPct / 100) ** Math.min(100, Math.max(0, i.yearsToRetire));
         const keep = i.amount * growth;
-        const invested = net + (net * growth - net) * (1 - tools_2.CAPITAL_GAINS_TAX);
+        const gain = net * growth - net;
+        const invested = net + gain - Math.max(0, gain) * tools_2.CAPITAL_GAINS_TAX;
         return { exempt, taxNow, net, keep, withdrawInvested: invested, lost: keep - invested };
     }
     /**

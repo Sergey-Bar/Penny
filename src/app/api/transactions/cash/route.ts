@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { addDays, israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import {
@@ -61,7 +62,8 @@ export const POST = handle("transactions/cash", async (request: Request) => {
 /** Undo for a logged cash expense: ?id=. Only removes rows created here (provider 'cash'). */
 export const DELETE = handle("transactions/cash", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const id = Number(new URL(request.url).searchParams.get("id"));
+  const id = safePositiveInt(new URL(request.url).searchParams.get("id"));
+  if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
   return deleteCashExpense(workspaceId, id)
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });

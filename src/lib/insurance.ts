@@ -22,7 +22,7 @@ type P = Pick<InsurancePolicy, "name" | "kind" | "insured">;
 export function insuranceOverlaps(policies: P[]): Overlap[] {
   const byWho = new Map<string, { who: string; list: P[] }>();
   for (const p of policies) {
-    const label = (p.insured ?? "").trim();
+    const label = (p.insured ?? "").trim().replace(/\s+/g, " ");
     const key = label.toLowerCase();
     const group = byWho.get(key) ?? { who: label, list: [] };
     group.list.push(p);

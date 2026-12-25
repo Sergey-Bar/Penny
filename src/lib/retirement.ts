@@ -52,7 +52,8 @@ export function severanceChoice(i: {
   const net = i.amount - taxNow;
   const growth = (1 + i.returnPct / 100) ** Math.min(100, Math.max(0, i.yearsToRetire));
   const keep = i.amount * growth;
-  const invested = net + (net * growth - net) * (1 - CAPITAL_GAINS_TAX);
+  const gain = net * growth - net;
+  const invested = net + gain - Math.max(0, gain) * CAPITAL_GAINS_TAX;
   return { exempt, taxNow, net, keep, withdrawInvested: invested, lost: keep - invested };
 }
 

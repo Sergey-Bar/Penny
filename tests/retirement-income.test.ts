@@ -132,6 +132,19 @@ describe("retirement income from all sources", () => {
       source: "manual",
     });
     expect(fiMonthlyPension(null, 0)).toEqual({ amount: 0, source: "missing" });
+    const zeroKnown = householdRetirementIncome([
+      member({
+        sources: [
+          otherAnnuitySource({
+            id: "none",
+            label: "Known zero annuity",
+            monthlyAmount: 0,
+          }),
+        ],
+      }),
+    ]);
+    expect(zeroKnown.complete).toBe(true);
+    expect(fiMonthlyPension(zeroKnown, 3_000)).toEqual({ amount: 0, source: "computed" });
   });
 });
 

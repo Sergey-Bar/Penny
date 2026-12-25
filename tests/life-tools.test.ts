@@ -103,8 +103,13 @@ describe("insuranceOverlaps", () => {
     ).toMatchObject([{ kind: "same", policyKind: "car" }]);
   });
   it("treats names with stray spaces as the same person", () => {
-    expect(insuranceOverlaps([p("A", "health", "Dana "), p("B", "health", " Dana")])).toHaveLength(
-      1,
-    );
+    const overlaps = insuranceOverlaps([
+      p("A", "health", "Dana "),
+      p("B", "health", " Dana"),
+      p("C", "car", "Dana  Cohen"),
+      p("D", "car", "dana cohen"),
+    ]);
+    expect(overlaps.map((o) => o.kind).sort()).toEqual(["health", "same"]);
+    expect(overlaps.find((o) => o.kind === "same")?.who).toBe("Dana Cohen");
   });
 });
