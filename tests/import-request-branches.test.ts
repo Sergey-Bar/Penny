@@ -369,6 +369,9 @@ describe("normalized row coercion branches", () => {
     expect(() => coerceNormalizedRows([{ ...base(), kind: "weird", signedAmount: -50 }])).toThrow(
       /invalid kind/,
     );
+    const [row] = coerceNormalizedRows([{ ...base(), kindSource: "evil", categorySource: "evil" }]);
+    expect(row.kindSource).toBe("default");
+    expect(row.categorySource).toBe("none");
   });
 
   it("clamps confidence and rejects invalid category ids", () => {
