@@ -109,6 +109,20 @@ describe("buildSuggestions", () => {
     ).toBe(false);
   });
 
+  it("bounds fee charges by calendar day including today and excluding the future", () => {
+    const charges = Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "עמלת פעולה", -12));
+    const s = buildSuggestions(
+      [
+        ...charges,
+        t("2026-11-05T10:00:00", "עמלת פעולה", -10),
+        t("2026-11-06", "עמלת פעולה", -100),
+        t("2025-11-05T10:00:00", "עמלת פעולה", -100),
+      ],
+      ctx,
+    );
+    expect(s).toContainEqual(expect.objectContaining({ type: "fees", yearly: 82, count: 7 }));
+  });
+
   it("suggests the salary day as the month start", () => {
     const salary = ["2026-07-10", "2026-08-10", "2026-09-09", "2026-10-10"].map((d) =>
       t(d, "משכורת", 18000, "income", "Salary"),

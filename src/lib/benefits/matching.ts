@@ -1,4 +1,5 @@
 import type { SuggestionTxn } from "../suggestions";
+import { addMonths } from "../dates";
 import { insuranceOverlaps } from "../insurance";
 import { fundFeeGap } from "../money-on-table";
 import { shekels } from "../money";
@@ -98,11 +99,13 @@ function reviewMatch(args: {
 }
 
 function sumMatching(txns: SuggestionTxn[], regex: RegExp, today: string, exclude?: RegExp) {
-  const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const todayDay = today.slice(0, 10);
+  const since = addMonths(todayDay, -12);
   let total = 0;
   let count = 0;
   for (const txn of txns) {
-    if (txn.amount === 0 || txn.date <= since) continue;
+    const day = txn.date.slice(0, 10);
+    if (txn.amount === 0 || day <= since || day > todayDay) continue;
     if (!regex.test(txn.description)) continue;
     if (exclude?.test(txn.description)) continue;
     total -= txn.amount;
