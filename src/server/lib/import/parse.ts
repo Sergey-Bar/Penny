@@ -179,8 +179,10 @@ export async function parseImportBytes(
     warnings,
   };
   const parseId = putParse(stored);
-  const offset = Math.max(0, options.offset ?? 0);
-  const limit = Math.min(1000, Math.max(1, options.limit ?? 200));
+  const rawOffset = options.offset ?? 0;
+  const rawLimit = options.limit ?? 200;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.trunc(rawOffset)) : 0;
+  const limit = Math.min(1000, Math.max(1, Number.isFinite(rawLimit) ? Math.trunc(rawLimit) : 200));
   return {
     parseId,
     format: read.format,
