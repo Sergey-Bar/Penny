@@ -326,6 +326,19 @@ describe("normalized row coercion branches", () => {
     });
   });
 
+  it("clamps confidence and rejects invalid category ids", () => {
+    const [high] = coerceNormalizedRows([
+      { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },
+    ]);
+    expect(high.categoryId).toBeNull();
+    expect(high.confidence).toBe(0);
+    const [low] = coerceNormalizedRows([{ ...base(), categoryId: 1.5, confidence: -2 }]);
+    expect(low.categoryId).toBeNull();
+    expect(low.confidence).toBe(0);
+    const [missing] = coerceNormalizedRows([{ ...base(), confidence: Number.NaN }]);
+    expect(missing.confidence).toBe(0);
+  });
+
   it("maps a row directly onto a NormalizedRow shape", () => {
     const [row] = coerceNormalizedRows([base()]);
     const typed: NormalizedRow = row;

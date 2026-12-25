@@ -160,7 +160,10 @@ export function coerceNormalizedRows(
       signedAmount,
       refund,
       accountId: r.accountId,
-      categoryId: typeof r.categoryId === "number" ? r.categoryId : null,
+      categoryId:
+        typeof r.categoryId === "number" && Number.isSafeInteger(r.categoryId) && r.categoryId > 0
+          ? r.categoryId
+          : null,
       categorySource: (r.categorySource as NormalizedRow["categorySource"]) ?? "none",
       tags: Array.isArray(r.tags)
         ? r.tags
@@ -177,7 +180,10 @@ export function coerceNormalizedRows(
       identifier: typeof r.identifier === "string" ? r.identifier : null,
       balance: typeof r.balance === "number" ? r.balance : null,
       kindSource: (r.kindSource as NormalizedRow["kindSource"]) ?? "default",
-      confidence: typeof r.confidence === "number" ? r.confidence : 0,
+      confidence:
+        typeof r.confidence === "number" && Number.isFinite(r.confidence)
+          ? Math.min(1, Math.max(0, r.confidence))
+          : 0,
       reasons: Array.isArray(r.reasons)
         ? r.reasons.filter(
             (reason): reason is NormalizedRow["reasons"][number] =>
