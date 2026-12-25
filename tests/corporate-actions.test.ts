@@ -31,6 +31,19 @@ describe("corporate actions", () => {
     expect(splitAdjustedBasis(1_010, 10, 2).costPerUnit).toBe(50.5);
   });
 
+  it("keeps split-adjusted basis finite for non-finite ratios", () => {
+    expect(splitAdjustedBasis(100, 10, Number.NaN)).toEqual({
+      quantity: 0,
+      costBasis: 100,
+      costPerUnit: 0,
+    });
+    expect(splitAdjustedBasis(100, 10, Number.POSITIVE_INFINITY)).toEqual({
+      quantity: 0,
+      costBasis: 100,
+      costPerUnit: 0,
+    });
+  });
+
   it("records a dividend gross, the tax withheld and the net", () => {
     const position = holdingFromEvents([
       event(1, { kind: "dividend", price: 1_000, taxWithheld: 250, source: "Broker statement" }),
