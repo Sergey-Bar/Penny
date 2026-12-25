@@ -83,16 +83,19 @@ export function grantPosition(grant: EquityGrant, asOf: string, fxRate = 1): Gra
   const vested = schedule.filter((event) => event.date <= asOf);
   const vestedUnits = vested.length ? vested[vested.length - 1].cumulative : 0;
   const next = schedule.find((event) => event.date > asOf) ?? null;
-  const price = grant.price ?? null;
+  const price =
+    Number.isFinite(grant.price) && (grant.price as number) >= 0 ? (grant.price as number) : null;
+  const strike =
+    Number.isFinite(grant.strike) && (grant.strike as number) >= 0
+      ? (grant.strike as number)
+      : null;
   const fx = Number.isFinite(fxRate) && fxRate > 0 ? fxRate : 1;
   const value = price == null ? null : round2(vestedUnits * price * fx);
   const exerciseCost =
-    grant.kind === "option" && grant.strike != null
-      ? round2(vestedUnits * grant.strike * fx)
-      : null;
+    grant.kind === "option" && strike != null ? round2(vestedUnits * strike * fx) : null;
   const intrinsicValue =
-    grant.kind === "option" && price != null && grant.strike != null
-      ? round2(Math.max(0, vestedUnits * (price - grant.strike) * fx))
+    grant.kind === "option" && price != null && strike != null
+      ? round2(Math.max(0, vestedUnits * (price - strike) * fx))
       : null;
   return {
     vestedUnits: round4(vestedUnits),
@@ -136,8 +139,9 @@ export function concentration(
   employerValue: number,
   portfolioValue: number,
 ): { share: number; level: "low" | "moderate" | "high" } {
-  const share =
-    portfolioValue > 0 ? round2((Math.max(0, employerValue) / portfolioValue) * 100) : 0;
+  const employer = Number.isFinite(employerValue) ? Math.max(0, employerValue) : 0;
+  const portfolio = Number.isFinite(portfolioValue) ? portfolioValue : 0;
+  const share = portfolio > 0 ? round2((employer / portfolio) * 100) : 0;
   return { share, level: share >= 30 ? "high" : share >= 15 ? "moderate" : "low" };
 }
 

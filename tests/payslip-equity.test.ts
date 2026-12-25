@@ -192,6 +192,8 @@ describe("equity grants", () => {
     expect(concentration(40_000, 100_000)).toEqual({ share: 40, level: "high" });
     expect(concentration(20_000, 100_000)).toEqual({ share: 20, level: "moderate" });
     expect(concentration(5_000, 100_000)).toEqual({ share: 5, level: "low" });
+    expect(concentration(Number.NaN, 100_000)).toEqual({ share: 0, level: "low" });
+    expect(concentration(5_000, Number.NaN)).toEqual({ share: 0, level: "low" });
   });
 
   it("adds months without drifting and validates a grant", () => {
