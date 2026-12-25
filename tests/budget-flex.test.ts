@@ -119,6 +119,19 @@ describe("overdraft", () => {
     expect(c).toEqual({ yearlyInterest: 85, monthsInOverdraft: 2 });
   });
 
+  it("counts dated timestamps for today and ignores future or older timestamps", () => {
+    const c = overdraftCost(
+      [
+        { date: "2026-11-06T09:30:00", description: "ריבית חובה", amount: -10 },
+        { date: "2026-11-07T00:00:00", description: "ריבית חובה", amount: -20 },
+        { date: "2025-11-05T23:59:59", description: "ריבית חובה", amount: -30 },
+        { date: "2025-11-07T08:00:00", description: "ריבית חובה", amount: -40 },
+      ],
+      "2026-11-06",
+    );
+    expect(c).toEqual({ yearlyInterest: 50, monthsInOverdraft: 2 });
+  });
+
   it("depth, monthly plan and visibility", () => {
     expect(overdraftDepth(-3000, -4200)).toBe(4200);
     expect(overdraftDepth(500, null)).toBe(0);
