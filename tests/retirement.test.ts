@@ -153,4 +153,18 @@ describe("FI bridge", () => {
     const t = yearsBySavingsRate(10_000, 0, 0.05, 0.04);
     expect(t[5].years!).toBeLessThan(t[0].years!);
   });
+  it("clamps extreme negative returns in bridge and coast calculations", () => {
+    const bridge = fiBridge({
+      fiAge: 52,
+      pensionAge: 67,
+      monthlySpend: 10_000,
+      monthlyPension: 6_000,
+      withdrawalRate: 0.04,
+      realReturn: -1.5,
+    });
+    expect(Number.isFinite(bridge.total)).toBe(true);
+    const coast = coastCheck(100_000, -1.5, 0.5, 400_000);
+    expect(Number.isFinite(coast.atTarget)).toBe(true);
+    expect(coast.canStop).toBe(false);
+  });
 });
