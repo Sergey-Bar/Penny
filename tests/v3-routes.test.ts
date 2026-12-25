@@ -36,6 +36,8 @@ const state = vi.hoisted(() => ({
     addPayeeAlias: vi.fn(),
     assignPayee: vi.fn(),
     previewPayeeMerge: vi.fn(),
+    listWorkspaceAudit: vi.fn(),
+    AUDIT_ACTION_PREFIX: /^[a-z0-9._-]+$/,
     mergePayees: vi.fn(),
     backfillPayees: vi.fn(),
     payeeReport: vi.fn(),
@@ -124,6 +126,7 @@ import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
 import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
+import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import {
   DELETE as pipMemoryDeleteRoute,
@@ -171,7 +174,8 @@ const jsonRequest = (body: unknown) =>
 
 beforeEach(() => {
   state.db = {};
-  for (const fn of Object.values(state.repo)) fn.mockReset();
+  for (const fn of Object.values(state.repo))
+    if (typeof fn === "function") (fn as ReturnType<typeof vi.fn>).mockReset();
 });
 
 describe("v3 API routes", () => {
@@ -1098,6 +1102,24 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("requires a safe positive before id in audit pagination", async () => {
+    state.repo.listWorkspaceAudit.mockResolvedValue({ rows: [], nextBefore: null });
+    for (const before of ["0", "-2", "1.5", "true", "999999999999999999999"]) {
+      const response = await auditGetRoute(
+        new Request(`http://localhost/api/v3/audit?before=${before}`),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.listWorkspaceAudit).not.toHaveBeenCalled();
+    const ok = await auditGetRoute(new Request("http://localhost/api/v3/audit?before=5"));
+    expect(ok.status).toBe(200);
+    expect(state.repo.listWorkspaceAudit).toHaveBeenCalledWith(expect.anything(), "1", {
+      limit: 50,
+      before: 5,
+      actionPrefix: undefined,
+    });
   });
 
   it("validates payee report dates and default category ids", async () => {
