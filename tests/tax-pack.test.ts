@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getTaxPack, vatDueDates } from "@/lib/tax-pack";
+import { vatDueDates as coreVatDueDates } from "@penny/core/vat";
 import { getTaxPack as getServerTaxPack } from "@/server/tax/packs";
 import { IL } from "@/lib/il-defaults";
 
@@ -39,6 +40,8 @@ describe("tax pack", () => {
       "2026-04-15",
     ]);
     expect(vatDueDates(2026, "monthly").at(-1)).toBe("2027-01-15");
+    expect(coreVatDueDates(2026, "monthly", 0)[0]).toBe("2026-02-01");
+    expect(coreVatDueDates(2026, "monthly", Number.NaN)[0]).toBe("2026-02-01");
   });
 
   it("lists bi-monthly VAT dates after each two-month period", () => {
