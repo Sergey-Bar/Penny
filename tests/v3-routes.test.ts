@@ -472,6 +472,42 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/0x7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: "QA2" }),
+          }),
+          ctx("0x7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ parentId: -1 }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ parentId: 1e20 }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
 
     state.repo.deleteCategory.mockResolvedValue({
       ok: false,
