@@ -138,6 +138,11 @@ describe("annual estimate and forms", () => {
     expect(year.range.low).toBeLessThanOrEqual(year.estimatedTax);
   });
 
+  it("ignores negative other annual income when placing gains in the surtax band", () => {
+    const year = estimateYear(profile({ otherAnnualIncome: -1_000_000 }), 800_000, 0);
+    expect(year.estimatedTax).toBe(200_000 + 2_353.2);
+  });
+
   it("has every form with a purpose, documents, year, link and review flag", () => {
     for (const form of TAX_FORMS) {
       expect(form.title).toBeTruthy();

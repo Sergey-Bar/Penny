@@ -403,7 +403,7 @@ export function estimateYear(profile: TaxProfile, gains: number, losses: number)
   const surtax = round2(
     Math.min(
       offset.taxableGain,
-      Math.max(0, profile.otherAnnualIncome + offset.taxableGain - SURTAX.threshold),
+      Math.max(0, Math.max(0, profile.otherAnnualIncome) + offset.taxableGain - SURTAX.threshold),
     ) * SURTAX.rate,
   );
   const estimatedTax = round2(base + surtax);
