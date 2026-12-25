@@ -359,5 +359,9 @@ export function dryRunCounts(
 
 /** The identity used to dedupe an app import. */
 export function fingerprint(row: Pick<AppImportRow, "date" | "amount" | "description">): string {
-  return [row.date, row.amount.toFixed(2), row.description.trim().toLowerCase()].join("|");
+  return [
+    row.date,
+    row.amount.toFixed(2),
+    row.description.trim().replace(/\s+/g, " ").toLowerCase(),
+  ].join("|");
 }
