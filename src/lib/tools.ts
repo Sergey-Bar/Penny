@@ -218,7 +218,8 @@ export function payoffVsInvest(
   years: number,
 ) {
   const saved = lump * ((1 + loanRate) ** years - 1);
-  const earned = lump * ((1 + investReturn) ** years - 1) * (1 - CAPITAL_GAINS_TAX);
+  const gain = lump * ((1 + investReturn) ** years - 1);
+  const earned = gain - Math.max(0, gain) * CAPITAL_GAINS_TAX;
   return { saved, earned, diff: earned - saved };
 }
 
