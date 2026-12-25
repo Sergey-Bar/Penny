@@ -110,6 +110,16 @@ describe("payoffPlan", () => {
       payoffPlan([{ name: "x", balance: 100_000, ratePct: 30, minPayment: 0 }], 100, "avalanche"),
     ).toBeNull();
   });
+
+  it("returns a plan that clears exactly at the 1200-month cap", () => {
+    const plan = payoffPlan(
+      [{ name: "long", balance: 1200, ratePct: 0, minPayment: 1 }],
+      1,
+      "avalanche",
+    );
+    expect(plan).toMatchObject({ months: 1200, interest: 0 });
+    expect(plan?.paidOff).toEqual([{ name: "long", month: 1200 }]);
+  });
 });
 
 describe("renovationBudget", () => {
