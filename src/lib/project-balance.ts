@@ -7,11 +7,14 @@ export function projectBalance(
   feeDepositPct: number,
   feeBalancePct: number,
 ): number {
-  const monthly = Math.pow(1 + grossReturn - feeBalancePct / 100, 1 / 12) - 1;
-  let b = balance;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const rate = Math.max(-1, finite(grossReturn) - finite(feeBalancePct) / 100);
+  const monthly = Math.pow(1 + rate, 1 / 12) - 1;
+  const depositFee = Math.min(100, Math.max(0, finite(feeDepositPct)));
+  const deposit = Math.max(0, finite(monthlyDeposit)) * (1 - depositFee / 100);
+  let b = Math.max(0, finite(balance));
   // Capped at 100 years: a typed 1e9 years would otherwise loop billions of times and freeze the page.
-  const months = Math.min(1200, Math.round(years * 12));
-  for (let m = 0; m < months; m++)
-    b = b * (1 + monthly) + monthlyDeposit * (1 - feeDepositPct / 100);
+  const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
+  for (let m = 0; m < months; m++) b = b * (1 + monthly) + deposit;
   return b;
 }
