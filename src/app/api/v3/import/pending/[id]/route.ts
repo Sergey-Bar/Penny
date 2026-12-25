@@ -20,7 +20,7 @@ export const POST = defineRoute({
       retry: "pending",
       finish: "imported",
     };
-    if (typeof action !== "string" || !(action in map))
+    if (typeof action !== "string" || !Object.hasOwn(map, action))
       throw new ApiError("action must be ignore, retry or finish", 400, "bad_request");
     const status = map[action];
     await setPendingStatus(client, workspace.workspaceId, id, status);
