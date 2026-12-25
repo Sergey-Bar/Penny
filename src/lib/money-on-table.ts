@@ -149,7 +149,7 @@ export function moneyOnTable(input: {
       .filter(
         (p) =>
           o.names.includes(p.name) &&
-          (p.insured ?? "").trim().toLowerCase() === o.who.toLowerCase() &&
+          (p.insured ?? "").trim().replace(/\s+/g, " ").toLowerCase() === o.who.toLowerCase() &&
           (p.kind === kind || (kind === "life" && p.kind === "mortgage_life")),
       )
       .map((p) => p.monthlyPremium)
