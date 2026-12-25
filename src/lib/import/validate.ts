@@ -68,13 +68,17 @@ export function validateNormalizedRow(
     reasons.push({ code: "accountMissing", field: "account" });
 
   if (row.categoryId != null) {
-    const kind = context.categoryKind?.(row.categoryId) ?? null;
-    if (kind === null) reasons.push({ code: "categoryUnknown", field: "category" });
-    else if (kind !== "expense" && kind !== "income")
-      reasons.push({ code: "categoryKindMismatch", field: "category" });
-    else if (row.kind === "transfer")
-      reasons.push({ code: "categoryKindMismatch", field: "category" });
-    else if (kind !== row.kind) reasons.push({ code: "categoryKindMismatch", field: "category" });
+    if (!Number.isSafeInteger(row.categoryId) || row.categoryId <= 0)
+      reasons.push({ code: "categoryUnknown", field: "category" });
+    else {
+      const kind = context.categoryKind?.(row.categoryId) ?? null;
+      if (kind === null) reasons.push({ code: "categoryUnknown", field: "category" });
+      else if (kind !== "expense" && kind !== "income")
+        reasons.push({ code: "categoryKindMismatch", field: "category" });
+      else if (row.kind === "transfer")
+        reasons.push({ code: "categoryKindMismatch", field: "category" });
+      else if (kind !== row.kind) reasons.push({ code: "categoryKindMismatch", field: "category" });
+    }
   }
 
   if (row.owner != null && context.memberIds && !context.memberIds.includes(row.owner))

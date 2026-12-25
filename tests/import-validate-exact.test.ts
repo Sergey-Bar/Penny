@@ -53,6 +53,9 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(reasons(row({ accountId: 1e20 }))).toEqual([
       { code: "accountMissing", field: "account" },
     ]);
+    expect(reasons(row({ categoryId: -1 }), { categoryKind: () => "expense" as const })).toEqual([
+      { code: "categoryUnknown", field: "category" },
+    ]);
   });
 
   it.each([
