@@ -38,6 +38,8 @@ const state = vi.hoisted(() => ({
     previewPayeeMerge: vi.fn(),
     listWorkspaceAudit: vi.fn(),
     AUDIT_ACTION_PREFIX: /^[a-z0-9._-]+$/,
+    getPendingFile: vi.fn(),
+    setPendingStatus: vi.fn(),
     mergePayees: vi.fn(),
     backfillPayees: vi.fn(),
     payeeReport: vi.fn(),
@@ -127,6 +129,7 @@ import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/ro
 import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
 import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
 import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
+import { POST as pendingActionRoute } from "@/app/api/v3/import/pending/[id]/route";
 import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
 import {
   DELETE as pipMemoryDeleteRoute,
@@ -1102,6 +1105,27 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("rejects prototype keys as pending import actions", async () => {
+    state.repo.getPendingFile.mockResolvedValue({ id: 5 });
+    state.repo.setPendingStatus.mockResolvedValue(true);
+    const request = (action: string) =>
+      pendingActionRoute(
+        new Request("http://localhost/api/v3/import/pending/5", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action }),
+        }),
+        ctx("5"),
+      );
+    for (const action of ["__proto__", "toString", "constructor"]) {
+      expect((await request(action)).status).toBe(400);
+    }
+    expect(state.repo.setPendingStatus).not.toHaveBeenCalled();
+    const ok = await request("ignore");
+    expect(ok.status).toBe(200);
+    expect(state.repo.setPendingStatus).toHaveBeenCalledWith(expect.anything(), "1", 5, "ignored");
   });
 
   it("requires a safe positive before id in audit pagination", async () => {
