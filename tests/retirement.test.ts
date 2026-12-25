@@ -58,6 +58,21 @@ describe("severanceChoice", () => {
     expect(r.exempt).toBe(24_000);
     expect(r.keep).toBeGreaterThan(r.withdrawInvested);
   });
+  it("charges no capital-gains tax credit when the taxable account loses money", () => {
+    const r = severanceChoice({
+      amount: 100_000,
+      serviceYears: 10,
+      salary: 20_000,
+      yearsToRetire: 1,
+      returnPct: -10,
+      taxPct: 35,
+      exemptPerYear: 13_750,
+    });
+    expect(r.net).toBe(100_000);
+    expect(r.keep).toBeCloseTo(90_000);
+    expect(r.withdrawInvested).toBeCloseTo(90_000);
+    expect(r.lost).toBeCloseTo(0);
+  });
 });
 
 describe("suggestTracks", () => {
