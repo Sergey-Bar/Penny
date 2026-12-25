@@ -42,6 +42,10 @@ const EXPENSE_SOURCES: Record<Exclude<CategorySource, "none">, number> = {
   ai: 0.6,
 };
 
+export function categoryKey(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 function byKey(
   key: string | null,
   categories: readonly ImportCategory[],
@@ -53,7 +57,7 @@ function byKey(
   const name = categoryNameForKey(key);
   if (!name) return null;
   return (
-    categories.find((c) => c.name.toLowerCase() === name.toLowerCase() && c.kind === kind) ?? null
+    categories.find((c) => categoryKey(c.name) === categoryKey(name) && c.kind === kind) ?? null
   );
 }
 
@@ -110,10 +114,10 @@ export function categorizeRow(
   }
 
   if (input.requestedCategoryName) {
-    const wantedName = input.requestedCategoryName.trim().toLowerCase();
+    const wantedName = categoryKey(input.requestedCategoryName);
     const named =
-      context.categories.find((c) => c.name.toLowerCase() === wantedName && c.kind === kind) ??
-      context.categories.find((c) => c.name.toLowerCase() === wantedName);
+      context.categories.find((c) => categoryKey(c.name) === wantedName && c.kind === kind) ??
+      context.categories.find((c) => categoryKey(c.name) === wantedName);
     if (named && wantedKind(named)) return decision(named, "file", reasons);
     if (named && !wantedKind(named)) {
       reasons.push({ code: "categoryKindMismatch", detail: named.name });
