@@ -247,8 +247,8 @@ export function getParsePage(
 ): ParsePage {
   const stored = getParse(parseId, workspaceId);
   if (!stored) throw new ApiError("Parse expired; parse the file again", 410, "parseExpired");
-  const safeOffset = Math.max(0, offset);
-  const safeLimit = Math.min(1000, Math.max(1, limit));
+  const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.trunc(offset)) : 0;
+  const safeLimit = Math.min(1000, Math.max(1, Number.isFinite(limit) ? Math.trunc(limit) : 200));
   return {
     rows: {
       total: stored.drafts.length,
