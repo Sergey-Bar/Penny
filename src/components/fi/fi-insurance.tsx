@@ -67,7 +67,8 @@ export function Insurance({
     onError: (e: Error) => toast.error(e.message || t("saveFailed")),
   });
   const today = new Date();
-  const soon = policies.filter((p) => {
+  const active = policies.filter((p) => !p.archived);
+  const soon = active.filter((p) => {
     if (!p.renewalMonth) return false;
     const r = renewalIn(p.renewalMonth, today);
     return r.months >= 0 && r.days <= RENEWAL_HEADS_UP_DAYS;
@@ -78,8 +79,8 @@ export function Insurance({
     (p) => p.id,
     (p) => p.name,
   );
-  const total = policies.reduce((s, p) => s + p.monthlyPremium, 0);
-  const overlaps = insuranceOverlaps(policies);
+  const total = active.reduce((s, p) => s + p.monthlyPremium, 0);
+  const overlaps = insuranceOverlaps(active);
 
   return (
     <CardShell label={t("insuranceTitle")} className="lg:col-span-2">
@@ -121,9 +122,9 @@ export function Insurance({
           {tr("renewalSoon", { names: soon.map((p) => p.name).join(", ") })}
         </p>
       )}
-      {policies.length > 0 && (
+      {active.length > 0 && (
         <ul className="mt-4 divide-y divide-border">
-          {policies.map((p) => (
+          {active.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-footnote">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{p.name}</span>
