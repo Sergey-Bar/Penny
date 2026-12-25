@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
   updateTransactionCategory,
@@ -23,6 +24,8 @@ export const PUT = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
+    const numericId = safePositiveInt(id);
+    if (numericId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const body = ((await request.json().catch(() => null)) ?? {}) as { categoryId: number };
 
     if (!Number.isSafeInteger(body.categoryId) || body.categoryId <= 0) {
@@ -32,9 +35,8 @@ export const PUT = handle(
     const category = getAllCategories(workspaceId).find((c) => c.id === body.categoryId);
     if (!category) return NextResponse.json({ error: "Unknown category" }, { status: 400 });
 
-    const numericId = Number(id);
-
     const before = getTransactionContext(workspaceId, numericId);
+    if (!before) return NextResponse.json({ error: "not found" }, { status: 404 });
     updateTransactionCategory(workspaceId, numericId, body.categoryId, "user");
     setTransactionNeedsReview(workspaceId, numericId, false);
     writeAudit({
@@ -92,7 +94,8 @@ export const PATCH = handle(
       owner?: unknown;
     };
 
-    const numericId = Number(id);
+    const numericId = safePositiveInt(id);
+    if (numericId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
 
     if (body.tags !== undefined || body.owner !== undefined) {
       let tags: string[] | undefined;
