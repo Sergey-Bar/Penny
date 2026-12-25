@@ -24,9 +24,14 @@ export const POST = handle("trash", async (request: Request) => {
   if (body?.action === "purge") {
     return NextResponse.json({ purged: purgeDeletedTransactions(workspaceId) });
   }
-  if (body?.action !== "restore" || !Number.isSafeInteger(body.id))
+  if (
+    body?.action !== "restore" ||
+    typeof body.id !== "number" ||
+    !Number.isSafeInteger(body.id) ||
+    body.id <= 0
+  )
     return NextResponse.json({ error: "action must be restore or purge" }, { status: 400 });
-  const restored = restoreTransaction(workspaceId, Number(body.id));
+  const restored = restoreTransaction(workspaceId, body.id);
   return restored
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });

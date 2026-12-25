@@ -125,6 +125,20 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
     }
   });
 
+  it("recurring manual and trash routes reject invalid ids", async () => {
+    const recurring = await import("@/app/api/recurring/manual/[id]/route");
+    const trash = await import("@/app/api/trash/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await recurring.GET(req("GET"), params)).status).toBe(400);
+      expect((await recurring.DELETE(req("DELETE"), params)).status).toBe(400);
+    }
+    for (const id of [0, -1, 1.5, "1", null])
+      expect(
+        (await trash.POST(req("POST", JSON.stringify({ action: "restore", id })))).status,
+      ).toBe(400);
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");
