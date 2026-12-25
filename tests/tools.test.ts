@@ -215,6 +215,9 @@ describe("competitor-gap calculators", () => {
     expect(r.saved).toBeCloseTo(79_085, 0);
     expect(r.diff).toBeLessThan(0);
     expect(payoffVsInvest(100_000, 0.02, 0.07, 10).diff).toBeGreaterThan(0);
+    const loss = payoffVsInvest(100_000, 0.06, -0.1, 1);
+    expect(loss.earned).toBeCloseTo(-10_000);
+    expect(loss.diff).toBeCloseTo(-16_000);
   });
 
   it("rental yield: gross, net and cash on cash", async () => {
