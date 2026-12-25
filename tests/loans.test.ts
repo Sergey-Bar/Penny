@@ -17,6 +17,8 @@ describe("amortizationSchedule", () => {
   });
   it("is empty when the payment does not cover interest", () => {
     expect(amortizationSchedule(100_000, 12, 1_000)).toEqual([]);
+    expect(amortizationSchedule(100_000, Number.NaN, 1_000)).toEqual([]);
+    expect(amortizationSchedule(100_000, 5, Number.POSITIVE_INFINITY)).toEqual([]);
   });
 });
 
@@ -49,5 +51,11 @@ describe("loan summary helpers", () => {
       ]),
     ).toBe(4);
     expect(weightedRate([])).toBeNull();
+    expect(
+      weightedRate([
+        { balance: Number.POSITIVE_INFINITY, rate: 5 },
+        { balance: 100, rate: Number.NaN },
+      ]),
+    ).toBeNull();
   });
 });
