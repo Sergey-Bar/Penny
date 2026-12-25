@@ -26,6 +26,7 @@ describe("fees", () => {
     expect(high.cost).toBeGreaterThan(100_000);
     expect(feeCost("pension", 300_000, 3_000, 30, 0.5, 0.1)!.cost).toBe(0);
     expect(feeCost("stock", 1, 1, 1, 1, 1)).toBeNull();
+    expect(feeCost("pension", 300_000, 3_000, Number.POSITIVE_INFINITY, 3, 0.5)).toBeNull();
   });
 });
 
@@ -39,6 +40,8 @@ describe("debtPayoff", () => {
     expect(r.months).toBeGreaterThan(55);
     expect(r.interest).toBeGreaterThan(10_000);
     expect(debtPayoff(100_000, 12, 1_000)).toBeNull();
+    expect(debtPayoff(100_000, Number.NaN, 1_000)).toBeNull();
+    expect(debtPayoff(100_000, 6, Number.NaN)).toBeNull();
   });
 });
 
