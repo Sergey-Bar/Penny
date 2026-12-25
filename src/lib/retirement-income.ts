@@ -212,7 +212,10 @@ export function fiMonthlyPension(
   computed: HouseholdRetirementIncome | null,
   manual: number,
 ): { amount: number; source: "computed" | "manual" | "missing" } {
-  if (computed && computed.members.some((member) => member.total > 0)) {
+  if (
+    computed &&
+    computed.members.some((member) => member.sources.some((source) => source.monthlyAmount != null))
+  ) {
     return { amount: computed.total, source: "computed" };
   }
   if (Number.isFinite(manual) && manual > 0) return { amount: manual, source: "manual" };
