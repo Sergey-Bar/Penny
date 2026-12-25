@@ -326,6 +326,11 @@ describe("normalized row coercion branches", () => {
     });
   });
 
+  it("rejects unsafe account ids", () => {
+    expect(() => coerceNormalizedRows([base({ accountId: 1e20 })])).toThrow(/account is required/);
+    expect(() => coerceNormalizedRows([base({ accountId: 1.5 })])).toThrow(/account is required/);
+  });
+
   it("replaces zero, negative and fractional row indexes with the sequence", () => {
     const rows = coerceNormalizedRows([
       base({ rowIndex: 0 }),
