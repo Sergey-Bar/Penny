@@ -64,7 +64,7 @@ function parseActions(raw: unknown): RuleActions | null {
   const body = raw as Record<string, unknown>;
   const actions: RuleActions = {};
   if (body.setCategory !== undefined && body.setCategory !== null) {
-    if (!Number.isInteger(body.setCategory)) return null;
+    if (!Number.isSafeInteger(body.setCategory) || (body.setCategory as number) <= 0) return null;
     actions.setCategory = body.setCategory as number;
   }
   if (body.setKind !== undefined && body.setKind !== null) {
@@ -148,7 +148,7 @@ export function parseRuleBody(body: Record<string, unknown> | null): Omit<Rule, 
   const actions = parseActions(body.actions);
   if (!actions) return null;
   if (body.categoryId != null) {
-    if (!Number.isInteger(body.categoryId) || (body.categoryId as number) <= 0) return null;
+    if (!Number.isSafeInteger(body.categoryId) || (body.categoryId as number) <= 0) return null;
     if (actions.setCategory === undefined) actions.setCategory = body.categoryId as number;
   }
   if (body.kind != null) {

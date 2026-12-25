@@ -3,8 +3,14 @@ import { finiteNumber } from "@/lib/finite";
 export { finiteNumber };
 
 export function safePositiveInt(value: unknown): number | null {
-  const parsed = finiteNumber(value);
-  return parsed != null && Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value > 0 ? value : null;
+  }
+  if (typeof value === "string" && /^\d+$/.test(value.trim())) {
+    const parsed = Number(value.trim());
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  }
+  return null;
 }
 
 /** A strictly decimal positive identifier from a header or path element. */

@@ -21,11 +21,12 @@ import {
   type CreditAnswers,
   type CreditStructure,
 } from "@/lib/tax-benefits";
+import { positiveOrZero } from "@/lib/finite";
 
 /** Empty, negative or junk input counts as 0. */
 const num = (raw: string) => {
   const x = Number(raw);
-  return Number.isFinite(x) ? Math.max(0, x) : 0;
+  return positiveOrZero(x);
 };
 
 const AGE_BANDS = ["born", "a1", "a3", "a4", "a6", "a18"] as const;

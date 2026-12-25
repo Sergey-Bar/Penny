@@ -20,6 +20,7 @@ import { CardShell } from "@/components/home/card-shell";
 import { Segmented } from "@/components/ui/segmented";
 import { Field, ResultRow } from "./fi-shared";
 import { useStored } from "./fi-hooks";
+import { finiteOrZero } from "@/lib/finite";
 
 type CalcKind = (typeof SIMPLE_CALCS)[number] | "rentBuy" | "a190";
 const SIMPLE_CALCS = ["switch", "gemel", "broker", "compound", "payoff", "rental", "mm"] as const;
@@ -66,7 +67,7 @@ export function Calculators({ returnPct }: { returnPct: number }) {
   });
   const n = (k: string) => {
     const x = Number(v[k]);
-    return Number.isFinite(x) ? x : 0;
+    return finiteOrZero(x);
   }; // "1e400" → 0, never Infinity in the text
   const field = (k: string, suffix?: string) => (
     <Field

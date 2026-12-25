@@ -2,6 +2,7 @@ import { getManagedPerson, managedPersonReport } from "@penny/db";
 import { isISODate, israelToday } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { finiteOrZero } from "@/lib/finite";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export const GET = defineRoute({
       person,
       from,
       to,
-      Number.isFinite(opening) ? opening : 0,
+      finiteOrZero(opening),
     );
   },
 });

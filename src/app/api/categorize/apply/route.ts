@@ -107,7 +107,9 @@ export const POST = handle("categorize/apply", async (request: Request) => {
         }
       } else {
         // Rejected. Try a fallback if user set one.
-        const fallbackName = fallbacks[a.categoryName];
+        const fallbackName = Object.hasOwn(fallbacks, a.categoryName)
+          ? fallbacks[a.categoryName]
+          : undefined;
         if (fallbackName) {
           const fallbackCat = getCategoryByName(workspaceId, fallbackName);
           if (fallbackCat && !parentIds.has(fallbackCat.id)) {

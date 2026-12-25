@@ -1,6 +1,7 @@
 import "server-only";
 
 import { israelDay, israelToday } from "@/server/lib/date-utils";
+import { finiteOrZero } from "@/lib/finite";
 
 export interface MetricLabels {
   [key: string]: string | number | boolean;
@@ -69,7 +70,7 @@ export function recordMetric(name: string, labels: MetricLabels = {}, count = 1,
     const metrics = store();
     const existing = metrics.get(key);
     const safeCount = Math.max(0, Math.trunc(count));
-    const safeSum = Number.isFinite(sum) ? sum : 0;
+    const safeSum = finiteOrZero(sum);
     if (existing) {
       existing.count += safeCount;
       existing.sum += safeSum;

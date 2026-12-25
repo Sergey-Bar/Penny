@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { getParsePage } from "@/server/lib/import/parse";
 import { requireImportEditor } from "@/server/lib/import/request";
+import { finiteOrZero } from "@/lib/finite";
 
 /** GET /api/import/parse/:parseId?offset=&limit= — another page of the same parsed table. */
 export const GET = handle(
@@ -18,7 +19,7 @@ export const GET = handle(
       getParsePage(
         parseId,
         workspaceId,
-        Number.isFinite(offset) ? offset : 0,
+        finiteOrZero(offset),
         Number.isFinite(limit) ? limit : 200,
       ),
     );

@@ -30,6 +30,7 @@ import {
   type DebtState,
 } from "@/lib/debt";
 import { formatMoney } from "@/lib/money";
+import { finiteOrZero } from "@/lib/finite";
 
 const STORE = "penny.debt.v2";
 const KINDS: DebtKind[] = ["card", "overdraft", "installment", "loan", "mortgage"];
@@ -121,7 +122,7 @@ export function DebtCockpit() {
         name: draft.name.trim(),
         kind: draft.kind,
         balance,
-        apr: Number.isFinite(apr) ? apr : 0,
+        apr: finiteOrZero(apr),
         monthlyPayment: Number(draft.monthlyPayment) || null,
         termMonths: Number(draft.termMonths) || null,
         creditLimit: Number(draft.creditLimit) || null,

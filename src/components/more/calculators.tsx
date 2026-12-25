@@ -43,6 +43,7 @@ import { annuityVsLump, severanceChoice } from "@/lib/retirement";
 import { CMA_SITES } from "@/lib/funds";
 import { netSalary } from "@/lib/net-salary";
 import { lossOffset } from "@/lib/tax-benefits";
+import { finiteOrZero, positiveOrZero } from "@/lib/finite";
 
 type N = (k: string) => number;
 /** head: [message key, values]; rows: [label key, already-formatted value]. */
@@ -496,9 +497,9 @@ export function CalculatorView({ slug }: { slug: CalcSlug }) {
   // Every field is min="0": empty, non-numeric, negative and overflow (1e400) all count as 0, so no NaN/Infinity reaches the text.
   const n: N = (k) => {
     const x = Number(v[k]);
-    return Number.isFinite(x) ? Math.max(0, x) : 0;
+    return positiveOrZero(x);
   };
-  const out = c.run(n, (x) => shekels(Number.isFinite(x) ? x : 0, locale));
+  const out = c.run(n, (x) => shekels(finiteOrZero(x), locale));
   return (
     <CardShell>
       <p className="text-footnote text-pretty text-muted-foreground">

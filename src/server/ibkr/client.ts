@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redact } from "@/server/lib/redact";
+import { finiteOrZero } from "@/lib/finite";
 
 /**
  * Interactive Brokers Flex Web Service. A Flex token and a saved query id are enough; no password.
@@ -69,7 +70,7 @@ const value = (block: string, name: string): string | null => {
 const number = (raw: string | null): number => {
   if (raw == null) return 0;
   const n = Number(raw.replace(/,/g, ""));
-  return Number.isFinite(n) ? n : 0;
+  return finiteOrZero(n);
 };
 /** Flex dates are YYYYMMDD or YYYYMMDD;HHMMSS, sometimes with a separator. */
 const flexDate = (raw: string | null): string => {

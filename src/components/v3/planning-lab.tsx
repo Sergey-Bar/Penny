@@ -11,6 +11,7 @@ import { taxCenter, type TaxYear } from "@penny/core/tax";
 import { Input } from "@/components/ui/input";
 import { QueryState } from "@/components/ui/data-state";
 import { getPlanningInputs, savePlanningOverrides, type PlanningInputs } from "@/lib/api";
+import { finiteOrZero } from "@/lib/finite";
 
 function NumberField({
   label,
@@ -36,12 +37,12 @@ function NumberField({
         <Input
           type="number"
           inputMode="decimal"
-          value={Number.isFinite(value) ? value : 0}
+          value={finiteOrZero(value)}
           min={min}
           max={max}
           onChange={(event) => {
             const raw = Number(event.target.value);
-            let next = Number.isFinite(raw) ? raw : 0;
+            let next = finiteOrZero(raw);
             if (min !== undefined && next < min) next = min;
             if (max !== undefined && next > max) next = max;
             onChange(next);

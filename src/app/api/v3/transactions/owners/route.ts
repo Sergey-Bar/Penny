@@ -6,6 +6,7 @@ import {
   setWorkspaceSettingValue,
 } from "@penny/db";
 import { isValidOwner, ownerSummary } from "@/lib/tags";
+import { isISODate } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -27,6 +28,10 @@ export const GET = defineRoute({
   method: "GET",
   handler: async ({ client, workspace, request }) => {
     const q = new URL(request.url).searchParams;
+    const rawFrom = q.get("from");
+    const rawTo = q.get("to");
+    if ((rawFrom !== null && !isISODate(rawFrom)) || (rawTo !== null && !isISODate(rawTo)))
+      throw new ApiError("from and to must be YYYY-MM-DD", 400, "bad_request");
     const settings = await getAppSettings(client, workspace.workspaceId);
     const members = (settings.household as { members: { id: string; role: string }[] }).members;
     const memberIds = members.map((m) => m.id);
@@ -35,8 +40,8 @@ export const GET = defineRoute({
     const rows = await getOwnerRows(
       client,
       workspace.workspaceId,
-      q.get("from") ?? "0000",
-      q.get("to") ?? "9999",
+      rawFrom ?? "0000",
+      rawTo ?? "9999",
     );
     return {
       accountOwners,

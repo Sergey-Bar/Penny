@@ -8,10 +8,11 @@ import { NumberField, numberError } from "@/components/ui/number-field";
 import { Segmented } from "@/components/ui/segmented";
 import { IL } from "@/lib/il-defaults";
 import { coverCheck, suggestTracks, type Risk } from "@/lib/retirement";
+import { positiveOrZero } from "@/lib/finite";
 
 const num = (s: string) => {
   const x = Number(s);
-  return Number.isFinite(x) ? Math.max(0, x) : 0;
+  return positiveOrZero(x);
 };
 const linkCls = "font-medium text-primary underline-offset-4 hover:underline";
 

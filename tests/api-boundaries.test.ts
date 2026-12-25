@@ -99,6 +99,18 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
       const response = await m.POST(req("POST", JSON.stringify(body)));
       expect(response.status).toBe(400);
     }
+    const proto = await m.POST(
+      req(
+        "POST",
+        JSON.stringify({
+          assignments: [{ transactionId: 1, categoryName: "__proto__", isNew: true }],
+          approvedNewCategoryNames: [],
+          rejectionFallbacks: {},
+        }),
+      ),
+    );
+    expect(proto.status).toBe(200);
+    expect(await proto.json()).toMatchObject({ appliedCount: 0, skippedCount: 1 });
   });
   it("import POST", async () => {
     const m = await import("@/app/api/import/route");
