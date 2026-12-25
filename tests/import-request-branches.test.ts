@@ -326,6 +326,15 @@ describe("normalized row coercion branches", () => {
     });
   });
 
+  it("replaces zero, negative and fractional row indexes with the sequence", () => {
+    const rows = coerceNormalizedRows([
+      base({ rowIndex: 0 }),
+      base({ rowIndex: -2 }),
+      base({ rowIndex: 1.5 }),
+    ]);
+    expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
+  });
+
   it("clamps confidence and rejects invalid category ids", () => {
     const [high] = coerceNormalizedRows([
       { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },

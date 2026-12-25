@@ -127,7 +127,9 @@ export function coerceNormalizedRows(
       );
 
     const rowIndex =
-      typeof r.rowIndex === "number" && Number.isInteger(r.rowIndex) ? r.rowIndex : index + 1;
+      typeof r.rowIndex === "number" && Number.isSafeInteger(r.rowIndex) && r.rowIndex > 0
+        ? r.rowIndex
+        : index + 1;
     if (seenRowIndexes.has(rowIndex))
       throw new ApiError("duplicate rowIndex", 400, "duplicateRowIndex");
     seenRowIndexes.add(rowIndex);
