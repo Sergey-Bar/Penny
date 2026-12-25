@@ -122,10 +122,11 @@ function legacyStatuses(
   workspaceId: number,
 ): Pick<OnboardingProgress, "currentStep" | "statuses" | "completedAt"> {
   const legacy = getGlobalSetting(LEGACY_KEY) ?? "";
+  const hasLegacy = Object.hasOwn(LEGACY_DONE, legacy);
   const statuses: Partial<Record<OnboardingStep, OnboardingStepStatus>> = {};
   // A workspace that already has money in it never gets pushed into first-run onboarding.
   const hasData =
-    !(legacy in LEGACY_DONE) &&
+    !hasLegacy &&
     Boolean(
       (
         getDb()
@@ -136,8 +137,8 @@ function legacyStatuses(
       ).has,
     );
 
-  if (legacy in LEGACY_DONE || hasData) {
-    const done = legacy in LEGACY_DONE ? LEGACY_DONE[legacy] : LEGACY_DONE.complete;
+  if (hasLegacy || hasData) {
+    const done = hasLegacy ? LEGACY_DONE[legacy] : LEGACY_DONE.complete;
     for (const step of done) statuses[step] = "done";
     // New steps did not exist in the old flow: never claim them as done. Skipped keeps them in
     // the Home checklist without trapping the person in setup.
