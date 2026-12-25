@@ -62,8 +62,8 @@ describe("API strict numeric and date validation", () => {
     expect((await alertsDelete(req({ id: " " }))).status).toBe(400);
   });
 
-  it("rejects boolean savings yearly values", async () => {
-    expect((await savingsPost(req({ key: "fees", yearly: true }))).status).toBe(400);
-    expect((await savingsPost(req({ key: "fees", yearly: " " }))).status).toBe(400);
+  it("rejects boolean or non-decimal savings yearly values", async () => {
+    for (const yearly of [true, " ", "0x10", "1e2"])
+      expect((await savingsPost(req({ key: "fees", yearly }))).status).toBe(400);
   });
 });

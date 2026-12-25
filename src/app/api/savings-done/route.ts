@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -17,15 +18,8 @@ export const GET = handle("savings-done", async (request: Request) => {
 export const POST = handle("savings-done", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const key = typeof body?.key === "string" ? body.key.slice(0, 300) : "";
-  const yearly =
-    body?.yearly == null
-      ? 0
-      : typeof body.yearly === "number"
-        ? body.yearly
-        : typeof body.yearly === "string" && body.yearly.trim() !== ""
-          ? Number(body.yearly)
-          : Number.NaN;
-  if (!key || !Number.isFinite(yearly) || yearly < 0 || yearly > 10_000_000)
+  const yearly = body?.yearly == null ? 0 : finiteNumber(body.yearly);
+  if (!key || yearly == null || yearly < 0 || yearly > 10_000_000)
     return NextResponse.json(
       { error: "a key and a yearly amount of 0 or more are required" },
       { status: 400 },
