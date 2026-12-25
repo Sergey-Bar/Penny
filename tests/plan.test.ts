@@ -14,11 +14,19 @@ describe("fees", () => {
     expect(projectBalance(100_000, 0, 10, 0.05, 0, 0)).toBeCloseTo(100_000 * 1.05 ** 10, -1);
   });
 
+  it("keeps non-finite and extreme negative inputs finite", () => {
+    expect(projectBalance(100_000, 0, 1, -1.5, 0, 0)).toBe(0);
+    expect(
+      projectBalance(Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN),
+    ).toBe(0);
+  });
+
   it("costs money when fees are above the benchmark, nothing when below", () => {
     const high = feeCost("pension", 300_000, 3_000, 30, 3, 0.5)!;
     expect(high.cost).toBeGreaterThan(100_000);
     expect(feeCost("pension", 300_000, 3_000, 30, 0.5, 0.1)!.cost).toBe(0);
     expect(feeCost("stock", 1, 1, 1, 1, 1)).toBeNull();
+    expect(feeCost("pension", 300_000, 3_000, Number.POSITIVE_INFINITY, 3, 0.5)).toBeNull();
   });
 });
 
@@ -32,6 +40,8 @@ describe("debtPayoff", () => {
     expect(r.months).toBeGreaterThan(55);
     expect(r.interest).toBeGreaterThan(10_000);
     expect(debtPayoff(100_000, 12, 1_000)).toBeNull();
+    expect(debtPayoff(100_000, Number.NaN, 1_000)).toBeNull();
+    expect(debtPayoff(100_000, 6, Number.NaN)).toBeNull();
   });
 });
 

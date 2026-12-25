@@ -153,6 +153,16 @@ describe("budget insights", () => {
       over: 50,
       status: "over",
     });
+    expect(safeToSpend({ budget: 1_000, spent: 0, rollover: -300, daysLeft: 10 })).toMatchObject({
+      remaining: 700,
+      daily: 70,
+      status: "on_track",
+    });
+    expect(safeToSpend({ budget: 100, spent: 0, rollover: -150, daysLeft: 1 })).toMatchObject({
+      remaining: -50,
+      over: 50,
+      status: "over",
+    });
   });
 
   it("carries the chosen rollover rule", () => {
@@ -246,6 +256,16 @@ describe("shared and recurring goals", () => {
       valid: false,
       error: "shares sum to 90%, not 100%",
     });
+    const badContribution = splitGoal({ ...goal, monthlyContribution: -500 }, [
+      { memberId: "dana", sharePct: 100 },
+    ]);
+    expect(badContribution.valid).toBe(true);
+    expect(badContribution.rows[0].monthly).toBe(0);
+    const nanContribution = splitGoal({ ...goal, monthlyContribution: Number.NaN }, [
+      { memberId: "dana", sharePct: 50 },
+      { memberId: "dan", sharePct: 50 },
+    ]);
+    expect(nanContribution.rows.map((row) => row.monthly)).toEqual([0, 0]);
   });
 });
 

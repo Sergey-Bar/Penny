@@ -10,7 +10,9 @@ import { deleteImportBatch } from "@/server/db/queries/imports";
 import { saveImport } from "@/server/lib/import/save";
 import { writeAudit } from "@/server/audit/audit";
 import { getTaxPack } from "@/lib/tax-pack";
+import { isISODate } from "@penny/core/dates";
 import { parsePolicyInput } from "@/server/lib/insurance-input";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { ApiError } from "@/server/lib/api-error";
 import type {
   DocumentExtraction,
@@ -158,14 +160,20 @@ function applyReceipt(
   edits: ApproveEdits,
 ): Record<string, unknown> {
   const receipt = { ...extraction.receipt, ...edits.receipt };
-  if (!receipt.merchant || !receipt.date || receipt.amount == null || receipt.amount <= 0)
+  const merchant =
+    typeof receipt.merchant === "string" ? receipt.merchant.trim().slice(0, 120) : "";
+  const date = isISODate(receipt.date) ? receipt.date : null;
+  const amount = finiteNumber(receipt.amount);
+  if (!merchant || !date || amount == null || amount <= 0)
     throw new ApiError("a receipt needs a merchant, date and amount", 422, "badReceipt");
-  let transactionId = receipt.transactionId ?? null;
-  if (transactionId != null) {
+  let transactionId: number | null = null;
+  if (receipt.transactionId != null) {
+    const requested = safePositiveInt(receipt.transactionId);
+    if (requested == null) throw new ApiError("invalid receipt transaction", 422, "badReceipt");
     const exists = getDb()
       .prepare("SELECT 1 FROM transactions WHERE workspace_id = ? AND id = ?")
-      .get(workspaceId, transactionId);
-    if (!exists) transactionId = null;
+      .get(workspaceId, requested);
+    if (exists) transactionId = requested;
   }
   let created = false;
   if (transactionId == null) {
@@ -174,9 +182,9 @@ function applyReceipt(
       workspaceId,
       {
         kind: "expense",
-        amount: receipt.amount,
-        date: receipt.date,
-        description: receipt.merchant,
+        amount,
+        date,
+        description: merchant,
         account: "cash",
       },
       [],

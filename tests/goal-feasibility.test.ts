@@ -56,6 +56,8 @@ describe("goalsFit", () => {
     expect(fit.reach).toBeNull();
     expect(fit.slipMonths).toBeNull();
     expect(Number.isNaN(fit.need)).toBe(false);
+    const [nanFit] = goalsFit([car], Number.NaN, today);
+    expect(nanFit).toMatchObject({ allocated: 0, reach: null, slipMonths: null });
   });
 
   it("skips reached and undated goals", () => {
@@ -101,6 +103,14 @@ describe("goalSuccessProbability", () => {
     expect(
       goalSuccessProbability({ gap: 6000, monthlySaving: 500, monthlyVolatility: 0, months: 12 }),
     ).toMatchObject({ probability: 1, projected: 6000 });
+    expect(
+      goalSuccessProbability({
+        gap: 6000,
+        monthlySaving: 500,
+        monthlyVolatility: Number.NaN,
+        months: 12,
+      }).probability,
+    ).toBe(1);
     expect(
       goalSuccessProbability({ gap: 9000, monthlySaving: 500, monthlyVolatility: 0, months: 12 })
         .probability,

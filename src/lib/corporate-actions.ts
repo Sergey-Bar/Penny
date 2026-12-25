@@ -102,11 +102,13 @@ export function splitAdjustedBasis(
   quantity: number,
   ratio: number,
 ): { quantity: number; costBasis: number; costPerUnit: number } {
-  const newQuantity = quantity * Math.max(0, ratio);
+  const baseQuantity = Number.isFinite(quantity) ? quantity : 0;
+  const baseCost = Number.isFinite(costBasis) ? costBasis : 0;
+  const newQuantity = baseQuantity * (Number.isFinite(ratio) ? Math.max(0, ratio) : 0);
   return {
     quantity: round6(newQuantity),
-    costBasis: round6(costBasis),
-    costPerUnit: newQuantity > 0 ? round6(costBasis / newQuantity) : 0,
+    costBasis: round6(baseCost),
+    costPerUnit: newQuantity > 0 ? round6(baseCost / newQuantity) : 0,
   };
 }
 

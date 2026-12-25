@@ -166,8 +166,8 @@ export function payoffPlan(debts: Debt[], budget: number, strategy: DebtStrategy
         paidOff.push({ name: d.name, month });
       }
   }
-  // A budget that never beats the interest keeps the loop at its cap.
-  if (month >= 1200) return null;
+  // A budget that never beats the interest leaves a balance at the loop cap.
+  if (order.some((d) => d.balance > 0.005)) return null;
   return { months: month, interest, paidOff };
 }
 
@@ -211,6 +211,6 @@ export function renovationBudget(
     fromSavings: Math.min(savings, total),
     loan,
     monthly,
-    interest: monthly * n - loan,
+    interest: monthly > 0 && n > 0 ? monthly * n - loan : 0,
   };
 }

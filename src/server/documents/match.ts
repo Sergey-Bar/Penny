@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import { utcDay } from "@/lib/dates";
+import { isISODate } from "@penny/core/dates";
 
 export interface ReceiptCandidate {
   transactionId: number;
@@ -41,8 +42,15 @@ export function matchReceipt(
   workspaceId: number,
   receipt: { merchant: string; date: string; amount: number },
 ): ReceiptCandidate | null {
+  if (
+    !isISODate(receipt.date) ||
+    typeof receipt.amount !== "number" ||
+    !Number.isFinite(receipt.amount) ||
+    receipt.amount <= 0 ||
+    typeof receipt.merchant !== "string"
+  )
+    return null;
   const target = dayValue(receipt.date);
-  if (!Number.isFinite(target) || receipt.amount <= 0) return null;
   const rows = getDb()
     .prepare(
       `SELECT id, date, description, ABS(charged_amount) AS amount

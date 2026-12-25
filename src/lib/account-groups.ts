@@ -65,14 +65,16 @@ export function assetProviderKey(
 /** Accounts sorted into the sidebar's groups, biggest first; liabilities total is negative. Empty groups are left out.
  * `moves` puts an account (by id) in a group of the person's choice; a debt always stays a debt. */
 export function groupAccounts(assets: Asset[], moves: Record<number, AccountGroupKey> = {}) {
+  const groupFor = (a: Asset): AccountGroupKey => {
+    if (a.isLiability) return "liabilities";
+    const move = moves[a.id];
+    if (move && move !== "liabilities" && (ACCOUNT_GROUPS as readonly string[]).includes(move))
+      return move;
+    return accountGroupOf(a);
+  };
   return ACCOUNT_GROUPS.map((key) => {
     const items = assets
-      .filter(
-        (a) =>
-          (a.isLiability
-            ? "liabilities"
-            : (moves[a.id] !== "liabilities" && moves[a.id]) || accountGroupOf(a)) === key,
-      )
+      .filter((a) => groupFor(a) === key)
       .map((a) => ({
         id: a.id,
         name: a.name,

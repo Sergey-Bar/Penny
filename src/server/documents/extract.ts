@@ -7,6 +7,7 @@ import { isPipKillSwitch } from "@/server/ai/gate";
 import { getGlobalSetting } from "@/server/db/queries/settings";
 import { israelToday } from "@/server/lib/date-utils";
 import { getTaxPack } from "@/lib/tax-pack";
+import { POLICY_KINDS } from "@/lib/types";
 import { parseAmount, sniffFileKind, decodeStatementText } from "@/lib/csv";
 import { sniffImageType } from "@/lib/text-import";
 import { inferPositiveIsExpense, statementRows } from "@/lib/file-import";
@@ -244,15 +245,18 @@ function policyFrom(value: unknown, _confidence: number): ProposedInsurancePolic
   const name = str(p.name, 120);
   const premium = num(p.monthlyPremium ?? p.premium);
   if (!name || premium == null) return null;
-  const kind = str(p.kind, 30) ?? "other";
+  const kind = POLICY_KINDS.includes(str(p.kind, 30) as (typeof POLICY_KINDS)[number])
+    ? (str(p.kind, 30) as (typeof POLICY_KINDS)[number])
+    : "other";
   return {
     name,
     kind: kind as ProposedInsurancePolicy["kind"],
     provider: str(p.provider, 80),
     monthlyPremium: Math.max(0, premium),
-    renewalMonth: /^\d{4}-\d{2}$/.test(String(p.renewalMonth ?? ""))
-      ? String(p.renewalMonth)
-      : null,
+    renewalMonth:
+      typeof p.renewalMonth === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(p.renewalMonth)
+        ? p.renewalMonth
+        : null,
     policyNumber: str(p.policyNumber, 60),
     startDate: iso(p.startDate),
     endDate: iso(p.endDate),

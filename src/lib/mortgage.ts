@@ -188,13 +188,20 @@ export function prepayVsInvest(p: {
   returnPct: number;
   taxRate: number;
 }) {
-  const n = Math.round(p.years * 12);
-  const i = Math.pow(1 + p.returnPct / 100, 1 / 12) - 1;
-  const afterTax = (end: number, paidIn: number) => end - Math.max(0, end - paidIn) * p.taxRate;
-  const drop = pmt(Math.max(0, p.amount - p.fee), p.ratePct / 100 / 12, n);
+  const amount = Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0;
+  const fee = Number.isFinite(p.fee) ? Math.max(0, p.fee) : 0;
+  const years = Number.isFinite(p.years) ? Math.max(0, p.years) : 0;
+  const n = Math.round(years * 12);
+  const returnPct = Number.isFinite(p.returnPct) ? Math.max(-100, p.returnPct) : 0;
+  const annual = returnPct / 100;
+  const i = annual === -1 ? -1 : Math.pow(1 + annual, 1 / 12) - 1;
+  const taxRate = Number.isFinite(p.taxRate) ? Math.min(1, Math.max(0, p.taxRate)) : 0;
+  const ratePct = Number.isFinite(p.ratePct) ? p.ratePct : 0;
+  const afterTax = (end: number, paidIn: number) => end - Math.max(0, end - paidIn) * taxRate;
+  const drop = pmt(Math.max(0, amount - fee), ratePct / 100 / 12, n);
   const fvDrop = i === 0 ? drop * n : (drop * (Math.pow(1 + i, n) - 1)) / i;
   const prepay = afterTax(fvDrop, drop * n);
-  const invest = afterTax(p.amount * Math.pow(1 + i, n), p.amount);
+  const invest = afterTax(amount * Math.pow(1 + i, n), amount);
   return {
     monthlyDrop: drop,
     prepay,

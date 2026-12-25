@@ -22,7 +22,7 @@ type P = Pick<InsurancePolicy, "name" | "kind" | "insured">;
 export function insuranceOverlaps(policies: P[]): Overlap[] {
   const byWho = new Map<string, { who: string; list: P[] }>();
   for (const p of policies) {
-    const label = (p.insured ?? "").trim();
+    const label = (p.insured ?? "").trim().replace(/\s+/g, " ");
     const key = label.toLowerCase();
     const group = byWho.get(key) ?? { who: label, list: [] };
     group.list.push(p);
@@ -64,8 +64,12 @@ export interface InsuranceCharge {
   amount: number;
 }
 
+function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 function patternOf(policy: Pick<InsurancePolicy, "matchPattern">): string {
-  return (policy.matchPattern ?? "").trim().toLowerCase();
+  return normalizeText(policy.matchPattern ?? "");
 }
 
 /**
@@ -79,9 +83,9 @@ export function policyMatchesCharge(
 ): boolean {
   const pattern = patternOf(policy);
   if (!pattern) return false;
-  if (!charge.description.toLowerCase().includes(pattern)) return false;
-  const account = (policy.paymentAccount ?? "").trim();
-  return !account || account === charge.account;
+  if (!normalizeText(charge.description).includes(pattern)) return false;
+  const account = normalizeText(policy.paymentAccount ?? "");
+  return !account || account === normalizeText(charge.account);
 }
 
 /** What the household actually paid for a policy in the given charges. */
@@ -113,7 +117,7 @@ export function unlinkedCharges(
   for (const c of charges) {
     if (active.some((p) => policyMatchesCharge(p, c))) continue;
     // The same text on two cards is two different things (his and hers at one insurer).
-    const key = `${c.description}|${c.account}`;
+    const key = `${normalizeText(c.description)}|${normalizeText(c.account)}`;
     const g = groups.get(key) ?? {
       description: c.description,
       account: c.account,
@@ -214,7 +218,7 @@ export function coverageMap(
   const map = new Map<string, CoverageRow>();
   for (const policy of policies) {
     if (policy.archived) continue;
-    const who = (policy.insured ?? "").trim();
+    const who = (policy.insured ?? "").trim().replace(/\s+/g, " ");
     const key = `${who.toLowerCase()}|${policy.kind}`;
     const row = map.get(key) ?? { kind: policy.kind, who, monthly: 0, count: 0, names: [] };
     row.monthly = round(row.monthly + policy.monthlyPremium);

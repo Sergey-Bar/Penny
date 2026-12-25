@@ -14,6 +14,8 @@ export function amortizationSchedule(
   ratePct: number,
   payment: number,
 ): ScheduleYear[] {
+  if (!Number.isFinite(balance) || !Number.isFinite(ratePct) || !Number.isFinite(payment))
+    return [];
   const r = ratePct / 100 / 12;
   if (balance <= 0 || payment <= balance * r) return [];
   const rows: ScheduleYear[] = [];
@@ -60,7 +62,13 @@ export function monthsFrom(from: string, months: number): string {
 
 /** Balance-weighted average yearly rate of the loans that have one (null when none do). */
 export function weightedRate(loans: { balance: number; rate: number | null }[]): number | null {
-  const withRate = loans.filter((l) => l.rate != null && Math.abs(l.balance) > 0);
+  const withRate = loans.filter(
+    (l) =>
+      l.rate != null &&
+      Number.isFinite(l.rate) &&
+      Number.isFinite(l.balance) &&
+      Math.abs(l.balance) > 0,
+  );
   const total = withRate.reduce((s, l) => s + Math.abs(l.balance), 0);
   return total > 0
     ? withRate.reduce((s, l) => s + Math.abs(l.balance) * (l.rate as number), 0) / total

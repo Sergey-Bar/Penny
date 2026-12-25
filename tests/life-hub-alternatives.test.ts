@@ -41,10 +41,22 @@ describe("child plan and teen mode", () => {
     expect(plan.stateAccountAt21).toBe(116 * 12 * 19);
     expect(plan.allowanceCoversPct).toBe(13.33);
     expect(plan.teenMode).toBeNull();
+    const broken = childPlan({
+      memberId: "c2",
+      name: "Bad",
+      birthYear: Number.NaN,
+      monthlyAllowance: 0,
+      monthlyBudget: 100,
+      parentMatch: false,
+    });
+    expect(broken).toMatchObject({ age: 0, stage: "baby" });
+    expect(broken.stateAccountAt18).toBeGreaterThan(0);
+    expect(Number.isFinite(broken.stateAccountAt21)).toBe(true);
   });
 
   it("turns on teen mode only for 13-17 and keeps family totals private", () => {
     expect(teenMode(12, 500)).toBeNull();
+    expect(teenMode(Number.NaN, 500)).toBeNull();
     const mode = teenMode(15, 600)!;
     expect(mode).toMatchObject({
       age: 15,
@@ -69,6 +81,12 @@ describe("service, career and couple", () => {
     expect(serviceGrantStatus(grant, "2027-03-02")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus(grant, "2026-02-28")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus({ ...grant, claimed: true }, "2026-12-08").eligible).toBe(false);
+    expect(
+      serviceGrantStatus(
+        { ...grant, serviceMonths: Number.NaN, monthlyGrant: Number.NaN },
+        "2026-12-08",
+      ).amount,
+    ).toBe(0);
   });
 
   it("uses the calendar day, not the whole month, for the 12-month deadline", () => {

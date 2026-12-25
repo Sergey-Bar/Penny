@@ -34,7 +34,7 @@ const numberValue = (value: unknown): number | null => {
 
 const positiveInt = (value: unknown) => {
   const number = numberValue(value);
-  return number != null && Number.isInteger(number) && number > 0 ? number : null;
+  return number != null && Number.isSafeInteger(number) && number > 0 ? number : null;
 };
 
 /** Validate one write call before a draft exists. Returns an error message or null. */
@@ -71,8 +71,9 @@ export function validateMcpWrite(tool: McpWriteTool, args: Record<string, unknow
     }
     case "penny_add_tag": {
       if (!positiveInt(args.transactionId)) return "transactionId is required";
-      if (!Array.isArray(args.tags) || args.tags.length === 0) return "tags are required";
-      if (args.tags.some((tag) => typeof tag !== "string" || !tag.trim()))
+      if (!Array.isArray(args.tags) || args.tags.length === 0 || args.tags.length > 20)
+        return "tags are required";
+      if (args.tags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.trim().length > 40))
         return "every tag must be text";
       return null;
     }

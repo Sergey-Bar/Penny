@@ -178,8 +178,18 @@ const KEY = "folder_import";
 const SEEN = "folder_import_seen";
 export const defaultImportDir = () => path.join(dataDir(), "import");
 const DEFAULT_ACCOUNT = "תיקיית ייבוא";
-const clampMinutes = (n: unknown) =>
-  Number.isFinite(Number(n)) ? Math.min(60, Math.max(1, Math.round(Number(n)))) : 5;
+const parsedMinutes = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+const clampMinutes = (n: unknown) => {
+  const value = parsedMinutes(n);
+  return value == null ? 5 : Math.min(60, Math.max(1, Math.round(value)));
+};
 
 export function getFolderImportConfig(): FolderImportConfig {
   let s: Partial<FolderImportConfig> = {};
@@ -221,15 +231,25 @@ export function updateFolderImportConfig(patch: {
   minutes?: number;
 }) {
   const c = getFolderImportConfig();
+  if (patch.dir !== undefined && typeof patch.dir !== "string") throw new Error("notAbsolute");
+  if (patch.account !== undefined && typeof patch.account !== "string")
+    throw new Error("invalidAccount");
+  if (patch.enabled !== undefined && typeof patch.enabled !== "boolean")
+    throw new Error("invalidEnabled");
+  if (
+    patch.minutes !== undefined &&
+    typeof patch.minutes !== "number" &&
+    typeof patch.minutes !== "string"
+  )
+    throw new Error("invalidMinutes");
   if (patch.dir !== undefined) {
     c.dir = validateDir(patch.dir);
     fs.mkdirSync(c.dir, { recursive: true });
   }
-  if (patch.account !== undefined)
-    c.account = String(patch.account).trim().slice(0, 40) || DEFAULT_ACCOUNT;
+  if (patch.account !== undefined) c.account = patch.account.trim().slice(0, 40) || DEFAULT_ACCOUNT;
   if (patch.minutes !== undefined) c.minutes = clampMinutes(patch.minutes);
   if (patch.enabled !== undefined) {
-    c.enabled = patch.enabled === true;
+    c.enabled = patch.enabled;
     if (c.enabled) fs.mkdirSync(validateDir(c.dir), { recursive: true });
   }
   const saved = save(c);

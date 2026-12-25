@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  coverageMap,
   daysUntil,
   insuranceOverlaps,
   insuranceTotals,
@@ -53,6 +54,33 @@ it("matches a charge by its text and, when set, its account", () => {
       { description: "הפניקס", account: "999" },
     ),
   ).toBe(false);
+  expect(
+    policyMatchesCharge(
+      { matchPattern: "הפניקס  ביטוח", paymentAccount: " 12-345 " },
+      { description: "הפניקס ביטוח חיים", account: "12-345" },
+    ),
+  ).toBe(true);
+});
+
+it("groups the same charge description and account even with different spacing or case", () => {
+  const out = unlinkedCharges(
+    [
+      { id: 1, description: "כלל  ביטוח", date: "2026-01-05", account: "A ", amount: 100 },
+      { id: 2, description: "כלל ביטוח", date: "2026-02-05", account: " a", amount: 50 },
+    ],
+    [],
+  );
+  expect(out).toHaveLength(1);
+  expect(out[0]).toMatchObject({ count: 2, total: 150 });
+});
+
+it("groups coverage rows whose insured names differ only in internal spacing", () => {
+  const rows = coverageMap([
+    { name: "A", kind: "health", insured: "Dana  Cohen", monthlyPremium: 100, archived: false },
+    { name: "B", kind: "health", insured: "dana cohen", monthlyPremium: 50, archived: false },
+  ]);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ who: "Dana Cohen", monthly: 150, count: 2 });
 });
 
 it("sums what was actually paid, ignoring refunds for the count", () => {

@@ -124,6 +124,12 @@ describe("config", () => {
 
     const reset = folder.resetFolderImportDir();
     expect(reset.dir).toContain("import");
+    expect(folder.updateFolderImportConfig({ minutes: Number.NaN }).minutes).toBe(5);
+    expect(() => folder.updateFolderImportConfig({ minutes: true as unknown as number })).toThrow();
+    expect(() =>
+      folder.updateFolderImportConfig({ enabled: "yes" as unknown as boolean }),
+    ).toThrow();
+    expect(() => folder.updateFolderImportConfig({ account: 5 as unknown as string })).toThrow();
   });
 
   it("survives an unreadable stored value", async () => {

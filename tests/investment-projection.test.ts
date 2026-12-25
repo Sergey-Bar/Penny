@@ -50,4 +50,23 @@ describe("investment projection", () => {
       }).points.at(-1)?.year,
     ).toBe(60);
   });
+
+  it("keeps non-finite inputs and returns below -100% finite", () => {
+    const loss = projectPortfolio({
+      currentValue: 1_000,
+      monthlyContribution: 0,
+      annualReturnPct: -150,
+      years: 1,
+    });
+    expect(loss.finalValue).toBe(0);
+    expect(loss.contributed).toBe(1_000);
+    expect(loss.growth).toBe(-1_000);
+    const missing = projectPortfolio({
+      currentValue: Number.NaN,
+      monthlyContribution: Number.NaN,
+      annualReturnPct: Number.NaN,
+      years: Number.NaN,
+    });
+    expect(missing).toMatchObject({ finalValue: 0, contributed: 0, growth: 0 });
+  });
 });

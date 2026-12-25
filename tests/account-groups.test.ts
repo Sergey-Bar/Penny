@@ -45,6 +45,11 @@ describe("account groups", () => {
     ]);
   });
 
+  it("falls back to the derived group for an unknown saved move key", () => {
+    const g = groupAccounts([a(1, "cash", 100)], { 1: "bogus" as "bank" });
+    expect(g.map((x) => [x.key, x.items.map((i) => i.id)])).toEqual([["bank", [1]]]);
+  });
+
   it("strips the short Excellence prefix as well as the house names", () => {
     const house = { he: "אקסלנס טרייד", en: "Excellence Trade" };
     expect(stripInvestmentHousePrefix("אקסלנס - קרן כספית", house)).toBe("קרן כספית");

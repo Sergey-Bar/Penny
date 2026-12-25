@@ -36,7 +36,7 @@ export function parseExtractedRows(raw: string): ExtractedRow[] {
     if (!r || typeof r !== "object") continue;
     const { date, description, amount, kind } = r as Record<string, unknown>;
     const n =
-      typeof amount === "number" ? amount : Number(String(amount ?? "").replace(/[,₪\s]/g, ""));
+      typeof amount === "number" ? amount : Number(String(amount ?? "").replace(/[,₪$€£¥\s]/g, ""));
     if (!isCalendarDate(date)) continue;
     if (typeof description !== "string" || !description.trim() || !Number.isFinite(n) || n === 0)
       continue;

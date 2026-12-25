@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/server/lib/api-error";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
+import { validateNormalizedRow } from "@/lib/import/validate";
 
 const access = vi.hoisted(() => ({
   enabled: false,
@@ -154,6 +155,13 @@ describe("normalized row coercion branches", () => {
         }
       })()?.code,
     ).toBe("tooManyRows");
+  });
+
+  it("keeps an over-limit tag list so validation reports it", () => {
+    const tags = Array.from({ length: IMPORT_LIMITS.maxTags + 1 }, (_, index) => `tag${index}`);
+    const [row] = coerceNormalizedRows([base({ tags })]);
+    expect(row.tags).toHaveLength(IMPORT_LIMITS.maxTags + 1);
+    expect(validateNormalizedRow(row).map((reason) => reason.code)).toContain("tagsInvalid");
   });
 
   it("rejects malformed row objects at each field", () => {
@@ -316,6 +324,44 @@ describe("normalized row coercion branches", () => {
       confidence: 0,
       reasons: [],
     });
+  });
+
+  it("replaces zero, negative and fractional row indexes with the sequence", () => {
+    const rows = coerceNormalizedRows([
+      base({ rowIndex: 0 }),
+      base({ rowIndex: -2 }),
+      base({ rowIndex: 1.5 }),
+    ]);
+    expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
+  });
+
+  it("drops non-finite optional amounts and invalid installment numbers", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base(),
+        originalAmount: Number.NaN,
+        balance: Number.POSITIVE_INFINITY,
+        installmentNumber: 0,
+        installmentTotal: 1.5,
+      },
+    ]);
+    expect(row.originalAmount).toBeNull();
+    expect(row.balance).toBeNull();
+    expect(row.installmentNumber).toBeNull();
+    expect(row.installmentTotal).toBeNull();
+  });
+
+  it("clamps confidence and rejects invalid category ids", () => {
+    const [high] = coerceNormalizedRows([
+      { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },
+    ]);
+    expect(high.categoryId).toBeNull();
+    expect(high.confidence).toBe(0);
+    const [low] = coerceNormalizedRows([{ ...base(), categoryId: 1.5, confidence: -2 }]);
+    expect(low.categoryId).toBeNull();
+    expect(low.confidence).toBe(0);
+    const [missing] = coerceNormalizedRows([{ ...base(), confidence: Number.NaN }]);
+    expect(missing.confidence).toBe(0);
   });
 
   it("maps a row directly onto a NormalizedRow shape", () => {

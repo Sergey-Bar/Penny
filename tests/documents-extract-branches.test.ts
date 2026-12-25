@@ -119,8 +119,9 @@ describe("document extraction model parsing branches", () => {
         confidence: 0.4,
         policy: {
           name: "Home",
+          kind: "weird",
           premium: -10,
-          renewalMonth: "2026/01",
+          renewalMonth: "2026-13",
           startDate: "2026-02-30",
           endDate: "2026-03-01",
           coverage: "100",

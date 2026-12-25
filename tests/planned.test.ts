@@ -40,6 +40,16 @@ it("puts card payments on the estimated statement date, one per statement", () =
   expect(payments.map((p) => p.amount)).toEqual([450, 450]);
 });
 
+it("rounds fractional installments so their amounts still add up", () => {
+  const fractional = plannedPayments({ ...bankItem, installments: 2.5 }, null);
+  expect(fractional).toHaveLength(3);
+  expect(fractional.reduce((sum, payment) => sum + payment.amount, 0)).toBe(1000);
+  expect(fractional.map((p) => p.amount)).toEqual([333.33, 333.33, 333.34]);
+  expect(
+    plannedPayments({ ...bankItem, installments: Number.POSITIVE_INFINITY }, null),
+  ).toHaveLength(1);
+});
+
 it("keeps a single card payment on its purchase date but charges it on the statement date", () => {
   const item = { ...bankItem, accountKind: "card" as const, date: "2026-01-15", installments: 1 };
   const [payment] = plannedPayments(item, { lag: 1, day: 10 });
@@ -79,6 +89,52 @@ it("learns a card's lag and statement day from its own rows", () => {
   ];
   expect(cardTiming(rows, "card")).toEqual({ lag: 1, day: 10 });
   expect(cardTiming([], "card", 9)).toEqual({ lag: 1, day: 9 });
+});
+
+it("matches the pattern with collapsed internal whitespace", () => {
+  const item = {
+    id: 1,
+    amount: 1_000,
+    date: "2026-03-11",
+    account: "A",
+    accountKind: "card" as const,
+    installments: 1,
+    matchPattern: "ikea tlv",
+    rejectedTxnIds: [],
+  };
+  const charge: PlannedCharge = {
+    id: 10,
+    description: "IKEA  TLV",
+    date: "2026-03-11",
+    billingDate: "2026-04-10",
+    account: "A",
+    amount: 1_000,
+    installmentNumber: null,
+  };
+  expect(plannedCandidates(item, [charge], new Set()).map((c) => c.id)).toEqual([10]);
+});
+
+it("uses the rounded installment count when matching a first payment", () => {
+  const item = {
+    id: 1,
+    amount: 1_000,
+    date: "2026-03-11",
+    account: "A",
+    accountKind: "bank" as const,
+    installments: 2.5,
+    matchPattern: "ikea",
+    rejectedTxnIds: [],
+  };
+  const charge: PlannedCharge = {
+    id: 9,
+    description: "IKEA TLV",
+    date: "2026-03-11",
+    billingDate: "2026-03-11",
+    account: "A",
+    amount: 333.33,
+    installmentNumber: 1,
+  };
+  expect(plannedCandidates(item, [charge], new Set()).map((c) => c.id)).toEqual([9]);
 });
 
 it("finds real rows by account, amount, date window and text", () => {

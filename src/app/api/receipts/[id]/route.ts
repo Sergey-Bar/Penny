@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { deleteReceipt, getReceipt, receiptFile } from "@/server/db/queries/receipts";
 import { FILE_MIME } from "@/server/db/queries/insurance";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,9 @@ export const GET = handle(
   "receipts/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const ws = getWorkspaceIdFromRequest(request);
-    const r = getReceipt(ws, Number((await params).id));
+    const id = safePositiveInt((await params).id);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const r = getReceipt(ws, id);
     const file = r && receiptFile(ws, r);
     if (!r || !file) return NextResponse.json({ error: "not found" }, { status: 404 });
     // A restored backup may carry any mime. Never let it render as HTML in the app's origin:
@@ -31,7 +34,9 @@ export const GET = handle(
 export const DELETE = handle(
   "receipts/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    return deleteReceipt(getWorkspaceIdFromRequest(request), Number((await params).id))
+    const id = safePositiveInt((await params).id);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    return deleteReceipt(getWorkspaceIdFromRequest(request), id)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
   },

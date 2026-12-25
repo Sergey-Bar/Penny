@@ -196,6 +196,14 @@ describe("mortgage and affordability", () => {
     });
     expect(costs.totalMonthly).toBe(1_400);
     expect(costs.totalYearly).toBe(16_800);
+    const odd = ownershipCosts({
+      arnonaYearly: 6_000,
+      vaadMonthly: 400,
+      insuranceYearly: 2_400,
+      maintenanceYearly: 1_000,
+    });
+    expect(odd.totalMonthly).toBe(1_183.33);
+    expect(odd.totalYearly).toBe(14_200);
   });
 });
 
@@ -241,6 +249,25 @@ describe("resilience and mortgage extras", () => {
     expect(result.interestSaved).toBeGreaterThan(0);
     expect(result.investmentGain).toBeGreaterThan(0);
     expect(result.note).toContain("guaranteed");
+    const loss = prepayVsInvest({
+      balance: 500_000,
+      annualRatePct: 4.5,
+      termMonths: 240,
+      prepay: 100_000,
+      annualReturnPct: -10,
+      years: 1,
+    });
+    expect(loss.investmentGain).toBe(-10_000);
+    expect(Number.isFinite(loss.difference)).toBe(true);
+    const missing = prepayVsInvest({
+      balance: 500_000,
+      annualRatePct: 4.5,
+      termMonths: 240,
+      prepay: 100_000,
+      annualReturnPct: Number.NaN,
+      years: 1,
+    });
+    expect(missing.investmentGain).toBe(0);
   });
 
   it("weights a fixed and variable mortgage mix", () => {

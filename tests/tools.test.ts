@@ -52,6 +52,27 @@ describe("gemelVsBroker", () => {
   it("uses the dated capital-gains rate", () => {
     expect(CAPITAL_GAINS_TAX).toBe(IL.capitalGainsTax);
   });
+  it("keeps non-finite and extreme broker/gemel inputs finite", async () => {
+    const extreme = gemelVsBroker({
+      ...base,
+      grossReturn: -1.5,
+      inflation: -1.5,
+      gemelFeePct: Number.NaN,
+      initial: Number.NaN,
+      years: Number.NaN,
+    });
+    for (const value of Object.values(extreme)) expect(Number.isFinite(value)).toBe(true);
+    const broker = await import("@/lib/tools").then(({ brokerOutcome }) =>
+      brokerOutcome(
+        { perTrade: Number.NaN, pct: Number.NaN, custodyMonthly: Number.NaN },
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+        Number.NaN,
+      ),
+    );
+    expect(broker).toEqual({ value: 0, fees: 0 });
+  });
 });
 
 describe("brokerOutcome", () => {
@@ -154,6 +175,17 @@ describe("rentVsBuy", () => {
     const r = rentVsBuy(base);
     expect(r.yearly).toHaveLength(15);
     expect(r.diff).toBeCloseTo(r.buy - r.rent);
+    const extreme = rentVsBuy({
+      ...base,
+      appreciation: -1.5,
+      investReturn: -1.5,
+      rentGrowth: -1.5,
+      price: Number.NaN,
+      down: Number.NaN,
+      years: Number.NaN,
+    });
+    expect(Number.isFinite(extreme.diff)).toBe(true);
+    expect(Number.isFinite(extreme.payment)).toBe(true);
   });
   it("cheap rent with high returns favours renting; strong appreciation favours buying", () => {
     expect(
@@ -162,6 +194,25 @@ describe("rentVsBuy", () => {
     const b = rentVsBuy({ ...base, rent: 12_000, appreciation: 0.06, investReturn: 0.02 });
     expect(b.diff).toBeGreaterThan(0);
     expect(b.breakEven).not.toBeNull();
+  });
+  it("reflects the months run when years are fractional", () => {
+    const r = rentVsBuy({
+      ...base,
+      price: 100_000,
+      down: 100_000,
+      purchaseTax: 0,
+      oneOffs: 0,
+      rent: 0,
+      ownerMonthly: 100,
+      appreciation: 0,
+      rentGrowth: 0,
+      investReturn: 0,
+      years: 0.5,
+    });
+    expect(r.yearly).toHaveLength(0);
+    expect(r.buy).toBeCloseTo(100_000);
+    expect(r.rent).toBeCloseTo(100_600);
+    expect(r.diff).toBeCloseTo(-600);
   });
 });
 
@@ -215,6 +266,9 @@ describe("competitor-gap calculators", () => {
     expect(r.saved).toBeCloseTo(79_085, 0);
     expect(r.diff).toBeLessThan(0);
     expect(payoffVsInvest(100_000, 0.02, 0.07, 10).diff).toBeGreaterThan(0);
+    const loss = payoffVsInvest(100_000, 0.06, -0.1, 1);
+    expect(loss.earned).toBeCloseTo(-10_000);
+    expect(loss.diff).toBeCloseTo(-16_000);
   });
 
   it("rental yield: gross, net and cash on cash", async () => {
@@ -246,5 +300,10 @@ describe("competitor-gap calculators", () => {
     const { moneyMarket } = await import("@/lib/tools");
     expect(moneyMarket(100_000, 1, 4, 0, 2).net).toBeCloseTo(103_500);
     expect(moneyMarket(100_000, 1, 1, 0, 2).net).toBeCloseTo(101_000);
+    const extreme = moneyMarket(100_000, 1, -150, 0, 0);
+    expect(extreme.net).toBe(0);
+    expect(extreme.gain).toBe(-100_000);
+    const missing = moneyMarket(Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN);
+    expect(missing).toEqual({ net: 0, gain: 0 });
   });
 });

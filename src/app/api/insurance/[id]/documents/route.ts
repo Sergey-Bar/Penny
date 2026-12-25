@@ -8,6 +8,7 @@ import {
   setInsuranceDocumentKind,
 } from "@/server/db/queries/insurance";
 import { parseDocumentKind } from "@/server/lib/insurance-input";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,8 @@ export const POST = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const policyId = Number(id);
-    if (!Number.isInteger(policyId))
-      return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const policyId = safePositiveInt(id);
+    if (policyId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
 
     const form = await readBoundedFormData(request, MAX_INSURANCE_FILE + 1024 * 1024);
     const file = form.get("file");

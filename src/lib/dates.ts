@@ -56,9 +56,12 @@ export function addDays(date: string, days: number): string {
 
 /** Same day of month, clamped to a real day in the target month. */
 export function monthDate(year: number, month1: number, day: number): string {
-  const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+  const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+  const y = year + Math.floor(shifted / 12);
+  const m1 = (((shifted % 12) + 12) % 12) + 1;
+  const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
   const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
-  return `${year}-${pad(month1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
+  return `${y}-${pad(m1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
 }
 
 export function addMonths(date: string, months: number): string {

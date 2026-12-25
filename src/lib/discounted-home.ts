@@ -63,36 +63,51 @@ export interface HomePath {
   position: number;
 }
 
+const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, finite(value)));
+
 export function discountedVsMarket(i: DiscountedHomeInputs) {
-  const horizon = Math.max(i.horizon, i.yearsToKeys);
-  const discount = Math.min(i.marketPrice * i.discountPct, i.discountCap);
-  const base = i.marketPrice - discount;
-  const indexed =
-    base * (1 - i.linkedShare + i.linkedShare * Math.pow(1 + i.indexRate, i.yearsToKeys));
-  const homeValue = i.marketPrice * Math.pow(1 + i.appreciation, horizon);
+  const marketPrice = Math.max(0, finite(i.marketPrice));
+  const discountPct = clamp(i.discountPct, 0, 1);
+  const discountCap = Math.max(0, finite(i.discountCap));
+  const yearsToKeys = Math.max(0, finite(i.yearsToKeys));
+  const linkedShare = clamp(i.linkedShare, 0, 1);
+  const indexRate = Math.max(-1, finite(i.indexRate));
+  const appreciation = Math.max(-1, finite(i.appreciation));
+  const rentGrowth = Math.max(-1, finite(i.rentGrowth));
+  const rentStart = Math.max(0, finite(i.rent));
+  const equity = Math.max(0, finite(i.equity));
+  const mortgageRate = Math.max(0, finite(i.mortgageRate));
+  const mortgageYears = Math.max(0, finite(i.mortgageYears));
+  const horizon = Math.max(0, finite(i.horizon), yearsToKeys);
+  const discount = Math.min(marketPrice * discountPct, discountCap);
+  const base = marketPrice - discount;
+  const indexed = base * (1 - linkedShare + linkedShare * Math.pow(1 + indexRate, yearsToKeys));
+  const homeValue = marketPrice * Math.pow(1 + appreciation, horizon);
 
   const path = (price: number, startMonth: number): HomePath => {
     const purchaseTax = bracketTax(price, IL.purchaseTaxSingleHome);
-    const loan = Math.max(0, price + purchaseTax - i.equity);
-    const monthlyPayment = spitzer(loan, i.mortgageRate, i.mortgageYears);
+    const loan = Math.max(0, price + purchaseTax - equity);
+    const monthlyPayment = spitzer(loan, mortgageRate, mortgageYears);
     let balance = loan,
       interestPaid = 0,
       paid = 0,
       rentPaid = 0,
-      rent = i.rent;
+      rent = rentStart;
     for (let m = 1; m <= horizon * 12; m++) {
       if (m <= startMonth) {
         rentPaid += rent;
       } else if (balance > 0.01) {
-        const interest = balance * (i.mortgageRate / 12);
+        const interest = balance * (mortgageRate / 12);
         const pay = Math.min(monthlyPayment, balance + interest);
         interestPaid += interest;
         paid += pay;
         balance = balance + interest - pay;
       }
-      if (m % 12 === 0) rent *= 1 + i.rentGrowth;
+      if (m % 12 === 0) rent *= 1 + rentGrowth;
     }
-    const cashOut = Math.min(i.equity, price + purchaseTax) + paid + rentPaid;
+    const cashOut = Math.min(equity, price + purchaseTax) + paid + rentPaid;
     return {
       price,
       purchaseTax,
@@ -107,8 +122,8 @@ export function discountedVsMarket(i: DiscountedHomeInputs) {
     };
   };
 
-  const discounted = path(indexed, Math.round(i.yearsToKeys * 12));
-  const market = path(i.marketPrice, 0);
+  const discounted = path(indexed, Math.round(yearsToKeys * 12));
+  const market = path(marketPrice, 0);
   return {
     discount,
     indexation: indexed - base,

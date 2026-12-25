@@ -33,4 +33,25 @@ describe("discountedVsMarket", () => {
     const r = discountedVsMarket({ ...D, marketPrice: 2_200_000 });
     expect(r.market.purchaseTax).toBeGreaterThan(0);
   });
+
+  it("clamps negative discount, out-of-range shares and non-finite inputs", () => {
+    const r = discountedVsMarket({
+      ...D,
+      discountPct: -0.5,
+      discountCap: -100,
+      linkedShare: 2,
+      indexRate: Number.NaN,
+    });
+    expect(r.discount).toBe(0);
+    expect(r.discounted.price).toBe(D.marketPrice);
+    expect(r.indexation).toBe(0);
+    const missing = discountedVsMarket({
+      ...D,
+      marketPrice: Number.NaN,
+      mortgageRate: Number.NaN,
+      mortgageYears: Number.NaN,
+      horizon: Number.NaN,
+    });
+    expect(Number.isFinite(missing.diff)).toBe(true);
+  });
 });
