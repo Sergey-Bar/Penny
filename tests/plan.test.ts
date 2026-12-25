@@ -94,6 +94,10 @@ describe("plan view defaults", () => {
       wheelPaging: false,
       checkin: { lastWeek: null, streak: 0 },
     });
+    expect(parsePlan({ checkin: { lastWeek: "2026-W01" } }).checkin.lastWeek).toBe("2026-W01");
+    expect(parsePlan({ checkin: { lastWeek: "2026-W53" } }).checkin.lastWeek).toBe("2026-W53");
+    expect(parsePlan({ checkin: { lastWeek: "2026-W00" } }).checkin.lastWeek).toBeNull();
+    expect(parsePlan({ checkin: { lastWeek: "2026-W99" } }).checkin.lastWeek).toBeNull();
   });
 });
 
