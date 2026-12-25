@@ -340,6 +340,13 @@ describe("normalized row coercion branches", () => {
     expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
   });
 
+  it("falls back to the transaction date for an impossible processed date", () => {
+    const [row] = coerceNormalizedRows([
+      { ...base({ date: "2024-03-05" }), processedDate: "2024-02-30" },
+    ]);
+    expect(row.processedDate).toBe("2024-03-05");
+  });
+
   it("drops non-finite optional amounts and invalid installment numbers", () => {
     const [row] = coerceNormalizedRows([
       {
