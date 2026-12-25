@@ -91,6 +91,29 @@ it("learns a card's lag and statement day from its own rows", () => {
   expect(cardTiming([], "card", 9)).toEqual({ lag: 1, day: 9 });
 });
 
+it("uses the rounded installment count when matching a first payment", () => {
+  const item = {
+    id: 1,
+    amount: 1_000,
+    date: "2026-03-11",
+    account: "A",
+    accountKind: "bank" as const,
+    installments: 2.5,
+    matchPattern: "ikea",
+    rejectedTxnIds: [],
+  };
+  const charge: PlannedCharge = {
+    id: 9,
+    description: "IKEA TLV",
+    date: "2026-03-11",
+    billingDate: "2026-03-11",
+    account: "A",
+    amount: 333.33,
+    installmentNumber: 1,
+  };
+  expect(plannedCandidates(item, [charge], new Set()).map((c) => c.id)).toEqual([9]);
+});
+
 it("finds real rows by account, amount, date window and text", () => {
   const item = {
     id: 1,

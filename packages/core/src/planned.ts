@@ -206,7 +206,8 @@ export function plannedCandidates(
 ): PlannedCandidate[] {
   if (item.accountKind === "manual" || !item.account) return [];
   const full = item.amount;
-  const installments = Math.max(1, item.installments || 1);
+  const rawInstallments = Number.isFinite(item.installments) ? Math.round(item.installments) : 1;
+  const installments = Math.max(1, Math.min(60, rawInstallments || 1));
   const per = full / installments;
   const close = (value: number, target: number) =>
     Math.abs(value - target) <= Math.max(20, target * 0.1);
