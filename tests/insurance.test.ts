@@ -53,6 +53,24 @@ it("matches a charge by its text and, when set, its account", () => {
       { description: "הפניקס", account: "999" },
     ),
   ).toBe(false);
+  expect(
+    policyMatchesCharge(
+      { matchPattern: "הפניקס  ביטוח", paymentAccount: " 12-345 " },
+      { description: "הפניקס ביטוח חיים", account: "12-345" },
+    ),
+  ).toBe(true);
+});
+
+it("groups the same charge description and account even with different spacing or case", () => {
+  const out = unlinkedCharges(
+    [
+      { id: 1, description: "כלל  ביטוח", date: "2026-01-05", account: "A ", amount: 100 },
+      { id: 2, description: "כלל ביטוח", date: "2026-02-05", account: " a", amount: 50 },
+    ],
+    [],
+  );
+  expect(out).toHaveLength(1);
+  expect(out[0]).toMatchObject({ count: 2, total: 150 });
 });
 
 it("sums what was actually paid, ignoring refunds for the count", () => {
