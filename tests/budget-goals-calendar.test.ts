@@ -153,6 +153,16 @@ describe("budget insights", () => {
       over: 50,
       status: "over",
     });
+    expect(safeToSpend({ budget: 1_000, spent: 0, rollover: -300, daysLeft: 10 })).toMatchObject({
+      remaining: 700,
+      daily: 70,
+      status: "on_track",
+    });
+    expect(safeToSpend({ budget: 100, spent: 0, rollover: -150, daysLeft: 1 })).toMatchObject({
+      remaining: -50,
+      over: 50,
+      status: "over",
+    });
   });
 
   it("carries the chosen rollover rule", () => {
