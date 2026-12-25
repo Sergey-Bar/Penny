@@ -176,7 +176,9 @@ export function detectPeriodic(
   }
   for (const h of HOLIDAYS) {
     const mm = String(h.month).padStart(2, "0");
-    const peak = [...holidaySpend].find(([m]) => m.endsWith(`-${mm}`));
+    const peak = [...holidaySpend]
+      .filter(([m]) => m.endsWith(`-${mm}`))
+      .sort((a, b) => b[0].localeCompare(a[0]))[0];
     const others = [...holidaySpend]
       .filter(([m]) => !m.endsWith("-09") && !m.endsWith("-04"))
       .map(([, v]) => v)
