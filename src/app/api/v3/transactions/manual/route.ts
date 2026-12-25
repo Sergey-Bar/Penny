@@ -7,6 +7,7 @@ import {
   updateTransactionFields,
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,12 @@ const manualTransactionSchema = z.object({
   description: z.string().trim().min(1).max(500),
   amount: z.string().min(1).max(40),
   kind: z.enum(["expense", "income"]),
-  categoryId: z.number().int().positive().nullish(),
+  categoryId: z
+    .number()
+    .int()
+    .positive()
+    .refine((value) => Number.isSafeInteger(value), "invalid category")
+    .nullish(),
 });
 
 export const POST = defineRoute({
@@ -44,10 +50,8 @@ export const PATCH = defineRoute({
   roles: ["admin", "editor"],
   idempotent: true,
   handler: async ({ client, workspace, request, body }) => {
-    const rawId = new URL(request.url).searchParams.get("id") ?? "";
-    const id = Number(rawId);
-    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0)
-      throw new ApiError("id is required", 400, "bad_request");
+    const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+    if (id == null) throw new ApiError("id is required", 400, "bad_request");
     const settings = await getAppSettings(client, workspace.workspaceId);
     const memberIds = (settings.household as { members: { id: string }[] }).members.map(
       (m) => m.id,
@@ -69,10 +73,8 @@ export const DELETE = defineRoute({
   roles: ["admin", "editor"],
   idempotent: true,
   handler: async ({ client, workspace, request }) => {
-    const rawId = new URL(request.url).searchParams.get("id") ?? "";
-    const id = Number(rawId);
-    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0)
-      throw new ApiError("id is required", 400, "bad_request");
+    const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+    if (id == null) throw new ApiError("id is required", 400, "bad_request");
     const deleted = await deleteManualTransaction(client, workspace.workspaceId, id);
     return { deleted };
   },
