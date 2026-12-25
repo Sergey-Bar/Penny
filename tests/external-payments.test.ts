@@ -58,8 +58,18 @@ describe("external payments ledger", () => {
       paidBy: "Y",
     };
     expect(ledger.createExternalPayment(ws, { ...base, date: "01/12/2026" })).toBeNull();
+    expect(ledger.createExternalPayment(ws, { ...base, date: "2026-02-30" })).toBeNull();
     expect(ledger.createExternalPayment(ws, { ...base, amount: -1 })).toBeNull();
+    expect(
+      ledger.createExternalPayment(ws, { ...base, amount: true as unknown as number }),
+    ).toBeNull();
     expect(ledger.createExternalPayment(ws, { ...base, householdSharePct: 101 })).toBeNull();
+    expect(
+      ledger.createExternalPayment(ws, {
+        ...base,
+        householdSharePct: true as unknown as number,
+      }),
+    ).toBeNull();
   });
 
   it("deletes only in its workspace", () => {

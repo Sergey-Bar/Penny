@@ -1,8 +1,17 @@
 import "server-only";
 
+import { isISODate } from "@penny/core/dates";
 import { getDb } from "@/server/db";
 
 const round = (value: number) => Math.round(value * 100) / 100;
+const strictNumber = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
 
 export interface ExternalPayment {
   id: number;
@@ -63,15 +72,15 @@ export function createExternalPayment(
     typeof input.category === "string" && input.category.trim()
       ? input.category.trim().slice(0, 60)
       : "other";
-  const amount = Number(input.amount);
-  const share = input.householdSharePct == null ? 50 : Number(input.householdSharePct);
+  const amount = strictNumber(input.amount);
+  const share = input.householdSharePct == null ? 50 : strictNumber(input.householdSharePct);
   if (
     !description ||
     !paidBy ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(input.date)) ||
-    !Number.isFinite(amount) ||
+    !isISODate(input.date) ||
+    amount == null ||
     amount < 0 ||
-    !Number.isFinite(share) ||
+    share == null ||
     share < 0 ||
     share > 100
   )

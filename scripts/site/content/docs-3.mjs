@@ -710,7 +710,7 @@ export const PAGES = [
           p: "מסמנים מי חייב לכם חלק מההוצאה, והמערכת מציגה לכל אדם את היתרה. ״החזיר הכול״ סוגר את החוב בלחיצה. הפיצול אינו משנה את ההוצאה הכוללת; הוא רק מקצה חלק ממנה לאדם אחר.",
           example: {
             title: "ארוחה משותפת",
-            p: "ארוחה 240 ₪, ארבעה אנשים. החלק שלכם 60 ₪, וכל אחד חייב 60 ₪. התזרים של משק הבית גדל ב-240 ₪, אבל 180 ₪ מסומנים כחייבים לכם; כשהם מוחזרים, היתרה נסגרת.",
+            p: "ארוחה 240 ₪, ארבעה אנשים. החלק שלכם 60 ₪, וכל אחד חייב 60 ₪. ההוצאה בתזרים של משק הבית גדלה ב-240 ₪, אבל 180 ₪ מסומנים כחייבים לכם; כשהם מוחזרים, היתרה נסגרת.",
           },
         },
         {
@@ -765,7 +765,7 @@ export const PAGES = [
           p: "You mark who owes you part of an expense, and the app shows each person's balance. 'Paid it all back' closes the debt in one tap. The split does not change the overall expense; it only assigns part of it to another person.",
           example: {
             title: "A shared meal",
-            p: "A ₪240 meal for four people. Your share is ₪60 and each person owes ₪60. Household cash flow grows by ₪240, but ₪180 is marked as owed to you; when it is paid back, the balance closes.",
+            p: "A ₪240 meal for four people. Your share is ₪60 and each person owes ₪60. Household spending in cash flow grows by ₪240, but ₪180 is marked as owed to you; when it is paid back, the balance closes.",
           },
         },
         {

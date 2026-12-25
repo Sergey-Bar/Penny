@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readXlsx } from "@/lib/xlsx";
+import { readXlsx, readXlsxWorkbook } from "@/lib/xlsx";
 
 // Builds a zip in memory; `deflate` entries use CompressionStream("deflate-raw"), the rest are stored.
 async function zip(files: Record<string, string>, deflate: string[]): Promise<Uint8Array> {
@@ -66,6 +66,46 @@ const sheet = `<?xml version="1.0"?><worksheet><sheetData>
 const strings = `<sst><si><t>פירוט עסקאות</t></si><si><r><t>תאריך </t></r><r><t>עסקה</t></r></si><si><t>שופרסל &amp; בניו</t><rPh><t>x</t></rPh></si></sst>`;
 
 describe("readXlsx", () => {
+  it("reads namespace-prefixed workbook metadata, shared strings and worksheet cells", async () => {
+    const bytes = await zip(
+      {
+        "xl/workbook.xml": `<x:workbook xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+          <x:workbookPr date1904="1"/><x:sheets><x:sheet name="Demo" sheetId="1" r:id="rId1"/></x:sheets>
+        </x:workbook>`,
+        "xl/_rels/workbook.xml.rels": `<p:Relationships xmlns:p="http://schemas.openxmlformats.org/package/2006/relationships">
+          <p:Relationship Id="rId1" Target="worksheets/sheet2.xml"/>
+        </p:Relationships>`,
+        "xl/sharedStrings.xml": `<s:sst xmlns:s="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+          <s:si><s:t>Demo &amp; Co</s:t></s:si>
+        </s:sst>`,
+        "xl/worksheets/sheet1.xml": "<worksheet/>",
+        "xl/worksheets/sheet2.xml": `<x:worksheet xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+          <x:sheetData><x:row r="1">
+            <x:c r="A1" t="s"><x:v>0</x:v></x:c>
+            <x:c r="B1" t="inlineStr"><x:is><x:t>Item</x:t></x:is></x:c>
+            <x:c r="C1"><x:v>42</x:v></x:c>
+          </x:row></x:sheetData>
+        </x:worksheet>`,
+      },
+      ["xl/worksheets/sheet2.xml"],
+    );
+    expect(await readXlsxWorkbook(bytes)).toEqual({
+      date1904: true,
+      sheets: [{ name: "Demo", hidden: false, rows: [["Demo & Co", "Item", "42"]] }],
+    });
+  });
+
+  it.each(["", "x:"])("ignores cells inside XML comments (prefix %j)", async (p) => {
+    const cell = (value: number) => `<${p}c r="A1"><${p}v>${value}</${p}v></${p}c>`;
+    const bytes = await zip(
+      {
+        "xl/worksheets/sheet1.xml": `<${p}worksheet><${p}sheetData><${p}row r="1">${cell(42)}<!-- ${cell(7)} <x:c r="A1"><x:v>8</x:v></x:c> --></${p}row></${p}sheetData></${p}worksheet>`,
+      },
+      [],
+    );
+    expect(await readXlsx(bytes)).toEqual([["42"]]);
+  });
+
   it("reads shared, inline and numeric cells from a deflated sheet", async () => {
     const bytes = await zip(
       {

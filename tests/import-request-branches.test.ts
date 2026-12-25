@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/server/lib/api-error";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
+import { validateNormalizedRow } from "@/lib/import/validate";
 
 const access = vi.hoisted(() => ({
   enabled: false,
@@ -154,6 +155,13 @@ describe("normalized row coercion branches", () => {
         }
       })()?.code,
     ).toBe("tooManyRows");
+  });
+
+  it("keeps an over-limit tag list so validation reports it", () => {
+    const tags = Array.from({ length: IMPORT_LIMITS.maxTags + 1 }, (_, index) => `tag${index}`);
+    const [row] = coerceNormalizedRows([base({ tags })]);
+    expect(row.tags).toHaveLength(IMPORT_LIMITS.maxTags + 1);
+    expect(validateNormalizedRow(row).map((reason) => reason.code)).toContain("tagsInvalid");
   });
 
   it("rejects malformed row objects at each field", () => {

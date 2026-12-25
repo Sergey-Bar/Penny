@@ -604,7 +604,8 @@
     "pensionNoData": "No products were found on the provider's site, so your assets were left as they were. Its site may have changed; try again later.",
     "pensionIncomplete": "Some products on the provider's site could not be read, so nothing was saved. Try again later; if it keeps happening, update the app.",
     "pensionExportFailed": "The portfolio export from the provider did not download or could not be read, so nothing was saved. Try again later.",
-    "pensionUnexpected": "The sync stopped unexpectedly and your assets were left as they were. Try again later; if it keeps happening, update the app."
+    "pensionUnexpected": "The sync stopped unexpectedly and your assets were left as they were. Try again later; if it keeps happening, update the app.",
+    "maxLoginFailed": "Max did not finish the sign-in step. This can be a temporary bot check or a change on Max's side. Try again later; if it keeps failing, update the app."
   },
   "aiBanner": {
     "notConnected": "AI not connected",
@@ -4313,6 +4314,7 @@
     "biggest": "Your biggest expense, {period}: {name}, {total}.",
     "biggestNone": "No expenses {period}.",
     "payday": "{total} left to spend until {date}, {days} days away.",
+    "paydayShort": "Nothing is free to spend until {date}: after bills and money set aside, you are {total} short.",
     "paydayNoBank": "No synced bank balance yet, so there's no estimate until {date}.",
     "subs": "You have {count} active subscriptions, about {total} a month.",
     "subsNone": "No active subscriptions found.",
@@ -4324,6 +4326,8 @@
     "nExpenses": "Expenses in period",
     "nBank": "In the bank",
     "nBills": "Card bills coming",
+    "nDebits": "Bank debits coming",
+    "nReserved": "Money set aside",
     "nSalary": "Salary expected",
     "nMonthly": "Per month",
     "nYearly": "Per year",
@@ -9571,15 +9575,14 @@
     "selectAll": "Select every row"
   },
   "pwa": {
-    "title": "Install Penny",
-    "body": "Open Penny from your home screen, full screen and with an offline shell. Your data stays on your own Core.",
+    "title": "Add Penny to your home screen?",
+    "body": "Opens with one tap, full screen. Your data stays on your computer.",
     "action": "Install",
     "notNow": "Not now",
-    "dismiss": "Dismiss",
-    "iosTitle": "Add Penny to your home screen",
-    "iosBody": "Tap Share, then “Add to Home Screen”. It opens full screen and keeps an offline shell.",
+    "iosTitle": "Add Penny to your home screen?",
+    "iosBody": "Tap Share, then “Add to Home Screen”.",
     "httpsTitle": "Open over HTTPS to install",
-    "httpsBody": "Installing, the offline shell and push notifications need a secure HTTPS connection. Use Tailscale Serve or Cloudflare Tunnel for phones on the home network.",
+    "httpsBody": "Installing and phone notifications need a secure connection (HTTPS), for example through Tailscale Serve or Cloudflare Tunnel.",
     "gotIt": "Got it",
     "installed": "Penny is installed",
     "desktopTitle": "Install Penny on your computer",

@@ -1,5 +1,5 @@
 import { getManagedPerson, managedPersonReport } from "@penny/db";
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -17,6 +17,8 @@ export const GET = defineRoute({
     const year = israelToday().slice(0, 4);
     const from = q.get("from") ?? `${year}-01-01`;
     const to = q.get("to") ?? `${year}-12-31`;
+    if (!isISODate(from) || !isISODate(to))
+      throw new ApiError("from and to must be YYYY-MM-DD", 400, "bad_request");
     const opening = Number(q.get("openingBalance") ?? 0);
     return managedPersonReport(
       client,

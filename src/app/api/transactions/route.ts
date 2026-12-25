@@ -1,4 +1,6 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { ownerScopeFromParam } from "@/server/lib/account-owners";
 
@@ -28,21 +30,27 @@ export const GET = handle("transactions", async (request: Request) => {
     defaultOrder: "desc",
   });
 
+  const from = searchParams.get("from") ?? undefined;
+  const to = searchParams.get("to") ?? undefined;
+  if ((from !== undefined && !isISODate(from)) || (to !== undefined && !isISODate(to))) {
+    return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
+  }
+
   // Support multi-id filter ("?categoryIds=1&categoryIds=2") for parent
   // category drilldowns (parent expands to its children client-side).
   const categoryIds = searchParams
     .getAll("categoryIds")
-    .map((v) => Number(v))
-    .filter((n) => Number.isFinite(n));
+    .map((v) => safePositiveInt(v))
+    .filter((n): n is number => n !== null);
 
   const credentialIds = searchParams
     .getAll("credentialIds")
-    .map((v) => Number(v))
-    .filter((n) => Number.isFinite(n) && n > 0);
+    .map((v) => safePositiveInt(v))
+    .filter((n): n is number => n !== null);
 
   const result = queryTransactions(workspaceId, {
-    from: searchParams.get("from") ?? undefined,
-    to: searchParams.get("to") ?? undefined,
+    from,
+    to,
     search: searchParams.get("search") ?? undefined,
     category: searchParams.has("category") ? intParam(searchParams.get("category")) : undefined,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,

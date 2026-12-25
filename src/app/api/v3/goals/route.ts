@@ -1,5 +1,6 @@
 ﻿import { z } from "zod";
 import { createGoal } from "@penny/db";
+import { isISODate } from "@penny/core/dates";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -7,11 +8,7 @@ export const dynamic = "force-dynamic";
 const createGoalSchema = z.object({
   name: z.string().trim().min(1).max(200),
   targetAmount: z.string().min(1).max(40),
-  targetDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable()
-    .optional(),
+  targetDate: z.string().refine(isISODate, "expected YYYY-MM-DD").nullable().optional(),
 });
 
 export const POST = defineRoute({

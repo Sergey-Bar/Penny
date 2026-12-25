@@ -9,6 +9,7 @@ import {
   type Money,
 } from "@penny/core/money";
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
+import { isISODate } from "@penny/core/dates";
 import { DomainError, inWorkspace, type SqlClient } from "../client";
 import { assertExpectedVersion } from "../runtime/concurrency";
 import { enqueueOutboxEvent } from "../jobs/outbox";
@@ -337,7 +338,7 @@ function decodeTransactionCursor(cursor: string): { date: string; id: number } {
       Array.isArray(parsed) &&
       parsed.length === 2 &&
       typeof parsed[0] === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(parsed[0]) &&
+      isISODate(parsed[0]) &&
       typeof parsed[1] === "number" &&
       Number.isSafeInteger(parsed[1]) &&
       parsed[1] > 0
@@ -638,7 +639,7 @@ export async function createManualTransaction(
       [workspaceId, input.accountNumber],
     );
     if (!account) throw new DomainError("Unknown account", "not_found", 404);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date))
+    if (!isISODate(input.date))
       throw new DomainError("Invalid date", "bad_request", 400, {
         fields: { date: "expected YYYY-MM-DD" },
       });
@@ -775,7 +776,7 @@ export async function createGoal(
       throw new DomainError("Goal name is required", "validation_failed", 400, {
         fields: { name: "required" },
       });
-    if (input.targetDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.targetDate)) {
+    if (input.targetDate && !isISODate(input.targetDate)) {
       throw new DomainError("Invalid target date", "bad_request", 400, {
         fields: { targetDate: "expected YYYY-MM-DD" },
       });
@@ -869,7 +870,7 @@ export async function createBudget(
   input: CreateBudgetInput,
 ): Promise<{ budgetId: number; lineId: number }> {
   return inWorkspace(client, workspaceId, async (tx) => {
-    if (!/^\d{4}-\d{2}$/.test(input.period))
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period))
       throw new DomainError("Invalid period", "bad_request", 400, {
         fields: { period: "expected YYYY-MM" },
       });

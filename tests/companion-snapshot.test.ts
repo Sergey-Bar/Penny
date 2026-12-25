@@ -134,5 +134,8 @@ describe("companion snapshot service", () => {
     await expect(
       getCompanionSnapshot(fakeClient({}), "1", { from: "2026-12-22", to: "2026-12-01" }),
     ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      getCompanionSnapshot(fakeClient({}), "1", { from: "2026-02-30", to: "2026-03-01" }),
+    ).rejects.toMatchObject({ status: 400 });
   });
 });

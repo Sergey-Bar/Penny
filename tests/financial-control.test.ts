@@ -66,6 +66,22 @@ it("links deposits and withdrawals without changing the opening goal balance", (
   expect(() =>
     controlCommand(1, { action: "link", transactionId: 1, goalId: 1, contribution: 101 }),
   ).toThrow();
+  expect(() =>
+    controlCommand(1, {
+      action: "link",
+      transactionId: true,
+      goalId: 1,
+      contribution: 10,
+    }),
+  ).toThrow();
+  expect(() =>
+    controlCommand(1, {
+      action: "link",
+      transactionId: 1,
+      goalId: 1,
+      contribution: true,
+    }),
+  ).toThrow();
 });
 it("previews before applying and permits conflict-safe undo", () => {
   const rule = {
@@ -84,6 +100,7 @@ it("previews before applying and permits conflict-safe undo", () => {
     expectedIds: matches.map((m) => m.transactionId),
   }) as { undoId: number };
   expect(listGoals(1)[0].savedAmount).toBe(1100);
+  expect(() => controlCommand(1, { action: "undo-rule", id: true })).toThrow();
   controlCommand(1, { action: "undo-rule", id: result.undoId });
   expect(listGoals(1)[0].savedAmount).toBe(1000);
 });

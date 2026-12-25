@@ -46,7 +46,12 @@ export function parseDigestSettings(raw: unknown): DigestSettings {
   const value = raw as Record<string, unknown>;
   const daily = (value.daily ?? {}) as Record<string, unknown>;
   const weekly = (value.weekly ?? {}) as Record<string, unknown>;
-  const weekday = Number(weekly.weekday);
+  const weekday =
+    typeof weekly.weekday === "number"
+      ? weekly.weekday
+      : typeof weekly.weekday === "string" && weekly.weekday.trim() !== ""
+        ? Number(weekly.weekday)
+        : Number.NaN;
   return {
     daily: {
       enabled: daily.enabled !== false,

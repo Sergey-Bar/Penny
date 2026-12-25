@@ -76,10 +76,11 @@ define("src/lib/dates", ["require", "exports"], function (require, exports) {
         const [y, m, d] = parts(date);
         return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
     }
-    /** Same day of month, clamped to the target month's length. */
+    /** Same day of month, clamped to a real day in the target month. */
     function monthDate(year, month1, day) {
         const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${year}-${pad(month1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     function addMonths(date, months) {
         const [y, m, d] = parts(date);
@@ -507,7 +508,8 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
     }
     function monthDate(year, month1, day) {
         const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
     }
     function addMonths(date, months) {
         const [year, month, day] = parts(date);

@@ -11,6 +11,7 @@ import {
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export const POST = defineRoute({
     if (!input) return bad("bad request");
     const workspaceId = workspace.workspaceId;
     const action = input.action;
-    const id = Number(input.id);
+    const id = safePositiveInt(input.id);
     try {
       if (action === "backfill") return backfillPayees(client, workspaceId);
       if (action === "create" && typeof input.name === "string") {
@@ -53,7 +54,7 @@ export const POST = defineRoute({
         });
         return { payee };
       }
-      if (action === "alias" && Number.isSafeInteger(id) && typeof input.pattern === "string") {
+      if (action === "alias" && id != null && typeof input.pattern === "string") {
         return {
           added: await addPayeeAlias(
             client,
@@ -64,20 +65,29 @@ export const POST = defineRoute({
           ),
         };
       }
-      if (action === "assign" && Number.isSafeInteger(input.transactionId)) {
-        const payeeId = input.payeeId == null ? null : Number(input.payeeId);
-        if (payeeId != null && !Number.isSafeInteger(payeeId)) return bad("bad payeeId");
+      if (action === "assign" && safePositiveInt(input.transactionId) != null) {
+        const payeeId = input.payeeId == null ? null : safePositiveInt(input.payeeId);
+        if (input.payeeId != null && payeeId == null) return bad("bad payeeId");
         return {
-          assigned: await assignPayee(client, workspaceId, Number(input.transactionId), payeeId),
+          assigned: await assignPayee(
+            client,
+            workspaceId,
+            safePositiveInt(input.transactionId)!,
+            payeeId,
+          ),
         };
       }
-      if (action === "merge-preview" && Number.isSafeInteger(id)) {
-        const preview = await previewPayeeMerge(client, workspaceId, id, Number(input.targetId));
+      if (action === "merge-preview" && id != null) {
+        const targetId = safePositiveInt(input.targetId);
+        if (targetId == null) return bad("bad targetId");
+        const preview = await previewPayeeMerge(client, workspaceId, id, targetId);
         if (!preview) throw new ApiError("payee not found", 404, "not-found");
         return { preview };
       }
-      if (action === "merge" && Number.isSafeInteger(id)) {
-        const merged = await mergePayees(client, workspaceId, id, Number(input.targetId));
+      if (action === "merge" && id != null) {
+        const targetId = safePositiveInt(input.targetId);
+        if (targetId == null) return bad("bad targetId");
+        const merged = await mergePayees(client, workspaceId, id, targetId);
         if (!merged) throw new ApiError("payee not found", 404, "not-found");
         return merged;
       }

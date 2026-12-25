@@ -1,4 +1,6 @@
 import { ApiError, handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { findBatchBySha, getBatchByClientToken } from "@/server/db/queries/imports";
@@ -63,6 +65,25 @@ export const POST = handle("import/save", async (request: Request) => {
           { status: 409 },
         );
     }
+    const pendingId = body.pendingId == null ? null : safePositiveInt(body.pendingId);
+    if (body.pendingId != null && pendingId == null)
+      throw new ApiError("pendingId must be a positive integer", 400, "bad_json");
+    let balance: { value: number; asOf: string } | null = null;
+    if (body.balance != null) {
+      const raw = body.balance as { value?: unknown; asOf?: unknown };
+      if (
+        typeof raw !== "object" ||
+        typeof raw.value !== "number" ||
+        !Number.isFinite(raw.value) ||
+        !isISODate(raw.asOf)
+      )
+        throw new ApiError(
+          "balance must include a finite value and YYYY-MM-DD asOf",
+          400,
+          "bad_json",
+        );
+      balance = { value: raw.value, asOf: raw.asOf };
+    }
     const rows = coerceNormalizedRows(body.rows, { accountId: body.accountId });
     const result = saveImport({
       workspaceId,
@@ -79,11 +100,11 @@ export const POST = handle("import/save", async (request: Request) => {
       mappingJson: body.mapping == null ? null : JSON.stringify(body.mapping),
       headerJson: body.header == null ? null : JSON.stringify(body.header),
       profileFingerprint: body.profileFingerprint ?? null,
-      balance: body.balance ?? null,
+      balance,
       force: body.force === true,
       includePossible: body.includePossible === true,
     });
-    if (body.pendingId != null) finishPending(workspaceId, body.pendingId);
+    if (pendingId != null) finishPending(workspaceId, pendingId);
     if (body.parseId) deleteParse(body.parseId);
     writeAudit({
       workspaceId,

@@ -165,6 +165,19 @@ describe("/api/import/sheet", () => {
     expect(Array.isArray(body.members)).toBe(true);
   });
 
+  it("rejects an impossible calendar date in a pasted row", async () => {
+    const res = await POST(
+      post({
+        dryRun: true,
+        rows: [row({ date: "2024-02-30", description: "תאריך לא קיים" })],
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({ dryRun: true, ready: 0, errors: 1 });
+    expect(body.rows[0]).toMatchObject({ status: "error", code: "dateInvalid" });
+  });
+
   it("caps a paste at 500 rows", async () => {
     const rows = Array.from({ length: 501 }, (_, i) => row({ description: `שורה ${i}` }));
     expect((await POST(post({ rows }))).status).toBe(400);

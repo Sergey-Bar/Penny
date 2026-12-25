@@ -11,6 +11,7 @@ import {
   type BenefitOffer,
   type BenefitPolicy,
 } from "@/lib/benefits";
+import { eligibilityFor } from "@/lib/benefits/eligibility";
 
 const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
@@ -304,6 +305,12 @@ describe("benefit matching", () => {
     const matches = match([feesSuggestion], { catalog: future });
     expect(matches[0].stale).toBe(true);
     expect(forYouMatches(matches, future, TODAY)).toEqual([]);
+  });
+
+  it("treats zero known income as below a transfer minimum", () => {
+    const offer = catalog.find((entry) => entry.eligibility.minMonthlyTransfer != null)!;
+    expect(eligibilityFor(offer, { monthlyIncome: 0, months: 12 })).toBe("unlikely");
+    expect(eligibilityFor(offer, { monthlyIncome: undefined, months: 12 })).toBe("checkTerms");
   });
 
   it("checks the terms when income is unknown for an offer with a transfer minimum", () => {

@@ -604,7 +604,8 @@
     "pensionNoData": "Aucun produit n’a été trouvé sur le site du fournisseur ; vos actifs sont donc restés inchangés. Le site a peut-être été modifié ; réessayez plus tard.",
     "pensionIncomplete": "Certains produits du site du fournisseur n’ont pas pu être lus ; rien n’a été enregistré. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
     "pensionExportFailed": "L’export du portefeuille n’a pas pu être téléchargé ou lu ; rien n’a été enregistré. Réessayez plus tard.",
-    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
+    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
+    "maxLoginFailed": "Max n’a pas terminé la connexion. Il peut s’agir d’une vérification anti-robot temporaire ou d’un changement côté Max. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
   },
   "aiBanner": {
     "notConnected": "IA non connectée",
@@ -4313,6 +4314,7 @@
     "biggest": "Votre plus grosse dépense, {period} : {name}, {total}.",
     "biggestNone": "Aucune dépense {period}.",
     "payday": "Il reste {total} à dépenser jusqu’au {date}, dans {days} jours.",
+    "paydayShort": "Rien n’est disponible jusqu’au {date} : après les débits et l’argent mis de côté, il manque {total}.",
     "paydayNoBank": "Aucun solde bancaire synchronisé pour l’instant : pas d’estimation jusqu’au {date}.",
     "subs": "Vous avez {count} abonnements actifs, soit environ {total} par mois.",
     "subsNone": "Aucun abonnement actif trouvé.",
@@ -4324,6 +4326,8 @@
     "nExpenses": "Dépenses sur la période",
     "nBank": "En banque",
     "nBills": "Débits de carte à venir",
+    "nDebits": "Débits bancaires à venir",
+    "nReserved": "Argent mis de côté",
     "nSalary": "Salaire attendu",
     "nMonthly": "Par mois",
     "nYearly": "Par an",
@@ -9571,15 +9575,14 @@
     "selectAll": "Sélectionner toutes les lignes"
   },
   "pwa": {
-    "title": "Installer Penny",
-    "body": "Ouvrez Penny depuis votre écran d’accueil, en plein écran, avec une interface disponible hors ligne. Vos données restent sur votre propre serveur.",
+    "title": "Ajouter Penny à l’écran d’accueil ?",
+    "body": "S’ouvre d’un geste, en plein écran. Vos données restent sur votre ordinateur.",
     "action": "Installer",
     "notNow": "Pas maintenant",
-    "dismiss": "Ignorer",
-    "iosTitle": "Ajoutez Penny à votre écran d’accueil",
-    "iosBody": "Touchez Partager, puis « Sur l’écran d’accueil ». Penny s’ouvre en plein écran et garde une interface hors ligne.",
+    "iosTitle": "Ajouter Penny à l’écran d’accueil ?",
+    "iosBody": "Touchez Partager, puis « Sur l’écran d’accueil ».",
     "httpsTitle": "Ouvrir via HTTPS pour installer",
-    "httpsBody": "L’installation, l’interface hors ligne et les notifications push nécessitent une connexion HTTPS sécurisée. Utilisez Tailscale Serve ou Cloudflare Tunnel pour les téléphones du réseau domestique.",
+    "httpsBody": "L’installation et les notifications sur téléphone exigent une connexion sécurisée (HTTPS), par exemple avec Tailscale Serve ou Cloudflare Tunnel.",
     "gotIt": "Compris",
     "installed": "Penny est installé",
     "desktopTitle": "Installer Penny sur votre ordinateur",

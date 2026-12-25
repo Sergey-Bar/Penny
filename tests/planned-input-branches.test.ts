@@ -27,6 +27,8 @@ describe("parsePlannedInput validation", () => {
   it("rejects a non-integer id but accepts an integer or missing id", () => {
     expect(parsePlannedInput({ ...base, id: 1.5 })).toBe("invalid id");
     expect(parsePlannedInput({ ...base, id: "nope" })).toBe("invalid id");
+    expect(parsePlannedInput({ ...base, id: true })).toBe("invalid id");
+    expect(parsePlannedInput({ ...base, id: 0 })).toBe("invalid id");
     expect((parsePlannedInput({ ...base, id: 7 }) as { id: number }).id).toBe(7);
     expect((parsePlannedInput({ ...base, id: null }) as { id?: number }).id).toBeUndefined();
   });
@@ -66,6 +68,8 @@ describe("parsePlannedInput validation", () => {
     expect(parsePlannedInput({ ...base, date: "2026-1-01" })).toBe("date must be YYYY-MM-DD");
     expect(parsePlannedInput({ ...base, date: "01/01/2026" })).toBe("date must be YYYY-MM-DD");
     expect(parsePlannedInput({ ...base, date: 20260101 })).toBe("date must be YYYY-MM-DD");
+    expect(parsePlannedInput({ ...base, date: "2026-02-30" })).toBe("date must be YYYY-MM-DD");
+    expect(parsePlannedInput({ ...base, date: "2026-04-31" })).toBe("date must be YYYY-MM-DD");
   });
 
   it("defaults blank installments and validates the 1..60 range", () => {
@@ -78,7 +82,7 @@ describe("parsePlannedInput validation", () => {
     expect(
       (parsePlannedInput({ ...base, installments: "3" }) as { installments: number }).installments,
     ).toBe(3);
-    for (const installments of [0, 61, 1.5, "abc"]) {
+    for (const installments of [0, 61, 1.5, "abc", true, "  "]) {
       expect(parsePlannedInput({ ...base, installments })).toBe("installments must be 1 to 60");
     }
   });
@@ -96,6 +100,8 @@ describe("parsePlannedInput validation", () => {
     expect(parsePlannedInput({ ...base, categoryId: "5" })).toMatchObject({ categoryId: 5 });
     expect(parsePlannedInput({ ...base, categoryId: 1.5 })).toBe("invalid category");
     expect(parsePlannedInput({ ...base, categoryId: "abc" })).toBe("invalid category");
+    expect(parsePlannedInput({ ...base, categoryId: true })).toBe("invalid category");
+    expect(parsePlannedInput({ ...base, categoryId: 0 })).toBe("invalid category");
   });
 
   it("trims and caps optional text fields", () => {

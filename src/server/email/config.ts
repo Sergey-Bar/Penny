@@ -60,7 +60,14 @@ export function normalizeEmailConfig(
 ): EmailIngestConfig {
   const host = (text(input.host, 253) || previous?.host || "").toLowerCase();
   if (!HOST.test(host)) throw new Error("host must be a hostname without a scheme");
-  const port = input.port === undefined ? (previous?.port ?? 993) : Number(input.port);
+  const port =
+    input.port === undefined
+      ? (previous?.port ?? 993)
+      : typeof input.port === "number"
+        ? input.port
+        : typeof input.port === "string" && input.port.trim() !== ""
+          ? Number(input.port)
+          : Number.NaN;
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("port must be 1-65535");
   const secure = input.secure === undefined ? (previous?.secure ?? true) : input.secure === true;
   const user = text(input.user, 320) || previous?.user || "";
