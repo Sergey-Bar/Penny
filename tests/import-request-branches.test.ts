@@ -335,6 +335,22 @@ describe("normalized row coercion branches", () => {
     expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
   });
 
+  it("drops non-finite optional amounts and invalid installment numbers", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base(),
+        originalAmount: Number.NaN,
+        balance: Number.POSITIVE_INFINITY,
+        installmentNumber: 0,
+        installmentTotal: 1.5,
+      },
+    ]);
+    expect(row.originalAmount).toBeNull();
+    expect(row.balance).toBeNull();
+    expect(row.installmentNumber).toBeNull();
+    expect(row.installmentTotal).toBeNull();
+  });
+
   it("clamps confidence and rejects invalid category ids", () => {
     const [high] = coerceNormalizedRows([
       { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },

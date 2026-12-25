@@ -175,12 +175,25 @@ export function coerceNormalizedRows(
       owner: typeof r.owner === "string" ? r.owner : null,
       businessSharePct: typeof r.businessSharePct === "number" ? r.businessSharePct : 0,
       memo: typeof r.memo === "string" ? r.memo : null,
-      originalAmount: typeof r.originalAmount === "number" ? r.originalAmount : null,
+      originalAmount:
+        typeof r.originalAmount === "number" && Number.isFinite(r.originalAmount)
+          ? r.originalAmount
+          : null,
       originalCurrency: typeof r.originalCurrency === "string" ? r.originalCurrency : null,
-      installmentNumber: typeof r.installmentNumber === "number" ? r.installmentNumber : null,
-      installmentTotal: typeof r.installmentTotal === "number" ? r.installmentTotal : null,
+      installmentNumber:
+        typeof r.installmentNumber === "number" &&
+        Number.isSafeInteger(r.installmentNumber) &&
+        r.installmentNumber > 0
+          ? r.installmentNumber
+          : null,
+      installmentTotal:
+        typeof r.installmentTotal === "number" &&
+        Number.isSafeInteger(r.installmentTotal) &&
+        r.installmentTotal > 0
+          ? r.installmentTotal
+          : null,
       identifier: typeof r.identifier === "string" ? r.identifier : null,
-      balance: typeof r.balance === "number" ? r.balance : null,
+      balance: typeof r.balance === "number" && Number.isFinite(r.balance) ? r.balance : null,
       kindSource: (r.kindSource as NormalizedRow["kindSource"]) ?? "default",
       confidence:
         typeof r.confidence === "number" && Number.isFinite(r.confidence)
