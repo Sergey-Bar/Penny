@@ -160,7 +160,7 @@ export function estimateSale(profile: TaxProfile, sale: SaleInput): SaleEstimate
     Math.min(baseTax + surtax, Math.max(0, positive(sale.foreignTaxCreditIls))),
   );
   const estimatedTax = round2(Math.max(0, baseTax + surtax - foreignCredit));
-  const withholding = round2(taxableGain * (positive(sale.withholdingPct, 0) / 100));
+  const withholding = round2(taxableGain * (Math.min(100, positive(sale.withholdingPct, 0)) / 100));
   const netCash = round2(proceeds - fees - estimatedTax);
   // Low: no surtax; high: surtax plus a 10% parameter variance for the final assessment.
   const low = round2(Math.max(0, baseTax - foreignCredit));
@@ -244,7 +244,7 @@ export function whatIfSell(
   },
 ): WhatIfSell {
   const now = estimateSale(profile, sale);
-  const years = Math.max(0, later.years);
+  const years = Number.isFinite(later.years) ? Math.max(0, later.years) : 0;
   // A what-if may assume a negative return or deflation; do not coerce it to zero.
   const signed = (value: number) => (Number.isFinite(value) ? Math.max(-100, value) / 100 : 0);
   const laterProceeds = round2(
