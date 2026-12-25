@@ -1,4 +1,4 @@
-import { utcDay } from "./dates";
+import { monthDate, utcDay } from "./dates";
 
 export type VatFrequency = "monthly" | "bi_monthly";
 
@@ -217,11 +217,6 @@ export function buildVatEstimate(input: {
 
 const nextMonth = (year: number, month1: number): { year: number; month1: number } =>
   month1 === 12 ? { year: year + 1, month1: 1 } : { year, month1: month1 + 1 };
-
-function monthDate(year: number, month: number, day: number): string {
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
-}
 
 /** Due dates for one VAT year; includes the January date of the following year. */
 export function vatDueDates(year: number, frequency: VatFrequency, dueDay = 15): string[] {
