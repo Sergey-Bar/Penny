@@ -365,6 +365,12 @@ describe("normalized row coercion branches", () => {
     expect(row.installmentTotal).toBeNull();
   });
 
+  it("rejects unknown kinds", () => {
+    expect(() => coerceNormalizedRows([{ ...base(), kind: "weird", signedAmount: -50 }])).toThrow(
+      /invalid kind/,
+    );
+  });
+
   it("clamps confidence and rejects invalid category ids", () => {
     const [high] = coerceNormalizedRows([
       { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },

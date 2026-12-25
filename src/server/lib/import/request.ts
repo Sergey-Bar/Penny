@@ -135,7 +135,9 @@ export function coerceNormalizedRows(
       throw new ApiError("duplicate rowIndex", 400, "duplicateRowIndex");
     seenRowIndexes.add(rowIndex);
 
-    const kind = r.kind as NormalizedRow["kind"];
+    const kind = r.kind;
+    if (kind !== "expense" && kind !== "income" && kind !== "transfer")
+      throw new ApiError("invalid kind", 400, "bad_json");
     const refund = r.refund === true;
     const signedAmount =
       typeof r.signedAmount === "number"
