@@ -47,6 +47,10 @@ const state = vi.hoisted(() => ({
     getBaseCurrency: vi.fn(),
     getAppSettings: vi.fn(),
     updateAppSettings: vi.fn(),
+    getAccountNumbers: vi.fn(),
+    getOwnerRows: vi.fn(),
+    getWorkspaceSettingRows: vi.fn(),
+    setWorkspaceSettingValue: vi.fn(),
     getProfileName: vi.fn(),
     getPivot: vi.fn(),
     getNetWorthReport: vi.fn(),
@@ -127,6 +131,7 @@ import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
 import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
 import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
 import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
+import { GET as ownersGetRoute } from "@/app/api/v3/transactions/owners/route";
 import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
 import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
 import { POST as pendingActionRoute } from "@/app/api/v3/import/pending/[id]/route";
@@ -1131,6 +1136,30 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("validates owners date query before querying rows", async () => {
+    state.repo.getAppSettings.mockResolvedValue({
+      household: { members: [{ id: "m1", role: "owner" }] },
+    });
+    state.repo.getWorkspaceSettingRows.mockResolvedValue({});
+    state.repo.getOwnerRows.mockResolvedValue([]);
+    state.repo.getAccountNumbers.mockResolvedValue([]);
+    const bad = await ownersGetRoute(
+      new Request("http://localhost/api/v3/transactions/owners?from=2026-02-30&to=2026-03-01"),
+    );
+    expect(bad.status).toBe(400);
+    expect(state.repo.getOwnerRows).not.toHaveBeenCalled();
+    const ok = await ownersGetRoute(
+      new Request("http://localhost/api/v3/transactions/owners?from=2026-02-01&to=2026-02-28"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.getOwnerRows).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
   });
 
   it("rejects prototype keys as pending import actions", async () => {
