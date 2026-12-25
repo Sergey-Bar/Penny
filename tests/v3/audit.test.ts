@@ -180,7 +180,16 @@ describe("workspace audit history", () => {
     });
     expect(editor.status).toBe(403);
 
-    for (const query of ["limit=0", "limit=101", "limit=x", "before=0", "before=x", "action=%25"]) {
+    for (const query of [
+      "limit=0",
+      "limit=101",
+      "limit=x",
+      "limit=0x10",
+      "limit=1e1",
+      "before=0",
+      "before=x",
+      "action=%25",
+    ]) {
       const bad = await callRoute(route.GET, `/api/v3/audit?${query}`, {
         headers: headers(adminToken),
       });

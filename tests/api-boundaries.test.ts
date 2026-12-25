@@ -125,6 +125,21 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
     }
   });
 
+  it("rejects non-decimal numeric query parameters", async () => {
+    const overview = await import("@/app/api/overview/route");
+    for (const offset of ["0x10", "1e1", "1.5", "-1", ""]) {
+      expect(
+        (
+          await overview.GET(
+            new Request(
+              `http://127.0.0.1/api/overview?period=month&offset=${encodeURIComponent(offset)}`,
+            ),
+          )
+        ).status,
+      ).toBe(400);
+    }
+  });
+
   it("recurring manual and trash routes reject invalid ids", async () => {
     const recurring = await import("@/app/api/recurring/manual/[id]/route");
     const trash = await import("@/app/api/trash/route");

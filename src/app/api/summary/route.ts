@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
   getMonthlySummary,
@@ -63,8 +64,8 @@ async function summary(request: Request) {
   const to = period.to;
   // Synced dates carry a time, so the range ends at the close of its last day.
   const toEnd = `${to}T23:59:59`;
-  const monthsRaw = Number(searchParams.get("months") ?? "12");
-  const months = Number.isFinite(monthsRaw) ? Math.min(Math.max(Math.trunc(monthsRaw), 1), 36) : 12;
+  const monthsRaw = finiteNumber(searchParams.get("months") ?? "12");
+  const months = monthsRaw != null ? Math.min(Math.max(Math.trunc(monthsRaw), 1), 36) : 12;
 
   const monthLabel = period.label;
   const today = new Date(`${todayIso}T12:00:00`);

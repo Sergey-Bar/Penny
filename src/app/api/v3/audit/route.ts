@@ -1,6 +1,6 @@
 import { AUDIT_ACTION_PREFIX, listWorkspaceAudit } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
-import { safePositiveInt } from "@/server/lib/api-input";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +13,8 @@ export const GET = defineRoute({
   handler: async ({ client, workspace, request }) => {
     const query = new URL(request.url).searchParams;
     const rawLimit = query.get("limit");
-    const limit = rawLimit === null ? 50 : Number(rawLimit);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+    const limit = rawLimit === null ? 50 : finiteNumber(rawLimit);
+    if (limit == null || !Number.isInteger(limit) || limit < 1 || limit > 100)
       throw new ApiError("limit must be between 1 and 100", 400, "bad_request");
     const rawBefore = query.get("before");
     const before = rawBefore === null ? undefined : safePositiveInt(rawBefore);

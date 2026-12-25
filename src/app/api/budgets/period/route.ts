@@ -33,8 +33,14 @@ export const GET = handle("budgets/period", async (request: Request) => {
   const startDay = schedule.anchorDay;
   const today = israelToday();
   const month = params.get("month");
-  const months = Math.min(Math.max(Math.trunc(Number(params.get("months") ?? "6")) || 6, 1), 12);
-  const ahead = Math.min(Math.max(Math.trunc(Number(params.get("ahead") ?? "0")) || 0, 0), 12);
+  const months = Math.min(
+    Math.max(Math.trunc(finiteNumber(params.get("months") ?? "6") ?? 6) || 6, 1),
+    12,
+  );
+  const ahead = Math.min(
+    Math.max(Math.trunc(finiteNumber(params.get("ahead") ?? "0") ?? 0) || 0, 0),
+    12,
+  );
   if (month && !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(month)) {
     return NextResponse.json({ error: "invalid month" }, { status: 400 });
   }

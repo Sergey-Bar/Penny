@@ -1,12 +1,13 @@
 import { countPendingInbox, listInbox } from "@penny/db";
+import { finiteNumber } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
 function integerParam(raw: string | null, fallback: number): number {
   if (raw === null) return fallback;
-  const value = Number(raw);
-  return Number.isFinite(value) ? Math.trunc(value) : fallback;
+  const value = finiteNumber(raw);
+  return value != null ? Math.trunc(value) : fallback;
 }
 
 export const GET = defineRoute({
