@@ -92,6 +92,9 @@ describe("import v2 routes", () => {
 
   it("rejects malformed save pendingId and balance before importing", async () => {
     const account = await accountId();
+    const badAccount = await saveRoute.POST(json("/api/import/save", { accountId: -1, rows: [] }));
+    expect(badAccount.status).toBe(400);
+    expect(((await badAccount.json()) as { code: string }).code).toBe("accountMissing");
     const pending = await saveRoute.POST(
       json("/api/import/save", { accountId: account, rows: [], pendingId: true }),
     );

@@ -47,13 +47,13 @@ export const POST = handle("import/save", async (request: Request) => {
   return withIdempotency(request, workspaceId, async () => {
     assertBodySize(request);
     const body = await readBody<SaveBody>(request);
-    if (typeof body.accountId !== "number" || !Number.isInteger(body.accountId))
-      throw new ApiError("account is required", 400, "accountMissing");
+    const accountId = safePositiveInt(body.accountId);
+    if (accountId == null) throw new ApiError("account is required", 400, "accountMissing");
     const origin: ImportOrigin = body.origin && ORIGINS.has(body.origin) ? body.origin : "upload";
     const tokenBatch =
       body.clientToken != null ? getBatchByClientToken(workspaceId, body.clientToken) : null;
     if (body.fileSha256 && body.force !== true && !tokenBatch) {
-      const existing = findBatchBySha(workspaceId, body.fileSha256, body.accountId);
+      const existing = findBatchBySha(workspaceId, body.fileSha256, accountId);
       // An unfinished post-commit pass is resumed by saveImport, not reported as imported.
       if (existing && existing.postCommitStatus === "completed")
         return NextResponse.json(
@@ -84,10 +84,10 @@ export const POST = handle("import/save", async (request: Request) => {
         );
       balance = { value: raw.value, asOf: raw.asOf };
     }
-    const rows = coerceNormalizedRows(body.rows, { accountId: body.accountId });
+    const rows = coerceNormalizedRows(body.rows, { accountId });
     const result = saveImport({
       workspaceId,
-      accountId: body.accountId,
+      accountId,
       origin,
       rows,
       fileName: body.fileName ?? null,
