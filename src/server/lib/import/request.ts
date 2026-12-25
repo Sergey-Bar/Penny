@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isISODate } from "@penny/core/dates";
 import { ApiError } from "@/server/lib/api-error";
 import { accessEnabled, currentUser, membership } from "@/server/lib/user-access";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
@@ -155,7 +156,10 @@ export function coerceNormalizedRows(
     return {
       rowIndex,
       date: r.date,
-      processedDate: typeof r.processedDate === "string" ? r.processedDate : r.date,
+      processedDate:
+        typeof r.processedDate === "string" && isISODate(r.processedDate)
+          ? r.processedDate
+          : r.date,
       description: r.description,
       amount: Math.abs(r.amount),
       kind,
