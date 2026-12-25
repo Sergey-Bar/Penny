@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/server/lib/user-access";
@@ -18,8 +19,7 @@ function dateError(value: unknown, field: string): string | null {
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
+  return positiveIdString(id);
 };
 
 export const GET = handle(

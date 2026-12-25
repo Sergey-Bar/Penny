@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { deletePlanned, setPlannedStatus } from "@/server/db/queries/planned";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -12,8 +13,8 @@ export const PATCH = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId)) return bad("invalid id");
+    const numericId = positiveIdString(id);
+    if (numericId == null) return bad("invalid id");
     const body = (await request.json().catch(() => null)) as { status?: unknown } | null;
     const status = body?.status as PlannedStatus | undefined;
     if (!status || !PLANNED_STATUSES.includes(status)) return bad("unknown status");
@@ -28,8 +29,8 @@ export const DELETE = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId)) return bad("invalid id");
+    const numericId = positiveIdString(id);
+    if (numericId == null) return bad("invalid id");
     return deletePlanned(workspaceId, numericId)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });

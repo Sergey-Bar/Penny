@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { deleteCareCost } from "@/server/household/care-costs";
@@ -9,8 +10,8 @@ export const DELETE = handle(
   "household/care-costs/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
-    const id = Number((await params).id);
-    if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const id = positiveIdString((await params).id);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     if (!deleteCareCost(workspaceId, id)) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }

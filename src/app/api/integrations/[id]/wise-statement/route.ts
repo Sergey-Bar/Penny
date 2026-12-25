@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { getBankCredentials } from "@/server/db/queries/bank-credentials";
 import { visibleCredentialMeta } from "@/server/lib/credential-access";
 import { createSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
@@ -38,8 +39,8 @@ export const POST = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
     if (demoBlocked) return demoBlocked;
-    const credentialId = Number((await params).id);
-    if (!Number.isInteger(credentialId) || credentialId <= 0) return fail("invalid id");
+    const credentialId = positiveIdString((await params).id);
+    if (credentialId == null) return fail("invalid id");
     const meta = visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta || meta.provider !== "wise") return fail("not a Wise connection", 404);
     const credentials = getBankCredentials(workspaceId, credentialId);

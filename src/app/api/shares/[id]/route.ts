@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { deleteShare, setShareSettled } from "@/server/db/queries/expense-shares";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -6,8 +7,7 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
-  const n = Number((await params).id);
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+  return positiveIdString((await params).id);
 };
 
 /** Body: { settled: boolean }. */

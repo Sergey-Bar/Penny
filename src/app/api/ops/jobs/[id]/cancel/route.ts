@@ -1,3 +1,4 @@
+import { positiveIdString } from "@/server/lib/api-input";
 import "server-only";
 
 import { NextResponse } from "next/server";
@@ -12,8 +13,8 @@ export const POST = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     requireOpsAdmin(request);
     const { id } = await params;
-    const jobId = Number(id);
-    if (!Number.isSafeInteger(jobId) || jobId <= 0) throw new ApiError("invalid id", 400);
+    const jobId = positiveIdString(id);
+    if (jobId == null) throw new ApiError("invalid id", 400);
     const job = getJob(jobId);
     if (!job) throw new ApiError("not found", 404);
     if (!cancelJob(jobId)) throw new ApiError("Only a queued or leased job can be cancelled", 409);

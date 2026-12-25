@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import {
@@ -24,8 +25,7 @@ const KINDS: DocumentKind[] = [
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
-  const docId = Number(id);
-  return Number.isInteger(docId) && docId > 0 ? docId : null;
+  return positiveIdString(id);
 };
 
 /** GET /api/inbox/[id] — the proposal, its extraction and what approval created. */
