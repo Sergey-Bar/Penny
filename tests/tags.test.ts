@@ -81,6 +81,15 @@ describe("ownerSummary", () => {
     const s = ownerSummary([{ amount: -10, owner: "gone", accountNumber: "x" }], {}, members);
     expect(s.unset).toBe(10);
   });
+
+  it("stores prototype-like member ids as own keys", () => {
+    const s = ownerSummary([{ amount: -10, owner: "__proto__", accountNumber: "x" }], {}, [
+      "__proto__",
+    ]);
+    expect(Object.hasOwn(s.byOwner, "__proto__")).toBe(true);
+    expect(s.byOwner["__proto__"]).toBe(10);
+    expect(s.unset).toBe(0);
+  });
 });
 
 describe("walletBalance", () => {
