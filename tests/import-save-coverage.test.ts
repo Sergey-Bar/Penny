@@ -101,7 +101,9 @@ beforeAll(async () => {
   pg = await createTestDatabase("penny_save_cov");
   process.env.PENNY_DATABASE_URL = pg.url;
   delete process.env.PENNY_DATABASE_APP_URL;
-  await query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home') ON CONFLICT DO NOTHING");
+  await query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home') ON CONFLICT DO NOTHING",
+  );
   await query(
     `INSERT INTO categories (workspace_id, name, color, kind) VALUES
        (1, 'Groceries', '#000000', 'expense'), (1, 'Salary', '#000000', 'income')
@@ -209,9 +211,7 @@ describe("import save coverage", () => {
       rows: [row(acc.id, { description: "Env backend row" })],
     });
     expect(saved.added).toBe(1);
-    const jobs = (
-      await import("@/server/db")
-    )
+    const jobs = (await import("@/server/db"))
       .getDb()
       .prepare("SELECT type, shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'")
       .all();
@@ -219,8 +219,12 @@ describe("import save coverage", () => {
   });
 
   it("categorizes uncategorized rows with leaf, parent, missing and mismatched memory", async () => {
-    await query("INSERT INTO workspaces (id, name, slug) VALUES (2, 'Categorize', 'categorize') ON CONFLICT DO NOTHING");
-    await query("INSERT INTO workspaces (id, name, slug) VALUES (3, 'Foreign', 'foreign') ON CONFLICT DO NOTHING");
+    await query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (2, 'Categorize', 'categorize') ON CONFLICT DO NOTHING",
+    );
+    await query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (3, 'Foreign', 'foreign') ON CONFLICT DO NOTHING",
+    );
     const leaf = Number(
       (
         await query(
@@ -311,26 +315,13 @@ describe("import save coverage", () => {
        VALUES (2, 'categorization_mode', 'review', now())
        ON CONFLICT (workspace_id, key) DO UPDATE SET value = excluded.value`,
     );
-    const done = await save.categorizeWorkspaceLocally(2, pg.owner);
-    console.log(
-      "DEBUG done",
-      done,
-      (await query("SELECT id::text, category_id::text, kind, description FROM transactions WHERE workspace_id = 2"))
-        .rows,
-      (await query("SELECT merchant_key, category_id::text, kind FROM merchant_categories WHERE workspace_id = 2"))
-        .rows,
-      (await query("SELECT id::text, name, kind, parent_id::text FROM categories WHERE workspace_id = 2"))
-        .rows,
-      (await query("SELECT key, value FROM workspace_settings WHERE workspace_id = 2")).rows,
-    );
+    await save.categorizeWorkspaceLocally(2, pg.owner);
 
     const catOf = async (id: number) =>
-      (
-        await first(
-          "SELECT category_id::text AS categoryId, needs_review AS \"needsReview\" FROM transactions WHERE id = $1",
-          [id],
-        )
-      ) as { categoryId: string | null; needsReview: boolean };
+      (await first(
+        'SELECT category_id::text AS "categoryId", needs_review AS "needsReview" FROM transactions WHERE id = $1',
+        [id],
+      )) as { categoryId: string | null; needsReview: boolean };
     expect(Number((await catOf(leafTxn)).categoryId)).toBe(leaf);
     expect(Number((await catOf(parentTxn)).categoryId)).toBe(parent);
     expect((await catOf(parentTxn)).needsReview).toBe(true);
@@ -347,6 +338,5 @@ describe("import save coverage", () => {
     expect(Number((await catOf(dictionaryTxn)).categoryId)).toBeGreaterThan(0);
     expect((await catOf(dictionaryTxn)).needsReview).toBe(false);
     expect((await catOf(unknownIncome)).categoryId).toBeNull();
-    expect(addTxn).toBeTypeOf("function");
   });
 });

@@ -227,10 +227,7 @@ describe("document extraction coverage", () => {
         report: {
           asOf: "2026-06-30",
           summary: {},
-          products: [
-            { provider: "Provider", balance: 100 },
-            { provider: "Provider Two" },
-          ],
+          products: [{ provider: "Provider", balance: 100 }, { provider: "Provider Two" }],
         },
       }),
     );

@@ -127,9 +127,9 @@ describe("companion auth coverage", () => {
     } as unknown as Request;
     await expect(auth.readLimitedJson(failingBody)).resolves.toEqual({});
 
-    expect(await auth.readLimitedJson(new Request("http://x", { method: "POST", body: "   " }))).toEqual(
-      {},
-    );
+    expect(
+      await auth.readLimitedJson(new Request("http://x", { method: "POST", body: "   " })),
+    ).toEqual({});
     expect(
       await auth.readLimitedJson(new Request("http://x", { method: "POST", body: '{"ok":1}' })),
     ).toEqual({ ok: 1 });
@@ -141,9 +141,7 @@ describe("companion auth coverage", () => {
   it("extracts bearer tokens and rejects non-bearer or empty headers", () => {
     expect(auth.bearerDeviceToken(new Request("http://x"))).toBeNull();
     expect(
-      auth.bearerDeviceToken(
-        new Request("http://x", { headers: { authorization: "Basic abc" } }),
-      ),
+      auth.bearerDeviceToken(new Request("http://x", { headers: { authorization: "Basic abc" } })),
     ).toBeNull();
     expect(
       auth.bearerDeviceToken(

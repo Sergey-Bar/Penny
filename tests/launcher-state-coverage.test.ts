@@ -80,13 +80,22 @@ describe("launcherUpdateState control endpoint validation", () => {
 
 describe("launcherUpdateState response parsing", () => {
   it("returns null for non-ok responses, invalid bodies and network failures", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => response({}, { ok: false })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => response({}, { ok: false })),
+    );
     expect(await launcherUpdateState(env())).toBeNull();
 
-    vi.stubGlobal("fetch", vi.fn(async () => response(null)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => response(null)),
+    );
     expect(await launcherUpdateState(env())).toBeNull();
 
-    vi.stubGlobal("fetch", vi.fn(async () => response({}, { jsonRejects: true })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => response({}, { jsonRejects: true })),
+    );
     expect(await launcherUpdateState(env())).toBeNull();
 
     vi.stubGlobal(

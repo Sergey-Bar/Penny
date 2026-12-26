@@ -103,7 +103,9 @@ describe("transfer destinations coverage", () => {
       tracked: false,
       assetId: 123456,
     });
-    expect((await destinations.listTransferDestinations(ws)).find((d) => d.id === trimmed)).toMatchObject({
+    expect(
+      (await destinations.listTransferDestinations(ws)).find((d) => d.id === trimmed),
+    ).toMatchObject({
       kind: "k".repeat(30),
       tracked: false,
       assetId: null,
@@ -123,7 +125,9 @@ describe("transfer destinations coverage", () => {
       tracked: true,
       assetId,
     });
-    expect((await destinations.listTransferDestinations(ws)).find((d) => d.id === tracked)).toMatchObject({
+    expect(
+      (await destinations.listTransferDestinations(ws)).find((d) => d.id === tracked),
+    ).toMatchObject({
       tracked: true,
       assetId,
     });
@@ -151,7 +155,9 @@ describe("transfer destinations coverage", () => {
     let row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ name: "Renamed", kind: "person", tracked: false, assetId: null });
 
-    expect(await destinations.updateTransferDestination(ws, id, { tracked: true, assetId })).toBe(true);
+    expect(await destinations.updateTransferDestination(ws, id, { tracked: true, assetId })).toBe(
+      true,
+    );
     row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ tracked: true, assetId });
 
@@ -159,9 +165,9 @@ describe("transfer destinations coverage", () => {
     row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ kind: "company", tracked: true, assetId });
 
-    expect(await destinations.updateTransferDestination(ws, id, { tracked: false, archived: true })).toBe(
-      true,
-    );
+    expect(
+      await destinations.updateTransferDestination(ws, id, { tracked: false, archived: true }),
+    ).toBe(true);
     row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ tracked: false, assetId: null, archived: true });
 
@@ -240,11 +246,7 @@ describe("transfer destinations coverage", () => {
     );
     expect(previewExternal.after).toMatchObject({ flowType: "expense", kind: "expense" });
 
-    const trackedPreview = await destinations.previewTransactionDestination(
-      ws,
-      regular,
-      trackedId,
-    );
+    const trackedPreview = await destinations.previewTransactionDestination(ws, regular, trackedId);
     expect(trackedPreview.after).toMatchObject({
       flowType: "transfer_external",
       kind: "transfer",
@@ -253,18 +255,18 @@ describe("transfer destinations coverage", () => {
     });
     expect(trackedPreview.after.tags).toEqual(["dest:Old", "keep"]);
 
-    await expect(
-      destinations.previewTransactionDestination(ws, regular, 999999),
-    ).rejects.toThrow(/Unknown destination/);
-    await expect(
-      destinations.previewTransactionDestination(ws, 999999, null),
-    ).rejects.toThrow(/Unknown transaction/);
+    await expect(destinations.previewTransactionDestination(ws, regular, 999999)).rejects.toThrow(
+      /Unknown destination/,
+    );
+    await expect(destinations.previewTransactionDestination(ws, 999999, null)).rejects.toThrow(
+      /Unknown transaction/,
+    );
   });
 
   it("marks tracked, untracked and cleared destinations with undo", async () => {
     const assetId = addAsset(1000);
     const nullAssetId = addAsset(null, "ABC");
-    let assetIdForMissing = addAsset(500);
+    const assetIdForMissing = addAsset(500);
     const trackedId = await destinations.createTransferDestination(ws, {
       name: "Tracked mark",
       tracked: true,
@@ -315,9 +317,7 @@ describe("transfer destinations coverage", () => {
       ).value,
     ).toBe(1000);
 
-    const clearToken = (
-      await destinations.markTransactionDestination(ws, txnId, null)
-    ).undoToken;
+    const clearToken = (await destinations.markTransactionDestination(ws, txnId, null)).undoToken;
     expect(
       (
         db
@@ -329,9 +329,7 @@ describe("transfer destinations coverage", () => {
 
     const untrackedMark = await destinations.markTransactionDestination(ws, txnId, untrackedId);
     expect(
-      db
-        .prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?")
-        .all(txnId),
+      db.prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?").all(txnId),
     ).toContainEqual({ tag: "dest:Untracked mark" });
     await destinations.undoTransactionDestination(ws, untrackedMark.undoToken);
 
@@ -366,11 +364,7 @@ describe("transfer destinations coverage", () => {
 
     db.prepare(
       "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES (?, ?, ?)",
-    ).run(
-      "empty-rows",
-      ws,
-      JSON.stringify({ kind: "destination", rows: [] }),
-    );
+    ).run("empty-rows", ws, JSON.stringify({ kind: "destination", rows: [] }));
     await expect(destinations.undoTransactionDestination(ws, "empty-rows")).rejects.toThrow(
       /Unknown undo token/,
     );

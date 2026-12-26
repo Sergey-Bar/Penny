@@ -63,10 +63,13 @@ vi.mock("@/server/lib/encryption", () => ({ isKeyLocked: () => h.locked.value })
 vi.mock("@/server/db/queries/imports", () => ({ upsertPendingFile: h.upsertPendingFile }));
 vi.mock("@/server/lib/data-dir", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/server/lib/data-dir")>();
-  return { ...actual, dataDir: () => {
-    if (h.throwDataDir) throw h.throwDataDir;
-    return h.dataDir;
-  } };
+  return {
+    ...actual,
+    dataDir: () => {
+      if (h.throwDataDir) throw h.throwDataDir;
+      return h.dataDir;
+    },
+  };
 });
 vi.mock("@/server/jobs/queue", () => ({ enqueueJob: h.enqueueJob }));
 vi.mock("@/lib/file-import", () => ({
@@ -114,9 +117,9 @@ beforeEach(() => {
   delete process.env.PENNY_BACKEND_V2;
 
   h.statementRows.mockReset();
-  h.markDuplicates.mockReset().mockImplementation((rows: Record<string, unknown>[]) =>
-    rows.map((r) => ({ ...r })),
-  );
+  h.markDuplicates
+    .mockReset()
+    .mockImplementation((rows: Record<string, unknown>[]) => rows.map((r) => ({ ...r })));
   h.storedForImport.mockReset().mockResolvedValue([]);
   h.insertFileImport.mockReset().mockResolvedValue({ batchId: 1, added: 0 });
   h.flagBatchForReview.mockReset().mockResolvedValue(0);
