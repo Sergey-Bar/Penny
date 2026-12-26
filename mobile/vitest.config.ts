@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@penny/contracts": path.resolve(__dirname, "../packages/contracts/src/index.ts"),
+      zod: path.resolve(__dirname, "node_modules/zod/index.js"),
     },
   },
   test: {
