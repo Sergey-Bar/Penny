@@ -43,7 +43,7 @@ export function ReviewOnlyRow({
         ? t("confidenceMedium")
         : t("confidenceLow");
   return (
-    <article className="min-w-0 rounded-2xl border border-border/70 bg-card p-5 sm:p-6">
+    <article className="min-w-0 rounded-3xl bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-caption font-medium text-muted-foreground">

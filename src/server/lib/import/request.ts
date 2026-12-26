@@ -1,7 +1,8 @@
 import "server-only";
 
 import { ApiError } from "@/server/lib/api-error";
-import { accessEnabled, currentUser, membership } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
+import { currentUser, membership } from "@/server/lib/user-access";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
 
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
@@ -81,7 +82,7 @@ export async function readBoundedFormData(
 
 /** Editors may import; viewers may only read. No-op when access control is disabled. */
 export function requireImportEditor(request: Request, workspaceId: number): void {
-  if (!accessEnabled()) return;
+  if (!requestAccessEnabled(request)) return;
   const user = currentUser(request);
   const role = user ? membership(user, workspaceId) : null;
   if (role !== "editor") throw new ApiError("Forbidden", 403, "forbidden");

@@ -1,29 +1,24 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { editTransactions, EditError } from "@/server/db/queries/transaction-edits";
+import { EditError } from "@/server/lib/edit-error";
 import { withIdempotency } from "@/server/lib/http/idempotency";
-import { writeAudit } from "@/server/audit/audit";
+import { requireV3Database } from "@/server/v3/db";
+import { editTransactions, isDomainError } from "@penny/db";
+
 export const POST = handle("transactions/edit", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   return withIdempotency(request, ws, async () => {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body))
       return NextResponse.json({ error: "Invalid edit" }, { status: 400 });
+    const input = body as Record<string, unknown>;
+    if (typeof input.undo !== "string" && !Array.isArray(input.ids))
+      return NextResponse.json({ error: "Choose 1–200 transactions" }, { status: 400 });
     try {
-      const result = editTransactions(getDb(), ws, body);
-      writeAudit({
-        workspaceId: ws,
-        actor: "local",
-        action: "transaction.edit",
-        entityType: "transactions",
-        after: body,
-      });
-      return NextResponse.json(result);
+      return NextResponse.json(await editTransactions(requireV3Database(), String(ws), input));
     } catch (error) {
-      if (error instanceof EditError)
-        return NextResponse.json({ error: error.message }, { status: error.status });
+      if (isDomainError(error)) throw new EditError(error.message, error.status);
       throw error;
     }
   });

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { uiText } from "@/content/ui-text";
 import { CardShell } from "@/components/home/card-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,7 +99,7 @@ export function TaxWhatIfCard() {
               onValueChange={(value) => setForm({ ...form, shareholder: value ?? "no" })}
             >
               <SelectTrigger id="tax-shareholder">
-                <SelectValue />
+                <SelectValue>{(v) => t(v === "yes" ? "substantial" : "individual")}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="no">{t("individual")}</SelectItem>
@@ -110,7 +111,13 @@ export function TaxWhatIfCard() {
           {field("carryLoss", t("carryLoss"))}
           {field("years", t("holdingYears"), "numeric")}
           <p className="text-caption text-muted-foreground sm:col-span-2">
-            {taxSource("capital-gains")?.title} · {taxSource("capital-gains")?.checkedOn}
+            {uiText(
+              {
+                he: "פקודת מס הכנסה, סעיף 91: שיעור מס רווח הון",
+                en: taxSource("capital-gains")?.title ?? "",
+              },
+              locale,
+            )}
           </p>
         </div>
       </CardShell>
@@ -157,7 +164,9 @@ export function TaxWhatIfCard() {
               <dd className="tabular-nums">{money0(later.keepLater, locale)}</dd>
             </div>
           </dl>
-          <p className="text-footnote text-muted-foreground sm:col-span-2">{later.tradeOff}</p>
+          <p className="text-footnote text-muted-foreground sm:col-span-2">
+            {t(later.keepLater >= later.keepNow ? "waitBetter" : "sellBetter")}
+          </p>
         </div>
       </CardShell>
 

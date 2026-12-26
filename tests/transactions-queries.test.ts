@@ -100,11 +100,11 @@ describe("transaction reads", () => {
     expect(t.getWalletRows(ws, from).length).toBeGreaterThanOrEqual(0);
   });
 
-  it("handles batch category updates and file import listing", () => {
+  it("handles batch category updates and file import listing", async () => {
     t.batchUpdateCategories(ws, [{ id: txnId, categoryId }]);
     expect(t.countBatchCategories(ws, 999_999)).toBeTypeOf("object");
     expect(t.flagBatchForReview(ws, 999_999)).toBeTypeOf("number");
-    expect(Array.isArray(t.storedForImport(ws, "1001", from, to))).toBe(true);
+    expect(Array.isArray(await t.storedForImport(ws, "1001", from, to))).toBe(true);
     expect(Array.isArray(t.listFileImports(ws))).toBe(true);
   });
 

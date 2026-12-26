@@ -16,8 +16,8 @@ export const POST = handle(
     const value = id.trim();
     if (!/^(batch-|sync-|sheet-)?\d+$/.test(value))
       throw new ApiError("invalid batch", 400, "notFound");
-    const batchId = resolveBatchId(workspaceId, value);
+    const batchId = await resolveBatchId(workspaceId, value);
     if (batchId == null) throw new ApiError("Batch not found", 404, "notFound");
-    return NextResponse.json(reclassifyBatch(workspaceId, batchId));
+    return NextResponse.json(await reclassifyBatch(workspaceId, batchId));
   },
 );

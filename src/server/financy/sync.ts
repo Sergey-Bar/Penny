@@ -131,7 +131,7 @@ export async function connectFinancy(
     const warnings: string[] = [];
     const scraped: ScrapedAccount[] = [];
     for (const account of accounts) {
-      const linked = linkExternalAccount({
+      const linked = await linkExternalAccount({
         workspaceId,
         source: "financy",
         externalAccountId: account.externalAccountId,

@@ -30,7 +30,7 @@ export const POST = handle("workspaces/split", async (request: Request) => {
     goalIds: numericList(body?.goalIds),
   };
   if (body?.preview === true) {
-    return NextResponse.json({ preview: previewSplit(workspaceId, selection) });
+    return NextResponse.json({ preview: await previewSplit(workspaceId, selection) });
   }
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 60) : "";
   if (!name) return NextResponse.json({ error: "name is required" }, { status: 400 });
@@ -42,6 +42,6 @@ export const POST = handle("workspaces/split", async (request: Request) => {
   ) {
     return NextResponse.json({ error: "select at least one item" }, { status: 400 });
   }
-  const result = applySplit(workspaceId, selection, name, "owner");
+  const result = await applySplit(workspaceId, selection, name, "owner");
   return NextResponse.json(result, { status: 201 });
 });

@@ -1,7 +1,12 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
 import type { ParsedMail } from "mailparser";
+import {
+  createCapturedCharge,
+  createInboxDocument,
+  listWorkspaces,
+  type SqlClient,
+} from "@penny/db";
 import {
   alertFromEmail,
   attachmentAllowed,
@@ -9,11 +14,9 @@ import {
   senderAllowed,
 } from "@/lib/email-ingest";
 import { israelToday } from "@/server/lib/date-utils";
+import { dataDir } from "@/server/lib/data-dir";
 import { logError } from "@/server/lib/log";
-import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
-import { getDb } from "@/server/db";
-import { createCapturedCharge } from "@/server/db/queries/manual-transactions";
-import { createInbox } from "@/server/documents/repository";
+import { v3Database } from "@/server/v3/db";
 import {
   getEmailIngestConfig,
   getEmailLastUid,
@@ -44,12 +47,10 @@ export interface PollResult {
 const MAX_MESSAGES = 50;
 const FIRST_RUN_DAYS = 7;
 
-function firstWorkspace(db: Database.Database): number | null {
-  const ids = listAllWorkspaceIds();
-  if (ids.length > 0) return ids[0];
-  const row = db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as
-    { id: number } | undefined;
-  return row?.id ?? null;
+async function firstWorkspace(db: SqlClient): Promise<number | null> {
+  const workspaces = await listWorkspaces(db);
+  const real = workspaces.find((workspace) => !workspace.isDemo) ?? workspaces[0];
+  return real?.id ?? null;
 }
 
 async function parseSource(source: Buffer): Promise<ParsedMail> {
@@ -110,7 +111,6 @@ export async function pollEmail(
   options: {
     config?: EmailIngestConfig;
     mailbox?: Mailbox;
-    db?: Database.Database;
     parse?: (source: Buffer) => Promise<ParsedMail>;
     now?: Date;
     maxMessages?: number;
@@ -128,8 +128,9 @@ export async function pollEmail(
   };
   if (!config || !config.enabled) return empty;
 
-  const db = options.db ?? getDb();
-  const workspaceId = firstWorkspace(db);
+  const db = v3Database();
+  if (!db) return { ...empty, ok: false };
+  const workspaceId = await firstWorkspace(db);
   if (workspaceId === null) return { ...empty, ok: false };
   const parse = options.parse ?? parseSource;
   const now = options.now ?? new Date();
@@ -159,19 +160,24 @@ export async function pollEmail(
         }
         const alert = alertFromEmail(parsed.text ?? "", israelToday(now));
         if (alert) {
-          createCapturedCharge(db, workspaceId, alert);
+          await createCapturedCharge(db, String(workspaceId), alert);
           result.alerts++;
         }
         const attachments = (parsed.attachments ?? []).filter((file) =>
           attachmentAllowed(file.filename ?? "", file.size ?? file.content.length),
         );
         for (const file of attachments.slice(0, 5)) {
-          createInbox(workspaceId, {
-            originalName: file.filename ?? "email-attachment",
-            mime: file.contentType ?? "application/octet-stream",
-            buffer: file.content,
-            kind: "statement",
-          });
+          await createInboxDocument(
+            db,
+            String(workspaceId),
+            {
+              originalName: file.filename ?? "email-attachment",
+              mime: file.contentType ?? "application/octet-stream",
+              buffer: file.content,
+              kind: "statement",
+            },
+            dataDir(),
+          );
           result.attachments++;
         }
       } catch (error) {

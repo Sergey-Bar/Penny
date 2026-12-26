@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("household/snapshots", async (request: Request) => {
   return NextResponse.json({
-    snapshots: listResourceSnapshots(getWorkspaceIdFromRequest(request)),
+    snapshots: await listResourceSnapshots(getWorkspaceIdFromRequest(request)),
   });
 });
 
@@ -22,7 +22,7 @@ export const POST = handle("household/snapshots", async (request: Request) => {
     body && typeof body === "object" && typeof (body as { label?: unknown }).label === "string"
       ? (body as { label: string }).label
       : null;
-  return NextResponse.json(takeResourceSnapshot(getWorkspaceIdFromRequest(request), label), {
+  return NextResponse.json(await takeResourceSnapshot(getWorkspaceIdFromRequest(request), label), {
     status: 201,
   });
 });

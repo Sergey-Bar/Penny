@@ -1,15 +1,22 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
+import { withWorkspace } from "@penny/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import type { DoneSaving } from "@/lib/money-on-table";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle("savings-done", async (request: Request) => {
-  const done = getDb()
-    .prepare("SELECT key, yearly FROM savings_done WHERE workspace_id = ? ORDER BY done_at")
-    .all(getWorkspaceIdFromRequest(request)) as DoneSaving[];
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
+  const client = requireV3Database();
+  const done = await withWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{ key: string; yearly: string | number }>(
+      "SELECT key, yearly FROM savings_done WHERE workspace_id = $1 ORDER BY done_at",
+      [workspaceId],
+    );
+    return rows.map((row) => ({ key: row.key, yearly: Number(row.yearly) })) as DoneSaving[];
+  });
   return NextResponse.json({ done });
 });
 
@@ -23,13 +30,21 @@ export const POST = handle("savings-done", async (request: Request) => {
       { error: "a key and a yearly amount of 0 or more are required" },
       { status: 400 },
     );
-  const ws = getWorkspaceIdFromRequest(request);
-  const db = getDb();
-  if (body?.done === false)
-    db.prepare("DELETE FROM savings_done WHERE workspace_id = ? AND key = ?").run(ws, key);
-  else
-    db.prepare(
-      "INSERT INTO savings_done (workspace_id, key, yearly) VALUES (?, ?, ?) ON CONFLICT(workspace_id, key) DO UPDATE SET yearly = excluded.yearly",
-    ).run(ws, key, yearly);
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
+  const client = requireV3Database();
+  await withWorkspace(client, workspaceId, async (tx) => {
+    if (body?.done === false) {
+      await tx.query("DELETE FROM savings_done WHERE workspace_id = $1 AND key = $2", [
+        workspaceId,
+        key,
+      ]);
+    } else {
+      await tx.query(
+        `INSERT INTO savings_done (workspace_id, key, yearly) VALUES ($1, $2, $3)
+         ON CONFLICT (workspace_id, key) DO UPDATE SET yearly = EXCLUDED.yearly`,
+        [workspaceId, key, yearly],
+      );
+    }
+  });
   return NextResponse.json({ success: true });
 });

@@ -1,8 +1,9 @@
 import "server-only";
 
 import type { PipLocale } from "@/lib/pip";
-import { currentBudgetPeriod, previousBudgetPeriod } from "./facts";
 import { addDays } from "@/lib/balance-forecast";
+import { activeBudgetPeriodOf } from "@/lib/finance-period";
+import { parsePlan } from "@/lib/plan";
 
 export interface PipToolPlan {
   name: string;
@@ -16,6 +17,8 @@ interface PlanInput {
   today: string;
   history: { role: "user" | "assistant"; content: string }[];
   categoryNames: string[];
+  currentPeriod?: { from: string; to: string; label: string };
+  previousPeriod?: { from: string; to: string; label: string };
 }
 
 function has(text: string, words: string[]): boolean {
@@ -30,8 +33,19 @@ function spendingPeriod(
   input: PlanInput,
   question: string,
 ): { from: string; to: string; label: string } {
-  const current = currentBudgetPeriod(input.workspaceId, input.today);
-  const previous = previousBudgetPeriod(input.workspaceId, input.today);
+  const fallbackPlan = parsePlan({});
+  const currentActive = activeBudgetPeriodOf(fallbackPlan, input.today);
+  const previousActive = activeBudgetPeriodOf(fallbackPlan, input.today, -1);
+  const current = input.currentPeriod ?? {
+    from: currentActive.period.from,
+    to: currentActive.period.to,
+    label: currentActive.label,
+  };
+  const previous = input.previousPeriod ?? {
+    from: previousActive.period.from,
+    to: previousActive.period.to,
+    label: previousActive.label,
+  };
   if (has(question, ["last month", "previous month", "חודש שעבר", "החודש שעבר"]))
     return { from: previous.from, to: previous.to, label: previous.label };
   // The Israeli week starts on Sunday.

@@ -1,4 +1,4 @@
-import { goalMonthly, goalReachMonth } from "./plan";
+import { goalMonthly } from "./plan";
 
 /** Whole months from `from` to `to` (both YYYY-MM); negative when `to` is earlier. */
 export function monthsBetween(from: string, to: string): number {
@@ -84,22 +84,54 @@ export function goalSuccessProbability(input: GoalProbabilityInput): GoalProbabi
   return { probability: Math.min(1, Math.max(0, normalCdf(z))), projected, months };
 }
 
+/**
+ * Do the dated goals fit what the household actually saves a month? Simulates month by month:
+ * each month the pool is offered to goals in date order up to what their date needs, and money
+ * freed when an early goal finishes flows to the next goal in the same month.
+ */
 export function goalsFit(goals: FitGoal[], monthlySaving: number, today: Date): GoalFit[] {
-  let left = Math.max(0, monthlySaving);
-  return goals
+  const ordered = goals
     .filter((g) => g.dated !== false && g.savedAmount < g.targetAmount)
-    .sort((a, b) => a.targetDate.localeCompare(b.targetDate) || a.id - b.id)
-    .map((g) => {
-      const need = goalMonthly(g.targetAmount, g.savedAmount, g.targetDate, today);
-      const allocated = Math.min(need, left);
-      left -= allocated;
-      const current = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-      // Fully funded and still ahead = on time (skips float noise in gap / need); otherwise project.
-      const reach =
-        allocated >= need && g.targetDate > current
-          ? g.targetDate
-          : goalReachMonth(g.targetAmount, g.savedAmount, allocated, today);
-      const slipMonths = reach === null ? null : Math.max(0, monthsBetween(g.targetDate, reach));
-      return { id: g.id, need, allocated, reach, slipMonths };
-    });
+    .sort((a, b) => a.targetDate.localeCompare(b.targetDate) || a.id - b.id);
+  if (ordered.length === 0) return [];
+  const pool = Math.max(0, monthlySaving);
+  const current = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  const currentIndex = today.getFullYear() * 12 + today.getMonth();
+  const state = ordered.map((g) => ({
+    goal: g,
+    need: goalMonthly(g.targetAmount, g.savedAmount, g.targetDate, today),
+    balance: Math.max(0, g.targetAmount - g.savedAmount),
+    allocated: 0,
+    fullFromStart: false,
+    reach: null as string | null,
+  }));
+  if (pool > 0) {
+    const maxMonths = 1200;
+    for (let month = 1; month <= maxMonths; month++) {
+      let left = pool;
+      for (const goal of state) {
+        if (goal.reach !== null || goal.balance <= 0) continue;
+        // Each goal takes up to what its target date needs; a finished earlier goal frees its share.
+        const want = Math.min(goal.need, left, goal.balance);
+        if (want <= 0) continue;
+        if (month === 1 && goal.need > 0 && want >= goal.need - 1e-9) goal.fullFromStart = true;
+        goal.allocated = Math.max(goal.allocated, want);
+        left -= want;
+        goal.balance -= want;
+        if (goal.balance <= 1e-6) {
+          const index = currentIndex + month;
+          goal.reach = `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+        }
+      }
+      if (state.every((goal) => goal.reach !== null)) break;
+    }
+  }
+  return state.map(({ goal, need, allocated, fullFromStart, reach }) => {
+    // A goal fully funded every month lands on its chosen date, not a rounding day earlier.
+    const onPace = fullFromStart && goal.targetDate > current;
+    const resolvedReach = onPace ? goal.targetDate : reach;
+    const slipMonths =
+      resolvedReach === null ? null : Math.max(0, monthsBetween(goal.targetDate, resolvedReach));
+    return { id: goal.id, need, allocated, reach: resolvedReach, slipMonths };
+  });
 }

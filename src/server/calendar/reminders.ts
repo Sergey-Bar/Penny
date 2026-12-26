@@ -1,15 +1,25 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
+import {
+  addCalendarReminder,
+  deleteCalendarReminder,
+  listCalendarReminders,
+  type CalendarReminder,
+  type CalendarReminderInput,
+  type ReminderKind,
+} from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { requireV3Database } from "@/server/v3/db";
 
 export interface ReminderInput {
   title: string;
   date: string;
   endDate?: string | null;
-  kind?: "custom" | "deadline" | "renewal" | "bill" | "goal" | "document";
+  kind?: ReminderKind;
   notes?: string | null;
 }
+
+export type { CalendarReminder, ReminderKind };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = ["custom", "deadline", "renewal", "bill", "goal", "document"] as const;
@@ -23,28 +33,31 @@ const validDay = (value: unknown): value is string => {
   );
 };
 
-export function addReminder(workspaceId: number, input: ReminderInput): number {
+export async function addReminder(workspaceId: number, input: ReminderInput): Promise<number> {
   if (!validDay(input.date)) throw new ApiError("date must be YYYY-MM-DD", 400, "badDate");
   if (input.endDate && !validDay(input.endDate))
     throw new ApiError("endDate must be YYYY-MM-DD", 400, "badDate");
   const title = input.title.trim().slice(0, 120);
   if (!title) throw new ApiError("title is required", 400, "badTitle");
   const kind = KINDS.includes(input.kind ?? "custom") ? (input.kind ?? "custom") : "custom";
-  return Number(
-    getDb()
-      .prepare(
-        `INSERT INTO calendar_reminders (workspace_id, title, date, end_date, kind, notes)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      )
-      .run(workspaceId, title, input.date, input.endDate ?? null, kind, input.notes ?? null)
-      .lastInsertRowid,
-  );
+  const reminder: CalendarReminderInput = {
+    title,
+    date: input.date,
+    endDate: input.endDate ?? null,
+    kind,
+    notes: input.notes ?? null,
+  };
+  return addCalendarReminder(requireV3Database(), String(workspaceId), reminder);
 }
 
-export function deleteReminder(workspaceId: number, id: number): boolean {
-  return (
-    getDb()
-      .prepare("DELETE FROM calendar_reminders WHERE workspace_id = ? AND id = ?")
-      .run(workspaceId, id).changes > 0
-  );
+export async function deleteReminder(workspaceId: number, id: number): Promise<boolean> {
+  return deleteCalendarReminder(requireV3Database(), String(workspaceId), id);
+}
+
+export async function listReminders(
+  workspaceId: number,
+  from: string,
+  to: string,
+): Promise<CalendarReminder[]> {
+  return listCalendarReminders(requireV3Database(), String(workspaceId), from, to);
 }

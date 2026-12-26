@@ -49,19 +49,19 @@ export function CashFlowReport() {
           onRetry={() => void q.refetch()}
         >
           <dl className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border p-3">
+            <div className="rounded-2xl bg-hover p-3">
               <dt className="text-xs text-muted-foreground">{t("income")}</dt>
               <dd className="mt-1 text-lg font-semibold tabular-nums">
                 <Money value={income} locale={locale} />
               </dd>
             </div>
-            <div className="rounded-xl border border-border p-3">
+            <div className="rounded-2xl bg-hover p-3">
               <dt className="text-xs text-muted-foreground">{t("spend")}</dt>
               <dd className="mt-1 text-lg font-semibold tabular-nums">
                 <Money value={spend} locale={locale} />
               </dd>
             </div>
-            <div className="rounded-xl border border-border p-3">
+            <div className="rounded-2xl bg-hover p-3">
               <dt className="text-xs text-muted-foreground">{t("savingsRate")}</dt>
               <dd className="mt-1 text-lg font-semibold tabular-nums">
                 {rate == null ? "—" : `${rate}%`}

@@ -3,7 +3,18 @@ import "server-only";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { getDb } from "@/server/db";
+import {
+  deleteVaultDocumentRow,
+  expiringVaultDocuments as expiringVaultDocumentsRepo,
+  findVaultDocumentByHash,
+  getVaultDocument as getVaultDocumentRepo,
+  insertVaultDocument,
+  listVaultDocuments as listVaultDocumentsRepo,
+  softDeleteVaultDocument,
+  updateVaultDocumentMetadata,
+  type VaultDocumentRow,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { dataDir } from "@/server/lib/data-dir";
 import { getKey } from "@/server/lib/encryption";
 
@@ -51,43 +62,19 @@ export interface VaultDocument {
 
 export type VaultLinkType = "account" | "policy" | "property" | "person";
 
-interface Row {
-  id: number;
-  name: string;
-  category: VaultCategory;
-  mime: string;
-  size: number;
-  sha256: string;
-  created_at: string;
-  expires_at: string | null;
-  tags: string;
-  owner: string | null;
-  linked_type: VaultLinkType | null;
-  linked_id: number | null;
-}
-
-const rowOf = (row: Row): VaultDocument => ({
+const documentOf = (row: VaultDocumentRow): VaultDocument => ({
   id: row.id,
   name: row.name,
-  category: row.category,
+  category: row.category as VaultCategory,
   mime: row.mime,
   size: row.size,
   sha256: row.sha256,
-  createdAt: row.created_at,
-  expiresAt: row.expires_at,
-  tags: (() => {
-    try {
-      const parsed = JSON.parse(row.tags) as unknown;
-      return Array.isArray(parsed)
-        ? parsed.filter((tag): tag is string => typeof tag === "string")
-        : [];
-    } catch {
-      return [];
-    }
-  })(),
+  createdAt: row.createdAt,
+  expiresAt: row.expiresAt,
+  tags: row.tags,
   owner: row.owner,
-  linkedType: row.linked_type,
-  linkedId: row.linked_id,
+  linkedType: row.linkedType as VaultLinkType | null,
+  linkedId: row.linkedId,
 });
 
 export interface VaultMetadata {
@@ -170,51 +157,38 @@ function unseal(envelope: Envelope): Buffer {
   return Buffer.concat([decipher.update(Buffer.from(envelope.data, "base64")), decipher.final()]);
 }
 
-const VAULT_COLUMNS = `id, name, category, mime, size, sha256, created_at,
-  expires_at, tags, owner, linked_type, linked_id`;
-
-export function listVaultDocuments(workspaceId: number, category?: VaultCategory): VaultDocument[] {
-  const rows = getDb()
-    .prepare(
-      `SELECT ${VAULT_COLUMNS}
-       FROM vault_documents
-       WHERE workspace_id = ? AND deleted_at IS NULL ${category ? "AND category = ?" : ""}
-       ORDER BY created_at DESC, id DESC`,
-    )
-    .all(...(category ? [workspaceId, category] : [workspaceId])) as Row[];
-  return rows.map(rowOf);
+export async function listVaultDocuments(
+  workspaceId: number,
+  category?: VaultCategory,
+): Promise<VaultDocument[]> {
+  const rows = await listVaultDocumentsRepo(requireV3Database(), String(workspaceId), category);
+  return rows.map(documentOf);
 }
 
-export function getVaultDocument(workspaceId: number, id: number): VaultDocument | null {
-  const row = getDb()
-    .prepare(
-      `SELECT ${VAULT_COLUMNS}
-       FROM vault_documents WHERE workspace_id = ? AND id = ? AND deleted_at IS NULL`,
-    )
-    .get(workspaceId, id) as Row | undefined;
-  return row ? rowOf(row) : null;
+export async function getVaultDocument(
+  workspaceId: number,
+  id: number,
+): Promise<VaultDocument | null> {
+  const row = await getVaultDocumentRepo(requireV3Database(), String(workspaceId), id);
+  return row ? documentOf(row) : null;
 }
 
 /** Documents whose date is within the next `days` days; used for the vault reminder. */
-export function expiringVaultDocuments(workspaceId: number, days = 60): VaultDocument[] {
-  const rows = getDb()
-    .prepare(
-      `SELECT ${VAULT_COLUMNS} FROM vault_documents
-       WHERE workspace_id = ? AND deleted_at IS NULL AND expires_at IS NOT NULL
-         AND expires_at >= date('now') AND expires_at <= date('now', '+' || ? || ' days')
-       ORDER BY expires_at ASC`,
-    )
-    .all(workspaceId, days) as Row[];
-  return rows.map(rowOf);
+export async function expiringVaultDocuments(
+  workspaceId: number,
+  days = 60,
+): Promise<VaultDocument[]> {
+  const rows = await expiringVaultDocumentsRepo(requireV3Database(), String(workspaceId), days);
+  return rows.map(documentOf);
 }
 
 /** Adds one file. A second upload of the same bytes with the same name returns the existing row. */
-export function addVaultDocument(
+export async function addVaultDocument(
   workspaceId: number,
   file: { name: string; mime: string; data: Buffer },
   category: VaultCategory = "other",
   meta: VaultMetadata = {},
-): VaultDocument | null {
+): Promise<VaultDocument | null> {
   const mime = file.mime.toLowerCase();
   if (!VAULT_MIME[mime]) return null;
   if (file.data.length === 0 || file.data.length > MAX_VAULT_FILE) return null;
@@ -226,63 +200,42 @@ export function addVaultDocument(
   if (!name) return null;
   const metadata = cleanMetadata(meta);
   const sha256 = crypto.createHash("sha256").update(file.data).digest("hex");
-  const db = getDb();
-  const existing = db
-    .prepare(
-      `SELECT ${VAULT_COLUMNS} FROM vault_documents
-       WHERE workspace_id = ? AND sha256 = ? AND name = ? AND deleted_at IS NULL`,
-    )
-    .get(workspaceId, sha256, name) as Row | undefined;
+  const client = requireV3Database();
+  const existing = await findVaultDocumentByHash(client, String(workspaceId), sha256, name);
   if (existing) {
-    db.prepare(
-      `UPDATE vault_documents
-       SET expires_at = ?, tags = ?, owner = ?, linked_type = ?, linked_id = ?
-       WHERE id = ?`,
-    ).run(
-      metadata.expiresAt,
-      JSON.stringify(metadata.tags),
-      metadata.owner,
-      metadata.linkedType,
-      metadata.linkedId,
+    const updated = await updateVaultDocumentMetadata(
+      client,
+      String(workspaceId),
       existing.id,
+      metadata,
     );
-    return getVaultDocument(workspaceId, existing.id);
+    return updated ? documentOf(updated) : null;
   }
 
-  const inserted = db
-    .prepare(
-      `INSERT INTO vault_documents
-         (workspace_id, name, category, mime, size, sha256, expires_at, tags, owner, linked_type, linked_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      workspaceId,
-      name,
-      category,
-      mime,
-      file.data.length,
-      sha256,
-      metadata.expiresAt,
-      JSON.stringify(metadata.tags),
-      metadata.owner,
-      metadata.linkedType,
-      metadata.linkedId,
-    );
-  const id = Number(inserted.lastInsertRowid);
+  const inserted = await insertVaultDocument(client, String(workspaceId), {
+    name,
+    category,
+    mime,
+    size: file.data.length,
+    sha256,
+    ...metadata,
+  });
+  if (!inserted) return null;
+  const id = inserted.id;
   try {
     const folder = vaultFolder(workspaceId);
     fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
     fs.writeFileSync(fileFor(workspaceId, id), JSON.stringify(seal(file.data)), { mode: 0o600 });
   } catch (error) {
-    db.prepare("DELETE FROM vault_documents WHERE id = ?").run(id);
+    await deleteVaultDocumentRow(client, String(workspaceId), id);
     throw error;
   }
-  return getVaultDocument(workspaceId, id);
+  return documentOf(inserted);
 }
 
 /** Decrypted bytes for a download. The path is derived from the row id, never from the file name. */
-export function readVaultFile(workspaceId: number, id: number): Buffer | null {
-  if (!getVaultDocument(workspaceId, id)) return null;
+export async function readVaultFile(workspaceId: number, id: number): Promise<Buffer | null> {
+  if (!(await getVaultDocument(workspaceId, id))) return null;
   const file = fileFor(workspaceId, id);
   try {
     return unseal(JSON.parse(fs.readFileSync(file, "utf8")) as Envelope);
@@ -291,12 +244,8 @@ export function readVaultFile(workspaceId: number, id: number): Buffer | null {
   }
 }
 
-export function deleteVaultDocument(workspaceId: number, id: number): boolean {
-  const changed = getDb()
-    .prepare(
-      "UPDATE vault_documents SET deleted_at = datetime('now') WHERE workspace_id = ? AND id = ? AND deleted_at IS NULL",
-    )
-    .run(workspaceId, id).changes;
+export async function deleteVaultDocument(workspaceId: number, id: number): Promise<boolean> {
+  const changed = await softDeleteVaultDocument(requireV3Database(), String(workspaceId), id);
   if (!changed) return false;
   fs.rmSync(fileFor(workspaceId, id), { force: true });
   return true;

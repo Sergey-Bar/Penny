@@ -15,6 +15,7 @@ import {
   type RiskProfile,
 } from "@penny/core/recommended-setup";
 import { parsePlan } from "@/lib/plan";
+import { normalizeBudgetSchedule } from "@/lib/finance-period";
 import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 
@@ -33,6 +34,7 @@ export const POST = defineRoute({
       paydayDay?: unknown;
       monthlyTarget?: unknown;
       options?: unknown;
+      budgetSchedule?: unknown;
     } | null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw bad("invalid body");
 
@@ -60,11 +62,22 @@ export const POST = defineRoute({
       emergencyMonths?: number;
       retirementAge?: number;
       monthStartDay?: number;
+      budgetSchedule?: ReturnType<typeof normalizeBudgetSchedule>;
     } = {};
     if (options.allocation) plan.allocation = { ...preset.allocation };
     if (options.emergencyFund) plan.emergencyMonths = preset.emergencyMonths;
     if (options.retirement) plan.retirementAge = RECOMMENDED_RETIREMENT_AGE;
-    if (options.moneyMonth || hasPayday) plan.monthStartDay = payday;
+    const schedule =
+      raw.budgetSchedule != null ? normalizeBudgetSchedule(raw.budgetSchedule, payday) : null;
+    if (schedule) plan.budgetSchedule = schedule;
+    if (schedule || options.moneyMonth || hasPayday) {
+      plan.monthStartDay = schedule ? schedule.anchorDay : payday;
+      if (!schedule)
+        plan.budgetSchedule = normalizeBudgetSchedule(
+          { kind: "monthly", anchorDay: payday, weekStart: 0 },
+          payday,
+        );
+    }
 
     const settingsPatch: {
       paydayDay?: number;
@@ -80,7 +93,8 @@ export const POST = defineRoute({
       monthlyTarget?: number | null;
       recommendedSetupVersion: number;
     } = { recommendedSetupVersion: RECOMMENDED_VERSION };
-    if (options.moneyMonth || hasPayday) settingsPatch.paydayDay = payday;
+    if (options.moneyMonth || hasPayday || schedule)
+      settingsPatch.paydayDay = plan.budgetSchedule?.anchorDay ?? payday;
     if (options.sync) {
       settingsPatch.monthsToSync = RECOMMENDED_MONTHS_TO_SYNC;
       settingsPatch.autoSyncEnabled = true;
@@ -102,7 +116,10 @@ export const POST = defineRoute({
     });
     const settings: AppSettingsRecord = await getAppSettings(client, workspace.workspaceId);
     // The financial plan and settings row must never disagree about the month's first day.
-    if ((options.moneyMonth || hasPayday) && plan.monthStartDay !== settings.paydayDay) {
+    if (
+      (options.moneyMonth || hasPayday || schedule) &&
+      plan.monthStartDay !== settings.paydayDay
+    ) {
       await applyRecommendedSetup(client, workspace.workspaceId, {
         plan: { monthStartDay: settings.paydayDay },
         settings: { recommendedSetupVersion: RECOMMENDED_VERSION },

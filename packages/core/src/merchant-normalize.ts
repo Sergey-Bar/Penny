@@ -15,12 +15,7 @@ function isDateToken(text: string): boolean {
   const parts = text.split(/[-/.]/);
   if (parts.length < 2 || parts.some((part) => part === "")) return false;
   if (parts.length === 2) return parts[0].length <= 4 && parts[1].length <= 2;
-  return (
-    parts.length === 3 &&
-    parts[0].length <= 4 &&
-    parts[1].length <= 2 &&
-    parts[2].length <= 4
-  );
+  return parts.length === 3 && parts[0].length <= 4 && parts[1].length <= 2 && parts[2].length <= 4;
 }
 
 const BIDI_AND_NIKUD = (s: string): string =>

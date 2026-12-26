@@ -246,7 +246,7 @@ export function repairIntegrity(workspaceId: number | null = null): IntegrityRep
 
     return { accountIds, categoryClears, stalePending, orphanJobs, orphanAttempts };
   })();
-  writeAudit({
+  void writeAudit({
     workspaceId: ws,
     actor: "system",
     action: "integrity.repair",

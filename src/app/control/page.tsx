@@ -12,12 +12,17 @@ export default async function ControlPage() {
       <PageHeader
         title={t("control_title")}
         actions={
-          <Button variant="outline" render={<Link href="/control/tower" />}>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            role="link"
+            render={<Link href="/control/tower" />}
+          >
             {tower("title")}
           </Button>
         }
       />
-      <div className="mx-auto w-full max-w-[1920px] px-4 py-6 md:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8">
         <FinancialControl />
       </div>
     </AppShell>

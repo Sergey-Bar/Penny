@@ -1,26 +1,38 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 let repo: typeof import("@/server/documents/repository");
 let service: typeof import("@/server/documents/service");
 let match: typeof import("@/server/documents/match");
 let classify: typeof import("@/server/documents/classify");
-let manual: typeof import("@/server/db/queries/manual-transactions");
-let db: typeof import("@/server/db");
+let pg: typeof import("@penny/db");
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-doc-"));
+  testDb = await createTestDatabase("penny_documents_service");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   const dbModule = await import("@/server/db");
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(dbModule.getDb());
-  db = await import("@/server/db");
+  pg = await import("@penny/db");
   repo = await import("@/server/documents/repository");
   service = await import("@/server/documents/service");
   match = await import("@/server/documents/match");
   classify = await import("@/server/documents/classify");
-  manual = await import("@/server/db/queries/manual-transactions");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("document service", () => {
@@ -66,10 +78,10 @@ describe("document service", () => {
     expect(result?.document.status).toBe("failed");
   });
 
-  it("proposes a matching expense for a receipt", () => {
-    const transactionId = manual.createManualTransaction(
-      db.getDb(),
-      1,
+  it("proposes a matching expense for a receipt", async () => {
+    const transactionId = await pg.createManualTransactionLegacy(
+      testDb.owner,
+      "1",
       {
         kind: "expense",
         amount: 42,
@@ -79,14 +91,14 @@ describe("document service", () => {
       },
       [],
     );
-    const candidate = match.matchReceipt(1, {
+    const candidate = await match.matchReceipt(1, {
       merchant: "Supermarket",
       date: "2026-11-04",
       amount: 42,
     });
     expect(candidate?.transactionId).toBe(transactionId);
     expect(
-      match.matchReceipt(1, { merchant: "Other", date: "2026-11-04", amount: 900 }),
+      await match.matchReceipt(1, { merchant: "Other", date: "2026-11-04", amount: 900 }),
     ).toBeNull();
   });
 });

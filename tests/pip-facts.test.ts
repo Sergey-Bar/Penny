@@ -1,48 +1,50 @@
-import type Database from "better-sqlite3";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-// L1: every Pip fact is a read-only projection of the household database. Each one is called on an
-// empty workspace and on one with a transaction, so a missing table, a null aggregate or a broken
-// filter fails here instead of in a chat answer.
-process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-pip-facts-"));
-
+// L1: every Pip fact is a read-only projection of the household database. Each one is called on a
+// sparse workspace with one transaction, so a missing table, a null aggregate or a broken filter
+// fails here instead of in a chat answer.
+let pg: TestDatabase;
 let facts: typeof import("@/server/pip/facts");
-let db: Database.Database;
-let workspace = 1;
+let workspace = 0;
 
 beforeAll(async () => {
-  db = (await import("@/server/db")).getDb();
+  pg = await createTestDatabase("penny_pip_facts");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   facts = await import("@/server/pip/facts");
-  workspace = Number(
-    db.prepare("INSERT INTO workspaces (name, slug) VALUES ('Facts', 'facts')").run()
-      .lastInsertRowid,
+  const ws = await pg.owner.get<{ id: number }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('Facts', 'facts') RETURNING id::int AS id",
   );
-  db.prepare(
+  workspace = ws!.id;
+  const category = await pg.owner.get<{ id: number }>(
     `INSERT INTO categories (workspace_id, name, kind, color, icon)
-     VALUES (?, 'Groceries', 'expense', '#81B482', 'cart')`,
-  ).run(workspace);
-  const category = db
-    .prepare("SELECT id FROM categories WHERE workspace_id = ? LIMIT 1")
-    .get(workspace) as { id: number };
-  const runId = Number(
-    db
-      .prepare(
-        `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
-         VALUES (?, 'leumi', '2026-01-10', 'completed', '2026-01-01')`,
-      )
-      .run(workspace).lastInsertRowid,
+     VALUES ($1, 'Groceries', 'expense', '#81B482', 'cart') RETURNING id::int AS id`,
+    [workspace],
   );
-  db.prepare(
+  const run = await pg.owner.get<{ id: number }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES ($1, 'leumi', '2026-01-10', 'completed', '2026-01-01') RETURNING id::int AS id`,
+    [workspace],
+  );
+  await pg.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-        dedup_hash, kind, category_id)
-     VALUES (?, '1', '2026-01-10', '2026-01-10', -120, 'ILS', -120, 'ILS',
-             'Supermarket', 'normal', 'completed', 'leumi', ?, 'facts-1', 'expense', ?)`,
-  ).run(workspace, runId, category.id);
+        dedup_hash, kind, category_id, flow_type)
+     VALUES ($1, '1', '2026-01-10', '2026-01-10', -120, 'ILS', -120, 'ILS',
+             'Supermarket', 'normal', 'completed', 'leumi', $2, 'facts-1', 'expense', $3, 'expense')`,
+    [workspace, run!.id, category!.id],
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("Pip facts", () => {
@@ -52,20 +54,20 @@ describe("Pip facts", () => {
     expect(facts.percent(12.345, 1)).toBe("12.3%");
   });
 
-  it("computes the current and previous budget period", () => {
-    const current = facts.currentBudgetPeriod(workspace, "2026-01-15");
-    const previous = facts.previousBudgetPeriod(workspace, "2026-01-15");
+  it("computes the current and previous budget period", async () => {
+    const current = await facts.currentBudgetPeriod(workspace, "2026-01-15");
+    const previous = await facts.previousBudgetPeriod(workspace, "2026-01-15");
     expect(current.from <= current.to).toBe(true);
     expect(previous.label).not.toBe(current.label);
   });
 
-  it("answers every household fact without throwing on a sparse workspace", () => {
+  it("answers every household fact without throwing on a sparse workspace", async () => {
     const locale = "he" as const;
-    const period = facts.currentBudgetPeriod(workspace, "2026-01-15");
+    const period = await facts.currentBudgetPeriod(workspace, "2026-01-15");
     const results = {
-      accounts: facts.accountsFact(workspace, locale),
-      spending: facts.spendingFact(workspace, locale, period.from, period.to, period.label),
-      spendingFiltered: facts.spendingFact(
+      accounts: await facts.accountsFact(workspace, locale),
+      spending: await facts.spendingFact(workspace, locale, period.from, period.to, period.label),
+      spendingFiltered: await facts.spendingFact(
         workspace,
         locale,
         period.from,
@@ -74,27 +76,30 @@ describe("Pip facts", () => {
         "Groceries",
         "super",
       ),
-      income: facts.incomeFact(workspace, locale),
-      budget: facts.budgetFact(workspace, locale),
-      cash: facts.cashFact(workspace, locale),
-      forecast: facts.forecastFact(workspace, locale),
-      goals: facts.goalsFact(workspace, locale),
-      recurring: facts.recurringFact(workspace, locale),
-      fees: facts.feesFact(workspace, locale),
-      netWorth: facts.netWorthFact(workspace, locale),
-      pension: facts.pensionFact(workspace, locale),
-      insurance: facts.insuranceFact(workspace, locale),
-      planned: facts.plannedFact(workspace, locale),
-      insights: facts.insightsFact(workspace, locale),
-      sync: facts.syncFact(workspace),
-      categories: facts.categoriesFact(workspace),
-      rules: facts.rulesFact(workspace),
-      search: facts.transactionSearchFact(workspace, locale, {
+      income: await facts.incomeFact(workspace, locale),
+      budget: await facts.budgetFact(workspace, locale),
+      cash: await facts.cashFact(workspace, locale),
+      forecast: await facts.forecastFact(workspace, locale),
+      goals: await facts.goalsFact(workspace, locale),
+      recurring: await facts.recurringFact(workspace, locale),
+      fees: await facts.feesFact(workspace, locale),
+      netWorth: await facts.netWorthFact(workspace, locale),
+      pension: await facts.pensionFact(workspace, locale),
+      insurance: await facts.insuranceFact(workspace, locale),
+      planned: await facts.plannedFact(workspace, locale),
+      insights: await facts.insightsFact(workspace, locale),
+      sync: await facts.syncFact(workspace),
+      categories: await facts.categoriesFact(workspace),
+      rules: await facts.rulesFact(workspace),
+      search: await facts.transactionSearchFact(workspace, locale, {
         from: period.from,
         to: period.to,
         query: "super",
       }),
-      searchByKind: facts.transactionSearchFact(workspace, locale, { kind: "expense", limit: 5 }),
+      searchByKind: await facts.transactionSearchFact(workspace, locale, {
+        kind: "expense",
+        limit: 5,
+      }),
     };
 
     for (const [name, value] of Object.entries(results)) {
@@ -103,9 +108,9 @@ describe("Pip facts", () => {
     }
   });
 
-  it("returns a stable shape for an unknown workspace", () => {
-    expect(() => facts.accountsFact(999_999, "en")).not.toThrow();
-    expect(() => facts.syncFact(999_999)).not.toThrow();
-    expect(() => facts.categoriesFact(999_999)).not.toThrow();
+  it("returns a stable shape for an unknown workspace", async () => {
+    await expect(facts.accountsFact(999_999, "en")).resolves.toMatchObject({ banks: [] });
+    await expect(facts.syncFact(999_999)).resolves.toMatchObject({ credentials: [] });
+    await expect(facts.categoriesFact(999_999)).resolves.toMatchObject({ categories: [] });
   });
 });

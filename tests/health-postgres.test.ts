@@ -1,11 +1,15 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// v3: liveness must notice PostgreSQL being down, with a short timeout so the 5-second Docker
-// HEALTHCHECK still gets an answer.
-const pg = vi.hoisted(() => ({ client: null as { query: () => Promise<unknown> } | null }));
+// Liveness must notice PostgreSQL being down, with a short timeout so the Docker HEALTHCHECK
+// still gets an answer. It never touches the legacy SQLite file.
+const pg = vi.hoisted(() => ({
+  client: null as {
+    query: (sql: string) => Promise<{ rows?: Record<string, unknown>[] }>;
+  } | null,
+}));
 vi.mock("@/server/v3/db", () => ({ v3Database: () => pg.client }));
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-health-pg-"));
@@ -13,30 +17,23 @@ process.env.PENNY_DATA_DIR = dir;
 let health: typeof import("@/app/api/health/route");
 
 beforeAll(async () => {
-  (await import("@/server/db")).getDb();
   health = await import("@/app/api/health/route");
 });
 
-afterAll(async () => {
-  (await import("@/server/db")).closeDb();
+afterAll(() => {
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
 });
 
-beforeEach(() => {
-  pg.client = null;
-  vi.useRealTimers();
-});
-
 describe("health with PostgreSQL", () => {
-  it("is 200 and ok without v3, and with a reachable PostgreSQL", async () => {
+  it("is 503 without PostgreSQL and 200 when the database answers", async () => {
     let res = await health.GET();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, hasDb: true });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ ok: false, hasDb: false });
 
-    pg.client = { query: async () => ({ rows: [{ "?column?": 1 }] }) };
+    pg.client = { query: async () => ({ rows: [{ hasDb: true }] }) };
     res = await health.GET();
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true });
+    expect(await res.json()).toMatchObject({ ok: true, hasDb: true });
   });
 
   it("is 503 when PostgreSQL refuses, with the same three fields", async () => {
@@ -51,8 +48,13 @@ describe("health with PostgreSQL", () => {
   it("is 503 when PostgreSQL hangs past the timeout", async () => {
     vi.useFakeTimers();
     pg.client = { query: () => new Promise(() => {}) };
-    const pending = health.GET();
-    await vi.advanceTimersByTimeAsync(2_500);
-    expect((await pending).status).toBe(503);
+    try {
+      const pending = health.GET();
+      await vi.advanceTimersByTimeAsync(2_500);
+      expect((await pending).status).toBe(503);
+    } finally {
+      vi.useRealTimers();
+      pg.client = null;
+    }
   });
 });

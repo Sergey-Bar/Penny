@@ -65,7 +65,7 @@ export default async function V3DataPage({
         className="mx-auto max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-6"
         role="alert"
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("title")}</p>
+        <p className="text-xs font-semibold text-primary">{t("title")}</p>
         <h1 className="text-2xl font-semibold tracking-tight">{t("forbiddenTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("forbiddenHint")}</p>
       </div>

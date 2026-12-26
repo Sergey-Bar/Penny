@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -135,7 +136,7 @@ export function InboxView() {
 
         <CardShell label={t("title")} className="h-auto">
           {inbox.isPending ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           ) : inbox.data?.documents.length ? (
             <ul className="divide-y divide-border/60">
               {inbox.data.documents.map((doc) => (
@@ -227,7 +228,7 @@ function ReviewPanel({ id }: { id: number }) {
   if (detailQuery.isPending)
     return (
       <CardShell label={t("review")} className="h-auto">
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <LoadingRows label={t("loading")} />
       </CardShell>
     );
   if (!detail)
@@ -332,7 +333,7 @@ function ReviewPanel({ id }: { id: number }) {
                 <p className="text-sm font-medium">
                   {t("transactions", { count: extraction.transactions.length })}
                 </p>
-                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-xl border border-border">
+                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-2xl bg-hover">
                   <table className="w-full text-caption">
                     <thead className="bg-muted/60 text-muted-foreground">
                       <tr>

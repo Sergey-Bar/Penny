@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/app-shell";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { TransactionsTable } from "@/components/dashboard/transactions-table";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
 import { signedShekels } from "@/lib/money";
@@ -217,12 +218,11 @@ export function TransactionsPage() {
 
   return (
     <>
-      <h1 className="sr-only sm:hidden">{t("pageTitle")}</h1>
-      <div className="max-sm:hidden">
-        <PageHeader
-          title={t("pageTitle")}
-          largeTitle={false}
-          actions={
+      <PageHeader
+        title={t("pageTitle")}
+        largeTitle={false}
+        actions={
+          <div className="max-sm:hidden">
             <div className="flex items-center gap-2">
               <IconButton
                 label={tReconcile("open")}
@@ -242,9 +242,9 @@ export function TransactionsPage() {
                 </IconButton>
               )}
             </div>
-          }
-        />
-      </div>
+          </div>
+        }
+      />
 
       <CleanupSheet open={cleanup} onOpenChange={setCleanup} />
       <TransactionSheet
@@ -258,7 +258,10 @@ export function TransactionsPage() {
         txn={sheet === "new" ? null : sheet}
         members={members}
       />
-      <div className="space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
+        <div className="sm:hidden">
+          <SectionTabs />
+        </div>
         {/* One slim line opens the page: the month, the view, and the month's money in three numbers. The table follows at once. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <MonthNav
@@ -435,6 +438,7 @@ export function TransactionsPage() {
               accountOwners={ownersQuery.data?.accountOwners}
               transactions={transactionsQuery.data?.transactions ?? []}
               total={transactionsQuery.data?.total ?? 0}
+              dayTotals={transactionsQuery.data?.dayTotals}
               categories={categoriesQuery.data ?? []}
               integrations={integrationsQuery.data ?? []}
               loading={tableInitialLoading}

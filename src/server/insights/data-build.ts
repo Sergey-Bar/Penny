@@ -1,0 +1,201 @@
+import "server-only";
+
+import type { InsightState } from "@/lib/insight-lifecycle";
+import { applyRecurringReview } from "@/lib/recurring-review";
+import { normalizeMerchant } from "../rules/normalize";
+import { addDays, daysBetween, monthKey } from "../lib/date-utils";
+import { isCardProvider } from "../lib/card-providers";
+import { detectRecurring, isActive, type Series } from "./recurring";
+import { averagingMonths, findAnomalies, type Anomaly } from "./anomalies";
+import { projectInstallments, type ProjectedPayment } from "./installments";
+import { upcomingBillingDates, type CardForecastInput } from "./forecast";
+
+export interface InsightRow {
+  id: number;
+  description: string;
+  amount: number;
+  /** The household's own part of the amount, after any business share. */
+  personal: number;
+  currency: string;
+  date: string;
+  billingDate: string;
+  account: string;
+  num: number | null;
+  total: number | null;
+  category: string | null;
+  provider: string;
+}
+
+export interface Insights {
+  series: Series[];
+  installments: ProjectedPayment[];
+  /** Per-card inputs for forecastCards. */
+  cards: CardForecastInput[];
+  anomalies: Anomaly[];
+  monthTotal: number;
+  topCategories: { name: string; total: number }[];
+}
+
+export interface BuildInsightsInput {
+  workspaceId: number;
+  today: string;
+  fallbackBillingDay: number;
+  excludeAccounts: string[];
+  rows: InsightRow[];
+  pendingByAccount: Map<string, number>;
+  manualSeries: (Series & { manualId: number })[];
+  ownedTransactions: Set<number>;
+  insightState: Map<string, InsightState>;
+}
+
+const monthlyEquivalent = (s: Series) =>
+  s.cadence === "weekly"
+    ? s.expectedAmount * 4.33
+    : s.cadence === "yearly"
+      ? s.expectedAmount / 12
+      : s.expectedAmount;
+
+/** The day of month a card is billed on: the most common day among its billing dates. */
+function billingDayOf(billingDates: string[], fallback: number): number {
+  const counts = new Map<number, number>();
+  for (const d of billingDates) {
+    const day = Number(d.slice(8, 10));
+    if (day) counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+  let best = fallback;
+  let bestCount = 0;
+  for (const [day, n] of counts) if (n > bestCount) [best, bestCount] = [day, n];
+  return best;
+}
+
+export function buildInsightsFromData(input: BuildInsightsInput): Insights {
+  const { today, fallbackBillingDay, excludeAccounts, rows, pendingByAccount } = input;
+  // Scrapers store expenses negative; refunds (positive) are kept so recurring detection can ignore them.
+  const norm = rows.map((r) => ({ ...r, merchant: normalizeMerchant(r.description) }));
+
+  // Installment plans are projected separately; as monthly charges they would also look like subscriptions.
+  // Series the person made by hand own their attached charges; detection only looks at the rest.
+  const manual = {
+    series: input.manualSeries.filter((s) => !excludeAccounts.includes(s.account)),
+    owned: input.ownedTransactions,
+  };
+  const detected = detectRecurring(
+    norm
+      .filter((r) => !(r.total != null && r.total > 1) && !manual.owned.has(r.id))
+      .map((r) => ({
+        merchant: r.merchant,
+        account: r.account,
+        currency: r.currency,
+        amount: r.amount,
+        date: r.date,
+      })),
+  )
+    .filter((s) => isActive(s, today))
+    // Each subscription's own charge-to-bill lag, from its latest charge: the card's statement closes before billing day.
+    .map((s) => {
+      const last = norm.find(
+        (r) =>
+          r.account === s.account &&
+          r.merchant === s.merchant &&
+          r.date === s.lastDate &&
+          r.billingDate > r.date,
+      );
+      return last ? { ...s, billingLagDays: daysBetween(last.date, last.billingDate) } : s;
+    });
+  const series: Series[] = applyRecurringReview(
+    [...detected, ...manual.series],
+    input.insightState,
+    today,
+  );
+
+  const installments = projectInstallments(
+    norm
+      .filter((r) => r.num != null && r.total != null)
+      .map((r) => ({
+        merchant: r.merchant,
+        account: r.account,
+        amount: r.amount,
+        number: r.num!,
+        total: r.total!,
+        date: r.billingDate,
+      })),
+    today,
+  );
+  const anomalies = findAnomalies(
+    norm.map((r) => ({
+      merchant: r.merchant,
+      category: r.category ?? "Uncategorized",
+      amount: r.amount,
+      date: r.date,
+    })),
+    today,
+  );
+
+  // Net of refunds, the same rule as v_spend_rows: a refund is negative spending, not income.
+  const spent = (r: InsightRow) => -r.personal;
+  const thisMonth = monthKey(today, 0);
+  const nextMonth = monthKey(today, 1);
+  const prior = [-1, -2, -3].map((s) => monthKey(today, s));
+  const monthRows = rows.filter((r) => r.date.slice(0, 7) === thisMonth);
+  const monthTotal = monthRows.reduce((s, r) => s + spent(r), 0);
+
+  const cats = new Map<string, number>();
+  for (const r of monthRows) {
+    const name = r.category ?? "Uncategorized";
+    cats.set(name, (cats.get(name) ?? 0) + spent(r));
+  }
+  const topCategories = [...cats]
+    .map(([name, total]) => ({ name, total }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5);
+
+  const pending = pendingByAccount;
+  // Only cards have bills; bank-account debits are spending but not part of a card forecast.
+  const cardRows = rows.filter((r) => isCardProvider(r.provider));
+  const accounts = [...new Set([...cardRows.map((r) => r.account), ...pending.keys()])].sort(
+    (a, b) => a.localeCompare(b),
+  );
+  const cards: CardForecastInput[] = accounts.map((account) => {
+    const own = cardRows.filter((r) => r.account === account);
+    const billingDay = billingDayOf(
+      own.map((r) => r.billingDate),
+      fallbackBillingDay,
+    );
+    const posted: Record<string, number> = {};
+    for (const r of own) {
+      // Charges are negative and refunds positive, so this nets refunds out of the bill.
+      if (r.billingDate >= today) posted[r.billingDate] = (posted[r.billingDate] ?? 0) - r.amount;
+    }
+    const pendingTotal = pending.get(account) ?? 0;
+    if (pendingTotal !== 0) {
+      // A charge still pending on billing day misses today's statement.
+      const [next] = upcomingBillingDates(addDays(today, 1), billingDay, 1);
+      posted[next] = (posted[next] ?? 0) + pendingTotal;
+    }
+    // shortcut: discretionary = prior 3-month mean spend minus recurring and next month's installments; refine once forecasts are compared with real bills.
+    const covered = averagingMonths(prior, own.map((r) => r.date).sort()[0]);
+    const priorMean =
+      own.filter((r) => covered.includes(r.date.slice(0, 7))).reduce((s, r) => s + spent(r), 0) /
+      covered.length;
+    const recurring = series
+      .filter((s) => s.account === account && s.status === "suggested")
+      .reduce((sum, s) => sum + monthlyEquivalent(s), 0);
+    const nextInstallments = installments
+      .filter((p) => p.account === account && p.month === nextMonth)
+      .reduce((sum, p) => sum + p.amount, 0);
+    // Median days from charge to bill over this card's single-payment charges: how late a new charge gets billed.
+    const lags = own
+      .filter((r) => !(r.total != null && r.total > 1) && r.billingDate > r.date)
+      .map((r) => daysBetween(r.date, r.billingDate))
+      .sort((a, b) => a - b);
+    return {
+      account,
+      billingDay,
+      posted,
+      avgDiscretionary: Math.max(0, priorMean - recurring - nextInstallments),
+      lagDays: lags.length ? lags[Math.floor(lags.length / 2)] : undefined,
+    };
+  });
+
+  return { series, installments, cards, anomalies, monthTotal, topCategories };
+}

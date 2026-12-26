@@ -52,7 +52,7 @@ const help = {
           [
             "guide-connect-your-first-bank.html",
             "חיבור הבנק הראשון",
-            "מהתחברות ועד תנועות ראשונות, כולל קוד חד-פעמי ובנקאות פתוחה.",
+            "מהתחברות ועד תנועות ראשונות, כולל קוד חד-פעמי, RiseUp וספקי BYOP.",
           ],
           [
             "guide-import-statements-and-smart-sheet.html",
@@ -227,7 +227,7 @@ const help = {
           [
             "guide-connect-your-first-bank.html",
             "Connect your first bank",
-            "From signing in to the first transactions, including one-time codes and open banking.",
+            "From signing in to the first transactions, including one-time codes, RiseUp and BYOP providers.",
           ],
           [
             "guide-import-statements-and-smart-sheet.html",

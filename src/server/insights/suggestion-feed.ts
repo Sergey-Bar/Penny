@@ -1,4 +1,19 @@
-import { getDb } from "@/server/db";
+import "server-only";
+
+import {
+  countGoalsPg,
+  getAppSettings,
+  listDismissedSuggestionKeys,
+  listDonationRows,
+  listFxCharges,
+  listInsightStateRows,
+  listRuleCorrectionCandidates,
+  listRules,
+  listSalaryRows,
+  listSuggestionPolicies,
+  listSuggestionTransactions,
+  listTransactionMonths,
+} from "@penny/db";
 import {
   buildSuggestions,
   taxYearFacts,
@@ -6,26 +21,22 @@ import {
   type SuggestionTxn,
 } from "@/lib/suggestions";
 import { loadInsights } from "@/server/insights/data";
-import { listPolicies, getPlan, listGoals } from "@/server/db/queries/plan";
-import { listAssets } from "@/server/db/queries/assets";
-import { israelDay, israelToday } from "@/server/lib/date-utils";
-import { listRules } from "@/server/db/queries/rules";
+import { israelToday } from "@/server/lib/date-utils";
 import { applyRules } from "@/server/rules/engine";
 import { fxMarkup, type FxCharge } from "@/lib/fx-markup";
 import { dailyRates } from "@/server/insights/fx-rates";
-import { getAssetsPayload } from "@/server/markets/portfolio";
 import { liquidCash } from "@/lib/allocation";
-import { getAppSettings } from "@/server/db/queries/settings";
 import { detectStageChanges } from "@/lib/stage-detect";
 import { dictionaryCategory } from "@/lib/merchant-dictionary";
 import { selectInsights, suggestionToInsight } from "@/lib/insight-evidence";
 import { coverageScore } from "@/lib/coverage";
-import { listInsightState } from "@/server/db/queries/insight-state";
-import { isInsightSuppressed } from "@/lib/insight-lifecycle";
-import { loadPensionHoldings } from "@/server/pension/holdings";
+import { isInsightSuppressed, type InsightState } from "@/lib/insight-lifecycle";
 import { pensionDepositGap } from "@/lib/pension-overview";
 import { matchBenefits, type BenefitMatch, type BenefitOffer } from "@/lib/benefits";
 import { getBenefitCatalog } from "@/server/benefits/catalog";
+import { requireV3Database } from "@/server/v3/db";
+import { getPlanPg, loadPensionHoldingsPg, suggestionAssetsPg } from "./pg";
+import type { InsurancePolicy } from "@/lib/types";
 
 export interface SuggestionFeed {
   suggestions: import("@/lib/suggestions").Suggestion[];
@@ -48,62 +59,43 @@ export interface SuggestionFeedOptions {
   excludeAccounts?: string[];
 }
 
-function excludeClause(column: string, accounts: string[]) {
-  return accounts.length
-    ? { sql: ` AND ${column} NOT IN (${accounts.map(() => "?").join(",")})`, params: accounts }
-    : { sql: "", params: [] as string[] };
-}
-
 /** The one feed shared by /api/suggestions, Today, the coach digest and Telegram. */
 export async function buildSuggestionFeed(
   ws: number,
   today = israelToday(),
   options: SuggestionFeedOptions = {},
 ): Promise<SuggestionFeed> {
-  const db = getDb();
-  const excluded = excludeClause("t.account_number", options.excludeAccounts ?? []);
+  const db = requireV3Database();
+  const workspaceId = String(ws);
+  const excludeAccounts = options.excludeAccounts ?? [];
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
-  const txns = db
-    .prepare(
-      `SELECT t.date, t.description, t.charged_amount as amount, t.kind, c.name as categoryName
-       FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.status = 'completed' AND t.is_excluded = 0${excluded.sql}`,
-    )
-    .all(ws, since, ...excluded.params) as SuggestionTxn[];
-  const dismissed = new Set(
-    (
-      db.prepare("SELECT key FROM dismissed_suggestions WHERE workspace_id = ?").all(ws) as {
-        key: string;
-      }[]
-    ).map((r) => r.key),
+  const [txns, dismissedKeys, appSettings, stateRows, policiesRaw, assets, goalCount] =
+    await Promise.all([
+      listSuggestionTransactions(db, workspaceId, since, excludeAccounts),
+      listDismissedSuggestionKeys(db, workspaceId),
+      getAppSettings(db, workspaceId),
+      listInsightStateRows(db, workspaceId),
+      listSuggestionPolicies(db, workspaceId),
+      suggestionAssetsPg(db, ws),
+      countGoalsPg(db, workspaceId),
+    ]);
+  const dismissed = new Set(dismissedKeys);
+  const insightState = new Map<string, InsightState>(
+    stateRows.map((row) => [
+      row.key,
+      { status: row.status as InsightState["status"], snoozedUntil: row.snoozedUntil },
+    ]),
   );
-  const appSettings = getAppSettings(ws);
-  const insightState = listInsightState(ws);
-  const policies = listPolicies(ws);
-  const known = [...policies.map((p) => p.name), ...listAssets(ws).map((a) => a.name)].map((n) =>
+  const policies = policiesRaw as unknown as InsurancePolicy[];
+  const known = [...policies.map((p) => p.name), ...assets.map((a) => a.name)].map((n) =>
     n.toLowerCase(),
   );
-  const priceChanges = loadInsights(ws, today, 10, options.excludeAccounts)
-    .series.filter((s) => s.status === "suggested" && s.priceChange)
+  const priceChanges = (await loadInsights(ws, today, 10, excludeAccounts)).series
+    .filter((s) => s.status === "suggested" && s.priceChange)
     .map((s) => ({ merchant: s.merchant, from: s.priceChange!.from, to: s.priceChange!.to }));
   // Corrections are unique per merchant and wrong category, so 2+ rows means the same fix made from different starting points.
-  const merchantRules = listRules(ws).filter((r) => r.field === "merchant");
-  const ruleCandidates = (
-    db
-      .prepare(
-        `SELECT cc.merchant_key as merchant, MAX(cc.description) as description, cc.user_category_id as categoryId,
-                c.name as categoryName, SUM(cc.times) as count
-         FROM category_corrections cc JOIN categories c ON c.id = cc.user_category_id
-         WHERE cc.workspace_id = ? GROUP BY cc.merchant_key, cc.user_category_id HAVING SUM(cc.times) >= 2`,
-      )
-      .all(ws) as {
-      merchant: string;
-      description: string;
-      categoryId: number;
-      categoryName: string;
-      count: number;
-    }[]
-  )
+  const merchantRules = (await listRules(db, workspaceId)).filter((r) => r.field === "merchant");
+  const ruleCandidates = (await listRuleCorrectionCandidates(db, workspaceId))
     .filter(
       (r) =>
         !applyRules(
@@ -119,52 +111,21 @@ export async function buildSuggestionFeed(
     }));
 
   // Installment rows are excluded: their shekel charge is a slice of the foreign amount.
-  const fxExcluded = excludeClause("account_number", options.excludeAccounts ?? []);
-  const fxCharges = db
-    .prepare(
-      `SELECT date, original_currency as currency, original_amount as original, charged_amount as charged
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND status = 'completed' AND is_excluded = 0 AND kind = 'expense'
-         AND original_currency IS NOT NULL AND original_currency != 'ILS' AND COALESCE(charged_currency, 'ILS') = 'ILS'
-         AND COALESCE(installment_total, 1) <= 1${fxExcluded.sql}`,
-    )
-    .all(ws, since, ...fxExcluded.params)
-    .map((r) => ({ ...(r as FxCharge), date: israelDay((r as FxCharge).date) }));
+  const fxCharges: FxCharge[] = await listFxCharges(db, workspaceId, since, excludeAccounts);
   const fx = fxCharges.length
     ? fxMarkup(fxCharges, await dailyRates([...new Set(fxCharges.map((c) => c.currency))], today))
     : null;
 
   // Seven years of salary credits for the tax-refund hint (claims go back six).
   const taxSince = `${Number(today.slice(0, 4)) - 7}-01-01`;
-  const salaryRows = db
-    .prepare(
-      `SELECT t.date, t.description FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.kind = 'income' AND t.charged_amount > 0 AND t.is_excluded = 0
-         AND (c.name = 'Salary' OR t.description LIKE '%משכורת%' OR t.description LIKE '%שכר%')${excluded.sql}`,
-    )
-    .all(ws, taxSince, ...excluded.params) as { date: string; description: string }[];
-  const months = (
-    db
-      .prepare(
-        "SELECT DISTINCT substr(date, 1, 7) as m FROM transactions WHERE workspace_id = ? AND date >= ?",
-      )
-      .all(ws, taxSince) as { m: string }[]
-  ).map((r) => r.m);
+  const [salaryRows, months, donationRows] = await Promise.all([
+    listSalaryRows(db, workspaceId, taxSince, excludeAccounts),
+    listTransactionMonths(db, workspaceId, taxSince),
+    listDonationRows(db, workspaceId, taxSince, excludeAccounts),
+  ]);
   const taxYears = taxYearFacts(salaryRows, months, today);
 
   // Donations per tax year, for the §46 credit: the Donations category, or a donation by name when uncategorized.
-  const donationRows = db
-    .prepare(
-      `SELECT substr(t.date, 1, 4) as year, t.description, -t.charged_amount as amount, c.name as category
-       FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.kind = 'expense' AND t.status = 'completed' AND t.is_excluded = 0${excluded.sql}`,
-    )
-    .all(ws, taxSince, ...excluded.params) as {
-    year: string;
-    description: string;
-    amount: number;
-    category: string | null;
-  }[];
   const donationTotals = new Map<number, number>();
   for (const r of donationRows) {
     if (
@@ -178,7 +139,6 @@ export async function buildSuggestionFeed(
     .map(([year, total]) => ({ year, total: Math.round(total) }))
     .sort((a, b) => a.year - b.year);
 
-  const { assets } = await getAssetsPayload(ws);
   const pensionTypes = new Set(["pension", "provident", "study_fund"]);
   const liquidTypes = new Set(["cash", "deposit"]);
   const coverage = coverageScore({
@@ -196,7 +156,7 @@ export async function buildSuggestionFeed(
         !["real_estate", "vehicle"].includes(a.type),
     ).length,
     insurance: policies.length,
-    goals: listGoals(ws).length,
+    goals: goalCount,
   });
   const banks = assets.filter((a) => a.source === "bank");
   const liquid = assets.length ? liquidCash(assets) : undefined;
@@ -204,7 +164,7 @@ export async function buildSuggestionFeed(
     ? banks.reduce((s, a) => s + (a.isLiability ? -1 : 1) * (a.valueIls ?? 0), 0)
     : undefined;
 
-  const pensionGaps: Suggestion[] = loadPensionHoldings(ws).flatMap((fund) => {
+  const pensionGaps: Suggestion[] = (await loadPensionHoldingsPg(db, ws)).flatMap((fund) => {
     const gap = pensionDepositGap(fund, today);
     if (!gap) return [];
     return [
@@ -221,12 +181,13 @@ export async function buildSuggestionFeed(
       },
     ];
   });
+  const monthStartDay = (await getPlanPg(db, ws)).monthStartDay;
   const suggestions: Suggestion[] = [
     ...pensionGaps,
-    ...buildSuggestions(txns, {
+    ...buildSuggestions(txns as SuggestionTxn[], {
       today,
       known,
-      monthStartDay: getPlan(ws).monthStartDay,
+      monthStartDay,
       priceChanges,
       ruleCandidates,
       fxMarkup: fx,

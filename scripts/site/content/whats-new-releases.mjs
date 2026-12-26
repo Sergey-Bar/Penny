@@ -5,6 +5,36 @@ const R = (version, date, he, en, ru) => ({ version, date, he, en, ru });
 
 const RELEASES = [
   R(
+    "5.0.0",
+    "2026-12-23",
+    {
+      summary: "פלטפורמת משק בית 360: PostgreSQL בלבד, משק בית, זכויות, ביטוח, פנסיה וחיבורים.",
+      highlights: [
+        "משק בית 360 עם פרופילים נפרדים, עובדות רגישות מוצפנות ופרטיות מול בן/בת זוג.",
+        "זכויות וביטוח 360 עם מקור, תאריך, נתונים חסרים והערכה — לא קביעה; פנסיה לפי מטרה שבחרתם.",
+        "RiseUp לכל סוגי הקריאה, ספקי BYOP, מנועי סקרייפר עם תצוגה מקדימה לפני החלפה, ואחסון PostgreSQL בלבד.",
+      ],
+    },
+    {
+      summary:
+        "Household 360 platform: PostgreSQL-only, household facts, rights, insurance, pension and connections.",
+      highlights: [
+        "Household 360 with separate profiles, encrypted sensitive facts and partner privacy.",
+        "Rights and Insurance 360 with source, date, missing facts and an estimate — not a determination; pension ordered by your objective.",
+        "RiseUp across every read endpoint, BYOP providers, scraper engines with a dry-run preview before switching, and PostgreSQL-only storage.",
+      ],
+    },
+    {
+      summary:
+        "Платформа «Домохозяйство 360»: только PostgreSQL, домохозяйство, права, страхование, пенсия и подключения.",
+      highlights: [
+        "Домохозяйство 360 с отдельными профилями, шифрованием чувствительных фактов и приватностью партнёра.",
+        "Права и Страхование 360 с источником, датой, недостающими фактами и оценкой — не решением; пенсия по выбранной вами цели.",
+        "RiseUp по всем эндпоинтам чтения, BYOP-провайдеры, движки скрапера с предварительным сравнением перед переключением и хранение только на PostgreSQL.",
+      ],
+    },
+  ),
+  R(
     "4.0.0-rc.2",
     "2026-12-22",
     {

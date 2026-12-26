@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type Database from "better-sqlite3";
 import type { SqlClient } from "../client";
-import { targetTables, type TargetColumn } from "./sqlite";
+import { targetTables, type TargetColumn, type TargetTable } from "./sqlite";
 import { canonicalIsraelTimestamp } from "./time";
 
 export interface TableCount {
@@ -111,8 +111,9 @@ export async function verifyCounts(
   client: SqlClient,
   db: Database.Database,
   tables?: string[],
+  preloadedTargets?: TargetTable[],
 ): Promise<TableCount[]> {
-  const targets = await targetTables(client);
+  const targets = preloadedTargets ?? (await targetTables(client));
   const sourceTables = new Set(
     db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
@@ -157,9 +158,9 @@ export async function checksumTable(
   client: SqlClient,
   db: Database.Database,
   table: string,
-  options: { batchSize?: number; maxRows?: number } = {},
+  options: { batchSize?: number; maxRows?: number; targets?: TargetTable[] } = {},
 ): Promise<TableChecksum> {
-  const targets = await targetTables(client);
+  const targets = options.targets ?? (await targetTables(client));
   const target = targets.find((entry) => entry.name === table);
   if (!target) throw new Error(`[verify] table not found in Postgres: ${table}`);
   const sourceColumns = new Set(
@@ -289,12 +290,16 @@ export async function verifyAll(
   db: Database.Database,
   options: { tables?: string[]; maxRows?: number } = {},
 ): Promise<VerificationReport> {
-  const counts = await verifyCounts(client, db, options.tables);
+  const targets = await targetTables(client);
+  const counts = await verifyCounts(client, db, options.tables, targets);
   const mismatches = counts.filter((entry) => !entry.equal).map((entry) => `count:${entry.table}`);
   const checksums: TableChecksum[] = [];
   for (const count of counts) {
     if (!count.equal) continue;
-    const checksum = await checksumTable(client, db, count.table, { maxRows: options.maxRows });
+    const checksum = await checksumTable(client, db, count.table, {
+      maxRows: options.maxRows,
+      targets,
+    });
     checksums.push(checksum);
     if (!checksum.equal) mismatches.push(`checksum:${count.table}`);
   }

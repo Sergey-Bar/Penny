@@ -34,7 +34,7 @@ export const POST = handle("transactions/reconcile", async (request: Request) =>
           if (!Number.isSafeInteger(body.keepId) || !Number.isSafeInteger(body.dropId)) break;
           {
             const result = r.merge(body.keepId as number, body.dropId as number);
-            writeAudit({
+            await writeAudit({
               workspaceId,
               actor: "local",
               action: "reconcile.merge",
@@ -51,7 +51,7 @@ export const POST = handle("transactions/reconcile", async (request: Request) =>
           if (!list) break;
           {
             const result = r.remove([...new Set(list)]);
-            writeAudit({
+            await writeAudit({
               workspaceId,
               actor: "local",
               action: "reconcile.remove",

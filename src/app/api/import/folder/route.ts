@@ -8,7 +8,8 @@ import {
   updateFolderImportConfig,
 } from "@/server/lib/folder-import";
 import { validateDir } from "@/server/lib/legacy-export";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { currentUser } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
 
 /** A validation key ("notAbsolute") or a malformed body answers 400; disk and database trouble (it carries a code) goes to handle(). */
 const fail = (e: unknown) => {
@@ -21,14 +22,14 @@ const fail = (e: unknown) => {
  * every workspace, so only the owner may read it; viewers and editors get a stripped 403.
  */
 export const GET = handle("import/folder", async (request: Request) => {
-  if (accessEnabled() && !currentUser(request)?.isAdmin)
+  if (requestAccessEnabled(request) && !currentUser(request)?.isAdmin)
     return NextResponse.json({ error: "owner-required" }, { status: 403 });
-  return NextResponse.json(getFolderImportConfig());
+  return NextResponse.json(await getFolderImportConfig());
 });
 
 export const PATCH = handle("import/folder", async (request: Request) => {
   try {
-    return NextResponse.json(updateFolderImportConfig(await readJson(request)));
+    return NextResponse.json(await updateFolderImportConfig(await readJson(request)));
   } catch (e) {
     return fail(e);
   }
@@ -40,7 +41,7 @@ export const POST = handle("import/folder", async (request: Request) => {
     const { action } = (await readJson(request)) as { action?: unknown };
     if (action === "scan") return NextResponse.json(await scanImportFolder(true));
     if (action !== "open") throw new Error("invalid action");
-    const dir = validateDir(getFolderImportConfig().dir);
+    const dir = validateDir((await getFolderImportConfig()).dir);
     fs.mkdirSync(dir, { recursive: true });
     const cmd =
       process.platform === "win32"
@@ -51,7 +52,7 @@ export const POST = handle("import/folder", async (request: Request) => {
     spawn(cmd, [dir], { detached: true, stdio: "ignore" })
       .on("error", () => {})
       .unref();
-    return NextResponse.json(getFolderImportConfig());
+    return NextResponse.json(await getFolderImportConfig());
   } catch (e) {
     return fail(e);
   }

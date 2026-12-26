@@ -17,7 +17,11 @@ import {
 export function queryTransactions(
   workspaceId: number,
   params: QueryParams,
-): { transactions: TransactionWithCategory[]; total: number } {
+): {
+  transactions: TransactionWithCategory[];
+  total: number;
+  dayTotals?: Record<string, number>;
+} {
   const db = getDb();
   const conditions: string[] = ["t.workspace_id = ?", "t.deleted_at IS NULL"];
   const values: (string | number)[] = [workspaceId];
@@ -126,10 +130,30 @@ export function queryTransactions(
     )
     .all(...values, limit, offset);
 
-  return {
+  const result: {
+    transactions: TransactionWithCategory[];
+    total: number;
+    dayTotals?: Record<string, number>;
+  } = {
     transactions: rows.map(mapTransactionRow),
     total: countRow.total,
   };
+  if (params.withDayTotals) {
+    // Net per day over every row matching the filters, so a day split across two pages shows the
+    // same total on both pages. Excluded rows and transfers stay out, matching the day header.
+    const dayRows = db
+      .prepare(
+        `SELECT substr(t.date, 1, 10) AS date,
+                COALESCE(SUM(CASE WHEN t.is_excluded = 0 AND t.kind != 'transfer' THEN t.charged_amount ELSE 0 END), 0) AS net
+           FROM transactions t ${where}
+          GROUP BY substr(t.date, 1, 10)`,
+      )
+      .all(...values) as { date: string; net: number }[];
+    result.dayTotals = Object.fromEntries(
+      dayRows.map((row) => [row.date, Math.round((Number(row.net) || 0) * 100) / 100]),
+    );
+  }
+  return result;
 }
 
 /** Spend in the range that has no category yet, so the budget screen can show it instead of dropping it. */

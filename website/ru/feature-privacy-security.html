@@ -178,7 +178,7 @@
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
           <h2>Под капотом</h2>
-          <p>Секреты хранятся с помощью AES-256-GCM под случайным ключом, а база данных шифруется отдельным ключом. Приложение прослушивает 127.0.0.1, проверяет Origin при каждом запросе и обслуживает только локальные файлы.</p>
+          <p>Secrets are stored with AES-256-GCM under a random key, and PostgreSQL backups are encrypted with a separate key. The app listens on 127.0.0.1, checks Origin on every request, and serves local files only.</p>
         <ul class="ticks"><li>Ключевой файл с модом 0600; в противном случае сервер отказывается запускаться.</li><li>CSP разрешает только себя, а X-Frame-Options имеет значение DENY.</li><li>Замок оборачивает ключ данных; оно не заменяет шифрование диска.</li></ul>
         </div>
         <div class="card">

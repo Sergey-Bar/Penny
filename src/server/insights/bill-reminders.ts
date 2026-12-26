@@ -5,7 +5,7 @@ import { commitmentDates } from "@/lib/financial-control";
 import { chargesBetween } from "@/lib/balance-forecast";
 import { dueReminders, type BillReminder, type ExpectedBill } from "@/lib/bill-reminders";
 import { addDays } from "../lib/date-utils";
-import { loadInsights } from "./data";
+import { loadInsightsLegacy } from "./data-legacy";
 
 /** Recurring charges and commitments expected within the workspace's reminder window. */
 export function billReminders(ws: number, today: string): BillReminder[] {
@@ -16,7 +16,7 @@ export function billReminders(ws: number, today: string): BillReminder[] {
   // A commitment that tracks a detected series replaces it.
   const tracked = new Set(commitments.map((c) => c.seriesKey).filter(Boolean));
   const bills: ExpectedBill[] = [
-    ...loadInsights(ws, today)
+    ...loadInsightsLegacy(ws, today)
       .series.filter(
         (s) => s.status === "suggested" && !tracked.has(`${s.account}|${s.merchant}|${s.currency}`),
       )

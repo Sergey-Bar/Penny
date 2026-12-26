@@ -22,16 +22,16 @@ describe("goalsFit", () => {
     ]);
   });
 
-  it("earliest date is funded first; the later one slips", () => {
+  it("earliest date is funded first, and its freed share accelerates the later one", () => {
     const [first, second] = goalsFit([car, trip], 1500, today);
     expect(first).toMatchObject({ id: 2, allocated: 1000, slipMonths: 0 });
-    // 12000 at 500/mo = 24 months from Jan 2026 = Jan 2028, a year late.
-    expect(second).toMatchObject({ id: 1, allocated: 500, reach: "2028-01", slipMonths: 12 });
+    // 6 months at 500, then the trip finishes and the car gets the full 1000/mo: Apr 2027.
+    expect(second).toMatchObject({ id: 1, allocated: 1000, reach: "2027-04", slipMonths: 3 });
   });
 
-  it("nothing left: never reached", () => {
+  it("nothing left at first still reaches once the earlier goal completes", () => {
     const [, second] = goalsFit([car, trip], 1000, today);
-    expect(second).toMatchObject({ reach: null, slipMonths: null });
+    expect(second).toMatchObject({ reach: "2027-07", slipMonths: 6 });
   });
 
   it("negative saving counts as zero", () => {
@@ -69,12 +69,12 @@ describe("goalsFit", () => {
     expect(goalsFit([late], 1000, today)[0]).toMatchObject({ reach: "2026-02", slipMonths: 4 });
   });
 
-  it("two goals on the same date are funded in creation order, and the second only gets what is left", () => {
+  it("two goals on the same date are funded in creation order, then the freed share flows on", () => {
     const a = { id: 7, targetAmount: 6000, savedAmount: 0, targetDate: "2026-07" };
     const b = { ...a, id: 3 };
     const [first, second] = goalsFit([a, b], 1500, today);
     expect([first.id, first.allocated, first.slipMonths]).toEqual([3, 1000, 0]);
-    expect([second.id, second.allocated, second.reach]).toEqual([7, 500, "2027-01"]);
+    expect([second.id, second.allocated, second.reach]).toEqual([7, 1000, "2026-10"]);
   });
 });
 

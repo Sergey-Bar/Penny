@@ -42,7 +42,9 @@ export const POST = handle("setup/bank", async (request: Request) => {
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
   const meta =
-    credentialId !== undefined ? visibleCredentialMeta(request, workspaceId, credentialId) : null;
+    credentialId !== undefined
+      ? await visibleCredentialMeta(request, workspaceId, credentialId)
+      : null;
   if (credentialId !== undefined && !meta) {
     return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
   }
@@ -97,13 +99,13 @@ export const POST = handle("setup/bank", async (request: Request) => {
       label,
       // A new credential belongs to the signed-in member; an update keeps the stored owner.
       ownerProfileId:
-        credentialId === undefined ? currentCredentialOwner(request, workspaceId) : undefined,
+        credentialId === undefined ? await currentCredentialOwner(request, workspaceId) : undefined,
       requiresManualTwoFactor:
         typeof body.requiresManualTwoFactor === "boolean"
           ? body.requiresManualTwoFactor
           : undefined,
     });
-    writeAudit({
+    await writeAudit({
       workspaceId,
       actor: "user",
       action: credentialId === undefined ? "credential.create" : "credential.update",

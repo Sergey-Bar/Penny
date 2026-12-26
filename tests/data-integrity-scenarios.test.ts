@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 /**
  * DI-01: the data-integrity scenario matrix.
@@ -24,6 +26,35 @@ let expenseCategory = 0;
 let incomeCategory = 0;
 let syncRunId = 0;
 let bankAccountId = 0;
+let testDb: TestDatabase;
+
+async function createPgBalanceAccount(): Promise<{ workspaceId: number; accountId: number }> {
+  const ws = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO workspaces (name, slug) VALUES ('DI balance', 'di-balance-' || nextval('workspaces_id_seq'))
+     RETURNING id::text AS id`,
+  );
+  const workspaceId = Number(ws!.id);
+  const account = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO accounts (workspace_id, provider, kind, number, label)
+     VALUES ($1, 'leumi', 'bank', 'A1', 'Main') RETURNING id::text AS id`,
+    [workspaceId],
+  );
+  return { workspaceId, accountId: Number(account!.id) };
+}
+
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_data_integrity");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
 
 /** `date('now')` in SQLite is UTC; the scenario must not expire as the calendar moves. */
 const daysAgo = (days: number) => {
@@ -364,28 +395,29 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(checkIntegrity(workspaceId).balanceDrift).toBe(1);
   });
 
-  it("keeps a newer balance when an older sync arrives", () => {
-    upsertAccountBalance({
-      workspaceId,
-      accountId: bankAccountId,
+  it("keeps a newer balance when an older sync arrives", async () => {
+    const pg = await createPgBalanceAccount();
+    await upsertAccountBalance({
+      workspaceId: pg.workspaceId,
+      accountId: pg.accountId,
       provider: "leumi",
       accountNumber: "A1",
       balance: 50,
       source: "sync",
       asOf: "2026-11-01",
     });
-    upsertAccountBalance({
-      workspaceId,
-      accountId: bankAccountId,
+    await upsertAccountBalance({
+      workspaceId: pg.workspaceId,
+      accountId: pg.accountId,
       provider: "leumi",
       accountNumber: "A1",
       balance: 100,
       source: "sync",
       asOf: "2026-12-01",
     });
-    upsertAccountBalance({
-      workspaceId,
-      accountId: bankAccountId,
+    await upsertAccountBalance({
+      workspaceId: pg.workspaceId,
+      accountId: pg.accountId,
       provider: "leumi",
       accountNumber: "A1",
       balance: 10,
@@ -393,24 +425,25 @@ describe("DI-01 data-integrity scenario matrix", () => {
       asOf: "2026-10-01",
     });
 
-    const balance = getAccountBalance(workspaceId, bankAccountId);
+    const balance = await getAccountBalance(pg.workspaceId, pg.accountId);
     expect(balance?.balance).toBe(100);
     expect(balance?.asOf).toBe("2026-12-01");
   });
 
-  it("accepts a newer balance and moves the as-of date forward", () => {
-    upsertAccountBalance({
-      workspaceId,
-      accountId: bankAccountId,
+  it("accepts a newer balance and moves the as-of date forward", async () => {
+    const pg = await createPgBalanceAccount();
+    await upsertAccountBalance({
+      workspaceId: pg.workspaceId,
+      accountId: pg.accountId,
       provider: "leumi",
       accountNumber: "A1",
       balance: 100,
       source: "sync",
       asOf: "2026-11-01",
     });
-    upsertAccountBalance({
-      workspaceId,
-      accountId: bankAccountId,
+    await upsertAccountBalance({
+      workspaceId: pg.workspaceId,
+      accountId: pg.accountId,
       provider: "leumi",
       accountNumber: "A1",
       balance: 120,
@@ -418,7 +451,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
       asOf: "2026-12-01",
     });
 
-    const balance = getAccountBalance(workspaceId, bankAccountId);
+    const balance = await getAccountBalance(pg.workspaceId, pg.accountId);
     expect(balance?.balance).toBe(120);
     expect(balance?.asOf).toBe("2026-12-01");
   });

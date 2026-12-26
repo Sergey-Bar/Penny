@@ -5,7 +5,14 @@
     <link>https://sergey-bar.github.io/Penny/fr/whats-new.html</link>
     <description>Chaque version de Penny, la plus récente en premier, avec ce qui a changé en langage simple. Le journal des modifications techniques complet est disponible sur GitHub.</description>
     <language>fr</language>
-    <lastBuildDate>mar. 22 décembre 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>What's new: Penny 5.0.0</title>
+      <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-5.0.0</link>
+      <guid isPermaLink="false">penny-5.0.0-en</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Household 360 platform: PostgreSQL-only, household facts, rights, insurance, pension and connections.</description>
+    </item>
     <item>
       <title>Quoi de neuf : Penny 4.0.0-rc.2</title>
       <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-4.0.0-rc.2</link>
@@ -208,13 +215,6 @@
       <guid isPermaLink="false">penny-0.4.0-fr</guid>
       <pubDate>dim. 22 novembre 2026 00:00:00 GMT</pubDate>
       <description>Docker conserve les données dans un volume persistant, le site bénéficie d'une démo publique en direct et les chemins de compatibilité antérieurs à 0.1.0 sont supprimés.</description>
-    </item>
-    <item>
-      <title>Quoi de neuf : Penny 0.3.0</title>
-      <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-0.3.0</link>
-      <guid isPermaLink="false">penny-0.3.0-fr</guid>
-      <pubDate>dim. 22 novembre 2026 00:00:00 GMT</pubDate>
-      <description>Trois migrations : relevés PDF et image, mappages de colonnes mémorisés, ajout rapide depuis le téléphone et écran de nettoyage.</description>
     </item>
   </channel>
 </rss>

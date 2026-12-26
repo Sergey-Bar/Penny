@@ -90,30 +90,26 @@ describe("v3 startup bootstrap", () => {
     );
   });
 
-  it("migrates a clean legacy file without warnings", async () => {
+  it("never opens a legacy SQLite file at runtime; the one-time import tool is separate", async () => {
     const source = path.join(process.env.PENNY_DATA_DIR!, "penny.db");
     fs.writeFileSync(source, "legacy");
     process.env.PENNY_LEGACY_SQLITE_PATH = source;
-    runner.state = {
-      phase: "verify",
-      status: "completed",
-      error: null,
-      backup: { path: "/backup.db" },
-      report: { counts: 4 },
-      progress: { rowsCopied: 12, rowsTotal: 12 },
-    };
-    db.get
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce({ id: "1" })
-      .mockResolvedValueOnce({ workspace_id: "1" });
+    vi.mocked(ensureWorkspace).mockResolvedValue({
+      workspaceId: "1",
+      profileId: "p1",
+      categoriesCreated: 5,
+    });
+    db.get.mockResolvedValueOnce(undefined).mockResolvedValueOnce({ workspace_id: "1" });
     const { bootstrapV3 } = await loadBootstrap();
     const result = await bootstrapV3();
-    expect(result.status).toBe("migrated");
-    expect(result.migration?.warnings).toBeUndefined();
-    expect(result.migration?.inserted).toBe(12);
+    expect(result.status).toBe("created");
+    expect(result.migration).toBeUndefined();
+    expect(runner.start).not.toHaveBeenCalled();
+    expect(runner.resume).not.toHaveBeenCalled();
+    expect(ensureWorkspace).toHaveBeenCalled();
   });
 
-  it("refuses to continue when the legacy import fails", async () => {
+  it("does not call the legacy upgrade runner even on a failed legacy import state", async () => {
     const source = path.join(process.env.PENNY_DATA_DIR!, "penny.db");
     fs.writeFileSync(source, "legacy");
     process.env.PENNY_LEGACY_SQLITE_PATH = source;
@@ -121,39 +117,18 @@ describe("v3 startup bootstrap", () => {
       phase: "copy",
       status: "failed",
       error: { code: "COPY_FAILED", message: "copy exploded" },
-      resumeAvailable: false,
-      backup: { path: "/backup.db" },
-      report: null,
-      progress: { rowsCopied: 0, rowsTotal: 12 },
     };
-    runner.start.mockResolvedValue(runner.state);
-    db.get.mockResolvedValueOnce(undefined);
-    const { bootstrapV3 } = await loadBootstrap();
-    await expect(bootstrapV3()).rejects.toThrow(/copy exploded/);
-    expect(runner.close).toHaveBeenCalled();
-  });
-
-  it("imports a legacy SQLite file and exposes checksum warnings", async () => {
-    const source = path.join(process.env.PENNY_DATA_DIR!, "penny.db");
-    fs.writeFileSync(source, "legacy");
-    process.env.PENNY_LEGACY_SQLITE_PATH = source;
-    runner.state = {
-      phase: "verify",
-      status: "failed",
-      error: { code: "VERIFY_MISMATCH", message: "Verification found 1 mismatch: checksum:x" },
-      resumeAvailable: true,
-      backup: { path: "/backup.db" },
-      report: { counts: 3 },
-      progress: { rowsCopied: 10, rowsTotal: 10 },
-    };
-    runner.resume.mockResolvedValue({ ...runner.state, status: "completed" });
-    db.get.mockResolvedValueOnce(undefined).mockResolvedValueOnce({ id: "2" });
-    db.get.mockResolvedValueOnce({ workspace_id: "2" });
+    vi.mocked(ensureWorkspace).mockResolvedValue({
+      workspaceId: "2",
+      profileId: "p2",
+      categoriesCreated: 0,
+    });
+    db.get.mockResolvedValueOnce(undefined).mockResolvedValueOnce({ workspace_id: "2" });
     const { bootstrapV3 } = await loadBootstrap();
     const result = await bootstrapV3();
-    expect(result.status).toBe("migrated");
-    expect(result.migration?.inserted).toBe(10);
-    expect(result.migration?.warnings).toContain("checksum");
-    expect(runner.close).toHaveBeenCalled();
+    expect(result.status).toBe("created");
+    expect(result.workspaceId).toBe("2");
+    expect(runner.start).not.toHaveBeenCalled();
+    expect(runner.close).not.toHaveBeenCalled();
   });
 });

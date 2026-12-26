@@ -60,7 +60,7 @@ async function evaluatePriceAlertsHourly(): Promise<void> {
   if (getGlobalSetting(PRICE_ALERT_BUCKET) === bucket) return;
   setGlobalSetting(PRICE_ALERT_BUCKET, bucket);
   const { evaluateWorkspacePriceAlerts } = await import("@/server/markets/price-alerts-run");
-  for (const workspaceId of listAllWorkspaceIds()) {
+  for (const workspaceId of await listAllWorkspaceIds()) {
     try {
       await evaluateWorkspacePriceAlerts(workspaceId);
     } catch (err) {
@@ -108,7 +108,7 @@ async function tick(): Promise<void> {
   const startedAt = Date.now();
   console.log(`[scheduler] running (${due})`);
   try {
-    const workspaceIds = listAllWorkspaceIds();
+    const workspaceIds = await listAllWorkspaceIds();
     const inlineWorkspaces: number[] = [];
     let enqueued = 0;
 
@@ -131,7 +131,7 @@ async function tick(): Promise<void> {
     }
 
     if (inlineWorkspaces.length > 0) {
-      const release = tryAcquireSync("scheduled");
+      const release = await tryAcquireSync("scheduled");
       if (!release) throw new SyncBusyError();
       try {
         for (const workspaceId of inlineWorkspaces) {
@@ -141,7 +141,7 @@ async function tick(): Promise<void> {
           });
         }
       } finally {
-        release();
+        await release();
       }
     }
 

@@ -31,7 +31,7 @@ export const GET = handle("periodic", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const payload: PeriodicPayload = {
     items: listPeriodic(ws),
-    suggestions: periodicSuggestions(ws, israelToday()),
+    suggestions: await periodicSuggestions(ws, israelToday()),
   };
   return NextResponse.json(payload);
 });

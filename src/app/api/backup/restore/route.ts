@@ -32,9 +32,9 @@ export const POST = handle("backup/restore", async (request: Request) => {
   if (refused) return refused;
   // A bank scrape still running would write into the restored database. A damaged database whose
   // lock table cannot be read must still be replaceable, and no sync can take the lock there either.
-  let releaseSync: (() => void) | null;
+  let releaseSync: (() => void | Promise<void>) | null;
   try {
-    releaseSync = tryAcquireSync("manual");
+    releaseSync = await tryAcquireSync("manual");
   } catch {
     releaseSync = () => {};
   }
@@ -45,7 +45,7 @@ export const POST = handle("backup/restore", async (request: Request) => {
     );
   try {
     const result = applyBackup(Buffer.from(await file.arrayBuffer()), passphrase);
-    auditWorkspaceAction(workspaceId, "backup.restore", "restored");
+    await auditWorkspaceAction(workspaceId, "backup.restore", "restored");
     return NextResponse.json(result);
   } catch (e) {
     const code = domainMessage(e) ?? "restoreFailed";
@@ -53,6 +53,6 @@ export const POST = handle("backup/restore", async (request: Request) => {
     const status = code === "badPassphrase" ? 401 : code === "corruptRestore" ? 422 : 400;
     return NextResponse.json({ error: code }, { status });
   } finally {
-    releaseSync();
+    await releaseSync();
   }
 });

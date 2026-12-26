@@ -3,23 +3,27 @@ import "server-only";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings";
 import {
+  applyMerchantRulesToSyncRun,
+  applyRulesToSyncRun,
   countBatchCategories,
   flagBatchForReview,
-  getAccountNumbers,
+  getImportGlobalSetting,
+  hasImportWorkspaceSettingIn,
   insertFileImport,
+  listImportStatementAccounts,
+  listImportWorkspaces,
+  setImportGlobalSetting,
   storedForImport,
-} from "@/server/db/queries/transactions";
-import { applyMerchantRulesToSyncRun } from "@/server/db/queries/excluded-merchants";
-import { applyRulesToSyncRun } from "@/server/db/queries/rules";
+  type SqlClient,
+} from "@penny/db";
 import { isKeyLocked } from "@/server/lib/encryption";
 import { dataDir } from "@/server/lib/data-dir";
 import { validateDir } from "@/server/lib/legacy-export";
-import { getDb } from "@/server/db";
 import { upsertPendingFile } from "@/server/db/queries/imports";
-import { isBackendActive, getBackendMode } from "@/server/lib/backend-mode";
+import { requireV3Database } from "@/server/v3/db";
 import { enqueueJob } from "@/server/jobs/queue";
+import { parseBackendMode, type BackendMode } from "@/lib/backend-v2";
 import {
   IMPORT_EXTS,
   markDuplicates,
@@ -28,9 +32,38 @@ import {
   type ImportRow,
 } from "@/lib/file-import";
 import { IMPORT_LIMITS } from "@/lib/import/types";
+import { detectKind } from "@/server/lib/transfers";
+
+const GLOBAL_WORKSPACE = "1";
+
+async function backendModeForWorkspace(
+  workspaceId: number,
+  client: SqlClient,
+): Promise<BackendMode> {
+  const env = parseBackendMode(process.env.PENNY_BACKEND_V2);
+  if (env) return env;
+  const { getWorkspaceSetting } = await import("@penny/db");
+  const workspace = parseBackendMode(
+    await getWorkspaceSetting(client, String(workspaceId), "backend_v2"),
+  );
+  if (workspace) return workspace;
+  return (
+    parseBackendMode(await getImportGlobalSetting(client, GLOBAL_WORKSPACE, "backend_v2")) ?? "off"
+  );
+}
+
+async function backendIsActive(client: SqlClient): Promise<boolean> {
+  const env = parseBackendMode(process.env.PENNY_BACKEND_V2);
+  if (env) return env !== "off";
+  const global = parseBackendMode(
+    await getImportGlobalSetting(client, GLOBAL_WORKSPACE, "backend_v2"),
+  );
+  if (global === "shadow" || global === "on") return true;
+  return hasImportWorkspaceSettingIn(client, GLOBAL_WORKSPACE, "backend_v2", ["shadow", "on"]);
+}
 
 /** Dedupe against stored rows, insert, then the same merchant memory and rules a bank sync gets. Shared by /api/import and the folder scan. */
-export function saveStatementImport(
+export async function saveStatementImport(
   workspaceId: number,
   account: string,
   rows: ImportRow[],
@@ -38,12 +71,19 @@ export function saveStatementImport(
   source: "bank" | "card" = "bank",
   fileName: string | null = null,
   currency = "ILS",
+  client: SqlClient = requireV3Database(),
 ) {
   const dates = rows.map((r) => r.date).sort((a, b) => a.localeCompare(b));
-  const marked = markDuplicates(
-    rows,
-    storedForImport(workspaceId, account, dates[0], dates[dates.length - 1], source, currency),
-  );
+  const stored = dates.length
+    ? await storedForImport(client, String(workspaceId), {
+        account,
+        from: dates[0],
+        to: dates[dates.length - 1],
+        source,
+        currency,
+      })
+    : [];
+  const marked = markDuplicates(rows, stored);
   const fresh = marked.filter((r) => !r.duplicate);
   const duplicates = marked.length - fresh.length;
   if (dryRun || fresh.length === 0) {
@@ -56,19 +96,22 @@ export function saveStatementImport(
       needsReview: 0,
     };
   }
-  const { batchId, added } = insertFileImport(
-    workspaceId,
+  const { batchId, added } = await insertFileImport(client, String(workspaceId), {
     account,
-    fresh,
+    rows: fresh,
     source,
     fileName,
     currency,
-  );
-  applyMerchantRulesToSyncRun(workspaceId, batchId);
-  applyRulesToSyncRun(workspaceId, batchId);
+    kindFor: (description, amount, cardExplainsBill) =>
+      detectKind(description, source === "card" ? "isracard" : "hapoalim", amount, {
+        cardExplainsBill,
+      }),
+  });
+  await applyMerchantRulesToSyncRun(client, String(workspaceId), batchId);
+  await applyRulesToSyncRun(client, String(workspaceId), batchId);
   // Whatever the rules did not cover waits in the review queue instead of sitting invisible.
-  const needsReview = flagBatchForReview(workspaceId, batchId);
-  const { categorized } = countBatchCategories(workspaceId, batchId);
+  const needsReview = await flagBatchForReview(client, String(workspaceId), batchId);
+  const { categorized } = await countBatchCategories(client, String(workspaceId), batchId);
   return {
     ready: fresh.length,
     duplicates: duplicates + fresh.length - added,
@@ -181,10 +224,12 @@ const DEFAULT_ACCOUNT = "תיקיית ייבוא";
 const clampMinutes = (n: unknown) =>
   Number.isFinite(Number(n)) ? Math.min(60, Math.max(1, Math.round(Number(n)))) : 5;
 
-export function getFolderImportConfig(): FolderImportConfig {
+export async function getFolderImportConfig(
+  client: SqlClient = requireV3Database(),
+): Promise<FolderImportConfig> {
   let s: Partial<FolderImportConfig> = {};
   try {
-    s = JSON.parse(getGlobalSetting(KEY) ?? "{}");
+    s = JSON.parse((await getImportGlobalSetting(client, GLOBAL_WORKSPACE, KEY)) ?? "{}");
   } catch {
     // Unreadable stored value: start from the default.
   }
@@ -205,22 +250,28 @@ export function getFolderImportConfig(): FolderImportConfig {
 }
 
 /** After a restore: a folder path from someone else's backup is not trusted, so go back to the default. */
-export const resetFolderImportDir = () =>
-  save({ ...getFolderImportConfig(), dir: defaultImportDir() });
-
-function save(c: FolderImportConfig) {
-  const { defaultDir: _d, ...rest } = c;
-  setGlobalSetting(KEY, JSON.stringify(rest));
-  return getFolderImportConfig();
+export async function resetFolderImportDir(
+  client: SqlClient = requireV3Database(),
+): Promise<FolderImportConfig> {
+  return save({ ...(await getFolderImportConfig(client)), dir: defaultImportDir() }, client);
 }
 
-export function updateFolderImportConfig(patch: {
-  enabled?: boolean;
-  dir?: string;
-  account?: string;
-  minutes?: number;
-}) {
-  const c = getFolderImportConfig();
+async function save(c: FolderImportConfig, client: SqlClient): Promise<FolderImportConfig> {
+  const { defaultDir: _d, ...rest } = c;
+  await setImportGlobalSetting(client, GLOBAL_WORKSPACE, KEY, JSON.stringify(rest));
+  return getFolderImportConfig(client);
+}
+
+export async function updateFolderImportConfig(
+  patch: {
+    enabled?: boolean;
+    dir?: string;
+    account?: string;
+    minutes?: number;
+  },
+  client: SqlClient = requireV3Database(),
+): Promise<FolderImportConfig> {
+  const c = await getFolderImportConfig(client);
   if (patch.dir !== undefined) {
     c.dir = validateDir(patch.dir);
     fs.mkdirSync(c.dir, { recursive: true });
@@ -232,16 +283,10 @@ export function updateFolderImportConfig(patch: {
     c.enabled = patch.enabled === true;
     if (c.enabled) fs.mkdirSync(validateDir(c.dir), { recursive: true });
   }
-  const saved = save(c);
-  initFolderImportSchedule(); // interval may have changed
+  const saved = await save(c, client);
+  await initFolderImportSchedule(client); // interval may have changed
   return saved;
 }
-
-const allWorkspaces = () =>
-  getDb().prepare("SELECT id, name FROM workspaces ORDER BY id").all() as {
-    id: number;
-    name: string;
-  }[];
 
 let running = false;
 
@@ -249,24 +294,27 @@ let running = false;
  * One pass over the folder. `now` skips the two-scan stability wait (the "scan now" button).
  * Files go to imported/ or failed/ (+ .error.txt); nothing is deleted and nothing outside the folder is read.
  */
-export async function scanImportFolder(now = false): Promise<FolderImportConfig> {
-  if (running) return getFolderImportConfig();
+export async function scanImportFolder(
+  now = false,
+  client: SqlClient = requireV3Database(),
+): Promise<FolderImportConfig> {
+  if (running) return getFolderImportConfig(client);
   running = true;
   try {
-    const c = getFolderImportConfig();
-    if (isKeyLocked()) return save({ ...c, status: "locked", error: null });
+    const c = await getFolderImportConfig(client);
+    if (isKeyLocked()) return save({ ...c, status: "locked", error: null }, client);
     const dir = validateDir(c.dir);
     fs.mkdirSync(dir, { recursive: true });
     let prev: Seen = {};
     try {
-      prev = JSON.parse(getGlobalSetting(SEEN) ?? "{}");
+      prev = JSON.parse((await getImportGlobalSetting(client, GLOBAL_WORKSPACE, SEEN)) ?? "{}");
     } catch {
       // Unreadable stored value: start from the default.
     }
-    const workspaces = allWorkspaces();
+    const workspaces = await listImportWorkspaces(client, GLOBAL_WORKSPACE, { includeDemo: true });
     const workspaceId = workspaces[0].id;
     // One subfolder per known account, so a downloaded statement lands on the right account.
-    for (const a of getAccountNumbers(workspaceId))
+    for (const a of await listImportStatementAccounts(client, String(workspaceId)))
       fs.mkdirSync(path.join(dir, folderNameFor(a)), { recursive: true });
     const folders: { folder: string; account: string; prefix: string; ws: number }[] = [];
     // A workspace folder is laid out like the import folder itself: loose files, plus a subfolder per account.
@@ -317,7 +365,16 @@ export async function scanImportFolder(now = false): Promise<FolderImportConfig>
           if (rows.length === 0) throw new Error("noRows");
           if (rows.length > MAX_IMPORT_ROWS) throw new Error("tooMany");
           parsed = true;
-          const r = saveStatementImport(ws, account, rows, false, source, name);
+          const r = await saveStatementImport(
+            ws,
+            account,
+            rows,
+            false,
+            source,
+            name,
+            "ILS",
+            client,
+          );
           moveInto(folder, name, "imported");
           c.history.unshift({
             at,
@@ -338,19 +395,22 @@ export async function scanImportFolder(now = false): Promise<FolderImportConfig>
             try {
               const pendingPath = path.join(folder, name);
               const stat = fs.statSync(pendingPath);
-              upsertPendingFile({
-                workspaceId: ws,
-                path: pendingPath,
-                fileName: name,
-                fileSha256: crypto
-                  .createHash("sha256")
-                  .update(fs.readFileSync(pendingPath))
-                  .digest("hex"),
-                size: stat.size,
-                mtimeMs: Math.trunc(stat.mtimeMs),
-                detectedFormat: null,
-                reasonCode: msg.slice(0, 40),
-              });
+              await upsertPendingFile(
+                {
+                  workspaceId: ws,
+                  path: pendingPath,
+                  fileName: name,
+                  fileSha256: crypto
+                    .createHash("sha256")
+                    .update(fs.readFileSync(pendingPath))
+                    .digest("hex"),
+                  size: stat.size,
+                  mtimeMs: Math.trunc(stat.mtimeMs),
+                  detectedFormat: null,
+                  reasonCode: msg.slice(0, 40),
+                },
+                client,
+              );
               c.history.unshift({ at, file: label, added: 0, duplicates: 0, error: "pending" });
               delete picked.seen[name];
               continue;
@@ -369,21 +429,27 @@ export async function scanImportFolder(now = false): Promise<FolderImportConfig>
       }
       for (const [k, v] of Object.entries(picked.seen)) seen[prefix + k] = v;
     }
-    setGlobalSetting(SEEN, JSON.stringify(seen));
-    return save({
-      ...c,
-      history: c.history.slice(0, 20),
-      lastScanAt: new Date().toISOString(),
-      status: "ok",
-      error: null,
-    });
+    await setImportGlobalSetting(client, GLOBAL_WORKSPACE, SEEN, JSON.stringify(seen));
+    return save(
+      {
+        ...c,
+        history: c.history.slice(0, 20),
+        lastScanAt: new Date().toISOString(),
+        status: "ok",
+        error: null,
+      },
+      client,
+    );
   } catch (e) {
-    return save({
-      ...getFolderImportConfig(),
-      lastScanAt: new Date().toISOString(),
-      status: "error",
-      error: e instanceof Error ? e.message.slice(0, 200) : "failed",
-    });
+    return save(
+      {
+        ...(await getFolderImportConfig(client)),
+        lastScanAt: new Date().toISOString(),
+        status: "error",
+        error: e instanceof Error ? e.message.slice(0, 200) : "failed",
+      },
+      client,
+    );
   } finally {
     running = false;
   }
@@ -394,39 +460,44 @@ declare global {
 }
 
 /** Every `minutes` (1–60, default 5) while enabled; a scan still running makes the next tick a no-op. */
-export function initFolderImportSchedule() {
+export async function initFolderImportSchedule(
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
   if (globalThis.__folderImportTimer) clearInterval(globalThis.__folderImportTimer);
   globalThis.__folderImportTimer = undefined;
   let c: FolderImportConfig;
   try {
-    c = getFolderImportConfig();
+    c = await getFolderImportConfig(client);
   } catch (e) {
     console.error("[folder-import] init failed:", e instanceof Error ? e.message : e);
     return;
   }
   if (!c.enabled) return;
   const tick = () => {
-    try {
-      if (isBackendActive()) {
-        // Durable mode: the scheduler owns the scan; enqueue one low-priority job per workspace.
-        const bucket = Math.floor(Date.now() / (c.minutes * 60_000));
-        const workspaces = (
-          getDb().prepare("SELECT id FROM workspaces ORDER BY id").all() as { id: number }[]
-        ).filter((workspace) => getBackendMode(workspace.id) !== "off");
-        for (const workspace of workspaces) {
-          enqueueJob({
-            workspaceId: workspace.id,
-            type: "folder.scan",
-            idempotencyKey: `folder.scan:${workspace.id}:${bucket}`,
-            payload: { workspaceId: workspace.id, bucket: String(bucket) },
+    void (async () => {
+      try {
+        if (await backendIsActive(client)) {
+          // Durable mode: the scheduler owns the scan; enqueue one low-priority job per workspace.
+          const bucket = Math.floor(Date.now() / (c.minutes * 60_000));
+          const workspaces = await listImportWorkspaces(client, GLOBAL_WORKSPACE, {
+            includeDemo: true,
           });
+          for (const workspace of workspaces) {
+            if ((await backendModeForWorkspace(workspace.id, client)) === "off") continue;
+            enqueueJob({
+              workspaceId: workspace.id,
+              type: "folder.scan",
+              idempotencyKey: `folder.scan:${workspace.id}:${bucket}`,
+              payload: { workspaceId: workspace.id, bucket: String(bucket) },
+            });
+          }
+          return;
         }
-        return;
+        await scanImportFolder(false, client);
+      } catch (e) {
+        console.error("[folder-import] scan failed:", e);
       }
-      void scanImportFolder().catch((e) => console.error("[folder-import] scan failed:", e));
-    } catch (e) {
-      console.error("[folder-import] scan failed:", e);
-    }
+    })();
   };
   globalThis.__folderImportTimer = setInterval(tick, c.minutes * 60_000);
   globalThis.__folderImportTimer.unref?.();

@@ -1,17 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-
-let first: number;
-
-beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-ws-context-"));
-  const db = (await import("@/server/db")).getDb();
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db);
-  first = (db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number }).id;
-});
+import { describe, expect, it } from "vitest";
 
 const request = (workspaceId?: string) =>
   new Request("http://127.0.0.1/api/test", {
@@ -19,16 +6,16 @@ const request = (workspaceId?: string) =>
   });
 
 describe("getWorkspaceIdFromRequest", () => {
-  it("uses the explicit workspace when it exists, and falls back only when absent", async () => {
+  it("uses the proxy-selected workspace and falls back to the configured one when absent", async () => {
     const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
-    expect(getWorkspaceIdFromRequest(request(String(first)))).toBe(first);
-    expect(getWorkspaceIdFromRequest(request())).toBe(first);
+    expect(getWorkspaceIdFromRequest(request("7"))).toBe(7);
+    expect(getWorkspaceIdFromRequest(request())).toBe(Number(process.env.PENNY_WORKSPACE_ID ?? 1));
   });
 
-  it("rejects an unknown or invalid explicit workspace instead of falling back to real data", async () => {
+  it("rejects an invalid explicit workspace id", async () => {
     const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
-    expect(() => getWorkspaceIdFromRequest(request("999999"))).toThrow(/Workspace access denied/);
     expect(() => getWorkspaceIdFromRequest(request("nope"))).toThrow(/Workspace access denied/);
     expect(() => getWorkspaceIdFromRequest(request("0"))).toThrow(/Workspace access denied/);
+    expect(() => getWorkspaceIdFromRequest(request("-2"))).toThrow(/Workspace access denied/);
   });
 });

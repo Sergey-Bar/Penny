@@ -57,8 +57,8 @@ export const POST = handle("sync", async (request: Request) => {
   // Per-credential syncs can run in parallel across different providers; full syncs stay exclusive.
   const releaseSync =
     filterCredentialId != null
-      ? tryAcquireCredentialSync(filterCredentialId, "manual")
-      : tryAcquireSync("manual");
+      ? await tryAcquireCredentialSync(filterCredentialId, "manual")
+      : await tryAcquireSync("manual");
   if (!releaseSync) {
     return NextResponse.json(
       { error: "sync-running", message: "A sync is already running. Wait for it to finish." },
@@ -95,8 +95,8 @@ export const POST = handle("sync", async (request: Request) => {
       });
 
       const headerPathTracking = headerPresent;
-      if (headerPathTracking) markSyncStart("manual");
       try {
+        if (headerPathTracking) markSyncStart("manual");
         const summaries: WorkspaceSummary[] = [];
         if (headerPresent) {
           const workspaceId = getWorkspaceIdFromRequest(request);
@@ -166,8 +166,11 @@ export const POST = handle("sync", async (request: Request) => {
           error instanceof Error ? redact(error.message) : "An unexpected error occurred";
         send("error", { message });
       } finally {
-        if (headerPathTracking) markSyncEnd();
-        releaseSync();
+        try {
+          if (headerPathTracking) markSyncEnd();
+        } finally {
+          await releaseSync();
+        }
       }
 
       controller.close();

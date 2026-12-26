@@ -1,5 +1,6 @@
 import "server-only";
 import { pennyEnv } from "@/lib/legacy-names";
+import { resolveEngineChoice } from "./engines";
 
 const FORK_PROVIDERS = new Set(["isracard", "max"]);
 
@@ -26,6 +27,26 @@ export function needsSiteIsolationDisabled(provider: string): boolean {
 export function usesScraperFork(
   provider: string,
   env: Record<string, string | undefined> = process.env,
+  preferenceEngine?: string | null,
 ): boolean {
+  if (preferenceEngine) return preferenceEngine === "sergienko4-israeli-bank-scrapers";
   return pennyEnv("SCRAPER_FORK", env) === "1" && FORK_PROVIDERS.has(provider);
+}
+
+/**
+ * Per-account engine resolution. The stored preference wins; the old `SCRAPER_FORK` environment
+ * flag is only a migration fallback and the registry default applies otherwise.
+ */
+export function selectedScraperEngine(
+  provider: string,
+  options: {
+    env?: Record<string, string | undefined>;
+    preference?: {
+      provider: string;
+      chosenEngine: string;
+      fallbackOrder?: readonly string[];
+    } | null;
+  } = {},
+): ReturnType<typeof resolveEngineChoice> {
+  return resolveEngineChoice(provider, options);
 }

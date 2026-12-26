@@ -1,14 +1,30 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import fs from "fs";
 import os from "os";
 import path from "path";
-import fs from "fs";
 import { goalReachMonth } from "@/lib/plan";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 let plan: typeof import("@/app/api/plan/route");
+let db: TestDatabase;
+
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-goals-"));
+  db = await createTestDatabase("penny_custom_goals");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   plan = await import("@/app/api/plan/route");
 });
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
 const post = (item: Record<string, unknown>) =>
   plan.POST(
     new Request("http://x/api/plan", {

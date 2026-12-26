@@ -13,20 +13,31 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const problems = [];
 
 const context = read("src/server/lib/workspace-context.ts");
-if (!context.includes("accessEnabled"))
-  problems.push("workspace-context.ts must resolve membership when user access is enabled");
-if (!/FORBIDDEN|403/.test(context))
-  problems.push("workspace-context.ts must refuse a foreign workspace header");
-if (!/Number\.isInteger|parseInt|parseWorkspaceId/.test(context))
+if (!context.includes("x-workspace-id"))
+  problems.push("workspace-context.ts must read the proxy-validated workspace header");
+if (!/Workspace access denied|FORBIDDEN|403/.test(context))
+  problems.push("workspace-context.ts must refuse an invalid workspace header");
+if (!/Number\.isSafeInteger|Number\.isInteger|parseInt|parseWorkspaceId/.test(context))
   problems.push("workspace-context.ts must parse and reject a non-numeric workspace header");
+const proxyAuth = read("src/server/v3/auth/proxy-auth.ts");
+if (!proxyAuth.includes("platformMembershipRole") || !proxyAuth.includes("workspace-access-denied"))
+  problems.push("proxy-auth.ts must validate workspace membership before forwarding the header");
 
 const roles = read("src/server/v3/http/route-roles.ts");
 const policy = JSON.parse(read("tests/fixtures/route-policy.json"));
 // Routes that are intentionally not tied to one household workspace (operational metrics and the
 // server-wide push configuration). Everything else must be scoped to a workspace.
+// Companion routes use an Ed25519 device signature and resolve the workspace from the device token,
+// not from a browser session cookie or x-workspace-id header.
+const COMPANION_NATIVE = new Set([
+  "/api/v3/companion/pair",
+  "/api/v3/companion/token",
+  "/api/v3/companion/snapshot",
+]);
 const NON_WORKSPACE = new Set(["/api/v3/metrics", "/api/v3/push/config"]);
 for (const [route, entry] of Object.entries(policy)) {
   if (!route.startsWith("/api/v3/")) continue;
+  if (COMPANION_NATIVE.has(route)) continue;
   if (!entry || typeof entry !== "object") continue;
   if (!/["']admin["']/.test(roles) || !roles.includes(route.replace(/\[[^\]]+\]/g, "[id]")))
     problems.push(`route-roles.ts has no role rule for ${route}`);
@@ -49,6 +60,7 @@ walk("src/app/api/v3");
 for (const file of v3Routes) {
   const rel = file.replace("src/app", "");
   const route = rel.replace(/\/route\.ts$/, "");
+  if (COMPANION_NATIVE.has(route)) continue;
   if (!roles.includes(route)) problems.push(`v3 route ${route} has no role rule in route-roles.ts`);
 }
 

@@ -35,7 +35,7 @@ export const POST = handle("backup", async (request: Request) => {
   if (refused) return refused;
   try {
     const { bytes, fileName } = createBackup(passphrase);
-    auditWorkspaceAction(workspaceId, "backup.create", fileName);
+    await auditWorkspaceAction(workspaceId, "backup.create", fileName);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": "application/octet-stream",

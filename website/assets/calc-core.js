@@ -158,54 +158,143 @@ export function compute(id, v, lang = "he") {
       };
     }
     case "rights": {
-      const rows = [];
-      if (v.income < 12_000)
-        rows.push([
-          locale === "fr" ? "Prime de travail" : he ? "מענק עבודה" : "Work grant",
-          he
-            ? "בדקו זכאות לפי הכנסה ומצב משפחתי."
-            : "Check eligibility by income and family status.",
-        ]);
-      if (v.children > 0)
-        rows.push([
-          locale === "fr" ? "Épargne enfants" : he ? "חיסכון לילדים" : "Child savings",
-          locale === "fr" ? "Vérifiez le compte et le dépôt correspondant." : he ? "בדקו את החשבון וחברו את ההפקדה." : "Check the account and the matching deposit.",
-        ]);
-      if (v.reserve > 0)
-        rows.push([
-          locale === "fr" ? "Indemnité de réserve" : he ? "תשלום מילואים" : "Reserve pay",
-          locale === "fr" ? "Déclarez les jours de réserve à l’employeur." : he ? "הגישו דיווח ימי מילואים למעסיק." : "Report the reserve days to the employer.",
-        ]);
-      if (v.rent > 0)
-        rows.push([
-          locale === "fr" ? "Remise d’arnona" : he ? "הנחת ארנונה" : "Arnona discount",
-          locale === "fr" ? "Vérifiez les remises auprès de la municipalité." : he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
-        ]);
-      const first = rows[0] ?? [
-        locale === "fr" ? "Aucun droit manifeste" : he ? "אין זכות בולטת" : "No obvious right",
-        locale === "fr" ? "Saisissez le revenu, les enfants ou les jours de réserve." : he ? "הזינו הכנסה, ילדים או מילואים." : "Enter income, children or reserve days.",
-      ];
-      return { primary: "right", rows: { right: first[0], action: first[1] } };
+      const fmt = (n) => new Intl.NumberFormat(he ? "he-IL" : "en-US").format(Math.round(n));
+      const candidates = [];
+      const missing = [];
+      const note = he ? "בדיקה ראשונית, לא קביעה" : "pre-check only, not a determination";
+      if (v.children > 0) {
+        candidates.push({
+          rank: 1,
+          title: he ? "קצבת ילדים" : "Child allowance",
+          action: he ? "בדקו שהקצבה החודשית מגיעה ותעודות הלידה קיימות." : "Check that the monthly allowance arrives and birth certificates are on file.",
+          estimate: `${fmt(v.children * 150)}–${fmt(v.children * 200)} ₪ ${he ? "לחודש" : "per month"}`,
+        });
+      }
+      if (v.age >= 62) {
+        candidates.push({
+          rank: 2,
+          title: he ? "קצבת זקנה" : "Old-age pension",
+          action: he ? "בדקו את תקופת הביטוח מול ביטוח לאומי." : "Check the contribution period with the National Insurance Institute.",
+          estimate: he ? "לא ניתן להעריך מהנתונים" : "Cannot estimate from these facts",
+        });
+      } else if (!v.age) {
+        missing.push(he ? "גיל" : "age");
+      }
+      if (v.income > 0 && v.income <= 6500) {
+        candidates.push({
+          rank: 1,
+          title: he ? "הבטחת הכנסה" : "Income support",
+          action: he ? "בדקו זכאות והכנסות נוספות בבית." : "Check eligibility and other household income.",
+          estimate: `0–4,000 ₪ ${he ? "לחודש" : "per month"}`,
+        });
+      } else if (v.income > 0 && v.income < 12000) {
+        candidates.push({
+          rank: 3,
+          title: he ? "מענק עבודה" : "Work grant",
+          action: he ? "בדקו זכאות לפי הכנסה ומצב משפחתי." : "Check eligibility by income and family status.",
+          estimate: he ? "לא ניתן להעריך מהנתונים" : "Cannot estimate from these facts",
+        });
+      }
+      if (v.reserve > 0) {
+        candidates.push({
+          rank: 1,
+          title: he ? "תגמולי מילואים" : "Reserve duty pay",
+          action: he ? "השוו ימי מילואים לתשלום בפועל והגישו דיווח." : "Compare reserve days with the amount paid and report the days.",
+          estimate: `${fmt(v.reserve * 250)}–${fmt(v.reserve * 1200)} ₪`,
+        });
+      } else {
+        missing.push(he ? "ימי מילואים" : "reserve days");
+      }
+      if (v.rent > 0 && v.income <= 14000) {
+        candidates.push({
+          rank: 2,
+          title: he ? "סיוע בשכר דירה" : "Rent assistance",
+          action: he ? "בדקו זכאות לפי יישוב והכנסה." : "Check eligibility by locality and income.",
+          estimate: `0–${fmt(v.rent * 0.3)} ₪ ${he ? "לחודש" : "per month"}`,
+        });
+      }
+      if (v.arnona > 0) {
+        candidates.push({
+          rank: 3,
+          title: he ? "הנחה בארנונה" : "Arnona discount",
+          action: he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
+          estimate: `${fmt(v.arnona * 0.05)}–${fmt(v.arnona * 0.3)} ₪ ${he ? "לחודש" : "per month"}`,
+        });
+      } else {
+        missing.push(he ? "ארנונה" : "arnona");
+      }
+      if (v.taxPoints > 0) {
+        candidates.push({
+          rank: 2,
+          title: he ? "נקודות זיכוי והחזר מס" : "Credit points and tax refund",
+          action: he ? "בדקו תלושי שכר וטופס 106." : "Check payslips and Form 106.",
+          estimate: `${fmt(v.taxPoints * 242 * 12)} ₪ ${he ? "לשנה" : "per year"}`,
+        });
+      } else {
+        missing.push(he ? "נקודות זיכוי" : "credit points");
+      }
+      if (v.donations >= 180) {
+        candidates.push({
+          rank: 4,
+          title: he ? "תרומות לפי סעיף 46" : "Section 46 donations",
+          action: he ? "שמרו קבלות והגישו בדוח השנתי." : "Keep receipts and report them in the annual return.",
+          estimate: he ? "לא ניתן להעריך מהנתונים" : "Cannot estimate from these facts",
+        });
+      }
+      candidates.sort((a, b) => a.rank - b.rank);
+      const top = candidates[0];
+      const missingText =
+        [...new Set(missing)].slice(0, 4).join(", ") || (he ? "אין פער מידע לבדיקה" : "No missing facts for this pre-check");
+      return {
+        primary: "right",
+        rows: {
+          right: top ? top.title : he ? "לא נמצאה זכות בולטת" : "No obvious right",
+          action: top
+            ? `${top.action} (${note})`
+            : he
+              ? "הזינו הכנסה, ילדים, גיל ורכיבי הוצאה כדי לבדוק (בדיקה ראשונית, לא קביעה)."
+              : "Enter income, children, age and cost components to run the pre-check (not a determination).",
+          estimate: top ? top.estimate : he ? "לא ניתן להעריך" : "Cannot estimate",
+          missing: missingText,
+        },
+      };
     }
     case "bankFees":
       return {
         primary: "saving",
         rows: { saving: Math.max(0, (v.paid - v.basic) * 12), paid: v.paid * 12 },
       };
-    case "insurance":
+    case "insurance": {
+      const stateCovered = [he ? "סל הבריאות נספר ראשון" : "Statutory health basket counted first"];
+      if (v.hmoSupplemental) stateCovered.push(he ? "ביטוח משלים של קופת החולים" : "HMO supplemental cover");
+      if (v.employerDisability) stateCovered.push(he ? "כיסוי נכות של המעסיק" : "Employer disability cover");
+      if (v.pensionLife) stateCovered.push(he ? "כיסוי חיים בפנסיה" : "Pension life cover");
+      const gaps = [];
+      if (v.dependants > 0 && !v.pensionLife) gaps.push(he ? "ביטוח חיים" : "Term life");
+      if (v.income > 0 && !v.employerDisability) gaps.push(he ? "אובדן כושר עבודה" : "Disability income");
+      if (v.home) gaps.push(he ? "ביטוח מבנה" : "Home structure");
+      if (v.car) gaps.push(he ? "ביטוח חובה לרכב" : "Compulsory car cover");
       return {
         primary: "saving",
         rows: {
           saving: v.duplicates * v.premium * 12,
-          action: he
-            ? v.duplicates > 0
-              ? "בדקו אם שני הכיסויים נדרשים; בקשו מסלול אחד."
-              : "אין כפילות שזוהתה."
-            : v.duplicates > 0
-              ? "Check whether both covers are needed; ask for one."
-              : "No duplicate detected.",
+          action:
+            v.duplicates > 0
+              ? he
+                ? "בדקו אם שני הכיסויים נדרשים; בקשו מסלול אחד."
+                : "Check whether both covers are needed; ask for one."
+              : he
+                ? "אין כפילות שזוהתה; הכיסוי הציבורי נספר לפני כל פער."
+                : "No duplicate detected; public cover was counted before any gap.",
+          stateCovered: stateCovered.join(" · "),
+          gaps: gaps.length
+            ? gaps.join(", ")
+            : he
+              ? "אין פער שזוהה מהנתונים"
+              : "No gap identified from these facts",
         },
       };
+    }
     case "lostMoney":
       return {
         primary: "where",
@@ -504,11 +593,92 @@ export function compute(id, v, lang = "he") {
         rows: { benefit: market - discounted, discounted, market },
       };
     }
-    case "reserve":
+    case "reserve": {
+      const lostWages = v.salary > 0 ? (v.salary / Math.max(1, v.workDays || 22)) * v.days : 0;
+      const gross = v.days * v.daily;
+      const gap = Math.max(0, lostWages - gross);
+      const missing = Math.max(0, lostWages - gross - (v.employerPaid || 0));
       return {
         primary: "gross",
-        rows: { gross: v.days * v.daily, perDay: v.daily },
+        rows: { gross, lostWages, gap, missing },
       };
+    }
+    case "pensionFees": {
+      const months = Math.max(0, Math.round(v.years * 12));
+      const project = (fee) => {
+        const netR = monthlyRate(Math.max(-50, v.ret - fee));
+        let bal = v.balance;
+        let fees = 0;
+        for (let m = 0; m < months; m++) {
+          const charged = bal * (fee / 100) / 12;
+          fees += charged;
+          bal = (bal - charged) * (1 + netR) + v.monthly;
+        }
+        return { bal, fees };
+      };
+      const current = project(v.feeNow);
+      const candidate = project(v.feeNew);
+      return {
+        primary: "gap",
+        rows: {
+          gap: candidate.bal - current.bal,
+          current: current.bal,
+          candidate: candidate.bal,
+          feeDifference: current.fees - candidate.fees,
+          years: v.years,
+        },
+      };
+    }
+    case "twoHouseholds": {
+      const total = Math.max(0, v.incomeA) + Math.max(0, v.incomeB);
+      const shareA = total > 0 ? Math.max(0, v.incomeA) / total : 0.5;
+      const shareB = 1 - shareA;
+      const splitA = v.shared * shareA;
+      const splitB = v.shared * shareB;
+      const childShareA = v.childCosts * shareA;
+      const childShareB = v.childCosts * shareB;
+      const costA = v.costsA + splitA + childShareA;
+      const costB = v.costsB + splitB + childShareB;
+      return {
+        primary: "homeA",
+        rows: {
+          homeA: v.incomeA - costA,
+          homeB: v.incomeB - costB,
+          splitA,
+          splitB,
+          childShareA,
+          childShareB,
+          monthsCushionA: costA > 0 ? v.cushionA / costA : 0,
+          monthsCushionB: costB > 0 ? v.cushionB / costB : 0,
+        },
+      };
+    }
+    case "careCost": {
+      const monthlyHours = (v.hours * 52) / 12;
+      const cost = monthlyHours * v.rate + v.extra;
+      const net = cost - v.allowance;
+      return {
+        primary: "net",
+        rows: {
+          cost,
+          allowance: v.allowance,
+          net,
+          covered: net > 0 ? v.savings / net : 0,
+        },
+      };
+    }
+    case "pensionerCalendar": {
+      const monthly = v.pension + v.allowance + v.rent + v.other;
+      return {
+        primary: "monthly",
+        rows: {
+          monthly,
+          annual: monthly * 12 + v.once,
+          annualNet: (monthly - v.expenses) * 12 + v.once,
+          monthlyAfterExpenses: monthly - v.expenses,
+        },
+      };
+    }
     case "vacation": {
       const monthly = Math.max(0, (v.cost - v.saved) / Math.max(1, v.months));
       return { primary: "monthly", rows: { monthly, total: v.cost } };

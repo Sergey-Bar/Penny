@@ -76,9 +76,17 @@ export function dueRun(time: string | string[], state: ScheduleState, now = new 
 }
 
 /** Resolves with `fallback()` if `work` has not settled within `ms`. The work itself is not cancelled. */
-export function withDeadline<T>(work: Promise<T>, ms: number, fallback: () => T): Promise<T> {
+export function withDeadline<T>(
+  work: Promise<T>,
+  ms: number,
+  fallback: () => T,
+  onTimeout?: () => void,
+): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => resolve(fallback()), ms);
+    const timer = setTimeout(() => {
+      onTimeout?.();
+      resolve(fallback());
+    }, ms);
     work.then(
       (value) => {
         clearTimeout(timer);

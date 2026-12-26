@@ -1,22 +1,17 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import {
-  updateTransactionCategory,
+  approveTransaction,
+  changeTransactionCategory,
+  getAppSettings,
+  rejectTransactionSuggestion,
   setTransactionKind,
   setTransactionNeedsReview,
-  getTransactionContext,
-  rejectTransactionSuggestion,
-  setTransactionTags,
-  setTransactionOwner,
-} from "@/server/db/queries/transactions";
-import { getAppSettings } from "@/server/db/queries/settings";
+  updateTransactionMetadata,
+} from "@penny/db";
 import { isValidOwner, normalizeTag } from "@/lib/tags";
-import { recordMerchantCategory } from "@/server/lib/merchant-memory";
-import { recordCorrection } from "@/server/db/queries/category-corrections";
-import { getAllCategories } from "@/server/db/queries/categories";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { getDb } from "@/server/db";
-import { writeAudit } from "@/server/audit/audit";
+import { requireV3Database } from "@/server/v3/db";
 
 export const PUT = handle(
   "transactions/[id]",
@@ -29,52 +24,20 @@ export const PUT = handle(
       return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
     }
 
-    const category = getAllCategories(workspaceId).find((c) => c.id === body.categoryId);
-    if (!category) return NextResponse.json({ error: "Unknown category" }, { status: 400 });
-
     const numericId = Number(id);
-
-    const before = getTransactionContext(workspaceId, numericId);
-    updateTransactionCategory(workspaceId, numericId, body.categoryId, "user");
-    setTransactionNeedsReview(workspaceId, numericId, false);
-    writeAudit({
-      workspaceId,
-      actor: "user",
-      action: "transaction.category.update",
-      entityType: "transactions",
-      entityId: String(numericId),
-      before: { categoryId: before?.categoryId ?? null },
-      after: { categoryId: body.categoryId },
-    });
-
-    if (before && (before.kind === "expense" || before.kind === "income")) {
-      if (category.kind === "expense" || category.kind === "income") {
-        recordMerchantCategory(
-          workspaceId,
-          before.description,
-          body.categoryId,
-          category.kind,
-          "user",
-        );
-
-        // If the user just overrode an AI-set category, log it as a correction
-        // so the categorizer learns not to repeat the mistake on similar merchants.
-        if (
-          before.categorySource === "ai" &&
-          before.categoryId != null &&
-          before.categoryId !== body.categoryId
-        ) {
-          recordCorrection(
-            workspaceId,
-            before.description,
-            before.categoryId,
-            body.categoryId,
-            category.kind,
-          );
-        }
-      }
+    const client = requireV3Database();
+    const result = await changeTransactionCategory(
+      client,
+      String(workspaceId),
+      numericId,
+      body.categoryId,
+    );
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error ?? "Invalid category" },
+        { status: result.status ?? 400 },
+      );
     }
-
     return NextResponse.json({ success: true });
   },
 );
@@ -106,8 +69,11 @@ export const PATCH = handle(
         }
         tags = [...new Set(clean as string[])];
       }
+      const client = requireV3Database();
       if (body.owner !== undefined && body.owner !== null) {
-        const memberIds = getAppSettings(workspaceId).household.members.map((m) => m.id);
+        const memberIds = (await getAppSettings(client, String(workspaceId))).household.members.map(
+          (m) => m.id,
+        );
         if (!isValidOwner(body.owner, memberIds)) {
           return NextResponse.json(
             { error: "owner must be a household member or shared" },
@@ -115,36 +81,10 @@ export const PATCH = handle(
           );
         }
       }
-      const readMeta = () => ({
-        owner:
-          (
-            getDb()
-              .prepare("SELECT owner FROM transactions WHERE workspace_id = ? AND id = ?")
-              .get(workspaceId, numericId) as { owner: string | null } | undefined
-          )?.owner ?? null,
-        tags: (
-          getDb()
-            .prepare(
-              "SELECT tag FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? ORDER BY tag",
-            )
-            .all(workspaceId, numericId) as { tag: string }[]
-        ).map((row) => row.tag),
-      });
-      const beforeMeta = readMeta();
-      const found =
-        (tags === undefined || setTransactionTags(workspaceId, numericId, tags)) &&
-        (body.owner === undefined ||
-          setTransactionOwner(workspaceId, numericId, body.owner as string | null));
-      const afterMeta = readMeta();
-      writeAudit({
-        workspaceId,
-        actor: "user",
-        action: "transaction.metadata.update",
-        entityType: "transactions",
-        entityId: String(numericId),
-        before: beforeMeta,
-        after: afterMeta,
-      });
+      const input: { tags?: string[]; owner?: string | null } = {};
+      if (tags !== undefined) input.tags = tags;
+      if (body.owner !== undefined) input.owner = body.owner as string | null;
+      const found = await updateTransactionMetadata(client, String(workspaceId), numericId, input);
       return found
         ? NextResponse.json({ success: true })
         : NextResponse.json({ error: "not found" }, { status: 404 });
@@ -152,54 +92,27 @@ export const PATCH = handle(
 
     // Reject a suggestion: clear the proposed category and take the row out of the inbox.
     if (body.reject === true) {
-      const before = getTransactionContext(workspaceId, numericId);
-      if (!before) return NextResponse.json({ error: "not found" }, { status: 404 });
-      if (!rejectTransactionSuggestion(workspaceId, numericId)) {
+      const client = requireV3Database();
+      const result = await rejectTransactionSuggestion(client, String(workspaceId), numericId);
+      if (result === "not-found") return NextResponse.json({ error: "not found" }, { status: 404 });
+      if (result === "not-in-review") {
         return NextResponse.json({ error: "not in review" }, { status: 409 });
       }
-      writeAudit({
-        workspaceId,
-        actor: "user",
-        action: "transaction.category.reject",
-        entityType: "transactions",
-        entityId: String(numericId),
-        before: {
-          categoryId: before.categoryId,
-          categoryOrigin: before.categoryOrigin ?? null,
-          categoryConfidence: before.categoryConfidence ?? null,
-        },
-        after: { categoryId: null },
-      });
       return NextResponse.json({ success: true });
     }
 
     // Undo for an approve: puts the row back in the review inbox (merchant memory stays).
     if (body.approve === false) {
-      if (!getTransactionContext(workspaceId, numericId)) {
-        return NextResponse.json({ error: "not found" }, { status: 404 });
-      }
-      setTransactionNeedsReview(workspaceId, numericId, true);
+      const client = requireV3Database();
+      const found = await setTransactionNeedsReview(client, String(workspaceId), numericId, true);
+      if (!found) return NextResponse.json({ error: "not found" }, { status: 404 });
       return NextResponse.json({ success: true });
     }
 
     if (body.approve === true) {
-      const ctx = getTransactionContext(workspaceId, numericId);
-      if (!ctx) {
-        return NextResponse.json({ error: "not found" }, { status: 404 });
-      }
-      setTransactionNeedsReview(workspaceId, numericId, false);
-      if (ctx.categoryId != null && (ctx.kind === "expense" || ctx.kind === "income")) {
-        const category = getAllCategories(workspaceId).find((c) => c.id === ctx.categoryId);
-        if (category && (category.kind === "expense" || category.kind === "income")) {
-          recordMerchantCategory(
-            workspaceId,
-            ctx.description,
-            ctx.categoryId,
-            category.kind,
-            "approved-ai",
-          );
-        }
-      }
+      const client = requireV3Database();
+      const found = await approveTransaction(client, String(workspaceId), numericId);
+      if (!found) return NextResponse.json({ error: "not found" }, { status: 404 });
       return NextResponse.json({ success: true });
     }
 
@@ -210,19 +123,8 @@ export const PATCH = handle(
       );
     }
 
-    const kindBefore = getTransactionContext(workspaceId, numericId);
-    setTransactionKind(workspaceId, numericId, body.kind);
-    if (kindBefore) {
-      writeAudit({
-        workspaceId,
-        actor: "user",
-        action: "transaction.kind.update",
-        entityType: "transactions",
-        entityId: String(numericId),
-        before: { kind: kindBefore.kind },
-        after: { kind: body.kind },
-      });
-    }
+    const client = requireV3Database();
+    await setTransactionKind(client, String(workspaceId), numericId, body.kind);
 
     return NextResponse.json({ success: true });
   },

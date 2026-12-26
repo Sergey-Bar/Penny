@@ -15,6 +15,7 @@ import { dirFor, isLocale, defaultLocale } from "@/i18n/routing";
 import { PRIVACY_COOKIE } from "@/lib/privacy";
 import "./globals.css";
 import "@/components/dashboard/studio.css";
+import "@/components/dashboard/glass.css";
 import "./a11y.css";
 import { A11yProvider } from "@/components/a11y/a11y-menu";
 
@@ -51,8 +52,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9eef8" },
-    { media: "(prefers-color-scheme: dark)", color: "#05070d" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f4f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1216" },
   ],
   viewportFit: "cover",
 };
@@ -66,11 +67,11 @@ export default async function RootLayout({
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const messages = await getMessages();
   const dir = dirFor(locale);
-  // Set by the sidebar's collapse button. Open, with its labels, until someone collapses it: icons alone
-  // leave a new user guessing; a saved choice either way is kept.
+  // Both side bars remember being opened or folded. The menu starts folded to its icons.
   const jar = await cookies();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const sidebarOpen = jar.get("sidebar_state")?.value !== "false";
+  const sidebarOpen = jar.get("sidebar_state")?.value === "true";
+  const rail = jar.get("side_rail")?.value;
   return (
     <html
       lang={locale}
@@ -111,7 +112,9 @@ export default async function RootLayout({
                   <TooltipProvider>
                     <A11yProvider>
                       <SidebarRoot defaultOpen={sidebarOpen}>
-                        <PersistentShell>{children}</PersistentShell>
+                        <PersistentShell rail={rail === "open" ? "open" : "closed"}>
+                          {children}
+                        </PersistentShell>
                       </SidebarRoot>
                     </A11yProvider>
                     <Toaster />

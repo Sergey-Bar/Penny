@@ -23,7 +23,6 @@ import {
 } from "@/lib/household";
 
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 const chip =
   "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring";
 
@@ -116,7 +115,6 @@ export function HouseholdStep({
       }}
     >
       <header className="space-y-2">
-        <div className={eyebrow}>{tOn("stepHousehold")}</div>
         <h1 className={title}>{t("title")}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{t("body")}</p>
       </header>

@@ -31,20 +31,20 @@ export const POST = handle("pip/chat", async (request: Request) => {
   const body = await readValidatedJson(request, schema);
   const locale = localeOf(body.locale);
   const profile = profileFromRequest(request, workspaceId);
-  const existing = body.threadId ? getThread(workspaceId, body.threadId) : null;
+  const existing = body.threadId ? await getThread(workspaceId, body.threadId) : null;
   if (body.threadId && !existing) throw new ApiError("Thread not found", 404, "thread_not_found");
   const thread =
     existing ??
-    createThread({
+    (await createThread({
       workspaceId,
       profileId: profile?.id ?? null,
       locale,
       title: body.message.slice(0, 80),
-    });
-  const history = listMessages(workspaceId, thread.id, 20)
+    }));
+  const history = (await listMessages(workspaceId, thread.id, 20))
     .filter((message) => message.role === "user" || message.role === "assistant")
     .map((message) => ({ role: message.role, content: message.content }));
-  addMessage({
+  await addMessage({
     workspaceId,
     threadId: thread.id,
     role: "user",

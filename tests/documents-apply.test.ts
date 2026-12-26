@@ -1,30 +1,47 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import type { DocumentExtraction } from "@/lib/documents";
 import { parsePensionReport } from "@/lib/pension-report";
 
-let db: typeof import("@/server/db");
-let repo: typeof import("@/server/documents/repository");
+process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-apply-"));
+
+let testDb: TestDatabase;
 let apply: typeof import("@/server/documents/apply");
-let accounts: typeof import("@/server/db/queries/accounts");
+let db: typeof import("@penny/db");
 let accountId = 0;
 
-const inbox = async (kind: DocumentExtraction["kind"], extraction: DocumentExtraction) => {
-  const created = repo.createInbox(1, {
-    originalName: `${kind}.csv`,
-    mime: "text/csv",
-    buffer: Buffer.from(`kind-${kind}-${Math.random()}`),
-    kind,
-  });
-  repo.saveExtraction(1, created.document.id, {
-    status: "needs_review",
-    kind,
-    confidence: extraction.confidence,
-    extraction,
-  });
-  return created.document.id;
+const inbox = async (
+  workspaceId: number,
+  kind: DocumentExtraction["kind"],
+  extraction: DocumentExtraction,
+) => {
+  const fileName = `${kind}.csv`;
+  const buffer = Buffer.from(`kind-${kind}-${randomUUID()}`);
+  const dir = path.join(process.env.PENNY_DATA_DIR!, "inbox", String(workspaceId));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, fileName), buffer);
+  const row = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO document_inbox
+       (workspace_id, file_name, original_name, mime, size, sha256, kind, status, confidence, extraction_json)
+     VALUES ($1, $2, $3, 'text/csv', $4, $5, $6, 'needs_review', $7, $8::jsonb)
+     RETURNING id::text AS id`,
+    [
+      workspaceId,
+      fileName,
+      fileName,
+      buffer.length,
+      randomUUID(),
+      kind,
+      extraction.confidence,
+      JSON.stringify(extraction),
+    ],
+  );
+  return Number(row?.id);
 };
 
 const base = (kind: DocumentExtraction["kind"]): DocumentExtraction => ({
@@ -39,20 +56,26 @@ const base = (kind: DocumentExtraction["kind"]): DocumentExtraction => ({
 });
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-apply-"));
-  db = await import("@/server/db");
-  const dbModule = await import("@/server/db");
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(dbModule.getDb());
-  repo = await import("@/server/documents/repository");
+  testDb = await createTestDatabase("penny_apply");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  db = await import("@penny/db");
   apply = await import("@/server/documents/apply");
-  accounts = await import("@/server/db/queries/accounts");
-  accountId = accounts.createAccountResult(1, {
+  const created = await db.createImportAccount(testDb.owner, "1", {
     provider: "file",
     label: "Bank",
     number: "123",
     kind: "bank",
-  }).account.id;
+  });
+  accountId = created.account.id;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("document apply", () => {
@@ -63,17 +86,18 @@ describe("document apply", () => {
         { date: "2026-11-01", description: "Shop", amount: 10, kind: "expense", confidence: 0.9 },
       ],
     };
-    const id = await inbox("statement", extraction);
-    const first = apply.approveInbox(1, id, { accountId });
+    const id = await inbox(1, "statement", extraction);
+    const first = await apply.approveInbox(1, id, { accountId });
     expect(first.created.added).toBe(1);
-    const again = apply.approveInbox(1, id, { accountId });
+    const again = await apply.approveInbox(1, id, { accountId });
     expect(again.created.added).toBe(1);
-    expect(repo.getInboxDetail(1, id)?.status).toBe("approved");
-    apply.undoInbox(1, id);
-    expect(repo.getInboxDetail(1, id)?.status).toBe("needs_review");
-    expect(
-      db.getDb().prepare("SELECT COUNT(*) AS n FROM transactions WHERE workspace_id = 1").get(),
-    ).toMatchObject({ n: 0 });
+    expect((await db.getInboxDocumentDetail(testDb.owner, "1", id))?.status).toBe("approved");
+    await apply.undoInbox(1, id);
+    expect((await db.getInboxDocumentDetail(testDb.owner, "1", id))?.status).toBe("needs_review");
+    const rows = await testDb.owner.get<{ n: string }>(
+      "SELECT COUNT(*)::text AS n FROM transactions WHERE workspace_id = 1",
+    );
+    expect(rows?.n).toBe("0");
   });
 
   it("files a refund proposal as an expense credit, never income", async () => {
@@ -90,45 +114,42 @@ describe("document apply", () => {
         },
       ],
     };
-    const id = await inbox("statement", extraction);
-    expect(apply.approveInbox(1, id, { accountId }).created.added).toBe(1);
-    const row = db
-      .getDb()
-      .prepare(
-        "SELECT kind, flow_type AS flowType, charged_amount AS amount FROM transactions WHERE description = 'Refund Shop'",
-      )
-      .get();
+    const id = await inbox(1, "statement", extraction);
+    expect((await apply.approveInbox(1, id, { accountId })).created.added).toBe(1);
+    const row = await testDb.owner.get<{
+      kind: string;
+      flowType: string;
+      amount: number;
+    }>(
+      `SELECT kind, flow_type AS "flowType", charged_amount::float8 AS amount
+         FROM transactions WHERE workspace_id = 1 AND description = 'Refund Shop'`,
+    );
     expect(row).toEqual({ kind: "expense", flowType: "refund", amount: 25 });
-    apply.undoInbox(1, id);
+    await apply.undoInbox(1, id);
   });
 
-  it("refuses missing, rejected and empty proposals", () => {
-    expect(() => apply.approveInbox(1, 99999)).toThrow();
-    const empty = repo.createInbox(1, {
-      originalName: "empty.csv",
-      mime: "text/csv",
-      buffer: Buffer.from("empty-" + Math.random()),
-      kind: "statement",
-    });
-    expect(() => apply.approveInbox(1, empty.document.id)).toThrow();
-    expect(repo.markInboxRejected(1, empty.document.id)).toBe(true);
-    expect(() => apply.approveInbox(1, empty.document.id)).toThrow();
+  it("refuses missing, rejected and empty proposals", async () => {
+    await expect(apply.approveInbox(1, 99999)).rejects.toThrow();
+    const empty = await inbox(1, "statement", base("statement"));
+    await expect(apply.approveInbox(1, empty)).rejects.toThrow();
+    expect(await db.rejectInboxDocument(testDb.owner, "1", empty)).toBe(true);
+    await expect(apply.approveInbox(1, empty)).rejects.toThrow();
   });
 
   it("asks for an account when a statement could belong to more than one", async () => {
-    accounts.createAccountResult(1, {
+    await db.createImportAccount(testDb.owner, "1", {
       provider: "file",
       label: "Second",
       number: "456",
       kind: "bank",
     });
-    const statement = await inbox("statement", {
+    const statement = await inbox(1, "statement", {
       ...base("statement"),
       transactions: [
         { date: "2026-11-01", description: "Shop", amount: 10, kind: "expense", confidence: 0.9 },
       ],
     });
-    expect(() => apply.approveInbox(1, statement)).toThrow();
+    await expect(apply.approveInbox(1, statement)).rejects.toThrow();
   });
 
   it("creates an expense for an unmatched receipt", async () => {
@@ -136,8 +157,8 @@ describe("document apply", () => {
       ...base("receipt"),
       receipt: { merchant: "Cafe", date: "2026-11-02", amount: 22, transactionId: null },
     };
-    const id = await inbox("receipt", extraction);
-    const result = apply.approveInbox(1, id);
+    const id = await inbox(1, "receipt", extraction);
+    const result = await apply.approveInbox(1, id);
     expect(result.created.createdTransaction).toBe(true);
     expect(Number(result.created.transactionId)).toBeGreaterThan(0);
   });
@@ -147,8 +168,8 @@ describe("document apply", () => {
       ...base("insurance_policy"),
       insurancePolicy: { name: "Life", kind: "life", monthlyPremium: 80 },
     };
-    const id = await inbox("insurance_policy", extraction);
-    const result = apply.approveInbox(1, id);
+    const id = await inbox(1, "insurance_policy", extraction);
+    const result = await apply.approveInbox(1, id);
     expect(Number(result.created.policyId)).toBeGreaterThan(0);
   });
 
@@ -157,8 +178,8 @@ describe("document apply", () => {
       JSON.parse(fs.readFileSync("public/pension-report.example.json", "utf8")),
     );
     if (typeof parsed === "string") throw new Error(parsed);
-    const id = await inbox("pension_report", { ...base("pension_report"), pension: parsed });
-    const result = apply.approveInbox(1, id);
+    const id = await inbox(1, "pension_report", { ...base("pension_report"), pension: parsed });
+    const result = await apply.approveInbox(1, id);
     expect(Number(result.created.products)).toBeGreaterThan(0);
   });
 
@@ -167,8 +188,8 @@ describe("document apply", () => {
       ...base("tax_form"),
       taxForm: { year: 2026, form: "106", grossIncome: 100000 },
     };
-    const id = await inbox("tax_form", extraction);
-    const result = apply.approveInbox(1, id);
+    const id = await inbox(1, "tax_form", extraction);
+    const result = await apply.approveInbox(1, id);
     expect(result.created.taxPack).toMatchObject({ year: 2026 });
     expect(String(result.created.note)).toContain("nothing was filed");
   });

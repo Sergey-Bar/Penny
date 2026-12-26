@@ -69,6 +69,15 @@ export const GET = handle("ops/status", async (request: Request) => {
     .map(({ at, scope, code }) => ({ at, scope, code }))
     .slice(-20);
 
+  const workspacesWithProviders = await Promise.all(
+    workspaces.map(async (workspace) => ({
+      id: workspace.id,
+      mode: getBackendMode(workspace.id),
+      providers: await providerHealth(workspace.id),
+      latestSync: latestByWorkspace.get(workspace.id) ?? null,
+    })),
+  );
+
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
     mode: getBackendMode(),
@@ -156,12 +165,7 @@ export const GET = handle("ops/status", async (request: Request) => {
       rpo: { localSeconds: 3600, offsiteSeconds: 86_400 },
       rtoSeconds: 600,
     },
-    workspaces: workspaces.map((workspace) => ({
-      id: workspace.id,
-      mode: getBackendMode(workspace.id),
-      providers: providerHealth(workspace.id),
-      latestSync: latestByWorkspace.get(workspace.id) ?? null,
-    })),
+    workspaces: workspacesWithProviders,
     disk,
     recentErrorCodes: recentErrors,
   });

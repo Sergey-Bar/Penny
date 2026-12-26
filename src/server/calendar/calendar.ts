@@ -1,6 +1,6 @@
+import { uiText } from "@/content/ui-text";
 import "server-only";
 
-import { getDb } from "../db/index";
 import { listInsurance } from "../db/queries/insurance";
 import { listPeriodic } from "../db/queries/periodic";
 import { listGoals } from "../db/queries/plan";
@@ -14,26 +14,18 @@ import { loadPensionHoldings } from "../pension/holdings";
 import { studyFundLiquidityDate } from "@/lib/pension-overview";
 import { getAppSettings } from "../db/queries/settings";
 import { aliyahTimeline } from "@/lib/aliyah-timeline";
-
-interface ReminderRow {
-  id: number;
-  title: string;
-  date: string;
-  end_date: string | null;
-  kind: CalendarEvent["kind"];
-  notes: string | null;
-}
+import { listReminders } from "./reminders";
 
 /**
  * Bills, renewals, goals, planned purchases and custom reminders in one range.
  * Everything except custom reminders is derived from the source row, so edits never drift.
  */
-export function getCalendar(
+export async function getCalendar(
   workspaceId: number,
   from: string,
   to: string,
   today = israelToday(),
-): CalendarEvent[] {
+): Promise<CalendarEvent[]> {
   const events: CalendarEvent[] = [];
 
   for (const bill of listPeriodic(workspaceId)) {
@@ -52,7 +44,7 @@ export function getCalendar(
     });
   }
 
-  for (const item of plannedPayload(workspaceId, today).items) {
+  for (const item of (await plannedPayload(workspaceId, today)).items) {
     if (item.status !== "planned") continue;
     const date = item.nextPayment?.chargeDate ?? item.date;
     if (!date) continue;
@@ -116,7 +108,7 @@ export function getCalendar(
       });
     }
   }
-  for (const deadline of businessDeadlines(workspaceId, today, 400)) {
+  for (const deadline of await businessDeadlines(workspaceId, today, 400)) {
     events.push({
       id: `business:${deadline.kind}:${deadline.date}`,
       date: deadline.date,
@@ -169,7 +161,7 @@ export function getCalendar(
       events.push({
         id: `aliyah:${item.id}`,
         date: item.lastDay,
-        title: settings.language === "en" ? item.label.en : item.label.he,
+        title: uiText(item.label, settings.language),
         kind: "deadline",
         source: "aliyah",
         amount: null,
@@ -180,14 +172,7 @@ export function getCalendar(
     }
   }
 
-  const reminders = getDb()
-    .prepare(
-      `SELECT id, title, date, end_date, kind, notes
-       FROM calendar_reminders
-       WHERE workspace_id = ? AND date >= ? AND date <= ?
-       ORDER BY date, title`,
-    )
-    .all(workspaceId, from, to) as ReminderRow[];
+  const reminders = await listReminders(workspaceId, from, to);
   for (const reminder of reminders) {
     events.push({
       id: `custom:${reminder.id}`,

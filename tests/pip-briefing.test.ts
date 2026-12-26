@@ -16,9 +16,7 @@ vi.mock("@/server/pip/facts", () => ({
   pensionFact: () => mocks.facts.pension,
   insuranceFact: () => mocks.facts.insurance,
   plannedFact: () => mocks.facts.planned,
-}));
-vi.mock("@/server/db/queries/home", () => ({
-  getNeedsAttentionCounts: () => mocks.attention,
+  needsAttentionFact: () => mocks.attention,
 }));
 
 const route = vi.hoisted(() => ({
@@ -70,8 +68,10 @@ function facts(overrides: Record<string, unknown> = {}) {
   };
 }
 
-const keys = (locale: "he" | "en" = "en") =>
-  buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" }).items.map((item) => item.key);
+const keys = async (locale: "he" | "en" = "en") =>
+  (await buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" })).items.map(
+    (item) => item.key,
+  );
 
 beforeEach(() => {
   mocks.facts = facts();
@@ -84,34 +84,34 @@ beforeEach(() => {
 });
 
 describe("Pip briefing", () => {
-  it("reports a negative safe-to-spend", () => {
+  it("reports a negative safe-to-spend", async () => {
     mocks.facts = { ...facts(), cash: { ...(facts().cash as object), safeToSpend: m(-5) } };
-    expect(keys("he")).toContain("cash_negative");
+    expect(await keys("he")).toContain("cash_negative");
   });
 
-  it("reports bills larger than the available cash", () => {
+  it("reports bills larger than the available cash", async () => {
     mocks.facts = {
       ...facts(),
       cash: { ...(facts().cash as object), safeToSpend: m(10), billsDue: m(30) },
     };
-    expect(keys()).toContain("bills_over_safe");
+    expect(await keys()).toContain("bills_over_safe");
   });
 
-  it("reports an exceeded budget and a fast pace", () => {
+  it("reports an exceeded budget and a fast pace", async () => {
     mocks.facts = {
       ...facts(),
       budget: { asOf, planned: m(100), spent: m(120), elapsedPercent: 50 },
     };
-    expect(keys()).toContain("budget_over");
+    expect(await keys()).toContain("budget_over");
 
     mocks.facts = {
       ...facts(),
       budget: { asOf, planned: m(100), spent: m(80), elapsedPercent: 20 },
     };
-    expect(keys()).toContain("budget_pace");
+    expect(await keys()).toContain("budget_pace");
   });
 
-  it("reports a recurring price change", () => {
+  it("reports a recurring price change", async () => {
     mocks.facts = {
       ...facts(),
       recurring: {
@@ -119,50 +119,50 @@ describe("Pip briefing", () => {
         items: [{ merchant: "Cloud", monthly: m(20), priceChange: { from: m(10), to: m(20) } }],
       },
     };
-    expect(keys("he")).toContain("price_change");
+    expect(await keys("he")).toContain("price_change");
   });
 
-  it("reports management fees only above half a percent", () => {
+  it("reports management fees only above half a percent", async () => {
     mocks.facts = {
       ...facts(),
       fees: { asOf, yearlyFundFee: m(50), fundFees: [{ feePercent: 0.6 }] },
     };
-    expect(keys()).toContain("fund_fees");
+    expect(await keys()).toContain("fund_fees");
   });
 
-  it("reports an anomaly", () => {
+  it("reports an anomaly", async () => {
     mocks.facts = {
       ...facts(),
       insights: { asOf, anomalies: [{ detail: "spike", amount: -5 }] },
     };
-    expect(keys()).toContain("anomaly");
+    expect(await keys()).toContain("anomaly");
   });
 
-  it("reports an error or a stale sync connection", () => {
+  it("reports an error or a stale sync connection", async () => {
     mocks.facts = {
       ...facts(),
       sync: { asOf, credentials: [{ provider: "leumi", status: "error" }] },
     };
-    expect(keys()).toContain("sync");
+    expect(await keys()).toContain("sync");
 
     mocks.facts = {
       ...facts(),
       sync: { asOf, credentials: [{ provider: "max", status: "stale" }] },
     };
-    expect(keys("he")).toContain("sync");
+    expect(await keys("he")).toContain("sync");
   });
 
-  it("reports uncategorized rows", () => {
+  it("reports uncategorized rows", async () => {
     mocks.attention.uncategorized = 3;
-    expect(keys()).toContain("uncategorized");
+    expect(await keys()).toContain("uncategorized");
   });
 
-  it("reports missing pension data", () => {
+  it("reports missing pension data", async () => {
     mocks.facts = { ...facts(), pension: { asOf, confidence: "low" } };
-    expect(keys()).toContain("pension_missing");
+    expect(await keys()).toContain("pension_missing");
   });
 
-  it("reports duplicate and missing insurance cover", () => {
+  it("reports duplicate and missing insurance cover", async () => {
     mocks.facts = {
       ...facts(),
       insurance: {
@@ -172,7 +172,7 @@ describe("Pip briefing", () => {
         missingKinds: [],
       },
     };
-    expect(keys()).toContain("insurance");
+    expect(await keys()).toContain("insurance");
 
     mocks.facts = {
       ...facts(),
@@ -183,31 +183,31 @@ describe("Pip briefing", () => {
         missingKinds: ["car", "home", "life", "health"],
       },
     };
-    expect(keys()).toContain("insurance");
+    expect(await keys()).toContain("insurance");
   });
 
-  it("reports an overdue planned item", () => {
+  it("reports an overdue planned item", async () => {
     mocks.facts = { ...facts(), planned: { asOf, overdue: 1 } };
-    expect(keys("he")).toContain("planned_overdue");
+    expect(await keys("he")).toContain("planned_overdue");
   });
 
-  it("falls back to a steady picture and keeps at most three items", () => {
-    expect(keys()).toEqual(["steady"]);
+  it("falls back to a steady picture and keeps at most three items", async () => {
+    expect(await keys()).toEqual(["steady"]);
     mocks.facts = {
       ...facts(),
       cash: { ...(facts().cash as object), safeToSpend: m(-5) },
       planned: { asOf, overdue: 2 },
       insurance: { asOf, monthlyPremium: m(1), duplicateKinds: [], missingKinds: ["car"] },
     };
-    expect(buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" }).items).toHaveLength(
-      3,
-    );
+    expect(
+      (await buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" })).items,
+    ).toHaveLength(3);
   });
 
-  it("renders a text briefing in both locales", () => {
-    const briefing = buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" });
+  it("renders a text briefing in both locales", async () => {
+    const briefing = await buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" });
     expect(briefingText(briefing, "en")).toContain("Pip's daily briefing");
-    expect(briefingText(briefing, "he")).toContain("Pip");
+    expect(briefingText(briefing, "he")).toContain("פיפ");
   });
 });
 

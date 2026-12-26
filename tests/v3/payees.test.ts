@@ -20,6 +20,7 @@ import {
   runPostgresMigrations,
   type SqlClient,
 } from "../../packages/db/src";
+import { closeV3Databases } from "@/server/v3/db";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;
@@ -52,9 +53,18 @@ function addTxn(
 async function seed(): Promise<void> {
   const { createWorkspace } = await import("@/server/db/queries/workspaces");
   ws = createWorkspace("Payees v3").id;
-  const wolt = legacy.createPayee(ws, "Wolt");
-  const superPayee = legacy.createPayee(ws, "Super");
-  legacy.addPayeeAlias(ws, wolt.id, "wolt il", "wolt");
+  await client.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Payees v3', 'payees-v3') ON CONFLICT DO NOTHING",
+    [ws],
+  );
+  const wolt = await legacy.createPayee(ws, "Wolt");
+  const superPayee = await legacy.createPayee(ws, "Super");
+  await legacy.addPayeeAlias(ws, wolt.id, "wolt il", "wolt");
+  const insertMirrorPayee = sqlite.prepare(
+    "INSERT INTO payees (id, workspace_id, name) VALUES (?, ?, ?)",
+  );
+  insertMirrorPayee.run(wolt.id, ws, "Wolt");
+  insertMirrorPayee.run(superPayee.id, ws, "Super");
   const runId = Number(
     sqlite
       .prepare(
@@ -73,6 +83,8 @@ describe("v3 payees parity and writes", () => {
     postgres = await startTestPostgres();
     dbName = `penny_v3_payees_${Date.now()}`;
     const url = await createDatabase(postgres.adminUrl, dbName);
+    process.env.PENNY_DATABASE_URL = url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     client = createPgClient({ connectionString: url, max: 4 });
     await runPostgresMigrations(client);
     sqlite = (await import("@/server/db")).getDb();
@@ -82,6 +94,8 @@ describe("v3 payees parity and writes", () => {
   });
 
   afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (postgres && dbName) await dropDatabase(postgres.adminUrl, dbName);
     await postgres?.stop();
@@ -91,10 +105,10 @@ describe("v3 payees parity and writes", () => {
   it("matches the legacy list, report and merge preview", async () => {
     const actual = await listPayees(client, String(ws));
     expect(actual.map((payee) => payee.name)).toEqual(
-      legacy.listPayees(ws).map((payee) => payee.name),
+      (await legacy.listPayees(ws)).map((payee) => payee.name),
     );
     expect(await payeeReport(client, String(ws), "2026-02-01", "2026-02-28")).toEqual(
-      legacy.payeeReport(ws, "2026-02-01", "2026-02-28"),
+      await legacy.payeeReport(ws, "2026-02-01", "2026-02-28"),
     );
     const wolt = actual.find((payee) => payee.name === "Wolt")!;
     const superPayee = actual.find((payee) => payee.name === "Super")!;
@@ -102,7 +116,7 @@ describe("v3 payees parity and writes", () => {
       aliases: ["wolt il"],
       transactions: 1,
     });
-    expect(legacy.previewPayeeMerge(ws, wolt.id, superPayee.id)).toMatchObject({
+    expect(await legacy.previewPayeeMerge(ws, wolt.id, superPayee.id)).toMatchObject({
       aliases: ["wolt il"],
       transactions: 1,
     });

@@ -1,6 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { trackerSpend, type TrackerDimension } from "@/server/db/queries/tracker-spend";
 
 const DIMENSIONS = new Set<TrackerDimension>(["category", "tag", "account", "payee"]);
@@ -19,6 +20,6 @@ export const GET = handle("trackers/spend", async (request: Request) => {
     return NextResponse.json({ error: "from and to are required" }, { status: 400 });
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    spent: trackerSpend(workspaceId, from, to, dimension, target),
+    spent: await trackerSpend(workspaceId, from, to, dimension, target, requireV3Database()),
   });
 });

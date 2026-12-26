@@ -10,7 +10,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const GET = handle("alerts", async (request: Request) =>
-  NextResponse.json({ alerts: listPriceAlerts(getWorkspaceIdFromRequest(request)) }),
+  NextResponse.json({
+    alerts: await listPriceAlerts(getWorkspaceIdFromRequest(request)),
+  }),
 );
 
 export const POST = handle("alerts", async (request: Request) => {
@@ -25,7 +27,7 @@ export const POST = handle("alerts", async (request: Request) => {
   const direction =
     body.direction === "above" ? "above" : body.direction === "below" ? "below" : null;
   const alert = direction
-    ? createPriceAlert(workspaceId, body.symbol, direction, Number(body.price))
+    ? await createPriceAlert(workspaceId, body.symbol, direction, Number(body.price))
     : null;
   return alert
     ? NextResponse.json({ alert }, { status: 201 })
@@ -38,7 +40,7 @@ export const DELETE = handle("alerts", async (request: Request) => {
   const id = Number(body?.id);
   if (!Number.isSafeInteger(id))
     return NextResponse.json({ error: "id is required" }, { status: 400 });
-  return deletePriceAlert(workspaceId, id)
+  return (await deletePriceAlert(workspaceId, id))
     ? NextResponse.json({ deleted: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

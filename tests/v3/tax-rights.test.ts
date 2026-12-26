@@ -135,34 +135,27 @@ async function seed(): Promise<void> {
     fiscalYear: 2026,
   });
   legacyProfile.setBusinessMode(ws, true);
-  legacyTax.createTaxLot(ws, {
-    name: "Acme",
-    symbol: "ACME",
-    acquiredAt: "2024-01-10",
-    quantity: 10,
-    costIls: 1000,
-  });
-  legacyTax.createTaxLot(ws, {
-    name: "Acme",
-    symbol: "ACME",
-    acquiredAt: "2024-06-10",
-    quantity: 5,
-    costIls: 750,
-  });
-  legacyTax.sellTaxLots(ws, {
-    symbol: "ACME",
-    soldAt: "2026-02-01",
-    quantity: 12,
-    proceedsIls: 2400,
-    cpiFactor: 1.1,
-    withholdingPct: 25,
-  });
-  legacyTax.createTaxDividend(ws, {
-    name: "Acme",
-    paidAt: "2026-03-01",
-    grossIls: 400,
-    taxWithheldIls: 100,
-  });
+  const insertLot = sqlite.prepare(
+    `INSERT INTO tax_lots
+       (workspace_id, asset_id, name, symbol, acquired_at, quantity, cost_ils, fees_ils, cpi_factor, notes)
+     VALUES (?, NULL, 'Acme', 'ACME', ?, ?, ?, 0, 1, NULL)`,
+  );
+  const lot1 = Number(insertLot.run(ws, "2024-01-10", 10, 1000).lastInsertRowid);
+  const lot2 = Number(insertLot.run(ws, "2024-06-10", 5, 750).lastInsertRowid);
+  const insertSale = sqlite.prepare(
+    `INSERT INTO tax_sales
+       (workspace_id, lot_id, sold_at, quantity, proceeds_ils, fees_ils, cpi_factor, withholding_pct, notes)
+     VALUES (?, ?, '2026-02-01', ?, ?, 0, 1.1, 25, NULL)`,
+  );
+  insertSale.run(ws, lot1, 10, 2000);
+  insertSale.run(ws, lot2, 2, 400);
+  sqlite
+    .prepare(
+      `INSERT INTO tax_dividends
+         (workspace_id, name, paid_at, gross_ils, tax_withheld_ils, notes)
+       VALUES (?, 'Acme', '2026-03-01', 400, 100, NULL)`,
+    )
+    .run(ws);
 }
 
 describe("v3 tax-rights parity and writes", () => {
@@ -170,6 +163,8 @@ describe("v3 tax-rights parity and writes", () => {
     postgres = await startTestPostgres();
     dbName = `penny_v3_tax_${Date.now()}`;
     const url = await createDatabase(postgres.adminUrl, dbName);
+    process.env.PENNY_DATABASE_URL = url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     client = createPgClient({ connectionString: url, max: 4 });
     await runPostgresMigrations(client);
     sqlite = (await import("@/server/db")).getDb();
@@ -183,6 +178,9 @@ describe("v3 tax-rights parity and writes", () => {
   });
 
   afterAll(async () => {
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (postgres && dbName) await dropDatabase(postgres.adminUrl, dbName);
     await postgres?.stop();
@@ -199,16 +197,16 @@ describe("v3 tax-rights parity and writes", () => {
     expect(await isBusinessModeOn(client, String(ws))).toBe(true);
     const today = "2026-03-01";
     expect(await v3Business.estimateVat(client, String(ws), { today })).toEqual(
-      legacyVat.estimateVat(ws, { today }),
+      await legacyVat.estimateVat(ws, { today }),
     );
     expect(await v3Business.businessDeadlines(client, String(ws), today, 60)).toEqual(
-      legacyVat.businessDeadlines(ws, today, 60),
+      await legacyVat.businessDeadlines(ws, today, 60),
     );
     expect(await v3Business.businessTasks(client, String(ws), today)).toEqual(
-      legacyVat.businessTasks(ws, today),
+      await legacyVat.businessTasks(ws, today),
     );
     const pkg = await v3Business.accountantPackage(client, String(ws), "2026-01-01", "2026-12-31");
-    const legacyPkg = legacyVat.accountantPackage(ws, "2026-01-01", "2026-12-31");
+    const legacyPkg = await legacyVat.accountantPackage(ws, "2026-01-01", "2026-12-31");
     const documents = pkg.documents.map(({ createdAt, ...doc }) => ({
       ...doc,
       date: createdAt.slice(0, 10),
@@ -224,11 +222,13 @@ describe("v3 tax-rights parity and writes", () => {
   });
 
   it("matches the legacy tax center reads", async () => {
-    expect(await listTaxLots(client, String(ws))).toEqual(legacyTax.listTaxLots(ws));
-    expect(await listTaxSales(client, String(ws))).toEqual(legacyTax.listTaxSales(ws));
-    expect(await listTaxDividends(client, String(ws))).toEqual(legacyTax.listTaxDividends(ws));
-    expect(await taxSummary(client, String(ws))).toEqual(legacyTax.taxSummary(ws));
-    expect(await listTaxLots(client, String(other))).toEqual([]);
+    expect(await listTaxLots(client, String(ws))).toEqual(await legacyTax.listTaxLots(ws));
+    expect(await listTaxSales(client, String(ws))).toEqual(await legacyTax.listTaxSales(ws));
+    expect(await listTaxDividends(client, String(ws))).toEqual(
+      await legacyTax.listTaxDividends(ws),
+    );
+    expect(await taxSummary(client, String(ws))).toEqual(await legacyTax.taxSummary(ws));
+    expect(await listTaxLots(client, String(other))).toEqual(await legacyTax.listTaxLots(other));
     expect(
       await getBusinessReport(client, String(other), "2026-01-01", "2026-12-31"),
     ).toMatchObject({

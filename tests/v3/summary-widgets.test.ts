@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-widgets-"));
 
 import { israelToday } from "@penny/core/dates";
+import { closeV3Databases } from "@/server/v3/db";
 import {
   createPgClient,
   etlAll,
@@ -82,6 +83,8 @@ describe("v3 summary widgets parity", () => {
     const url = await createDatabase(postgres.adminUrl, dbName);
     client = createPgClient({ connectionString: url, max: 4 });
     await runPostgresMigrations(client);
+    process.env.PENNY_DATABASE_URL = url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     sqlite = (await import("@/server/db")).getDb();
     legacyTracker = await import("@/server/db/queries/tracker-spend");
     await seed();
@@ -89,6 +92,9 @@ describe("v3 summary widgets parity", () => {
   });
 
   afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
+    delete process.env.PENNY_DATABASE_APP_URL;
     await client?.close();
     if (postgres && dbName) await dropDatabase(postgres.adminUrl, dbName);
     await postgres?.stop();
@@ -105,7 +111,7 @@ describe("v3 summary widgets parity", () => {
     ] as const) {
       expect(
         await getTrackerSpend(client, String(ws), "2026-02-01", "2026-02-28", dimension, target),
-      ).toBe(legacyTracker.trackerSpend(ws, "2026-02-01", "2026-02-28", dimension, target));
+      ).toBe(await legacyTracker.trackerSpend(ws, "2026-02-01", "2026-02-28", dimension, target));
     }
     expect(
       await getTrackerSpend(client, String(ws), "2026-02-01", "2026-02-28", "tag", "trip"),

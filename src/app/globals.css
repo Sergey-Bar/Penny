@@ -170,7 +170,7 @@
   --status-plenty-left: #55535f;
   --success: var(--status-on-track);
   --warning: var(--status-heads-up);
-  --radius: 0.875rem;
+  --radius: 1rem;
   /* iOS segmented control: tertiary fill track, white thumb. */
   --segmented: #76728f1f;
   --segmented-thumb: #ffffff;
@@ -266,10 +266,10 @@
   color: var(--foreground);
   border: 1px solid rgb(255 255 255 / 8%);
 }
-/* Tesla-style figures: big, thin, tight. */
+/* Figures: big, solid, tight. */
 .figure {
-  font-weight: 300;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -301,6 +301,8 @@ html[lang="he"] {
     @apply bg-background text-foreground;
   }
   html {
+    /* Room for the scrollbar is always kept, so short and long pages have the same width. */
+    scrollbar-gutter: stable;
     @apply font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -461,9 +463,6 @@ html[lang="he"] .text-display {
   /* A list of label-and-amount rows: two columns on wide screens, so an amount never sits a screen away from its label. */
   .row-grid { display: grid; column-gap: 2rem; }
   .row-grid > * + * { border-top: 1px solid var(--border); }
-  @media (min-width: 64rem) { .row-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row-grid > :nth-child(-n+2) { border-top: 0; } }
-  @media (min-width: 90rem) { .row-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .row-grid > :nth-child(-n+3) { border-top: 0; } }
-  @media (min-width: 120rem) { .row-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .row-grid > :nth-child(-n+4) { border-top: 0; } }
   .card-surface { border-radius: var(--radius-2xl); border: 1px solid color-mix(in oklab, var(--border) 85%, transparent); background-color: var(--card); color: var(--card-foreground); padding: 1.25rem; box-shadow: var(--card-elevation); }
   @media (min-width: 40rem) { .card-surface { padding: 1.5rem; } }
   .card-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
@@ -480,7 +479,7 @@ html[lang="he"] .text-display {
 /* Motion vocabulary. Three things move, each for a reason:
      press  — a control answers the finger at once (--t-press, scale only, never delays the action);
      open   — a surface grows from where it was asked for and folds back to it (--dur-open, interruptible transitions);
-     page   — a route change is a short fade, no travel, so going back lands where you were.
+     page   — a route change is one short rise and fade.
    Nothing loops, and content does not re-enter with a flourish each time a screen is opened. */
 :root { --t-press: 90ms; }
 /* Was a staggered entrance on every visit; a screen you open twenty times a day should simply be there. */
@@ -504,12 +503,18 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--dur-open) var(--ease-soft), opacity 160ms ease; }
 .reveal[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 .reveal > * { min-height: 0; overflow: hidden; } /* keep padding and margins on its child, or they show when closed */
-/* A route change: a short fade, no travel. */
-@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
-.page-in { animation: pageIn 140ms ease-out both; }
+/* A route change: the new screen rises a few pixels as it fades in. `backwards`, not `both`: a kept transform would
+   trap the page's fixed and sticky parts inside it. */
+@keyframes pageIn { from { opacity: 0; } }
+/* The title and tabs stay put between pages; only what is under them fades in, without moving. */
+.page-in header[data-page-header] ~ *, .section-in { animation: pageIn 180ms ease-out backwards; }
+/* A bar that fills from its start edge when it first appears. */
+@keyframes barIn { from { transform: scaleX(0); } }
+.bar-in { transform-origin: left; animation: barIn 700ms var(--ease-soft) backwards; }
+[dir="rtl"] .bar-in { transform-origin: right; }
 @media (prefers-reduced-motion: reduce) {
   details::details-content, .reveal { transition: none; }
-  .page-in { animation: none; }
+  .page-in header[data-page-header] ~ *, .section-in, .bar-in { animation: none; }
 }
 
 /* The four things people do on Home: four tiles on a phone, four pills from 40rem up. */

@@ -74,6 +74,15 @@ describe("plain number helpers", () => {
     expect(formatUnit(3, "minute", "en")).toContain("3");
     expect(formatUnit(3, "minute", "he")).toContain("3");
   });
+
+  it("formats compact numbers and units in the French and Russian locales", () => {
+    expect(formatCompactNumber(1_500, "ru")).toContain("1,5");
+    expect(formatCompactNumber(1_500, "fr")).toContain("1,5");
+    expect(formatCompactNumber(1_500, "fr-FR")).toContain("1,5");
+    expect(formatUnit(3, "minute", "ru")).toContain("3");
+    expect(formatUnit(3, "minute", "fr")).toContain("3");
+    expect(formatUnit(3, "minute", "fr-FR")).toContain("3");
+  });
 });
 
 describe("formatCurrency", () => {
@@ -83,6 +92,15 @@ describe("formatCurrency", () => {
     expect(formatCurrency(1234.5, "ILS", undefined, 0)).toBe("₪1,235");
     expect(formatCurrency(1234.5, "USD", undefined, 0)).toContain("1,234.5");
     expect(formatCurrency(1234.5, "", undefined, 1)).toBe("1234.5 ");
+  });
+
+  it("formats shekels and foreign amounts in the Russian and French locales", () => {
+    expect(formatCurrency(1234.5, "ILS", "ru")).toContain("₪");
+    expect(formatCurrency(1234.5, "ILS", "fr")).toContain("₪");
+    expect(formatCurrency(1234.5, "ILS", "fr-FR")).toContain("₪");
+    expect(formatCurrency(1234.5, "USD", "ru")).toContain("234");
+    expect(formatCurrency(1234.5, "USD", "fr")).toContain("234");
+    expect(formatCurrency(1234.5, "USD", "fr-FR")).toContain("234");
   });
 });
 

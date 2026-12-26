@@ -1,10 +1,12 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 vi.mock("@/server/insights/data", () => ({
-  loadInsights: vi.fn(() => ({
+  loadInsights: vi.fn(async () => ({
     series: [
       {
         merchant: "Shop",
@@ -19,29 +21,37 @@ vi.mock("@/server/insights/fx-rates", () => ({
 }));
 
 let feed: typeof import("@/server/insights/suggestion-feed");
-let db: typeof import("@/server/db");
-let manual: typeof import("@/server/db/queries/manual-transactions");
+let testDb: TestDatabase;
+let runId = 1;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-feed-fx-"));
-  db = await import("@/server/db");
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db.getDb());
-  feed = await import("@/server/insights/suggestion-feed");
-  manual = await import("@/server/db/queries/manual-transactions");
-  const id = manual.createManualTransaction(
-    db.getDb(),
-    1,
-    { kind: "expense", amount: 370, date: "2026-11-05", description: "USD shop", account: "cash" },
-    [],
+  testDb = await createTestDatabase("penny_suggestion_fx");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  const run = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES (1, 'manual', '2026-01-01', 'completed', '2026-01-01') RETURNING id::text AS id`,
   );
-  db.getDb()
-    .prepare(
-      `UPDATE transactions SET original_currency = 'USD', original_amount = 100,
-         charged_currency = 'ILS', charged_amount = -370, installment_total = 1
-       WHERE id = ?`,
-    )
-    .run(id);
+  runId = Number(run!.id);
+  await testDb.owner.query(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, flow_type, installment_total)
+     VALUES (1, 'cash', '2026-11-05', '2026-11-05', 100, 'USD', -370, 'ILS', 'USD shop', 'normal',
+       'completed', 'manual', $1, 'fx-1', 'expense', 'expense', 1)`,
+    [runId],
+  );
+  feed = await import("@/server/insights/suggestion-feed");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("suggestion feed price and FX", () => {

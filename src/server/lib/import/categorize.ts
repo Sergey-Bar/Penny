@@ -1,14 +1,22 @@
 import "server-only";
 
+import {
+  getImportAccount,
+  listImportCategories,
+  listImportGenericPatterns,
+  listRules as listRuleRows,
+  lookupMerchantCategoriesBulk as lookupMerchantCategoriesInDb,
+  type SqlClient,
+} from "@penny/db";
 import { categorizeRow } from "@/lib/import/categorize";
-import type { CategoryDecision, ImportCategory, ImportKind } from "@/lib/import/types";
-import { getAllCategories } from "@/server/db/queries/categories";
-import { listRules } from "@/server/db/queries/rules";
-import { getAccount } from "@/server/db/queries/accounts";
+import type {
+  CategoryDecision,
+  CategorySource,
+  ImportCategory,
+  ImportKind,
+} from "@/lib/import/types";
 import { applyRules } from "@/server/rules/engine";
-import { listGenericPatterns } from "@/server/lib/generic-descriptions";
-import { lookupMerchantCategoriesBulk } from "@/server/lib/merchant-memory";
-import type { CategorySource } from "@/lib/import/types";
+import { requireV3Database } from "@/server/v3/db";
 
 export interface CategorizeCandidate {
   rowIndex: number;
@@ -33,13 +41,14 @@ export interface ServerCategorizeResult {
 export interface RuleMatch {
   categoryId: number | null;
   kind: ImportKind | null;
+  actions?: import("@/server/rules/engine").RuleResult | null;
 }
 
 /**
  * Loads everything the deterministic categoriser needs (categories with keys, merchant memory,
  * rules, generic patterns) and runs the pure engine. No AI, no network.
  */
-export function categorizeImportRows(
+export async function categorizeImportRows(
   workspaceId: number,
   candidates: readonly CategorizeCandidate[],
   options: {
@@ -47,25 +56,28 @@ export function categorizeImportRows(
     /** Rule results already computed by the caller (same array order); avoids a second pass. */
     ruleMatches?: Map<number, RuleMatch>;
   } = {},
-): Map<number, ServerCategorizeResult> {
+  client: SqlClient = requireV3Database(),
+): Promise<Map<number, ServerCategorizeResult>> {
   const out = new Map<number, ServerCategorizeResult>();
   if (candidates.length === 0) return out;
-  const categories: ImportCategory[] = getAllCategories(workspaceId, undefined, {
-    leavesOnly: true,
-  }).map((category) => ({
+  const workspace = String(workspaceId);
+  const categories: ImportCategory[] = (
+    await listImportCategories(client, workspace, { leavesOnly: true })
+  ).map((category) => ({
     id: category.id,
     name: category.name,
     kind: category.kind,
     key: category.key,
   }));
-  const memory = lookupMerchantCategoriesBulk(
-    workspaceId,
+  const memory = await lookupMerchantCategoriesInDb(
+    client,
+    workspace,
     candidates.map((c) => c.description),
   );
   // Memory may point at a parent category a person chose; resolve it against the full tree
   // instead of dropping the merchant memory because the categorizer only offers leaves. The
   // parents stay in a memory-only list so suggestion lookups remain leaf-only.
-  const allCategories = getAllCategories(workspaceId);
+  const allCategories = await listImportCategories(client, workspace);
   const memoryCategories: ImportCategory[] = [...categories];
   const known = new Set(categories.map((category) => category.id));
   for (const remembered of memory.values()) {
@@ -80,11 +92,14 @@ export function categorizeImportRows(
     });
     known.add(parent.id);
   }
-  const rules = options.ruleMatches ? [] : listRules(workspaceId);
-  const userGenericPatterns = listGenericPatterns(workspaceId);
+  const rules = options.ruleMatches ? [] : await listRuleRows(client, workspace);
+  const userGenericPatterns = await listImportGenericPatterns(client, workspace);
   const accountNumbers = new Map<number, string>();
   for (const accountId of new Set(candidates.map((c) => c.accountId))) {
-    accountNumbers.set(accountId, getAccount(workspaceId, accountId)?.number ?? "");
+    accountNumbers.set(
+      accountId,
+      (await getImportAccount(client, workspace, accountId))?.number ?? "",
+    );
   }
   candidates.forEach((candidate, index) => {
     const rule =
@@ -125,16 +140,21 @@ export function categorizeImportRows(
 }
 
 /** Rule results per row, so the server can honour a rule's kind during re-classification. */
-export function importRuleMatches(
+export async function importRuleMatches(
   workspaceId: number,
   rows: readonly { description: string; signedAmount: number; accountId: number }[],
-): Map<number, RuleMatch> {
+  client: SqlClient = requireV3Database(),
+): Promise<Map<number, RuleMatch>> {
   const out = new Map<number, RuleMatch>();
-  const rules = listRules(workspaceId);
+  const workspace = String(workspaceId);
+  const rules = await listRuleRows(client, workspace);
   if (rules.length === 0) return out;
   const accountNumbers = new Map<number, string>();
   for (const accountId of new Set(rows.map((r) => r.accountId))) {
-    accountNumbers.set(accountId, getAccount(workspaceId, accountId)?.number ?? "");
+    accountNumbers.set(
+      accountId,
+      (await getImportAccount(client, workspace, accountId))?.number ?? "",
+    );
   }
   rows.forEach((row, index) => {
     const rule = applyRules(
@@ -145,7 +165,16 @@ export function importRuleMatches(
       },
       rules,
     );
-    if (rule) out.set(index, { categoryId: rule.categoryId ?? null, kind: rule.kind ?? null });
+    if (rule) {
+      const match: RuleMatch = {
+        categoryId: rule.categoryId ?? null,
+        kind: rule.kind ?? null,
+      };
+      // Keep the legacy `{ categoryId, kind }` shape for callers that compare it, while carrying
+      // the full action patch for save.ts.
+      Object.defineProperty(match, "actions", { value: rule, enumerable: false });
+      out.set(index, match);
+    }
   });
   return out;
 }

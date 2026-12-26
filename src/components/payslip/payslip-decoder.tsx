@@ -16,17 +16,24 @@ import {
   type PayslipLine,
   type PayslipLineKind,
 } from "@/lib/payslip";
+import { uiText } from "@/content/ui-text";
 import { formatMoney } from "@/lib/money";
 
 const SAMPLE = [
-  "gross,Salary,20000,gross",
-  "tax,Income tax,-2800,tax",
-  "ni,National Insurance,-780,national_insurance",
-  "health,Health,-420,health",
-  "pension,Pension,-1200,pension",
-  "study,Study fund,-500,study_fund",
-  "net,Net,14300,net",
-].join("\n");
+  ["gross", { he: "שכר ברוטו", en: "Salary" }, 20000, "gross"],
+  ["tax", { he: "מס הכנסה", en: "Income tax" }, -2800, "tax"],
+  ["ni", { he: "ביטוח לאומי", en: "National Insurance" }, -780, "national_insurance"],
+  ["health", { he: "ביטוח בריאות", en: "Health" }, -420, "health"],
+  ["pension", { he: "פנסיה", en: "Pension" }, -1200, "pension"],
+  ["study", { he: "קרן השתלמות", en: "Study fund" }, -500, "study_fund"],
+  ["net", { he: "נטו", en: "Net" }, 14300, "net"],
+] as const;
+
+/** The example lines, named in the reader's language. */
+const sample = (locale: string) =>
+  SAMPLE.map(([code, name, amount, kind]) =>
+    [code, uiText(name, locale), amount, kind].join(","),
+  ).join("\n");
 
 const KINDS: PayslipLineKind[] = [
   "gross",
@@ -59,7 +66,7 @@ export function PayslipDecoder() {
   const locale = useLocale();
   const [month, setMonth] = useState("2026-11");
   const [employer, setEmployer] = useState("");
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText] = useState(() => sample(locale));
   const [previous, setPrevious] = useState<Payslip | null>(null);
   const [saved, setSaved] = useState<Payslip | null>(null);
 
@@ -148,7 +155,13 @@ export function PayslipDecoder() {
                   <span className="min-w-0">
                     <span className="block truncate">{line.label}</span>
                     <span className="text-caption text-muted-foreground">
-                      {explainLine(line).explanation}
+                      {uiText(
+                        {
+                          he: explainLine(line).explanationHe,
+                          en: explainLine(line).explanation,
+                        },
+                        locale,
+                      )}
                     </span>
                   </span>
                   <span className="tabular-nums">{money(line.amount)}</span>

@@ -131,7 +131,7 @@ export function MortgageCalculator() {
         <p className="mb-4 text-footnote text-muted-foreground text-pretty">{t("tracksHint")}</p>
         <ul className="space-y-4">
           {v.tracks.map((tr, i) => (
-            <li key={i} className="rounded-xl border border-border/60 p-3">
+            <li key={i} className="rounded-2xl bg-hover p-3">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <Select
                   value={tr.kind}

@@ -1,11 +1,7 @@
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
-import { setBusinessProfile } from "@/server/db/queries/business-profile";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { setBusinessProfile } from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import {
   amountWithVat,
   businessDeadlines,
@@ -13,68 +9,78 @@ import {
   type VatEstimate,
 } from "@/server/business/vat";
 
+let db: TestDatabase;
 let officeId: number;
 let arnonaId: number;
+let runId: number;
 let sequence = 0;
 
-function txn(input: {
+const businessProfile = {
+  mode: "osek_murshe" as const,
+  vatRegistered: true,
+  vatFrequency: "monthly" as const,
+  pricesIncludeVat: false,
+  taxReservePct: 0,
+  fiscalYear: 2026,
+};
+
+async function txn(input: {
   date: string;
   amount: number;
   categoryId: number | null;
   kind: "expense" | "income";
 }) {
   sequence += 1;
-  holder.db
-    .prepare(
-      `INSERT INTO transactions
-         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-          dedup_hash, kind, category_id, business_share_pct)
-       VALUES (1, 'A1', ?, ?, ?, 'ILS', ?, 'ILS', 'test', 'normal', 'completed', 'manual', 1, ?, ?, ?, 100)`,
-    )
-    .run(
-      input.date,
-      input.date,
-      input.amount,
-      input.amount,
-      `vat-${sequence}`,
-      input.kind,
-      input.categoryId,
-    );
+  await db.owner.query(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, category_id, business_share_pct)
+     VALUES (1, 'A1', $1::date, $1::date, $2, 'ILS', $2, 'ILS', 'test', 'normal', 'completed',
+             'manual', $3, $4, $5, $6, 100)`,
+    [input.date, input.amount, runId, `vat-${sequence}`, input.kind, input.categoryId],
+  );
 }
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys=ON");
-  holder.db
-    .prepare(
-      "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'manual', datetime('now'), 'completed', '2026-01-01')",
-    )
-    .run();
-  setBusinessProfile(1, {
-    mode: "osek_murshe",
-    vatRegistered: true,
-    vatFrequency: "monthly",
-    pricesIncludeVat: false,
-    taxReservePct: 0,
-    fiscalYear: 2026,
-  });
-  officeId = Number(
-    holder.db
-      .prepare(
-        "INSERT INTO categories (workspace_id, name, color, icon, kind) VALUES (1, 'VAT Test Office', '#000000', 'x', 'expense')",
-      )
-      .run().lastInsertRowid,
-  );
-  arnonaId = (
-    holder.db
-      .prepare("SELECT id FROM categories WHERE workspace_id = 1 AND name = 'Arnona'")
-      .get() as { id: number }
-  ).id;
+beforeAll(async () => {
+  db = await createTestDatabase("penny_business_vat");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
 });
 
-afterEach(() => holder.db.close());
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  sequence = 0;
+  await db.owner.query(
+    `DELETE FROM transactions;
+     DELETE FROM categories;
+     DELETE FROM sync_runs;
+     DELETE FROM workspace_settings;`,
+  );
+  const run = await db.owner.query<{ id: string }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES (1, 'manual', now(), 'completed', '2026-01-01') RETURNING id::text AS id`,
+  );
+  runId = Number(run.rows[0].id);
+  await setBusinessProfile(db.owner, "1", businessProfile);
+  const office = await db.owner.query<{ id: string }>(
+    `INSERT INTO categories (workspace_id, name, color, icon, kind, vat_deductible)
+     VALUES (1, 'VAT Test Office', '#000000', 'x', 'expense', true) RETURNING id::text AS id`,
+  );
+  officeId = Number(office.rows[0].id);
+  const arnona = await db.owner.query<{ id: string }>(
+    `INSERT INTO categories (workspace_id, name, color, icon, kind, vat_deductible)
+     VALUES (1, 'Arnona', '#B8A98F', 'landmark', 'expense', false) RETURNING id::text AS id`,
+  );
+  arnonaId = Number(arnona.rows[0].id);
+});
 
 describe("amountWithVat", () => {
   it("adds VAT to an exclusive amount", () => {
@@ -94,24 +100,24 @@ describe("amountWithVat", () => {
 });
 
 describe("input VAT", () => {
-  it("claims input VAT only from categories with the deductible flag", () => {
-    txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
-    txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
-    txn({ date: "2026-03-07", amount: -8_000, categoryId: arnonaId, kind: "expense" });
+  it("claims input VAT only from categories with the deductible flag", async () => {
+    await txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
+    await txn({ date: "2026-03-07", amount: -8_000, categoryId: arnonaId, kind: "expense" });
 
-    const estimate = estimateVat(1, { today: "2026-03-10" });
+    const estimate = await estimateVat(1, { today: "2026-03-10" });
     expect(estimate.output.vat).toBe(9_000);
     expect(estimate.input.net).toBe(10_000);
     expect(estimate.input.vat).toBe(1_800);
     expect(estimate.payable).toBe(7_200);
   });
 
-  it("lets a refund reduce input VAT instead of increasing it", () => {
-    txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
-    txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
-    txn({ date: "2026-03-20", amount: 2_000, categoryId: officeId, kind: "expense" });
+  it("lets a refund reduce input VAT instead of increasing it", async () => {
+    await txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
+    await txn({ date: "2026-03-20", amount: 2_000, categoryId: officeId, kind: "expense" });
 
-    const estimate = estimateVat(1, { today: "2026-03-25" });
+    const estimate = await estimateVat(1, { today: "2026-03-25" });
     expect(estimate.input.net).toBe(8_000);
     expect(estimate.input.vat).toBe(1_440);
     expect(estimate.payable).toBe(7_560);
@@ -119,22 +125,28 @@ describe("input VAT", () => {
 });
 
 describe("osek patur", () => {
-  it("returns no VAT at all for a business that is not VAT registered", () => {
-    setBusinessProfile(1, { mode: "osek_patur", vatRegistered: false });
-    txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
-    txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
+  it("returns no VAT at all for a business that is not VAT registered", async () => {
+    await setBusinessProfile(db.owner, "1", {
+      mode: "osek_patur",
+      vatRegistered: false,
+    });
+    await txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
 
-    const estimate = estimateVat(1, { today: "2026-03-10" });
+    const estimate = await estimateVat(1, { today: "2026-03-10" });
     expect(estimate.output).toEqual({ net: 0, vat: 0, gross: 0 });
     expect(estimate.input).toEqual({ net: 0, vat: 0, gross: 0 });
     expect(estimate.payable).toBe(0);
     expect(estimate.carryForward).toBe(0);
   });
 
-  it("compares the year-to-date turnover with the official 2026 ceiling", () => {
-    setBusinessProfile(1, { mode: "osek_patur", vatRegistered: false });
-    txn({ date: "2026-02-05", amount: 130_000, categoryId: null, kind: "income" });
-    const estimate = estimateVat(1, { today: "2026-03-10" });
+  it("compares the year-to-date turnover with the official 2026 ceiling", async () => {
+    await setBusinessProfile(db.owner, "1", {
+      mode: "osek_patur",
+      vatRegistered: false,
+    });
+    await txn({ date: "2026-02-05", amount: 130_000, categoryId: null, kind: "income" });
+    const estimate = await estimateVat(1, { today: "2026-03-10" });
     expect(estimate.patur).toMatchObject({
       year: 2026,
       ceiling: 122_833,
@@ -147,12 +159,12 @@ describe("osek patur", () => {
 });
 
 describe("2027 tax pack fallback", () => {
-  it("estimates VAT with the latest pack and still lists the January deadline", () => {
-    const estimate: VatEstimate = estimateVat(1, { today: "2027-01-05" });
+  it("estimates VAT with the latest pack and still lists the January deadline", async () => {
+    const estimate: VatEstimate = await estimateVat(1, { today: "2027-01-05" });
     expect(estimate.source).toMatchObject({ year: 2027, status: "stale" });
     expect(estimate.rate).toBe(0.18);
 
-    const deadlines = businessDeadlines(1, "2027-01-05", 60);
+    const deadlines = await businessDeadlines(1, "2027-01-05", 60);
     expect(deadlines).toContainEqual(
       expect.objectContaining({ kind: "vat", date: "2027-01-15", status: "stale" }),
     );

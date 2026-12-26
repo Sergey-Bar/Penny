@@ -76,7 +76,7 @@ async function home(request: Request) {
   const to = toLocalISODate(monthEnd);
   const monthLabel = monthStart.toLocaleDateString("en-US", { month: "long" });
   const cacheKey = homeCacheKey(workspaceId, from, to, new URL(request.url).search);
-  const cached = readHomeCache(cacheKey);
+  const cached = await readHomeCache(cacheKey);
   if (cached) return NextResponse.json(cached);
 
   const totalDays = daysInMonth(year, month);
@@ -183,6 +183,6 @@ async function home(request: Request) {
     errors,
   };
 
-  writeHomeCache(cacheKey, payload);
+  await writeHomeCache(cacheKey, payload);
   return NextResponse.json(payload);
 }

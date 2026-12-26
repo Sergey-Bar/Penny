@@ -3,26 +3,33 @@ import { israelNoon, israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import {
   GOAL_COLORS,
+  defaultHomeStyle,
   goalReachMonth,
+  HOME_STYLES,
   keepHomeStyle,
   parsePlan,
   type FinancialPlan,
 } from "@/lib/plan";
 import {
-  deleteRow,
-  getPlan,
-  listGoals,
-  listPolicies,
-  savePlan,
-  upsertGoal,
-  upsertPolicy,
-} from "@/server/db/queries/plan";
-import { deleteManualNetWorth, saveManualNetWorth } from "@/server/db/queries/assets";
+  deleteManualNetWorth,
+  deletePlanRow,
+  getPlanView,
+  getProfile,
+  getWorkspaceSetting,
+  listPlanGoals,
+  listPlanPolicies,
+  saveManualNetWorth,
+  savePlanView,
+  setWorkspaceSetting,
+  upsertPlanGoal,
+  upsertPlanPolicy,
+  workspaceHasTransactions,
+  type SqlClient,
+} from "@penny/db";
 import { goalPace, goalProgress, setGoalAccountShares } from "@/server/db/queries/goal-accounts";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { POLICY_KINDS, type PlanPayload } from "@/lib/types";
-import { profileFromRequest } from "@/server/db/queries/profiles";
-import { getDb } from "@/server/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
 import { parseTrip, tripTotal } from "@/lib/trip";
 
 // Pure view prefs: each profile keeps its own; the household plan's values are the default until it picks.
@@ -33,20 +40,69 @@ const viewOf = (p: FinancialPlan): View => ({
   wheelPaging: p.wheelPaging,
   homeStyle: p.homeStyle,
 });
-function profileView(request: Request, ws: number): { key: string; view: Partial<View> } | null {
-  const p = profileFromRequest(request, ws);
-  if (!p) return null;
-  const row = getDb()
-    .prepare(
-      "SELECT value FROM synced_preferences WHERE workspace_id = ? AND profile = ? AND key = 'plan-view'",
-    )
-    .get(ws, `p${p.id}`) as { value: string } | undefined;
-  return { key: `p${p.id}`, view: row ? JSON.parse(row.value) : {} };
+
+async function profileView(
+  client: SqlClient,
+  request: Request,
+  ws: number,
+): Promise<{ key: string; view: Partial<View> } | null> {
+  const id = Number(request.headers.get("x-profile-id"));
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const p = await getProfile(client, String(ws), id);
+  if (!p || p.workspaceId !== ws) return null;
+  const raw = await getPlanView(client, String(ws), `p${p.id}`);
+  return { key: `p${p.id}`, view: raw ? (JSON.parse(raw) as Partial<View>) : {} };
 }
+
+async function writePlan(client: SqlClient, ws: number, plan: FinancialPlan): Promise<void> {
+  // Keep the legacy monthStartDay and the explicit schedule's anchor day in sync: a caller that
+  // only changes the old field (onboarding, older clients) must not be overridden by a stale
+  // schedule, and a caller that changes the schedule must not leave the old field behind.
+  const next: FinancialPlan = { ...plan, budgetSchedule: { ...plan.budgetSchedule } };
+  try {
+    const raw = await getWorkspaceSetting(client, String(ws), "financial_plan");
+    if (raw) {
+      const previous = parsePlan(JSON.parse(raw));
+      const monthChanged = next.monthStartDay !== previous.monthStartDay;
+      const scheduleChanged = next.budgetSchedule.anchorDay !== previous.budgetSchedule.anchorDay;
+      if (next.budgetSchedule.kind === "monthly") {
+        if (monthChanged && !scheduleChanged) next.budgetSchedule.anchorDay = next.monthStartDay;
+        else if (scheduleChanged) next.monthStartDay = next.budgetSchedule.anchorDay;
+      } else if (monthChanged) {
+        next.budgetSchedule.anchorDay = next.monthStartDay;
+      }
+    }
+  } catch {
+    // An unparseable previous blob has nothing to reconcile.
+  }
+  await setWorkspaceSetting(client, String(ws), "financial_plan", JSON.stringify(next));
+}
+
+async function readPlan(client: SqlClient, ws: number): Promise<FinancialPlan> {
+  const raw = await getWorkspaceSetting(client, String(ws), "financial_plan");
+  let stored: unknown = {};
+  let corrupt = false;
+  try {
+    stored = raw ? JSON.parse(raw) : {};
+  } catch {
+    corrupt = true;
+  }
+  const plan = parsePlan(stored);
+  const has = (HOME_STYLES as readonly unknown[]).includes(
+    (stored as { homeStyle?: unknown } | null)?.homeStyle,
+  );
+  if (has || corrupt) return plan; // never overwrite an unparseable blob
+  // Write-once: the first read decides, so a user who later onboards or adds data keeps the style they were given.
+  const hasTx = await workspaceHasTransactions(client, String(ws));
+  plan.homeStyle = defaultHomeStyle(plan.profile.onboarded, hasTx);
+  await writePlan(client, ws, plan);
+  return plan;
+}
+
 /** The household plan as this profile sees it. */
-function planFor(request: Request, ws: number): FinancialPlan {
-  const plan = getPlan(ws),
-    own = profileView(request, ws);
+async function planFor(client: SqlClient, request: Request, ws: number): Promise<FinancialPlan> {
+  const plan = await readPlan(client, ws);
+  const own = await profileView(client, request, ws);
   return own ? { ...plan, ...viewOf(parsePlan({ ...plan, ...own.view })) } : plan;
 }
 
@@ -62,22 +118,35 @@ const amount = (v: unknown) => {
 
 export const GET = handle("plan", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
+  const client = v3Database();
+  if (!client) {
+    const payload: PlanPayload = { plan: parsePlan({}), goals: [], policies: [] };
+    return NextResponse.json(payload);
+  }
+  const plan = await planFor(client, request, ws);
+  const goals = await listPlanGoals(client, String(ws));
+  const policies = await listPlanPolicies(client, String(ws));
   const payload: PlanPayload = {
-    plan: planFor(request, ws),
-    goals: listGoals(ws).map((goal) => {
-      const progress = goalProgress(ws, { id: goal.id, targetAmount: goal.targetAmount });
-      return {
-        ...goal,
-        accountShares: progress.accounts,
-        progress: {
-          savedByShares: progress.savedByShares,
-          progressPct: progress.progressPct,
-          asOf: progress.asOf,
-        },
-        pace: goalPace(ws, goal.id, israelToday()),
-      };
-    }),
-    policies: listPolicies(ws),
+    plan,
+    goals: await Promise.all(
+      goals.map(async (goal) => {
+        const progress = await goalProgress(ws, {
+          id: goal.id,
+          targetAmount: goal.targetAmount,
+        });
+        return {
+          ...goal,
+          accountShares: progress.accounts,
+          progress: {
+            savedByShares: progress.savedByShares,
+            progressPct: progress.progressPct,
+            asOf: progress.asOf,
+          },
+          pace: await goalPace(ws, goal.id, israelToday()),
+        };
+      }),
+    ),
+    policies,
   };
   return NextResponse.json(payload);
 });
@@ -88,20 +157,17 @@ export const PUT = handle("plan", async (request: Request) => {
   const body = await request.json().catch(() => null);
   if (!body?.plan) return bad("plan is required");
   const plan = parsePlan(body.plan);
-  const stored = getPlan(ws),
-    own = profileView(request, ws);
-  plan.homeStyle = keepHomeStyle(body.plan, planFor(request, ws).homeStyle);
+  const client = requireV3Database();
+  const stored = await readPlan(client, ws);
+  const own = await profileView(client, request, ws);
+  plan.homeStyle = keepHomeStyle(body.plan, (await planFor(client, request, ws)).homeStyle);
   if (!own) {
-    savePlan(ws, plan);
+    await writePlan(client, ws, plan);
     return NextResponse.json(plan);
   }
   // A profile's view prefs go to its own row; the household's stay as they were.
-  getDb()
-    .prepare(
-      "INSERT INTO synced_preferences (workspace_id, profile, key, value) VALUES (?, ?, 'plan-view', ?) ON CONFLICT(workspace_id, profile, key) DO UPDATE SET value = excluded.value, revision = revision + 1, updated_at = datetime('now')",
-    )
-    .run(ws, own.key, JSON.stringify(viewOf(plan)));
-  savePlan(ws, { ...plan, ...viewOf(stored) });
+  await savePlanView(client, String(ws), own.key, JSON.stringify(viewOf(plan)));
+  await writePlan(client, ws, { ...plan, ...viewOf(stored) });
   return NextResponse.json(plan);
 });
 
@@ -147,7 +213,15 @@ export const POST = handle("plan", async (request: Request) => {
       trip || (!icon && !color && !monthly && given)
         ? null
         : { icon, color, monthly, dated: !!given };
-    const ok = upsertGoal(ws, { id, name, targetAmount, targetDate, savedAmount, trip, extra });
+    const ok = await upsertPlanGoal(requireV3Database(), String(ws), {
+      id,
+      name,
+      targetAmount,
+      targetDate,
+      savedAmount,
+      trip,
+      extra,
+    });
     return ok
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
@@ -163,7 +237,7 @@ export const POST = handle("plan", async (request: Request) => {
       }))
       .filter((share) => Number.isSafeInteger(share.accountId) && Number.isFinite(share.sharePct));
     if (clean.length !== shares.length) return bad("invalid share");
-    return setGoalAccountShares(ws, id, clean)
+    return (await setGoalAccountShares(ws, id, clean))
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "accounts or shares are invalid" }, { status: 400 });
   }
@@ -177,7 +251,7 @@ export const POST = handle("plan", async (request: Request) => {
     if (rm != null && rm !== "" && !(typeof rm === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(rm)))
       return bad("renewal month must be YYYY-MM");
     const renewalMonth = typeof rm === "string" && rm ? rm : null;
-    const ok = upsertPolicy(ws, {
+    const ok = await upsertPlanPolicy(requireV3Database(), String(ws), {
       id,
       name,
       kind,
@@ -196,7 +270,7 @@ export const POST = handle("plan", async (request: Request) => {
     const netWorth = Number(item.netWorth);
     if (!date || !Number.isFinite(netWorth) || Math.abs(netWorth) >= 1e10)
       return bad("net worth needs a date and an amount");
-    saveManualNetWorth(ws, date, netWorth);
+    await saveManualNetWorth(requireV3Database(), String(ws), date, netWorth);
     return NextResponse.json({ success: true });
   }
   return bad("unknown kind");
@@ -211,9 +285,14 @@ export const DELETE = handle("plan", async (request: Request) => {
   if (kind === "goal" || kind === "policy") {
     const id = Number(q.get("id"));
     if (!Number.isInteger(id)) return bad("invalid id");
-    ok = deleteRow(kind === "goal" ? "goals" : "insurance_policies", ws, id);
+    ok = await deletePlanRow(
+      requireV3Database(),
+      String(ws),
+      kind === "goal" ? "goals" : "insurance_policies",
+      id,
+    );
   } else if (kind === "netWorth") {
-    ok = deleteManualNetWorth(ws, q.get("date") ?? "");
+    ok = await deleteManualNetWorth(requireV3Database(), String(ws), q.get("date") ?? "");
   } else return bad("unknown kind");
   return ok
     ? NextResponse.json({ success: true })

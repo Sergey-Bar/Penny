@@ -161,12 +161,12 @@ const isDate = (value: unknown): value is string =>
   typeof value === "string" &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value));
-const positive = (value: unknown): number | null => {
-  const number = toNumber(value);
+const positive = (raw: unknown): number | null => {
+  const number = Number(raw);
   return Number.isFinite(number) && number > 0 ? number : null;
 };
-const nonNegative = (value: unknown): number | null => {
-  const number = toNumber(value);
+const nonNegative = (raw: unknown): number | null => {
+  const number = Number(raw);
   return Number.isFinite(number) && number >= 0 ? number : null;
 };
 
@@ -578,7 +578,8 @@ const LOT_SELECT = `SELECT l.id::text AS id, l.asset_id::text AS "assetId", l.na
   l.cost_ils::text AS "costIls", l.fees_ils::text AS "feesIls",
   l.cpi_factor::text AS "cpiFactor", l.notes,
   COALESCE(SUM(s.quantity), 0)::text AS "soldQuantity"
-  FROM tax_lots l LEFT JOIN tax_sales s ON s.lot_id = l.id`;
+  FROM tax_lots l
+  LEFT JOIN tax_sales s ON s.lot_id = l.id AND s.workspace_id = l.workspace_id`;
 
 async function listTaxLotsIn(tx: SqlClient, workspaceId: string): Promise<TaxLot[]> {
   const rows = await tx.all<LotRow>(
@@ -654,7 +655,7 @@ async function listTaxSalesIn(tx: SqlClient, workspaceId: string): Promise<TaxSa
             s.proceeds_ils::text AS "proceedsIls", s.fees_ils::text AS "feesIls",
             s.cpi_factor::text AS "cpiFactor", s.withholding_pct::text AS "withholdingPct",
             s.notes, l.quantity::text AS "lotQuantity", l.cost_ils::text AS "lotCostIls"
-     FROM tax_sales s JOIN tax_lots l ON l.id = s.lot_id
+     FROM tax_sales s JOIN tax_lots l ON l.id = s.lot_id AND l.workspace_id = s.workspace_id
      WHERE s.workspace_id = $1 ORDER BY s.sold_at DESC, s.id DESC`,
     [workspaceId],
   );

@@ -182,7 +182,7 @@
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
           <h2>Under the hood</h2>
-          <p>Secrets are stored with AES-256-GCM under a random key, and the database is encrypted with a separate key. The app listens on 127.0.0.1, checks Origin on every request, and serves local files only.</p>
+          <p>Secrets are stored with AES-256-GCM under a random key, and PostgreSQL backups are encrypted with a separate key. The app listens on 127.0.0.1, checks Origin on every request, and serves local files only.</p>
         <ul class="ticks"><li>A key file with mode 0600; otherwise the server refuses to start.</li><li>CSP allows self only, and X-Frame-Options is DENY.</li><li>The lock wraps the data key; it does not replace disk encryption.</li></ul>
         </div>
         <div class="card">

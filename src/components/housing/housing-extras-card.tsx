@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { uiText } from "@/content/ui-text";
 import { CardShell } from "@/components/home/card-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -113,7 +114,15 @@ export function HousingExtrasCard() {
               <dd className="tabular-nums">{money(prepay.investmentGain)}</dd>
             </div>
           </dl>
-          <p className="text-caption text-muted-foreground sm:col-span-2">{prepay.note}</p>
+          <p className="text-caption text-muted-foreground sm:col-span-2">
+            {uiText(
+              {
+                he: "פירעון מוקדם הוא חיסכון ודאי, ותשואה מהשקעה לא. ההשוואה לא כוללת מס, עמלות ונזילות.",
+                en: prepay.note,
+              },
+              locale,
+            )}
+          </p>
         </div>
       </CardShell>
 
@@ -166,7 +175,13 @@ export function HousingExtrasCard() {
             </div>
           </dl>
           <p className="text-caption text-muted-foreground sm:col-span-3">
-            {sale.bettermentLevyNote}
+            {uiText(
+              {
+                he: "היטל השבחה, אם יש, נקבע בוועדה המקומית. כדאי לבדוק את החישוב הרשמי לפני מכירה.",
+                en: sale.bettermentLevyNote,
+              },
+              locale,
+            )}
           </p>
         </div>
       </CardShell>

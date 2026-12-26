@@ -48,7 +48,7 @@ describe("errorResponse maps known failures", () => {
   }
 
   it("answers an EditError with its own status and message", async () => {
-    const { EditError } = await import("@/server/db/queries/transaction-edits");
+    const { EditError } = await import("@/server/lib/edit-error");
     const res = errorResponse("test", new EditError("date must be YYYY-MM-DD", 422));
     expect(res.status).toBe(422);
     expect(await res.json()).toEqual({ error: "date must be YYYY-MM-DD" });

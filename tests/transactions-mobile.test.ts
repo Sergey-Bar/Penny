@@ -11,16 +11,15 @@ describe("transactions on a phone (I22)", () => {
     expect(page).toContain("sm:hidden");
   });
 
-  it("shows one compact net line and hides the count and week header", () => {
+  it("shows one compact net line, hides the count and keeps the day headers", () => {
     expect(page).toContain('{t("sumNet")}');
     expect(page).toContain("signedShekels(summaryQuery.data.net, locale)");
     expect(table).toContain("max-sm:hidden");
-    expect(table).toContain('className="max-sm:hidden"');
-    expect(table).toContain('<tr className="max-sm:hidden">');
+    expect(table).toContain("dayHeading(day.date)");
   });
 
-  it("keeps the filters folded and the table header hidden", () => {
+  it("keeps the filters folded and brings the area tabs the hidden header held", () => {
     expect(table).toContain('filtersOpen ? "" : "hidden"');
-    expect(table).toContain('TableHeader className="max-sm:hidden"');
+    expect(page).toContain("<SectionTabs />");
   });
 });

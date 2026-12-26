@@ -37,7 +37,7 @@ export function WelcomePrompt({ variant = "card" }: { variant?: "card" | "pip" }
     );
   }
   return (
-    <div className="mb-4 flex items-center gap-2 rounded-2xl border border-border/60 bg-card p-2 md:mb-5">
+    <div className="mb-4 flex items-center gap-2 rounded-3xl bg-card p-2 md:mb-5">
       <Link
         href="/welcome"
         className="min-w-0 flex-1 rounded-xl px-3 py-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"

@@ -1,15 +1,15 @@
 import "server-only";
 
+import { getBusinessProfile, getBusinessReport } from "@penny/db";
 import { accountantPackage, businessDeadlines, estimateVat } from "../business/vat";
-import { getBusinessProfile } from "../db/queries/business-profile";
-import { getBusinessReport } from "../db/queries/business";
+import { requireV3Database } from "../v3/db";
 import { israelToday } from "../lib/date-utils";
 import { toCsv } from "@/lib/csv";
 import { botDate, botMoney, botLocale, esc, txt } from "./format";
 
-export function vatMessage(workspaceId: number, hide: boolean): string {
+export async function vatMessage(workspaceId: number, hide: boolean): Promise<string> {
   const locale = botLocale();
-  const estimate = estimateVat(workspaceId);
+  const estimate = await estimateVat(workspaceId);
   const money = (n: number) => botMoney(n, hide, locale);
   return [
     `<b>${txt(locale, "אומדן מע״מ", "VAT estimate", "Estimation TVA")}</b>`,
@@ -32,9 +32,9 @@ export function vatMessage(workspaceId: number, hide: boolean): string {
     .join("\n");
 }
 
-export function deadlinesMessage(workspaceId: number): string {
+export async function deadlinesMessage(workspaceId: number): Promise<string> {
   const locale = botLocale();
-  const deadlines = businessDeadlines(workspaceId, israelToday(), 120);
+  const deadlines = await businessDeadlines(workspaceId, israelToday(), 120);
   if (!deadlines.length)
     return txt(
       locale,
@@ -51,12 +51,14 @@ export function deadlinesMessage(workspaceId: number): string {
   ].join("\n");
 }
 
-export function businessMonthMessage(workspaceId: number, hide: boolean): string {
+export async function businessMonthMessage(workspaceId: number, hide: boolean): Promise<string> {
   const locale = botLocale();
-  const profile = getBusinessProfile(workspaceId);
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
+  const profile = await getBusinessProfile(client, workspace);
   const today = israelToday();
   const from = `${today.slice(0, 7)}-01`;
-  const report = getBusinessReport(workspaceId, from, today);
+  const report = await getBusinessReport(client, workspace, from, today);
   const reserve = Math.round(report.net * (profile.taxReservePct / 100));
   return [
     `<b>${txt(locale, "החודש העסקי", "Business this month", "Affaires ce mois-ci")}</b> · ${today.slice(0, 7)}`,
@@ -67,10 +69,12 @@ export function businessMonthMessage(workspaceId: number, hide: boolean): string
   ].join("\n");
 }
 
-export function accountantFile(workspaceId: number): { buffer: Buffer; filename: string } {
+export async function accountantFile(
+  workspaceId: number,
+): Promise<{ buffer: Buffer; filename: string }> {
   const today = israelToday();
   const from = `${today.slice(0, 7)}-01`;
-  const pkg = accountantPackage(workspaceId, from, today);
+  const pkg = await accountantPackage(workspaceId, from, today);
   const rows: (string | number | null)[][] = [
     ["Business rows"],
     ["date", "description", "account", "category", "kind", "charged", "business", "pct"],

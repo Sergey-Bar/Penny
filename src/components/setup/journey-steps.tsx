@@ -35,9 +35,7 @@ function Shell({
   return (
     <div className="mx-auto w-full max-w-[560px] space-y-6">
       <header className="space-y-2">
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {eyebrow}
-        </div>
+        <div className="text-xs font-semibold text-muted-foreground">{eyebrow}</div>
         <h1 className={title}>{heading}</h1>
         <p className="text-sm text-muted-foreground">{body}</p>
       </header>
@@ -54,7 +52,7 @@ export function ReviewStep({ onComplete }: { onComplete: () => void }) {
   const loading = integrations.isPending;
   return (
     <Shell eyebrow={t("stepReview")} heading={t("reviewTitle")} body={t("reviewBody")}>
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="rounded-3xl bg-card p-5">
         <p className="text-sm font-medium">
           {integrations.isError
             ? t("reviewError")

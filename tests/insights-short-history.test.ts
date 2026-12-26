@@ -1,9 +1,10 @@
-import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { averagingMonths, findAnomalies } from "@/server/insights/anomalies";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 // A new user's default sync window is 3 months back from today, so on Dec 19 it opens on Sep 19:
 // September is partial. Averages must divide by the months that are really there, not by a fixed 3.
@@ -12,34 +13,41 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-short-
 const TODAY = "2026-12-19";
 const PRIOR = ["2026-11", "2026-10", "2026-09"];
 
-let db: Database.Database;
+let testDb: TestDatabase;
 let forecast: typeof import("@/server/insights/accounts-forecast");
 let insights: typeof import("@/server/insights/data");
 let seq = 0;
 
 beforeAll(async () => {
-  db = (await import("@/server/db")).getDb();
+  testDb = await createTestDatabase("penny_short_history");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   forecast = await import("@/server/insights/accounts-forecast");
   insights = await import("@/server/insights/data");
 });
 
-function workspace(): { ws: number; run: number } {
-  const ws = Number(
-    db.prepare("INSERT INTO workspaces (name, slug) VALUES (?, ?)").run("w", `short-${seq++}`)
-      .lastInsertRowid,
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
+
+async function workspace(): Promise<{ ws: number; run: number }> {
+  const wsRow = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO workspaces (name, slug) VALUES ('w', $1) RETURNING id::text AS id`,
+    [`short-${seq++}`],
   );
-  const run = Number(
-    db
-      .prepare(
-        `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
-         VALUES (?, 'leumi', ?, 'completed', '2026-09-19')`,
-      )
-      .run(ws, TODAY).lastInsertRowid,
+  const ws = Number(wsRow!.id);
+  const run = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES ($1, 'leumi', $2, 'completed', '2026-09-19') RETURNING id::text AS id`,
+    [ws, TODAY],
   );
-  return { ws, run };
+  return { ws, run: Number(run!.id) };
 }
 
-function txn(
+async function txn(
   ws: number,
   run: number,
   t: {
@@ -54,28 +62,32 @@ function txn(
     originalCurrency?: string;
     chargedCurrency?: string | null;
   },
-): void {
-  db.prepare(
+): Promise<void> {
+  const kind = t.amount > 0 ? "income" : "expense";
+  const flowType = kind === "income" ? "income" : "expense";
+  await testDb.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-        dedup_hash, kind)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'normal', ?, ?, ?, ?, ?)`,
-  ).run(
-    ws,
-    t.account,
-    t.date,
-    t.processed ?? t.date,
-    t.originalAmount ?? t.amount,
-    t.originalCurrency ?? "ILS",
-    t.amount,
-    t.chargedCurrency === undefined ? "ILS" : t.chargedCurrency,
-    t.description ?? `Shop ${seq}`,
-    t.status ?? "completed",
-    t.provider,
-    run,
-    `short-${seq++}`,
-    t.amount > 0 ? "income" : "expense",
+        dedup_hash, kind, flow_type)
+     VALUES ($1, $2, $3::date, $4::date, $5, $6, $7, $8, $9, 'normal', $10, $11, $12, $13, $14, $15)`,
+    [
+      ws,
+      t.account,
+      t.date,
+      t.processed ?? t.date,
+      t.originalAmount ?? t.amount,
+      t.originalCurrency ?? "ILS",
+      t.amount,
+      t.chargedCurrency === undefined ? "ILS" : t.chargedCurrency,
+      t.description ?? `Shop ${seq}`,
+      t.status ?? "completed",
+      t.provider,
+      run,
+      `short-${seq++}`,
+      kind,
+      flowType,
+    ],
   );
 }
 
@@ -124,56 +136,64 @@ describe("findAnomalies with a short history", () => {
 });
 
 describe("account forecast salary", () => {
-  const salaryEvents = (ws: number) =>
-    forecast
-      .buildAccountsForecast(ws, TODAY, 30)!
-      .events.filter((e) => e.kind === "income" && e.account === "B1");
+  const salaryEvents = async (ws: number) =>
+    (await forecast.buildAccountsForecast(ws, TODAY, 30))!.events.filter(
+      (e) => e.kind === "income" && e.account === "B1",
+    );
 
-  function bank(ws: number) {
-    db.prepare(
+  async function bank(ws: number): Promise<void> {
+    await testDb.owner.query(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, updated_at, drift)
-       VALUES (?, 'leumi', 'B1', 1000, ?, NULL)`,
-    ).run(ws, TODAY);
+       VALUES ($1, 'leumi', 'B1', 1000, $2::date, NULL)`,
+      [ws, TODAY],
+    );
   }
 
-  it("averages a 15,000 salary to 15,000 when the window opened on Sep 19", () => {
-    const { ws, run } = workspace();
-    bank(ws);
-    txn(ws, run, { account: "B1", provider: "leumi", date: "2026-09-19", amount: -50 });
+  it("averages a 15,000 salary to 15,000 when the window opened on Sep 19", async () => {
+    const { ws, run } = await workspace();
+    await bank(ws);
+    await txn(ws, run, { account: "B1", provider: "leumi", date: "2026-09-19", amount: -50 });
     for (const m of ["2026-10", "2026-11", "2026-12"])
-      txn(ws, run, { account: "B1", provider: "leumi", date: `${m}-10`, amount: 15_000 });
-    const events = salaryEvents(ws);
+      await txn(ws, run, {
+        account: "B1",
+        provider: "leumi",
+        date: `${m}-10`,
+        amount: 15_000,
+      });
+    const events = await salaryEvents(ws);
     expect(events.length).toBeGreaterThan(0);
     expect(events.every((e) => e.amount === 15_000)).toBe(true);
   });
 
-  it("keeps the 3-month average for 12 months of history", () => {
-    const { ws, run } = workspace();
-    bank(ws);
+  it("keeps the 3-month average for 12 months of history", async () => {
+    const { ws, run } = await workspace();
+    await bank(ws);
     for (let m = 1; m <= 12; m++)
-      txn(ws, run, {
+      await txn(ws, run, {
         account: "B1",
         provider: "leumi",
         date: `2026-${String(m).padStart(2, "0")}-10`,
         amount: m === 9 ? 12_000 : m === 11 ? 18_000 : 15_000,
       });
-    expect(salaryEvents(ws).every((e) => e.amount === (12_000 + 15_000 + 18_000) / 3)).toBe(true);
+    expect((await salaryEvents(ws)).every((e) => e.amount === (12_000 + 15_000 + 18_000) / 3)).toBe(
+      true,
+    );
   });
 });
 
 describe("card forecast inputs", () => {
-  it("averages card spend over the full months only", () => {
-    const { ws, run } = workspace();
-    txn(ws, run, { account: "C1", provider: "max", date: "2026-09-19", amount: -100 });
-    txn(ws, run, { account: "C1", provider: "max", date: "2026-10-04", amount: -3000 });
-    txn(ws, run, { account: "C1", provider: "max", date: "2026-11-07", amount: -3000 });
-    const card = insights.loadInsights(ws, TODAY).cards.find((c) => c.account === "C1")!;
+  it("averages card spend over the full months only", async () => {
+    const { ws, run } = await workspace();
+    await txn(ws, run, { account: "C1", provider: "max", date: "2026-09-19", amount: -100 });
+    await txn(ws, run, { account: "C1", provider: "max", date: "2026-10-04", amount: -3000 });
+    await txn(ws, run, { account: "C1", provider: "max", date: "2026-11-07", amount: -3000 });
+    const card = (await insights.loadInsights(ws, TODAY)).cards.find((c) => c.account === "C1")!;
     expect(card.avgDiscretionary).toBe(3000);
   });
 
-  it("counts a pending Cal charge in a foreign currency at the card's settled rate", () => {
-    const { ws, run } = workspace();
-    txn(ws, run, {
+  it("counts a pending Cal charge in a foreign currency at the card's settled rate", async () => {
+    const { ws, run } = await workspace();
+    await txn(ws, run, {
       account: "D1",
       provider: "cal",
       date: "2026-11-03",
@@ -183,7 +203,7 @@ describe("card forecast inputs", () => {
       originalCurrency: "USD",
     });
     // Cal sends pending foreign charges in the original currency with no charged currency.
-    txn(ws, run, {
+    await txn(ws, run, {
       account: "D1",
       provider: "cal",
       date: "2026-12-15",
@@ -193,13 +213,13 @@ describe("card forecast inputs", () => {
       originalCurrency: "USD",
       chargedCurrency: null,
     });
-    const card = insights.loadInsights(ws, TODAY).cards.find((c) => c.account === "D1")!;
+    const card = (await insights.loadInsights(ws, TODAY)).cards.find((c) => c.account === "D1")!;
     expect(Object.values(card.posted)).toEqual([74]);
   });
 
-  it("leaves a pending foreign charge out when no rate is known", () => {
-    const { ws, run } = workspace();
-    txn(ws, run, {
+  it("leaves a pending foreign charge out when no rate is known", async () => {
+    const { ws, run } = await workspace();
+    await txn(ws, run, {
       account: "E1",
       provider: "cal",
       date: "2026-12-15",
@@ -209,7 +229,7 @@ describe("card forecast inputs", () => {
       originalCurrency: "EUR",
       chargedCurrency: null,
     });
-    const card = insights.loadInsights(ws, TODAY).cards.find((c) => c.account === "E1");
+    const card = (await insights.loadInsights(ws, TODAY)).cards.find((c) => c.account === "E1");
     expect(card?.posted ?? {}).toEqual({});
   });
 });

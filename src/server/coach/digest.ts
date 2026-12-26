@@ -53,15 +53,18 @@ export async function buildCoachDigest(
   horizonDays = 30,
   excludeAccounts: string[] = [],
 ): Promise<CoachDigest> {
-  const [suggestions, inboxCount, businessOn] = await Promise.all([
+  const [suggestions, inboxCount, businessOn, agenda, overdueEvents] = await Promise.all([
     buildSuggestionFeed(workspaceId, today, { excludeAccounts }),
     Promise.resolve(countPendingInbox(workspaceId)),
     Promise.resolve(isBusinessModeOn(workspaceId)),
+    getCalendar(workspaceId, today, addDays(today, horizonDays), today),
+    getCalendar(workspaceId, addDays(today, -30), today, today),
   ]);
-  const agenda = getCalendar(workspaceId, today, addDays(today, horizonDays), today);
-  const overdue = getCalendar(workspaceId, addDays(today, -30), today, today).filter(
-    (event) => event.date < today,
-  );
+  const overdue = overdueEvents.filter((event) => event.date < today);
+  const tasks =
+    businessOn && isFeatureEnabled(workspaceId, "business_mode")
+      ? await businessTasks(workspaceId, today)
+      : [];
   return {
     today,
     nextAction: nextActionOf(suggestions.insights[0]),
@@ -70,9 +73,6 @@ export async function buildCoachDigest(
     inboxCount,
     coverage: suggestions.coverage ?? null,
     coverageGaps: suggestions.coverage?.missing ?? [],
-    businessTasks:
-      businessOn && isFeatureEnabled(workspaceId, "business_mode")
-        ? businessTasks(workspaceId, today)
-        : [],
+    businessTasks: tasks,
   };
 }

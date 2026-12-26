@@ -10,6 +10,6 @@ export const dynamic = "force-dynamic";
 /** GET /api/today — the same payload the coach uses, for the Today screen. */
 export const GET = handle("today", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
+  const hidden = (await viewerExcludedAccounts(request, workspaceId)).hidden;
   return NextResponse.json(await buildCoachDigest(workspaceId, israelToday(), 30, hidden));
 });

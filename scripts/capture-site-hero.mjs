@@ -80,11 +80,7 @@ if (only !== "coin") {
         locale: lang === "he" ? "he-IL" : "en-US",
         reducedMotion: "reduce",
       });
-      // home_view: the pictures show the detailed dashboard, which is no longer what Home opens on.
-      await ctx.addCookies([
-        { name: "NEXT_LOCALE", value: lang, url: APP },
-        { name: "home_view", value: "detailed", url: APP },
-      ]);
+      await ctx.addCookies([{ name: "NEXT_LOCALE", value: lang, url: APP }]);
       const page = await ctx.newPage();
       page.on("dialog", (d) => void d.accept());
       await page.goto(`${APP}/profiles`);
@@ -93,13 +89,13 @@ if (only !== "coin") {
         .first()
         .click();
       await page.waitForURL((u) => !u.pathname.startsWith("/profiles"));
-      await page.goto(`${APP}/`, { waitUntil: "networkidle" });
+      await page.goto(`${APP}/?view=full`, { waitUntil: "networkidle" });
       await page
         .getByRole("button", { name: /להסתיר לצמיתות|Dismiss permanently/ })
         .first()
         .click({ timeout: 3000 })
         .catch(() => {});
-      await page.goto(`${APP}/`, { waitUntil: "networkidle" });
+      await page.goto(`${APP}/?view=full`, { waitUntil: "networkidle" });
       await page.waitForTimeout(1500);
       await page.keyboard.press("Escape").catch(() => {});
       const png = await page.screenshot();

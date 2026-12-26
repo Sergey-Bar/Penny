@@ -96,16 +96,16 @@ export const CALCULATORS = [
     slug: "rights",
     group: "month",
     app: "/calculators/rights",
-    docs: ["tax-and-benefits"],
+    docs: ["tax-and-benefits", "money-on-the-table"],
     he: {
       title: "בדיקת זכויות",
       q: "על אילו הטבות כדאי לבדוק זכאות?",
-      what: "ממפה מענק עבודה, מילואים, חיסכון לילדים והנחות ארנונה, עם השלב הבא לכל זכות.",
+      what: "בדיקה ראשונית אל מול קטלוג הזכויות: קצבת ילדים, מענק עבודה, הבטחת הכנסה, מילואים, שכר דירה, ארנונה, נקודות זיכוי ותרומות. מוצגים נתונים חסרים והצעד הבא — לא קביעת זכאות.",
     },
     en: {
-      title: "Benefits check",
+      title: "Benefits pre-check",
       q: "Which benefits should I check eligibility for?",
-      what: "Maps work grant, reserve duty, child savings and arnona discounts, with the next step for each.",
+      what: "An engine-aligned pre-check across child allowance, work grant, income support, reserve pay, rent assistance, arnona, credit points and donations. Shows missing facts and the next step — not an eligibility determination.",
     },
   },
   {
@@ -152,12 +152,12 @@ export const CALCULATORS = [
     he: {
       title: "ביטוחים וכפל ביטוח",
       q: "משלמים פעמיים על אותו כיסוי?",
-      what: "מרכז פוליסות, מצמיד פרמיות ומסמן שני כיסויים לאותו סיכון.",
+      what: "מציג כפל כיסויים, ומבצע בדיקת צרכים שמתחילה בכיסוי המדינה, קופת החולים והמעסיק לפני סימון פער. אינו ייעוץ ביטוחי.",
     },
     en: {
       title: "Insurance and duplicate cover",
       q: "Are we paying twice for the same cover?",
-      what: "Gathers policies, matches premiums and flags two covers for the same risk.",
+      what: "Shows duplicate cover and a needs view that counts state, HMO and employer cover before flagging a gap. Not insurance advice.",
     },
   },
   {
@@ -546,16 +546,16 @@ export const CALCULATORS = [
     slug: "reserve",
     group: "decisions",
     app: "/calculators/reserve",
-    docs: ["tax-and-benefits"],
+    docs: ["benefits", "tax-and-benefits"],
     he: {
       title: "מילואים",
       q: "כמה מגיע לי על ימי מילואים?",
-      what: "תשלום מילואים לפי ימים, הכנסה בסיסית והשלמות, עם מה לבדוק מול המעסיק.",
+      what: "תגמולי מילואים לפי ימים, פער מול שכר העבודה והשלמת מעסיק שטרם שולמה, לקראת הבדיקה בעמוד הזכויות.",
     },
     en: {
       title: "Reserve duty",
       q: "How much am I owed for reserve days?",
-      what: "Reserve pay from days, base income and top-ups, and what to check with the employer.",
+      what: "Reserve entitlement by days, the wage gap and an employer top-up that has not been paid, ahead of the rights page.",
     },
   },
   {
@@ -727,6 +727,10 @@ Object.assign(FIELDS, {
     { k: "children", he: "ילדים", en: "Children", v: 1, step: 1, unit: "" },
     { k: "reserve", he: "ימי מילואים", en: "Reserve days", v: 0, step: 1, unit: "" },
     { k: "rent", he: "שכירות חודשית", en: "Monthly rent", v: 0, step: 100, unit: "₪" },
+    { k: "age", he: "גיל", en: "Age", v: 34, step: 1, unit: "" },
+    { k: "arnona", he: "ארנונה חודשית", en: "Monthly arnona", v: 450, step: 50, unit: "₪" },
+    { k: "donations", he: "תרומות בשנה", en: "Donations per year", v: 0, step: 50, unit: "₪" },
+    { k: "taxPoints", he: "נקודות זיכוי", en: "Credit points", v: 2.25, step: 0.25, unit: "" },
   ],
   bankFees: [
     { k: "paid", he: "עמלה ששילמתם", en: "Fee you paid", v: 45, step: 5, unit: "₪" },
@@ -736,6 +740,41 @@ Object.assign(FIELDS, {
     { k: "policies", he: "פוליסות", en: "Policies", v: 2, step: 1, unit: "" },
     { k: "duplicates", he: "כיסויים כפולים", en: "Duplicate covers", v: 1, step: 1, unit: "" },
     { k: "premium", he: "פרמיה חודשית", en: "Monthly premium", v: 350, step: 10, unit: "₪" },
+    {
+      k: "income",
+      he: "הכנסה חודשית מעבודה",
+      en: "Monthly work income",
+      v: 12000,
+      step: 500,
+      unit: "₪",
+    },
+    { k: "dependants", he: "תלויים", en: "Dependants", v: 0, step: 1, unit: "" },
+    {
+      k: "hmoSupplemental",
+      he: "ביטוח משלים (1=כן)",
+      en: "HMO supplemental (1=yes)",
+      v: 1,
+      step: 1,
+      unit: "",
+    },
+    {
+      k: "employerDisability",
+      he: "כיסוי נכות מעסיק (1=כן)",
+      en: "Employer disability (1=yes)",
+      v: 0,
+      step: 1,
+      unit: "",
+    },
+    {
+      k: "pensionLife",
+      he: "כיסוי חיים בפנסיה (1=כן)",
+      en: "Pension life cover (1=yes)",
+      v: 0,
+      step: 1,
+      unit: "",
+    },
+    { k: "home", he: "בעלות על דירה (1=כן)", en: "Owns a home (1=yes)", v: 0, step: 1, unit: "" },
+    { k: "car", he: "רכב בבעלות (1=כן)", en: "Owns a car (1=yes)", v: 0, step: 1, unit: "" },
   ],
   lostMoney: [
     { k: "funds", he: "קופות ישנות", en: "Old funds", v: 1, step: 1, unit: "" },
@@ -839,6 +878,16 @@ Object.assign(FIELDS, {
   reserve: [
     { k: "days", he: "ימי מילואים", en: "Reserve days", v: 10, step: 1, unit: "" },
     { k: "daily", he: "תשלום יומי", en: "Daily pay", v: 500, step: 10, unit: "₪" },
+    { k: "salary", he: "שכר חודשי", en: "Monthly salary", v: 15000, step: 500, unit: "₪" },
+    { k: "workDays", he: "ימי עבודה בחודש", en: "Work days per month", v: 22, step: 1, unit: "" },
+    {
+      k: "employerPaid",
+      he: "השלמת מעסיק ששולמה",
+      en: "Employer top-up paid",
+      v: 0,
+      step: 100,
+      unit: "₪",
+    },
   ],
   vacation: [
     { k: "cost", he: "עלות החופשה", en: "Trip cost", v: 12000, step: 500, unit: "₪" },
@@ -886,6 +935,102 @@ Object.assign(FIELDS, {
     { k: "rate", he: "תשואה שנתית", en: "Annual yield", v: 4.2, step: 0.1, unit: "%" },
     { k: "tax", he: "מס על הרווח", en: "Tax on gain", v: 25, step: 1, unit: "%" },
   ],
+  pensionFees: [
+    { k: "balance", he: "צבירה כיום", en: "Current balance", v: 300000, step: 10000, unit: "₪" },
+    { k: "monthly", he: "הפקדה חודשית", en: "Monthly deposit", v: 2500, step: 100, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 20, step: 1, unit: "" },
+    { k: "ret", he: "תשואה שנתית", en: "Annual return", v: 5, step: 0.5, unit: "%" },
+    { k: "feeNow", he: "דמי ניהול כיום", en: "Current fee", v: 0.8, step: 0.1, unit: "%" },
+    { k: "feeNew", he: "דמי ניהול חדשים", en: "New fee", v: 0.4, step: 0.1, unit: "%" },
+  ],
+  twoHouseholds: [
+    {
+      k: "incomeA",
+      he: "הכנסה נטו — בית א׳",
+      en: "Net income — household A",
+      v: 12000,
+      step: 500,
+      unit: "₪",
+    },
+    {
+      k: "incomeB",
+      he: "הכנסה נטו — בית ב׳",
+      en: "Net income — household B",
+      v: 9000,
+      step: 500,
+      unit: "₪",
+    },
+    { k: "shared", he: "הוצאות משותפות", en: "Shared costs", v: 3000, step: 100, unit: "₪" },
+    {
+      k: "costsA",
+      he: "הוצאות קבועות — בית א׳",
+      en: "Fixed costs — household A",
+      v: 5000,
+      step: 100,
+      unit: "₪",
+    },
+    {
+      k: "costsB",
+      he: "הוצאות קבועות — בית ב׳",
+      en: "Fixed costs — household B",
+      v: 4000,
+      step: 100,
+      unit: "₪",
+    },
+    {
+      k: "childCosts",
+      he: "הוצאות ילדים",
+      en: "Child-related costs",
+      v: 2500,
+      step: 100,
+      unit: "₪",
+    },
+    {
+      k: "cushionA",
+      he: "חיסכון — בית א׳",
+      en: "Cushion — household A",
+      v: 20000,
+      step: 1000,
+      unit: "₪",
+    },
+    {
+      k: "cushionB",
+      he: "חיסכון — בית ב׳",
+      en: "Cushion — household B",
+      v: 10000,
+      step: 1000,
+      unit: "₪",
+    },
+  ],
+  careCost: [
+    { k: "hours", he: "שעות סיוע בשבוע", en: "Care hours per week", v: 15, step: 1, unit: "" },
+    { k: "rate", he: "עלות לשעה", en: "Cost per hour", v: 65, step: 5, unit: "₪" },
+    { k: "allowance", he: "גמלת סיעוד", en: "Care allowance", v: 1800, step: 100, unit: "₪" },
+    {
+      k: "extra",
+      he: "הוצאות נוספות בחודש",
+      en: "Other monthly costs",
+      v: 600,
+      step: 50,
+      unit: "₪",
+    },
+    { k: "savings", he: "חיסכון פנוי", en: "Available savings", v: 30000, step: 1000, unit: "₪" },
+  ],
+  pensionerCalendar: [
+    { k: "pension", he: "קצבה חודשית", en: "Monthly pension", v: 6000, step: 100, unit: "₪" },
+    { k: "allowance", he: "קצבאות וסיוע", en: "Allowances", v: 1500, step: 100, unit: "₪" },
+    { k: "rent", he: "הכנסה משכירות", en: "Rental income", v: 0, step: 100, unit: "₪" },
+    { k: "other", he: "הכנסות נוספות", en: "Other income", v: 0, step: 100, unit: "₪" },
+    { k: "expenses", he: "הוצאות חודשיות", en: "Monthly expenses", v: 7000, step: 100, unit: "₪" },
+    {
+      k: "once",
+      he: "הכנסה חד־פעמית בשנה",
+      en: "One-off annual income",
+      v: 0,
+      step: 500,
+      unit: "₪",
+    },
+  ],
 });
 
 Object.assign(RESULTS, {
@@ -904,6 +1049,8 @@ Object.assign(RESULTS, {
   rights: [
     ["right", "הזכות הבאה", "Next right"],
     ["action", "מה לעשות", "What to do"],
+    ["estimate", "הערכה", "Estimate"],
+    ["missing", "נתונים חסרים", "Missing facts"],
   ],
   bankFees: [
     ["saving", "חיסכון בשנה", "Yearly saving"],
@@ -912,6 +1059,8 @@ Object.assign(RESULTS, {
   insurance: [
     ["saving", "עלות כפילות בשנה", "Duplicate cost/year"],
     ["action", "הצעד הבא", "Next step"],
+    ["stateCovered", "כיסוי ציבורי שנספר", "Public cover counted"],
+    ["gaps", "פערים אפשריים", "Possible gaps"],
   ],
   lostMoney: [
     ["where", "איפה לחפש", "Where to look"],
@@ -973,7 +1122,9 @@ Object.assign(RESULTS, {
   ],
   reserve: [
     ["gross", "תשלום מילואים", "Reserve pay"],
-    ["perDay", "ליום", "Per day"],
+    ["lostWages", "שכר שנחסך", "Wages for those days"],
+    ["gap", "פער מול השכר", "Gap vs wages"],
+    ["missing", "השלמה שטרם שולמה", "Top-up not yet paid"],
   ],
   vacation: [
     ["monthly", "לחודש", "Per month"],
@@ -1008,6 +1159,35 @@ Object.assign(RESULTS, {
     ["gross", "רווח לפני מס", "Gain before tax"],
     ["net", "רווח אחרי מס", "Gain after tax"],
     ["netPct", "תשואה נטו", "Net yield"],
+  ],
+  pensionFees: [
+    ["gap", "פער בצבירה", "Projected gap"],
+    ["current", "צבירה בדמי ניהול היום", "Balance at current fee"],
+    ["candidate", "צבירה בדמי ניהול חדשים", "Balance at new fee"],
+    ["feeDifference", "הפרש דמי ניהול", "Fee difference"],
+    ["years", "תקופה", "Period"],
+  ],
+  twoHouseholds: [
+    ["homeA", "נטו לבית א׳", "Net for household A"],
+    ["homeB", "נטו לבית ב׳", "Net for household B"],
+    ["splitA", "חלק בית א׳ בהוצאות משותפות", "Household A share of shared costs"],
+    ["splitB", "חלק בית ב׳ בהוצאות משותפות", "Household B share of shared costs"],
+    ["childShareA", "חלק בית א׳ בהוצאות ילדים", "Household A child-cost share"],
+    ["childShareB", "חלק בית ב׳ בהוצאות ילדים", "Household B child-cost share"],
+    ["monthsCushionA", "חודשי כרית — בית א׳", "Months of cushion — household A"],
+    ["monthsCushionB", "חודשי כרית — בית ב׳", "Months of cushion — household B"],
+  ],
+  careCost: [
+    ["net", "עלות אחרי גמלה", "Net monthly cost"],
+    ["cost", "עלות טיפול חודשית", "Monthly care cost"],
+    ["allowance", "גמלת סיעוד", "Care allowance"],
+    ["covered", "חודשי כיסוי מהחיסכון", "Months covered by savings"],
+  ],
+  pensionerCalendar: [
+    ["monthly", "הכנסה חודשית", "Monthly income"],
+    ["monthlyAfterExpenses", "נטו חודשי", "Monthly net"],
+    ["annual", "הכנסה שנתית", "Annual income"],
+    ["annualNet", "נטו שנתי", "Annual net"],
   ],
 });
 
@@ -1108,3 +1288,79 @@ const investmentTools = [
 const investToolsIndex = CALCULATORS.findIndex((c) => c.id === "investTools");
 if (investToolsIndex !== -1) CALCULATORS.splice(investToolsIndex, 1, ...investmentTools);
 for (const calculator of CALCULATORS) calculator.interactive = true;
+
+// 5.0 additions: pension fee impact, two-household budget, care cost and pensioner income calendar.
+CALCULATORS.push(
+  {
+    id: "pensionFees",
+    slug: "pension-fees",
+    group: "invest",
+    interactive: true,
+    app: "/pension/compare",
+    docs: ["pension", "retirement-tools"],
+    he: {
+      title: "השפעת דמי ניהול",
+      q: "כמה דמי הניהול עולים בצבירה ובפער בעתיד?",
+      what: "משווה צבירה בדמי הניהול היום לדמי ניהול חדשים: הפרש בש״ח, פער צבירה צפוי, תקופה והנחות החישוב. קישור להשוואת קרנות בעמוד הפנסיה.",
+    },
+    en: {
+      title: "Pension fee impact",
+      q: "What do management fees cost in shekels over time?",
+      what: "Compares the balance at the current fee with a new fee: shekel fee difference, projected gap, period and assumptions. Links to fund comparison on the pension page.",
+    },
+  },
+  {
+    id: "twoHouseholds",
+    slug: "two-households",
+    group: "month",
+    interactive: true,
+    app: "/household",
+    docs: ["household-and-profiles", "budgets"],
+    he: {
+      title: "תקציב שני בתים",
+      q: "איך מחלקים הוצאות משותפות וילדים בין שני בתים?",
+      what: "מחלק הוצאות משותפות והוצאות ילדים לפי הכנסה ומציג נטו וכרית ביטחון לכל בית. אינו קובע מזונות או חלוקה משפטית.",
+    },
+    en: {
+      title: "Two-household budget",
+      q: "How do shared and child costs split between two households?",
+      what: "Splits shared and child-related costs by income and shows each household's net and cushion. Does not determine child support or a legal split.",
+    },
+  },
+  {
+    id: "careCost",
+    slug: "care-cost",
+    group: "safety",
+    interactive: true,
+    app: "/life",
+    docs: ["insurance-and-family-document", "benefits"],
+    he: {
+      title: "עלות טיפול וסיוע",
+      q: "כמה עולה הטיפול אחרי גמלת סיעוד?",
+      what: "עלות טיפול חודשית לפי שעות ותעריף, בדיקת גמלת סיעוד והחיסכון הנדרש לכיסוי הפער. אינו ייעוץ רפואי או סיעודי.",
+    },
+    en: {
+      title: "Care cost",
+      q: "What does care cost after the care allowance?",
+      what: "Monthly care cost from hours and hourly rate, the care allowance and the savings needed to cover the gap. Not medical or care advice.",
+    },
+  },
+  {
+    id: "pensionerCalendar",
+    slug: "pensioner-calendar",
+    group: "freedom",
+    interactive: true,
+    app: "/life",
+    docs: ["retirement-tools", "benefits"],
+    he: {
+      title: "לוח הכנסות לגמלאי",
+      q: "מה ההכנסה החודשית והשנתית של משק בית בגיל פרישה?",
+      what: "מרכז קצבה, קצבאות, שכירות והכנסות נוספות להכנסה חודשית ושנתית ונשאר אחרי הוצאות, גם עם הכנסה חד־פעמית.",
+    },
+    en: {
+      title: "Pensioner income calendar",
+      q: "What is a retiree household's monthly and annual income?",
+      what: "Combines pension, allowances, rent and other income into monthly and annual totals and what remains after expenses, including a one-off annual amount.",
+    },
+  },
+);

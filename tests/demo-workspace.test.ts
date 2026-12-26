@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
 
 const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
@@ -16,6 +16,26 @@ const count = (sql: string, ...args: unknown[]) =>
   (holder.db.prepare(sql).get(...args) as { n: number }).n;
 
 let real: number;
+let testDb: import("./v3/helpers/postgres").TestDatabase;
+
+beforeAll(async () => {
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_demo_workspace");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query(
+    "INSERT INTO workspaces (id, name, slug, is_demo) VALUES (2, 'Real household', 'real', false)",
+  );
+});
+
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
+});
 
 beforeEach(() => {
   holder.db = new Database(":memory:");
@@ -29,7 +49,7 @@ beforeEach(() => {
 afterEach(() => holder.db.close());
 
 describe("in-app demo workspace", () => {
-  it("seeds an isolated household and leaves the real one and globals alone", () => {
+  it("seeds an isolated household and leaves the real one and globals alone", async () => {
     const beforeReal = count("SELECT COUNT(*) AS n FROM transactions WHERE workspace_id = ?", real);
     const result = startDemoWorkspace();
 
@@ -44,8 +64,8 @@ describe("in-app demo workspace", () => {
     );
     expect(getGlobalSetting("language")).toBe("en");
     expect(getGlobalSetting("ai_provider")).toBe("openai");
-    expect(listAllWorkspaceIds()).not.toContain(result.workspace.id);
-    expect(listAllWorkspaceIds()).toContain(real);
+    expect(await listAllWorkspaceIds()).not.toContain(result.workspace.id);
+    expect(await listAllWorkspaceIds()).toContain(real);
 
     const progress = holder.db
       .prepare("SELECT current_step FROM onboarding_progress WHERE workspace_id = ?")

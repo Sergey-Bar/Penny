@@ -1,6 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db/index";
+import { withWorkspace } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 const CONFIRM_DELETE_ALL = "delete-all-transactions";
@@ -12,34 +13,27 @@ export const DELETE = handle("data/transactions", async (request: Request) => {
   if (confirm !== CONFIRM_DELETE_ALL)
     return NextResponse.json({ error: "confirm" }, { status: 400 });
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const db = getDb();
-
-  const result = db.transaction(() => {
-    const txCount = (
-      db
-        .prepare("SELECT COUNT(*) as c FROM transactions WHERE workspace_id = ?")
-        .get(workspaceId) as { c: number }
-    ).c;
-    const syncCount = (
-      db.prepare("SELECT COUNT(*) as c FROM sync_runs WHERE workspace_id = ?").get(workspaceId) as {
-        c: number;
-      }
-    ).c;
-    const memoryCount = (
-      db
-        .prepare("SELECT COUNT(*) as c FROM merchant_categories WHERE workspace_id = ?")
-        .get(workspaceId) as { c: number }
-    ).c;
-
-    db.prepare("DELETE FROM transactions WHERE workspace_id = ?").run(workspaceId);
-    db.prepare("DELETE FROM sync_runs WHERE workspace_id = ?").run(workspaceId);
-    db.prepare("DELETE FROM merchant_categories WHERE workspace_id = ?").run(workspaceId);
-
-    return { txCount, syncCount, memoryCount };
-  })();
+  const deleted = await withWorkspace(requireV3Database(), String(workspaceId), async (tx) => {
+    const counts = await tx.get<{ tx: string; sync: string; memory: string }>(
+      `SELECT (SELECT COUNT(*) FROM transactions WHERE workspace_id = $1)::text AS tx,
+              (SELECT COUNT(*) FROM sync_runs WHERE workspace_id = $1)::text AS sync,
+              (SELECT COUNT(*) FROM merchant_categories WHERE workspace_id = $1)::text AS memory`,
+      [String(workspaceId)],
+    );
+    await tx.query("DELETE FROM transactions WHERE workspace_id = $1", [String(workspaceId)]);
+    await tx.query("DELETE FROM sync_runs WHERE workspace_id = $1", [String(workspaceId)]);
+    await tx.query("DELETE FROM merchant_categories WHERE workspace_id = $1", [
+      String(workspaceId),
+    ]);
+    return {
+      txCount: Number(counts?.tx ?? 0),
+      syncCount: Number(counts?.sync ?? 0),
+      memoryCount: Number(counts?.memory ?? 0),
+    };
+  });
 
   return NextResponse.json({
     success: true,
-    deleted: result,
+    deleted,
   });
 });

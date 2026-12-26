@@ -14,7 +14,7 @@ export default async function PensionPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("subtitle")} />
-      <div className="mx-auto w-full max-w-[1400px] px-4 pb-10 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-10 md:px-6 lg:px-8">
         <PensionHub holdings={holdings} />
         <div className="mt-4">
           <RetirementPlanningCard holdings={holdings} />

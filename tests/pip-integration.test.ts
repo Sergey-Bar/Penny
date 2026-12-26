@@ -1,5 +1,6 @@
-import { afterAll, describe, expect, it } from "vitest";
-import { closeDb, getDb } from "@/server/db";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 import { runPipAgent } from "@/server/pip/agent";
 import { buildBriefing } from "@/server/pip/briefing";
 import { availableToolNames, runTool } from "@/server/pip/tools";
@@ -19,11 +20,33 @@ import {
   wipePipData,
 } from "@/server/pip/repository";
 
-afterAll(() => closeDb());
+let pg: TestDatabase;
+
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_pip_integration");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Integration', 'integration') ON CONFLICT DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
 
 describe("Pip integration", () => {
   it("answers an affordability question from real tools and stores the run", async () => {
-    const thread = createThread({ workspaceId: 1, profileId: null, locale: "en", title: "Afford" });
+    const thread = await createThread({
+      workspaceId: 1,
+      profileId: null,
+      locale: "en",
+      title: "Afford",
+    });
     const events: string[] = [];
     const reply = await runPipAgent({
       workspaceId: 1,
@@ -42,7 +65,7 @@ describe("Pip integration", () => {
     );
     expect(events).toContain("tool");
     expect(events).toContain("done");
-    const messages = listMessages(1, thread.id);
+    const messages = await listMessages(1, thread.id);
     expect(messages.map((message) => message.role)).toEqual(["assistant"]);
     expect(messages[0].toolCalls.length).toBeGreaterThan(0);
   });
@@ -69,7 +92,12 @@ describe("Pip integration", () => {
   });
 
   it("runs spending and income facts without SQL ambiguity", async () => {
-    const thread = createThread({ workspaceId: 1, profileId: null, locale: "en", title: "Facts" });
+    const thread = await createThread({
+      workspaceId: 1,
+      profileId: null,
+      locale: "en",
+      title: "Facts",
+    });
     const spending = await runPipAgent({
       workspaceId: 1,
       profileId: null,
@@ -92,8 +120,8 @@ describe("Pip integration", () => {
     expect(income.evidence.map((item) => item.kind)).toContain("income.summary");
   });
 
-  it("writes, reads and deletes explicit memory", () => {
-    const saved = addMemory({
+  it("writes, reads and deletes explicit memory", async () => {
+    const saved = await addMemory({
       workspaceId: 1,
       profileId: null,
       kind: "goal",
@@ -103,42 +131,43 @@ describe("Pip integration", () => {
       confidence: 1,
       expiresAt: null,
     });
-    expect(readMemory(1, null, "goal").some((item) => item.id === saved.id)).toBe(true);
-    expect(deleteMemory(1, null, saved.id)).toBe(true);
-    expect(readMemory(1, null, "goal").some((item) => item.id === saved.id)).toBe(false);
+    expect((await readMemory(1, null, "goal")).some((item) => item.id === saved.id)).toBe(true);
+    expect(await deleteMemory(1, null, saved.id)).toBe(true);
+    expect((await readMemory(1, null, "goal")).some((item) => item.id === saved.id)).toBe(false);
   });
 
-  it("records feedback, builds a briefing and exports or wipes its own data", () => {
-    const thread = createThread({ workspaceId: 1, profileId: null, locale: "he", title: "Brief" });
-    const reply = listMessages(1, thread.id);
+  it("records feedback, builds a briefing and exports or wipes its own data", async () => {
+    const thread = await createThread({
+      workspaceId: 1,
+      profileId: null,
+      locale: "he",
+      title: "Brief",
+    });
+    const reply = await listMessages(1, thread.id);
     expect(reply).toEqual([]);
-    const briefing = buildBriefing({ workspaceId: 1, locale: "he", today: "2026-11-27" });
+    const briefing = await buildBriefing({ workspaceId: 1, locale: "he", today: "2026-11-27" });
     expect(briefing.items.length).toBeGreaterThan(0);
-    saveBriefing({ workspaceId: 1, asOf: briefing.asOf, locale: "he", briefing });
-    expect(latestBriefing(1, "he")?.items[0]?.key).toBe(briefing.items[0].key);
-    setBriefingFeedback({
+    await saveBriefing({ workspaceId: 1, asOf: briefing.asOf, locale: "he", briefing });
+    expect((await latestBriefing(1, "he"))?.items[0]?.key).toBe(briefing.items[0].key);
+    await setBriefingFeedback({
       workspaceId: 1,
       asOf: briefing.asOf,
       locale: "he",
       feedback: "helpful",
     });
-    expect(
-      (
-        getDb()
-          .prepare(
-            "SELECT feedback FROM pip_briefings WHERE workspace_id = 1 AND as_of = ? AND locale = 'he'",
-          )
-          .get(briefing.asOf) as { feedback: string } | undefined
-      )?.feedback,
-    ).toBe("helpful");
-    const exported = exportPipData(1);
+    const feedback = await pg.owner.get<{ feedback: string }>(
+      "SELECT feedback FROM pip_briefings WHERE workspace_id = 1 AND as_of = $1 AND locale = 'he'",
+      [briefing.asOf],
+    );
+    expect(feedback?.feedback).toBe("helpful");
+    const exported = await exportPipData(1);
     expect(exported.threads.length).toBeGreaterThan(0);
-    wipePipData(1);
-    expect(exportPipData(1).threads).toEqual([]);
+    await wipePipData(1);
+    expect((await exportPipData(1)).threads).toEqual([]);
   });
 
   it("stores feedback against a real assistant message", async () => {
-    const thread = createThread({
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -153,12 +182,12 @@ describe("Pip integration", () => {
       requestId: "test-request-2",
       history: [],
     });
-    addFeedback({
+    await addFeedback({
       workspaceId: 1,
       threadId: thread.id,
       messageId: reply.messageId,
       helpful: true,
     });
-    expect(latestFeedback(1, reply.messageId)).toBe(true);
+    expect(await latestFeedback(1, reply.messageId)).toBe(true);
   });
 });

@@ -938,9 +938,9 @@ export const PAGES = [
     guides: ["backup-and-move-computers", "import-statements-and-smart-sheet"],
     he: {
       title: "מיקומי נתונים ופורמטים",
-      desc: "penny.db, מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.",
+      desc: "PostgreSQL (מוטמע או עצמאי), מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.",
       h1: "מיקומי נתונים ופורמטים: לדעת איפה הכול.",
-      lead: "כל הנתונים נמצאים בתיקייה אחת. עמוד זה ממפה אותה, מסביר מה כל קובץ עושה, ומפרט את הפורמטים שאיתם Penny עובדת.",
+      lead: "הנתונים יושבים במסד PostgreSQL אחד, עם תיקיית נתונים למפתחות, לוגים וגיבויים. עמוד זה ממפה אותם ומפרט את הפורמטים שאיתם Penny עובדת.",
       sections: [
         {
           h: "תיקיית הנתונים",
@@ -949,10 +949,10 @@ export const PAGES = [
             caption: "מה יש בתיקייה",
             head: ["קובץ", "תפקיד"],
             rows: [
-              ["penny.db", "מסד הנתונים הראשי"],
+              ["PostgreSQL", "מסד הנתונים הראשי (מוטמע או מופע עצמאי)"],
               [".encryption-key", "מפתח AES לסודות, הרשאות 0600"],
               [".db-key", "מפתח הצפנת המסד"],
-              ["backups/", "גיבויים אוטומטיים וקובצי .pennybak"],
+              ["backups/", "קובצי dump מוצפנים של PostgreSQL"],
               ["imports/", "תיקיית ייבוא (ב-Docker)"],
               ["mcp-token", "אסימון קריאה ל-MCP"],
             ],
@@ -969,7 +969,7 @@ export const PAGES = [
             "CSV/OFX: נתונים גלויים, מתאימים לדוחות.",
             "JSON: דוח פנסיה מובנה.",
             ".pennybak: גיבוי מוצפן עם המסד והמפתח.",
-            "SQLite: המסד עצמו, מוצפן.",
+            "PostgreSQL dump: קובץ גיבוי מוצפן של המסד.",
           ],
         },
         {
@@ -977,7 +977,7 @@ export const PAGES = [
           p: "לוגים של השירות נמצאים ב-~/Library/Logs/Penny/ ב-macOS, ב-~/.local/state/penny/log/ ב-Linux, ובלוג של Docker. הם אינם מכילים את המסד, אבל עלולים להכיל פרטים; יש לבדוק לפני שיתוף.",
           callout: {
             kind: "warn",
-            text: "אין להעלות את penny.db, .encryption-key או .db-key לשירות ציבורי. מי שמשיג אותם משיג את הנתונים.",
+            text: "אין להעלות קובץ dump, ‎.encryption-key או מפתח הצפנה לשירות ציבורי. מי שמשיג אותם משיג את הנתונים.",
           },
         },
         {
@@ -986,7 +986,10 @@ export const PAGES = [
         },
       ],
       faq: [
-        ["איפה המסד?", "penny.db בתיקיית הנתונים; הנתיב תלוי בהתקנה."],
+        [
+          "איפה המסד?",
+          "ב-PostgreSQL המוטמע בתיקיית הנתונים, או במופע חיצוני דרך PENNY_DATABASE_URL.",
+        ],
         ["אפשר להעביר את data/ ידנית?", "כן, עם המפתחות והרשאות; עדיף גיבוי מוצפן."],
         ["מהו .pennybak?", "גיבוי מוצפן אחד עם המסד ומפתח ההצפנה."],
         ["הלוגים מכילים נתונים?", "לא את המסד, אבל ייתכן שפרטים; בדקו לפני שיתוף."],
@@ -999,9 +1002,9 @@ export const PAGES = [
     },
     en: {
       title: "Data locations and formats",
-      desc: "penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.",
+      desc: "PostgreSQL (embedded or self-hosted), encryption keys, backups, imports, logs, paths per install, and input and output formats.",
       h1: "Data locations and formats: know where everything is.",
-      lead: "All the data lives in one folder. This page maps it, explains what each file does, and lists the formats Penny works with.",
+      lead: "The data lives in one PostgreSQL database, with a data folder for keys, logs and backups. This page maps it and lists the formats Penny works with.",
       sections: [
         {
           h: "The data folder",
@@ -1010,10 +1013,10 @@ export const PAGES = [
             caption: "What is in the folder",
             head: ["File", "Role"],
             rows: [
-              ["penny.db", "The main database"],
+              ["PostgreSQL", "The main database (embedded or self-hosted)"],
               [".encryption-key", "The AES key for secrets, mode 0600"],
               [".db-key", "The database encryption key"],
-              ["backups/", "Automatic backups and .pennybak files"],
+              ["backups/", "Encrypted PostgreSQL dump files"],
               ["imports/", "The import folder (in Docker)"],
               ["mcp-token", "The read token for MCP"],
             ],
@@ -1030,7 +1033,7 @@ export const PAGES = [
             "CSV/OFX: plaintext data, suited to reports.",
             "JSON: a structured pension report.",
             ".pennybak: an encrypted backup with the database and key.",
-            "SQLite: the database itself, encrypted.",
+            "PostgreSQL dump: an encrypted backup file of the database.",
           ],
         },
         {
@@ -1038,7 +1041,7 @@ export const PAGES = [
           p: "Service logs are in ~/Library/Logs/Penny/ on macOS, ~/.local/state/penny/log/ on Linux, and in the Docker log. They do not contain the database, but may contain details; check before sharing.",
           callout: {
             kind: "warn",
-            text: "Never upload penny.db, .encryption-key or .db-key to a public service. Whoever gets them gets the data.",
+            text: "Never upload a dump file, .encryption-key or an encryption key to a public service. Whoever gets them gets the data.",
           },
         },
         {
@@ -1047,7 +1050,10 @@ export const PAGES = [
         },
       ],
       faq: [
-        ["Where is the database?", "penny.db in the data folder; the path depends on the install."],
+        [
+          "Where is the database?",
+          "In the embedded PostgreSQL in the data folder, or an external server through PENNY_DATABASE_URL.",
+        ],
         [
           "Can I move data/ by hand?",
           "Yes, with the keys and permissions; an encrypted backup is safer.",

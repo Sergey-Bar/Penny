@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { israelToday, addDays } from "@/lib/dates";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -217,7 +218,7 @@ export function LegacyDocument() {
 
       <div className="min-w-0 max-w-full">
         {loading ? (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+          <LoadingRows label={t("loading")} />
         ) : (
           <div ref={setDocEl} className="legacy-doc" dir={locale === "he" ? "rtl" : "ltr"}>
             <h1>{t("docTitle")}</h1>

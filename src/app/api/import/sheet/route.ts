@@ -1,16 +1,20 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
-import { createManualTransaction } from "@/server/db/queries/manual-transactions";
 import {
   categoryIdsByName,
-  deleteSheetImport,
+  createSheetManualTransaction,
   insertSheetRows,
+  listImportHouseholdMembers,
+  listImportSheetAccounts,
+  listImportSheetCategories,
+  listImportSheetTags,
   recordSheetImport,
+  storedForImport,
+  withWorkspaceTransaction,
   type SheetInsertRow,
-} from "@/server/db/queries/sheet-imports";
-import { getAppSettings } from "@/server/db/queries/settings";
-import { storedForImport } from "@/server/db/queries/transactions";
+} from "@penny/db";
+import { deleteSheetImport } from "@/server/db/queries/imports";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { markDuplicates } from "@/lib/file-import";
 import { isValidOwner, normalizeTag } from "@/lib/tags";
@@ -27,37 +31,16 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 /** What the sheet's pickers need: accounts, leaf categories and household members. */
 export const GET = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const db = getDb();
-  const accounts = db
-    .prepare(
-      `SELECT account_number AS accountNumber, MAX(provider) AS provider, MAX(label) AS label FROM (
-         SELECT t.account_number, t.provider, bc.label FROM transactions t
-         LEFT JOIN bank_credentials bc ON bc.id = t.credential_id WHERE t.workspace_id = ?
-         UNION ALL SELECT account_number, 'cash', 'מזומן' FROM transactions WHERE workspace_id = ? AND account_number = 'cash'
-       ) GROUP BY account_number ORDER BY account_number`,
-    )
-    .all(workspaceId, workspaceId) as {
-    accountNumber: string;
-    provider: string;
-    label: string | null;
-  }[];
-  const categories = db
-    .prepare(
-      `SELECT id, name, kind, color FROM categories
-       WHERE workspace_id = ? AND id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL)
-       ORDER BY kind, name`,
-    )
-    .all(workspaceId) as { id: number; name: string; kind: string; color: string | null }[];
-  const members = getAppSettings(workspaceId).household.members.map((m) => ({
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
+  const accounts = await listImportSheetAccounts(client, workspace);
+  const categories = await listImportSheetCategories(client, workspace);
+  const members = (await listImportHouseholdMembers(client, workspace)).map((m) => ({
     id: m.id,
     name: m.name,
   }));
-  const tags = db
-    .prepare(
-      "SELECT DISTINCT tag FROM transaction_tags WHERE workspace_id = ? ORDER BY tag LIMIT 200",
-    )
-    .all(workspaceId) as { tag: string }[];
-  return NextResponse.json({ accounts, categories, members, tags: tags.map((t) => t.tag) });
+  const tags = await listImportSheetTags(client, workspace);
+  return NextResponse.json({ accounts, categories, members, tags });
 });
 
 type RowStatus = "added" | "duplicate" | "error";
@@ -148,6 +131,8 @@ function readRow(
  */
 export const POST = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
   const body = ((await request.json().catch(() => null)) ?? {}) as {
     rows?: unknown;
     dryRun?: unknown;
@@ -155,7 +140,7 @@ export const POST = handle("import/sheet", async (request: Request) => {
   if (!Array.isArray(body.rows) || body.rows.length === 0) return bad("rows are required");
   if (body.rows.length > MAX_SHEET_ROWS) return bad(`at most ${MAX_SHEET_ROWS} rows`);
 
-  const memberIds = getAppSettings(workspaceId).household.members.map((m) => m.id);
+  const memberIds = (await listImportHouseholdMembers(client, workspace)).map((m) => m.id);
   const statuses: { index: number; status: RowStatus; code?: string }[] = [];
   const valid: IncomingRow[] = [];
   (body.rows as Record<string, unknown>[]).forEach((raw, index) => {
@@ -169,8 +154,9 @@ export const POST = handle("import/sheet", async (request: Request) => {
   });
 
   // Category names resolve on the server so a renamed or deleted category fails the row, not the save.
-  const categories = categoryIdsByName(
-    workspaceId,
+  const categories = await categoryIdsByName(
+    client,
+    workspace,
     valid.map((r) => r.categoryName).filter(Boolean),
   );
   const ready: IncomingRow[] = [];
@@ -201,7 +187,11 @@ export const POST = handle("import/sheet", async (request: Request) => {
   let duplicates = 0;
   for (const [account, rows] of byAccount) {
     const dates = rows.map((r) => r.values.date).sort((a, b) => a.localeCompare(b));
-    const stored = storedForImport(workspaceId, account, dates[0], dates[dates.length - 1]);
+    const stored = await storedForImport(client, workspace, {
+      account,
+      from: dates[0],
+      to: dates[dates.length - 1],
+    });
     const mine = rows.map((r) => ({
       date: r.values.date,
       description: r.values.description,
@@ -226,19 +216,18 @@ export const POST = handle("import/sheet", async (request: Request) => {
     });
   }
 
-  const db = getDb();
   const cashRows = fresh.filter((r) => r.account === SHEET_CASH_ACCOUNT);
   const accountRows = fresh.filter((r) => r.account !== SHEET_CASH_ACCOUNT);
 
   // One save is one unit: a failure while writing any row rolls back the manual rows, batches and
   // links instead of leaving a half-added sheet that undo cannot describe.
-  const { transactionIds, batchId, importId } = db.transaction(() => {
-    const ids: number[] = [];
-    for (const row of cashRows) {
-      const id = createManualTransaction(
-        db,
-        workspaceId,
-        {
+  const { transactionIds, batchId, importId } = await withWorkspaceTransaction(
+    client,
+    { workspaceId: workspace },
+    async (tx) => {
+      const ids: number[] = [];
+      for (const row of cashRows) {
+        const id = await createSheetManualTransaction(tx, workspace, {
           kind: row.values.kind,
           amount: row.values.amount,
           date: row.values.date,
@@ -249,35 +238,34 @@ export const POST = handle("import/sheet", async (request: Request) => {
           tags: row.values.tags,
           owner: row.values.owner,
           businessSharePct: row.values.businessSharePct,
-        },
-        memberIds,
-      );
-      ids.push(id);
-      statuses.push({ index: row.index, status: "added" });
-    }
+        });
+        ids.push(id);
+        statuses.push({ index: row.index, status: "added" });
+      }
 
-    let createdBatchId: number | null = null;
-    for (const [account, rows] of groupBy(accountRows, (r) => r.account)) {
-      const inserted = insertSheetRows(
-        workspaceId,
-        account,
-        rows.map((r) => r.values),
-      );
-      createdBatchId ??= inserted.batchId;
-      ids.push(...inserted.ids);
-      // A hash collision inside one batch (two identical rows already in the sheet) inserts once.
-      rows.forEach((row, i) =>
-        statuses.push({ index: row.index, status: inserted.flags[i] ? "added" : "duplicate" }),
-      );
-    }
+      let createdBatchId: number | null = null;
+      for (const [account, rows] of groupBy(accountRows, (r) => r.account)) {
+        const inserted = await insertSheetRows(
+          tx,
+          workspace,
+          account,
+          rows.map((r) => r.values),
+        );
+        createdBatchId ??= inserted.batchId;
+        ids.push(...inserted.ids);
+        // A hash collision inside one batch (two identical rows already in the sheet) inserts once.
+        rows.forEach((row, i) =>
+          statuses.push({ index: row.index, status: inserted.flags[i] ? "added" : "duplicate" }),
+        );
+      }
 
-    return {
-      transactionIds: ids,
-      batchId: createdBatchId,
-      importId:
-        ids.length > 0 ? recordSheetImport(workspaceId, ids, duplicates) : (null as number | null),
-    };
-  })();
+      return {
+        transactionIds: ids,
+        batchId: createdBatchId,
+        importId: ids.length > 0 ? await recordSheetImport(tx, workspace, ids, duplicates) : null,
+      };
+    },
+  );
   const categorized = fresh.filter((r) => r.values.categoryId != null).length;
   return NextResponse.json({
     dryRun: false,
@@ -307,7 +295,10 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 /** Undo one sheet save: ?import=. Removes manual rows and file batches together. */
 export const DELETE = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const client = requireV3Database();
   const importId = Number(new URL(request.url).searchParams.get("import"));
   if (!Number.isInteger(importId) || importId <= 0) return bad("invalid import");
-  return NextResponse.json({ removed: deleteSheetImport(workspaceId, importId) });
+  return NextResponse.json({
+    removed: await deleteSheetImport(workspaceId, importId, client),
+  });
 });

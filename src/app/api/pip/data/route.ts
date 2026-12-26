@@ -13,7 +13,7 @@ const wipeSchema = z.object({ confirm: z.literal("delete-pip-history") });
 export const GET = handle("pip/data", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
-  const data = exportPipData(workspaceId);
+  const data = await exportPipData(workspaceId);
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
@@ -27,6 +27,6 @@ export const DELETE = handle("pip/data", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   await readValidatedJson(request, wipeSchema);
-  wipePipData(workspaceId);
+  await wipePipData(workspaceId);
   return NextResponse.json({ ok: true });
 });

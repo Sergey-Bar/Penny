@@ -11,8 +11,8 @@ export const GET = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     const id = Number((await params).id);
     if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-    const document = getVaultDocument(workspaceId, id);
-    const data = readVaultFile(workspaceId, id);
+    const document = await getVaultDocument(workspaceId, id);
+    const data = await readVaultFile(workspaceId, id);
     if (!document || !data) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -35,7 +35,7 @@ export const DELETE = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     const id = Number((await params).id);
     if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-    if (!deleteVaultDocument(workspaceId, id)) {
+    if (!(await deleteVaultDocument(workspaceId, id))) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     return NextResponse.json({ success: true });

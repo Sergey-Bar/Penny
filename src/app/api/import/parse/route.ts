@@ -47,7 +47,7 @@ export const POST = handle("import/parse", async (request: Request) => {
   }
   const body = await readBody<ParseBody>(request);
   if (body.pendingId != null) {
-    const pending = getPendingFile(workspaceId, body.pendingId);
+    const pending = await getPendingFile(workspaceId, body.pendingId);
     if (!pending) throw new ApiError("Pending file not found", 404, "notFound");
     return NextResponse.json(await parsePending(workspaceId, body.pendingId, body));
   }

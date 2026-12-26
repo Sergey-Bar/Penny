@@ -1,9 +1,12 @@
-import { describe, expect, it, beforeAll } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import type { ImportDraftRow, NormalizedRow } from "@/lib/import/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
+let pg: TestDatabase;
 let accountsRoute: typeof import("@/app/api/import/accounts/route");
 let parseRoute: typeof import("@/app/api/import/parse/route");
 let previewRoute: typeof import("@/app/api/import/preview/route");
@@ -14,6 +17,20 @@ let normalizeImportRow: typeof import("@/lib/import/normalize").normalizeImportR
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-routes-"));
+  pg = await createTestDatabase("penny_import_v2_routes");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Routes', 'routes') ON CONFLICT DO NOTHING",
+  );
+  await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind) VALUES
+       (1, 'Groceries', '#000000', 'expense'), (1, 'Salary', '#000000', 'income'),
+       (1, $1, '#000000', 'expense'), (1, $2, '#000000', 'income')
+     ON CONFLICT DO NOTHING`,
+    ["\u05d0\u05d5\u05db\u05dc", "\u05de\u05e9\u05db\u05d5\u05e8\u05ea"],
+  );
+  (await import("@/server/db")).getDb();
   accountsRoute = await import("@/app/api/import/accounts/route");
   parseRoute = await import("@/app/api/import/parse/route");
   previewRoute = await import("@/app/api/import/preview/route");
@@ -23,6 +40,13 @@ beforeAll(async () => {
   normalizeImportRow = (await import("@/lib/import/normalize")).normalizeImportRow;
 });
 
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
 const json = (url: string, body: unknown) =>
   new Request(`http://127.0.0.1${url}`, {
     method: "POST",
@@ -30,16 +54,19 @@ const json = (url: string, body: unknown) =>
     body: JSON.stringify(body),
   });
 
-const CSV = "תאריך,תיאור,סכום\n01/02/2024,שופרסל,-84.90\n02/02/2024,משכורת,9000\n";
+const CSV =
+  "\u05ea\u05d0\u05e8\u05d9\u05da,\u05ea\u05d9\u05d0\u05d5\u05e8,\u05e1\u05db\u05d5\u05dd\n01/02/2024,\u05e9\u05d5\u05e4\u05e8\u05e1\u05dc,-84.90\n02/02/2024,\u05de\u05e9\u05db\u05d5\u05e8\u05ea,9000\n";
 
+let accountNumber = 1234;
 async function accountId(): Promise<number> {
+  accountNumber += 1;
   const response = await accountsRoute.POST(
     json("/api/import/accounts", {
       action: "create",
       provider: "leumi",
       kind: "bank",
-      number: "1234",
-      label: "Leumi 1234",
+      number: String(accountNumber),
+      label: `Leumi ${accountNumber}`,
     }),
   );
   const body = (await response.json()) as { account: { id: number } };
@@ -85,7 +112,7 @@ describe("import v2 routes", () => {
     expect(body.rows.total).toBe(2);
     expect(body.rows.page[0]).toMatchObject({
       date: "01/02/2024",
-      description: "שופרסל",
+      description: "\u05e9\u05d5\u05e4\u05e8\u05e1\u05dc",
       accountId: null,
     });
   });
@@ -164,20 +191,19 @@ describe("import v2 routes", () => {
     const firstSave = await saveRoute.POST(json("/api/import/save", resumeBody));
     expect(firstSave.status).toBe(200);
     const firstBatch = (await firstSave.json()) as { batchId: number };
-    const { getDb } = await import("@/server/db");
-    getDb()
-      .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
-      .run(firstBatch.batchId);
+    await pg.owner.query("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = $1", [
+      firstBatch.batchId,
+    ]);
     const resume = await saveRoute.POST(json("/api/import/save", resumeBody));
     expect(resume.status).toBe(200);
     expect((await resume.json()).batchId).toBe(firstBatch.batchId);
-    expect(
-      (
-        getDb()
-          .prepare("SELECT post_commit_status AS status FROM import_batches WHERE id = ?")
-          .get(firstBatch.batchId) as { status: string }
-      ).status,
-    ).toBe("completed");
+    const status = (
+      await pg.owner.query(
+        "SELECT post_commit_status AS status FROM import_batches WHERE id = $1",
+        [firstBatch.batchId],
+      )
+    ).rows[0] as { status: string };
+    expect(status.status).toBe("completed");
 
     const context = { params: Promise.resolve({ id: String(saved.batchId) }) };
     const read = await batchRoute.GET(
@@ -206,10 +232,16 @@ describe("import v2 routes", () => {
   it("rejects a foreign workspace and a missing account", async () => {
     const missing = await previewRoute.POST(json("/api/import/preview", { rows: [] }));
     expect(missing.status).toBe(400);
-    const response = await previewRoute.POST(
-      new Request("http://127.0.0.1/api/import/preview", {
+    const { proxy } = await import("@/proxy");
+    const { NextRequest } = await import("next/server");
+    const response = await proxy(
+      new NextRequest("http://127.0.0.1/api/import/preview", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-workspace-id": "9999" },
+        headers: {
+          host: "127.0.0.1",
+          "Content-Type": "application/json",
+          "x-workspace-id": "9999",
+        },
         body: JSON.stringify({ accountId: 1, rows: [] }),
       }),
     );

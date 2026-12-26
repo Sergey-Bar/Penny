@@ -32,7 +32,7 @@ export const GET = handle("pip/memory", async (request: Request) => {
   const profile = profileFromRequest(request, workspaceId);
   const rawKind = new URL(request.url).searchParams.get("kind");
   const kind = (MEMORY_KINDS as readonly string[]).includes(rawKind ?? "") ? rawKind! : undefined;
-  return NextResponse.json({ memory: readMemory(workspaceId, profile?.id ?? null, kind) });
+  return NextResponse.json({ memory: await readMemory(workspaceId, profile?.id ?? null, kind) });
 });
 
 export const POST = handle("pip/memory", async (request: Request) => {
@@ -43,7 +43,7 @@ export const POST = handle("pip/memory", async (request: Request) => {
     throw new ApiError("Memory value is too large", 400, "bad_request");
   const profile = profileFromRequest(request, workspaceId);
   return NextResponse.json(
-    addMemory({
+    await addMemory({
       workspaceId,
       profileId: profile?.id ?? null,
       kind: body.kind,
@@ -64,7 +64,7 @@ export const PUT = handle("pip/memory", async (request: Request) => {
   if ((JSON.stringify(body.value ?? null) ?? "").length > 16_000)
     throw new ApiError("Memory value is too large", 400, "bad_request");
   const profile = profileFromRequest(request, workspaceId);
-  const updated = updateMemory({
+  const updated = await updateMemory({
     workspaceId,
     profileId: profile?.id ?? null,
     id: body.id,
@@ -82,7 +82,7 @@ export const DELETE = handle("pip/memory", async (request: Request) => {
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const body = await readValidatedJson(request, deleteSchema);
   const profile = profileFromRequest(request, workspaceId);
-  const deleted = deleteMemory(workspaceId, profile?.id ?? null, body.id);
+  const deleted = await deleteMemory(workspaceId, profile?.id ?? null, body.id);
   if (!deleted) throw new ApiError("Memory not found", 404, "not_found");
   return NextResponse.json({ ok: true });
 });

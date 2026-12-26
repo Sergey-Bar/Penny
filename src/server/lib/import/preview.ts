@@ -1,8 +1,6 @@
 import "server-only";
 
-import { getAccount } from "@/server/db/queries/accounts";
-import { getAllCategories } from "@/server/db/queries/categories";
-import { storedImportCandidates } from "@/server/db/queries/imports";
+import { getImportAccount, listImportCategories, type SqlClient } from "@penny/db";
 import {
   findRepeated,
   matchStored,
@@ -13,6 +11,8 @@ import { isFatal, validateNormalizedRow } from "@/lib/import/validate";
 import { ruleKindSigned } from "@/lib/import/rule-kind";
 import type { ImportReason, ImportSummary, NormalizedRow, PreviewRow } from "@/lib/import/types";
 import { categorizeImportRows, importRuleMatches } from "@/server/lib/import/categorize";
+import { storedImportCandidates } from "@/server/db/queries/imports";
+import { requireV3Database } from "@/server/v3/db";
 
 export interface PreviewResult {
   rows: PreviewRow[];
@@ -54,13 +54,15 @@ function emptySummary(): ImportSummary {
 }
 
 /** Dry run: validates, dedupes and categorizes every row without writing anything. */
-export function previewImport(
+export async function previewImport(
   workspaceId: number,
   accountId: number | null,
   rows: readonly NormalizedRow[],
   options: { members?: readonly string[] } = {},
-): PreviewResult {
-  const account = accountId == null ? null : getAccount(workspaceId, accountId);
+  client: SqlClient = requireV3Database(),
+): Promise<PreviewResult> {
+  const workspace = String(workspaceId);
+  const account = accountId == null ? null : await getImportAccount(client, workspace, accountId);
   if (!account) {
     const summary = emptySummary();
     summary.errors = rows.length;
@@ -83,13 +85,14 @@ export function previewImport(
   // Preview must apply the same rule-kind overrides as save, otherwise a saved row can have a
   // different kind (and therefore category) than the grid promised.
   const effectiveRows = rows.map((row) => ({ ...row }));
-  const ruleMatches = importRuleMatches(
+  const ruleMatches = await importRuleMatches(
     workspaceId,
     effectiveRows.map((row) => ({
       description: row.description,
       signedAmount: row.signedAmount,
       accountId: account.id,
     })),
+    client,
   );
   effectiveRows.forEach((row, index) => {
     const rule = ruleMatches.get(index);
@@ -100,13 +103,19 @@ export function previewImport(
   });
   const rowsToUse = effectiveRows;
 
-  const allCategories = getAllCategories(workspaceId);
+  const allCategories = await listImportCategories(client, workspace);
   const categories = new Map(allCategories.map((c) => [c.id, c.kind] as const));
+  const accountIds = new Set(rowsToUse.map((row) => row.accountId));
+  accountIds.add(account.id);
+  const existingAccounts = new Set<number>();
+  for (const id of accountIds) {
+    if (await getImportAccount(client, workspace, id)) existingAccounts.add(id);
+  }
   const validation = rowsToUse.map((row) =>
     validateNormalizedRow(row, {
       memberIds: options.members,
       categoryKind: (id) => categories.get(id) ?? null,
-      accountExists: (id) => getAccount(workspaceId, id) != null,
+      accountExists: (id) => existingAccounts.has(id),
     }),
   );
 
@@ -122,17 +131,18 @@ export function previewImport(
   const repeated = findRepeated(dedupeRows);
   const dates = rowsToUse.map((r) => r.date).sort((a, b) => a.localeCompare(b));
   const stored: StoredCandidate[] = dates.length
-    ? (storedImportCandidates(
+    ? ((await storedImportCandidates(
         workspaceId,
         account.id,
         account.number,
         dates[0],
         dates[dates.length - 1],
-      ) as StoredCandidate[])
+        client,
+      )) as StoredCandidate[])
     : [];
   const matches = matchStored(dedupeRows, stored);
 
-  const decisions = categorizeImportRows(
+  const decisions = await categorizeImportRows(
     workspaceId,
     rowsToUse.map((row, index) => ({
       rowIndex: index,
@@ -144,6 +154,7 @@ export function previewImport(
       categoryId: row.categoryId,
     })),
     { ruleMatches },
+    client,
   );
 
   const previewRows: PreviewRow[] = rowsToUse.map((row, index) => {

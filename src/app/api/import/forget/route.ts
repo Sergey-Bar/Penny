@@ -26,5 +26,7 @@ export const POST = handle("import/forget", async (request: Request) => {
   if (!parsed.success) throw new ApiError("merchant is required", 400, "bad_json");
   const merchant = normalizeMerchant(parsed.data.merchant);
   if (!merchant) throw new ApiError("merchant is required", 400, "bad_json");
-  return NextResponse.json(forgetMerchant(workspaceId, merchant, parsed.data.transactionIds ?? []));
+  return NextResponse.json(
+    await forgetMerchant(workspaceId, merchant, parsed.data.transactionIds ?? []),
+  );
 });

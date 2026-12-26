@@ -127,14 +127,16 @@ function dashboardFetch(
   options: {
     periodTotal?: number;
     banks?: unknown[];
-    summaryBody?: typeof summary;
+    summaryBody?: typeof summary | null;
     settingsBody?: typeof settings;
   } = {},
 ) {
   return stubFetch((input) => {
     const url = String(input);
     if (url.startsWith("/api/settings")) return jsonResponse(options.settingsBody ?? settings);
-    if (url.startsWith("/api/summary")) return jsonResponse(options.summaryBody ?? summary);
+    if (url.startsWith("/api/summary")) {
+      return jsonResponse(options.summaryBody !== undefined ? options.summaryBody : summary);
+    }
     if (url.startsWith("/api/transactions"))
       return jsonResponse({
         transactions: [recent],
@@ -215,7 +217,7 @@ describe("Dashboard", () => {
 
     renderWithQuery(<Dashboard />);
 
-    expect(await screen.findByText("dataState.loading")).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: "dataState.loading" })).toBeInTheDocument();
   });
 
   it("renders the funded month, switches category views, and lists recent transactions", async () => {
@@ -229,7 +231,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("Coffee")).toBeInTheDocument();
     expect(screen.getByText("studioCopy.distribution")).toBeInTheDocument();
     expect(screen.getByText("studioCopy.journey")).toBeInTheDocument();
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "budgetTable.caption" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "dashboard.viewModeGrouped" }));
     expect(await screen.findByText("dashboard.budgetsHeading")).toBeInTheDocument();
@@ -238,7 +240,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("dashboard.budgetsHeading")).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "dashboard.viewModeTable" }));
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "budgetTable.caption" })).toBeInTheDocument();
   });
 
   it("shows the connected period empty state when there are no movements yet", async () => {
@@ -376,7 +378,7 @@ describe("Dashboard", () => {
     expect(studioState.save).toHaveBeenCalledWith(expect.objectContaining({ chart: "bars" }));
   });
 
-  it("defaults to cards on a narrow screen", async () => {
+  it("opens on the same list on a narrow screen", async () => {
     const originalMatchMedia = window.matchMedia;
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, "matchMedia", {
@@ -392,7 +394,7 @@ describe("Dashboard", () => {
       dashboardFetch();
       renderWithQuery(<Dashboard />);
 
-      expect(await screen.findByText("dashboard.budgetsHeading")).toBeInTheDocument();
+      expect(await screen.findByRole("group", { name: "budgetTable.caption" })).toBeInTheDocument();
     } finally {
       Object.defineProperty(window, "matchMedia", {
         configurable: true,
@@ -402,14 +404,24 @@ describe("Dashboard", () => {
     }
   });
 
-  it("falls back to the table when the stored view mode cannot be read", async () => {
+  it("falls back to the list when the stored view mode cannot be read", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("storage blocked");
     });
     dashboardFetch();
     renderWithQuery(<Dashboard />);
 
-    expect(await screen.findByRole("table")).toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: "budgetTable.caption" })).toBeInTheDocument();
+  });
+
+  it("renders an empty budget when the summary is missing", async () => {
+    const user = userEvent.setup();
+    dashboardFetch({ summaryBody: null });
+    renderWithQuery(<Dashboard />);
+
+    expect(await screen.findByText("budgetTable.empty")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "dashboard.viewModeGrouped" }));
+    expect(await screen.findByText("dashboard.budgetsHeading")).toBeInTheDocument();
   });
 
   it("has no serious or critical axe violations", async () => {

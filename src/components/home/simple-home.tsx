@@ -16,11 +16,13 @@ import {
 } from "@/lib/api";
 import { usePlan } from "@/hooks/use-plan";
 import { wealthGroups, type WealthGroup } from "@/lib/wealth-growth";
-import { buildCashflow, cashflowMonth } from "@/lib/simple-cashflow";
+import { buildCashflow } from "@/lib/simple-cashflow";
+import { activeBudgetPeriodOf } from "@/lib/finance-period";
 import { Card, getAllTransactions, Signed, useMoney, type Run } from "./simple-home-parts";
 import { SimpleHomeHero } from "./simple-home-hero";
 import { SimpleHomeBoard } from "./simple-home-board";
-import { FreshHome, QuickAddLine } from "./simple-home-empty";
+import { FreshHome } from "./simple-home-empty";
+import { RecentTransactionsCard } from "./recent-transactions-card";
 import type { ChartFilter, ChartSort } from "./simple-home-lines";
 
 /**
@@ -58,7 +60,9 @@ export function SimpleHome({
   const catName = (n: string) => translateCategoryName(n, tCat);
   // One month start for the whole app: the plan's, which the overview API also uses.
   const { plan, loaded: planLoaded, failed: planFailed } = usePlan();
-  const { from: first, to: last } = cashflowMonth(plan.monthStartDay, offset);
+  const activePeriod = activeBudgetPeriodOf(plan, new Date(), -offset).period;
+  const first = new Date(`${activePeriod.from}T12:00:00`);
+  const last = new Date(`${activePeriod.to}T12:00:00`);
   const iso = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   // Named after the month most of the range falls in.
@@ -76,10 +80,16 @@ export function SimpleHome({
     setOffset(Math.max(0, (cy - y) * 12 + cm - mo));
   };
 
+  const previousPeriod = activeBudgetPeriodOf(plan, new Date(), -(offset + 1)).period;
   const txns = useQuery({
     queryKey: ["simple-txns", iso(first), iso(last)],
     queryFn: () => getAllTransactions(iso(first), iso(last)),
     // Wait for the plan, so the range never jumps from the 1st to the start day mid-load.
+    enabled: planLoaded || planFailed,
+  });
+  const prevTxns = useQuery({
+    queryKey: ["simple-txns", previousPeriod.from, previousPeriod.to],
+    queryFn: () => getAllTransactions(previousPeriod.from, previousPeriod.to),
     enabled: planLoaded || planFailed,
   });
   // The whole previous month is the baseline for "expected" (the API's own `previous` stops at today's day).
@@ -122,10 +132,15 @@ export function SimpleHome({
 
   const ready = txns.data && overview.data && cats.data && budgets.data;
   const cf = ready
-    ? buildCashflow(txns.data!, cats.data!, budgets.data!, overview.data!, {
-        from: first,
-        to: last,
-      })
+    ? buildCashflow(
+        txns.data!,
+        cats.data!,
+        budgets.data!,
+        overview.data!,
+        { from: first, to: last },
+        new Date(),
+        prevTxns.data ?? [],
+      )
     : null;
   // Anything that isn't a fixed bill or savings can be tracked (variable and unplanned alike); parents roll up their children.
   // Only top-level categories can be tracked: sub-category spending rolls into its parent, so the list stays short.
@@ -153,9 +168,7 @@ export function SimpleHome({
   if (fresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
 
   return (
-    <div className={cardOnly ? "" : "mx-auto w-full max-w-md md:max-w-2xl lg:max-w-6xl"}>
-      {/* One quick-add line; the menu itself lives in the page's top corner, so nothing more sits above the card. */}
-      {!cardOnly && <QuickAddLine />}
+    <div className={cardOnly ? "" : "w-full"}>
       {failed ? (
         <Card>
           <div role="alert" className="flex flex-col items-start gap-3 p-5 sm:p-6">
@@ -220,6 +233,7 @@ export function SimpleHome({
               onMonthChange={goMonth}
               cash={cash.data}
               run={run}
+              review={homeQuery.data?.needsAttention?.flagged ?? 0}
             />
           );
           if (cardOnly) return <div className="mb-6 md:mb-8">{hero}</div>;
@@ -227,6 +241,11 @@ export function SimpleHome({
           return (
             <>
               {hero}
+              {offset === 0 && homeQuery.data?.recentTransactions && (
+                <div className="mt-4">
+                  <RecentTransactionsCard items={homeQuery.data.recentTransactions} />
+                </div>
+              )}
               <SimpleHomeBoard
                 cf={cf}
                 trackable={trackable}

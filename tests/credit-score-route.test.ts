@@ -1,11 +1,13 @@
-import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-beforeAll(() => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-credit-"));
-});
+process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-credit-"));
+
+let db: TestDatabase;
 
 const req = (method: string, body?: unknown) =>
   new Request("http://127.0.0.1/api/x", {
@@ -15,6 +17,20 @@ const req = (method: string, body?: unknown) =>
   });
 
 describe("credit scores API", () => {
+  beforeAll(async () => {
+    db = await createTestDatabase("penny_credit_scores");
+    process.env.PENNY_DATABASE_URL = db.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
+    await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  });
+
+  afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
+    await db?.close();
+    await stopSharedPostgres();
+  });
+
   it("stores valid scores, refuses bad ones, and deletes", async () => {
     const all = await import("@/app/api/credit-scores/route");
     const one = await import("@/app/api/credit-scores/[id]/route");

@@ -19,6 +19,7 @@ const fail = (message) => problems.push(message);
 
 const registry = read("src/server/aggregators/registry.ts");
 const orchestrator = read("src/server/sync/orchestrator.ts");
+const byop = read("src/server/aggregators/byop.ts");
 const blocks = [...registry.matchAll(/\{\s*\n\s*id: "([a-z0-9_-]+)",[\s\S]*?\n\s*\},/g)];
 for (const [block, id] of blocks) {
   const status = /status: "([a-z-]+)"/.exec(block)?.[1];
@@ -28,7 +29,11 @@ for (const [block, id] of blocks) {
   if (readMode !== "api" && readMode !== "both")
     fail(`registry provider ${id} is available but has readMode ${readMode}`);
   if (!auth || auth === "none") fail(`registry provider ${id} is available but has no auth method`);
-  if (!orchestrator.includes(`"${id}"`))
+  const byopWired =
+    /bringYourOwn: true/.test(block) &&
+    byop.includes(`"${id}"`) &&
+    orchestrator.includes("isByopProvider(provider)");
+  if (!orchestrator.includes(`"${id}"`) && !byopWired)
     fail(`registry provider ${id} is available but the orchestrator has no branch for it`);
 }
 
@@ -42,10 +47,20 @@ else {
     "tokenLifetimeDays: 30",
     "perHour: 3600",
     "perDay: 1000",
-    'scopes: ["budget:read"]',
     "not a partnership or endorsement",
   ])
     if (!riseupBlock.includes(needle)) fail(`riseup registry entry misses: ${needle}`);
+  const scopes = /scopes: \[([^\]]*)\]/.exec(riseupBlock)?.[1] ?? "";
+  if (!scopes.includes('"budget:read"')) fail("riseup registry entry misses: budget:read scope");
+  if (scopes.includes(":write")) fail("riseup registry entry lists a write scope");
+  for (const scope of [
+    "balances:read",
+    "mortgages:read",
+    "loans:read",
+    "savings-investments:read",
+  ]) {
+    if (!scopes.includes(`"${scope}"`)) fail(`riseup registry entry misses: ${scope} scope`);
+  }
   if (/importOnly: true/.test(riseupBlock)) fail("riseup registry entry is still importOnly");
 }
 

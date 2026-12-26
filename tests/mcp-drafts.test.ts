@@ -1,67 +1,97 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Database from "better-sqlite3";
-
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
-import { createWorkspace } from "@/server/db/queries/workspaces";
-import { createManualTransaction } from "@/server/db/queries/manual-transactions";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  createAccount,
+  createManualTransaction,
+  mcpWriteEnabled,
+  setMcpWriteEnabled,
+  type SqlClient,
+} from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import { createDraft, decideDraft, getDraft, listDrafts, applyDraft } from "@/server/mcp/drafts";
 import {
+  MCP_WRITE_TOOLS,
   isMcpWriteTool,
   mcpWriteConsentText,
-  mcpWriteEnabled,
-  mcpWriteTools,
-  setMcpWriteEnabled,
   validateMcpWrite,
-} from "@/server/lib/mcp-write";
+} from "@/server/lib/mcp-write-contract";
 
+let testDb: TestDatabase;
+let client: SqlClient;
 let workspaceId = 1;
+let accountNumber = "";
+let counter = 0;
+let flagWorkspaceId = 1;
 
-function seedTransaction(db: Database.Database): number {
-  return createManualTransaction(
-    db,
-    workspaceId,
-    { kind: "expense", date: "2026-12-01", amount: 12, description: "Coffee" },
-    [],
-  );
+async function seedTransaction(): Promise<number> {
+  const tx = await createManualTransaction(client, String(workspaceId), {
+    accountNumber,
+    kind: "expense",
+    date: "2026-12-01",
+    amount: "12",
+    description: "Coffee",
+  });
+  return tx.id;
 }
 
-function seedCategory(db: Database.Database): number {
-  // A new workspace ships with seeded expense categories; reuse the first expense one.
-  const existing = db
-    .prepare(
-      "SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' ORDER BY id LIMIT 1",
-    )
-    .get(workspaceId) as { id: number } | undefined;
-  if (existing) return existing.id;
-  db.prepare(
-    "INSERT INTO categories (workspace_id, name, kind, color) VALUES (?, 'Food', 'expense', '#112233')",
-  ).run(workspaceId);
-  return Number(
-    (db.prepare("SELECT id FROM categories ORDER BY id DESC LIMIT 1").get() as { id: number }).id,
+async function seedCategory(): Promise<number> {
+  const existing = await client.get<{ id: string }>(
+    "SELECT id::text AS id FROM categories WHERE workspace_id = $1 AND kind = 'expense' ORDER BY id LIMIT 1",
+    [workspaceId],
   );
+  if (existing) return Number(existing.id);
+  const row = await client.get<{ id: string }>(
+    "INSERT INTO categories (workspace_id, name, kind, color) VALUES ($1, 'Food', 'expense', '#112233') RETURNING id::text AS id",
+    [workspaceId],
+  );
+  return Number(row!.id);
 }
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys = ON");
-  workspaceId = createWorkspace("MCP test").id;
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_mcp_drafts_unit");
+  client = testDb.owner;
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const row = await client.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('MCP flag', 'mcp-flag') RETURNING id::text AS id",
+  );
+  flagWorkspaceId = Number(row!.id);
 });
 
-afterEach(() => holder.db.close());
+beforeEach(async () => {
+  counter += 1;
+  const row = await client.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ($1, $2) RETURNING id::text AS id",
+    [`MCP test ${counter}`, `mcp-test-${counter}`],
+  );
+  workspaceId = Number(row!.id);
+  const account = await createAccount(client, String(workspaceId), {
+    label: "Main",
+    kind: "bank",
+    currency: "ILS",
+  });
+  accountNumber = account.number;
+  await client.query("DELETE FROM settings WHERE key = 'mcp_write'");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
 
 describe("MCP write flag", () => {
-  it("is off by default and exposes no write tool", () => {
-    expect(mcpWriteEnabled()).toBe(false);
-    expect(mcpWriteTools()).toEqual([]);
-    setMcpWriteEnabled(true);
-    expect(mcpWriteEnabled()).toBe(true);
-    expect(mcpWriteTools().length).toBe(5);
-    setMcpWriteEnabled(false);
-    expect(mcpWriteEnabled()).toBe(false);
+  it("is off by default and exposes no write tool", async () => {
+    const id = String(flagWorkspaceId);
+    expect(await mcpWriteEnabled(client, id)).toBe(false);
+    expect(MCP_WRITE_TOOLS).toHaveLength(5);
+    await setMcpWriteEnabled(client, id, true);
+    expect(await mcpWriteEnabled(client, id)).toBe(true);
+    expect(MCP_WRITE_TOOLS).toHaveLength(5);
+    await setMcpWriteEnabled(client, id, false);
+    expect(await mcpWriteEnabled(client, id)).toBe(false);
   });
 
   it("validates every write tool and names the scope in its consent", () => {
@@ -143,119 +173,135 @@ describe("MCP write flag", () => {
 });
 
 describe("MCP drafts", () => {
-  it("creates a pending draft and writes nothing until it is approved", () => {
-    const draft = createDraft(workspaceId, "penny_add_tag", { transactionId: 1, tags: ["coffee"] });
+  it("creates a pending draft and writes nothing until it is approved", async () => {
+    const draft = await createDraft(workspaceId, "penny_add_tag", {
+      transactionId: 1,
+      tags: ["coffee"],
+    });
     expect(draft.status).toBe("pending");
-    expect(getDraft(workspaceId, draft.id)?.status).toBe("pending");
-    expect(listDrafts(workspaceId, "pending")).toHaveLength(1);
-    expect(listDrafts(workspaceId)).toHaveLength(1);
-    expect(getDraft(workspaceId, 999)).toBeNull();
-    expect(listDrafts(workspaceId, "rejected")).toEqual([]);
+    expect((await getDraft(workspaceId, draft.id))?.status).toBe("pending");
+    expect(await listDrafts(workspaceId, "pending")).toHaveLength(1);
+    expect(await listDrafts(workspaceId)).toHaveLength(1);
+    expect(await getDraft(workspaceId, 999)).toBeNull();
+    expect(await listDrafts(workspaceId, "rejected")).toEqual([]);
     // Approving alone is not applying.
-    const approved = decideDraft(workspaceId, draft.id, "approved", "local");
+    const approved = await decideDraft(workspaceId, draft.id, "approved", "local");
     expect(approved?.status).toBe("approved");
-    expect(holder.db.prepare("SELECT COUNT(*) AS n FROM transaction_tags").get()).toEqual({ n: 0 });
+    const count = await client.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM transaction_tags WHERE workspace_id = $1",
+      [workspaceId],
+    );
+    expect(count?.n).toBe("0");
   });
 
-  it("applies an approved tag draft and writes one audit row", () => {
-    const transactionId = seedTransaction(holder.db);
-    const draft = createDraft(workspaceId, "penny_add_tag", {
+  it("applies an approved tag draft and writes one audit row", async () => {
+    const transactionId = await seedTransaction();
+    const draft = await createDraft(workspaceId, "penny_add_tag", {
       transactionId,
       tags: ["coffee"],
     });
-    decideDraft(workspaceId, draft.id, "approved", "local");
-    const applied = applyDraft(workspaceId, draft.id);
+    await decideDraft(workspaceId, draft.id, "approved", "local");
+    const applied = await applyDraft(workspaceId, draft.id);
     if (!applied.ok) throw new Error(applied.error);
     expect(applied.draft.appliedAt).toBeTruthy();
-    expect(
-      holder.db
-        .prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?")
-        .all(transactionId),
-    ).toEqual([{ tag: "coffee" }]);
-    const audit = holder.db
-      .prepare("SELECT actor, action FROM audit_log WHERE entity_type = 'mcp_drafts'")
-      .all();
+    const tags = await client.all<{ tag: string }>(
+      "SELECT tag FROM transaction_tags WHERE transaction_id = $1",
+      [transactionId],
+    );
+    expect(tags).toEqual([{ tag: "coffee" }]);
+    const audit = await client.all<{ actor: string; action: string }>(
+      "SELECT actor, action FROM audit_log WHERE workspace_id = $1 AND entity_type = 'mcp_drafts'",
+      [workspaceId],
+    );
     expect(audit).toContainEqual({ actor: "mcp", action: "mcp.penny_add_tag" });
-    expect(applyDraft(workspaceId, draft.id)).toEqual({
+    expect(await applyDraft(workspaceId, draft.id)).toEqual({
       ok: false,
       error: "draft was already applied",
     });
   });
 
-  it("refuses to apply a pending or rejected draft", () => {
-    const draft = createDraft(workspaceId, "penny_add_tag", { transactionId: 1, tags: ["x"] });
-    expect(applyDraft(workspaceId, draft.id)).toEqual({
+  it("refuses to apply a pending or rejected draft", async () => {
+    const draft = await createDraft(workspaceId, "penny_add_tag", {
+      transactionId: 1,
+      tags: ["x"],
+    });
+    expect(await applyDraft(workspaceId, draft.id)).toEqual({
       ok: false,
       error: "draft is not approved",
     });
-    decideDraft(workspaceId, draft.id, "rejected", "local");
-    expect(applyDraft(workspaceId, draft.id).ok).toBe(false);
-    expect(decideDraft(workspaceId, draft.id, "approved", "local")).toBeNull();
+    await decideDraft(workspaceId, draft.id, "rejected", "local");
+    expect((await applyDraft(workspaceId, draft.id)).ok).toBe(false);
+    expect(await decideDraft(workspaceId, draft.id, "approved", "local")).toBeNull();
   });
 
-  it("applies a category draft and a manual transaction draft", () => {
-    const transactionId = seedTransaction(holder.db);
-    const categoryId = seedCategory(holder.db);
-    const setCategory = createDraft(workspaceId, "penny_set_category", {
+  it("applies a category draft and a manual transaction draft", async () => {
+    const transactionId = await seedTransaction();
+    const categoryId = await seedCategory();
+    const setCategory = await createDraft(workspaceId, "penny_set_category", {
       transactionId,
       categoryId,
     });
-    decideDraft(workspaceId, setCategory.id, "approved", "local");
-    expect(applyDraft(workspaceId, setCategory.id).ok).toBe(true);
-    expect(
-      holder.db.prepare("SELECT category_id FROM transactions WHERE id = ?").get(transactionId),
-    ).toEqual({ category_id: categoryId });
+    await decideDraft(workspaceId, setCategory.id, "approved", "local");
+    expect((await applyDraft(workspaceId, setCategory.id)).ok).toBe(true);
+    const row = await client.get<{ category_id: string | null }>(
+      "SELECT category_id::text AS category_id FROM transactions WHERE id = $1",
+      [transactionId],
+    );
+    expect(Number(row?.category_id)).toBe(categoryId);
 
-    const add = createDraft(workspaceId, "penny_add_transaction", {
+    const add = await createDraft(workspaceId, "penny_add_transaction", {
       date: "2026-12-02",
       amount: 40,
       description: "Cash lunch",
       kind: "expense",
     });
-    decideDraft(workspaceId, add.id, "approved", "local");
-    const applied = applyDraft(workspaceId, add.id);
+    await decideDraft(workspaceId, add.id, "approved", "local");
+    const applied = await applyDraft(workspaceId, add.id);
     if (!applied.ok) throw new Error(applied.error);
-    expect(
-      holder.db
-        .prepare("SELECT description, charged_amount FROM transactions WHERE description = ?")
-        .get("Cash lunch"),
-    ).toEqual({ description: "Cash lunch", charged_amount: -40 });
+    const manual = await client.get<{ description: string; charged_amount: string }>(
+      "SELECT description, charged_amount::text AS charged_amount FROM transactions WHERE description = $1",
+      ["Cash lunch"],
+    );
+    expect(manual?.description).toBe("Cash lunch");
+    expect(Number(manual?.charged_amount)).toBe(-40);
   });
 
-  it("applies a note draft and a rule draft", () => {
-    const transactionId = seedTransaction(holder.db);
-    const categoryId = seedCategory(holder.db);
-    const note = createDraft(workspaceId, "penny_add_note", {
+  it("applies a note draft and a rule draft", async () => {
+    const transactionId = await seedTransaction();
+    const categoryId = await seedCategory();
+    const note = await createDraft(workspaceId, "penny_add_note", {
       transactionId,
       note: "Split with Dana",
     });
-    decideDraft(workspaceId, note.id, "approved", "local");
-    expect(applyDraft(workspaceId, note.id).ok).toBe(true);
-    expect(
-      holder.db.prepare("SELECT memo FROM transactions WHERE id = ?").get(transactionId),
-    ).toEqual({ memo: "Split with Dana" });
+    await decideDraft(workspaceId, note.id, "approved", "local");
+    expect((await applyDraft(workspaceId, note.id)).ok).toBe(true);
+    const memo = await client.get<{ memo: string | null }>(
+      "SELECT memo FROM transactions WHERE id = $1",
+      [transactionId],
+    );
+    expect(memo?.memo).toBe("Split with Dana");
 
-    const rule = createDraft(workspaceId, "penny_create_rule", {
+    const rule = await createDraft(workspaceId, "penny_create_rule", {
       field: "merchant",
       value: "Cafe",
       categoryId,
     });
-    decideDraft(workspaceId, rule.id, "approved", "local");
-    expect(applyDraft(workspaceId, rule.id).ok).toBe(true);
-    expect(holder.db.prepare("SELECT field, op, value FROM rules").get()).toEqual({
-      field: "merchant",
-      op: "contains",
-      value: "Cafe",
-    });
+    await decideDraft(workspaceId, rule.id, "approved", "local");
+    expect((await applyDraft(workspaceId, rule.id)).ok).toBe(true);
+    const saved = await client.get<{ field: string; op: string; value: string }>(
+      "SELECT field, op, value FROM rules WHERE workspace_id = $1",
+      [workspaceId],
+    );
+    expect(saved).toEqual({ field: "merchant", op: "contains", value: "Cafe" });
   });
 
-  it("reports a missing target without applying anything", () => {
-    const draft = createDraft(workspaceId, "penny_set_category", {
+  it("reports a missing target without applying anything", async () => {
+    const draft = await createDraft(workspaceId, "penny_set_category", {
       transactionId: 999,
       categoryId: 1,
     });
-    decideDraft(workspaceId, draft.id, "approved", "local");
-    const applied = applyDraft(workspaceId, draft.id);
+    await decideDraft(workspaceId, draft.id, "approved", "local");
+    const applied = await applyDraft(workspaceId, draft.id);
     expect(applied).toEqual({ ok: false, error: "transaction not found" });
   });
 });

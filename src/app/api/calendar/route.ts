@@ -21,7 +21,11 @@ export const GET = handle("calendar", async (request: Request) => {
       { error: "from/to must be YYYY-MM-DD and to >= from" },
       { status: 400 },
     );
-  return NextResponse.json({ from, to, events: getCalendar(workspaceId, from, to, today) });
+  return NextResponse.json({
+    from,
+    to,
+    events: await getCalendar(workspaceId, from, to, today),
+  });
 });
 
 /** POST /api/calendar — a custom reminder; derived events are never stored. */
@@ -29,7 +33,7 @@ export const POST = handle("calendar", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = (await request.json().catch(() => null)) as ReminderInput | null;
   if (!body) return NextResponse.json({ error: "invalid body" }, { status: 400 });
-  const id = addReminder(workspaceId, body);
+  const id = await addReminder(workspaceId, body);
   return NextResponse.json({ success: true, id }, { status: 201 });
 });
 
@@ -39,7 +43,7 @@ export const DELETE = handle("calendar", async (request: Request) => {
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0)
     return NextResponse.json({ error: "bad id" }, { status: 400 });
-  return deleteReminder(workspaceId, id)
+  return (await deleteReminder(workspaceId, id))
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

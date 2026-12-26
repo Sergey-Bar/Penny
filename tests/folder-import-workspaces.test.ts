@@ -1,15 +1,32 @@
-import { beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-let getDb: typeof import("@/server/db/index").getDb;
+let pg: TestDatabase;
 let lib: typeof import("@/server/lib/folder-import");
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-folder-ws-"));
-  getDb = (await import("@/server/db/index")).getDb;
+  pg = await createTestDatabase("penny_folder_ws");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Default', 'default') ON CONFLICT DO NOTHING",
+  );
+  await pg.owner.query(
+    "SELECT setval(pg_get_serial_sequence('workspaces', 'id'), GREATEST((SELECT MAX(id) FROM workspaces), 1))",
+  );
   lib = await import("@/server/lib/folder-import");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 it("matches a workspace by name or workspace-<id>, and leaves account folders alone", () => {
@@ -24,17 +41,18 @@ it("matches a workspace by name or workspace-<id>, and leaves account folders al
 });
 
 it("imports each workspace subfolder into its own workspace", async () => {
-  const db = getDb();
-  const first = (
-    db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number }
-  ).id;
+  const first = (await pg.owner.query("SELECT id::text AS id FROM workspaces ORDER BY id LIMIT 1"))
+    .rows[0].id as string;
   const family = Number(
-    db.prepare("INSERT INTO workspaces (name, slug) VALUES ('Family', 'family')").run()
-      .lastInsertRowid,
+    (
+      await pg.owner.query(
+        "INSERT INTO workspaces (name, slug) VALUES ('Family', 'family') RETURNING id::text AS id",
+      )
+    ).rows[0].id,
   );
   const dir = lib.defaultImportDir();
   const csv = (what: string, amount: number) =>
-    `תאריך,תיאור,חובה,זכות\n01/02/2024,${what},${amount},\n`;
+    `\u05ea\u05d0\u05e8\u05d9\u05da,\u05ea\u05d9\u05d0\u05d5\u05e8,\u05d7\u05d5\u05d1\u05d4,\u05d6\u05db\u05d5\u05ea\n01/02/2024,${what},${amount},\n`;
   const put = (rel: string, body: string) => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), body);
@@ -49,17 +67,18 @@ it("imports each workspace subfolder into its own workspace", async () => {
   const config = await lib.scanImportFolder(true);
   expect(config.status).toBe("ok");
 
-  const stored = db
-    .prepare(
-      "SELECT workspace_id AS ws, description, account_number AS account FROM transactions ORDER BY description",
+  const stored = (
+    await pg.owner.query(
+      `SELECT workspace_id::text AS ws, description, account_number AS account
+         FROM transactions ORDER BY description`,
     )
-    .all() as { ws: number; description: string; account: string }[];
-  expect(stored.map((r) => [r.description, r.ws])).toEqual([
-    ["acct", first], // a plain subfolder is still an account of the default workspace
+  ).rows as { ws: string; description: string; account: string }[];
+  expect(stored.map((r) => [r.description, Number(r.ws)])).toEqual([
+    ["acct", Number(first)], // a plain subfolder is still an account of the default workspace
     ["byid", family],
     ["card", family],
     ["loose", family],
-    ["root", first],
+    ["root", Number(first)],
   ]);
   expect(stored.find((r) => r.description === "card")?.account).toBe("777");
   expect(stored.find((r) => r.description === "acct")?.account).toBe("pension fund");

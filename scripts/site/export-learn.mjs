@@ -6,13 +6,18 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-const source = fs.readFileSync(path.join(root, "src/content/learn.ts"), "utf8");
-const marker = "export const ARTICLES: Article[] = [";
-const start = source.indexOf(marker);
-if (start < 0) throw new Error("learn.ts: ARTICLES not found");
-const open = source.indexOf("[", start);
-const end = source.lastIndexOf("];");
-const articles = Function("return " + source.slice(open, end + 1))();
+function readArray(rel, marker) {
+  const source = fs.readFileSync(path.join(root, rel), "utf8");
+  const start = source.indexOf(marker);
+  if (start < 0) throw new Error(`${rel}: ${marker} not found`);
+  const open = source.indexOf("[", start);
+  const end = source.indexOf("];", open);
+  const literal = source.slice(open, end + 1).replace(/\.\.\.EXTRA_ARTICLES,?/g, "");
+  return Function("return " + literal)();
+}
+const main = readArray("src/content/learn.ts", "export const ARTICLES: Article[] = [");
+const extra = readArray("src/content/learn-5.ts", "export const EXTRA_ARTICLES: Article[] = [");
+const articles = [...main.filter(Boolean), ...extra];
 fs.writeFileSync(
   path.join(root, "scripts/site/content/learn-articles.json"),
   JSON.stringify(articles, null, 2) + "\n",

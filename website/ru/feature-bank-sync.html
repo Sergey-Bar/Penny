@@ -123,13 +123,13 @@
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
-          <h2>Открытый банкинг вместо пароля</h2>
-          <p>Если ваш банк или агрегатор предоставил вам данные XS2A, адрес API и токен доступа после согласия, вы можете ввести их в Penny. На сегодняшний день встроенного подключения Open-Finance.ai нет; Penny не дает согласия и не предоставляет токен.</p>
+          <h2>BYOP instead of a password</h2>
+          <p>Open-banking connections exist only as external BYOP providers: you bring your own account or token. Penny is not an open-banking provider and does not issue consent.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
-          <h2>RiseUp через официальный MCP/API</h2>
-          <p>Вы можете читать транзакции из RiseUp с помощью токена личного доступа, который вы создаете в своей учетной записи RiseUp и предназначенного только для чтения. Токен действует 30 дней, хранится на вашем компьютере в зашифрованном виде и никогда не передается агенту ИИ. Это не партнерство и не одобрение со стороны RiseUp.</p>
+          <h2>RiseUp through its official API</h2>
+          <p>You can read every supported RiseUp data type — transactions, budget, cashflow, balances, mortgages, loans, savings and investments — with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer, and no write scope or non-read MCP tool is ever sent. This is not a partnership or endorsement by RiseUp.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -140,7 +140,7 @@
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
           <h2>Под капотом</h2>
           <p>Синхронизация открывает фоновый браузер Chromium, входит на сайт банка или карты, считывает транзакции и баланс и сохраняет их в локальной базе данных. Банковские пароли зашифрованы, а браузер используется только для этого соединения.</p>
-        <ul class="ticks"><li>Ежедневное расписание при включенном компьютере или ручная синхронизация.</li><li>Токен после первой проверки сохраняет одноразовый код при последующих синхронизациях.</li><li>Открытый банкинг (XS2A) — это путь без пароля, когда банк и провайдер его поддерживают.</li></ul>
+        <ul class="ticks"><li>Ежедневное расписание при включенном компьютере или ручная синхронизация.</li><li>Токен после первой проверки сохраняет одноразовый код при последующих синхронизациях.</li><li>Passwordless access is available only through an external BYOP provider with your own account; Penny is not an open-banking provider.</li></ul>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -160,7 +160,7 @@
   <section class="tint" id="know">
     <div class="wrap narrow">
       <h2>Приятно знать</h2>
-      <ul class="ticks"><li>Автоматическая синхронизация находится в стадии бета-тестирования: банк может сменить сайт и разорвать соединение, пока оно не будет исправлено. Импорт файла всегда работает.</li><li>Двухфакторная поддержка зависит от банка и типа подключения. Не отключайте защиту своего аккаунта: если с ним не работает синхронизация, попробуйте открыть банкинг или импортировать файл выписки.</li><li>Автоматическое получение данных с сайта банка может нарушить его условия обслуживания. Penny предназначен только для ваших собственных счетов.</li><li>Синхронизация использует уже имеющиеся у вас Chrome или Edge и работает только тогда, когда компьютер включен.</li></ul>
+      <ul class="ticks"><li>Автоматическая синхронизация находится в стадии бета-тестирования: банк может сменить сайт и разорвать соединение, пока оно не будет исправлено. Импорт файла всегда работает.</li><li>Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try an external BYOP provider or import a statement file.</li><li>Автоматическое получение данных с сайта банка может нарушить его условия обслуживания. Penny предназначен только для ваших собственных счетов.</li><li>Синхронизация использует уже имеющиеся у вас Chrome или Edge и работает только тогда, когда компьютер включен.</li></ul>
     </div>
   </section>
 
@@ -185,7 +185,7 @@
         <h2>Сопутствующая документация</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h3>Синхронизация банка</h3><p>18 учреждений, ежедневное расписание, одноразовые коды, открытый банкинг XS2A, RiseUp через официальный MCP/API, бета-статус и сбои, а также защиту от дублирования.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>Синхронизация банка</h3><p>18 организаций, ежедневное расписание, одноразовые коды, RiseUp через официальный API, внешние BYOP-провайдеры, статус беты, сбои и защита от дублей.</p></a>
         <a class="feat" href="docs-accounts.html"><h3>Счета</h3><p>Дерево счетов, сверка баланса, карты и кредиты, архивирование и исключение, а также кредитный рейтинг.</p></a>
         <a class="feat" href="docs-import-files.html"><h3>Импорт файлов</h3><p>CSV, XLSX и XLS, папка импорта, смарт-лист, PDF и фотографии, дубликаты для каждой учетной записи и возможность отмены действий.</p></a>
         <a class="feat" href="docs-glossary.html"><h3>Глоссарий</h3><p>Финансовые и продуктовые термины на иврите и английском языке, с собственным определением Penny и ссылкой на глубокую страницу.</p></a>

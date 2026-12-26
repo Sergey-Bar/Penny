@@ -1,18 +1,28 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { supportSchedule } from "@/lib/child-support";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let getDb: typeof import("@/server/db").getDb;
+let db: TestDatabase;
 let support: typeof import("@/server/household/child-support");
 let ws = 1;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-child-support-"));
-  getDb = (await import("@/server/db")).getDb;
+  db = await createTestDatabase("penny_child_support");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const row = await db.owner.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('Home', 'home') RETURNING id::text AS id",
+  );
+  ws = Number(row!.id);
   support = await import("@/server/household/child-support");
-  ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
 });
 
 describe("child support", () => {
@@ -36,48 +46,48 @@ describe("child support", () => {
     });
   });
 
-  it("stores an arrangement and its payments, and computes the schedule", () => {
-    const arrangement = support.createChildSupport(ws, {
+  it("stores an arrangement and its payments, and computes the schedule", async () => {
+    const arrangement = (await support.createChildSupport(ws, {
       payer: "Dana",
       recipient: "Noa",
       startDate: "2026-01-01",
       baseMonthly: 1200,
       annualIndexPct: 0,
-    })!;
+    }))!;
     expect(arrangement.schedule.currentMonthly).toBe(1200);
     expect(
-      support.addChildSupportPayment(ws, arrangement.id, {
+      await support.addChildSupportPayment(ws, arrangement.id, {
         paidAt: "2026-02-01",
         amount: 1200,
       }),
     ).toBe(true);
-    const again = support
-      .listChildSupport(ws, "2026-03-31")
-      .find((row) => row.id === arrangement.id)!;
+    const again = (await support.listChildSupport(ws, "2026-03-31")).find(
+      (row) => row.id === arrangement.id,
+    )!;
     expect(again.schedule).toMatchObject({ expected: 3600, paid: 1200, arrears: 2400 });
-    expect(support.deleteChildSupport(ws, arrangement.id)).toBe(true);
+    expect(await support.deleteChildSupport(ws, arrangement.id)).toBe(true);
   });
 
-  it("rejects an invalid arrangement or payment", () => {
+  it("rejects an invalid arrangement or payment", async () => {
     expect(
-      support.createChildSupport(ws, {
+      await support.createChildSupport(ws, {
         payer: "",
         recipient: "Noa",
         startDate: "2026-01-01",
         baseMonthly: 1000,
       }),
     ).toBeNull();
-    const arrangement = support.createChildSupport(ws, {
+    const arrangement = (await support.createChildSupport(ws, {
       payer: "Dana",
       recipient: "Noa",
       startDate: "2026-01-01",
       baseMonthly: 1000,
-    })!;
-    expect(support.addChildSupportPayment(ws, arrangement.id, { paidAt: "xx", amount: 10 })).toBe(
-      false,
-    );
-    expect(support.addChildSupportPayment(ws, 99999, { paidAt: "2026-01-01", amount: 10 })).toBe(
-      false,
-    );
+    }))!;
+    expect(
+      await support.addChildSupportPayment(ws, arrangement.id, { paidAt: "xx", amount: 10 }),
+    ).toBe(false);
+    expect(
+      await support.addChildSupportPayment(ws, 99999, { paidAt: "2026-01-01", amount: 10 }),
+    ).toBe(false);
   });
 });

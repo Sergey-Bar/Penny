@@ -147,7 +147,7 @@ const PAGES = [
         items: [
           {
             h: "הצפנת מסד ושדות",
-            p: "בגרסה הנוכחית שדות סודיים — סיסמאות בנק, מפתחות AI ואסימון טלגרם — מוצפנים ב-AES-256-GCM. שאר מסד הנתונים יושב על הדיסק במחשב, ולכן כדאי להפעיל הצפנת דיסק מלאה (BitLocker ב-Windows, FileVault ב-Mac, LUKS ב-Linux) — במיוחד אם המחשב נייד או משותף — אבל זו המלצה, לא חובה: סיסמה חזקה לחשבון Windows, עדכוני מערכת וחשבון משתמש נפרד הם בסיס סביר. בגרסת ה-SQLite הישנה יותר מסד הנתונים מוצפן ב-SQLCipher עם מפתח נפרד.",
+            p: "שדות סודיים — סיסמאות בנק, מפתחות AI ואסימון טלגרם — נשמרים מוצפנים ב-AES-256-GCM, והגיבויים של מסד PostgreSQL מוצפנים אף הם. מסד הנתונים עצמו (מוטמע או מופע עצמאי) יושב על הדיסק במחשב, ולכן כדאי להפעיל הצפנת דיסק מלאה (BitLocker ב-Windows, FileVault ב-Mac, LUKS ב-Linux) — במיוחד אם המחשב נייד או משותף — אבל זו המלצה, לא חובה: סיסמה חזקה לחשבון Windows, עדכוני מערכת וחשבון משתמש נפרד הם בסיס סביר.",
           },
           {
             h: "מנעול האפליקציה",
@@ -431,7 +431,7 @@ const PAGES = [
         items: [
           {
             h: "Database and field encryption",
-            p: "In the current runtime, secret fields — bank credentials, AI keys and the Telegram token — are encrypted with AES-256-GCM. The rest of the database lives on your computer's disk, so full-disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation — especially for a laptop or shared computer — but it is not mandatory: a strong Windows account password, OS updates and a separate user account are a reasonable baseline. In the older SQLite rollback runtime the database is encrypted with SQLCipher under a separate key.",
+            p: "Secret fields — bank credentials, AI keys and the Telegram token — are stored encrypted with AES-256-GCM, and PostgreSQL backups are encrypted as well. The PostgreSQL database itself (embedded or self-hosted) lives on your computer's disk, so full-disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation — especially for a laptop or shared computer — but it is not mandatory: a strong Windows account password, OS updates and a separate user account are a reasonable baseline.",
           },
           {
             h: "App lock",
@@ -528,7 +528,7 @@ const PAGES = [
           },
           {
             h: "Delete",
-            p: "Delete everything in Settings → Privacy & security removes the database, keys, logs and local files. Delete external copies yourself as well.",
+            p: "Delete everything in Settings → Privacy & security removes the PostgreSQL data, encrypted backups, keys, logs and local files. Delete external copies yourself as well.",
           },
         ],
       },
@@ -726,7 +726,7 @@ const PAGES = [
         items: [
           {
             h: "Шифрование базы и полей",
-            p: "В текущей версии секретные поля — банковские учётные данные, ключи AI и токен Telegram — шифруются AES-256-GCM. Остальная база данных находится на диске компьютера, поэтому полное шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация, особенно для ноутбука или общего компьютера, но не обязанность: надёжный пароль Windows, обновления ОС и отдельная учётная запись — разумная основа. В прежней версии на SQLite база шифруется SQLCipher отдельным ключом.",
+            p: "Секретные поля — банковские учётные данные, ключи AI и токен Telegram — хранятся зашифрованными AES-256-GCM, а резервные копии PostgreSQL также шифруются. Сама база PostgreSQL (встроенная или собственная) находится на диске компьютера, поэтому полное шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация, особенно для ноутбука или общего компьютера, но не обязанность: надёжный пароль Windows, обновления ОС и отдельная учётная запись — разумная основа.",
           },
           {
             h: "Блокировка приложения",

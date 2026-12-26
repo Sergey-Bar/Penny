@@ -10,6 +10,7 @@ import { exportPipData } from "@/server/pip/repository";
 import { exportWorkspace } from "@/server/export/workspace";
 import { toSpreadsheetXml } from "@/lib/xls";
 import { auditWorkspaceAction } from "@/server/audit/actions";
+import { toBeancount } from "@/lib/beancount";
 
 const HEADERS = [
   "date",
@@ -77,9 +78,52 @@ function ofx(workspaceId: number): NextResponse {
 export const GET = handle("data/export", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const format = new URL(request.url).searchParams.get("format");
-  auditWorkspaceAction(workspaceId, "data.export", format ?? "csv");
+  await auditWorkspaceAction(workspaceId, "data.export", format ?? "csv");
   if (format === "ofx") return ofx(workspaceId);
-  if (format === "pip") return NextResponse.json(exportPipData(workspaceId));
+  if (format === "beancount") {
+    const rows = getDb()
+      .prepare(
+        `SELECT t.id, t.date, t.description, t.memo, t.charged_amount AS chargedAmount,
+                COALESCE(t.charged_currency, t.original_currency, 'ILS') AS currency,
+                t.kind, t.account_number AS account, t.provider,
+                COALESCE(c.name, '') AS category,
+                (SELECT group_concat(tag, char(31)) FROM transaction_tags tt WHERE tt.transaction_id = t.id) AS tags
+           FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
+          WHERE t.workspace_id = ? AND t.status = 'completed' AND t.is_excluded = 0
+            AND t.deleted_at IS NULL
+          ORDER BY t.date, t.id`,
+      )
+      .all(workspaceId) as {
+      id: number;
+      date: string;
+      description: string;
+      memo: string | null;
+      chargedAmount: number;
+      currency: string;
+      kind: "expense" | "income" | "transfer";
+      account: string;
+      provider: string;
+      category: string;
+      tags: string | null;
+    }[];
+    const stamp = israelToday();
+    return new NextResponse(
+      toBeancount(
+        rows.map((row) => ({
+          ...row,
+          tags: row.tags ? row.tags.split("\u001f") : [],
+        })),
+      ),
+      {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Disposition": `attachment; filename="penny-ledger-${stamp}.beancount"`,
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
+  if (format === "pip") return NextResponse.json(await exportPipData(workspaceId));
   if (format === "workspace") {
     const stamp = israelToday();
     return new NextResponse(JSON.stringify(exportWorkspace(workspaceId), null, 2), {

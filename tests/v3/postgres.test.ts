@@ -1,4 +1,4 @@
-﻿import crypto from "node:crypto";
+import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   appliedMigrations,
@@ -96,11 +96,33 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0018_ops_state.sql",
       "0019_entity_versions.sql",
       "0020_keyset_indexes.sql",
+      "0021_companion_auth.sql",
+      "0022_rules_v2.sql",
+      "0023_card_cycles.sql",
+      "0024_sms_proposals.sql",
+      "0025_transfer_destinations.sql",
+      "0026_api_tokens.sql",
+      "0027_webhooks.sql",
+      "0028_watch_only_wallets.sql",
+      "0029_transactions_external_flow.sql",
+      "0030_integration_registry.sql",
+      "0031_household_fact_graph.sql",
+      "0032_entitlements.sql",
+      "0033_recommendations.sql",
+      "0034_insurance_terms_claims.sql",
+      "0035_pension_fund_snapshots.sql",
+      "0036_sync_conflicts_review.sql",
+      "0037_pension_sync_last_error.sql",
+      "0038_plan_goal_details.sql",
+      "0039_provider_health_error_code.sql",
+      "0040_api_tokens_rls.sql",
+      "0041_sms_proposals_rls.sql",
+      "0042_more_rls.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(20);
+    expect(second.skipped).toHaveLength(42);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -108,7 +130,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(138);
+    expect(Number(tables?.n)).toBe(159);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -120,7 +142,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(116);
+    expect(Number(policies?.n)).toBe(136);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
@@ -201,6 +223,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     // explicitly so a new unprotected table cannot appear silently.
     expect(missing.map((row) => row.table)).toEqual([
       "device_access_lookup",
+      "device_pairing_lookup",
       "device_refresh_lookup",
       "device_token_lookup",
     ]);
@@ -569,13 +592,17 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const targetNames = new Set((await targetTables(client)).map((table) => table.name));
     const seeded = sourceTables.filter((name) => targetNames.has(name));
     expect(seeded.length).toBeGreaterThan(5);
+    const templateName = `penny_v3_every_template_${Date.now()}`;
+    const templateUrl = await createDatabase(postgres.adminUrl, templateName);
+    const templateClient = createPgClient({ connectionString: templateUrl, max: 2 });
+    await runPostgresMigrations(templateClient);
+    await templateClient.close();
     try {
       for (const [index, table] of seeded.entries()) {
         const dbName = `penny_v3_every_${index}_${Date.now()}`;
-        const url = await createDatabase(postgres.adminUrl, dbName);
+        const url = await createDatabase(postgres.adminUrl, dbName, templateName);
         const every = createPgClient({ connectionString: url, max: 4 });
         try {
-          await runPostgresMigrations(every);
           const runId = await startMigrationRun(
             every,
             "sqlite:fixture-every-checkpoint",
@@ -619,6 +646,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       }
     } finally {
       sqlite.close();
+      await dropDatabase(postgres.adminUrl, templateName);
     }
   }, 600_000);
 });

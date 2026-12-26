@@ -1,67 +1,85 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { setWorkspaceSetting } from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-import { getDb } from "@/server/db";
-import { setWorkspaceSetting } from "@/server/db/queries/settings";
-import { saveBankCredentials } from "@/server/db/queries/bank-credentials";
-import { createSyncRun } from "@/server/db/queries/sync-runs";
-import { saveSyncTransactions } from "@/server/db/queries/transactions";
+let testDb: TestDatabase;
+let runId = 0;
+let categoryId = 0;
+const ws = 1;
 
-function workspaceId(): number {
-  return (getDb().prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number })
-    .id;
+async function workspaceId(): Promise<number> {
+  return ws;
 }
 
-function seedSyncedTransaction(): number {
-  const ws = workspaceId();
-  const credentialId = saveBankCredentials(ws, "hapoalim", { password: "secret" });
-  const runId = createSyncRun(ws, "hapoalim", credentialId, "2026-01-01");
-  saveSyncTransactions(
-    ws,
-    [
-      {
-        accountNumber: "1234",
-        date: "2026-01-02",
-        processedDate: "2026-01-02",
-        originalAmount: -120.5,
-        originalCurrency: "ILS",
-        chargedAmount: -120.5,
-        description: "Supermarket",
-        type: "normal",
-        status: "completed",
-        identifier: "lock-1",
-      },
-    ],
-    "hapoalim",
-    credentialId,
-    runId,
-    ["1234"],
+async function seedSyncedTransaction(): Promise<number> {
+  const row = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, needs_review, is_excluded, flow_type)
+     VALUES ($1, '1234', '2026-01-02', '2026-01-02', -120.5, 'ILS', -120.5, 'ILS', 'Supermarket',
+       'normal', 'completed', 'hapoalim', $2, $3, 'expense', false, false, 'expense')
+     RETURNING id::text AS id`,
+    [ws, runId, `lock-${Date.now()}-${Math.random()}`],
   );
-  return (
-    getDb()
-      .prepare("SELECT id FROM transactions WHERE workspace_id = ? ORDER BY id DESC LIMIT 1")
-      .get(ws) as { id: number }
-  ).id;
+  return Number(row?.id ?? 0);
 }
 
-function row(id: number) {
-  return getDb()
-    .prepare(
-      "SELECT charged_amount AS amount, date, account_number AS account, description FROM transactions WHERE id = ?",
-    )
-    .get(id) as { amount: number; date: string; account: string; description: string };
+async function row(id: number) {
+  const found = await testDb.owner.get<{
+    amount: string;
+    date: string;
+    account: string;
+    description: string;
+  }>(
+    `SELECT charged_amount::text AS amount, date::text AS date, account_number AS account,
+            description
+       FROM transactions WHERE id = $1`,
+    [id],
+  );
+  return found;
 }
 
-function auditCount(action: string): number {
-  return (
-    getDb()
-      .prepare("SELECT COUNT(*) AS n FROM audit_log WHERE workspace_id = ? AND action = ?")
-      .get(workspaceId(), action) as { n: number }
-  ).n;
+async function auditCount(action: string): Promise<number> {
+  const found = await testDb.owner.get<{ n: number }>(
+    "SELECT COUNT(*)::int AS n FROM audit_log WHERE workspace_id = $1 AND action = $2",
+    [ws, action],
+  );
+  return found?.n ?? 0;
 }
 
-beforeEach(() => {
-  setWorkspaceSetting(
-    workspaceId(),
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_transaction_metadata_lock");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Home', 'home')", [
+    ws,
+  ]);
+  const run = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES ($1, 'hapoalim', now(), 'completed', '2026-01-01') RETURNING id::text AS id`,
+    [ws],
+  );
+  runId = Number(run?.id ?? 0);
+  const category = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES ($1, 'Groceries', '#000000', 'expense') RETURNING id::text AS id`,
+    [ws],
+  );
+  categoryId = Number(category?.id ?? 0);
+});
+
+beforeEach(async () => {
+  for (const sql of [
+    "DELETE FROM transaction_tags WHERE workspace_id = $1",
+    "DELETE FROM transactions WHERE workspace_id = $1",
+  ]) {
+    await testDb.owner.query(sql, [ws]);
+  }
+  await setWorkspaceSetting(
+    testDb.owner,
+    String(ws),
     "household",
     JSON.stringify({
       members: [
@@ -72,15 +90,23 @@ beforeEach(() => {
   );
 });
 
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
+
 describe("synced row metadata lock (P-24)", () => {
   it("edits tags and owner while amount, date and account stay locked, with an audit row", async () => {
-    const id = seedSyncedTransaction();
-    const before = row(id);
+    const id = await seedSyncedTransaction();
+    const before = await row(id);
     const { PATCH } = await import("@/app/api/transactions/[id]/route");
+    const w = await workspaceId();
     const response = await PATCH(
       new Request(`http://localhost/api/transactions/${id}`, {
         method: "PATCH",
-        headers: { "content-type": "application/json", "x-workspace-id": String(workspaceId()) },
+        headers: { "content-type": "application/json", "x-workspace-id": String(w) },
         body: JSON.stringify({
           tags: ["vacation"],
           owner: "dana",
@@ -93,39 +119,41 @@ describe("synced row metadata lock (P-24)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(row(id)).toEqual(before);
+    expect(await row(id)).toEqual(before);
     expect(
-      (getDb().prepare("SELECT owner FROM transactions WHERE id = ?").get(id) as { owner: string })
-        .owner,
+      (
+        await testDb.owner.get<{ owner: string }>("SELECT owner FROM transactions WHERE id = $1", [
+          id,
+        ])
+      )?.owner,
     ).toBe("dana");
     expect(
       (
-        getDb().prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?").all(id) as {
-          tag: string;
-        }[]
-      ).map((row) => row.tag),
+        await testDb.owner.all<{ tag: string }>(
+          "SELECT tag FROM transaction_tags WHERE transaction_id = $1 ORDER BY tag",
+          [id],
+        )
+      ).map((tagRow) => tagRow.tag),
     ).toEqual(["vacation"]);
-    expect(auditCount("transaction.metadata.update")).toBeGreaterThan(0);
+    expect(await auditCount("transaction.metadata.update")).toBeGreaterThan(0);
   });
 
   it("edits the category while the amount stays locked, with an audit row", async () => {
-    const id = seedSyncedTransaction();
-    const before = row(id);
-    const category = getDb()
-      .prepare("SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' LIMIT 1")
-      .get(workspaceId()) as { id: number };
+    const id = await seedSyncedTransaction();
+    const before = await row(id);
     const { PUT } = await import("@/app/api/transactions/[id]/route");
+    const w = await workspaceId();
     const response = await PUT(
       new Request(`http://localhost/api/transactions/${id}`, {
         method: "PUT",
-        headers: { "content-type": "application/json", "x-workspace-id": String(workspaceId()) },
-        body: JSON.stringify({ categoryId: category.id, chargedAmount: 1 }),
+        headers: { "content-type": "application/json", "x-workspace-id": String(w) },
+        body: JSON.stringify({ categoryId, chargedAmount: 1 }),
       }),
       { params: Promise.resolve({ id: String(id) }) },
     );
 
     expect(response.status).toBe(200);
-    expect(row(id)).toEqual(before);
-    expect(auditCount("transaction.category.update")).toBeGreaterThan(0);
+    expect(await row(id)).toEqual(before);
+    expect(await auditCount("transaction.category.update")).toBeGreaterThan(0);
   });
 });

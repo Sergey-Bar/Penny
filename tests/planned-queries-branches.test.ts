@@ -9,7 +9,6 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-planne
 
 let planned: typeof import("@/server/db/queries/planned");
 let workspaces: typeof import("@/server/db/queries/workspaces");
-let imports: typeof import("@/server/db/queries/imports");
 let getDb: typeof import("@/server/db").getDb;
 
 let seq = 0;
@@ -129,7 +128,13 @@ function category(ws: number): number {
 
 function newWorkspace(name: string): { ws: number; runId: number } {
   const ws = workspaces.createWorkspace(name).id;
-  const runId = imports.createLegacySyncRun(ws, "statement.csv");
+  const runId = Number(
+    getDb()
+      .prepare(
+        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (?, 'file', 'completed', '1970-01-01', '2026-01-01')",
+      )
+      .run(ws).lastInsertRowid,
+  );
   return { ws, runId };
 }
 
@@ -138,7 +143,6 @@ beforeAll(async () => {
   getDb();
   planned = await import("@/server/db/queries/planned");
   workspaces = await import("@/server/db/queries/workspaces");
-  imports = await import("@/server/db/queries/imports");
 });
 
 describe("planned item writes", () => {
@@ -248,7 +252,7 @@ describe("planned item writes", () => {
 });
 
 describe("plannedPayload", () => {
-  it("builds payments, candidates, overdue flags, accounts and totals", () => {
+  it("builds payments, candidates, overdue flags, accounts and totals", async () => {
     const { ws, runId } = newWorkspace("Planned payload");
     const cat = category(ws);
     const claimedTxn = addTxn(ws, runId, {
@@ -357,7 +361,7 @@ describe("plannedPayload", () => {
       date: "2026-01-01",
     });
 
-    const payload = planned.plannedPayload(ws, "2026-12-05", 10);
+    const payload = await planned.plannedPayload(ws, "2026-12-05", 10);
     expect(payload.items).toHaveLength(5);
     const card = payload.items.find((i) => i.id === cardItem)!;
     const manual = payload.items.find((i) => i.id === manualItem)!;
@@ -386,7 +390,7 @@ describe("plannedPayload", () => {
     );
   });
 
-  it("reads rejected ids defensively and falls back for blank and missing accounts", () => {
+  it("reads rejected ids defensively and falls back for blank and missing accounts", async () => {
     const { ws } = newWorkspace("Planned json ids");
     const defensive = addPlannedRow(ws, {
       description: "Defensive",
@@ -400,7 +404,7 @@ describe("plannedPayload", () => {
       account_kind: "manual",
     });
 
-    const payload = planned.plannedPayload(ws, "2026-12-05");
+    const payload = await planned.plannedPayload(ws, "2026-12-05");
     const a = payload.items.find((i) => i.id === defensive)!;
     const b = payload.items.find((i) => i.id === missing)!;
     expect(a.rejectedTxnIds).toEqual([1, 2]);

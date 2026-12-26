@@ -25,6 +25,6 @@ export function SyncActions() {
 
   return (
     // Sync also categorizes new transactions, so there is no separate categorize button.
-    <SyncButton onComplete={refresh} autoStart={autoStart} showLabel={false} />
+    <SyncButton onComplete={refresh} autoStart={autoStart} />
   );
 }

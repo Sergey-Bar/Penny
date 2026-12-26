@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isDemoWorkspace, resetDemoWorkspace } from "@/server/demo/workspace";
 import { isDemoMode, isReadOnlyDemo } from "@/server/demo/mode";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { currentUser } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
 import { listProfiles } from "@/server/db/queries/profiles";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +31,9 @@ export const POST = handle("demo/reset", async (request: Request) => {
   if (!isDemoWorkspace(workspaceId)) {
     return NextResponse.json({ error: "Not in a demo workspace" }, { status: 409 });
   }
-  const user = accessEnabled() ? currentUser(request) : null;
-  if (accessEnabled() && !user) {
+  const access = requestAccessEnabled(request);
+  const user = access ? currentUser(request) : null;
+  if (access && !user) {
     return NextResponse.json({ error: "Sign in to reset the demo" }, { status: 403 });
   }
   const result = resetDemoWorkspace(user);

@@ -9,7 +9,8 @@ import {
   setOnboardingStep as setProgressStep,
 } from "@/server/db/queries/onboarding";
 import { setOnboardingStep as setLegacyStep } from "@/server/lib/onboarding";
-import { isFeatureEnabled } from "@/server/lib/feature-flags";
+import { isOnboardingV2Enabled } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 
 const STATUSES: readonly OnboardingStepStatus[] = ["pending", "active", "done", "skipped"];
 
@@ -17,9 +18,9 @@ export const GET = handle("setup/onboarding", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
     workspaceId,
-    enabled: isFeatureEnabled(workspaceId, "onboarding_v2"),
-    progress: getOnboardingProgress(workspaceId),
-    checklist: onboardingChecklist(workspaceId),
+    enabled: await isOnboardingV2Enabled(requireV3Database(), String(workspaceId)),
+    progress: await getOnboardingProgress(workspaceId),
+    checklist: await onboardingChecklist(workspaceId),
   });
 });
 
@@ -34,8 +35,9 @@ export const PUT = handle("setup/onboarding", async (request: Request) => {
   } | null;
 
   if (body?.reset === true) {
-    const progress = resetOnboarding(workspaceId);
-    if (!isFeatureEnabled(workspaceId, "onboarding_v2")) setLegacyStep("welcome", workspaceId);
+    const progress = await resetOnboarding(workspaceId);
+    if (!(await isOnboardingV2Enabled(requireV3Database(), String(workspaceId))))
+      await setLegacyStep("welcome", workspaceId);
     return NextResponse.json({ success: true, progress });
   }
 
@@ -53,10 +55,10 @@ export const PUT = handle("setup/onboarding", async (request: Request) => {
       ? (body.answers as Record<string, unknown>)
       : undefined;
 
-  const progress = setProgressStep(workspaceId, step, status, answers);
+  const progress = await setProgressStep(workspaceId, step, status, answers);
   // Support flag off: the old server page reads the global key, so keep the two stores aligned.
-  if (!isFeatureEnabled(workspaceId, "onboarding_v2")) {
-    setLegacyStep(step === "complete" ? "complete" : step, workspaceId);
+  if (!(await isOnboardingV2Enabled(requireV3Database(), String(workspaceId)))) {
+    await setLegacyStep(step === "complete" ? "complete" : step, workspaceId);
   }
   return NextResponse.json({ success: true, progress });
 });

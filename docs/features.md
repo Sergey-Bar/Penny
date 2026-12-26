@@ -96,8 +96,13 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 
 - **Ask your money** in plain language, and a **Telegram bot** for instant spending feedback, sync alerts and a summary three mornings a week.
 - **Phone access on your Wi-Fi** (opt-in, protected by an access code), installable as a web app.
-- **Rules** for recurring merchants: category, tags and owner are set on every sync and import.
+- **Rules** for recurring merchants: a rule can test several conditions on merchant, description, account, amount, category or type (all/any), and apply category, type, tags, owner, business share, note, display name or hide-from-reports in one action, ordered with stop-on-match. The same engine runs on sync, import and retroactive apply (with preview and one-step undo); the screen builds multiple conditions (all/any) and all actions, previews matching transactions, applies to past and undoes.
 - **Insights:** balance forecast, recurring charges and subscriptions, spending anomalies, remaining installments and upcoming obligations.
+- **Budget period:** choose a monthly, weekly, bi-weekly or twice-a-month budget period in Settings, with the active period shown on every screen that says "this month"; each credit card stores its own charge day and posting delay for card-month and forecast views.
+- **Investment performance:** time-weighted return, money-weighted return (XIRR) and maximum drawdown from the stored net-worth history, with missing-data states instead of invented numbers.
+- **External transfers:** mark a payment as moving money to a tracked child wallet (transfer, added to that asset, not spending) or an untracked recipient (single expense with a recipient tag), with preview and undo.
+- **Report pack and exports:** one printable/CSV pack (cash flow, budget, net worth, investments, pension, tax, insurance, goals), saved date/section views, and a Beancount journal export.
+- **Local integration and controls:** read-only local API tokens (hashed, scoped, loopback-only), signed webhooks with SSRF checks and backoff, an opt-in local connector runner, withholding reconciliation, watch-only public crypto addresses, official-source-only property comparables, and optional local OCR for images.
 - **Trackers** for a period (say, "eating out until month end"), **guided reviews** in five short rounds, a **monthly recap**, and **your journey** with the household's big moments.
 - **Financial independence (FI):** when your investments can cover your spending, with life events.
 - **Markets:** indices, currencies and commodities, FX rates and fund prices for holdings; **ventures** (private deals) with invested, outstanding and realized gain.
@@ -170,6 +175,41 @@ flowchart LR
 | Schema changes | The database is backed up automatically before any migration that rewrites data |
 
 **Turn on full-disk encryption** (BitLocker, FileVault or LUKS). The key file sits next to the database, so disk encryption is your last line of defense if the laptop is lost. Full threat model and disclosure policy: [SECURITY.md](../SECURITY.md); the detailed review is in [security.md](security.md).
+
+## Penny 5.0: Household 360
+
+- **Household 360 and profiles:** one PostgreSQL-backed fact graph per household with separate
+  member profiles, visibility (`private`, `shared`, `summary`, `caregiver`), explicit grants and
+  two-household mode. Forbidden categories (national IDs, medical records, credentials) are refused;
+  sensitive facts are encrypted.
+- **Rights and National Insurance:** rules over the 2026 rights catalog with statuses
+  `looks_eligible`, `likely`, `needs_facts`, `check_with_authority`, `not_applicable` and
+  `already_receiving`, shekel ranges or "cannot estimate" with a reason, documents, official links
+  and an application tracker. Estimates are pre-checks, never determinations.
+- **Insurance 360:** state, HMO and employer cover is counted before a gap is flagged; taxonomy,
+  policy terms, claims, overlap detection and premium-to-income display with no selling or advice.
+- **Pension and savings:** filters by wrapper, kosher/sharia, risk and liquidity; ordering only by
+  the user's chosen objective (no paid ranking); fee-impact projection with assumptions; mygemel is
+  link-only until a licensed data agreement exists; licensed snapshots are dated and attributed.
+- **Next actions and playbooks:** deterministic recommendations with evidence, estimate, missing
+  facts, confidence and due dates; Home shows at most three. Thirty-plus persona combinations derive
+  playbooks without an empty state, and hard events open gentle mode.
+- **Connections:** per-account engine preferences, account source bindings with a primary
+  transaction and balance source, and a dry-run diff before any engine switch. RiseUp reads all
+  documented read endpoints with a read-only PAT; BYOP connectors cover Lunch Flow, SimpleFIN,
+  Monobank, Enable Banking, Akahu, Walutomat, Plaid, Synci, MoneyMatter and Payoneer.
+- **Storage:** PostgreSQL only. Desktop embeds PostgreSQL 17 under the per-user data folder; the
+  mobile companion keeps no SQLite/SQLCipher cache.
+- **UI:** `/connections` lists source tiers, auth, status, last success and per-account engine
+  choice; `/pension/compare` runs the fit filters and shows the licensed or link-only comparison;
+  Household, Rights, Insurance, Life and Home render the engine panels (at most three
+  evidence-backed actions on Home) when PostgreSQL is configured.
+- **Automation:** deterministic triggers cover life events, documents, payslips, missing BTL
+  deposits, unlinked premiums, renewals, missing beneficiaries, reserve periods, high fees and sync
+  conflicts. The local MCP server exposes read-only rights, protection, pension-fit, connections
+  and 360-summary tools; `npm run penny -- export|scrape|sync-riseup` provides headless helpers and
+  never accepts secrets in argv. The one-time `npm run legacy:import` tool lives under `tools/`
+  with a journal, verification, backup and rollback and is never loaded by the app.
 
 ## Roadmap
 

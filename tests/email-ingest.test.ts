@@ -1,7 +1,9 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 import {
   alertFromEmail,
@@ -44,9 +46,30 @@ function rawEmail(from: string, withAttachment: boolean): Buffer {
   );
 }
 
-beforeAll(() => {
+let testDb: TestDatabase;
+
+async function resetPollTables(): Promise<void> {
+  await testDb.owner.query("DELETE FROM document_inbox");
+  await testDb.owner.query("DELETE FROM transactions");
+  await testDb.owner.query("DELETE FROM sync_runs");
+}
+
+beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-email-"));
   globalThis.__pennyDataKey = undefined;
+  testDb = await createTestDatabase("penny_email_ingest");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home') ON CONFLICT (id) DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  delete process.env.PENNY_DATABASE_URL;
+  await closeV3Databases();
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("email allowlist", () => {
@@ -99,9 +122,8 @@ describe("email configuration", () => {
 
 describe("email poll", () => {
   it("skips a disallowed sender and ingests an alert plus a PDF from an allowed one", async () => {
+    await resetPollTables();
     const { pollEmail } = await import("@/server/email/poll");
-    const { getDb } = await import("@/server/db");
-    const db = getDb();
     const allowed = rawEmail("Bank Alerts <alerts@bank.co.il>", true);
     const denied = rawEmail("Spam <evil@example.com>", false);
     const mailbox = {
@@ -123,30 +145,26 @@ describe("email poll", () => {
         enabled: true,
       },
       mailbox,
-      db,
       now: new Date("2026-12-01T10:00:00Z"),
     });
 
     expect(result).toMatchObject({ ok: true, processed: 2, alerts: 1, attachments: 1, skipped: 1 });
-    expect(
-      db
-        .prepare(
-          "SELECT charged_amount AS amount, status FROM transactions WHERE dedup_hash LIKE 'sms:%'",
-        )
-        .all(),
-    ).toEqual([{ amount: -99.9, status: "pending" }]);
-    const inbox = db.prepare("SELECT original_name AS name, kind FROM document_inbox").all() as {
-      name: string;
-      kind: string;
-    }[];
+    const transactions = await testDb.owner.all<{ amount: string; status: string }>(
+      "SELECT charged_amount::text AS amount, status FROM transactions WHERE dedup_hash LIKE 'sms:%'",
+    );
+    expect(transactions.map((row) => ({ amount: Number(row.amount), status: row.status }))).toEqual(
+      [{ amount: -99.9, status: "pending" }],
+    );
+    const inbox = await testDb.owner.all<{ name: string; kind: string }>(
+      "SELECT original_name AS name, kind FROM document_inbox",
+    );
     expect(inbox).toEqual([{ name: "statement.pdf", kind: "statement" }]);
     expect(mailbox.logout).toHaveBeenCalled();
   });
 
   it("keeps going when one message cannot be parsed", async () => {
+    await resetPollTables();
     const { pollEmail } = await import("@/server/email/poll");
-    const { getDb } = await import("@/server/db");
-    const db = getDb();
     const good = rawEmail("Bank <alerts@bank.co.il>", false);
     const mailbox = {
       connect: vi.fn(async () => {}),
@@ -167,7 +185,6 @@ describe("email poll", () => {
         enabled: true,
       },
       mailbox,
-      db,
       now: new Date("2026-12-02T10:00:00Z"),
       parse: async (source) => {
         if (source.toString() === "not a message") throw new Error("bad message");
@@ -272,8 +289,8 @@ describe("email poll edge cases", () => {
   });
 
   it("skips an empty source, caps the batch and tolerates a failed logout", async () => {
+    await resetPollTables();
     const { pollEmail } = await import("@/server/email/poll");
-    const { getDb } = await import("@/server/db");
     const good = rawEmail("Bank <alerts@bank.co.il>", false);
     const box = mailbox({
       search: vi.fn(async () => [1, 2, 3]),
@@ -285,7 +302,6 @@ describe("email poll edge cases", () => {
     const result = await pollEmail({
       config,
       mailbox: box,
-      db: getDb(),
       now: new Date("2026-12-03T10:00:00Z"),
       maxMessages: 2,
     });

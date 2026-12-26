@@ -1,21 +1,22 @@
 import "server-only";
 
-import { getDb } from "@/server/db/index";
-import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings";
 import {
-  getOnboardingProgress,
+  isOnboardingV2Enabled,
+  onboardingStep as repoOnboardingStep,
   setOnboardingStep as setProgressStep,
-} from "@/server/db/queries/onboarding";
-import { isFeatureEnabled } from "@/server/lib/feature-flags";
-import { normalizeOnboardingStep, type OnboardingStep } from "@/lib/onboarding";
+  type SqlClient,
+} from "@penny/db";
+import type { OnboardingStep } from "@/lib/onboarding";
+import { requireV3Database } from "@/server/v3/db";
 
 const KEY = "onboarding_step";
 
-function firstWorkspaceId(): number {
-  const row = getDb().prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as
-    { id: number } | undefined;
-  if (!row) throw new Error("No workspace exists. Migration 013_workspaces did not run.");
-  return row.id;
+async function firstWorkspaceId(client: SqlClient): Promise<number> {
+  const row = await client.get<{ id: string }>(
+    "SELECT id::text AS id FROM workspaces ORDER BY id LIMIT 1",
+  );
+  if (!row) throw new Error("No workspace exists in PostgreSQL.");
+  return Number(row.id);
 }
 
 /**
@@ -23,34 +24,26 @@ function firstWorkspaceId(): number {
  * skipped, or never needed. With the v2 flag off, the legacy global key keeps the old wizard usable
  * for support.
  */
-export function onboardingStep(workspaceId = firstWorkspaceId()): OnboardingStep | null {
-  if (isFeatureEnabled(workspaceId, "onboarding_v2")) {
-    const progress = getOnboardingProgress(workspaceId);
-    if (progress.completedAt || progress.currentStep === "done") return null;
-    return progress.currentStep;
-  }
-
-  const stored = getGlobalSetting(KEY);
-  if (stored === "complete") return null;
-  const normalized = normalizeOnboardingStep(stored);
-  if (normalized) return normalized;
-  // Never started: only a brand-new install goes through it; people who already have data are never pushed in.
-  const row = getDb()
-    .prepare(
-      "SELECT EXISTS(SELECT 1 FROM bank_credentials WHERE workspace_id = ?) OR EXISTS(SELECT 1 FROM transactions WHERE workspace_id = ?) AS has",
-    )
-    .get(workspaceId, workspaceId) as { has: number };
-  return row.has ? null : "welcome";
+export async function onboardingStep(workspaceId?: number): Promise<OnboardingStep | null> {
+  const client = requireV3Database();
+  const ws = workspaceId ?? (await firstWorkspaceId(client));
+  return repoOnboardingStep(client, String(ws));
 }
 
 /** A step to resume from, or "complete" (finished or skipped). */
-export function setOnboardingStep(
+export async function setOnboardingStep(
   step: OnboardingStep | "complete",
-  workspaceId = firstWorkspaceId(),
-): void {
-  if (isFeatureEnabled(workspaceId, "onboarding_v2")) {
-    setProgressStep(workspaceId, step, step === "complete" ? "done" : "active");
+  workspaceId?: number,
+): Promise<void> {
+  const client = requireV3Database();
+  const ws = workspaceId ?? (await firstWorkspaceId(client));
+  if (await isOnboardingV2Enabled(client, String(ws))) {
+    await setProgressStep(client, String(ws), step, step === "complete" ? "done" : "active");
     return;
   }
-  setGlobalSetting(KEY, step);
+  await client.query(
+    `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, now())
+     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = now()`,
+    [KEY, step],
+  );
 }

@@ -32,7 +32,7 @@ export const POST = handle("integrations/email", async (request: Request) => {
       "invalid_email_config",
     );
   }
-  writeAudit({
+  await writeAudit({
     workspaceId,
     actor: "admin",
     action: "email.config.update",
@@ -54,7 +54,7 @@ export const DELETE = handle("integrations/email", async (request: Request) => {
   requireOpsAdmin(request);
   const workspaceId = getWorkspaceIdFromRequest(request);
   clearEmailIngestConfig();
-  writeAudit({
+  await writeAudit({
     workspaceId,
     actor: "admin",
     action: "email.config.clear",

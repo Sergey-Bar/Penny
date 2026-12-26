@@ -1,42 +1,31 @@
 import "server-only";
 
-import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDb } from "@/server/db";
-import { WORKSPACE_COOKIE } from "@/lib/workspace-cookie";
 import { onboardingStep } from "@/server/lib/onboarding";
-import { accessEnabled, currentUser, defaultWorkspace, membership } from "@/server/lib/user-access";
+import { pageAccess } from "@/server/v3/page-workspace";
+import { v3Database } from "@/server/v3/db";
 
 /**
- * The workspace a server page should render before the client store hydrates. Falls back to the
- * first workspace, matching `getWorkspaceIdFromRequest` when no header is present. With access
- * control on, the cookie counts only for a workspace the signed-in user belongs to: the proxy
- * checks membership for /api/ only, so a page must not trust the cookie on its own.
+ * The workspace a server page should render before the client store hydrates. The PostgreSQL
+ * workspace/cookie resolution runs in pageAccess; without a user (access disabled) an unknown
+ * cookie falls back to the first workspace.
  */
 export async function activeWorkspaceId(): Promise<number> {
-  const raw = (await cookies()).get(WORKSPACE_COOKIE)?.value;
-  const id = Number(raw);
-  if (accessEnabled()) {
-    const user = currentUser(
-      new Request("http://localhost", { headers: new Headers(await headers()) }),
+  const access = await pageAccess();
+  const id = Number(access.workspaceId);
+  const db = v3Database();
+  if (db && Number.isSafeInteger(id) && id > 0) {
+    const exists = await db.get("SELECT 1 FROM workspaces WHERE id = $1", [String(id)]);
+    if (exists) return id;
+  }
+  if (db) {
+    const first = await db.get<{ id: string }>(
+      "SELECT id::text AS id FROM workspaces ORDER BY id LIMIT 1",
     );
-    if (!user) throw new Error("Workspace access denied: no signed-in user.");
-    const exists = (ws: number) =>
-      !!getDb().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(ws);
-    if (Number.isSafeInteger(id) && id > 0 && membership(user, id) && exists(id)) return id;
-    const fallback = defaultWorkspace(user);
-    if (fallback && exists(fallback)) return fallback;
-    throw new Error("Workspace access denied: the user belongs to no workspace.");
+    if (first) return Number(first.id);
   }
-  if (Number.isSafeInteger(id) && id > 0) {
-    const row = getDb().prepare("SELECT id FROM workspaces WHERE id = ?").get(id) as
-      { id: number } | undefined;
-    if (row) return row.id;
-  }
-  const first = getDb().prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as
-    { id: number } | undefined;
-  if (!first) throw new Error("No workspace exists. Migration 013_workspaces did not run.");
-  return first.id;
+  if (Number.isSafeInteger(id) && id > 0) return id;
+  throw new Error("No workspace exists in PostgreSQL.");
 }
 
 /**
@@ -45,5 +34,5 @@ export async function activeWorkspaceId(): Promise<number> {
  */
 export async function requireOnboardingComplete(): Promise<void> {
   const workspaceId = await activeWorkspaceId();
-  if (onboardingStep(workspaceId)) redirect("/setup");
+  if (await onboardingStep(workspaceId)) redirect("/setup");
 }

@@ -1,9 +1,17 @@
+import { intlLocale } from "@/i18n/locales";
 import { logError } from "@/server/lib/log";
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getDb } from "@/server/db";
-import { getPlan } from "@/server/db/queries/plan";
+import {
+  askDescriptions,
+  askMonthlyAggregates,
+  askPeriodActivity,
+  askSavingsBetween,
+  listPipCategories,
+} from "@penny/db";
+import { activeBudgetPeriodPg } from "@/server/insights/pg";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { israelToday } from "@/server/lib/date-utils";
@@ -20,8 +28,6 @@ import en from "@/i18n/messages/en.json";
 
 export const dynamic = "force-dynamic";
 
-// Over v_spend_rows / v_income_rows: they drop deleted and foreign-currency rows and carry the personal share.
-const BASE = `t.workspace_id = ? AND t.date >= ? AND t.date <= ?`;
 const day = (y: number, m: number, d: number) =>
   new Intl.DateTimeFormat("en-CA").format(new Date(y, m, d));
 const HE_CATS = he.categoriesSeeded as Record<string, string>;
@@ -39,26 +45,19 @@ export const POST = handle("ask", async (request: Request) => {
   const t = await getTranslations("ask");
   const tCat = (name: string) => (locale === "he" ? HE_CATS : EN_CATS)[name] ?? name;
   const money = (n: number) => shekels(n, locale);
-  const db = getDb();
-  const startDay = getPlan(ws).monthStartDay;
+  const db = requireV3Database();
   const todayIso = israelToday();
+  const startDay = (await activeBudgetPeriodPg(db, ws, todayIso)).schedule.anchorDay;
   const today = new Date(`${todayIso}T12:00:00`);
 
-  const catRows = db
-    .prepare("SELECT id, name, parent_id as parentId FROM categories WHERE workspace_id = ?")
-    .all(ws) as { id: number; name: string; parentId: number | null }[];
+  const catRows = await listPipCategories(db, String(ws));
   const categories: AskCategory[] = catRows.map((c) => ({
     id: c.id,
     names: [c.name, HE_CATS[c.name] ?? c.name, EN_CATS[c.name] ?? c.name],
   }));
-  const descriptions = (
-    db
-      .prepare("SELECT DISTINCT description FROM transactions WHERE workspace_id = ? LIMIT 5000")
-      .all(ws) as { description: string }[]
-  ).map((r) => r.description);
+  const descriptions = await askDescriptions(db, String(ws));
   const parsed = parseQuestion(question, today, categories, descriptions, startDay);
   const { from, to } = parsed.period;
-  const range = [ws, from, `${to}T23:59:59`];
   const period = periodLabel(parsed.period, locale);
   const rowOf = (r: { date: string; description: string; amount: number }) => ({
     date: r.date.slice(0, 10),
@@ -72,36 +71,21 @@ export const POST = handle("ask", async (request: Request) => {
     case "spent":
     case "income":
     case "biggest": {
-      const [view, amount] =
-        parsed.intent === "income"
-          ? ["v_income_rows", "t.personal_amount"]
-          : ["v_spend_rows", "t.spend"];
-      let filter = "";
-      const args: (string | number)[] = [...range];
       let name = "";
       if (parsed.categoryId != null) {
-        filter =
-          " AND (t.category_id = ? OR t.category_id IN (SELECT id FROM categories WHERE parent_id = ?))";
-        args.push(parsed.categoryId, parsed.categoryId);
         name = tCat(catRows.find((c) => c.id === parsed.categoryId)!.name);
       } else if (parsed.merchant) {
-        filter = " AND lower(t.description) LIKE ?";
-        args.push(`%${parsed.merchant}%`);
         name = parsed.merchant;
       }
-      const where = `${BASE}${filter}`;
-      // A split expense is one view row per allocation: count and list it once.
-      const sum = db
-        .prepare(
-          `SELECT COALESCE(SUM(${amount}), 0) as total, COUNT(DISTINCT t.transaction_id) as n FROM ${view} t WHERE ${where}`,
-        )
-        .get(...args) as { total: number; n: number };
-      const top = db
-        .prepare(
-          `SELECT t.date, t.description, SUM(${amount}) as amount FROM ${view} t WHERE ${where} GROUP BY t.transaction_id ORDER BY amount DESC LIMIT 5`,
-        )
-        .all(...args) as { date: string; description: string; amount: number }[];
-      const total = Math.abs(sum.total);
+      const data = await askPeriodActivity(db, String(ws), {
+        from,
+        to,
+        kind: parsed.intent === "income" ? "income" : "spend",
+        categoryId: parsed.categoryId ?? undefined,
+        merchant: parsed.merchant,
+      });
+      const total = Math.abs(data.total);
+      const top = data.top;
       const link = { href: "/transactions", label: t("linkTransactions") };
       if (parsed.intent === "biggest") {
         if (!top.length)
@@ -120,7 +104,7 @@ export const POST = handle("ask", async (request: Request) => {
           }),
           period,
           numbers: [
-            { label: t("nExpenses"), value: String(sum.n) },
+            { label: t("nExpenses"), value: String(data.count) },
             { label: t("nTotal"), value: money(total) },
           ],
           rows: top.map(rowOf),
@@ -140,8 +124,8 @@ export const POST = handle("ask", async (request: Request) => {
         period,
         numbers: [
           { label: t("nTotal"), value: money(total) },
-          { label: t("nCount"), value: String(sum.n) },
-          ...(sum.n ? [{ label: t("nAverage"), value: money(total / sum.n) }] : []),
+          { label: t("nCount"), value: String(data.count) },
+          ...(data.count ? [{ label: t("nAverage"), value: money(total / data.count) }] : []),
         ],
         rows: top.map(rowOf),
         link,
@@ -157,10 +141,10 @@ export const POST = handle("ask", async (request: Request) => {
         until: string;
         daysLeft: number;
       };
-      const date = new Date(`${c.until}T12:00:00`).toLocaleDateString(
-        locale === "he" ? "he-IL" : "en-US",
-        { day: "numeric", month: "long" },
-      );
+      const date = new Date(`${c.until}T12:00:00`).toLocaleDateString(intlLocale(locale), {
+        day: "numeric",
+        month: "long",
+      });
       return answer({
         sentence:
           c.bank == null
@@ -178,8 +162,8 @@ export const POST = handle("ask", async (request: Request) => {
 
     case "subscriptions": {
       const perMonth = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 };
-      const subs = loadInsights(ws, todayIso)
-        .series.filter((s) => s.status === "suggested" && isActive(s, todayIso)) // same list as the insights page
+      const subs = (await loadInsights(ws, todayIso)).series
+        .filter((s) => s.status === "suggested" && isActive(s, todayIso)) // same list as the insights page
         .map((s) => ({ ...s, monthly: Math.abs(s.expectedAmount) * perMonth[s.cadence] }))
         .sort((a, b) => b.monthly - a.monthly);
       const monthly = subs.reduce((s, x) => s + x.monthly, 0);
@@ -215,12 +199,7 @@ export const POST = handle("ask", async (request: Request) => {
           Number(p.from.slice(5, 7)) +
           1,
       );
-      const span = [ws, p.from, `${p.to}T23:59:59`];
-      const r = db
-        .prepare(
-          `SELECT (SELECT COALESCE(SUM(t.personal_amount), 0) FROM v_income_rows t WHERE ${BASE}) as income, (SELECT COALESCE(SUM(t.spend), 0) FROM v_spend_rows t WHERE ${BASE}) as spent`,
-        )
-        .get(...span, ...span) as { income: number; spent: number };
+      const r = await askSavingsBetween(db, String(ws), p.from, p.to);
       const saved = (r.income - r.spent) / months;
       const label = periodLabel(p, locale);
       return answer({
@@ -246,26 +225,10 @@ export const POST = handle("ask", async (request: Request) => {
   // Unknown: optional AI over aggregated numbers only (no raw transaction rows leave the app).
   const examples = t.raw("examples") as string[];
   const yearAgo = day(today.getFullYear() - 1, today.getMonth() + 1, 1);
-  const agg = [ws, yearAgo, `${todayIso}T23:59:59`];
-  const byCategory = db
-    .prepare(
-      `SELECT substr(t.date, 1, 7) as month, COALESCE(p.name, c.name, 'Uncategorized') as category, ROUND(SUM(t.spend)) as total
-      FROM v_spend_rows t LEFT JOIN categories c ON c.id = t.category_id LEFT JOIN categories p ON p.id = c.parent_id
-      WHERE ${BASE} GROUP BY month, category ORDER BY month`,
-    )
-    .all(...agg);
-  const incomeByMonth = db
-    .prepare(
-      `SELECT substr(t.date, 1, 7) as month, ROUND(SUM(t.personal_amount)) as total FROM v_income_rows t WHERE ${BASE} GROUP BY month`,
-    )
-    .all(...agg);
-  const topMerchants = topMerchantsForAI(
-    db
-      .prepare(
-        `SELECT t.description, t.personal_amount as amount FROM v_spend_rows t WHERE ${BASE}`,
-      )
-      .all(...agg) as { description: string; amount: number }[],
-  );
+  const aggregate = await askMonthlyAggregates(db, String(ws), yearAgo, todayIso);
+  const byCategory = aggregate.expensesByCategory;
+  const incomeByMonth = aggregate.incomeByMonth;
+  const topMerchants = topMerchantsForAI(aggregate.topMerchantRows);
   try {
     const text = await askAI(question, {
       today: todayIso,

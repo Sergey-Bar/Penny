@@ -133,6 +133,8 @@ describe("v3 report parity", () => {
     postgres = await startTestPostgres();
     dbName = `penny_v3_reports_${Date.now()}`;
     const url = await createDatabase(postgres.adminUrl, dbName);
+    process.env.PENNY_DATABASE_URL = url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     client = createPgClient({ connectionString: url, max: 4 });
     await runPostgresMigrations(client);
     sqlite = (await import("@/server/db")).getDb();
@@ -141,6 +143,9 @@ describe("v3 report parity", () => {
   });
 
   afterAll(async () => {
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (postgres && dbName) await dropDatabase(postgres.adminUrl, dbName);
     await postgres?.stop();

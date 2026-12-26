@@ -239,9 +239,9 @@ const LANGS = {
     learn: {
       nav: "למידה",
       title: "ללמוד כספים",
-      desc: "18 מאמרים קצרים ופרקטיים על כספים: קרן חירום, מינוס, השקעות, משכנתא, פנסיה, מס, ביטוח ומשפחה.",
+      desc: "27 מאמרים קצרים ופרקטיים על כספים: קרן חירום, מינוס, השקעות, משכנתא, פנסיה, מס, ביטוח ומשפחה.",
       h1: "ללמוד כספים, בלי מילים גדולות.",
-      lead: "18 מאמרים קצרים, כל אחד עם רעיון אחד, דוגמה ומה לעשות הלאה. לא ייעוץ אישי — ידע שאפשר להשתמש בו.",
+      lead: "27 מאמרים קצרים, כל אחד עם רעיון אחד, דוגמה ומה לעשות הלאה. לא ייעוץ אישי — ידע שאפשר להשתמש בו.",
       minutes: "דק׳ קריאה",
       takeaway: "בשורה התחתונה",
       calculator: "המחשבון שמתאים לזה",
@@ -293,7 +293,7 @@ const LANGS = {
         ["משק בית", "פרופילים, פיצול וחלק עסקי.", "household"],
         ["אוטומציה", "סוכן AI, MCP וטלגרם.", "automation"],
         ["תפעול ופרטיות", "אבטחה, גיבוי, התקנה ונגישות.", "operations"],
-        ["מחשבונים", "36 מחשבונים לפי שלב בחיים.", "calculators.html"],
+        ["מחשבונים", "40 מחשבונים לפי שלב בחיים.", "calculators.html"],
       ],
       notTitle: "מה Penny לא",
       not: [
@@ -469,7 +469,7 @@ const LANGS = {
       entry: {
         kicker: "תיעוד מעמיק",
         h: "כל מספר, מונח וכלל, במקום אחד.",
-        p: "36 עמודי עומק בשמונה נושאים: איך Penny עובדת, איך מחושב כל מספר, ואיך עושים כל דבר.",
+        p: "42 עמודי עומק בשמונה נושאים: איך Penny עובדת, איך מחושב כל מספר, ואיך עושים כל דבר.",
         cta: "למרכז התיעוד",
       },
     },
@@ -570,9 +570,9 @@ const LANGS = {
     learn: {
       nav: "Learn",
       title: "Learn finance",
-      desc: "18 short, practical articles on money: emergency fund, overdraft, investing, mortgage, pension, tax, insurance and family.",
+      desc: "27 short, practical articles on money: emergency fund, overdraft, investing, mortgage, pension, tax, insurance and family.",
       h1: "Learn finance, without the big words.",
-      lead: "18 short articles, each with one idea, an example and what to do next. Not personal advice — knowledge you can use.",
+      lead: "27 short articles, each with one idea, an example and what to do next. Not personal advice — knowledge you can use.",
       minutes: "min read",
       takeaway: "The bottom line",
       calculator: "The calculator for this",
@@ -624,7 +624,7 @@ const LANGS = {
         ["Household", "Profiles, splitting and the business share.", "household"],
         ["Automation", "An AI agent, MCP and Telegram.", "automation"],
         ["Operations and privacy", "Security, backup, install and accessibility.", "operations"],
-        ["Calculators", "36 calculators by life stage.", "calculators.html"],
+        ["Calculators", "40 calculators by life stage.", "calculators.html"],
       ],
       notTitle: "What Penny is not",
       not: [
@@ -803,7 +803,7 @@ const LANGS = {
       entry: {
         kicker: "Deep documentation",
         h: "Every number, term and rule, in one place.",
-        p: "36 deep pages in eight topics: how Penny works, how every number is calculated, and how to do anything.",
+        p: "42 deep pages in eight topics: how Penny works, how every number is calculated, and how to do anything.",
         cta: "Open the docs",
       },
     },
@@ -2114,6 +2114,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
       "bank-fees": "bankFees",
       "discounted-home": "discountedHome",
       fi: "fire",
+      "pension-fees": "pensionFees",
+      "two-households": "twoHouseholds",
+      "care-cost": "careCost",
+      "pensioner-calendar": "pensionerCalendar",
     };
     const id = aliases[clean] ?? clean;
     return calcById[id] ? `calculators.html#${id}` : "calculators.html";

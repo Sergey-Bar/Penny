@@ -1,7 +1,8 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
+import { findReceiptCandidates } from "@penny/db";
 import { utcDay } from "@/lib/dates";
+import { requireV3Database } from "@/server/v3/db";
 
 export interface ReceiptCandidate {
   transactionId: number;
@@ -37,27 +38,18 @@ function merchantScore(a: string, b: string): number {
  * A receipt matches an expense at amount ±2%, date ±3 days and a similar merchant. The caller still
  * shows the match; nothing is linked unless the user approves it.
  */
-export function matchReceipt(
+export async function matchReceipt(
   workspaceId: number,
   receipt: { merchant: string; date: string; amount: number },
-): ReceiptCandidate | null {
+): Promise<ReceiptCandidate | null> {
   const target = dayValue(receipt.date);
   if (!Number.isFinite(target) || receipt.amount <= 0) return null;
-  const rows = getDb()
-    .prepare(
-      `SELECT id, date, description, ABS(charged_amount) AS amount
-       FROM transactions
-       WHERE workspace_id = ? AND kind = 'expense' AND status = 'completed' AND is_excluded = 0
-         AND ABS(charged_amount) BETWEEN ? AND ?
-         AND date >= ? AND date <= ?`,
-    )
-    .all(
-      workspaceId,
-      receipt.amount * 0.98,
-      receipt.amount * 1.02,
-      utcDay(new Date(target - 3 * DAY)),
-      utcDay(new Date(target + 3 * DAY)),
-    ) as { id: number; date: string; description: string; amount: number }[];
+  const rows = await findReceiptCandidates(requireV3Database(), String(workspaceId), {
+    minAmount: receipt.amount * 0.98,
+    maxAmount: receipt.amount * 1.02,
+    from: utcDay(new Date(target - 3 * DAY)),
+    to: utcDay(new Date(target + 3 * DAY)),
+  });
 
   let best: ReceiptCandidate | null = null;
   let bestRaw = 0;

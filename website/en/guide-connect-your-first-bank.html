@@ -137,7 +137,7 @@
           <span class="gx-n" aria-hidden="true">2</span>
           <h2>Get the bank account ready</h2>
           <p>Bank-website sync uses your account details. Penny can request a one-time code on supported connections; the process varies by bank.</p>
-          <ul class="ticks"><li>Do not turn off two-factor authentication to connect Penny</li><li>Check whether open banking supports your account, or import a statement file instead</li><li>Make sure Chrome or Edge is installed. Sync uses it</li></ul>
+          <ul class="ticks"><li>Do not turn off two-factor authentication to connect Penny</li><li>Check whether an external BYOP provider supports your account with your own credentials, or import a statement file instead</li><li>Make sure Chrome or Edge is installed. Sync uses it</li></ul>
         </li>
         <li class="gx-step" id="step-3">
           <span class="gx-n" aria-hidden="true">3</span>
@@ -170,7 +170,7 @@
         <h2>Good to know</h2>
         <div class="gx-callout gx-warn"><p><b>Warning</b> Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.</p></div>
         <div class="gx-callout gx-note"><p><b>Note</b> For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.</p></div>
-        <div class="gx-callout gx-tip"><p><b>Tip</b> If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time.</p></div>
+        <div class="gx-callout gx-tip"><p><b>Tip</b> Passwordless bank access exists only through an external BYOP provider with your own account.</p></div>
         <div class="gx-callout gx-warn"><p><b>Warning</b> Sync can break when a bank changes its site. Do not turn off two-factor authentication; try one sync, and import a file for the missing month if needed. <a href="docs-troubleshooting.html">Troubleshooting</a>.</p></div>
         <div class="gx-callout gx-tip"><p><b>Tip</b> Next step: teach Penny your recurring merchants so most transactions sort themselves. <a href="guide-teach-penny-your-rules.html">Rules and categorization</a>.</p></div>
       </section>
@@ -214,7 +214,7 @@
         <h2>Related documentation</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h3>Bank sync</h3><p>18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>Bank sync</h3><p>18 institutions, the daily schedule, one-time codes, RiseUp through its official API, external BYOP providers, beta status and failures, and duplicate protection.</p></a>
         <a class="feat" href="docs-accounts.html"><h3>Accounts</h3><p>The account tree, balance reconciliation, cards and loans, archive and exclusion, and credit score.</p></a>
       </div>
     </div>

@@ -123,13 +123,13 @@
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
-          <h2>Banque ouverte au lieu d'un mot de passe</h2>
-          <p>Si votre banque ou agrégateur vous a fourni des détails XS2A, une adresse API et un jeton d'accès après consentement, vous pouvez les saisir dans Penny. Il n’existe pas de connexion Open-Finance.ai intégrée aujourd’hui ; Penny ne donne pas de consentement et ne fournit pas le jeton.</p>
+          <h2>BYOP instead of a password</h2>
+          <p>Open-banking connections exist only as external BYOP providers: you bring your own account or token. Penny is not an open-banking provider and does not issue consent.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
-          <h2>RiseUp via son MCP/API officiel</h2>
-          <p>Vous pouvez lire les transactions de RiseUp avec un jeton d'accès personnel que vous créez dans votre compte RiseUp, en lecture seule. Le token dure 30 jours, est stocké crypté sur votre ordinateur et n'est jamais partagé avec un agent IA. Il ne s'agit pas d'un partenariat ou d'une approbation de RiseUp.</p>
+          <h2>RiseUp via son API officielle</h2>
+          <p>You can read every supported RiseUp data type — transactions, budget, cashflow, balances, mortgages, loans, savings and investments — with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer, and no write scope or non-read MCP tool is ever sent. This is not a partnership or endorsement by RiseUp.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -140,7 +140,7 @@
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
           <h2>Sous le capot</h2>
           <p>Sync ouvre un navigateur Chromium en arrière-plan, se connecte au site de la banque ou de la carte, lit les transactions et le solde et les stocke dans la base de données locale. Les mots de passe bancaires sont cryptés et le navigateur n'est utilisé que pour cette connexion.</p>
-        <ul class="ticks"><li>Un planning quotidien lorsque l'ordinateur est allumé ou une synchronisation manuelle.</li><li>Un jeton après la première vérification enregistre le code à usage unique lors des synchronisations ultérieures.</li><li>L'Open Banking (XS2A) est un chemin sans mot de passe, lorsque la banque et le fournisseur le prennent en charge.</li></ul>
+        <ul class="ticks"><li>Un planning quotidien lorsque l'ordinateur est allumé ou une synchronisation manuelle.</li><li>Un jeton après la première vérification enregistre le code à usage unique lors des synchronisations ultérieures.</li><li>Passwordless access is available only through an external BYOP provider with your own account; Penny is not an open-banking provider.</li></ul>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -160,7 +160,7 @@
   <section class="tint" id="know">
     <div class="wrap narrow">
       <h2>Bon à savoir</h2>
-      <ul class="ticks"><li>La synchronisation automatique est en version bêta : une banque peut modifier son site et rompre une connexion jusqu'à ce qu'elle soit réparée. L'importation d'un fichier fonctionne toujours.</li><li>La prise en charge à deux facteurs dépend de la banque et du type de connexion. Ne désactivez pas la protection de votre compte : si la synchronisation ne fonctionne pas, essayez l'open banking ou importez un fichier de relevé.</li><li>Extraire automatiquement des données du site d'une banque peut enfreindre ses conditions de service. Penny est réservé à vos propres comptes.</li><li>La synchronisation utilise Chrome ou Edge que vous possédez déjà et ne s'exécute que lorsque l'ordinateur est allumé.</li></ul>
+      <ul class="ticks"><li>La synchronisation automatique est en version bêta : une banque peut modifier son site et rompre une connexion jusqu'à ce qu'elle soit réparée. L'importation d'un fichier fonctionne toujours.</li><li>Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try an external BYOP provider or import a statement file.</li><li>Extraire automatiquement des données du site d'une banque peut enfreindre ses conditions de service. Penny est réservé à vos propres comptes.</li><li>La synchronisation utilise Chrome ou Edge que vous possédez déjà et ne s'exécute que lorsque l'ordinateur est allumé.</li></ul>
     </div>
   </section>
 
@@ -185,7 +185,7 @@
         <h2>Documentation associée</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h3>Synchronisation bancaire</h3><p>18 institutions, l'horaire quotidien, les codes à usage unique, l'open banking XS2A, RiseUp via son MCP/API officiel, le statut bêta et les échecs, et la protection contre les doublons.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>Synchronisation bancaire</h3><p>18 établissements, planification quotidienne, codes à usage unique, RiseUp via son API officielle, prestataires BYOP externes, statut bêta, échecs et anti-doublons.</p></a>
         <a class="feat" href="docs-accounts.html"><h3>Comptes</h3><p>L'arborescence des comptes, le rapprochement des soldes, les cartes et les prêts, les archives et les exclusions, ainsi que le pointage de crédit.</p></a>
         <a class="feat" href="docs-import-files.html"><h3>Importation de fichiers</h3><p>CSV, XLSX et XLS, le dossier d'importation, la feuille intelligente, le PDF et la photo, les doublons par compte et l'annulation.</p></a>
         <a class="feat" href="docs-glossary.html"><h3>Glossaire</h3><p>Termes financiers et produits en hébreu et en anglais, avec la propre définition de Penny et un lien vers la page profonde.</p></a>

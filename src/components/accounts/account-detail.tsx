@@ -13,7 +13,7 @@ import { accountLabel, translateCategoryName } from "@/lib/i18n-data";
 import { ACCOUNT_GROUPS, accountGroupOf, type AccountGroupKey } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
 import { formatMoney, shekels } from "@/lib/money";
-import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
+import { useAccountGroupsPref } from "@/lib/use-account-groups-pref";
 import { AssetDialog } from "@/components/investments/asset-dialog";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export function AccountDetail({ id }: { id: number }) {
   const [tab, setTab] = useState<Tab>("details");
   const [editing, setEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { hidden, moves } = useSidebarAccountsPref();
+  const { hidden, moves } = useAccountGroupsPref();
   const remove = useMutation({
     mutationFn: () => deleteAsset(id),
     onSuccess: () => {
@@ -54,7 +54,7 @@ export function AccountDetail({ id }: { id: number }) {
   if (!assets.data) return <CardSkeleton label={t("title")} height={320} />;
   if (!asset)
     return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center">
+      <div className="rounded-3xl bg-card p-8 text-center">
         <p className="font-medium">{t("notFound")}</p>
         <Link
           href="/accounts"
@@ -135,7 +135,7 @@ export function AccountDetail({ id }: { id: number }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
-      <section aria-label={name} className="rounded-2xl border border-border bg-card">
+      <section aria-label={name} className="rounded-3xl bg-card">
         <header className="flex items-start gap-3 p-5">
           <span
             className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/15 text-sm font-semibold text-primary"
@@ -289,10 +289,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
   const fmt = (n: number, cur: string | null) =>
     formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
   return (
-    <section
-      aria-label={t("transactions")}
-      className="rounded-2xl border border-border bg-card p-5"
-    >
+    <section aria-label={t("transactions")} className="rounded-3xl bg-card p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-footnote font-semibold">{t("transactions")}</h2>
         {asset.accountNumber && (

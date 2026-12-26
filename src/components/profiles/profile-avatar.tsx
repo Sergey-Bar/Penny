@@ -80,14 +80,7 @@ export function ProfileAvatar({
         "flex size-7 shrink-0 select-none items-center justify-center overflow-hidden rounded-[26%] text-sm font-semibold text-white",
         className,
       )}
-      // A light corner and a deep one give the flat colour a little depth.
-      style={
-        profile.avatarPhoto
-          ? undefined
-          : {
-              background: `linear-gradient(150deg, color-mix(in oklab, ${color}, white 22%), ${color} 48%, color-mix(in oklab, ${color}, black 24%))`,
-            }
-      }
+      style={profile.avatarPhoto ? undefined : { background: color }}
     >
       {profile.avatarPhoto ? (
         // A small data URL; next/image adds nothing here.

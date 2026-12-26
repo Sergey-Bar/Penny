@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getAutoBackupConfig: vi.fn(),
   runAutoBackup: vi.fn(),
   pruneIdempotencyKeys: vi.fn(),
+  pruneTwoFactorChallenges: vi.fn(),
   pruneExpiredLocks: vi.fn(),
   logEvent: vi.fn(),
   prunePipRetention: vi.fn(),
@@ -32,6 +33,9 @@ vi.mock("@/server/lib/auto-backup", () => ({
 }));
 vi.mock("@/server/lib/http/idempotency", () => ({
   pruneIdempotencyKeys: mocks.pruneIdempotencyKeys,
+}));
+vi.mock("@/server/lib/two-factor", () => ({
+  pruneTwoFactorChallenges: mocks.pruneTwoFactorChallenges,
 }));
 vi.mock("@/server/jobs/locks", () => ({ pruneExpiredLocks: mocks.pruneExpiredLocks }));
 vi.mock("@/server/lib/log", () => ({ logEvent: mocks.logEvent }));
@@ -90,6 +94,7 @@ beforeEach(async () => {
     orphanAttempts: 5,
   });
   mocks.pruneIdempotencyKeys.mockReturnValue(11);
+  mocks.pruneTwoFactorChallenges.mockResolvedValue(18);
   mocks.pruneExpiredLocks.mockReturnValue(12);
   mocks.prunePipRetention.mockReturnValue({
     messages: 13,

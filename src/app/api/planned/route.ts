@@ -15,9 +15,7 @@ const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 
 export const GET = handle("planned", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json(
-    plannedPayload(workspaceId, israelToday(), Number(process.env.CARD_BILLING_DAY) || 10),
-  );
+  return NextResponse.json(await plannedPayload(workspaceId, israelToday()));
 });
 
 /** Body: { item } — creates a planned expense, or updates it when item.id is set. */

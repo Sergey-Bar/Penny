@@ -30,7 +30,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "penny-shots-"));
 process.on("exit", () => fs.rmSync(TMP, { recursive: true, force: true })); // success or failure, the temp set goes
 
 const DESKTOP = {
-  home: "/",
+  home: "/?view=full",
   transactions: "/transactions",
   budget: "/budget",
   summary: "/overview",
@@ -46,7 +46,7 @@ const DESKTOP = {
   a11y: "/settings/accessibility",
 };
 const PHONE = {
-  "m-home": "/",
+  "m-home": "/?view=full",
   "m-budget": "/budget",
   "m-transactions": "/transactions",
   "m-future": "/fi",
@@ -97,11 +97,7 @@ for (const theme of ["light", "dark"])
         locale: lang === "he" ? "he-IL" : "en-US",
         reducedMotion: "reduce",
       });
-      // home_view: the pictures show the detailed dashboard, which is no longer what Home opens on.
-      await ctx.addCookies([
-        { name: "NEXT_LOCALE", value: lang, url: BASE },
-        { name: "home_view", value: "detailed", url: BASE },
-      ]);
+      await ctx.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE }]);
       // The app keeps its theme in localStorage "theme" (src/app/layout.tsx applies it before first paint).
       await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
       const page = await ctx.newPage();
@@ -114,7 +110,7 @@ for (const theme of ["light", "dark"])
         .click();
       await page.waitForURL((u) => !u.pathname.startsWith("/profiles"));
       // The first-run guide is real but covers the home screen; hide it for good in the demo before shooting.
-      await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}/?view=full`, { waitUntil: "networkidle" });
       await page
         .getByRole("button", { name: /להסתיר לצמיתות|Dismiss permanently/ })
         .first()

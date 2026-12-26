@@ -1,6 +1,4 @@
 import * as SecureStore from "expo-secure-store";
-import * as Crypto from "expo-crypto";
-import { base64urlEncode } from "./encoding";
 
 const KEYS = {
   privateKey: "penny.device.privateKey",
@@ -8,7 +6,6 @@ const KEYS = {
   keyId: "penny.device.keyId",
   host: "penny.pairing.host",
   refreshToken: "penny.refresh.token",
-  cacheKey: "penny.cache.key",
 } as const;
 
 const OPTIONS: SecureStore.SecureStoreOptions = {
@@ -72,38 +69,6 @@ export async function clearStoredPairing(): Promise<void> {
     set(KEYS.privateKey, null),
     set(KEYS.refreshToken, null),
   ]);
-}
-
-/** Random 32-byte SQLCipher key kept in OS secure storage; never derived from a passcode. */
-export async function getOrCreateCacheKey(): Promise<Uint8Array> {
-  const existing = await get(KEYS.cacheKey);
-  if (existing) {
-    try {
-      return decodeBase64Url(existing);
-    } catch {
-      // fall through to a fresh random key; the cache is disposable
-    }
-  }
-  const key = Crypto.getRandomBytes(32);
-  await set(KEYS.cacheKey, base64urlEncode(key));
-  return key;
-}
-
-function decodeBase64Url(value: string): Uint8Array {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-  const cleaned = value.replace(/=+$/, "");
-  const output: number[] = [];
-  let buffer = 0;
-  let bits = 0;
-  for (const char of cleaned) {
-    const index = alphabet.indexOf(char);
-    if (index < 0) throw new Error("invalid");
-    buffer = (buffer << 6) | index;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      output.push((buffer >> bits) & 0xff);
-    }
-  }
-  return Uint8Array.from(output);
+  // The companion no longer keeps a local snapshot cache; remove the legacy cache key.
+  await SecureStore.deleteItemAsync("penny.cache.key", OPTIONS).catch(() => {});
 }

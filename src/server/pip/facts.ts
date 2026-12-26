@@ -1,20 +1,30 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
-import { getPlan, listGoals, listPolicies } from "@/server/db/queries/plan";
-import { listAssets, listAccountBalances } from "@/server/db/queries/assets";
-import { getAllCategories } from "@/server/db/queries/categories";
-import { listRules } from "@/server/db/queries/rules";
-import { getAllBudgets } from "@/server/db/queries/budgets";
-import { cashBetween } from "@/server/finance/facts";
+import {
+  getPipAttentionCounts,
+  getPipBudgetData,
+  getPipIncomeData,
+  getPipSpendingData,
+  getPipSyncHealth,
+  getPlannedPayload,
+  latestPipSyncStartMs,
+  listAccountBalancesPg,
+  listPipCategories,
+  listPipFeeRows,
+  listPipGoals,
+  listPipPolicies,
+  listPipTransactionAccounts,
+  listPipWorkspaceIds,
+  listRules,
+  listSuggestionAssets,
+  searchPipTransactions,
+} from "@penny/db";
+import { activeBudgetPeriodPg } from "@/server/insights/pg";
 import { loadInsights } from "@/server/insights/data";
 import { isActive } from "@/server/insights/recurring";
 import { computeCashAhead } from "@/server/insights/cash-ahead";
 import { buildAccountsForecast } from "@/server/insights/accounts-forecast";
-import { plannedPayload } from "@/server/db/queries/planned";
-import { getBankHealth } from "@/server/db/queries/home";
-import { latestSyncStartMs } from "@/server/db/queries/sync-runs";
-import { budgetMonthRange } from "@/lib/finance-period";
+import { requireV3Database } from "@/server/v3/db";
 import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
@@ -48,16 +58,20 @@ function safeErrorMessage(value: string | null): string | null {
     .slice(0, 160);
 }
 
-export function currentBudgetPeriod(workspaceId: number, today = israelToday()): PipFactPeriod {
-  const startDay = getPlan(workspaceId).monthStartDay;
-  const range = budgetMonthRange(startDay, today);
-  return { from: range.from, to: range.to, label: range.key };
+export async function currentBudgetPeriod(
+  workspaceId: number,
+  today = israelToday(),
+): Promise<PipFactPeriod> {
+  const active = await activeBudgetPeriodPg(requireV3Database(), workspaceId, today);
+  return { from: active.period.from, to: active.period.to, label: active.label };
 }
 
-export function previousBudgetPeriod(workspaceId: number, today = israelToday()): PipFactPeriod {
-  const startDay = getPlan(workspaceId).monthStartDay;
-  const range = budgetMonthRange(startDay, today, -1);
-  return { from: range.from, to: range.to, label: range.key };
+export async function previousBudgetPeriod(
+  workspaceId: number,
+  today = israelToday(),
+): Promise<PipFactPeriod> {
+  const active = await activeBudgetPeriodPg(requireV3Database(), workspaceId, today, -1);
+  return { from: active.period.from, to: active.period.to, label: active.label };
 }
 
 export interface AccountsFact {
@@ -74,24 +88,10 @@ export interface AccountsFact {
   transactionAccounts: { account: string; kind: "bank" | "card"; transactionCount: number }[];
 }
 
-export function accountsFact(workspaceId: number, locale: PipLocale): AccountsFact {
-  const balances = listAccountBalances(workspaceId);
-  const rows = getDb()
-    .prepare(
-      `SELECT provider, account_number AS account,
-              COUNT(*) AS transactionCount,
-              SUM(CASE WHEN installment_total IS NOT NULL AND installment_total > 1 THEN 1 ELSE 0 END) AS installments
-       FROM transactions
-       WHERE workspace_id = ? AND is_excluded = 0 AND deleted_at IS NULL
-       GROUP BY provider, account_number
-       ORDER BY provider, account_number`,
-    )
-    .all(workspaceId) as {
-    provider: string;
-    account: string;
-    transactionCount: number;
-    installments: number;
-  }[];
+export async function accountsFact(workspaceId: number, locale: PipLocale): Promise<AccountsFact> {
+  const client = requireV3Database();
+  const balances = await listAccountBalancesPg(client, String(workspaceId));
+  const rows = await listPipTransactionAccounts(client, String(workspaceId));
   const cardHints = new Set(["isracard", "cal", "max", "amex"]);
   return {
     asOf: new Date().toISOString(),
@@ -145,7 +145,7 @@ export interface SpendingFact {
   merchants: MerchantRow[];
 }
 
-export function spendingFact(
+export async function spendingFact(
   workspaceId: number,
   locale: PipLocale,
   from: string,
@@ -153,78 +153,29 @@ export function spendingFact(
   label: string,
   category?: string,
   merchant?: string,
-): SpendingFact {
-  const filter = category ? " AND (c.name LIKE ? OR p.name LIKE ?)" : "";
-  // v_spend_rows now carries the description; use the view for every spend total.
-  const viewMerchantFilter = merchant ? " AND lower(t.description) LIKE ?" : "";
-  const filterParams = category ? [`%${category}%`, `%${category}%`] : [];
-  const merchantParams = merchant ? [`%${merchant.toLowerCase()}%`] : [];
-  const catRows = getDb()
-    .prepare(
-      `SELECT COALESCE(p.name, c.name, 'Uncategorized') AS category_name, SUM(t.spend) AS amount
-       FROM v_spend_rows t
-       JOIN transactions tx ON tx.id = t.transaction_id
-       LEFT JOIN categories c ON c.id = t.category_id
-       LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}
-       GROUP BY category_name ORDER BY amount DESC LIMIT 12`,
-    )
-    .all(workspaceId, from, to, ...filterParams, ...merchantParams) as {
-    category_name: string;
-    amount: number;
-  }[];
-  const merchantRows = getDb()
-    .prepare(
-      `SELECT COALESCE(NULLIF(t.merchant_key, ''), t.description) AS merchant,
-              SUM(t.spend) AS amount, COUNT(DISTINCT t.transaction_id) AS count
-       FROM v_spend_rows t
-       LEFT JOIN categories c ON c.id = t.category_id
-       LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}
-       GROUP BY merchant ORDER BY amount DESC LIMIT 10`,
-    )
-    .all(workspaceId, from, to, ...filterParams) as {
-    merchant: string;
-    amount: number;
-    count: number;
-  }[];
-  const totals = cashBetween(workspaceId, from, to);
-  const count = (
-    getDb()
-      .prepare(
-        `SELECT COUNT(DISTINCT t.transaction_id) AS n FROM v_spend_rows t
-         LEFT JOIN categories c ON c.id = t.category_id
-         LEFT JOIN categories p ON p.id = c.parent_id
-         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}`,
-      )
-      .get(workspaceId, from, to, ...filterParams, ...merchantParams) as { n: number }
-  ).n;
+): Promise<SpendingFact> {
+  const data = await getPipSpendingData(requireV3Database(), String(workspaceId), {
+    from,
+    to,
+    category,
+    merchant,
+  });
   const scope = category ?? merchant ?? null;
-  const spendTotal = (
-    getDb()
-      .prepare(
-        `SELECT COALESCE(SUM(t.spend), 0) AS total FROM v_spend_rows t
-         LEFT JOIN categories c ON c.id = t.category_id
-         LEFT JOIN categories p ON p.id = c.parent_id
-         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}`,
-      )
-      .get(workspaceId, from, to, ...filterParams, ...merchantParams) as { total: number }
-  ).total;
-  const total = Math.max(0, spendTotal);
+  const total = Math.max(0, data.spendTotal);
   return {
     asOf: new Date().toISOString(),
     period: { from, to, label },
     scope,
-    income: money(scope ? 0 : totals.income, locale),
+    income: money(scope ? 0 : data.income, locale),
     spent: money(total, locale),
-    net: money((scope ? 0 : totals.income) - total, locale),
-    transactionCount: count,
-    categories: catRows.map((r) => ({
-      name: r.category_name,
+    net: money((scope ? 0 : data.income) - total, locale),
+    transactionCount: data.count,
+    categories: data.categories.map((r) => ({
+      name: r.name,
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
     })),
-    merchants: merchantRows.map((r) => ({
+    merchants: data.merchants.map((r) => ({
       merchant: r.merchant,
       amount: money(r.amount, locale),
       count: r.count,
@@ -243,23 +194,10 @@ export interface IncomeFact {
   confidence: "high" | "medium" | "low";
 }
 
-export function incomeFact(workspaceId: number, locale: PipLocale): IncomeFact {
-  const rows = getDb()
-    .prepare(
-      `SELECT substr(date, 1, 7) AS month, SUM(cash_amount) AS amount
-       FROM v_cash_rows WHERE workspace_id = ? AND flow_type = 'income'
-         AND date >= date('now', '-12 months') GROUP BY month ORDER BY month`,
-    )
-    .all(workspaceId) as { month: string; amount: number }[];
-  const sourceRows = getDb()
-    .prepare(
-      `SELECT COALESCE(NULLIF(t.merchant_key, ''), c.name, t.description) AS source_name,
-              SUM(t.personal_amount) AS amount, COUNT(*) AS count
-       FROM v_income_rows t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= date('now', '-12 months')
-       GROUP BY source_name ORDER BY amount DESC LIMIT 10`,
-    )
-    .all(workspaceId) as { source_name: string; amount: number; count: number }[];
+export async function incomeFact(workspaceId: number, locale: PipLocale): Promise<IncomeFact> {
+  const data = await getPipIncomeData(requireV3Database(), String(workspaceId));
+  const rows = data.monthly;
+  const sourceRows = data.sources;
   const amounts = rows.map((r) => r.amount).filter((n) => n > 0);
   const avg = amounts.length ? amounts.reduce((s, n) => s + n, 0) / amounts.length : 0;
   const variance = amounts.length
@@ -275,7 +213,7 @@ export function incomeFact(workspaceId: number, locale: PipLocale): IncomeFact {
     stability: Math.max(0, Math.min(1, 1 - cv)),
     largestSourceShare: total > 0 ? Math.max(...sourceRows.map((r) => r.amount / total)) : 0,
     sources: sourceRows.map((r) => ({
-      name: r.source_name,
+      name: r.name,
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
       count: r.count,
@@ -303,19 +241,17 @@ export interface BudgetFact {
   lines: BudgetLineFact[];
 }
 
-export function budgetFact(workspaceId: number, locale: PipLocale): BudgetFact {
-  const period = currentBudgetPeriod(workspaceId);
-  const budgets = getAllBudgets(workspaceId);
-  const spend = getDb()
-    .prepare(
-      `SELECT COALESCE(c.parent_id, c.id) AS categoryId, SUM(t.spend) AS amount
-       FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?
-       GROUP BY categoryId`,
-    )
-    .all(workspaceId, period.from, period.to) as { categoryId: number; amount: number }[];
-  const spentBy = new Map(spend.map((r) => [r.categoryId, r.amount]));
-  const categories = new Map(getAllCategories(workspaceId, "expense").map((c) => [c.id, c.name]));
+export async function budgetFact(workspaceId: number, locale: PipLocale): Promise<BudgetFact> {
+  const period = await currentBudgetPeriod(workspaceId);
+  const data = await getPipBudgetData(
+    requireV3Database(),
+    String(workspaceId),
+    period.from,
+    period.to,
+  );
+  const budgets = data.budgets;
+  const spentBy = new Map(data.spend.map((r) => [r.categoryId, r.amount]));
+  const categories = new Map(data.categories.map((c) => [c.id, c.name]));
   const planned = budgets.reduce((s, b) => s + b.monthlyAmount, 0);
   const spent = [...spentBy.values()].reduce((s, n) => s + n, 0);
   const total = budgetMonthElapsed(period);
@@ -367,9 +303,9 @@ export interface CashFact {
   accounts: { provider: string; account: string; balance: PipMoney }[];
 }
 
-export function cashFact(workspaceId: number, locale: PipLocale): CashFact {
+export async function cashFact(workspaceId: number, locale: PipLocale): Promise<CashFact> {
   const today = israelToday();
-  const cash = computeCashAhead(workspaceId, today);
+  const cash = await computeCashAhead(workspaceId, today);
   return {
     asOf: new Date().toISOString(),
     today,
@@ -397,8 +333,8 @@ export interface ForecastFact {
   days: { date: string; amount: PipMoney }[];
 }
 
-export function forecastFact(workspaceId: number, locale: PipLocale): ForecastFact {
-  const result = buildAccountsForecast(workspaceId, israelToday());
+export async function forecastFact(workspaceId: number, locale: PipLocale): Promise<ForecastFact> {
+  const result = await buildAccountsForecast(workspaceId, israelToday());
   if (!result) {
     return {
       asOf: new Date().toISOString(),
@@ -439,8 +375,8 @@ export interface GoalsFact {
   totalSaved: PipMoney;
 }
 
-export function goalsFact(workspaceId: number, locale: PipLocale): GoalsFact {
-  const goals = listGoals(workspaceId);
+export async function goalsFact(workspaceId: number, locale: PipLocale): Promise<GoalsFact> {
+  const goals = await listPipGoals(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
     goals: goals.map((g) => ({
@@ -475,10 +411,13 @@ export interface RecurringFact {
   }[];
 }
 
-export function recurringFact(workspaceId: number, locale: PipLocale): RecurringFact {
+export async function recurringFact(
+  workspaceId: number,
+  locale: PipLocale,
+): Promise<RecurringFact> {
   const today = israelToday();
-  const series = loadInsights(workspaceId, today)
-    .series.filter((s) => s.status === "suggested" && isActive(s, today))
+  const series = (await loadInsights(workspaceId, today)).series
+    .filter((s) => s.status === "suggested" && isActive(s, today))
     .map((s) => {
       const monthly =
         s.cadence === "weekly"
@@ -516,11 +455,12 @@ const FUND_TYPES = ["pension", "provident", "study_fund", "fund"];
  * Asset rows valued in shekels. With the Wealth page payload (getAssetsPayload) that means live
  * prices, FX and synced bank balances, so Pip agrees with the Wealth page.
  */
-function wealthRows(workspaceId: number, wealth?: AssetsPayload) {
+async function wealthRows(workspaceId: number, wealth?: AssetsPayload) {
   if (wealth) return wealth.assets.map((a) => ({ ...a, valueIls: a.valueIls ?? 0 }));
-  // shortcut: without the payload (sync callers such as the briefing) values are the manual value or
-  // cost basis, with no live price or FX; pass getAssetsPayload's result wherever the caller can await.
-  return listAssets(workspaceId).map((a) => ({
+  // Without the Wealth page payload (for example the briefing), values are the manual value or
+  // cost basis, with no live price or FX.
+  const assets = await listSuggestionAssets(requireV3Database(), String(workspaceId));
+  return assets.map((a) => ({
     ...a,
     valueIls: a.manualValue ?? a.costBasis ?? 0,
   }));
@@ -543,20 +483,17 @@ export interface FeesFact {
   yearlyFundFee: PipMoney;
 }
 
-export function feesFact(workspaceId: number, locale: PipLocale, wealth?: AssetsPayload): FeesFact {
-  const rows = getDb()
-    .prepare(
-      `SELECT COALESCE(c.name, 'Uncategorized') AS category_name, SUM(t.spend) AS amount, COUNT(*) AS count
-       FROM v_spend_rows t LEFT JOIN categories c ON c.id = t.category_id
-       LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.date >= date('now', '-12 months')
-         AND (c.name IN ('Fees & Taxes', 'Bank Fees', 'Interest', 'Income Tax')
-              OR p.name IN ('Fees & Taxes', 'Money Movement'))
-       GROUP BY category_name ORDER BY amount DESC LIMIT 10`,
-    )
-    .all(workspaceId) as { category_name: string; amount: number; count: number }[];
+export async function feesFact(
+  workspaceId: number,
+  locale: PipLocale,
+  wealth?: AssetsPayload,
+): Promise<FeesFact> {
+  const [rows, assets] = await Promise.all([
+    listPipFeeRows(requireV3Database(), String(workspaceId)),
+    wealthRows(workspaceId, wealth),
+  ]);
   const total = rows.reduce((s, r) => s + r.amount, 0);
-  const funds = wealthRows(workspaceId, wealth).filter((a) => FUND_TYPES.includes(a.type));
+  const funds = assets.filter((a) => FUND_TYPES.includes(a.type));
   const yearlyFees = funds.map(
     (a) =>
       (a.valueIls * (a.feeBalance ?? 0)) / 100 +
@@ -574,7 +511,7 @@ export function feesFact(workspaceId: number, locale: PipLocale, wealth?: Assets
     last12Months: money(total, locale),
     monthlyAverage: money(total / 12, locale),
     feeTransactions: rows.map((r) => ({
-      name: r.category_name,
+      name: r.name,
       amount: money(r.amount, locale),
       count: r.count,
     })),
@@ -601,12 +538,12 @@ export interface NetWorthFact {
   currency: string;
 }
 
-export function netWorthFact(
+export async function netWorthFact(
   workspaceId: number,
   locale: PipLocale,
   wealth?: AssetsPayload,
-): NetWorthFact {
-  const assets = wealthRows(workspaceId, wealth);
+): Promise<NetWorthFact> {
+  const assets = await wealthRows(workspaceId, wealth);
   const owned = assets.filter((a) => !a.isLiability);
   const debts = assets.filter((a) => a.isLiability);
   const totalAssets = wealth?.totals.assets ?? owned.reduce((s, a) => s + a.valueIls, 0);
@@ -659,12 +596,14 @@ export interface PensionFact {
   confidence: "high" | "medium" | "low";
 }
 
-export function pensionFact(
+export async function pensionFact(
   workspaceId: number,
   locale: PipLocale,
   wealth?: AssetsPayload,
-): PensionFact {
-  const products = wealthRows(workspaceId, wealth).filter((a) => FUND_TYPES.includes(a.type));
+): Promise<PensionFact> {
+  const products = (await wealthRows(workspaceId, wealth)).filter((a) =>
+    FUND_TYPES.includes(a.type),
+  );
   const value = products.reduce((s, a) => s + a.valueIls, 0);
   const deposits = products.reduce((s, a) => s + (a.monthlyDeposit ?? 0), 0);
   const withFee = products.filter((a) => a.feeBalance != null);
@@ -704,8 +643,11 @@ export interface InsuranceFact {
   confidence: "high" | "medium" | "low";
 }
 
-export function insuranceFact(workspaceId: number, locale: PipLocale): InsuranceFact {
-  const policies = listPolicies(workspaceId);
+export async function insuranceFact(
+  workspaceId: number,
+  locale: PipLocale,
+): Promise<InsuranceFact> {
+  const policies = await listPipPolicies(requireV3Database(), String(workspaceId));
   const byKind = new Map<string, number>();
   for (const p of policies) byKind.set(p.kind, (byKind.get(p.kind) ?? 0) + 1);
   const monthly = policies.reduce((s, p) => s + p.monthlyPremium, 0);
@@ -744,8 +686,10 @@ export interface PlannedFact {
   }[];
 }
 
-export function plannedFact(workspaceId: number, locale: PipLocale): PlannedFact {
-  const payload = plannedPayload(workspaceId, israelToday());
+export async function plannedFact(workspaceId: number, locale: PipLocale): Promise<PlannedFact> {
+  const payload = await getPlannedPayload(requireV3Database(), String(workspaceId), {
+    today: israelToday(),
+  });
   return {
     asOf: new Date().toISOString(),
     plannedCount: payload.totals.planned,
@@ -774,8 +718,8 @@ export interface InsightsFact {
   subscriptionCount: number;
 }
 
-export function insightsFact(workspaceId: number, locale: PipLocale): InsightsFact {
-  const insights = loadInsights(workspaceId, israelToday());
+export async function insightsFact(workspaceId: number, locale: PipLocale): Promise<InsightsFact> {
+  const insights = await loadInsights(workspaceId, israelToday());
   return {
     asOf: new Date().toISOString(),
     monthTotal: money(insights.monthTotal, locale),
@@ -810,11 +754,23 @@ export interface SyncFact {
   }[];
 }
 
-export function syncFact(workspaceId: number): SyncFact {
+export async function syncFact(workspaceId: number): Promise<SyncFact> {
+  const client = requireV3Database();
+  const [workspaceIds, credentials] = await Promise.all([
+    listPipWorkspaceIds(client),
+    getPipSyncHealth(client, String(workspaceId)),
+  ]);
+  let lastAttemptMs: number | null = null;
+  for (const id of workspaceIds) {
+    const candidate = await latestPipSyncStartMs(client, id);
+    if (candidate != null && (lastAttemptMs == null || candidate > lastAttemptMs)) {
+      lastAttemptMs = candidate;
+    }
+  }
   return {
     asOf: new Date().toISOString(),
-    lastAttemptMs: latestSyncStartMs(),
-    credentials: getBankHealth(workspaceId).map((b) => ({
+    lastAttemptMs,
+    credentials: credentials.map((b) => ({
       provider: b.provider,
       status: b.status,
       lastSyncAt: b.lastSyncAt,
@@ -828,16 +784,23 @@ export interface CategoriesFact {
   categories: { id: number; name: string; kind: string; parentId: number | null }[];
 }
 
-export function categoriesFact(workspaceId: number): CategoriesFact {
+export async function categoriesFact(workspaceId: number): Promise<CategoriesFact> {
+  const rows = await listPipCategories(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
-    categories: getAllCategories(workspaceId).map((c) => ({
+    categories: rows.map((c) => ({
       id: c.id,
       name: c.name,
       kind: c.kind,
       parentId: c.parentId,
     })),
   };
+}
+
+export async function needsAttentionFact(
+  workspaceId: number,
+): Promise<{ uncategorized: number; lowConfidence: number; flagged: number }> {
+  return getPipAttentionCounts(requireV3Database(), String(workspaceId));
 }
 
 export interface RulesFact {
@@ -852,17 +815,23 @@ export interface RulesFact {
   }[];
 }
 
-export function rulesFact(workspaceId: number): RulesFact {
+export async function rulesFact(workspaceId: number): Promise<RulesFact> {
+  const rules = await listRules(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
-    rules: listRules(workspaceId).map((r) => ({
-      id: r.id,
-      field: r.field,
-      op: r.op,
-      value: r.value,
-      categoryId: r.categoryId ?? null,
-      kind: r.kind ?? null,
-    })),
+    rules: rules.map((r) => {
+      const first = r.conditions?.[0];
+      return {
+        id: r.id,
+        field: r.field ?? first?.field ?? "merchant",
+        op: r.op ?? first?.op ?? "contains",
+        value:
+          r.value ??
+          (Array.isArray(first?.value) ? first.value.join(",") : String(first?.value ?? "")),
+        categoryId: r.categoryId ?? r.actions?.setCategory ?? null,
+        kind: r.kind ?? r.actions?.setKind ?? null,
+      };
+    }),
   };
 }
 
@@ -880,7 +849,7 @@ export interface TransactionSearchFact {
   }[];
 }
 
-export function transactionSearchFact(
+export async function transactionSearchFact(
   workspaceId: number,
   locale: PipLocale,
   input: {
@@ -891,55 +860,12 @@ export function transactionSearchFact(
     kind?: "expense" | "income" | "transfer";
     limit?: number;
   },
-): TransactionSearchFact {
-  const where = ["t.workspace_id = ?", "t.status = 'completed'", "t.is_excluded = 0"];
-  const params: (string | number)[] = [workspaceId];
-  if (input.from) {
-    where.push("t.date >= ?");
-    params.push(input.from);
-  }
-  if (input.to) {
-    where.push("t.date <= ?");
-    params.push(`${input.to}T23:59:59`);
-  }
-  if (input.query) {
-    where.push("(lower(t.description) LIKE ? OR lower(COALESCE(t.merchant_key, '')) LIKE ?)");
-    params.push(`%${input.query.toLowerCase()}%`, `%${input.query.toLowerCase()}%`);
-  }
-  if (input.category) {
-    where.push("(c.name LIKE ? OR p.name LIKE ?)");
-    params.push(`%${input.category}%`, `%${input.category}%`);
-  }
-  if (input.kind) {
-    where.push("t.kind = ?");
-    params.push(input.kind);
-  }
-  const limit = Math.min(50, Math.max(1, input.limit ?? 15));
-  const base = `FROM transactions t LEFT JOIN categories c ON c.id = t.category_id LEFT JOIN categories p ON p.id = c.parent_id WHERE ${where.join(" AND ")}`;
-  const rows = getDb()
-    .prepare(
-      `SELECT t.id, t.date, t.description, t.charged_amount AS amount, t.kind,
-              COALESCE(c.name, p.name, 'Uncategorized') AS category, t.account_number AS account
-       ${base} ORDER BY t.date DESC, t.id DESC LIMIT ?`,
-    )
-    .all(...params, limit) as {
-    id: number;
-    date: string;
-    description: string;
-    amount: number;
-    kind: string;
-    category: string;
-    account: string;
-  }[];
-  const total = (
-    getDb()
-      .prepare(`SELECT COUNT(*) AS n ${base}`)
-      .get(...params) as { n: number }
-  ).n;
+): Promise<TransactionSearchFact> {
+  const data = await searchPipTransactions(requireV3Database(), String(workspaceId), input);
   return {
     asOf: new Date().toISOString(),
-    total,
-    transactions: rows.map((r) => ({
+    total: data.total,
+    transactions: data.transactions.map((r) => ({
       id: r.id,
       date: r.date.slice(0, 10),
       description: r.description,

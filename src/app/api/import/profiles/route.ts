@@ -9,7 +9,7 @@ import { requireImportEditor, readBody } from "@/server/lib/import/request";
 export const GET = handle("import/profiles", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    profiles: listImportProfileRows(workspaceId)
+    profiles: (await listImportProfileRows(workspaceId))
       .map((row) => parseImportProfile(row.json))
       .filter((profile): profile is ImportProfileV2 => profile != null),
   });
@@ -23,6 +23,6 @@ export const PUT = handle("import/profiles", async (request: Request) => {
   const parsed = body.profile == null ? null : parseImportProfile(JSON.stringify(body.profile));
   if (!parsed || parsed.version !== 2) throw new ApiError("profile is required", 400, "bad_json");
   const key = importProfileKey(parsed);
-  putImportProfileRow(workspaceId, key, JSON.stringify(parsed));
+  await putImportProfileRow(workspaceId, key, JSON.stringify(parsed));
   return NextResponse.json({ ok: true, key });
 });

@@ -46,7 +46,7 @@ export async function processInboxDocument(
     });
 
     if (extraction.kind === "receipt" && extraction.receipt && !extraction.receipt.transactionId) {
-      const match = matchReceipt(workspaceId, extraction.receipt);
+      const match = await matchReceipt(workspaceId, extraction.receipt);
       if (match) {
         extraction.receipt.transactionId = match.transactionId;
         extraction.receipt.matchConfidence = match.score;

@@ -95,7 +95,7 @@ export function BudgetHistoryCard() {
         </section>
 
         {budgeted.length > 0 && (
-          <details className="rounded-xl border border-border p-3">
+          <details className="rounded-2xl bg-hover p-3">
             <summary className="cursor-pointer text-sm font-medium">{t("rules")}</summary>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("rulesLede")}</p>
             <ul className="mt-2 grid gap-2">

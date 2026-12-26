@@ -8,13 +8,13 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("sync/logs", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json({ logs: listAllSyncLogs(workspaceId) });
+  return NextResponse.json({ logs: await listAllSyncLogs(workspaceId) });
 });
 
 export const DELETE = handle("sync/logs", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const removed = clearAllSyncLogs(workspaceId);
-  writeAudit({
+  const removed = await clearAllSyncLogs(workspaceId);
+  await writeAudit({
     workspaceId,
     actor: "local",
     action: "sync.logs.clear",

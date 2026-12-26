@@ -32,7 +32,9 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
   const meta =
-    credentialId !== undefined ? visibleCredentialMeta(request, workspaceId, credentialId) : null;
+    credentialId !== undefined
+      ? await visibleCredentialMeta(request, workspaceId, credentialId)
+      : null;
   if (credentialId !== undefined && !meta) {
     return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
   }
@@ -76,7 +78,7 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
   // A test is a real login. Two logins to one bank at the same moment can get the account flagged.
-  const release = tryAcquireSync("manual");
+  const release = await tryAcquireSync("manual");
   if (!release) {
     return NextResponse.json(
       { success: false, message: "A sync is running. Try the test again when it finishes." },
@@ -100,7 +102,7 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
                 getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
             });
   } finally {
-    release();
+    await release();
   }
 
   if (!result.success) {

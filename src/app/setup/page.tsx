@@ -11,7 +11,7 @@ interface SetupPageProps {
 }
 
 export default async function SetupPage({ searchParams }: SetupPageProps) {
-  // First-run onboarding is the v2.2 SQLite flow; a v3 process never opens the legacy store.
+  // First-run onboarding is the PostgreSQL flow; a v3 process renders the v3 app.
   if (process.env.PENNY_V3 === "1") redirect("/v3");
   const { force, mode, step: rawRequested } = await searchParams;
   const requested = normalizeOnboardingStep(rawRequested);
@@ -20,7 +20,7 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
 
   const workspaceId = await activeWorkspaceId();
   // force=1 re-opens it from Settings or Help; a specific step is also an explicit re-open.
-  const step = onboardingStep(workspaceId);
+  const step = await onboardingStep(workspaceId);
   if (!step && force !== "1" && !requested) redirect("/");
 
   // A checklist/deep link may open one step directly; it does not skip the guard for everyone else.

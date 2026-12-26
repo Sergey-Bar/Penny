@@ -67,6 +67,23 @@ describe("proxy", () => {
       proxy(req("/api/import/inbox", "POST", { ...origin, "content-length": String(1024) })).status,
     ).toBe(200);
   });
+
+  it("lets a read-only v1 bearer token through and strips browser credentials", () => {
+    const res = proxy(
+      req("/api/v1/transactions", "GET", {
+        authorization: "Bearer pny_device-token",
+        cookie: "penny_session=abc",
+        "x-workspace-id": "9",
+        "x-penny-user": "1",
+        "sec-fetch-site": "same-origin",
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-middleware-request-authorization")).toBe("Bearer pny_device-token");
+    expect(res.headers.get("x-middleware-request-cookie")).toBeNull();
+    expect(res.headers.get("x-middleware-request-x-workspace-id")).toBeNull();
+    expect(res.headers.get("x-middleware-request-x-penny-user")).toBeNull();
+  });
 });
 
 describe("proxy: MCP token with the app lock on", () => {
@@ -130,5 +147,24 @@ describe("proxy: MCP token with the app lock on", () => {
       proxy(req("/api/summary", "GET", withToken(token, { "sec-fetch-site": "cross-site" })))
         .status,
     ).toBe(403);
+  });
+
+  it("lets an MCP token reach only the draft write paths, and refuses a wrong or missing token", () => {
+    const token = getOrCreateMcpToken();
+    const sameOrigin = { origin: "http://127.0.0.1:3000" };
+    expect(proxy(req("/api/mcp/drafts", "POST", withToken(token, sameOrigin))).status).toBe(200);
+    expect(proxy(req("/api/mcp/drafts", "GET", withToken(token))).status).toBe(200);
+    expect(proxy(req("/api/mcp/drafts/12", "PATCH", withToken(token, sameOrigin))).status).toBe(
+      200,
+    );
+    expect(proxy(req("/api/mcp/drafts", "POST", sameOrigin)).status).toBe(401);
+    expect(proxy(req("/api/mcp/drafts", "GET")).status).toBe(401);
+    expect(
+      proxy(req("/api/mcp/drafts/12", "PATCH", { ...sameOrigin, ...withToken("wrong") })).status,
+    ).toBe(401);
+    expect(
+      proxy(req("/api/mcp/drafts/12/extra", "PATCH", withToken(token, sameOrigin))).status,
+    ).toBe(401);
+    expect(proxy(req("/api/mcp/drafts", "PUT", withToken(token, sameOrigin))).status).toBe(401);
   });
 });

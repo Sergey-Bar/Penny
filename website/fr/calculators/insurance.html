@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assurance et duplicata de couverture — calculateur · Penny</title>
-<meta name="description" content="Payons-nous deux fois pour la même couverture ? Rassemble les polices, fait correspondre les primes et signale deux couvertures pour le même risque.">
+<title>Assurance et doublons de couverture — calculatrice · Penny</title>
+<meta name="description" content="Payons-nous deux fois pour la même couverture ? Montre les doublons et une évaluation des besoins qui compte la couverture publique, de la caisse et de l'employeur avant de signaler un manque. Pas un conseil en assurance.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../../lang.js?v=3"></script>
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/fr/calculators/insurance.html">
-<meta property="og:title" content="Assurance et duplicata de couverture — calculateur · Penny">
-<meta property="og:description" content="Payons-nous deux fois pour la même couverture ? Rassemble les polices, fait correspondre les primes et signale deux couvertures pour le même risque.">
+<meta property="og:title" content="Assurance et doublons de couverture — calculatrice · Penny">
+<meta property="og:description" content="Payons-nous deux fois pour la même couverture ? Montre les doublons et une évaluation des besoins qui compte la couverture publique, de la caisse et de l'employeur avant de signaler un manque. Pas un conseil en assurance.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/fr/calculators/insurance.html">
 <meta property="og:site_name" content="Penny">
@@ -18,10 +18,10 @@
 <meta property="og:locale:alternate" content="he_IL">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Assurance et duplicata de couverture — calculateur · Penny">
-<meta name="twitter:description" content="Payons-nous deux fois pour la même couverture ? Rassemble les polices, fait correspondre les primes et signale deux couvertures pour le même risque.">
+<meta name="twitter:title" content="Assurance et doublons de couverture — calculatrice · Penny">
+<meta name="twitter:description" content="Payons-nous deux fois pour la même couverture ? Montre les doublons et une évaluation des besoins qui compte la couverture publique, de la caisse et de l'employeur avant de signaler un manque. Pas un conseil en assurance.">
 <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Insurance and duplicate cover","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/insurance.html","inLanguage":"en","description":"Are we paying twice for the same cover? Gathers policies, matches premiums and flags two covers for the same risk.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Safety","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Insurance and duplicate cover","item":"https://sergey-bar.github.io/Penny/en/calculators/insurance.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Insurance and duplicate cover","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/insurance.html","inLanguage":"en","description":"Are we paying twice for the same cover? Shows duplicate cover and a needs view that counts state, HMO and employer cover before flagging a gap. Not insurance advice.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Safety","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Insurance and duplicate cover","item":"https://sergey-bar.github.io/Penny/en/calculators/insurance.html"}]}]}</script>
 <link rel="stylesheet" href="../../assets/site.bundle.css?v=e69a661c">
 <style>
 .calc-wrap{max-width:52rem;margin:0 auto;padding:clamp(22px,3.5vw,40px) 1rem 4rem}
@@ -114,18 +114,27 @@
     <span aria-current="page">Assurance et duplicata de couverture</span>
   </nav>
   <h1>Assurance et duplicata de couverture</h1>
-  <p class="calc-lead">Payons-nous deux fois pour la même couverture ? Rassemble les polices, fait correspondre les primes et signale deux couvertures pour le même risque.</p>
+  <p class="calc-lead">Payons-nous deux fois pour la même couverture ? Montre les doublons et une évaluation des besoins qui compte la couverture publique, de la caisse et de l'employeur avant de signaler un manque. Pas un conseil en assurance.</p>
   <p class="calc-note">Une calculatrice locale. Rien ne quitte cette page, aucun compte n'est nécessaire et aucun fichier n'est téléchargé. Une estimation uniquement, pas un conseil financier.</p>
   <form class="calc-form" data-site-calculator="insurance" data-locale="fr">
         <label class="calc-field" for="f-policies"><span>Politiques</span><input id="f-policies" name="policies" type="number" value="2" step="1" inputmode="decimal" data-site-field></label>
         <label class="calc-field" for="f-duplicates"><span>Couvertures en double</span><input id="f-duplicates" name="duplicates" type="number" value="1" step="1" inputmode="decimal" data-site-field></label>
         <label class="calc-field" for="f-premium"><span>Prime mensuelle</span><input id="f-premium" name="premium" type="number" value="350" step="10" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-income"><span>Revenu mensuel de travail</span><input id="f-income" name="income" type="number" value="12000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-dependants"><span>Personnes à charge</span><input id="f-dependants" name="dependants" type="number" value="0" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-hmoSupplemental"><span>HMO supplémentaire (1=oui)</span><input id="f-hmoSupplemental" name="hmoSupplemental" type="number" value="1" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-employerDisability"><span>Invalidité de l'employeur (1=oui)</span><input id="f-employerDisability" name="employerDisability" type="number" value="0" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-pensionLife"><span>Couverture vie retraite (1=oui)</span><input id="f-pensionLife" name="pensionLife" type="number" value="0" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-home"><span>Possède une maison (1=oui)</span><input id="f-home" name="home" type="number" value="0" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-car"><span>Possède une voiture (1=oui)</span><input id="f-car" name="car" type="number" value="0" step="1" inputmode="decimal" data-site-field></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Exemples de valeurs</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
     <p class="calc-primary"><span>Coût en double/an</span><strong data-site-primary="">₪4,200</strong></p>
         <dl class="calc-rows">
           <div class="calc-row"><dt>Étape suivante</dt><dd data-site-out="action">Vérifiez si les deux couvertures sont nécessaires ; demandez-en un.</dd></div>
+          <div class="calc-row"><dt>Couverture publique comptée</dt><dd data-site-out="stateCovered">Panier de santé légal compté en premier · Couverture complémentaire HMO</dd></div>
+          <div class="calc-row"><dt>Lacunes possibles</dt><dd data-site-out="gaps">Revenu d'invalidité</dd></div>
         </dl>
   </div>
   <h2>Hypothèses</h2>
@@ -137,7 +146,7 @@
   <p class="calc-note">Sources et date vérifiée : <a href="../docs-insurance-and-family-document.html">L'assurance et le document familial</a> · 2026-12-13</p>
   
   <p><a class="btn btn-primary" href="../install.html">Installer Penny</a></p>
-  <aside class="calc-related" aria-label="Calculatrices associées"><h2>Calculatrices associées</h2><a href="./emergency.html"><b>Fonds d'urgence</b><small>Quel doit être le montant du tampon de sécurité ?</small></a><a href="./lost-money.html"><b>Argent oublié</b><small>Un ancien fonds assis est oublié ?</small></a></aside>
+  <aside class="calc-related" aria-label="Calculatrices associées"><h2>Calculatrices associées</h2><a href="./emergency.html"><b>Fonds d'urgence</b><small>Quel doit être le montant du tampon de sécurité ?</small></a><a href="./lost-money.html"><b>Argent oublié</b><small>Un ancien fonds assis est oublié ?</small></a><a href="./care-cost.html"><b>Coût des soins</b><small>Que coûtent les soins après l’allocation de soins ?</small></a></aside>
 </main>
 <footer>
   <div class="wrap">

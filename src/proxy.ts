@@ -1,11 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  accessEnabled,
-  currentUser,
-  membership,
-  defaultWorkspace,
-  allowedMemberRoute,
-} from "@/server/lib/user-access";
 import { isAllowedHost, allowedHostsFromEnv } from "@/lib/host-guard";
 import { isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
 import { isLanEnabled } from "@/server/lib/lan-access";
@@ -14,6 +7,7 @@ import { remoteAccessCheck } from "@/server/remote-access";
 import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
 import { DEMO_BLOCKED_MESSAGE, isReadOnlyDemo } from "@/server/demo/mode";
 import { contentSecurityPolicy } from "@/lib/csp";
+import { clearAuthHeaders } from "@/server/lib/auth-headers";
 
 /**
  * Same-origin enforcement for mutating API requests.
@@ -64,8 +58,8 @@ export function proxy(request: NextRequest) {
     pathname === "/_global-error" || pathname === "/offline.html",
   );
   const requestHeaders = new Headers(request.headers);
-  // Only the proxy names the signed-in user; a client-sent value would be trusted as the audit actor.
-  requestHeaders.delete("x-penny-user");
+  // Only the proxy names the signed-in user and auth headers; client-sent values are never trusted.
+  clearAuthHeaders(requestHeaders);
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
@@ -149,58 +143,67 @@ export function proxy(request: NextRequest) {
     return finish(NextResponse.next({ request: { headers } }));
   }
 
+  // Local read-only API tokens (GET /api/v1/*) authenticate in the route, not with a cookie.
+  if (
+    request.method === "GET" &&
+    request.nextUrl.pathname.startsWith("/api/v1/") &&
+    /^Bearer\s+pny_/i.test(request.headers.get("authorization")?.trim() ?? "")
+  ) {
+    const headers = new Headers(requestHeaders);
+    headers.delete("cookie");
+    headers.delete("x-workspace-id");
+    headers.delete("x-penny-user");
+    return finishAfterAuth(request, headers, finish);
+  }
+
   const locked = lockGate(request);
   if (locked) return finish(locked);
 
-  const path = request.nextUrl.pathname;
-  if (
-    process.env.PENNY_V3 === "1" &&
-    (process.env.PENNY_DATABASE_URL || process.env.PENNY_DATABASE_APP_URL)
-  ) {
-    // v3 authenticates against PostgreSQL sessions. The promise is only returned in this mode;
-    // v2.2 keeps the synchronous path so existing callers and tests are unchanged.
+  // Native companion requests carry a device signature, never a browser cookie. They skip the
+  // session gate (their routes enforce signature/nonce/scope/lock), and browser credentials are
+  // stripped so a cookie can never widen their access.
+  if (isCompanionNativeRequest(request)) {
+    const headers = new Headers(requestHeaders);
+    headers.delete("cookie");
+    headers.delete("x-workspace-id");
+    headers.delete("x-penny-user");
+    return finishAfterAuth(request, headers, finish);
+  }
+
+  // PostgreSQL is the only runtime: every request authenticates against the PostgreSQL session
+  // store. Without a configured database (pure unit tests of other proxy rules) the local
+  // single-user path marks access as disabled so route helpers use the default workspace.
+  if (process.env.PENNY_DATABASE_URL || process.env.PENNY_DATABASE_APP_URL) {
     return finishV3AfterLock(request, requestHeaders, finish) as unknown as NextResponse;
   }
-  const staticAsset =
-    !path.startsWith("/api/") && (path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path));
-  if (
-    !staticAsset &&
-    path !== "/api/access" &&
-    path !== "/access" &&
-    path !== "/lock" &&
-    path !== "/api/lock/unlock" &&
-    path !== "/api/health" &&
-    path !== "/api/health/ready" &&
-    // Last, so /api/health answers even when the database cannot open.
-    accessEnabled()
-  ) {
-    const user = currentUser(request);
-    if (!user)
-      return path.startsWith("/api/")
-        ? finish(NextResponse.json({ error: "sign-in-required" }, { status: 401 }))
-        : NextResponse.redirect(new URL("/access", request.url));
-    requestHeaders.set("x-penny-user", String(user.id));
-    if (path.startsWith("/api/")) {
-      const raw = request.headers.get("x-workspace-id");
-      const ws = !raw ? defaultWorkspace(user) : Number(raw);
-      const role = ws && Number.isSafeInteger(ws) ? membership(user, ws) : null;
-      if (
-        !user.isAdmin &&
-        path !== "/api/workspaces" &&
-        (!role || !allowedMemberRoute(path, request.method, role))
-      )
-        return finish(NextResponse.json({ error: "workspace-access-denied" }, { status: 403 }));
-      if (!user.isAdmin && path === "/api/workspaces" && request.method !== "GET")
-        return finish(NextResponse.json({ error: "owner-required" }, { status: 403 }));
-      if (ws) requestHeaders.set("x-workspace-id", String(ws));
-    }
-  }
+  requestHeaders.set("x-penny-access", "0");
 
   return finishAfterAuth(request, requestHeaders, finish);
 }
 
 // Reachable without a session: the lock screen, its API, the health probe, and static files.
 const LOCK_OPEN = new Set(["/lock", "/api/lock/unlock", "/api/health", "/api/health/ready"]);
+// Native companion routes authenticate with their own Ed25519 device signature and must be able to
+// answer 423 core_locked while the app lock is closed instead of a generic 401.
+export const COMPANION_NATIVE_PATHS: ReadonlySet<string> = new Set([
+  "/api/v3/companion/pair",
+  "/api/v3/companion/token",
+  "/api/v3/companion/snapshot",
+]);
+
+function isCompanionNativeRequest(request: NextRequest): boolean {
+  const path = request.nextUrl.pathname;
+  if (path === "/api/v3/companion/snapshot") {
+    return (
+      request.method === "GET" &&
+      /^Bearer\s+pna_/i.test(request.headers.get("authorization")?.trim() ?? "")
+    );
+  }
+  if (path === "/api/v3/companion/pair" || path === "/api/v3/companion/token") {
+    return request.method === "POST";
+  }
+  return false;
+}
 const isStatic = (p: string) =>
   !p.startsWith("/api/") && (p.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(p));
 
@@ -223,6 +226,11 @@ export const MCP_READ_PATHS: ReadonlySet<string> = new Set([
   "/api/pension/report",
   "/api/insurance",
   "/api/activity",
+  "/api/mcp/finance360/summary",
+  "/api/mcp/finance360/rights",
+  "/api/mcp/finance360/protection",
+  "/api/mcp/finance360/pension-fit",
+  "/api/mcp/finance360/connections",
 ]);
 
 /**
@@ -237,7 +245,13 @@ const MCP_DRAFT_STATUS = "/api/mcp/drafts";
 /** With the app lock on, everything else needs a live session cookie. */
 function lockGate(request: NextRequest): NextResponse | null {
   const path = request.nextUrl.pathname;
-  if (LOCK_OPEN.has(path) || isStatic(path) || !isLockEnabled()) return null;
+  if (
+    LOCK_OPEN.has(path) ||
+    isCompanionNativeRequest(request) ||
+    isStatic(path) ||
+    !isLockEnabled()
+  )
+    return null;
   if (touchSession(request.cookies.get(SESSION_COOKIE)?.value)) return null;
   // The local MCP server has no session. Its token stands in for one on these reads only, and no
   // cookie is issued; the host check above and the user sign-in below still apply.
@@ -281,6 +295,13 @@ function finishAfterAuth(
     return finish(new NextResponse("Forbidden: cross-site request blocked", { status: 403 }));
   }
 
+  // Native companion requests are authenticated with an Ed25519 signature (pairing is bound to a
+  // one-time challenge), so they carry no browser Origin/Referer. Their routes enforce host,
+  // Tailscale Serve identity, rate limits, signature, nonce and app lock.
+  if (isCompanionNativeRequest(request)) {
+    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
+  }
+
   if (!MUTATING_METHODS.has(request.method) && !ORIGIN_CHECKED_GETS.has(request.nextUrl.pathname)) {
     return finish(NextResponse.next({ request: { headers: requestHeaders } }));
   }
@@ -303,8 +324,7 @@ function finishAfterAuth(
     );
   }
 
-  const allowed = (value: string | null): boolean => {
-    if (!value) return false;
+  const allowed = (value: string): boolean => {
     try {
       const url = new URL(value);
       return url.host === host;

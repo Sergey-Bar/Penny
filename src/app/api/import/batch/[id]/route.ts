@@ -1,7 +1,8 @@
 import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { getAccount } from "@/server/db/queries/accounts";
+import { getImportAccount } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import {
   getImportBatch,
   listImportBatchRows,
@@ -23,14 +24,18 @@ async function readRef(context: Context): Promise<string> {
 /** GET /api/import/batch/:ref — status, counts, per-row reasons, account and undo availability. */
 export const GET = handle("import/batch", async (request: Request, context: Context) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const id = resolveBatchId(workspaceId, await readRef(context));
+  const client = requireV3Database();
+  const id = await resolveBatchId(workspaceId, await readRef(context), client);
   if (id == null) throw new ApiError("Batch not found", 404, "notFound");
-  const batch = getImportBatch(workspaceId, id);
+  const batch = await getImportBatch(workspaceId, id, client);
   if (!batch) throw new ApiError("Batch not found", 404, "notFound");
   return NextResponse.json({
     batch,
-    account: batch.accountId == null ? null : getAccount(workspaceId, batch.accountId),
-    rows: listImportBatchRows(workspaceId, id),
+    account:
+      batch.accountId == null
+        ? null
+        : await getImportAccount(client, String(workspaceId), batch.accountId),
+    rows: await listImportBatchRows(workspaceId, id, client),
     canUndo: batch.status !== "undone",
   });
 });
@@ -42,7 +47,7 @@ export const DELETE = handle("import/batch", async (request: Request, context: C
   const url = new URL(request.url);
   if (url.searchParams.get("confirm") !== "1")
     throw new ApiError("confirm=1 is required", 400, "confirmRequired");
-  const id = resolveBatchId(workspaceId, await readRef(context));
+  const id = await resolveBatchId(workspaceId, await readRef(context));
   if (id == null) throw new ApiError("Batch not found", 404, "notFound");
-  return NextResponse.json(deleteImportBatch(workspaceId, id));
+  return NextResponse.json(await deleteImportBatch(workspaceId, id));
 });

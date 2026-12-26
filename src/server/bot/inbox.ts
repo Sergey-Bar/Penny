@@ -356,7 +356,7 @@ export async function inboxCallback(
   }
   if (action === "a") {
     try {
-      approveInbox(workspaceId, id);
+      await approveInbox(workspaceId, id);
       const next = getInboxDetail(workspaceId, id);
       return {
         text: `${txt(locale, "אושר ונכתב.", "Approved and written.", "Approuvé et écrit.")}${

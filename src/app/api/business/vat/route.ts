@@ -13,9 +13,12 @@ export const GET = handle("business/vat", async (request: Request) => {
   const q = new URL(request.url).searchParams;
   const from = ISO.test(q.get("from") ?? "") ? q.get("from")! : undefined;
   const to = ISO.test(q.get("to") ?? "") ? q.get("to")! : undefined;
-  const estimate = estimateVat(workspaceId, { from, to });
+  const [estimate, deadlines] = await Promise.all([
+    estimateVat(workspaceId, { from, to }),
+    businessDeadlines(workspaceId),
+  ]);
   return NextResponse.json({
     estimate,
-    deadlines: businessDeadlines(workspaceId),
+    deadlines,
   });
 });

@@ -20,6 +20,7 @@ import {
   type RiskProfile,
 } from "@/lib/recommended-setup";
 import type { AppSettings } from "@/lib/types";
+import { normalizeBudgetSchedule } from "@/lib/finance-period";
 
 const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 
@@ -38,6 +39,7 @@ export const POST = handle("setup/recommended", async (request: Request) => {
     paydayDay?: unknown;
     monthlyTarget?: unknown;
     options?: unknown;
+    budgetSchedule?: unknown;
   } | null;
   if (!body) return bad("invalid body");
 
@@ -64,11 +66,20 @@ export const POST = handle("setup/recommended", async (request: Request) => {
   if (options.allocation) plan.allocation = { ...preset.allocation };
   if (options.emergencyFund) plan.emergencyMonths = preset.emergencyMonths;
   if (options.retirement) plan.retirementAge = RECOMMENDED_RETIREMENT_AGE;
-  if (options.moneyMonth || hasPayday) plan.monthStartDay = payday;
+  const schedule =
+    body.budgetSchedule != null
+      ? normalizeBudgetSchedule(body.budgetSchedule, payday)
+      : plan.budgetSchedule;
+  if (body.budgetSchedule != null || options.moneyMonth || hasPayday) {
+    plan.budgetSchedule =
+      body.budgetSchedule != null ? schedule : { ...plan.budgetSchedule, anchorDay: payday };
+    plan.monthStartDay = plan.budgetSchedule.anchorDay;
+  }
   savePlan(workspaceId, plan);
 
   const patch: Partial<AppSettings> = {};
-  if (options.moneyMonth || hasPayday) patch.paydayDay = payday;
+  if (options.moneyMonth || hasPayday || body.budgetSchedule != null)
+    patch.paydayDay = plan.budgetSchedule.anchorDay;
   if (options.sync) {
     patch.monthsToSync = RECOMMENDED_MONTHS_TO_SYNC;
     patch.autoSyncEnabled = true;
@@ -89,8 +100,12 @@ export const POST = handle("setup/recommended", async (request: Request) => {
   const settings = updateAppSettings(workspaceId, patch);
 
   // The financial plan and the settings row must never disagree about the month's first day.
-  if ((options.moneyMonth || hasPayday) && plan.monthStartDay !== settings.paydayDay) {
+  if (
+    (options.moneyMonth || hasPayday || body.budgetSchedule != null) &&
+    plan.monthStartDay !== settings.paydayDay
+  ) {
     plan.monthStartDay = settings.paydayDay;
+    plan.budgetSchedule = { ...plan.budgetSchedule, anchorDay: settings.paydayDay };
     savePlan(workspaceId, plan);
   }
 

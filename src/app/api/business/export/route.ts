@@ -12,7 +12,7 @@ export const GET = handle("business/export", async (request: Request) => {
   const url = new URL(request.url);
   const { from, to } = businessRange(url);
   if (from > to) return NextResponse.json({ error: "from must be before to" }, { status: 400 });
-  const pkg = accountantPackage(workspaceId, from, to);
+  const pkg = await accountantPackage(workspaceId, from, to);
   if (url.searchParams.get("format") === "json") return NextResponse.json(pkg);
 
   return new Response(`\uFEFF${accountantPackageCsv(pkg)}`, {

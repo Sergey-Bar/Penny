@@ -1,53 +1,69 @@
 import "server-only";
 import { bankObligations } from "./obligations";
 import { addDays } from "@/lib/balance-forecast";
-import { cashReserve } from "@/server/db/queries/financial-control";
-
-import { getDb } from "@/server/db";
+import {
+  getMonthlyIncomeExpenseRows,
+  getIncomeBetween,
+  listAccountBalancesPg,
+  listOutgoingTransfersOn,
+} from "@penny/db";
+import { v3Database } from "@/server/v3/db";
 import { loadInsights } from "@/server/insights/data";
 import { forecastCards } from "@/server/insights/forecast";
-import { listAccountBalances } from "@/server/db/queries/assets";
-import { getMonthlyAverages } from "@/server/db/queries/fi";
-import { getPlan } from "@/server/db/queries/plan";
+import { getPlanPg, cashReservePg } from "@/server/insights/pg";
 import { cashAhead, matchPaidBills, type CashAhead } from "@/lib/cash-ahead";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { roundSums } from "@/lib/money";
+import { israelNoon, toLocalISODate } from "@/server/lib/date-utils";
+import { computeCashAheadLegacy } from "./cash-ahead-legacy";
 
 const BANKS = BANK_PROVIDERS.filter((b) => b.kind === "bank").map((b) => b.id);
 
+async function monthlyAverages(ws: number, db: NonNullable<ReturnType<typeof v3Database>>) {
+  const today = israelNoon();
+  const to = new Date(today.getFullYear(), today.getMonth(), 0);
+  const from = new Date(today.getFullYear(), today.getMonth() - 12, 1);
+  const rows = await getMonthlyIncomeExpenseRows(
+    db,
+    String(ws),
+    toLocalISODate(from),
+    toLocalISODate(to),
+  );
+  const rounded = roundSums(rows, "income", "expenses");
+  const n = rounded.length;
+  return {
+    monthsOfData: n,
+    monthlyIncome: n ? rounded.reduce((s, r) => s + r.income, 0) / n : 0,
+    monthlyExpenses: n ? rounded.reduce((s, r) => s + r.expenses, 0) / n : 0,
+  };
+}
+
 /** "Left to spend until payday": synced bank balance, minus card bills due first; expected salary is not spendable yet. */
-export function computeCashAhead(ws: number, today: string): CashAhead {
-  const balances = listAccountBalances(ws);
-  const i = loadInsights(ws, today, Number(process.env.CARD_BILLING_DAY) || 10);
+export async function computeCashAhead(ws: number, today: string): Promise<CashAhead> {
+  const db = v3Database();
+  if (!db) return computeCashAheadLegacy(ws, today);
+  const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
+  const [balances, i] = await Promise.all([
+    listAccountBalancesPg(db, String(ws)),
+    loadInsights(ws, today, billingDay),
+  ]);
   const bills = forecastCards({
     today,
     cards: i.cards,
     series: i.series,
     installments: i.installments,
   });
-  const payday = getPlan(ws).monthStartDay;
-  const { monthlyIncome } = getMonthlyAverages(ws);
-  const monthStart = `${today.slice(0, 7)}-01`;
-  const incomeSoFar = (
-    getDb()
-      .prepare(
-        `SELECT COALESCE(SUM(personal_amount), 0) as total FROM v_income_rows
-       WHERE workspace_id = ? AND date >= ? AND date <= ?`,
-      )
-      .get(ws, monthStart, today) as { total: number }
-  ).total;
-  /* v8 ignore start -- the DB query is exercised end-to-end in tests/cash-ahead */
-  const outgoingToday = (
-    getDb()
-      .prepare(
-        `SELECT ABS(charged_amount) as amount FROM transactions
-       WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0
-         AND deleted_at IS NULL
-         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
-         AND provider IN (${BANKS.map(() => "?").join(",")})`,
-      )
-      .all(ws, today, ...BANKS) as { amount: number }[]
-  ).map((r) => r.amount);
-  /* v8 ignore stop */
+  const [active, averages, incomeSoFar, outgoingToday, bankDebits, reservedCash] =
+    await Promise.all([
+      getPlanPg(db, ws),
+      monthlyAverages(ws, db),
+      getIncomeBetween(db, String(ws), `${today.slice(0, 7)}-01`, today),
+      listOutgoingTransfersOn(db, String(ws), today, BANKS),
+      bankObligations(ws, i.series, today, addDays(today, 35)),
+      cashReservePg(db, ws),
+    ]);
+  const payday = active.monthStartDay;
+  const { monthlyIncome } = averages;
   const billDues = bills.map((b) => ({ date: b.date, total: b.total }));
 
   return {
@@ -59,8 +75,8 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
       bills: billDues,
       monthlyIncome,
       incomeSoFar,
-      bankDebits: bankObligations(ws, i.series, today, addDays(today, 35)),
-      reservedCash: cashReserve(ws),
+      bankDebits,
+      reservedCash,
       // A card bill the bank debited today is already out of the balance, but only when the
       // outgoing transfer amount matches that bill: an unrelated transfer must not hide it.
       billPaidToday: matchPaidBills(today, billDues, outgoingToday),

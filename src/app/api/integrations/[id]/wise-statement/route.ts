@@ -40,7 +40,7 @@ export const POST = handle(
     if (demoBlocked) return demoBlocked;
     const credentialId = Number((await params).id);
     if (!Number.isInteger(credentialId) || credentialId <= 0) return fail("invalid id");
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta || meta.provider !== "wise") return fail("not a Wise connection", 404);
     const credentials = getBankCredentials(workspaceId, credentialId);
     if (!credentials) return fail("no credentials for this connection", 404);
@@ -62,7 +62,7 @@ export const POST = handle(
     if (statement.rows.length === 0)
       return fail("The statement has no transactions to import.", 400, "no-rows");
 
-    const release = tryAcquireSync("manual");
+    const release = await tryAcquireSync("manual");
     if (!release) return fail("A sync is already running.", 409, "sync-running");
     const days = statement.rows.map((r) => r.date).sort((a, b) => a.localeCompare(b));
     const from = new Date(`${days[0]}T00:00:00Z`);
@@ -79,7 +79,7 @@ export const POST = handle(
       );
       const byAccount = rowsToAccounts(statement.rows, rates, accountNamer(profile));
       syncRunId = createSyncRun(workspaceId, "wise", credentialId, days[0]);
-      const { added, updated } = storeScrapeResult(
+      const { added, updated } = await storeScrapeResult(
         workspaceId,
         "wise",
         credentialId,
@@ -109,7 +109,7 @@ export const POST = handle(
       console.error("[wise] statement import failed:", message);
       return fail(message, 502);
     } finally {
-      release();
+      await release();
     }
   },
 );

@@ -56,7 +56,7 @@ describe("companion snapshot contract", () => {
     expect(parsed.currencyView.baseCurrency).toBe("ILS");
     expect(typeof parsed.currencyView.netWorth.amount).toBe("string");
     expect(parsed.month.budget?.remaining).toBe("1799.75");
-    expect(COMPANION_SNAPSHOT_FIELDS).toEqual(Object.keys(snapshot()).sort((a, b) => 0) as never);
+    expect(COMPANION_SNAPSHOT_FIELDS).toEqual(Object.keys(snapshot()).sort((_a, _b) => 0) as never);
   });
 
   it("rejects forbidden free-text fields at every level", () => {

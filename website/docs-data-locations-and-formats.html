@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>מיקומי נתונים ופורמטים — אסמכתא · Penny</title>
-<meta name="description" content="penny.db, מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
+<meta name="description" content="PostgreSQL (מוטמע או עצמאי), מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
 <meta property="og:title" content="מיקומי נתונים ופורמטים — אסמכתא · Penny">
-<meta property="og:description" content="penny.db, מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
+<meta property="og:description" content="PostgreSQL (מוטמע או עצמאי), מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,10 +29,10 @@
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="מיקומי נתונים ופורמטים — אסמכתא · Penny">
-    <meta name="twitter:description" content="penny.db, מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
+    <meta name="twitter:description" content="PostgreSQL (מוטמע או עצמאי), מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
     <meta name="twitter:image:alt" content="מיקומי נתונים ופורמטים — אסמכתא">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"מיקומי נתונים ופורמטים","description":"penny.db, מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"מרכז מידע","item":"https://sergey-bar.github.io/Penny/docs.html"},{"@type":"ListItem","position":2,"name":"תפעול, פרטיות ותקלות","item":"https://sergey-bar.github.io/Penny/docs.html#operations"},{"@type":"ListItem","position":3,"name":"מיקומי נתונים ופורמטים","item":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html"}]},{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html","mainEntity":[{"@type":"Question","name":"איפה המסד?","acceptedAnswer":{"@type":"Answer","text":"penny.db בתיקיית הנתונים; הנתיב תלוי בהתקנה."}},{"@type":"Question","name":"אפשר להעביר את data/ ידנית?","acceptedAnswer":{"@type":"Answer","text":"כן, עם המפתחות והרשאות; עדיף גיבוי מוצפן."}},{"@type":"Question","name":"מהו .pennybak?","acceptedAnswer":{"@type":"Answer","text":"גיבוי מוצפן אחד עם המסד ומפתח ההצפנה."}},{"@type":"Question","name":"הלוגים מכילים נתונים?","acceptedAnswer":{"@type":"Answer","text":"לא את המסד, אבל ייתכן שפרטים; בדקו לפני שיתוף."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"מיקומי נתונים ופורמטים","description":"PostgreSQL (מוטמע או עצמאי), מפתחות הצפנה, backups, imports, לוגים, נתיבים בכל התקנה ופורמטי ייצוא.","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"מרכז מידע","item":"https://sergey-bar.github.io/Penny/docs.html"},{"@type":"ListItem","position":2,"name":"תפעול, פרטיות ותקלות","item":"https://sergey-bar.github.io/Penny/docs.html#operations"},{"@type":"ListItem","position":3,"name":"מיקומי נתונים ופורמטים","item":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html"}]},{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html","mainEntity":[{"@type":"Question","name":"איפה המסד?","acceptedAnswer":{"@type":"Answer","text":"ב-PostgreSQL המוטמע בתיקיית הנתונים, או במופע חיצוני דרך PENNY_DATABASE_URL."}},{"@type":"Question","name":"אפשר להעביר את data/ ידנית?","acceptedAnswer":{"@type":"Answer","text":"כן, עם המפתחות והרשאות; עדיף גיבוי מוצפן."}},{"@type":"Question","name":"מהו .pennybak?","acceptedAnswer":{"@type":"Answer","text":"גיבוי מוצפן אחד עם המסד ומפתח ההצפנה."}},{"@type":"Question","name":"הלוגים מכילים נתונים?","acceptedAnswer":{"@type":"Answer","text":"לא את המסד, אבל ייתכן שפרטים; בדקו לפני שיתוף."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-data-locations-and-formats.html">
@@ -89,8 +89,8 @@
     <div class="wrap">
       <nav class="crumbs" aria-label="מיקום באתר"><a href="docs.html">מרכז מידע</a><span aria-hidden="true">/</span><a href="docs.html#operations">תפעול, פרטיות ותקלות</a><span aria-hidden="true">/</span><span aria-current="page">מיקומי נתונים ופורמטים</span></nav>
       <h1>מיקומי נתונים ופורמטים: לדעת איפה הכול.</h1>
-      <p class="lead">כל הנתונים נמצאים בתיקייה אחת. עמוד זה ממפה אותה, מסביר מה כל קובץ עושה, ומפרט את הפורמטים שאיתם Penny עובדת.</p>
-      <p class="dx-meta"><span>עודכן: 2026-12 · גרסה 4.0.0-rc.2</span><span>2 דק׳ קריאה</span><span>בינוני</span></p>
+      <p class="lead">הנתונים יושבים במסד PostgreSQL אחד, עם תיקיית נתונים למפתחות, לוגים וגיבויים. עמוד זה ממפה אותם ומפרט את הפורמטים שאיתם Penny עובדת.</p>
+      <p class="dx-meta"><span>עודכן: 2026-12 · גרסה 5.0.0</span><span>2 דק׳ קריאה</span><span>בינוני</span></p>
     </div>
   </div>
 
@@ -113,13 +113,13 @@
           <summary>כל התיעוד</summary>
           <div class="dx-side-group dx-side-home"><h2>מרכז מידע</h2><ul><li><a href="docs.html">מרכז מידע</a></li><li><a href="docs.html#guides">מדריכים</a></li><li><a href="docs.html#answers">תשובות</a></li><li><a href="docs-glossary.html">מילון</a></li></ul></div>
           <div class="dx-side-group"><h2>יסודות</h2><ul><li><a href="docs-how-penny-works.html">איך Penny עובדת</a></li><li><a href="docs-key-concepts.html">מושגי יסוד</a></li><li><a href="docs-how-numbers-are-calculated.html">איך המספרים מחושבים</a></li><li><a href="docs-glossary.html">מילון מונחים</a></li></ul></div>
-          <div class="dx-side-group"><h2>נתונים ותנועות</h2><ul><li><a href="docs-accounts.html">חשבונות</a></li><li><a href="docs-transactions.html">תנועות</a></li><li><a href="docs-transfers-and-refunds.html">העברות וזיכויים</a></li><li><a href="docs-rules-and-categorization.html">כללים וסיווג</a></li><li><a href="docs-bank-sync.html">סנכרון בנקים</a></li><li><a href="docs-import-files.html">ייבוא קבצים</a></li></ul></div>
+          <div class="dx-side-group"><h2>נתונים ותנועות</h2><ul><li><a href="docs-accounts.html">חשבונות</a></li><li><a href="docs-transactions.html">תנועות</a></li><li><a href="docs-transfers-and-refunds.html">העברות וזיכויים</a></li><li><a href="docs-rules-and-categorization.html">כללים וסיווג</a></li><li><a href="docs-bank-sync.html">סנכרון בנקים</a></li><li><a href="docs-import-files.html">ייבוא קבצים</a></li><li><a href="docs-riseup-connection.html">חיבור RiseUp</a></li><li><a href="docs-connections-and-libraries.html">חיבורים וספריות</a></li></ul></div>
           <div class="dx-side-group"><h2>תכנון</h2><ul><li><a href="docs-budgets.html">תקציב</a></li><li><a href="docs-forecast-and-insights.html">תחזית ותובנות</a></li><li><a href="docs-trackers-and-reviews.html">מעקבים וסקירות</a></li></ul></div>
-          <div class="dx-side-group"><h2>שווי ועתיד</h2><ul><li><a href="docs-net-worth-and-goals.html">שווי נקי ויעדים</a></li><li><a href="docs-pension.html">פנסיה</a></li><li><a href="docs-investments-and-markets.html">השקעות ושווקים</a></li><li><a href="docs-insurance-and-family-document.html">ביטוחים ומסמך משפחתי</a></li><li><a href="docs-money-on-the-table.html">כסף על השולחן</a></li><li><a href="docs-benefits.html">הטבות</a></li></ul></div>
-          <div class="dx-side-group"><h2>כלים ישראליים</h2><ul><li><a href="docs-israeli-tools.html">כלים ישראליים</a></li><li><a href="docs-tax-and-benefits.html">מס וזכויות</a></li><li><a href="docs-mortgage-and-home.html">משכנתה ודיור</a></li><li><a href="docs-retirement-tools.html">כלי פרישה</a></li></ul></div>
-          <div class="dx-side-group"><h2>משק בית</h2><ul><li><a href="docs-household-and-profiles.html">משק בית ופרופילים</a></li><li><a href="docs-splitting-and-business.html">פיצול וחלק עסקי</a></li></ul></div>
+          <div class="dx-side-group"><h2>שווי ועתיד</h2><ul><li><a href="docs-net-worth-and-goals.html">שווי נקי ויעדים</a></li><li><a href="docs-pension.html">פנסיה</a></li><li><a href="docs-investments-and-markets.html">השקעות ושווקים</a></li><li><a href="docs-insurance-and-family-document.html">ביטוחים ומסמך משפחתי</a></li><li><a href="docs-money-on-the-table.html">כסף על השולחן</a></li><li><a href="docs-benefits.html">הטבות</a></li><li><a href="docs-insurance-360.html">ביטוח 360</a></li><li><a href="docs-pension-and-savings-comparison.html">השוואת פנסיה וחיסכון</a></li></ul></div>
+          <div class="dx-side-group"><h2>כלים ישראליים</h2><ul><li><a href="docs-israeli-tools.html">כלים ישראליים</a></li><li><a href="docs-tax-and-benefits.html">מס וזכויות</a></li><li><a href="docs-mortgage-and-home.html">משכנתה ודיור</a></li><li><a href="docs-retirement-tools.html">כלי פרישה</a></li><li><a href="docs-rights-and-national-insurance.html">זכויות וביטוח לאומי</a></li></ul></div>
+          <div class="dx-side-group"><h2>משק בית</h2><ul><li><a href="docs-household-and-profiles.html">משק בית ופרופילים</a></li><li><a href="docs-splitting-and-business.html">פיצול וחלק עסקי</a></li><li><a href="docs-household-360-and-profiles.html">משק בית 360 ופרופילים</a></li></ul></div>
           <div class="dx-side-group"><h2>אוטומציה ועוזרים</h2><ul><li><a href="docs-ai-and-mcp.html">AI ו-MCP</a></li><li><a href="docs-telegram.html">בוט טלגרם</a></li></ul></div>
-          <div class="dx-side-group"><h2>תפעול, פרטיות ותקלות</h2><ul><li><a href="docs-privacy-and-security.html">פרטיות ואבטחה</a></li><li><a href="docs-remote-access.html">גישה מרחוק</a></li><li><a href="docs-backup-restore-export.html">גיבוי, שחזור וייצוא</a></li><li><a href="docs-runs-anywhere.html">איפה Penny רצה</a></li><li><a href="docs-settings.html">הגדרות</a></li><li><a href="docs-accessibility.html">נגישות</a></li><li><a href="docs-troubleshooting.html">פתרון תקלות</a></li><li><a href="docs-data-locations-and-formats.html" aria-current="page">מיקומי נתונים ופורמטים</a></li></ul></div>
+          <div class="dx-side-group"><h2>תפעול, פרטיות ותקלות</h2><ul><li><a href="docs-privacy-and-security.html">פרטיות ואבטחה</a></li><li><a href="docs-remote-access.html">גישה מרחוק</a></li><li><a href="docs-backup-restore-export.html">גיבוי, שחזור וייצוא</a></li><li><a href="docs-runs-anywhere.html">איפה Penny רצה</a></li><li><a href="docs-settings.html">הגדרות</a></li><li><a href="docs-accessibility.html">נגישות</a></li><li><a href="docs-troubleshooting.html">פתרון תקלות</a></li><li><a href="docs-data-locations-and-formats.html" aria-current="page">מיקומי נתונים ופורמטים</a></li><li><a href="docs-postgresql-storage-backup-restore.html">אחסון PostgreSQL, גיבוי ושחזור</a></li></ul></div>
         </details>
       </aside>
     <article class="dx-article">
@@ -139,7 +139,7 @@
       <section class="dx-sec" id="s-1">
         <h2>תיקיית הנתונים</h2>
         <p>בהתקנה מהמקור התיקייה היא data/ ליד scripts/. ב-Desktop היא בתיקיית האפליקציה, ב-Docker ב-volume בשם penny-data, ואפשר לשנות אותה עם PENNY_DATA_DIR.</p>
-      <div class="dx-table" tabindex="0" role="region" aria-label="מה יש בתיקייה"><table><caption>מה יש בתיקייה</caption><thead><tr><th scope="col">קובץ</th><th scope="col">תפקיד</th></tr></thead><tbody><tr><th scope="row">penny.db</th><td>מסד הנתונים הראשי</td></tr><tr><th scope="row">.encryption-key</th><td>מפתח AES לסודות, הרשאות 0600</td></tr><tr><th scope="row">.db-key</th><td>מפתח הצפנת המסד</td></tr><tr><th scope="row">backups/</th><td>גיבויים אוטומטיים וקובצי .pennybak</td></tr><tr><th scope="row">imports/</th><td>תיקיית ייבוא (ב-Docker)</td></tr><tr><th scope="row">mcp-token</th><td>אסימון קריאה ל-MCP</td></tr></tbody></table></div>
+      <div class="dx-table" tabindex="0" role="region" aria-label="מה יש בתיקייה"><table><caption>מה יש בתיקייה</caption><thead><tr><th scope="col">קובץ</th><th scope="col">תפקיד</th></tr></thead><tbody><tr><th scope="row">PostgreSQL</th><td>מסד הנתונים הראשי (מוטמע או מופע עצמאי)</td></tr><tr><th scope="row">.encryption-key</th><td>מפתח AES לסודות, הרשאות 0600</td></tr><tr><th scope="row">.db-key</th><td>מפתח הצפנת המסד</td></tr><tr><th scope="row">backups/</th><td>קובצי dump מוצפנים של PostgreSQL</td></tr><tr><th scope="row">imports/</th><td>תיקיית ייבוא (ב-Docker)</td></tr><tr><th scope="row">mcp-token</th><td>אסימון קריאה ל-MCP</td></tr></tbody></table></div>
       </section>
       <section class="dx-sec" id="s-2">
         <h2>נתיבים לפי התקנה</h2>
@@ -148,12 +148,12 @@
       <section class="dx-sec" id="s-3">
         <h2>פורמטי קלט ופלט</h2>
         <p>קלט: CSV, XLSX, XLS, OFX/QFX, JSON לדוח פנסיה, ו-PDF או צילום דרך AI. פלט: CSV, OFX, ייצוא מלא, וגיבוי .pennybak מוצפן.</p>
-        <ul class="ticks"><li>CSV/OFX: נתונים גלויים, מתאימים לדוחות.</li><li>JSON: דוח פנסיה מובנה.</li><li>.pennybak: גיבוי מוצפן עם המסד והמפתח.</li><li>SQLite: המסד עצמו, מוצפן.</li></ul>
+        <ul class="ticks"><li>CSV/OFX: נתונים גלויים, מתאימים לדוחות.</li><li>JSON: דוח פנסיה מובנה.</li><li>.pennybak: גיבוי מוצפן עם המסד והמפתח.</li><li>PostgreSQL dump: קובץ גיבוי מוצפן של המסד.</li></ul>
       </section>
       <section class="dx-sec" id="s-4">
         <h2>לוגים</h2>
         <p>לוגים של השירות נמצאים ב-~/Library/Logs/Penny/ ב-macOS, ב-~/.local/state/penny/log/ ב-Linux, ובלוג של Docker. הם אינם מכילים את המסד, אבל עלולים להכיל פרטים; יש לבדוק לפני שיתוף.</p>
-      <div class="dx-callout dx-warn"><p><b>שימו לב</b> אין להעלות את penny.db, .encryption-key או .db-key לשירות ציבורי. מי שמשיג אותם משיג את הנתונים.</p></div>
+      <div class="dx-callout dx-warn"><p><b>שימו לב</b> אין להעלות קובץ dump, ‎.encryption-key או מפתח הצפנה לשירות ציבורי. מי שמשיג אותם משיג את הנתונים.</p></div>
       </section>
       <section class="dx-sec" id="s-5">
         <h2>מקרי קצה</h2>
@@ -162,7 +162,7 @@
       <section class="dx-sec dx-faq" id="faq">
         <h2>שאלות נפוצות</h2>
         <div class="faq">
-          <details><summary>איפה המסד?</summary><p>penny.db בתיקיית הנתונים; הנתיב תלוי בהתקנה.</p></details>
+          <details><summary>איפה המסד?</summary><p>ב-PostgreSQL המוטמע בתיקיית הנתונים, או במופע חיצוני דרך PENNY_DATABASE_URL.</p></details>
           <details><summary>אפשר להעביר את data/ ידנית?</summary><p>כן, עם המפתחות והרשאות; עדיף גיבוי מוצפן.</p></details>
           <details><summary>מהו .pennybak?</summary><p>גיבוי מוצפן אחד עם המסד ומפתח ההצפנה.</p></details>
           <details><summary>הלוגים מכילים נתונים?</summary><p>לא את המסד, אבל ייתכן שפרטים; בדקו לפני שיתוף.</p></details>
@@ -205,7 +205,7 @@
 
       <nav class="dx-pager" aria-label="כל התיעוד">
         <a class="dx-prev" href="docs-troubleshooting.html"><small>הקודם</small><span>פתרון תקלות</span></a>
-        <span></span>
+        <a class="dx-next" href="docs-household-360-and-profiles.html"><small>הבא</small><span>משק בית 360 ופרופילים</span></a>
       </nav>
       <p class="dx-all"><a class="more" href="docs.html"><span>כל התיעוד</span></a></p>
     </div>

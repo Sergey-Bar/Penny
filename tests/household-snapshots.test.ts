@@ -1,62 +1,42 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import type { AssetInput } from "@/lib/types";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let assets: typeof import("@/server/db/queries/assets");
+let db: TestDatabase;
 let snapshots: typeof import("@/server/household/snapshots");
-let createWorkspace: typeof import("@/server/db/queries/workspaces").createWorkspace;
 let ws = 1;
 
-const asset = (input: Partial<AssetInput> & Pick<AssetInput, "name" | "type">): AssetInput =>
-  ({
-    currency: "ILS",
-    symbol: null,
-    quantity: null,
-    manualValue: null,
-    costBasis: null,
-    liquid: true,
-    note: null,
-    feeDeposit: null,
-    feeBalance: null,
-    monthlyDeposit: null,
-    interestRate: null,
-    monthlyPayment: null,
-    ...input,
-  }) as AssetInput;
-
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-household-"));
-  const { getDb } = await import("@/server/db");
-  assets = await import("@/server/db/queries/assets");
+  db = await createTestDatabase("penny_household_snapshots");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const row = await db.owner.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('Home', 'home') RETURNING id::text AS id",
+  );
+  ws = Number(row!.id);
   snapshots = await import("@/server/household/snapshots");
-  createWorkspace = (await import("@/server/db/queries/workspaces")).createWorkspace;
-  ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
 });
 
 describe("resource snapshots", () => {
-  it("copies totals and ownership without changing later edits", () => {
-    assets.createAssets(ws, [
-      asset({
-        name: "Cash",
-        type: "cash",
-        manualValue: 1000,
-        ownershipSharePct: 50,
-        origin: "joint",
-      }),
-      asset({ name: "Pension", type: "pension", manualValue: 5000, liquid: false }),
-      asset({
-        name: "Mortgage",
-        type: "mortgage",
-        manualValue: 2000,
-        liquid: false,
-        interestRate: 4,
-        monthlyPayment: 900,
-      }),
-    ]);
+  it("copies totals and ownership without changing later edits", async () => {
+    await db.owner.query(
+      `INSERT INTO assets
+         (workspace_id, name, type, currency, manual_value, liquid, is_liability, ownership_share_pct, origin)
+       VALUES
+         ($1, 'Cash', 'cash', 'ILS', 1000, true, false, 50, 'joint'),
+         ($1, 'Pension', 'pension', 'ILS', 5000, false, false, 100, 'self'),
+         ($1, 'Mortgage', 'mortgage', 'ILS', 2000, false, true, 100, 'self')`,
+      [ws],
+    );
 
-    const snapshot = snapshots.takeResourceSnapshot(ws, "Before separation");
+    const snapshot = await snapshots.takeResourceSnapshot(ws, "Before separation");
     expect(snapshot).toMatchObject({
       label: "Before separation",
       netWorth: 4000,
@@ -66,13 +46,11 @@ describe("resource snapshots", () => {
     });
     expect(snapshot.items).toHaveLength(3);
 
-    const cash = assets.listAssets(ws).find((row) => row.name === "Cash")!;
-    assets.updateAsset(
-      ws,
-      cash.id,
-      asset({ name: "Cash", type: "cash", manualValue: 1, ownershipSharePct: 10 }),
+    await db.owner.query(
+      "UPDATE assets SET manual_value = 1, ownership_share_pct = 10 WHERE workspace_id = $1 AND name = 'Cash'",
+      [ws],
     );
-    expect(snapshots.listResourceSnapshots(ws)[0]).toMatchObject({
+    expect((await snapshots.listResourceSnapshots(ws))[0]).toMatchObject({
       netWorth: 4000,
       householdShare: 3500,
       items: expect.arrayContaining([
@@ -81,8 +59,10 @@ describe("resource snapshots", () => {
     });
   });
 
-  it("does not expose another workspace's snapshots", () => {
-    const second = createWorkspace("Household second").id;
-    expect(snapshots.listResourceSnapshots(second)).toEqual([]);
+  it("does not expose another workspace's snapshots", async () => {
+    const row = await db.owner.get<{ id: string }>(
+      "INSERT INTO workspaces (name, slug) VALUES ('Household second', 'household-second') RETURNING id::text AS id",
+    );
+    expect(await snapshots.listResourceSnapshots(Number(row!.id))).toEqual([]);
   });
 });

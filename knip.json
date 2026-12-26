@@ -17,7 +17,9 @@
       ]
     },
     "packages/*": {
-      "project": ["src/**/*.ts"]
+      "project": [
+        "src/**/*.ts"
+      ]
     }
   },
   "ignoreDependencies": [
@@ -29,13 +31,82 @@
     "proxy-agent"
   ],
   "ignoreIssues": {
-    "src/components/ui/**": ["exports", "types"],
-    "src/components/home/pet-card.tsx": ["exports"],
-    "src/lib/benefits.ts": ["types"],
-    "src/lib/benefits/types.ts": ["exports", "types"],
-    "src/server/db/queries/planned.ts": ["exports"],
-    "src/server/sync/orchestrator.ts": ["exports", "types"],
-    "src/server/sync/otp-bridge.ts": ["exports"]
+    "src/components/ui/**": [
+      "exports",
+      "types"
+    ],
+    "src/components/home/pet-card.tsx": [
+      "exports"
+    ],
+    "src/lib/benefits.ts": [
+      "types"
+    ],
+    "src/lib/benefits/types.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/db/queries/planned.ts": [
+      "exports"
+    ],
+    "src/server/sync/orchestrator.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/sync/otp-bridge.ts": [
+      "exports"
+    ],
+    "src/components/layout/side-rail.tsx": [
+      "exports"
+    ],
+    "src/hooks/use-count-up.ts": [
+      "exports"
+    ],
+    "src/i18n/locales.ts": [
+      "exports",
+      "types"
+    ],
+    "src/lib/api-tokens.ts": [
+      "exports"
+    ],
+    "src/lib/webhooks.ts": [
+      "exports"
+    ],
+    "src/lib/withholding.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/companion/auth.ts": [
+      "exports"
+    ],
+    "src/server/documents/local-ocr.ts": [
+      "exports"
+    ],
+    "src/server/v3/auth/proxy-auth.ts": [
+      "exports"
+    ],
+    "src/lib/connector-contract.ts": [
+      "exports"
+    ],
+    "src/server/lib/mcp-write.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/db/queries/category-corrections.ts": [
+      "exports"
+    ],
+    "src/server/db/queries/receipts.ts": [
+      "exports"
+    ],
+    "src/lib/import/types.ts": [
+      "types"
+    ],
+    "src/lib/pip.ts": [
+      "types"
+    ]
   },
-  "ignoreBinaries": ["trivy", "ffmpeg"]
+  "ignoreBinaries": [
+    "trivy",
+    "ffmpeg"
+  ],
+  "ignore": []
 }

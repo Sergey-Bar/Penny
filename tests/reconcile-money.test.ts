@@ -139,11 +139,11 @@ describe("manual recurring vs auto-detection", () => {
   it("a series made by hand owns its charges, so they are not detected a second time", async () => {
     const { loadInsights } = await import("@/server/insights/data");
     const { createManualRecurring } = await import("@/server/insights/manual-recurring");
-    const spotify = () =>
-      loadInsights(ws, day(0)).series.filter(
+    const spotify = async () =>
+      (await loadInsights(ws, day(0))).series.filter(
         (s) => s.merchant.includes("ספוטיפיי") || s.merchant === "מוזיקה",
       );
-    expect(spotify()).toHaveLength(1); // auto-detected on its own
+    expect(await spotify()).toHaveLength(1); // auto-detected on its own
 
     const m = createManualRecurring(db, ws);
     const sid = m.create({ name: "מוזיקה", cadence: "monthly", startDate: day(-95) });
@@ -151,7 +151,7 @@ describe("manual recurring vs auto-detection", () => {
       .prepare("SELECT id FROM transactions WHERE workspace_id=? AND description='ספוטיפיי'")
       .all(ws) as { id: number }[])
       m.setAttached(sid, t.id, true);
-    expect(spotify().map((s) => [s.merchant, s.expectedAmount])).toEqual([["מוזיקה", 30]]);
+    expect((await spotify()).map((s) => [s.merchant, s.expectedAmount])).toEqual([["מוזיקה", 30]]);
     // Attaching another workspace's row is refused.
     expect(() => createManualRecurring(db, other).setAttached(sid, ids[0], true)).toThrow();
   });

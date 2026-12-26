@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Резервная пошлина — калькулятор · Penny</title>
-<meta name="description" content="Сколько мне должны за резервные дни? Резервная заработная плата по дням, базовый доход и надбавки, а также что уточнить у работодателя.">
+<title>Резервные выплаты — калькулятор · Penny</title>
+<meta name="description" content="Сколько мне причитается за дни резерва? Выплата по дням, разница с зарплатой и невыплаченная доплата работодателя перед страницей прав.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../../lang.js?v=3"></script>
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/calculators/reserve.html">
-<meta property="og:title" content="Резервная пошлина — калькулятор · Penny">
-<meta property="og:description" content="Сколько мне должны за резервные дни? Резервная заработная плата по дням, базовый доход и надбавки, а также что уточнить у работодателя.">
+<meta property="og:title" content="Резервные выплаты — калькулятор · Penny">
+<meta property="og:description" content="Сколько мне причитается за дни резерва? Выплата по дням, разница с зарплатой и невыплаченная доплата работодателя перед страницей прав.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/ru/calculators/reserve.html">
 <meta property="og:site_name" content="Penny">
@@ -18,10 +18,10 @@
 <meta property="og:locale:alternate" content="he_IL">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Резервная пошлина — калькулятор · Penny">
-<meta name="twitter:description" content="Сколько мне должны за резервные дни? Резервная заработная плата по дням, базовый доход и надбавки, а также что уточнить у работодателя.">
+<meta name="twitter:title" content="Резервные выплаты — калькулятор · Penny">
+<meta name="twitter:description" content="Сколько мне причитается за дни резерва? Выплата по дням, разница с зарплатой и невыплаченная доплата работодателя перед страницей прав.">
 <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Reserve duty","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/reserve.html","inLanguage":"en","description":"How much am I owed for reserve days? Reserve pay from days, base income and top-ups, and what to check with the employer.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Big decisions","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Reserve duty","item":"https://sergey-bar.github.io/Penny/en/calculators/reserve.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Reserve duty","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/reserve.html","inLanguage":"en","description":"How much am I owed for reserve days? Reserve entitlement by days, the wage gap and an employer top-up that has not been paid, ahead of the rights page.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Big decisions","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Reserve duty","item":"https://sergey-bar.github.io/Penny/en/calculators/reserve.html"}]}]}</script>
 <link rel="stylesheet" href="../../assets/site.bundle.css?v=e69a661c">
 <style>
 .calc-wrap{max-width:52rem;margin:0 auto;padding:clamp(22px,3.5vw,40px) 1rem 4rem}
@@ -114,17 +114,22 @@
     <span aria-current="page">Резервная пошлина</span>
   </nav>
   <h1>Резервная пошлина</h1>
-  <p class="calc-lead">Сколько мне должны за резервные дни? Резервная заработная плата по дням, базовый доход и надбавки, а также что уточнить у работодателя.</p>
+  <p class="calc-lead">Сколько мне причитается за дни резерва? Выплата по дням, разница с зарплатой и невыплаченная доплата работодателя перед страницей прав.</p>
   <p class="calc-note">Местный калькулятор. Ничто не покидает эту страницу, учетная запись не требуется и файлы не загружаются. Только оценка, а не финансовый совет.</p>
   <form class="calc-form" data-site-calculator="reserve" data-locale="ru">
         <label class="calc-field" for="f-days"><span>Резервные дни</span><input id="f-days" name="days" type="number" value="10" step="1" inputmode="decimal" data-site-field></label>
         <label class="calc-field" for="f-daily"><span>Ежедневная оплата</span><input id="f-daily" name="daily" type="number" value="500" step="10" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-salary"><span>Ежемесячная зарплата</span><input id="f-salary" name="salary" type="number" value="15000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-workDays"><span>Work days per month</span><input id="f-workDays" name="workDays" type="number" value="22" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-employerPaid"><span>Employer top-up paid</span><input id="f-employerPaid" name="employerPaid" type="number" value="0" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Примеры значений</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
     <p class="calc-primary"><span>Резервная заработная плата</span><strong data-site-primary="">₪5,000</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>в день</dt><dd data-site-out="perDay">₪500</dd></div>
+          <div class="calc-row"><dt>Wages for those days</dt><dd data-site-out="lostWages">₪6,818</dd></div>
+          <div class="calc-row"><dt>Gap vs wages</dt><dd data-site-out="gap">₪1,818</dd></div>
+          <div class="calc-row"><dt>Top-up not yet paid</dt><dd data-site-out="missing">₪1,818</dd></div>
         </dl>
   </div>
   <h2>Предположения</h2>
@@ -133,7 +138,7 @@
     <li>Все остается в вашем браузере: ничего не отправляется на сервер и файлы не загружаются.</li>
     <li>Приложение выполняет те же вычисления на ваших реальных данных с сохранением и историей.</li>
   </ul>
-  <p class="calc-note">Источники и проверенная дата: <a href="../docs-tax-and-benefits.html">Налоги и льготы</a> · 2026-12-13</p>
+  <p class="calc-note">Источники и проверенная дата: <a href="../docs-benefits.html">Преимущества</a> · <a href="../docs-tax-and-benefits.html">Налоги и льготы</a> · 2026-12-13</p>
   
   <p><a class="btn btn-primary" href="../install.html">Установить Penny</a></p>
   <aside class="calc-related" aria-label="Сопутствующие калькуляторы"><h2>Сопутствующие калькуляторы</h2><a href="./mortgage.html"><b>Ипотека</b><small>Каким будет ежемесячный платеж по ипотеке?</small></a><a href="./rent-buy.html"><b>Арендовать или купить</b><small>Купить дом или продолжать снимать?</small></a><a href="./leaseBuy.html"><b>Арендуйте или купите</b><small>Арендовать машину или купить?</small></a><a href="./severance.html"><b>Выходное пособие при смене места работы</b><small>Отозвать выходное пособие или оставить его в фонде?</small></a></aside>

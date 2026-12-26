@@ -294,7 +294,7 @@ describe("ReviewInbox", () => {
     });
     renderWithQuery(<ReviewInbox />);
 
-    expect(await screen.findByText("dataState.loading")).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: "dataState.loading" })).toBeInTheDocument();
   });
 
   it("restores a row and reports when approval fails", async () => {

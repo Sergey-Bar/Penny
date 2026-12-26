@@ -1,6 +1,7 @@
 // Import batches, pending files, profiles, receipts, sheet saves and import account helpers.
 
 import crypto from "node:crypto";
+import fs from "node:fs/promises";
 import path from "node:path";
 import {
   normalizeMerchant,
@@ -8,7 +9,10 @@ import {
   normalizeMerchantV2,
 } from "@penny/core/merchant-normalize";
 import { parseHousehold } from "@penny/core/household";
+import { isBankProvider } from "@penny/core/providers";
+import { applyRules } from "@penny/core/rules";
 import { inWorkspace, type SqlClient, type SqlValue } from "../client";
+import { listRules } from "./rules";
 
 const toNumber = (raw: unknown): number =>
   typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
@@ -202,6 +206,7 @@ export interface ImportTransactionInsert {
   categoryOrigin: string;
   merchantKey: string;
   tags: string[];
+  isExcluded?: boolean;
 }
 
 export interface SheetInsertRow {
@@ -317,8 +322,7 @@ const batchOf = (row: RawBatch): ImportBatch => ({
   workspaceId: toNumber(row.workspaceId),
   accountId: row.accountId == null ? null : toNumber(row.accountId),
   syncRunId: row.syncRunId == null ? null : toNumber(row.syncRunId),
-  legacySheetImportId:
-    row.legacySheetImportId == null ? null : toNumber(row.legacySheetImportId),
+  legacySheetImportId: row.legacySheetImportId == null ? null : toNumber(row.legacySheetImportId),
   groupId: row.groupId,
   chunkIndex: row.chunkIndex,
   origin: row.origin,
@@ -495,15 +499,7 @@ export async function finalizeBatch(
       `UPDATE import_batches
           SET added = $3, duplicates = $4, skipped = $5, errors = $6, status = $7, updated_at = now()
         WHERE workspace_id = $1 AND id = $2`,
-      [
-        workspaceId,
-        id,
-        counts.added,
-        counts.duplicates,
-        counts.skipped,
-        counts.errors,
-        status,
-      ],
+      [workspaceId, id, counts.added, counts.duplicates, counts.skipped, counts.errors, status],
     );
   });
 }
@@ -1107,14 +1103,7 @@ export async function listImportAccounts(
   });
 }
 
-const CARD_PROVIDERS = new Set([
-  "isracard",
-  "cal",
-  "max",
-  "amex",
-  "beyahadBishvilha",
-  "behatsdaa",
-]);
+const CARD_PROVIDERS = new Set(["isracard", "cal", "max", "amex", "beyahadBishvilha", "behatsdaa"]);
 const MANUAL_PROVIDERS = new Set(["cash", "manual"]);
 
 function accountKindForProvider(provider: string): "bank" | "card" | "other" {
@@ -1310,7 +1299,12 @@ export async function resolveImportAccount(
         [workspaceId, input.id],
       );
       return account
-        ? { account: accountOf(account), created: false, ambiguous: false, candidates: [accountOf(account)] }
+        ? {
+            account: accountOf(account),
+            created: false,
+            ambiguous: false,
+            candidates: [accountOf(account)],
+          }
         : null;
     }
     const provider = (input.provider ?? "").trim();
@@ -1322,7 +1316,12 @@ export async function resolveImportAccount(
     if (provider && number) {
       const exact = await accountsByNumber(tx, workspaceId, provider, number, currency);
       if (exact.length > 0)
-        return { account: exact[0], created: false, ambiguous: exact.length > 1, candidates: exact };
+        return {
+          account: exact[0],
+          created: false,
+          ambiguous: exact.length > 1,
+          candidates: exact,
+        };
     }
     if (number && crossProviderLookup) {
       const rows = currency
@@ -1340,7 +1339,8 @@ export async function resolveImportAccount(
           );
       const matches = rows.map(accountOf);
       const hinted = matches.filter(
-        (account) => (!kind || account.kind === kind) && (!provider || account.provider === provider),
+        (account) =>
+          (!kind || account.kind === kind) && (!provider || account.provider === provider),
       );
       if (hinted.length === 1)
         return { account: hinted[0], created: false, ambiguous: false, candidates: hinted };
@@ -1361,10 +1361,7 @@ export async function resolveImportAccount(
     if (label) {
       const normalizedAlias = normalizeAccountAlias(label);
       const params: SqlValue[] = [workspaceId, label, normalizedAlias];
-      const conditions = [
-        "a.workspace_id = $1",
-        "(a.label = $2 OR al.normalized_alias = $3)",
-      ];
+      const conditions = ["a.workspace_id = $1", "(a.label = $2 OR al.normalized_alias = $3)"];
       if (!crossProviderLookup && provider) {
         params.push(provider);
         conditions.push(`a.provider = $${params.length}`);
@@ -1404,7 +1401,10 @@ export async function resolveImportAccount(
         .map(accountOf)
         .map((account) => ({
           account,
-          score: Math.max(similarity(reference, account.label), similarity(reference, account.number)),
+          score: Math.max(
+            similarity(reference, account.label),
+            similarity(reference, account.number),
+          ),
         }))
         .filter(
           (candidate) =>
@@ -1495,10 +1495,18 @@ export async function mergeImportAccounts(
       source.number,
       `${source.provider} (${source.number})`,
     ]);
-    await audit(tx, workspaceId, "import.account.merge", "accounts", targetId, { sourceId }, {
+    await audit(
+      tx,
+      workspaceId,
+      "import.account.merge",
+      "accounts",
       targetId,
-      moved: movedResult.rowCount ?? 0,
-    });
+      { sourceId },
+      {
+        targetId,
+        moved: movedResult.rowCount ?? 0,
+      },
+    );
     return { ok: true, moved: movedResult.rowCount ?? 0 };
   });
 }
@@ -1530,9 +1538,7 @@ export async function getImportGlobalSetting(
   key: string,
 ): Promise<string | null> {
   return inWorkspace(client, workspaceId, async (tx) => {
-    const row = await tx.get<{ value: string }>("SELECT value FROM settings WHERE key = $1", [
-      key,
-    ]);
+    const row = await tx.get<{ value: string }>("SELECT value FROM settings WHERE key = $1", [key]);
     return row?.value ?? null;
   });
 }
@@ -1548,6 +1554,39 @@ export async function setImportGlobalSetting(
       `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, now())
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
       [key, value],
+    );
+  });
+}
+
+export async function hasImportWorkspaceSettingIn(
+  client: SqlClient,
+  workspaceId: string,
+  key: string,
+  values: string[],
+): Promise<boolean> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    if (values.length === 0) return false;
+    const row = await tx.get<{ found: number }>(
+      `SELECT 1 AS found FROM workspace_settings
+        WHERE key = $1 AND value = ANY($2::text[]) LIMIT 1`,
+      [key, values],
+    );
+    return Boolean(row);
+  });
+}
+
+export async function markImportSyncPostProcessing(
+  client: SqlClient,
+  workspaceId: string,
+  syncRunId: number,
+  status: "pending" | "running" | "completed" | "failed",
+  errorCode: string | null = null,
+): Promise<void> {
+  await inWorkspace(client, workspaceId, async (tx) => {
+    await tx.query(
+      `UPDATE sync_runs SET post_processing_status = $3, post_processing_error_code = $4
+        WHERE workspace_id = $1 AND id = $2`,
+      [workspaceId, syncRunId, status, errorCode],
     );
   });
 }
@@ -1858,10 +1897,11 @@ export async function insertImportTransaction(
          charged_amount, charged_currency, description, memo, type, status, identifier, installment_number,
          installment_total, category_id, category_source, provider, sync_run_id, dedup_hash, dedup_hash_legacy,
          dedup_sequence, kind, needs_review, business_share_pct, owner, origin, import_batch_id, import_row_index,
-         kind_source, memo_source, category_origin, merchant_key
+         kind_source, memo_source, category_origin, merchant_key, is_excluded
        ) VALUES (
          $1, $2, $3, $4::date, $5::date, $6, $7, $8, $9, $10, $11, $12, 'completed', $13, $14, $15,
-         $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33
+         $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33,
+         COALESCE($34::boolean, false)
        )
        ON CONFLICT (workspace_id, dedup_hash, dedup_sequence) DO NOTHING
        RETURNING id::text AS id`,
@@ -1899,6 +1939,7 @@ export async function insertImportTransaction(
         input.memoSource,
         input.categoryOrigin,
         input.merchantKey,
+        input.isExcluded === true,
       ],
     );
     if (!row) return null;
@@ -1948,22 +1989,20 @@ export async function upsertImportAccountBalance(
     const existing =
       input.accountId != null
         ? await tx.get<{
-            id: string;
             asOf: string | null;
             source: string | null;
             drift: string | null;
           }>(
-            `SELECT id::text AS id, as_of::text AS "asOf", source, drift::text AS drift
+            `SELECT as_of::text AS "asOf", source, drift::text AS drift
                FROM account_balances WHERE workspace_id = $1 AND account_id = $2`,
             [workspaceId, input.accountId],
           )
         : await tx.get<{
-            id: string;
             asOf: string | null;
             source: string | null;
             drift: string | null;
           }>(
-            `SELECT id::text AS id, as_of::text AS "asOf", source, drift::text AS drift
+            `SELECT as_of::text AS "asOf", source, drift::text AS drift
                FROM account_balances
               WHERE workspace_id = $1 AND provider = $2 AND account_number = $3 AND account_id IS NULL`,
             [workspaceId, input.provider, input.accountNumber],
@@ -1972,23 +2011,46 @@ export async function upsertImportAccountBalance(
       return false;
     }
     if (existing) {
-      await tx.query(
-        `UPDATE account_balances
-            SET provider = $2, account_number = $3, account_id = $4, balance = $5,
-                drift = $6, source = $7, as_of = $8::date, updated_at = now()
-          WHERE workspace_id = $1 AND id = $9`,
-        [
-          workspaceId,
-          input.provider,
-          input.accountNumber,
-          input.accountId,
-          input.balance,
-          input.drift === undefined ? (existing.drift == null ? null : toNumber(existing.drift)) : input.drift,
-          input.source,
-          input.asOf,
-          existing.id,
-        ],
-      );
+      const drift =
+        input.drift === undefined
+          ? existing.drift == null
+            ? null
+            : toNumber(existing.drift)
+          : input.drift;
+      if (input.accountId != null) {
+        await tx.query(
+          `UPDATE account_balances
+              SET provider = $3, account_number = $4, balance = $5,
+                  drift = $6, source = $7, as_of = $8::date, updated_at = now()
+            WHERE workspace_id = $1 AND account_id = $2`,
+          [
+            workspaceId,
+            input.accountId,
+            input.provider,
+            input.accountNumber,
+            input.balance,
+            drift,
+            input.source,
+            input.asOf,
+          ],
+        );
+      } else {
+        await tx.query(
+          `UPDATE account_balances
+              SET balance = $4, drift = $5, source = $6, as_of = $7::date, updated_at = now()
+            WHERE workspace_id = $1 AND provider = $2 AND account_number = $3
+              AND account_id IS NULL`,
+          [
+            workspaceId,
+            input.provider,
+            input.accountNumber,
+            input.balance,
+            drift,
+            input.source,
+            input.asOf,
+          ],
+        );
+      }
       return true;
     }
     await tx.query(
@@ -2018,7 +2080,12 @@ function dataDirPath(): string {
 }
 
 export function receiptPathFor(workspaceId: number | string, receipt: Receipt): string | null {
-  const folder = path.resolve(dataDirPath(), "receipts", String(workspaceId), String(receipt.transactionId));
+  const folder = path.resolve(
+    dataDirPath(),
+    "receipts",
+    String(workspaceId),
+    String(receipt.transactionId),
+  );
   const file = path.resolve(folder, receipt.fileName);
   if (!file.startsWith(folder + path.sep)) return null;
   return file;
@@ -2063,10 +2130,10 @@ async function cleanDependenciesIn(
       size: row.size,
       uploadedAt: row.uploadedAt,
     };
-    await tx.query(
-      "DELETE FROM transaction_receipts WHERE workspace_id = $1 AND id = $2",
-      [workspaceId, receipt.id],
-    );
+    await tx.query("DELETE FROM transaction_receipts WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      receipt.id,
+    ]);
     const file = receiptPathFor(workspaceId, receipt);
     if (file) await queueFileCleanupIn(tx, file);
   }
@@ -2153,15 +2220,7 @@ async function restoreBatchBalanceIn(
       `INSERT INTO account_balances
          (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7::date, now())`,
-      [
-        workspaceId,
-        accountRow.provider,
-        accountRow.number,
-        balance,
-        batch.accountId,
-        source,
-        asOf,
-      ],
+      [workspaceId, accountRow.provider, accountRow.number, balance, batch.accountId, source, asOf],
     );
   };
   if (!current) {
@@ -2283,9 +2342,17 @@ export async function deleteImportBatch(
         ? "A newer synced balance was kept; the imported rows were still undone."
         : null,
     };
-    await audit(tx, workspaceId, "import.batch.undo", "import_batches", batchId, {
-      status: batch.status,
-    }, result);
+    await audit(
+      tx,
+      workspaceId,
+      "import.batch.undo",
+      "import_batches",
+      batchId,
+      {
+        status: batch.status,
+      },
+      result,
+    );
     return result;
   });
 }
@@ -2358,6 +2425,42 @@ export async function failPendingFileCleanup(
     );
     void error;
   });
+}
+
+/** Deletes queued receipt files inside data/receipts and retries failed unlinks later. */
+export async function processPendingFileCleanup(
+  client: SqlClient,
+  workspaceId: string,
+  limit = 200,
+): Promise<number> {
+  const pending = await listPendingFileCleanup(client, workspaceId, limit);
+  if (pending.length === 0) return 0;
+  const receiptsRoot = path.resolve(dataDirPath(), "receipts");
+  let removed = 0;
+  for (const item of pending) {
+    const target = path.resolve(item.path);
+    if (!target.startsWith(receiptsRoot + path.sep)) {
+      await deletePendingFileCleanup(client, workspaceId, item.id);
+      continue;
+    }
+    try {
+      await fs.unlink(target);
+      await deletePendingFileCleanup(client, workspaceId, item.id);
+      removed += 1;
+    } catch (error) {
+      if ((error as { code?: string }).code === "ENOENT") {
+        await deletePendingFileCleanup(client, workspaceId, item.id);
+        continue;
+      }
+      await failPendingFileCleanup(
+        client,
+        workspaceId,
+        item.id,
+        error instanceof Error ? error.message.slice(0, 200) : "unlink failed",
+      ).catch(() => {});
+    }
+  }
+  return removed;
 }
 
 const RECEIPT_COLUMNS = `id::text AS id, transaction_id::text AS "transactionId",
@@ -2483,10 +2586,18 @@ export async function deleteReceipt(
     ]);
     const file = receiptPathFor(workspaceId, receipt);
     if (file) await queueFileCleanupIn(tx, file);
-    await audit(tx, workspaceId, "receipt.delete", "transaction_receipts", id, {
-      transactionId: receipt.transactionId,
-      originalName: receipt.originalName,
-    }, null);
+    await audit(
+      tx,
+      workspaceId,
+      "receipt.delete",
+      "transaction_receipts",
+      id,
+      {
+        transactionId: receipt.transactionId,
+        originalName: receipt.originalName,
+      },
+      null,
+    );
     return true;
   });
 }
@@ -2522,6 +2633,26 @@ export async function listImportSheetTags(
       [workspaceId],
     );
     return rows.map((row) => row.tag);
+  });
+}
+
+export async function listImportSheetCategories(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<{ id: number; name: string; kind: string; color: string | null }[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{
+      id: string;
+      name: string;
+      kind: string;
+      color: string | null;
+    }>(
+      `SELECT id::text AS id, name, kind, color FROM categories
+        WHERE workspace_id = $1 AND id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL)
+        ORDER BY kind, name`,
+      [workspaceId],
+    );
+    return rows.map((row) => ({ ...row, id: toNumber(row.id) }));
   });
 }
 
@@ -2638,16 +2769,7 @@ export async function insertSheetRows(
       const legacyHash = crypto
         .createHash("sha256")
         .update(
-          [
-            account,
-            row.date,
-            String(signed),
-            "ILS",
-            row.description,
-            "",
-            "",
-            "",
-          ]
+          [account, row.date, String(signed), "ILS", row.description, "", "", ""]
             .map((part) => part.replace(/[\\|]/g, "\\$&"))
             .join("|"),
         )
@@ -2780,7 +2902,7 @@ export async function deleteSheetImport(
     );
     if (!row) return 0;
     const idRows = await tx.all<{ transactionId: string }>(
-      "SELECT transaction_id::text AS \"transactionId\" FROM sheet_import_rows WHERE sheet_import_id = $1",
+      'SELECT transaction_id::text AS "transactionId" FROM sheet_import_rows WHERE sheet_import_id = $1',
       [importId],
     );
     const ids = idRows.map((r) => toNumber(r.transactionId));
@@ -2914,17 +3036,17 @@ export async function hasImportCardCoverage(
          JOIN accounts a ON a.id = t.account_id
          JOIN transactions bill ON bill.id = $1
         WHERE t.workspace_id = $2 AND t.id <> $1 AND a.kind = 'card'
-          AND ($4::date - t.date) BETWEEN 0 AND 45
+          AND ($3::date - t.date) BETWEEN 0 AND 45
           AND (
             t.linked_txn_id = $1 OR t.transfer_pair_id = $1
             OR (
-              abs(abs(t.charged_amount) - $5) <= $6
+              abs(abs(t.charged_amount) - $4) <= $5
               AND COALESCE(t.charged_currency, t.original_currency)
                 = COALESCE(bill.charged_currency, bill.original_currency)
             )
           )
         LIMIT 1`,
-      [input.id, workspaceId, input.id, input.date, Math.abs(input.amount), tolerance],
+      [input.id, workspaceId, input.date, Math.abs(input.amount), tolerance],
     );
     if (single) return true;
     const charges = await tx.all<{ accountId: string; amount: string }>(
@@ -2936,9 +3058,9 @@ export async function hasImportCardCoverage(
           AND t.status = 'completed' AND t.charged_amount < 0 AND NOT t.is_excluded
           AND COALESCE(t.charged_currency, t.original_currency)
             = COALESCE(bill.charged_currency, bill.original_currency)
-          AND ($4::date - t.date) BETWEEN 0 AND 45
+          AND ($3::date - t.date) BETWEEN 0 AND 45
         ORDER BY t.account_id, t.date, t.id`,
-      [input.id, workspaceId, input.id, input.date],
+      [input.id, workspaceId, input.date],
     );
     const target = Math.abs(input.amount);
     let accountId: number | null = null;
@@ -3022,5 +3144,886 @@ export async function updateImportReclassifiedRow(
         WHERE workspace_id = $1 AND id = $2`,
       [workspaceId, id, input.kind, input.kindSource, input.needsReview, input.clearCategory],
     );
+  });
+}
+
+export async function cleanDependenciesForTransactions(
+  client: SqlClient,
+  workspaceId: string,
+  ids: number[],
+): Promise<void> {
+  await inWorkspace(client, workspaceId, async (tx) => {
+    await cleanDependenciesIn(tx, workspaceId, ids);
+  });
+}
+
+export async function applyImportCategorization(
+  client: SqlClient,
+  workspaceId: string,
+  changes: {
+    id: number;
+    categoryId: number;
+    origin: string;
+    confidence: number;
+    reasons: unknown;
+    needsReview: boolean;
+  }[],
+  learnedKeys: string[] = [],
+): Promise<number> {
+  if (changes.length === 0) return 0;
+  return inWorkspace(client, workspaceId, async (tx) => {
+    let applied = 0;
+    for (const change of changes) {
+      const result = await tx.query(
+        `UPDATE transactions
+            SET category_id = $3, category_source = 'ai', ai_confidence = NULL,
+                category_origin = $4, category_confidence = $5,
+                category_reasons_json = $6::jsonb, needs_review = $7,
+                updated_at = now(), version = version + 1
+          WHERE workspace_id = $1 AND id = $2
+            AND (category_source IS DISTINCT FROM 'user')
+            AND EXISTS (SELECT 1 FROM categories c WHERE c.id = $3 AND c.workspace_id = $1)`,
+        [
+          workspaceId,
+          change.id,
+          change.categoryId,
+          change.origin,
+          change.confidence,
+          change.reasons == null ? null : JSON.stringify(change.reasons),
+          change.needsReview,
+        ],
+      );
+      if ((result.rowCount ?? 0) > 0) applied++;
+    }
+    for (const key of learnedKeys) {
+      await tx.query(
+        "UPDATE merchant_categories SET hit_count = hit_count + 1, updated_at = now() WHERE workspace_id = $1 AND merchant_key = $2",
+        [workspaceId, key],
+      );
+    }
+    return applied;
+  });
+}
+
+export async function listImportCategoryNamesByIds(
+  client: SqlClient,
+  workspaceId: string,
+  ids: number[],
+): Promise<Map<number, string>> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const out = new Map<number, string>();
+    const unique = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))];
+    if (unique.length === 0) return out;
+    const rows = await tx.all<{ id: string; name: string }>(
+      "SELECT id::text AS id, name FROM categories WHERE workspace_id = $1 AND id = ANY($2::bigint[])",
+      [workspaceId, unique],
+    );
+    for (const row of rows) out.set(toNumber(row.id), row.name);
+    return out;
+  });
+}
+
+export async function listImportStatementAccounts(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<
+  { accountNumber: string; label: string | null; provider: string; currency: string | null }[]
+> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{
+      accountNumber: string;
+      label: string | null;
+      provider: string;
+      currency: string | null;
+    }>(
+      `SELECT t.account_number AS "accountNumber", MAX(bc.label) AS label,
+              MAX(t.provider) AS provider, MAX(a.currency) AS currency
+         FROM transactions t
+         LEFT JOIN bank_credentials bc ON bc.id = t.credential_id
+         LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
+        WHERE t.workspace_id = $1 AND t.provider NOT IN ('cash', 'manual')
+        GROUP BY t.account_number ORDER BY t.account_number`,
+      [workspaceId],
+    );
+    return rows;
+  });
+}
+
+export async function listImportWorkspaces(
+  client: SqlClient,
+  workspaceId: string,
+  options: { includeDemo?: boolean } = {},
+): Promise<{ id: number; name: string; isDemo: boolean }[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{ id: string; name: string; isDemo: boolean }>(
+      options.includeDemo === false
+        ? "SELECT id::text AS id, name, is_demo AS \"isDemo\" FROM workspaces WHERE is_demo = false ORDER BY id"
+        : "SELECT id::text AS id, name, is_demo AS \"isDemo\" FROM workspaces ORDER BY id",
+    );
+    return rows.map((row) => ({
+      id: toNumber(row.id),
+      name: row.name,
+      isDemo: row.isDemo === true,
+    }));
+  });
+}
+
+function fileDedupHash(fields: {
+  accountNumber: string;
+  date: string;
+  originalAmount: number;
+  originalCurrency: string;
+  description: string;
+  accountIdentity?: string | null;
+}): string {
+  const parts = [
+    fields.accountNumber,
+    fields.date,
+    String(fields.originalAmount),
+    fields.originalCurrency,
+    fields.description,
+    "",
+    "",
+    "",
+  ];
+  if (fields.accountIdentity != null) parts.push(fields.accountIdentity);
+  return crypto
+    .createHash("sha256")
+    .update(
+      parts.map((part) => part.replace(/[\\|]/g, "\\$&")).join("|"),
+    )
+    .digest("hex");
+}
+
+export async function storedForImport(
+  client: SqlClient,
+  workspaceId: string,
+  input: {
+    account: string;
+    from: string;
+    to: string;
+    source?: "bank" | "card";
+    currency?: string;
+  },
+): Promise<{ date: string; amount: number; description: string }[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const currency = (input.currency ?? "ILS").toUpperCase();
+    if (input.source != null) {
+      let resolved = await resolveImportAccount(tx, workspaceId, {
+        provider: "file",
+        kind: input.source,
+        number: input.account,
+        label: input.account,
+        currency,
+        create: false,
+      });
+      if (resolved && resolved.account.kind !== input.source) resolved = null;
+      if (resolved?.ambiguous) return [];
+      if (resolved) {
+        const { id, number } = resolved.account;
+        const candidates = await storedImportCandidates(tx, workspaceId, id, number, input.from, input.to);
+        return candidates.map(({ date, signedAmount: amount, description }) => ({
+          date,
+          amount,
+          description,
+        }));
+      }
+    }
+    const rows = await tx.all<{ date: string; amount: string; description: string }>(
+      `SELECT to_char(date, 'YYYY-MM-DD') AS date, charged_amount::text AS amount, description
+         FROM transactions
+        WHERE workspace_id = $1 AND account_number = $2
+          AND date BETWEEN $3::date - 1 AND $4::date + 1
+          ${input.source == null ? "" : "AND account_id IS NULL AND provider = 'file'"}
+        ORDER BY date, id`,
+      [workspaceId, input.account, input.from, input.to],
+    );
+    return rows.map((row) => ({
+      date: row.date,
+      amount: toNumber(row.amount),
+      description: row.description,
+    }));
+  });
+}
+
+export interface FileImportRow {
+  date: string;
+  description: string;
+  amount: number;
+  seq: number;
+  possibleDuplicate?: boolean;
+}
+
+export async function insertFileImport(
+  client: SqlClient,
+  workspaceId: string,
+  input: {
+    account: string;
+    rows: FileImportRow[];
+    source?: "bank" | "card";
+    fileName?: string | null;
+    currency?: string;
+    kindFor: (description: string, amount: number, cardExplainsBill: boolean) => string;
+  },
+): Promise<{ batchId: number; added: number }> {
+  const source = input.source ?? "bank";
+  const currency = input.currency ?? "ILS";
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const run = await tx.get<{ id: string }>(
+      `INSERT INTO sync_runs (workspace_id, provider, started_at, completed_at, status, scrape_from_date, file_name)
+       VALUES ($1, 'file', '1970-01-01', '1970-01-01', 'completed', '1970-01-01', $2)
+       RETURNING id::text AS id`,
+      [workspaceId, input.fileName ?? null],
+    );
+    const runId = toNumber(run?.id ?? 0);
+    let resolved = await resolveImportAccount(tx, workspaceId, {
+      provider: "file",
+      kind: source,
+      number: input.account,
+      label: input.account,
+      currency,
+      create: true,
+    });
+    if (resolved && resolved.account.kind !== source) resolved = null;
+    const resolvedAccount = resolved?.ambiguous ? null : (resolved?.account ?? null);
+    const accountId = resolvedAccount?.id ?? null;
+    const accountCurrency = (currency || resolvedAccount?.currency || "ILS").toUpperCase();
+    let unlinkedProvider: string | null = null;
+    if (resolvedAccount) {
+      const matches = await tx.all<{ id: string }>(
+        "SELECT id::text AS id FROM accounts WHERE workspace_id = $1 AND provider = $2 AND number = $3 ORDER BY id",
+        [workspaceId, resolvedAccount.provider, resolvedAccount.number],
+      );
+      if (matches.length === 1 && toNumber(matches[0].id) === accountId) {
+        unlinkedProvider = resolvedAccount.provider;
+      }
+    }
+    const cardExplainsBill = Boolean(
+      await tx.get<{ found: number }>(
+        `SELECT 1 AS found FROM bank_credentials
+          WHERE workspace_id = $1 AND provider = ANY($2::text[]) LIMIT 1`,
+        [workspaceId, [...CARD_PROVIDERS]],
+      ),
+    );
+    const existingByHash = new Map<string, number>();
+    const zeroBased = new Set(
+      input.rows
+        .filter((row) => row.seq === 0)
+        .map((row) => JSON.stringify([row.date, row.amount, row.description])),
+    );
+    let added = 0;
+    for (const row of input.rows) {
+      const fields = {
+        accountNumber: resolvedAccount?.number ?? input.account,
+        date: row.date,
+        originalAmount: row.amount,
+        originalCurrency: accountCurrency,
+        description: row.description,
+      };
+      const legacyHash = fileDedupHash(fields);
+      const hash = resolvedAccount
+        ? fileDedupHash({
+            ...fields,
+            accountIdentity: `${resolvedAccount.id}:${resolvedAccount.provider}`,
+          })
+        : legacyHash;
+      const sequence = zeroBased.has(JSON.stringify([row.date, row.amount, row.description]))
+        ? row.seq
+        : row.seq - 1;
+      if (resolvedAccount) {
+        let count = existingByHash.get(hash);
+        if (count == null) {
+          const found = await tx.get<{ count: string }>(
+            `SELECT COUNT(*)::text AS count FROM transactions
+              WHERE workspace_id = $1 AND dedup_hash IN ($2, $3)
+                AND (account_id = $4 OR (account_id IS NULL AND account_number = $5 AND provider = $6))`,
+            [
+              workspaceId,
+              legacyHash,
+              hash,
+              accountId,
+              resolvedAccount.number,
+              unlinkedProvider,
+            ],
+          );
+          count = toNumber(found?.count ?? 0);
+          existingByHash.set(hash, count);
+        }
+        if (sequence < count) continue;
+      }
+      const kind = input.kindFor(row.description, row.amount, cardExplainsBill);
+      const needsReview = row.possibleDuplicate === true || accountCurrency !== "ILS";
+      const inserted = await tx.get<{ id: string }>(
+        `INSERT INTO transactions (
+           workspace_id, account_number, account_id, date, processed_date, original_amount, original_currency,
+           charged_amount, charged_currency, description, type, status, provider, sync_run_id, dedup_hash,
+           dedup_sequence, kind, needs_review, origin, kind_source, memo_source, merchant_key
+         ) VALUES (
+           $1, $2, $3, $4::date, $4::date, $5, $6, $5, $6, $7, 'normal', 'completed', 'file', $8, $9,
+           $10, $11, $12, 'file', 'default', 'file', $13
+         )
+         ON CONFLICT (workspace_id, dedup_hash, dedup_sequence) DO NOTHING
+         RETURNING id::text AS id`,
+        [
+          workspaceId,
+          resolvedAccount?.number ?? input.account,
+          accountId,
+          row.date,
+          row.amount,
+          accountCurrency,
+          row.description,
+          runId,
+          hash,
+          resolvedAccount ? sequence : row.seq,
+          kind,
+          needsReview,
+          normalizeMerchant(row.description),
+        ],
+      );
+      if (inserted) added++;
+    }
+    return { batchId: runId, added };
+  });
+}
+
+export async function countBatchCategories(
+  client: SqlClient,
+  workspaceId: string,
+  batchId: number,
+): Promise<{ categorized: number; total: number }> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ total: string; categorized: string | null }>(
+      `SELECT COUNT(*)::text AS total,
+              SUM(CASE WHEN category_id IS NOT NULL THEN 1 ELSE 0 END)::text AS categorized
+         FROM transactions WHERE workspace_id = $1 AND sync_run_id = $2 AND provider = 'file'`,
+      [workspaceId, batchId],
+    );
+    return {
+      total: toNumber(row?.total ?? 0),
+      categorized: toNumber(row?.categorized ?? 0),
+    };
+  });
+}
+
+export async function flagBatchForReview(
+  client: SqlClient,
+  workspaceId: string,
+  batchId: number,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE transactions SET needs_review = true, updated_at = now(), version = version + 1
+        WHERE workspace_id = $1 AND sync_run_id = $2 AND provider = 'file'
+          AND needs_review = false AND category_id IS NULL AND kind <> 'transfer'`,
+      [workspaceId, batchId],
+    );
+    return result.rowCount ?? 0;
+  });
+}
+
+export async function deleteFileImport(
+  client: SqlClient,
+  workspaceId: string,
+  batchId: number,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const ids = (
+      await tx.all<{ id: string }>(
+        "SELECT id::text AS id FROM transactions WHERE workspace_id = $1 AND sync_run_id = $2 AND provider = 'file'",
+        [workspaceId, batchId],
+      )
+    ).map((row) => toNumber(row.id));
+    const keys = await tx.all<{ key: string }>(
+      `SELECT DISTINCT merchant_key AS key FROM transactions
+        WHERE workspace_id = $1 AND sync_run_id = $2 AND provider = 'file' AND merchant_key IS NOT NULL`,
+      [workspaceId, batchId],
+    );
+    for (const { key } of keys) {
+      const stillUsed = await tx.get<{ found: number }>(
+        `SELECT 1 AS found FROM transactions
+          WHERE workspace_id = $1 AND merchant_key = $2 AND deleted_at IS NULL
+            AND NOT (sync_run_id = $3 AND provider = 'file') LIMIT 1`,
+        [workspaceId, key, batchId],
+      );
+      if (stillUsed) continue;
+      await tx.query(
+        "DELETE FROM merchant_categories WHERE workspace_id = $1 AND merchant_key = $2",
+        [workspaceId, key],
+      );
+    }
+    await cleanDependenciesIn(tx, workspaceId, ids);
+    let count = 0;
+    for (let index = 0; index < ids.length; index += 5000) {
+      const chunk = ids.slice(index, index + 5000);
+      const result = await tx.query(
+        "DELETE FROM transactions WHERE workspace_id = $1 AND id = ANY($2::bigint[])",
+        [workspaceId, chunk],
+      );
+      count += result.rowCount ?? 0;
+    }
+    await tx.query(
+      "DELETE FROM sync_runs WHERE workspace_id = $1 AND id = $2 AND provider = 'file'",
+      [workspaceId, batchId],
+    );
+    return count;
+  });
+}
+
+export async function listFileImports(
+  client: SqlClient,
+  workspaceId: string,
+  limit = 50,
+): Promise<
+  {
+    id: number;
+    ref: string;
+    undoRef: string;
+    createdAt: string;
+    fileName: string | null;
+    account: string;
+    rows: number;
+  }[]
+> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{
+      id: string;
+      ref: string;
+      undoRef: string;
+      createdAt: string;
+      fileName: string | null;
+      account: string;
+      rows: string;
+    }>(
+      `SELECT r.id::text AS id, 'sync-' || r.id::text AS ref, 'sync-' || r.id::text AS "undoRef",
+              to_char(r.created_at, 'YYYY-MM-DD HH24:MI:SS') AS "createdAt",
+              r.file_name AS "fileName", MIN(t.account_number) AS account, COUNT(t.id)::text AS rows
+         FROM sync_runs r
+         JOIN transactions t ON t.sync_run_id = r.id AND t.provider = 'file' AND t.workspace_id = r.workspace_id
+        WHERE r.workspace_id = $1 AND r.provider = 'file'
+        GROUP BY r.id ORDER BY r.id DESC LIMIT $2`,
+      [workspaceId, limit],
+    );
+    return rows.map((row) => ({
+      id: toNumber(row.id),
+      ref: row.ref,
+      undoRef: row.undoRef,
+      createdAt: row.createdAt,
+      fileName: row.fileName,
+      account: row.account,
+      rows: toNumber(row.rows),
+    }));
+  });
+}
+
+export async function applyMerchantRulesToSyncRun(
+  client: SqlClient,
+  workspaceId: string,
+  syncRunId: number,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE transactions
+          SET is_excluded = true, updated_at = now()
+        WHERE workspace_id = $1 AND sync_run_id = $2 AND is_excluded = false
+          AND EXISTS (
+            SELECT 1 FROM excluded_merchants em
+             WHERE em.workspace_id = transactions.workspace_id
+               AND em.provider = transactions.provider
+               AND em.merchant_key = COALESCE(transactions.merchant_key, transactions.description)
+          )`,
+      [workspaceId, syncRunId],
+    );
+    return result.rowCount ?? 0;
+  });
+}
+
+function cleanTag(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const tag = raw.trim().replace(/\s+/g, " ");
+  return tag && tag.length <= 40 ? tag : null;
+}
+
+export async function applyRulesToSyncRun(
+  client: SqlClient,
+  workspaceId: string,
+  syncRunId: number,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rules = await listRules(tx, workspaceId);
+    if (rules.length === 0) return 0;
+    const setting = await tx.get<{ value: string }>(
+      "SELECT value FROM workspace_settings WHERE workspace_id = $1 AND key = 'categorization_mode'",
+      [workspaceId],
+    );
+    const reviewMode = setting?.value === "review";
+    const rows = await tx.all<{
+      id: string;
+      description: string;
+      chargedAmount: string;
+      accountNumber: string;
+      categoryId: string | null;
+      kind: string | null;
+    }>(
+      `SELECT id::text AS id, description, charged_amount::text AS "chargedAmount",
+              account_number AS "accountNumber", category_id::text AS "categoryId", kind
+         FROM transactions
+        WHERE workspace_id = $1 AND sync_run_id = $2 AND COALESCE(category_source, '') <> 'user'`,
+      [workspaceId, syncRunId],
+    );
+    let changed = 0;
+    for (const row of rows) {
+      const hit = applyRules(
+        {
+          description: row.description,
+          chargedAmount: toNumber(row.chargedAmount),
+          accountNumber: row.accountNumber,
+        },
+        rules,
+      );
+      if (!hit) continue;
+      const sets: string[] = [];
+      const values: SqlValue[] = [workspaceId, toNumber(row.id)];
+      const bind = (value: SqlValue): string => {
+        values.push(value);
+        return `$${values.length}`;
+      };
+      if (hit.categoryId != null) {
+        sets.push(`category_id = ${bind(hit.categoryId)}`);
+        sets.push("category_source = 'user'", "category_origin = 'rule'");
+        sets.push(`needs_review = ${bind(reviewMode)}`);
+      }
+      if (hit.kind != null) sets.push(`kind = ${bind(hit.kind)}`);
+      if (hit.owner !== undefined) sets.push(`owner = ${bind(hit.owner)}`);
+      if (hit.businessPct !== undefined) sets.push(`business_share_pct = ${bind(hit.businessPct)}`);
+      if (hit.note !== undefined) {
+        sets.push(`memo = ${bind(hit.note)}`, "memo_source = 'user'");
+      }
+      if (hit.payeeName !== undefined) {
+        sets.push(`description = ${bind(hit.payeeName)}`, "description_source = 'user'");
+      }
+      if (hit.excludeFromReports !== undefined) {
+        sets.push(`is_excluded = ${bind(hit.excludeFromReports === true)}`);
+      }
+      if (sets.length > 0) {
+        sets.push("updated_at = now()");
+        await tx.query(
+          `UPDATE transactions SET ${sets.join(", ")} WHERE workspace_id = $1 AND id = $2`,
+          values,
+        );
+      }
+      for (const tag of hit.removeTags ?? []) {
+        const clean = cleanTag(tag);
+        if (!clean) continue;
+        await tx.query(
+          "DELETE FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2 AND tag = $3",
+          [workspaceId, toNumber(row.id), clean],
+        );
+      }
+      for (const tag of hit.addTags ?? []) {
+        const clean = cleanTag(tag);
+        if (!clean) continue;
+        await tx.query(
+          `INSERT INTO transaction_tags (workspace_id, transaction_id, tag)
+           VALUES ($1, $2, $3) ON CONFLICT (transaction_id, tag) DO NOTHING`,
+          [workspaceId, toNumber(row.id), clean],
+        );
+      }
+      changed++;
+    }
+    return changed;
+  });
+}
+
+const REFUND_WINDOW_DAYS = 60;
+const TRANSFER_WINDOW_DAYS = 3;
+const LOAN_TEXT = /\u05d4\u05dc\u05d5\u05d5\u05d0\u05d4|\u05d4\u05dc\u05d5\u05d5\u05d0\u05ea|\bloan\b/i;
+const SALARY_RENT_TEXT =
+  /\u05de\u05e9\u05db\u05d5\u05e8\u05ea|\u05e9\u05db\u05e8\s*\u05e2\u05d1\u05d5\u05d3\u05d4|\u05e9\u05db\u05e8\s*\u05d7\u05d5\u05d3\u05e9|\u05e9\u05db\u05e8\s*\u05d3\u05d9\u05e8\u05d4|\u05e9\u05db\u05d9\u05e8\u05d5\u05ea|rent|salary|payroll|wage|\u05e7\u05e6\u05d1\u05ea\s*\u05e4\u05e0\u05e1\u05d9\u05d4|\u05e7\u05e6\u05d1\u05ea\s*\u05d6\u05e7\u05e0\u05d4|\u05e7\u05e6\u05d1\u05ea\s*\u05d9\u05dc\u05d3\u05d9\u05dd|pension|allowance/i;
+const TRANSFER_TEXT =
+  /\u05d4\u05e2\u05d1\u05e8[\u05d4\u05ea]?|\u05d1\u05d9\u05df\s*\u05d7\u05e9\u05d1\u05d5\u05e0\u05d5\u05ea|\u05de\u05e2\u05d1\u05e8\s*\u05db\u05e1\u05e4\u05d9\u05dd|transfer|internal\s*transfer|\u05d4\u05e4\u05e7\u05d3\u05d4|\u05de\u05e9\u05d9\u05db\u05d4|bit\b|paybox/i;
+
+const amountTolerance = (amount: number) => Math.max(0.05, Math.abs(amount) * 0.005);
+
+function dayNumber(date: string): number {
+  const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
+function daysBetween(from: string, to: string): number {
+  return dayNumber(to) - dayNumber(from);
+}
+
+function addDays(date: string, days: number): string {
+  const value = new Date((dayNumber(date) + days) * 86_400_000);
+  return value.toISOString().slice(0, 10);
+}
+
+function flowMerchantScore(a: string, b: string): number {
+  const left = normalizeMerchant(a);
+  const right = normalizeMerchant(b);
+  if (!left || !right) return 0;
+  if (left === right) return 2;
+  if (left.includes(right) || right.includes(left)) return 1;
+  return 0;
+}
+
+interface FlowRow {
+  id: number;
+  account: string;
+  provider: string;
+  date: string;
+  amount: number;
+  kind: string;
+  description: string;
+  flowType: string;
+  categoryId: number | null;
+  linkedTxnId: number | null;
+  transferPairId: number | null;
+}
+
+export interface FlowReconcileResult {
+  transfersPaired: number;
+  refundsLinked: number;
+  loansLinked: number;
+}
+
+const flowSnapshot = (row: FlowRow) => ({
+  id: row.id,
+  kind: row.kind,
+  flow_type: row.flowType,
+  linked_txn_id: row.linkedTxnId,
+  transfer_pair_id: row.transferPairId,
+  category_id: row.categoryId,
+});
+
+export async function reconcileImportFlows(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<FlowReconcileResult> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rawRows = await tx.all<{
+      id: string;
+      account: string;
+      provider: string;
+      date: string;
+      amount: string;
+      kind: string;
+      description: string;
+      flowType: string;
+      categoryId: string | null;
+      linkedTxnId: string | null;
+      transferPairId: string | null;
+    }>(
+      `SELECT id::text AS id, account_number AS account, provider, to_char(date, 'YYYY-MM-DD') AS date,
+              charged_amount::text AS amount, kind, description, flow_type AS "flowType",
+              category_id::text AS "categoryId", linked_txn_id::text AS "linkedTxnId",
+              transfer_pair_id::text AS "transferPairId"
+         FROM transactions
+        WHERE workspace_id = $1 AND status = 'completed' AND charged_amount <> 0 AND pairing_locked = false
+        ORDER BY date, id`,
+      [workspaceId],
+    );
+    const rows: FlowRow[] = rawRows.map((row) => ({
+      id: toNumber(row.id),
+      account: row.account,
+      provider: row.provider,
+      date: row.date,
+      amount: toNumber(row.amount),
+      kind: row.kind,
+      description: row.description,
+      flowType: row.flowType,
+      categoryId: row.categoryId == null ? null : toNumber(row.categoryId),
+      linkedTxnId: row.linkedTxnId == null ? null : toNumber(row.linkedTxnId),
+      transferPairId: row.transferPairId == null ? null : toNumber(row.transferPairId),
+    }));
+    const result: FlowReconcileResult = { transfersPaired: 0, refundsLinked: 0, loansLinked: 0 };
+    const setFlow = async (
+      flowType: string,
+      linkedTxnId: number | null,
+      id: number,
+    ): Promise<void> => {
+      await tx.query(
+        `UPDATE transactions SET flow_type = $3, linked_txn_id = $4, updated_at = now(), version = version + 1
+          WHERE id = $1 AND workspace_id = $2`,
+        [id, workspaceId, flowType, linkedTxnId],
+      );
+    };
+    const linkTransfer = async (pairId: number, id: number): Promise<void> => {
+      await tx.query(
+        `UPDATE transactions SET flow_type = 'transfer_internal', kind = 'transfer',
+                transfer_pair_id = $3, updated_at = now(), version = version + 1
+          WHERE id = $1 AND workspace_id = $2`,
+        [id, workspaceId, pairId],
+      );
+    };
+    const recordMatch = async (
+      kind: string,
+      primaryTxnId: number,
+      otherTxnId: number | null,
+      before: unknown[],
+    ): Promise<void> => {
+      await tx.query(
+        `INSERT INTO flow_matches (workspace_id, kind, primary_txn_id, other_txn_id, before_json)
+         VALUES ($1, $2, $3, $4, $5::jsonb)`,
+        [workspaceId, kind, primaryTxnId, otherTxnId, JSON.stringify(before)],
+      );
+    };
+    const markReview = async (id: number): Promise<void> => {
+      await tx.query(
+        `UPDATE transactions SET needs_review = true, updated_at = now(), version = version + 1
+          WHERE id = $1 AND workspace_id = $2`,
+        [id, workspaceId],
+      );
+    };
+
+    const drawdowns = rows.filter(
+      (row) =>
+        row.amount > 0 &&
+        isBankProvider(row.provider) &&
+        LOAN_TEXT.test(row.description) &&
+        row.flowType !== "refund" &&
+        row.flowType !== "loan_drawdown",
+    );
+    for (const drawdown of drawdowns) {
+      const before = flowSnapshot(drawdown);
+      await tx.query(
+        `UPDATE transactions SET flow_type = 'loan_drawdown', kind = 'transfer',
+                updated_at = now(), version = version + 1
+          WHERE id = $1 AND workspace_id = $2`,
+        [drawdown.id, workspaceId],
+      );
+      drawdown.flowType = "loan_drawdown";
+      drawdown.kind = "transfer";
+      await recordMatch("loan_drawdown", drawdown.id, null, [before]);
+    }
+    const drawdownPool = rows.filter((row) => row.amount > 0 && row.flowType === "loan_drawdown");
+    const repayments = rows.filter(
+      (row) =>
+        row.amount < 0 &&
+        isBankProvider(row.provider) &&
+        LOAN_TEXT.test(row.description) &&
+        row.flowType === "expense",
+    );
+    for (const repayment of repayments) {
+      const loan = [...drawdownPool].reverse().find((d) => d.date <= repayment.date) ?? null;
+      const before = flowSnapshot(repayment);
+      await setFlow("loan_repayment", loan?.id ?? null, repayment.id);
+      repayment.flowType = "loan_repayment";
+      repayment.linkedTxnId = loan?.id ?? null;
+      await recordMatch("loan_repayment", repayment.id, loan?.id ?? null, [before]);
+      if (loan) result.loansLinked++;
+    }
+
+    const negatives = rows.filter(
+      (row) =>
+        row.amount < 0 &&
+        row.flowType === "expense" &&
+        isBankProvider(row.provider) &&
+        row.transferPairId == null,
+    );
+    const positives = rows.filter(
+      (row) =>
+        row.amount > 0 &&
+        isBankProvider(row.provider) &&
+        (row.flowType === "income" || row.flowType === "transfer_internal") &&
+        row.transferPairId == null,
+    );
+    const used = new Set<number>();
+    for (const positive of positives) {
+      if (SALARY_RENT_TEXT.test(positive.description)) continue;
+      const tolerance = amountTolerance(positive.amount);
+      const nearby = negatives.filter(
+        (negative) =>
+          !used.has(negative.id) &&
+          !SALARY_RENT_TEXT.test(negative.description) &&
+          negative.account !== positive.account &&
+          Math.abs(Math.abs(negative.amount) - positive.amount) <= tolerance &&
+          Math.abs(daysBetween(negative.date, positive.date)) <= TRANSFER_WINDOW_DAYS,
+      );
+      if (nearby.length === 0) continue;
+      const positiveTransfer = TRANSFER_TEXT.test(positive.description);
+      const ranked = nearby
+        .map((row) => {
+          const merchant = flowMerchantScore(row.description, positive.description);
+          const transfer = positiveTransfer || TRANSFER_TEXT.test(row.description);
+          const gap = Math.abs(daysBetween(row.date, positive.date));
+          const evidence = merchant > 0 && transfer ? 3 : transfer ? 2 : merchant > 0 ? 1 : 0;
+          return { row, merchant, transfer, gap, evidence };
+        })
+        .filter((candidate) => candidate.evidence > 0 && (candidate.transfer || candidate.gap <= 1))
+        .sort((a, b) => b.evidence - a.evidence || a.gap - b.gap)[0];
+      if (!ranked) {
+        await markReview(nearby[0].id);
+        await markReview(positive.id);
+        continue;
+      }
+      const candidate = ranked.row;
+      const before = [flowSnapshot(candidate), flowSnapshot(positive)];
+      used.add(candidate.id);
+      await linkTransfer(candidate.id, candidate.id);
+      await linkTransfer(candidate.id, positive.id);
+      candidate.flowType = "transfer_internal";
+      candidate.kind = "transfer";
+      candidate.transferPairId = candidate.id;
+      positive.flowType = "transfer_internal";
+      positive.kind = "transfer";
+      positive.transferPairId = candidate.id;
+      await recordMatch("transfer", candidate.id, positive.id, before);
+      result.transfersPaired++;
+    }
+
+    const linked = await tx.all<{ id: string }>(
+      "SELECT linked_txn_id::text AS id FROM transactions WHERE workspace_id = $1 AND linked_txn_id IS NOT NULL",
+      [workspaceId],
+    );
+    const alreadyLinked = new Set(linked.map((row) => toNumber(row.id)));
+    const purchases = rows.filter((row) => row.amount < 0 && row.flowType === "expense");
+    const refunds = rows.filter(
+      (row) => row.amount > 0 && row.flowType === "refund" && row.linkedTxnId === null,
+    );
+    for (const refund of refunds) {
+      const pool = purchases.filter(
+        (purchase) =>
+          !alreadyLinked.has(purchase.id) &&
+          purchase.account === refund.account &&
+          purchase.date <= refund.date &&
+          refund.date <= addDays(purchase.date, REFUND_WINDOW_DAYS) &&
+          Math.abs(Math.abs(purchase.amount) - refund.amount) <= amountTolerance(refund.amount),
+      );
+      if (pool.length === 0) continue;
+      const best = pool
+        .map((purchase) => ({
+          row: purchase,
+          score: flowMerchantScore(purchase.description, refund.description),
+        }))
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            Math.abs(daysBetween(a.row.date, refund.date)) -
+              Math.abs(daysBetween(b.row.date, refund.date)),
+        )[0];
+      if (best.score === 0 && pool.length > 1) continue;
+      const split = await tx.get<{ id: string | null }>(
+        `SELECT category_id::text AS id FROM transaction_allocations
+          WHERE transaction_id = $1 ORDER BY amount_cents DESC LIMIT 1`,
+        [best.row.id],
+      );
+      const splitCategory = split?.id == null ? null : toNumber(split.id);
+      const before = flowSnapshot(refund);
+      const category = splitCategory ?? best.row.categoryId;
+      await tx.query(
+        `UPDATE transactions
+            SET linked_txn_id = $2, category_id = COALESCE(category_id, $3),
+                updated_at = now(), version = version + 1
+          WHERE id = $1 AND workspace_id = $4`,
+        [refund.id, best.row.id, category, workspaceId],
+      );
+      alreadyLinked.add(best.row.id);
+      refund.linkedTxnId = best.row.id;
+      refund.categoryId = refund.categoryId ?? category;
+      await recordMatch("refund", refund.id, best.row.id, [before]);
+      result.refundsLinked++;
+    }
+    return result;
   });
 }

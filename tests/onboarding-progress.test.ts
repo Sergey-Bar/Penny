@@ -1,29 +1,73 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let db: ReturnType<typeof import("@/server/db").getDb>;
+let testDb: TestDatabase;
 let ws1: number;
 let ws2: number;
+let seq = 0;
+
+async function createWorkspace(name: string): Promise<number> {
+  const row = await testDb.owner.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ($1, $2) RETURNING id::text AS id",
+    [name, `onboarding-${++seq}`],
+  );
+  return Number(row!.id);
+}
+
+async function setGlobalSetting(key: string, value: string): Promise<void> {
+  await testDb.owner.query(
+    `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [key, value],
+  );
+}
+
+async function getGlobalSetting(key: string): Promise<string | null> {
+  const row = await testDb.owner.get<{ value: string }>(
+    "SELECT value FROM settings WHERE key = $1",
+    [key],
+  );
+  return row?.value ?? null;
+}
+
+async function setWorkspaceSetting(workspaceId: number, key: string, value: string) {
+  await testDb.owner.query(
+    `INSERT INTO workspace_settings (workspace_id, key, value, updated_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (workspace_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [String(workspaceId), key, value],
+  );
+}
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-onboarding-"));
-  db = (await import("@/server/db")).getDb();
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db);
-  ws1 = (db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number }).id;
-  const { createWorkspace } = await import("@/server/db/queries/workspaces");
-  ws2 = createWorkspace("Second").id;
+  testDb = await createTestDatabase("penny_onboarding_progress");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  ws1 = Number(
+    (await testDb.owner.get<{ id: string }>(
+      "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home') RETURNING id::text AS id",
+    ))!.id,
+  );
+  await testDb.owner.query(
+    "SELECT setval(pg_get_serial_sequence('workspaces', 'id'), (SELECT MAX(id) FROM workspaces))",
+  );
+  ws2 = await createWorkspace("Second");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("per-workspace onboarding progress", () => {
   it("migrates the legacy global step once and resumes each workspace separately", async () => {
-    const { setGlobalSetting } = await import("@/server/db/queries/settings");
     const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
-    setGlobalSetting("onboarding_step", "connect");
+    await setGlobalSetting("onboarding_step", "connect");
 
-    const first = getOnboardingProgress(ws1);
+    const first = await getOnboardingProgress(ws1);
     expect(first.currentStep).toBe("connect");
     expect(first.statuses.welcome).toBe("done");
     expect(first.statuses.profile).toBe("done");
@@ -35,7 +79,7 @@ describe("per-workspace onboarding progress", () => {
     expect(first.statuses.protect).toBe("skipped");
 
     // The legacy key is gone, so a second workspace starts at welcome instead of inheriting it.
-    const second = getOnboardingProgress(ws2);
+    const second = await getOnboardingProgress(ws2);
     expect(second.currentStep).toBe("welcome");
     expect(second.statuses.welcome).toBe("active");
   });
@@ -44,39 +88,44 @@ describe("per-workspace onboarding progress", () => {
     const { getOnboardingProgress, setOnboardingStep, onboardingChecklist, resetOnboarding } =
       await import("@/server/db/queries/onboarding");
 
-    setOnboardingStep(ws1, "connect", "done");
-    expect(getOnboardingProgress(ws1).currentStep).toBe("review");
+    await setOnboardingStep(ws1, "connect", "done");
+    expect((await getOnboardingProgress(ws1)).currentStep).toBe("review");
 
-    setOnboardingStep(ws1, "review", "skipped");
-    expect(getOnboardingProgress(ws1).currentStep).toBe("essentials");
-    expect(getOnboardingProgress(ws1).statuses.review).toBe("skipped");
-    expect(onboardingChecklist(ws1).some((item) => item.step === "protect")).toBe(true);
+    await setOnboardingStep(ws1, "review", "skipped");
+    expect((await getOnboardingProgress(ws1)).currentStep).toBe("essentials");
+    expect((await getOnboardingProgress(ws1)).statuses.review).toBe("skipped");
+    expect((await onboardingChecklist(ws1)).some((item) => item.step === "protect")).toBe(true);
 
-    const completed = setOnboardingStep(ws1, "complete");
+    const completed = await setOnboardingStep(ws1, "complete");
     expect(completed.completedAt).toBeTruthy();
     expect(completed.currentStep).toBe("done");
 
-    const reset = resetOnboarding(ws1);
+    const reset = await resetOnboarding(ws1);
     expect(reset.currentStep).toBe("welcome");
     expect(reset.completedAt).toBeNull();
   });
 
   it("keeps skipped optional steps on the home checklist", async () => {
-    const { createWorkspace } = await import("@/server/db/queries/workspaces");
     const { setOnboardingStep, onboardingChecklist } =
       await import("@/server/db/queries/onboarding");
-    const fresh = createWorkspace("Skipped checklist");
-    setOnboardingStep(fresh.id, "protect", "skipped");
-    expect(onboardingChecklist(fresh.id)).toContainEqual({ step: "protect", status: "skipped" });
+    const fresh = await createWorkspace("Skipped checklist");
+    await setOnboardingStep(fresh, "protect", "skipped");
+    expect(await onboardingChecklist(fresh)).toContainEqual({
+      step: "protect",
+      status: "skipped",
+    });
   });
 
   it("resets to welcome even before the first progress read", async () => {
-    const { createWorkspace } = await import("@/server/db/queries/workspaces");
-    const { insertCashExpense } = await import("@/server/db/queries/transactions");
     const { resetOnboarding } = await import("@/server/db/queries/onboarding");
-    const fresh = createWorkspace("Reset before read");
-    insertCashExpense(fresh.id, -5, "existing", "2026-12-01", null);
-    const reset = resetOnboarding(fresh.id);
+    const fresh = await createWorkspace("Reset before read");
+    await testDb.owner.query(
+      `INSERT INTO bank_credentials
+         (workspace_id, provider, label, credentials_encrypted, iv, auth_tag)
+       VALUES ($1, 'leumi', 'Existing', '\\x00'::bytea, '\\x00'::bytea, '\\x00'::bytea)`,
+      [String(fresh)],
+    );
+    const reset = await resetOnboarding(fresh);
     expect(reset.currentStep).toBe("welcome");
     expect(reset.completedAt).toBeNull();
   });
@@ -113,98 +162,97 @@ describe("per-workspace onboarding progress", () => {
   });
 
   it("persists normalized legacy progress with the mapped step active", async () => {
-    const { setGlobalSetting } = await import("@/server/db/queries/settings");
-    const { createWorkspace } = await import("@/server/db/queries/workspaces");
     const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
-    setGlobalSetting("onboarding_step", "target");
-    const ws = createWorkspace("Legacy target");
-    const progress = getOnboardingProgress(ws.id);
+    await setGlobalSetting("onboarding_step", "target");
+    const ws = await createWorkspace("Legacy target");
+    const progress = await getOnboardingProgress(ws);
     expect(progress.currentStep).toBe("essentials");
     expect(progress.statuses.essentials).toBe("active");
-    const row = db
-      .prepare("SELECT current_step, step_statuses FROM onboarding_progress WHERE workspace_id = ?")
-      .get(ws.id) as { current_step: string; step_statuses: string };
-    expect(row.current_step).toBe("essentials");
-    expect(JSON.parse(row.step_statuses)).toMatchObject({ essentials: "active" });
+    const row = await testDb.owner.get<{ current_step: string; step_statuses: string }>(
+      "SELECT current_step, step_statuses FROM onboarding_progress WHERE workspace_id = $1",
+      [String(ws)],
+    );
+    expect(row?.current_step).toBe("essentials");
+    expect(JSON.parse(row!.step_statuses)).toMatchObject({ essentials: "active" });
   });
 
   it("normalizes stored legacy keys and statuses, including a failed protect combo", async () => {
-    const { createWorkspace } = await import("@/server/db/queries/workspaces");
     const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
 
-    const done = createWorkspace("Legacy statuses done");
-    db.prepare(
-      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'ai', ?, '{}')",
-    ).run(
-      done.id,
-      JSON.stringify({
-        welcome: "done",
-        profile: "done",
-        connect: "done",
-        essentials: "skipped",
-        target: "done",
-        protect: "skipped",
-        lock: "done",
-        backup: "done",
-        remote: "done",
-        mystery: "done",
-      }),
+    const done = await createWorkspace("Legacy statuses done");
+    await testDb.owner.query(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES ($1, 2, 'ai', $2, '{}')",
+      [
+        String(done),
+        JSON.stringify({
+          welcome: "done",
+          profile: "done",
+          connect: "done",
+          essentials: "skipped",
+          target: "done",
+          protect: "skipped",
+          lock: "done",
+          backup: "done",
+          remote: "done",
+          mystery: "done",
+        }),
+      ],
     );
-    const completedProtect = getOnboardingProgress(done.id);
+    const completedProtect = await getOnboardingProgress(done);
     expect(completedProtect.currentStep).toBe("protect");
     expect(completedProtect.statuses.essentials).toBe("done");
     expect(completedProtect.statuses.protect).toBe("done");
 
-    const partial = createWorkspace("Legacy protect partial");
-    db.prepare(
-      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'target', ?, '{}')",
-    ).run(
-      partial.id,
-      JSON.stringify({
-        welcome: "done",
-        profile: "done",
-        connect: "done",
-        target: "active",
-        lock: "done",
-        backup: "skipped",
-        remote: "pending",
-      }),
+    const partial = await createWorkspace("Legacy protect partial");
+    await testDb.owner.query(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES ($1, 2, 'target', $2, '{}')",
+      [
+        String(partial),
+        JSON.stringify({
+          welcome: "done",
+          profile: "done",
+          connect: "done",
+          target: "active",
+          lock: "done",
+          backup: "skipped",
+          remote: "pending",
+        }),
+      ],
     );
-    const partialProtect = getOnboardingProgress(partial.id);
+    const partialProtect = await getOnboardingProgress(partial);
     expect(partialProtect.currentStep).toBe("essentials");
     expect(partialProtect.statuses.essentials).toBe("active");
     expect(partialProtect.statuses.protect).toBe("active");
 
-    const broken = createWorkspace("Broken statuses");
-    db.prepare(
-      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'welcome', 'not-json', '{}')",
-    ).run(broken.id);
-    const fallback = getOnboardingProgress(broken.id);
+    const broken = await createWorkspace("Broken statuses");
+    await testDb.owner.query(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES ($1, 2, 'welcome', 'not-json', '{}')",
+      [String(broken)],
+    );
+    const fallback = await getOnboardingProgress(broken);
     expect(fallback.currentStep).toBe("welcome");
     expect(fallback.statuses.household).toBe("skipped");
   });
 
   it("keeps the legacy wizard available when the flag is off", async () => {
-    const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } =
-      await import("@/server/db/queries/settings");
     const { onboardingStep, setOnboardingStep: setLegacyStep } =
       await import("@/server/lib/onboarding");
-    setWorkspaceSetting(ws2, "flag_onboarding_v2", "false");
-    setGlobalSetting("onboarding_step", "ai");
-    expect(onboardingStep(ws2)).toBe("protect");
-    setLegacyStep("connect", ws2);
-    expect(getGlobalSetting("onboarding_step")).toBe("connect");
-    setLegacyStep("complete", ws2);
-    expect(getGlobalSetting("onboarding_step")).toBe("complete");
+    await setWorkspaceSetting(ws2, "flag_onboarding_v2", "false");
+    await setGlobalSetting("onboarding_step", "ai");
+    expect(await onboardingStep(ws2)).toBe("protect");
+    await setLegacyStep("connect", ws2);
+    expect(await getGlobalSetting("onboarding_step")).toBe("connect");
+    await setLegacyStep("complete", ws2);
+    expect(await getGlobalSetting("onboarding_step")).toBe("complete");
     // No stored step and no data: the legacy path still starts at welcome.
-    setGlobalSetting("onboarding_step", "");
-    expect(onboardingStep(ws2)).toBe("welcome");
+    await setGlobalSetting("onboarding_step", "");
+    expect(await onboardingStep(ws2)).toBe("welcome");
     // The default workspace argument is exercised too.
-    expect(onboardingStep()).toBeTypeOf("string");
-    setWorkspaceSetting(ws2, "flag_onboarding_v2", "true");
-    setLegacyStep("profile", ws2);
+    expect(await onboardingStep()).toBeTypeOf("string");
+    await setWorkspaceSetting(ws2, "flag_onboarding_v2", "true");
+    await setLegacyStep("profile", ws2);
     const { setOnboardingStep } = await import("@/server/db/queries/onboarding");
-    setOnboardingStep(ws2, "connect", "active");
-    expect(onboardingStep(ws2)).toBe("connect");
+    await setOnboardingStep(ws2, "connect", "active");
+    expect(await onboardingStep(ws2)).toBe("connect");
   });
 });

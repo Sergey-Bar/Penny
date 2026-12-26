@@ -7,6 +7,7 @@ const calls = vi.hoisted(() => ({
   ibkr: vi.fn(async () => ({ success: true, accounts: [], securities: [] })),
   crypto: vi.fn(async () => ({ success: true, accounts: [], securities: [] })),
   shavve: vi.fn(async () => ({ success: false, accounts: [] })),
+  byop: vi.fn(async () => ({ success: true, accounts: [] })),
 }));
 
 vi.mock("@/server/financy/sync", () => ({ connectFinancy: calls.financy }));
@@ -15,6 +16,10 @@ vi.mock("@/server/paypal/sync", () => ({ connectPayPal: calls.paypal }));
 vi.mock("@/server/ibkr/sync", () => ({ connectIbkr: calls.ibkr }));
 vi.mock("@/server/crypto/sync", () => ({ connectCrypto: calls.crypto }));
 vi.mock("@/server/shavve/sync", () => ({ connectShavve: calls.shavve }));
+vi.mock("@/server/aggregators/byop", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/aggregators/byop")>();
+  return { ...actual, connectByop: calls.byop };
+});
 
 import { runScrapeForProvider } from "@/server/sync/orchestrator";
 
@@ -49,5 +54,8 @@ describe("API connector dispatch", () => {
 
     await runScrapeForProvider({ ...base, provider: "shavve" });
     expect(calls.shavve).toHaveBeenCalledWith(7, base.credentials, startDate);
+
+    await runScrapeForProvider({ ...base, provider: "monobank", credentials: { token: "mono" } });
+    expect(calls.byop).toHaveBeenCalledWith("monobank", { token: "mono" }, startDate);
   });
 });

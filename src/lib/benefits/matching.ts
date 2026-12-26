@@ -167,15 +167,19 @@ function monthlyIncome(txns: SuggestionTxn[]): number | undefined {
 
 function computedLiquid(assets: BenefitAsset[]): number | undefined {
   const liquidTypes = new Set(["cash", "deposit"]);
-  const rows = assets.filter((asset) => liquidTypes.has(asset.type) && asset.valueIls != null);
-  return rows.length ? rows.reduce((sum, asset) => sum + (asset.valueIls ?? 0), 0) : undefined;
+  const rows = assets.filter(
+    (asset): asset is BenefitAsset & { valueIls: number } =>
+      liquidTypes.has(asset.type) && asset.valueIls != null,
+  );
+  return rows.length ? rows.reduce((sum, asset) => sum + asset.valueIls, 0) : undefined;
 }
 
 function computedChecking(assets: BenefitAsset[]): number | undefined {
   const rows = assets.filter(
-    (asset) => (asset.type === "cash" || asset.type === "bank") && asset.valueIls != null,
+    (asset): asset is BenefitAsset & { valueIls: number } =>
+      (asset.type === "cash" || asset.type === "bank") && asset.valueIls != null,
   );
-  return rows.length ? rows.reduce((sum, asset) => sum + (asset.valueIls ?? 0), 0) : undefined;
+  return rows.length ? rows.reduce((sum, asset) => sum + asset.valueIls, 0) : undefined;
 }
 
 /**

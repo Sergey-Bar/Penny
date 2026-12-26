@@ -35,9 +35,7 @@ export function CashFlowCard({ data }: Props) {
 
         <div className="border-t border-border pt-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("cashFlowNet")}
-            </span>
+            <span className="text-xs font-medium text-muted-foreground">{t("cashFlowNet")}</span>
             <span
               className={`font-semibold text-2xl tabular-nums ${
                 netPositive ? "text-[var(--status-on-track)]" : "text-[var(--status-over)]"
@@ -69,7 +67,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         {icon}
         {label}
       </span>

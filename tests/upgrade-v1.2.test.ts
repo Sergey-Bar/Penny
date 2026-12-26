@@ -25,7 +25,6 @@ describe("v1.1.3 -> v1.2.0 upgrade", () => {
     const { setGlobalSetting } = await import("@/server/db/queries/settings");
     const { insertCashExpense } = await import("@/server/db/queries/transactions");
     const { savePlan, getPlan } = await import("@/server/db/queries/plan");
-    const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
     const { runMigrations } = await import("@/server/db/migrate");
 
     setGlobalSetting("onboarding_step", "connect");
@@ -57,34 +56,20 @@ describe("v1.1.3 -> v1.2.0 upgrade", () => {
     );
     expect(getPlan(ws).monthStartDay).toBe(10);
     expect(db.pragma("foreign_key_check")).toEqual([]);
-    expect(getOnboardingProgress(ws).currentStep).toBe("connect");
-    expect(getOnboardingProgress(ws).statuses.connect).toBe("active");
-
-    // The legacy global key belongs to the first workspace now; a second one starts fresh.
-    const { createWorkspace } = await import("@/server/db/queries/workspaces");
-    const second = createWorkspace("Second");
-    expect(getOnboardingProgress(second.id).currentStep).toBe("welcome");
-
-    // An existing workspace with money is never trapped in first-run onboarding.
-    const third = createWorkspace("Existing money");
-    insertCashExpense(third.id, -10, "existing data", "2026-11-01", null);
-    expect(getOnboardingProgress(third.id).currentStep).toBe("done");
-    expect(getOnboardingProgress(third.id).completedAt).toBeTruthy();
-
-    // Old mid-flow steps map onto the new journey instead of restarting the person.
-    setGlobalSetting("onboarding_step", "budgets");
-    const fourth = createWorkspace("Old budgets step");
-    expect(getOnboardingProgress(fourth.id).currentStep).toBe("essentials");
-    setGlobalSetting("onboarding_step", "tour");
-    const fifth = createWorkspace("Old tour step");
-    expect(getOnboardingProgress(fifth.id).currentStep).toBe("done");
-    expect(getOnboardingProgress(fifth.id).completedAt).toBeTruthy();
+    // The SQLite rollback schema still has the onboarding tables; the PostgreSQL runtime owns
+    // the live progress now (see tests/v3/setup-onboarding.test.ts).
+    expect(
+      db
+        .prepare(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'onboarding_progress'",
+        )
+        .get(),
+    ).toBeTruthy();
 
     // Re-running the app must not re-apply 110 or duplicate anything.
     runMigrations(db);
     expect((db.prepare("SELECT COUNT(*) AS n FROM _migrations").get() as { n: number }).n).toBe(
       (db.prepare("SELECT COUNT(DISTINCT name) AS n FROM _migrations").get() as { n: number }).n,
     );
-    expect(getOnboardingProgress(ws).currentStep).toBe("connect");
   });
 });

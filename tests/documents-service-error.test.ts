@@ -1,7 +1,9 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 const extract = vi.hoisted(() => ({
   impl: async (): Promise<unknown> => {
@@ -13,16 +15,28 @@ vi.mock("@/server/documents/extract", () => ({ extractDocument: () => extract.im
 let repo: typeof import("@/server/documents/repository");
 let service: typeof import("@/server/documents/service");
 let db: typeof import("@/server/db");
-let manual: typeof import("@/server/db/queries/manual-transactions");
+let pg: typeof import("@penny/db");
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-doc-error-"));
+  testDb = await createTestDatabase("penny_documents_service_error");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   db = await import("@/server/db");
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(db.getDb());
+  pg = await import("@penny/db");
   repo = await import("@/server/documents/repository");
   service = await import("@/server/documents/service");
-  manual = await import("@/server/db/queries/manual-transactions");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("document service failure", () => {
@@ -42,9 +56,9 @@ describe("document service failure", () => {
   });
 
   it("proposes a matching expense for a receipt", async () => {
-    const transactionId = manual.createManualTransaction(
-      db.getDb(),
-      1,
+    const transactionId = await pg.createManualTransactionLegacy(
+      testDb.owner,
+      "1",
       {
         kind: "expense",
         amount: 42,

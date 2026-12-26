@@ -4,7 +4,16 @@ import { computeDedupHash } from "../../../lib/dedup";
 import { BANK_PROVIDERS } from "@/lib/types";
 import type { TransactionWithCategory } from "@/lib/types";
 import { isTransactionSortField, TRANSACTION_SORT_SQL } from "@/lib/transaction-sort";
+import type { Account } from "@/lib/types";
 import { getDb } from "../../index";
+import {
+  accountKindForProvider,
+  normalizeAccountAlias,
+  slugifyAccount,
+  type CreateAccountInput,
+  type ResolveAccountInput,
+  type ResolvedAccount,
+} from "../accounts";
 
 export type TransactionKindFilter = "expense" | "income" | "all";
 
@@ -102,6 +111,8 @@ export interface QueryParams {
   tag?: string;
   /** Account numbers the viewer may not see (private or totals-only accounts). */
   excludeAccountNumbers?: string[];
+  /** Include net totals per day over the whole filtered range (not just the requested page). */
+  withDayTotals?: boolean;
 }
 
 export function appendCredentialIdsFilter(
@@ -166,6 +177,7 @@ interface TransactionRow {
   needs_review: number;
   is_excluded: number;
   owner?: string | null;
+  destination_id?: number | null;
   tags_concat?: string | null;
   created_at: string;
   updated_at: string;
@@ -211,6 +223,301 @@ export function mapTransactionRow(row: unknown): TransactionWithCategory {
     categoryName: r.category_name ?? null,
     categoryColor: r.category_color ?? null,
     owner: r.owner ?? null,
+    destinationId: r.destination_id ?? null,
     tags: r.tags_concat ? r.tags_concat.split("\u001f") : [],
   };
+}
+
+const LEGACY_ACCOUNT_COLUMNS =
+  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, card_charge_day as cardChargeDay, card_posting_days as cardPostingDays, created_at as createdAt, updated_at as updatedAt";
+
+const LEGACY_ACCOUNT_COLUMNS_A =
+  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.ownership_share_pct as ownershipSharePct, a.origin, a.card_charge_day as cardChargeDay, a.card_posting_days as cardPostingDays, a.created_at as createdAt, a.updated_at as updatedAt";
+
+/** SQLite fallback used only when a legacy path runs without PostgreSQL configured. */
+export function legacyGetAccountById(workspaceId: number, id: number): Account | null {
+  return (
+    (getDb()
+      .prepare(`SELECT ${LEGACY_ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = ? AND id = ?`)
+      .get(workspaceId, id) as Account | undefined) ?? null
+  );
+}
+
+function legacyAccountsByNumber(
+  workspaceId: number,
+  provider: string,
+  number: string,
+  currency?: string | null,
+): Account[] {
+  const normalizedCurrency = currency?.trim().toUpperCase();
+  return getDb()
+    .prepare(
+      `SELECT ${LEGACY_ACCOUNT_COLUMNS} FROM accounts
+       WHERE workspace_id = ? AND provider = ? AND number = ?${normalizedCurrency ? " AND currency = ?" : ""}
+       ORDER BY id`,
+    )
+    .all(
+      workspaceId,
+      provider,
+      number,
+      ...(normalizedCurrency ? [normalizedCurrency] : []),
+    ) as Account[];
+}
+
+export function legacyGetAccountByNumber(
+  workspaceId: number,
+  provider: string,
+  number: string,
+  currency?: string | null,
+): Account | null {
+  const matches = legacyAccountsByNumber(workspaceId, provider, number, currency);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function legacyAddAliases(workspaceId: number, accountId: number, aliases: string[]): void {
+  const stmt = getDb().prepare(
+    `INSERT OR IGNORE INTO account_aliases (workspace_id, account_id, alias, normalized_alias)
+     VALUES (?, ?, ?, ?)`,
+  );
+  for (const alias of aliases) {
+    const clean = alias.trim();
+    const normalized = normalizeAccountAlias(clean);
+    if (clean && normalized) stmt.run(workspaceId, accountId, clean, normalized);
+  }
+}
+
+export function legacyCreateAccountResult(
+  workspaceId: number,
+  input: CreateAccountInput,
+): { account: Account; created: boolean } {
+  const provider = (input.provider ?? "file").trim() || "file";
+  const kind = input.kind ?? accountKindForProvider(provider);
+  const label = input.label.trim() || input.number || "חשבון";
+  const number = (input.number ?? "").trim() || slugifyAccount(label);
+  const currency = (input.currency ?? "ILS").trim().toUpperCase() || "ILS";
+  const db = getDb();
+  const existing = legacyGetAccountByNumber(workspaceId, provider, number, currency);
+  const aliases = [
+    ...(input.aliases ?? []),
+    label,
+    number,
+    `${label} (${number})`,
+    `${provider} (${number})`,
+  ];
+  if (existing) {
+    legacyAddAliases(workspaceId, existing.id, aliases);
+    return { account: existing, created: false };
+  }
+  db.prepare(
+    `INSERT OR IGNORE INTO accounts (workspace_id, provider, kind, number, label, currency, is_manual)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(workspaceId, provider, kind, number, label, currency, input.isManual ? 1 : 0);
+  const account =
+    legacyGetAccountByNumber(workspaceId, provider, number, currency) ??
+    (db
+      .prepare(
+        `SELECT ${LEGACY_ACCOUNT_COLUMNS} FROM accounts
+         WHERE workspace_id = ? AND number = ? AND currency = ? ORDER BY id LIMIT 1`,
+      )
+      .get(workspaceId, number, currency) as Account | undefined);
+  if (!account) throw new Error("failed to create account");
+  legacyAddAliases(workspaceId, account.id, aliases);
+  return { account: legacyGetAccountById(workspaceId, account.id) ?? account, created: true };
+}
+
+function legacyGetAccountByAlias(workspaceId: number, alias: string): Account | null {
+  const normalized = normalizeAccountAlias(alias);
+  if (!normalized) return null;
+  return (
+    (getDb()
+      .prepare(
+        `SELECT ${LEGACY_ACCOUNT_COLUMNS_A} FROM accounts a
+         JOIN account_aliases al ON al.account_id = a.id AND al.workspace_id = a.workspace_id
+         WHERE a.workspace_id = ? AND al.normalized_alias = ?`,
+      )
+      .get(workspaceId, normalized) as Account | undefined) ?? null
+  );
+}
+
+function legacyLabelCandidates(
+  workspaceId: number,
+  label: string,
+  filters: {
+    provider: string | null;
+    currency: string;
+    kind: "bank" | "card" | "other" | null;
+  },
+): Account[] {
+  const conditions = [
+    "a.workspace_id = ?",
+    "(a.label = ? COLLATE NOCASE OR al.normalized_alias = ?)",
+  ];
+  const params: (string | number)[] = [workspaceId, label, normalizeAccountAlias(label)];
+  if (filters.provider) {
+    conditions.push("a.provider = ?");
+    params.push(filters.provider);
+  }
+  if (filters.currency) {
+    conditions.push("a.currency = ?");
+    params.push(filters.currency);
+  }
+  if (filters.kind) {
+    conditions.push("a.kind = ?");
+    params.push(filters.kind);
+  }
+  const rows = getDb()
+    .prepare(
+      `SELECT ${LEGACY_ACCOUNT_COLUMNS_A} FROM accounts a
+       LEFT JOIN account_aliases al
+         ON al.account_id = a.id AND al.workspace_id = a.workspace_id
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY a.id`,
+    )
+    .all(...params) as Account[];
+  const matches = new Map<number, Account>();
+  for (const account of rows) matches.set(account.id, account);
+  return [...matches.values()];
+}
+
+const legacySimilarity = (a: string, b: string): number => {
+  const na = normalizeAccountAlias(a);
+  const nb = normalizeAccountAlias(b);
+  if (!na || !nb) return 0;
+  if (na === nb) return 1;
+  if (na.includes(nb) || nb.includes(na)) return 0.9;
+  const ta = new Set(na.split(" "));
+  const tb = new Set(nb.split(" "));
+  let shared = 0;
+  for (const token of ta) if (tb.has(token)) shared++;
+  return shared / (ta.size + tb.size - shared);
+};
+
+function legacyListAccounts(
+  workspaceId: number,
+  options: { includeArchived?: boolean } = {},
+): Account[] {
+  const where = options.includeArchived ? "" : " AND archived = 0";
+  return getDb()
+    .prepare(
+      `SELECT ${LEGACY_ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = ?${where} ORDER BY kind, label`,
+    )
+    .all(workspaceId) as Account[];
+}
+
+export function legacyResolveAccount(
+  workspaceId: number,
+  input: ResolveAccountInput,
+): ResolvedAccount | null {
+  if (input.id != null) {
+    const account = legacyGetAccountById(workspaceId, input.id);
+    return account ? { account, created: false, ambiguous: false, candidates: [account] } : null;
+  }
+  const provider = (input.provider ?? "").trim();
+  const number = (input.number ?? "").trim();
+  const currency = (input.currency ?? "").trim().toUpperCase();
+  const kind = input.kind ?? null;
+  const crossProviderLookup =
+    !provider || provider === "file" || provider === "cash" || provider === "manual";
+  if (provider && number) {
+    const exact = legacyAccountsByNumber(workspaceId, provider, number, currency);
+    if (exact.length > 0)
+      return { account: exact[0], created: false, ambiguous: exact.length > 1, candidates: exact };
+  }
+  if (number && crossProviderLookup) {
+    const matches = getDb()
+      .prepare(
+        `SELECT ${LEGACY_ACCOUNT_COLUMNS} FROM accounts
+         WHERE workspace_id = ? AND number = ?${currency ? " AND currency = ?" : ""}
+         ORDER BY CASE WHEN provider = ? THEN 0 WHEN kind != 'other' THEN 1 ELSE 2 END, id`,
+      )
+      .all(
+        ...(currency ? [workspaceId, number, currency, provider] : [workspaceId, number, provider]),
+      ) as Account[];
+    const hinted = matches.filter(
+      (account) => (!kind || account.kind === kind) && (!provider || account.provider === provider),
+    );
+    if (hinted.length === 1)
+      return { account: hinted[0], created: false, ambiguous: false, candidates: hinted };
+    if (matches.length === 1)
+      return { account: matches[0], created: false, ambiguous: false, candidates: matches };
+    if (matches.length > 1)
+      return {
+        account: hinted[0] ?? matches[0],
+        created: false,
+        ambiguous: true,
+        candidates: hinted.length > 0 ? hinted : matches,
+      };
+    const byAlias = legacyGetAccountByAlias(workspaceId, number);
+    if (byAlias && (!currency || byAlias.currency === currency))
+      return { account: byAlias, created: false, ambiguous: false, candidates: [byAlias] };
+  }
+  const label = (input.label ?? "").trim();
+  if (label) {
+    const candidates = legacyLabelCandidates(workspaceId, label, {
+      provider: crossProviderLookup || !provider ? null : provider,
+      currency,
+      kind,
+    });
+    if (candidates.length === 1)
+      return { account: candidates[0], created: false, ambiguous: false, candidates };
+    if (candidates.length > 1)
+      return { account: candidates[0], created: false, ambiguous: true, candidates };
+  }
+  const reference = crossProviderLookup ? label || number : "";
+  if (reference) {
+    const candidates = legacyListAccounts(workspaceId)
+      .map((account) => ({
+        account,
+        score: Math.max(
+          legacySimilarity(reference, account.label),
+          legacySimilarity(reference, account.number),
+        ),
+      }))
+      .filter(
+        (c) =>
+          c.score >= 0.85 &&
+          (!currency || c.account.currency === currency) &&
+          (!kind || c.account.kind === kind) &&
+          (!provider || c.account.provider === provider),
+      )
+      .sort((a, b) => b.score - a.score)
+      .map((c) => c.account);
+    if (candidates.length > 0)
+      return { account: candidates[0], created: false, ambiguous: true, candidates };
+  }
+  if (input.create === false) return null;
+  const result = legacyCreateAccountResult(workspaceId, {
+    provider: provider || "file",
+    kind: input.kind ?? accountKindForProvider(provider || "file"),
+    number: number || undefined,
+    label: label || number || "חשבון חדש",
+    currency: input.currency ?? "ILS",
+  });
+  return { account: result.account, created: result.created, ambiguous: false, candidates: [] };
+}
+
+export function legacyMarkAccountSynced(workspaceId: number, accountId: number): void {
+  getDb()
+    .prepare(
+      "UPDATE accounts SET is_manual = 0, updated_at = datetime('now') WHERE workspace_id = ? AND id = ?",
+    )
+    .run(workspaceId, accountId);
+}
+
+export function legacyListCardCycles(
+  workspaceId: number,
+): Map<string, { chargeDay: number; postingDays: number }> {
+  const rows = getDb()
+    .prepare(
+      `SELECT number, card_charge_day as chargeDay, card_posting_days as postingDays
+         FROM accounts
+        WHERE workspace_id = ? AND card_charge_day IS NOT NULL`,
+    )
+    .all(workspaceId) as { number: string; chargeDay: number; postingDays: number }[];
+  return new Map(
+    rows.map((row) => [
+      row.number,
+      { chargeDay: Number(row.chargeDay), postingDays: Number(row.postingDays) || 0 },
+    ]),
+  );
 }

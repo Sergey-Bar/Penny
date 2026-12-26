@@ -3,12 +3,10 @@
 // review record (scripts/i18n/fr-review.json). Run after `npm run site:build`.
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const SITE = path.join(ROOT, "website");
 const problems = [];
-const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
 
 function leaves(value, base = "") {
   if (!value || typeof value !== "object") return [[base, String(value)]];

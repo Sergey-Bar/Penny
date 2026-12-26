@@ -1,12 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Database from "better-sqlite3";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
+import type { SqlClient } from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
 import { importPensionReport, listPensionReports } from "@/server/pension/report";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import {
   isReportDate,
   parsePensionReport,
@@ -401,18 +398,35 @@ describe("pension report parsing", () => {
 });
 
 describe("pension report import", () => {
-  beforeEach(() => {
-    holder.db = new Database(":memory:");
-    runMigrations(holder.db);
-    holder.db.pragma("foreign_keys = ON");
+  let testDb: TestDatabase;
+  let client: SqlClient;
+
+  beforeAll(async () => {
+    testDb = await createTestDatabase("penny_pension_report");
+    client = testDb.owner;
+    await client.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+    process.env.PENNY_DATABASE_URL = testDb.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
   });
-  afterEach(() => holder.db.close());
 
-  const count = (sql: string, ...args: unknown[]) =>
-    (holder.db.prepare(sql).get(...args) as { n: number }).n;
+  afterAll(async () => {
+    delete process.env.PENNY_DATABASE_URL;
+    await closeV3Databases();
+    await testDb?.close();
+    await stopSharedPostgres();
+  });
 
-  it("writes products as assets with a snapshot on the report date, and the insurance as a policy", () => {
-    const result = importPensionReport(1, parsed());
+  beforeEach(async () => {
+    await client.query("DELETE FROM asset_snapshots");
+    await client.query("DELETE FROM assets");
+    await client.query("DELETE FROM insurance_policies");
+    await client.query("DELETE FROM pension_reports");
+  });
+
+  const count = async (sql: string) => Number((await client.get<{ n: string }>(sql))?.n ?? 0);
+
+  it("writes products as assets with a snapshot on the report date, and the insurance as a policy", async () => {
+    const result = await importPensionReport(1, parsed());
     expect(result).toMatchObject({
       products: 2,
       created: 2,
@@ -420,37 +434,39 @@ describe("pension report import", () => {
       policies: 1,
       policiesCreated: 1,
     });
-    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
-    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots WHERE date = '2026-06-30'")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM asset_snapshots WHERE date = '2026-06-30'")).toBe(
+      2,
+    );
 
-    const asset = holder.db
-      .prepare(
-        "SELECT name, type, manual_value AS value, fee_balance AS fee, monthly_deposit AS deposit, liquid, note FROM assets WHERE type = 'pension'",
-      )
-      .get() as Record<string, unknown>;
+    const asset = await client.get<Record<string, unknown>>(
+      `SELECT name, type, manual_value::float8 AS value, fee_balance::float8 AS fee,
+              monthly_deposit::float8 AS deposit, liquid, note
+         FROM assets WHERE type = 'pension'`,
+    );
     expect(asset).toMatchObject({
       type: "pension",
       value: 310000,
       fee: 0.15,
       deposit: 2900,
-      liquid: 0,
+      liquid: false,
     });
-    expect(String(asset.note)).toContain("pension-report:מגדל:000111222");
+    expect(String(asset?.note)).toContain("pension-report:מגדל:000111222");
 
-    const stored = holder.db.prepare("SELECT details FROM assets WHERE type = 'pension'").get() as {
-      details: string;
-    };
-    expect(JSON.parse(stored.details)).toMatchObject({
+    const stored = await client.get<{ details: string }>(
+      "SELECT details::text AS details FROM assets WHERE type = 'pension'",
+    );
+    expect(JSON.parse(stored?.details ?? "{}")).toMatchObject({
       member: "בן/בת זוג 1",
       reportId: result.reportId,
       reportAsOf: "2026-06-30",
     });
 
-    const policy = holder.db
-      .prepare(
-        "SELECT kind, provider, monthly_premium AS premium, policy_number AS number, coverage, insured, notes FROM insurance_policies",
-      )
-      .get() as Record<string, unknown>;
+    const policy = await client.get<Record<string, unknown>>(
+      `SELECT kind, provider, monthly_premium::float8 AS premium, policy_number AS number,
+              coverage::float8 AS coverage, insured, notes
+         FROM insurance_policies`,
+    );
     expect(policy).toMatchObject({
       kind: "life",
       provider: "הראל",
@@ -460,17 +476,15 @@ describe("pension report import", () => {
       insured: "בן/בת זוג 1",
     });
 
-    expect(listPensionReports(1)).toMatchObject([
+    expect(await listPensionReports(1)).toMatchObject([
       { asOf: "2026-06-30", totalSavings: 412000, products: 2 },
     ]);
   });
 
-  it("updates on a second import instead of duplicating, keeping what the user changed", () => {
-    importPensionReport(1, parsed());
-    holder.db.prepare("UPDATE assets SET name = 'הפנסיה שלי' WHERE type = 'pension'").run();
-    holder.db
-      .prepare("UPDATE insurance_policies SET notes = 'הערה שלי', match_pattern = 'מנורה'")
-      .run();
+  it("updates on a second import instead of duplicating, keeping what the user changed", async () => {
+    await importPensionReport(1, parsed());
+    await client.query("UPDATE assets SET name = 'הפנסיה שלי' WHERE type = 'pension'");
+    await client.query("UPDATE insurance_policies SET notes = 'הערה שלי', match_pattern = 'מנורה'");
 
     const next = edit((r) => {
       r.products[0].balance = 320000;
@@ -480,25 +494,25 @@ describe("pension report import", () => {
     });
     const report = parsePensionReport(next);
     if (typeof report === "string") throw new Error(report);
-    const result = importPensionReport(1, report);
+    const result = await importPensionReport(1, report);
 
     expect(result).toMatchObject({ created: 0, updated: 2, policies: 1, policiesCreated: 0 });
-    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
-    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots")).toBe(2);
-    expect(count("SELECT COUNT(*) AS n FROM insurance_policies")).toBe(1);
-    expect(count("SELECT COUNT(*) AS n FROM pension_reports")).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM asset_snapshots")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM insurance_policies")).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM pension_reports")).toBe(1);
 
-    const asset = holder.db
-      .prepare("SELECT name, manual_value AS value FROM assets WHERE type = 'pension'")
-      .get() as { name: string; value: number };
+    const asset = await client.get<{ name: string; value: number }>(
+      "SELECT name, manual_value::float8 AS value FROM assets WHERE type = 'pension'",
+    );
     expect(asset).toEqual({ name: "הפנסיה שלי", value: 320000 });
-    const policy = holder.db
-      .prepare("SELECT notes, match_pattern AS match FROM insurance_policies")
-      .get() as { notes: string; match: string };
+    const policy = await client.get<{ notes: string; match: string }>(
+      "SELECT notes, match_pattern AS match FROM insurance_policies",
+    );
     expect(policy).toEqual({ notes: "הערה שלי", match: "מנורה" });
   });
 
-  it("keeps a product's deposit out when the report marks it inactive", () => {
+  it("keeps a product's deposit out when the report marks it inactive", async () => {
     const report = parsePensionReport(
       edit((r) => {
         r.products[1].status = "inactive";
@@ -506,14 +520,14 @@ describe("pension report import", () => {
       }),
     );
     if (typeof report === "string") throw new Error(report);
-    importPensionReport(1, report);
-    const study = holder.db
-      .prepare("SELECT monthly_deposit AS deposit FROM assets WHERE type = 'study_fund'")
-      .get() as { deposit: number | null };
-    expect(study.deposit).toBeNull();
+    await importPensionReport(1, report);
+    const study = await client.get<{ deposit: number | null }>(
+      "SELECT monthly_deposit::float8 AS deposit FROM assets WHERE type = 'study_fund'",
+    );
+    expect(study?.deposit).toBeNull();
   });
 
-  it("stores null agent fields and no insured when the report has no member or agent", () => {
+  it("stores null agent fields and no insured when the report has no member or agent", async () => {
     const report = parsePensionReport(
       edit((r) => {
         delete r.agent;
@@ -522,18 +536,17 @@ describe("pension report import", () => {
     );
     if (typeof report === "string") throw new Error(report);
 
-    importPensionReport(1, report);
-    const policy = holder.db
-      .prepare(
-        "SELECT agent_name AS agentName, agent_phone AS agentPhone, insured FROM insurance_policies",
-      )
-      .get();
+    await importPensionReport(1, report);
+    const policy = await client.get(
+      `SELECT agent_name AS "agentName", agent_phone AS "agentPhone", insured
+         FROM insurance_policies`,
+    );
     expect(policy).toEqual({ agentName: null, agentPhone: null, insured: null });
   });
 
-  it("fills coverage on an existing policy that had none", () => {
-    importPensionReport(1, parsed());
-    holder.db.prepare("UPDATE insurance_policies SET coverage = NULL").run();
+  it("fills coverage on an existing policy that had none", async () => {
+    await importPensionReport(1, parsed());
+    await client.query("UPDATE insurance_policies SET coverage = NULL");
 
     const report = parsePensionReport(
       edit((r) => {
@@ -541,12 +554,12 @@ describe("pension report import", () => {
       }),
     );
     if (typeof report === "string") throw new Error(report);
-    importPensionReport(1, report);
+    await importPensionReport(1, report);
 
-    expect(count("SELECT COUNT(*) AS n FROM insurance_policies")).toBe(1);
-    const policy = holder.db.prepare("SELECT coverage FROM insurance_policies").get() as {
-      coverage: number;
-    };
-    expect(policy.coverage).toBe(777777);
+    expect(await count("SELECT COUNT(*) AS n FROM insurance_policies")).toBe(1);
+    const policy = await client.get<{ coverage: number }>(
+      "SELECT coverage::float8 AS coverage FROM insurance_policies",
+    );
+    expect(policy?.coverage).toBe(777777);
   });
 });

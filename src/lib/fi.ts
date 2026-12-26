@@ -96,17 +96,69 @@ export function carCost(c: CarInputs): { years: number; perYear: number; perKm: 
   return { years, perYear, perKm: perYear / c.kmPerYear };
 }
 
+export interface WeightedReturnAsset {
+  type: string;
+  valueIls?: number | null;
+  feeBalance?: number | null;
+}
+
+/**
+ * Real return weighted by the household's assets, with each holding's own management fee removed
+ * once. Cash and deposits keep their real value (0%); a home, a car or a business is not invested
+ * for FI; liabilities are ignored. Keeps a single fee from being subtracted in two places.
+ */
+export function weightedRealReturn(
+  assets: WeightedReturnAsset[],
+  baseRealReturn: number,
+): { realReturn: number; weightedFee: number; weighted: number } {
+  const CASH = new Set(["cash", "deposit"]);
+  const PENSION = new Set(["pension"]);
+  const ILLIQUID = new Set(["real_estate", "vehicle", "business"]);
+  let invested = 0;
+  let investedFee = 0;
+  let pension = 0;
+  let pensionFee = 0;
+  for (const asset of assets) {
+    const value = Math.max(0, Number(asset.valueIls) || 0);
+    if (value <= 0 || CASH.has(asset.type) || ILLIQUID.has(asset.type)) continue;
+    const fee = Math.max(0, Number(asset.feeBalance) || 0) / 100;
+    if (PENSION.has(asset.type)) {
+      pension += value;
+      pensionFee += value * fee;
+    } else {
+      invested += value;
+      investedFee += value * fee;
+    }
+  }
+  const total = invested + pension;
+  if (total <= 0) return { realReturn: baseRealReturn, weightedFee: 0, weighted: 0 };
+  const investedNet = baseRealReturn - (invested > 0 ? investedFee / invested : 0);
+  const pensionNet = baseRealReturn - (pension > 0 ? pensionFee / pension : 0);
+  return {
+    realReturn: (invested * investedNet + pension * pensionNet) / total,
+    weightedFee: (investedFee + pensionFee) / total,
+    weighted: total,
+  };
+}
+
 export interface FiEvent {
   year: number;
   /** One-off, negative = cost. */
   amount: number;
   /** Extra monthly spending from that year on (negative = spend less). */
   monthlyChange: number;
+  /**
+   * Explicit FI-number change for this event (e.g. a home purchase or a new child). When omitted,
+   * a recurring monthly change also resizes the FI target by `monthlyChange * 12 / withdrawalRate`.
+   */
+  targetChange?: number;
 }
 
 /**
  * Like yearsToTarget, with life events and an optional return per year (for Monte Carlo).
- * shortcut: monthlyChange moves the saving only, not the FI number; upgrade if events should change the target too.
+ * Events move the balance (one-off amount), the monthly saving, and the FI target itself: a birth or
+ * a home purchase raises ongoing spending, so the household does not get a cheaper FI just because
+ * the same saving stream is compared with the old target.
  */
 export function yearsToTargetWithEvents(
   current: number,
@@ -116,21 +168,28 @@ export function yearsToTargetWithEvents(
   events: FiEvent[],
   startYear: number,
   maxYears = MAX_YEARS,
+  withdrawalRate = 0.04,
 ): number | null {
   let balance = current;
+  const rate = withdrawalRate > 0 ? withdrawalRate : 0.04;
   for (let y = 0; y < maxYears; y++) {
     const year = startYear + y;
     const ret = typeof annualReturn === "number" ? annualReturn : annualReturn[y];
     const r = Math.pow(1 + Math.max(-0.99, ret), 1 / 12) - 1;
     let saving = monthlySaving;
+    let targetDelta = 0;
     for (const e of events) {
       if (e.year === year) balance += e.amount;
-      if (e.year <= year) saving -= e.monthlyChange;
+      if (e.year <= year) {
+        saving -= e.monthlyChange;
+        targetDelta += e.targetChange ?? (e.monthlyChange * 12) / rate;
+      }
     }
-    if (y === 0 && balance >= target) return 0;
+    const effectiveTarget = Math.max(0, target + targetDelta);
+    if (y === 0 && balance >= effectiveTarget) return 0;
     for (let m = 1; m <= 12; m++) {
       balance = balance * (1 + r) + saving;
-      if (balance >= target) return y + m / 12;
+      if (balance >= effectiveTarget) return y + m / 12;
     }
   }
   return null;
@@ -161,6 +220,7 @@ export function fiOdds(
   runs = 1000,
   sd = 0.15,
   seed = 42,
+  withdrawalRate = 0.04,
 ): { probability: number; p10: number | null; p50: number | null; p90: number | null } {
   const rand = mulberry32(seed);
   const results: number[] = [];
@@ -170,8 +230,16 @@ export function fiOdds(
       return meanReturn + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
     });
     results.push(
-      yearsToTargetWithEvents(current, monthlySaving, returns, target, events, startYear) ??
-        Infinity,
+      yearsToTargetWithEvents(
+        current,
+        monthlySaving,
+        returns,
+        target,
+        events,
+        startYear,
+        MAX_YEARS,
+        withdrawalRate,
+      ) ?? Infinity,
     );
   }
   results.sort((a, b) => a - b);

@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   workspaces: [{ id: 7, name: "Home" }] as { id: number; name: string }[],
   accounts: [] as { accountNumber: string; label: string | null; provider: string }[],
   dataDir: "",
+  client: { fake: true },
   statementRows: vi.fn(),
   markDuplicates: vi.fn(),
   storedForImport: vi.fn(),
@@ -18,58 +19,50 @@ const h = vi.hoisted(() => ({
   countBatchCategories: vi.fn(),
   applyMerchantRulesToSyncRun: vi.fn(),
   applyRulesToSyncRun: vi.fn(),
-  getAccountNumbers: vi.fn(),
+  listStatementAccounts: vi.fn(),
   upsertPendingFile: vi.fn(),
   enqueueJob: vi.fn(),
-  isBackendActive: vi.fn(),
-  getBackendMode: vi.fn(),
+  hasImportWorkspaceSettingIn: vi.fn(),
+  getWorkspaceSetting: vi.fn(),
 }));
 
-vi.mock("@/server/db/queries/settings", () => ({
-  getGlobalSetting: (key: string) => h.settings.get(key) ?? null,
-  setGlobalSetting: (key: string, value: string) => {
+vi.mock("@penny/db", () => ({
+  getImportGlobalSetting: async (_client: unknown, _ws: string, key: string) =>
+    h.settings.get(key) ?? null,
+  setImportGlobalSetting: async (_client: unknown, _ws: string, key: string, value: string) => {
     h.settings.set(key, value);
   },
+  listImportWorkspaces: async () => h.workspaces,
+  listImportStatementAccounts: async () => h.listStatementAccounts(),
+  storedForImport: (...args: unknown[]) => h.storedForImport(...args),
+  insertFileImport: (...args: unknown[]) => h.insertFileImport(...args),
+  applyMerchantRulesToSyncRun: (...args: unknown[]) => h.applyMerchantRulesToSyncRun(...args),
+  applyRulesToSyncRun: (...args: unknown[]) => h.applyRulesToSyncRun(...args),
+  flagBatchForReview: (...args: unknown[]) => h.flagBatchForReview(...args),
+  countBatchCategories: (...args: unknown[]) => h.countBatchCategories(...args),
+  hasImportWorkspaceSettingIn: (...args: unknown[]) => h.hasImportWorkspaceSettingIn(...args),
+  getWorkspaceSetting: (...args: unknown[]) => h.getWorkspaceSetting(...args),
+}));
+
+vi.mock("@/server/v3/db", () => ({
+  requireV3Database: () => h.client,
 }));
 
 vi.mock("@/server/lib/encryption", () => ({
   isKeyLocked: () => h.locked.value,
 }));
 
-vi.mock("@/server/db/queries/transactions", () => ({
-  countBatchCategories: h.countBatchCategories,
-  flagBatchForReview: h.flagBatchForReview,
-  getAccountNumbers: h.getAccountNumbers,
-  insertFileImport: h.insertFileImport,
-  storedForImport: h.storedForImport,
-}));
-
-vi.mock("@/server/db/queries/excluded-merchants", () => ({
-  applyMerchantRulesToSyncRun: h.applyMerchantRulesToSyncRun,
-}));
-
-vi.mock("@/server/db/queries/rules", () => ({
-  applyRulesToSyncRun: h.applyRulesToSyncRun,
-}));
-
 vi.mock("@/server/db/queries/imports", () => ({
   upsertPendingFile: h.upsertPendingFile,
 }));
 
-vi.mock("@/server/db", () => ({
-  getDb: () => ({
-    prepare: () => ({ all: () => h.workspaces }),
-  }),
-}));
-
-vi.mock("@/server/lib/data-dir", () => ({
-  dataDir: () => h.dataDir,
-}));
-
-vi.mock("@/server/lib/backend-mode", () => ({
-  isBackendActive: h.isBackendActive,
-  getBackendMode: h.getBackendMode,
-}));
+vi.mock("@/server/lib/data-dir", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/lib/data-dir")>();
+  return {
+    ...actual,
+    dataDir: () => h.dataDir,
+  };
+});
 
 vi.mock("@/server/jobs/queue", () => ({
   enqueueJob: h.enqueueJob,
@@ -132,11 +125,11 @@ beforeEach(() => {
   h.countBatchCategories.mockReset().mockReturnValue({ categorized: 0 });
   h.applyMerchantRulesToSyncRun.mockReset();
   h.applyRulesToSyncRun.mockReset();
-  h.getAccountNumbers.mockReset().mockReturnValue([]);
+  h.listStatementAccounts.mockReset().mockReturnValue([]);
   h.upsertPendingFile.mockReset().mockResolvedValue(undefined);
   h.enqueueJob.mockReset();
-  h.isBackendActive.mockReset().mockReturnValue(false);
-  h.getBackendMode.mockReset().mockReturnValue("on");
+  h.hasImportWorkspaceSettingIn.mockReset().mockResolvedValue(false);
+  h.getWorkspaceSetting.mockReset().mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -219,7 +212,7 @@ describe("scanImportFolder discovery", () => {
     const result = await scanImportFolder(true);
 
     expect(result.status).toBe("ok");
-    expect(h.getAccountNumbers).toHaveBeenCalledWith(7);
+    expect(h.listStatementAccounts).toHaveBeenCalled();
     expect(fs.existsSync(path.join(root, "good.csv"))).toBe(false);
     expect(fs.existsSync(path.join(root, "imported", "good.csv"))).toBe(true);
     expect(fs.existsSync(path.join(root, "Home", "imported", "home.csv"))).toBe(true);
@@ -270,6 +263,7 @@ describe("scanImportFolder discovery", () => {
     expect(fs.existsSync(path.join(root, "bad.csv"))).toBe(true);
     expect(h.upsertPendingFile).toHaveBeenCalledWith(
       expect.objectContaining({ fileName: "bad.csv", workspaceId: 7, reasonCode: "parse failed" }),
+      h.client,
     );
     expect(result.history.find((entry) => entry.file === "bad.csv")?.error).toBe("pending");
 
@@ -360,26 +354,29 @@ describe("scanImportFolder discovery", () => {
     expect(result.history.find((entry) => entry.file === "large.csv")?.error).toBe("pending");
     expect(h.upsertPendingFile).toHaveBeenCalledWith(
       expect.objectContaining({ fileName: "large.csv", reasonCode: "tooMany" }),
+      h.client,
     );
     expect(fs.existsSync(path.join(root, "large.csv"))).toBe(true);
   });
 });
 
 describe("config", () => {
-  it("defaults to an enabled folder under the data directory", () => {
-    const config = getFolderImportConfig();
+  it("defaults to an enabled folder under the data directory", async () => {
+    const config = await getFolderImportConfig();
     expect(config.enabled).toBe(true);
     expect(config.dir).toBe(path.join(h.dataDir, "import"));
     expect(config.defaultDir).toBe(defaultImportDir());
-    expect(config.account).toBe("תיקיית ייבוא");
+    expect(config.account).toBe(
+      "\u05ea\u05d9\u05e7\u05d9\u05d9\u05ea \u05d9\u05d9\u05d1\u05d5\u05d0",
+    );
     expect(config.minutes).toBe(5);
     expect(config.totalAdded).toBe(0);
     expect(config.history).toEqual([]);
   });
 
-  it("survives malformed settings and clamps stored values", () => {
+  it("survives malformed settings and clamps stored values", async () => {
     h.settings.set("folder_import", "{not json");
-    expect(getFolderImportConfig().enabled).toBe(true);
+    expect((await getFolderImportConfig()).enabled).toBe(true);
 
     h.settings.set(
       "folder_import",
@@ -392,23 +389,25 @@ describe("config", () => {
         history: [{ at: "t", file: "f", added: 1, duplicates: 0, error: null }],
       }),
     );
-    const stored = getFolderImportConfig();
+    const stored = await getFolderImportConfig();
     expect(stored.enabled).toBe(false);
     expect(stored.dir).toBe("C:\\statements");
-    expect(stored.account).toBe("תיקיית ייבוא");
+    expect(stored.account).toBe(
+      "\u05ea\u05d9\u05e7\u05d9\u05d9\u05ea \u05d9\u05d9\u05d1\u05d5\u05d0",
+    );
     expect(stored.minutes).toBe(60);
     expect(stored.totalAdded).toBe(4);
     expect(stored.history).toHaveLength(1);
 
     h.settings.set("folder_import", JSON.stringify({ minutes: "not a number", history: {} }));
-    const fallback = getFolderImportConfig();
+    const fallback = await getFolderImportConfig();
     expect(fallback.minutes).toBe(5);
     expect(fallback.history).toEqual([]);
   });
 
-  it("updates, clamps and resets the drop folder", () => {
+  it("updates, clamps and resets the drop folder", async () => {
     const dir = path.join(tempDir(), "cfg");
-    const updated = updateFolderImportConfig({
+    const updated = await updateFolderImportConfig({
       dir,
       account: "  Checking  ",
       minutes: 999,
@@ -420,26 +419,26 @@ describe("config", () => {
     expect(updated.enabled).toBe(true);
     expect(fs.existsSync(updated.dir)).toBe(true);
 
-    const disabled = updateFolderImportConfig({
+    const disabled = await updateFolderImportConfig({
       enabled: false,
       minutes: "bad" as unknown as number,
     });
     expect(disabled.enabled).toBe(false);
     expect(disabled.minutes).toBe(5);
 
-    expect(resetFolderImportDir().dir).toBe(defaultImportDir());
-    expect(() => updateFolderImportConfig({ dir: "relative" })).toThrow("notAbsolute");
+    expect((await resetFolderImportDir()).dir).toBe(defaultImportDir());
+    await expect(updateFolderImportConfig({ dir: "relative" })).rejects.toThrow("notAbsolute");
   });
 });
 
 describe("saveStatementImport", () => {
-  it("returns zeros for dry runs and all-duplicate batches", () => {
+  it("returns zeros for dry runs and all-duplicate batches", async () => {
     const rows = [{ ...row(), duplicate: false }] as unknown as Parameters<
       typeof saveStatementImport
     >[2];
     h.markDuplicates.mockReturnValue(rows);
 
-    expect(saveStatementImport(7, "acc", rows, true)).toEqual({
+    expect(await saveStatementImport(7, "acc", rows, true)).toEqual({
       ready: 1,
       duplicates: 0,
       added: 0,
@@ -450,7 +449,7 @@ describe("saveStatementImport", () => {
     expect(h.insertFileImport).not.toHaveBeenCalled();
 
     h.markDuplicates.mockReturnValue([{ ...rows[0], duplicate: true }]);
-    expect(saveStatementImport(7, "acc", rows)).toEqual({
+    expect(await saveStatementImport(7, "acc", rows)).toEqual({
       ready: 0,
       duplicates: 1,
       added: 0,
@@ -460,7 +459,7 @@ describe("saveStatementImport", () => {
     });
   });
 
-  it("inserts fresh rows and applies merchant memory, rules and review", () => {
+  it("inserts fresh rows and applies merchant memory, rules and review", async () => {
     const rows = [{ ...row(), duplicate: false }] as unknown as Parameters<
       typeof saveStatementImport
     >[2];
@@ -469,11 +468,18 @@ describe("saveStatementImport", () => {
     h.flagBatchForReview.mockReturnValue(2);
     h.countBatchCategories.mockReturnValue({ categorized: 1 });
 
-    const result = saveStatementImport(7, "acc", rows, false, "card", "statement.csv");
+    const result = await saveStatementImport(7, "acc", rows, false, "card", "statement.csv");
 
-    expect(h.insertFileImport).toHaveBeenCalledWith(7, "acc", rows, "card", "statement.csv", "ILS");
-    expect(h.applyMerchantRulesToSyncRun).toHaveBeenCalledWith(7, 12);
-    expect(h.applyRulesToSyncRun).toHaveBeenCalledWith(7, 12);
+    expect(h.insertFileImport).toHaveBeenCalledWith(h.client, "7", {
+      account: "acc",
+      rows,
+      source: "card",
+      fileName: "statement.csv",
+      currency: "ILS",
+      kindFor: expect.any(Function),
+    });
+    expect(h.applyMerchantRulesToSyncRun).toHaveBeenCalledWith(h.client, "7", 12);
+    expect(h.applyRulesToSyncRun).toHaveBeenCalledWith(h.client, "7", 12);
     expect(result).toEqual({
       ready: 1,
       duplicates: 0,
@@ -486,15 +492,15 @@ describe("saveStatementImport", () => {
 });
 
 describe("initFolderImportSchedule", () => {
-  it("stops when disabled and starts a timer when enabled", () => {
+  it("stops when disabled and starts a timer when enabled", async () => {
     vi.useFakeTimers();
     try {
       h.settings.set("folder_import", JSON.stringify({ enabled: false }));
-      initFolderImportSchedule();
+      await initFolderImportSchedule();
       expect(globalThis.__folderImportTimer).toBeUndefined();
 
       h.settings.set("folder_import", JSON.stringify({ enabled: true, minutes: 5 }));
-      initFolderImportSchedule();
+      await initFolderImportSchedule();
       expect(globalThis.__folderImportTimer).toBeDefined();
     } finally {
       vi.useRealTimers();

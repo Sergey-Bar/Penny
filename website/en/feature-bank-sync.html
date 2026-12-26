@@ -123,13 +123,13 @@
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
-          <h2>Open banking instead of a password</h2>
-          <p>If your bank or aggregator gave you XS2A details, an API address and an access token after consent, you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.</p>
+          <h2>BYOP instead of a password</h2>
+          <p>Open-banking connections exist only as external BYOP providers: you bring your own account or token. Penny is not an open-banking provider and does not issue consent.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
-          <h2>RiseUp through its official MCP/API</h2>
-          <p>You can read transactions from RiseUp with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer and is never shared with an AI agent. This is not a partnership or endorsement by RiseUp.</p>
+          <h2>RiseUp through its official API</h2>
+          <p>You can read every supported RiseUp data type — transactions, budget, cashflow, balances, mortgages, loans, savings and investments — with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer, and no write scope or non-read MCP tool is ever sent. This is not a partnership or endorsement by RiseUp.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -140,7 +140,7 @@
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
           <h2>Under the hood</h2>
           <p>Sync opens a background Chromium browser, signs in to the bank or card site, reads transactions and the balance, and stores them in the local database. Bank passwords are encrypted, and the browser is used only for that connection.</p>
-        <ul class="ticks"><li>A daily schedule while the computer is on, or a manual sync.</li><li>A token after the first verification saves the one-time code on later syncs.</li><li>Open banking (XS2A) is a path without a password, when the bank and provider support it.</li></ul>
+        <ul class="ticks"><li>A daily schedule while the computer is on, or a manual sync.</li><li>A token after the first verification saves the one-time code on later syncs.</li><li>Passwordless access is available only through an external BYOP provider with your own account; Penny is not an open-banking provider.</li></ul>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
@@ -160,7 +160,7 @@
   <section class="tint" id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
-      <ul class="ticks"><li>Automatic sync is in beta: a bank can change its site and break a connection until it is fixed. Importing a file always works.</li><li>Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try open banking or import a statement file.</li><li>Pulling data automatically from a bank's site may violate its terms of service. Penny is for your own accounts only.</li><li>Sync uses the Chrome or Edge you already have, and runs only while the computer is on.</li></ul>
+      <ul class="ticks"><li>Automatic sync is in beta: a bank can change its site and break a connection until it is fixed. Importing a file always works.</li><li>Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try an external BYOP provider or import a statement file.</li><li>Pulling data automatically from a bank's site may violate its terms of service. Penny is for your own accounts only.</li><li>Sync uses the Chrome or Edge you already have, and runs only while the computer is on.</li></ul>
     </div>
   </section>
 
@@ -185,7 +185,7 @@
         <h2>Related documentation</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h3>Bank sync</h3><p>18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>Bank sync</h3><p>18 institutions, the daily schedule, one-time codes, RiseUp through its official API, external BYOP providers, beta status and failures, and duplicate protection.</p></a>
         <a class="feat" href="docs-accounts.html"><h3>Accounts</h3><p>The account tree, balance reconciliation, cards and loans, archive and exclusion, and credit score.</p></a>
         <a class="feat" href="docs-import-files.html"><h3>Importing files</h3><p>CSV, XLSX and XLS, the import folder, the smart sheet, PDF and photo, per-account duplicates, and undo.</p></a>
         <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>

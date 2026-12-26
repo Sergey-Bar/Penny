@@ -9,14 +9,14 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 
 | Surface | Count |
 |---|---:|
-| SQL migrations | 130 |
-| Tables | 119 |
+| SQL migrations | 139 |
+| Tables | 125 |
 | Views | 4 |
 | Triggers | 8 |
-| Indexes | 139 |
-| API route files | 343 |
-| API methods | DELETE 73 · GET 241 · PATCH 37 · POST 172 · PUT 29 |
-| Pages | 139 |
+| Indexes | 146 |
+| API route files | 395 |
+| API methods | DELETE 85 · GET 281 · PATCH 45 · POST 194 · PUT 36 |
+| Pages | 142 |
 | Thin redirect pages | 14 |
 | Navigation hrefs | 52 |
 
@@ -156,6 +156,15 @@ routes that expose more than one method.
 - `130_credential_consent.sql`
 - `131_credential_owner.sql`
 - `132_member_budgets.sql`
+- `133_rules_v2.sql`
+- `134_card_cycles.sql`
+- `135_sms_proposals.sql`
+- `136_transfer_destinations.sql`
+- `137_api_tokens.sql`
+- `138_webhooks.sql`
+- `139_watch_only_wallets.sql`
+- `140_transactions_external_flow.sql`
+- `141_flow_external_trigger.sql`
 
 ## Tables
 
@@ -167,7 +176,8 @@ routes that expose more than one method.
 | `account_aliases` | 4 | 2 | 1 |
 | `account_balances` | 9 | 2 | 3 |
 | `account_shares` | 6 | 2 | 2 |
-| `accounts` | 13 | 1 | 3 |
+| `accounts` | 15 | 1 | 3 |
+| `api_tokens` | 9 | 1 | 2 |
 | `app_users` | 11 | 0 | 1 |
 | `asset_snapshots` | 6 | 1 | 1 |
 | `assets` | 31 | 1 | 1 |
@@ -254,13 +264,14 @@ routes that expose more than one method.
 | `reconcile_dismissed` | 4 | 1 | 1 |
 | `reconcile_undo` | 4 | 1 | 1 |
 | `resource_snapshots` | 10 | 1 | 1 |
-| `rules` | 8 | 2 | 1 |
+| `rules` | 14 | 2 | 1 |
 | `runtime_locks` | 6 | 0 | 1 |
 | `savings_done` | 4 | 1 | 1 |
 | `settings` | 3 | 0 | 1 |
 | `settle_entries` | 6 | 1 | 1 |
 | `sheet_import_rows` | 2 | 1 | 1 |
 | `sheet_imports` | 5 | 1 | 1 |
+| `sms_proposals` | 5 | 1 | 2 |
 | `sync_runs` | 15 | 2 | 2 |
 | `synced_preferences` | 6 | 1 | 1 |
 | `tax_dividends` | 9 | 2 | 1 |
@@ -272,10 +283,14 @@ routes that expose more than one method.
 | `transaction_receipts` | 8 | 1 | 1 |
 | `transaction_tags` | 3 | 2 | 2 |
 | `transaction_tasks` | 4 | 2 | 0 |
-| `transactions` | 54 | 7 | 26 |
+| `transactions` | 55 | 7 | 27 |
+| `transfer_destinations` | 9 | 2 | 1 |
 | `two_factor_challenges` | 6 | 1 | 2 |
 | `user_sessions` | 7 | 1 | 2 |
 | `vault_documents` | 14 | 1 | 2 |
+| `watch_only_wallets` | 10 | 1 | 2 |
+| `webhook_deliveries` | 11 | 2 | 1 |
+| `webhook_endpoints` | 7 | 1 | 1 |
 | `workspace_member_links` | 3 | 2 | 1 |
 | `workspace_members` | 3 | 2 | 1 |
 | `workspace_settings` | 4 | 1 | 1 |
@@ -311,6 +326,7 @@ routes that expose more than one method.
 | `/api/categorize` | 2 |
 | `/api/control` | 1 |
 | `/api/credit-scores` | 2 |
+| `/api/crypto` | 2 |
 | `/api/currencies` | 1 |
 | `/api/data` | 3 |
 | `/api/demo` | 2 |
@@ -335,13 +351,14 @@ routes that expose more than one method.
 | `/api/lock` | 2 |
 | `/api/managed` | 3 |
 | `/api/markets` | 2 |
-| `/api/mcp` | 2 |
+| `/api/mcp` | 7 |
 | `/api/notifications` | 1 |
 | `/api/ops` | 5 |
 | `/api/overdraft` | 1 |
 | `/api/overview` | 1 |
 | `/api/payees` | 1 |
 | `/api/pension` | 2 |
+| `/api/performance` | 1 |
 | `/api/periodic` | 1 |
 | `/api/person-loans` | 1 |
 | `/api/pip` | 12 |
@@ -350,13 +367,14 @@ routes that expose more than one method.
 | `/api/planned` | 3 |
 | `/api/preferences` | 1 |
 | `/api/profiles` | 2 |
+| `/api/property-comparables` | 1 |
 | `/api/quick-add` | 1 |
 | `/api/recap` | 1 |
 | `/api/receipts` | 1 |
 | `/api/reconciliation` | 1 |
 | `/api/recurring` | 2 |
 | `/api/remote-access` | 1 |
-| `/api/reports` | 1 |
+| `/api/reports` | 4 |
 | `/api/resilience` | 1 |
 | `/api/rules` | 4 |
 | `/api/savings-done` | 1 |
@@ -367,16 +385,20 @@ routes that expose more than one method.
 | `/api/suggestions` | 1 |
 | `/api/summary` | 1 |
 | `/api/sync` | 3 |
-| `/api/tax` | 4 |
+| `/api/tax` | 5 |
 | `/api/telegram` | 1 |
 | `/api/today` | 1 |
+| `/api/tokens` | 1 |
 | `/api/trackers` | 1 |
-| `/api/transactions` | 17 |
+| `/api/transactions` | 18 |
+| `/api/transfer-destinations` | 3 |
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 130 |
+| `/api/v1` | 4 |
+| `/api/v3` | 159 |
 | `/api/vault` | 2 |
+| `/api/webhooks` | 1 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
 
@@ -426,6 +448,8 @@ routes that expose more than one method.
 | `/api/control` | GET, POST |
 | `/api/credit-scores` | GET, POST |
 | `/api/credit-scores/[id]` | DELETE |
+| `/api/crypto/watch-only` | DELETE, GET, POST |
+| `/api/crypto/watch-only/sync` | POST |
 | `/api/currencies` | GET |
 | `/api/data/export` | GET |
 | `/api/data/transactions` | DELETE |
@@ -501,6 +525,11 @@ routes that expose more than one method.
 | `/api/markets/watchlist` | DELETE, GET, POST |
 | `/api/mcp/drafts` | GET, POST |
 | `/api/mcp/drafts/[id]` | GET, PATCH |
+| `/api/mcp/finance360/connections` | GET |
+| `/api/mcp/finance360/pension-fit` | GET |
+| `/api/mcp/finance360/protection` | GET |
+| `/api/mcp/finance360/rights` | GET |
+| `/api/mcp/finance360/summary` | GET |
 | `/api/notifications` | GET |
 | `/api/ops/jobs/[id]/cancel` | POST |
 | `/api/ops/jobs/[id]/retry` | POST |
@@ -512,6 +541,7 @@ routes that expose more than one method.
 | `/api/payees` | GET, POST |
 | `/api/pension` | DELETE, GET, POST |
 | `/api/pension/report` | GET, POST |
+| `/api/performance` | GET |
 | `/api/periodic` | DELETE, GET, POST, PUT |
 | `/api/person-loans` | DELETE, GET, PATCH, POST |
 | `/api/pip/briefing` | GET, POST, PUT |
@@ -534,6 +564,7 @@ routes that expose more than one method.
 | `/api/preferences` | GET, PUT |
 | `/api/profiles` | GET, POST |
 | `/api/profiles/[id]` | DELETE, PATCH |
+| `/api/property-comparables` | GET, PUT |
 | `/api/quick-add` | POST |
 | `/api/recap` | GET |
 | `/api/receipts/[id]` | DELETE, GET |
@@ -542,9 +573,12 @@ routes that expose more than one method.
 | `/api/recurring/manual/[id]` | DELETE, GET, PATCH |
 | `/api/remote-access` | DELETE, GET, PUT |
 | `/api/reports/net-worth-drivers` | GET |
+| `/api/reports/pack` | GET |
+| `/api/reports/pack/views` | DELETE, GET, PUT |
+| `/api/reports/performance` | GET |
 | `/api/resilience` | GET |
 | `/api/rules` | GET, POST |
-| `/api/rules/[id]` | DELETE |
+| `/api/rules/[id]` | DELETE, PATCH |
 | `/api/rules/preview` | POST |
 | `/api/rules/undo` | POST |
 | `/api/savings-done` | GET, POST |
@@ -568,11 +602,14 @@ routes that expose more than one method.
 | `/api/tax/lots` | GET, POST |
 | `/api/tax/sales` | GET, POST |
 | `/api/tax/summary` | GET |
+| `/api/tax/withholding` | DELETE, GET, PUT |
 | `/api/telegram` | DELETE, GET, PATCH, POST |
 | `/api/today` | GET |
+| `/api/tokens` | DELETE, GET, POST |
 | `/api/trackers/spend` | GET |
 | `/api/transactions` | GET |
 | `/api/transactions/[id]` | PATCH, PUT |
+| `/api/transactions/[id]/destination` | GET, POST |
 | `/api/transactions/[id]/exclude` | POST |
 | `/api/transactions/[id]/payback` | DELETE, GET, POST |
 | `/api/transactions/[id]/receipts` | GET, POST |
@@ -588,10 +625,17 @@ routes that expose more than one method.
 | `/api/transactions/settle` | DELETE, GET, POST, PUT |
 | `/api/transactions/summary` | GET |
 | `/api/transactions/tags` | DELETE, GET, PATCH |
+| `/api/transfer-destinations` | GET, POST |
+| `/api/transfer-destinations/[id]` | DELETE, PATCH |
+| `/api/transfer-destinations/undo` | POST |
 | `/api/trash` | GET, POST |
 | `/api/update` | GET, PATCH |
 | `/api/usage` | GET, PATCH |
 | `/api/usage/ping` | POST |
+| `/api/v1/networth` | GET |
+| `/api/v1/pension` | GET |
+| `/api/v1/reports/pack` | GET |
+| `/api/v1/transactions` | GET |
 | `/api/v3/accounts` | GET, POST |
 | `/api/v3/alerts` | DELETE, GET, POST |
 | `/api/v3/assets` | POST |
@@ -605,6 +649,10 @@ routes that expose more than one method.
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
 | `/api/v3/categories/budget-modes` | PUT |
+| `/api/v3/companion/challenges` | POST |
+| `/api/v3/companion/pair` | POST |
+| `/api/v3/companion/snapshot` | GET |
+| `/api/v3/companion/token` | POST |
 | `/api/v3/credit-scores` | GET, POST |
 | `/api/v3/credit-scores/[id]` | DELETE |
 | `/api/v3/currencies` | GET |
@@ -619,6 +667,31 @@ routes that expose more than one method.
 | `/api/v3/documents/status` | GET |
 | `/api/v3/excluded-merchants` | GET |
 | `/api/v3/excluded-merchants/[id]` | DELETE |
+| `/api/v3/finance360/applications` | GET, POST |
+| `/api/v3/finance360/applications/[id]` | PATCH |
+| `/api/v3/finance360/claims` | GET, POST |
+| `/api/v3/finance360/connections` | GET, POST |
+| `/api/v3/finance360/connections/[id]` | DELETE, GET, PATCH |
+| `/api/v3/finance360/connections/[id]/preview` | POST |
+| `/api/v3/finance360/connections/[id]/sync` | POST |
+| `/api/v3/finance360/engine-preferences` | DELETE, GET, PUT |
+| `/api/v3/finance360/exports` | GET |
+| `/api/v3/finance360/facts` | DELETE, GET, PUT |
+| `/api/v3/finance360/insurance` | GET |
+| `/api/v3/finance360/insurance/[policyId]/terms` | GET, PUT |
+| `/api/v3/finance360/members` | GET, POST |
+| `/api/v3/finance360/members/[id]` | DELETE, GET, PATCH |
+| `/api/v3/finance360/pension/compare` | POST |
+| `/api/v3/finance360/pension/fee-impact` | POST |
+| `/api/v3/finance360/pension/fit` | POST |
+| `/api/v3/finance360/recommendations` | GET, POST |
+| `/api/v3/finance360/recommendations/[id]` | GET, PATCH |
+| `/api/v3/finance360/review` | GET |
+| `/api/v3/finance360/rights` | GET |
+| `/api/v3/finance360/rights/[id]` | GET |
+| `/api/v3/finance360/source-bindings` | DELETE, GET, PATCH, POST |
+| `/api/v3/finance360/sync-conflicts` | GET, POST |
+| `/api/v3/finance360/visibility` | DELETE, GET, PUT |
 | `/api/v3/goals` | POST |
 | `/api/v3/health` | GET |
 | `/api/v3/health/ready` | GET |
@@ -680,7 +753,7 @@ routes that expose more than one method.
 | `/api/v3/receipts/[id]` | DELETE |
 | `/api/v3/reports/net-worth-drivers` | GET |
 | `/api/v3/rules` | GET, POST |
-| `/api/v3/rules/[id]` | DELETE |
+| `/api/v3/rules/[id]` | DELETE, PATCH |
 | `/api/v3/rules/preview` | POST |
 | `/api/v3/rules/undo` | POST |
 | `/api/v3/settings` | GET, PUT |
@@ -724,6 +797,7 @@ routes that expose more than one method.
 | `/api/v3/workspaces/split` | POST |
 | `/api/vault` | GET, POST |
 | `/api/vault/[id]` | DELETE, GET |
+| `/api/webhooks` | DELETE, GET, POST |
 | `/api/wellbeing` | GET, POST |
 | `/api/workspaces` | GET, POST |
 | `/api/workspaces/[id]` | DELETE, PATCH |
@@ -766,6 +840,7 @@ routes that expose more than one method.
 | `/calculators/track` | `src/app/calculators/track/page.tsx` |  |
 | `/calendar` | `src/app/calendar/page.tsx` |  |
 | `/car` | `src/app/car/page.tsx` |  |
+| `/connections` | `src/app/connections/page.tsx` |  |
 | `/control` | `src/app/control/page.tsx` |  |
 | `/control/tower` | `src/app/control/tower/page.tsx` |  |
 | `/debt` | `src/app/debt/page.tsx` |  |
@@ -797,6 +872,7 @@ routes that expose more than one method.
 | `/overview` | `src/app/overview/page.tsx` |  |
 | `/payslip` | `src/app/payslip/page.tsx` |  |
 | `/pension` | `src/app/pension/page.tsx` |  |
+| `/pension/compare` | `src/app/pension/compare/page.tsx` |  |
 | `/pivot` | `src/app/pivot/page.tsx` |  |
 | `/planned` | `src/app/planned/page.tsx` |  |
 | `/profiles` | `src/app/profiles/page.tsx` |  |
@@ -808,6 +884,7 @@ routes that expose more than one method.
 | `/reports/contributions` | `src/app/reports/contributions/page.tsx` |  |
 | `/reports/investment-projection` | `src/app/reports/investment-projection/page.tsx` |  |
 | `/reports/net-worth-drivers` | `src/app/reports/net-worth-drivers/page.tsx` |  |
+| `/reports/pack` | `src/app/reports/pack/page.tsx` |  |
 | `/reports/trends` | `src/app/reports/trends/page.tsx` |  |
 | `/reviews` | `src/app/reviews/page.tsx` |  |
 | `/rights` | `src/app/rights/page.tsx` |  |
@@ -888,6 +965,7 @@ routes that expose more than one method.
 - `/calculators`
 - `/calendar`
 - `/car`
+- `/connections`
 - `/control/tower`
 - `/debt`
 - `/fi`
@@ -903,7 +981,6 @@ routes that expose more than one method.
 - `/learn`
 - `/life`
 - `/loans`
-- `/markets`
 - `/more`
 - `/net-worth`
 - `/optimizations`

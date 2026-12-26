@@ -1,28 +1,64 @@
-import { describe, expect, it, beforeAll } from "vitest";
-import fs from "fs";
-import os from "os";
-import path from "path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
+import type { SqlValue } from "@penny/db";
 
-let getDb: typeof import("@/server/db/index").getDb;
-let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
+let pg: TestDatabase;
 let previewImport: typeof import("@/server/lib/import/preview").previewImport;
 let saveImport: typeof import("@/server/lib/import/save").saveImport;
 let deleteImportBatch: typeof import("@/server/db/queries/imports").deleteImportBatch;
 let getImportBatch: typeof import("@/server/db/queries/imports").getImportBatch;
-let saveAccountBalances: typeof import("@/server/db/queries/assets").saveAccountBalances;
+let upsertImportAccountBalance: typeof import("@penny/db").upsertImportAccountBalance;
 let normalizeImportRow: typeof import("@/lib/import/normalize").normalizeImportRow;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-v2-"));
-  getDb = (await import("@/server/db/index")).getDb;
-  ({ resolveAccount } = await import("@/server/db/queries/accounts"));
+  pg = await createTestDatabase("penny_import_v2");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Default', 'default') ON CONFLICT DO NOTHING",
+  );
+  await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind) VALUES
+       (1, 'Groceries', '#000000', 'expense'), (1, 'Salary', '#000000', 'income')
+     ON CONFLICT DO NOTHING`,
+  );
   ({ previewImport } = await import("@/server/lib/import/preview"));
   ({ saveImport } = await import("@/server/lib/import/save"));
   ({ deleteImportBatch, getImportBatch } = await import("@/server/db/queries/imports"));
-  ({ saveAccountBalances } = await import("@/server/db/queries/assets"));
+  ({ upsertImportAccountBalance } = await import("@penny/db"));
   ({ normalizeImportRow } = await import("@/lib/import/normalize"));
 });
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+async function createAccount(
+  provider: string,
+  kind: "bank" | "card" | "other",
+  number: string,
+  label: string,
+  currency = "ILS",
+) {
+  const result = await pg.owner.query(
+    `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+     VALUES (1, $1, $2, $3, $4, $5) RETURNING id::text AS id, number, provider, currency, kind`,
+    [provider, kind, number, label, currency],
+  );
+  const row = result.rows[0];
+  return {
+    id: Number(row.id),
+    number: row.number as string,
+    provider: row.provider as string,
+    currency: row.currency as string,
+    kind: row.kind as string,
+  };
+}
 
 const draft = (
   date: string,
@@ -76,110 +112,118 @@ function rowsFor(accountId: number) {
   return rows.map((row, index) => ({ ...row, rowIndex: index + 1, accountId }));
 }
 
+async function countRows(sql: string, params: SqlValue[] = []): Promise<number> {
+  const result = await pg.owner.query(sql, params);
+  const row = result.rows[0] as Record<string, unknown>;
+  return Number(Object.values(row)[0] ?? 0);
+}
+
 describe("saveImport", () => {
-  it("saves, categorizes, dedupes and undoes without orphans", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "1234",
-      label: "Leumi 1234",
-      create: true,
-    })!.account;
+  it("saves, categorizes, dedupes and undoes without orphans", async () => {
+    const account = await createAccount("leumi", "bank", "1234", "Leumi 1234");
     const rows = rowsFor(account.id);
-    const preview = previewImport(1, account.id, rows);
+    const preview = await previewImport(1, account.id, rows);
     expect(preview.summary.ready).toBe(3);
     expect(preview.summary.autoCategorized).toBeGreaterThan(0);
 
-    const saved = saveImport({ workspaceId: 1, accountId: account.id, origin: "upload", rows });
+    const saved = await saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+    });
     expect(saved.added).toBe(3);
     expect(saved.batchId).toBeGreaterThan(0);
 
-    const stored = getDb()
-      .prepare(
-        `SELECT description, kind, category_id AS categoryId, category_origin AS categoryOrigin,
-                account_id AS accountId, origin, import_batch_id AS batchId, memo_source AS memoSource
-         FROM transactions WHERE import_batch_id = ? ORDER BY date`,
+    const stored = (
+      await pg.owner.query(
+        `SELECT description, kind, category_id::text AS "categoryId", category_origin AS "categoryOrigin",
+                account_id::text AS "accountId", origin, import_batch_id::text AS "batchId",
+                memo_source AS "memoSource"
+           FROM transactions WHERE import_batch_id = $1 ORDER BY date`,
+        [saved.batchId],
       )
-      .all(saved.batchId) as {
+    ).rows as {
       description: string;
       kind: string;
-      categoryId: number | null;
+      categoryId: string | null;
       categoryOrigin: string;
-      accountId: number;
+      accountId: string;
       origin: string;
-      batchId: number;
+      batchId: string;
       memoSource: string;
     }[];
     expect(stored).toHaveLength(3);
-    expect(stored[0]).toMatchObject({ kind: "expense", accountId: account.id, origin: "file" });
+    expect(Number(stored[0].accountId)).toBe(account.id);
+    expect(stored[0]).toMatchObject({ kind: "expense", origin: "file" });
     expect(stored[0].categoryId).not.toBeNull();
     expect(stored[1].kind).toBe("income");
     // A generic transfer is not guessed into a category.
     expect(stored[2].categoryId).toBeNull();
     expect(stored[2].kind).toBe("expense");
 
-    const again = saveImport({ workspaceId: 1, accountId: account.id, origin: "upload", rows });
+    const again = await saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+    });
     expect(again.added).toBe(0);
     expect(again.duplicates).toBe(3);
 
-    const undone = deleteImportBatch(1, saved.batchId);
+    const undone = await deleteImportBatch(1, saved.batchId);
     expect(undone.removed).toBe(3);
-    expect(getImportBatch(1, saved.batchId)?.status).toBe("undone");
-    const left = getDb()
-      .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
-      .get(saved.batchId) as { n: number };
-    expect(left.n).toBe(0);
-    const fk = getDb().pragma("foreign_key_check") as unknown[];
-    expect(fk).toEqual([]);
+    expect((await getImportBatch(1, saved.batchId))?.status).toBe("undone");
+    expect(
+      await countRows("SELECT COUNT(*) FROM transactions WHERE import_batch_id = $1", [
+        saved.batchId,
+      ]),
+    ).toBe(0);
   });
 
-  it("keeps an adopted row when the batch is undone", () => {
-    const account = resolveAccount(1, {
-      provider: "hapoalim",
-      kind: "bank",
-      number: "777",
-      label: "Hapoalim 777",
-      create: true,
-    })!.account;
+  it("keeps an adopted row when the batch is undone", async () => {
+    const account = await createAccount("hapoalim", "bank", "777", "Hapoalim 777");
     const rows = rowsFor(account.id).slice(0, 1);
-    const saved = saveImport({ workspaceId: 1, accountId: account.id, origin: "upload", rows });
-    const txn = getDb()
-      .prepare("SELECT id FROM transactions WHERE import_batch_id = ?")
-      .get(saved.batchId) as { id: number };
-    getDb()
-      .prepare("UPDATE transactions SET origin = 'sync', adopted_at = datetime('now') WHERE id = ?")
-      .run(txn.id);
-    const undone = deleteImportBatch(1, saved.batchId);
+    const saved = await saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+    });
+    const txn = (
+      await pg.owner.query("SELECT id::text AS id FROM transactions WHERE import_batch_id = $1", [
+        saved.batchId,
+      ])
+    ).rows[0] as { id: string };
+    await pg.owner.query(
+      "UPDATE transactions SET origin = 'sync', adopted_at = now() WHERE id = $1",
+      [Number(txn.id)],
+    );
+    const undone = await deleteImportBatch(1, saved.batchId);
     expect(undone.removed).toBe(0);
     expect(undone.keptAdopted).toBe(1);
     expect(
-      getDb().prepare("SELECT COUNT(*) AS n FROM transactions WHERE id = ?").get(txn.id),
-    ).toEqual({ n: 1 });
-    const row = getDb()
-      .prepare("SELECT import_batch_id AS b FROM transactions WHERE id = ?")
-      .get(txn.id) as {
-      b: number | null;
-    };
+      await countRows("SELECT COUNT(*) FROM transactions WHERE id = $1", [Number(txn.id)]),
+    ).toBe(1);
+    const row = (
+      await pg.owner.query("SELECT import_batch_id::text AS b FROM transactions WHERE id = $1", [
+        Number(txn.id),
+      ])
+    ).rows[0] as { b: string | null };
     expect(row.b).toBeNull();
   });
 
-  it("treats the same client token as the same save", () => {
-    const account = resolveAccount(1, {
-      provider: "discount",
-      kind: "bank",
-      number: "555",
-      label: "Discount 555",
-      create: true,
-    })!.account;
+  it("treats the same client token as the same save", async () => {
+    const account = await createAccount("discount", "bank", "555", "Discount 555");
     const rows = rowsFor(account.id).slice(0, 2);
-    const first = saveImport({
+    const first = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
       rows,
       clientToken: "token-1",
     });
-    const second = saveImport({
+    const second = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -189,29 +233,21 @@ describe("saveImport", () => {
     expect(second.batchId).toBe(first.batchId);
     expect(second.added).toBe(first.added);
     expect(
-      getDb()
-        .prepare("SELECT COUNT(*) AS n FROM transactions WHERE account_id = ?")
-        .get(account.id),
-    ).toEqual({
-      n: first.added,
-    });
+      await countRows("SELECT COUNT(*) FROM transactions WHERE account_id = $1", [account.id]),
+    ).toBe(first.added);
   });
 
-  it("rejects a row with a category of the wrong kind as an error, not a guess", () => {
-    const account = resolveAccount(1, {
-      provider: "mizrahi",
-      kind: "bank",
-      number: "999",
-      label: "Mizrahi 999",
-      create: true,
-    })!.account;
-    const income = getDb()
-      .prepare("SELECT id FROM categories WHERE workspace_id = 1 AND kind = 'income' LIMIT 1")
-      .get() as { id: number };
+  it("rejects a row with a category of the wrong kind as an error, not a guess", async () => {
+    const account = await createAccount("mizrahi", "bank", "999", "Mizrahi 999");
+    const income = (
+      await pg.owner.query(
+        "SELECT id::text AS id FROM categories WHERE workspace_id = 1 AND kind = 'income' LIMIT 1",
+      )
+    ).rows[0] as { id: string };
     const row = rowsFor(account.id)[0];
-    row.categoryId = income.id;
+    row.categoryId = Number(income.id);
     row.categorySource = "user";
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -222,29 +258,20 @@ describe("saveImport", () => {
   });
 });
 
-it("does not treat an unlinked row from another provider as a duplicate", () => {
-  const account = resolveAccount(1, {
-    provider: "leumi",
-    kind: "bank",
-    number: "8888",
-    label: "Leumi 8888",
-    create: true,
-  })!.account;
-  const db = getDb();
-  const run = Number(
-    db
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (1, 'hapoalim', 'completed', '1970-01-01', '2026-01-01')",
-      )
-      .run().lastInsertRowid,
+it("does not treat an unlinked row from another provider as a duplicate", async () => {
+  const account = await createAccount("leumi", "bank", "8888", "Leumi 8888");
+  const run = await pg.owner.query(
+    `INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES (1, 'hapoalim', 'completed', '1970-01-01', '2026-01-01') RETURNING id::text AS id`,
   );
-  db.prepare(
+  await pg.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, description, type, status, provider, sync_run_id, dedup_hash, kind)
      VALUES (1, '8888', '2026-05-05', '2026-05-05', -100, 'ILS', -100, 'Same shop',
-             'normal', 'completed', 'hapoalim', ?, 'unlinked-other-provider', 'expense')`,
-  ).run(run);
+             'normal', 'completed', 'hapoalim', $1, 'unlinked-other-provider', 'expense')`,
+    [Number(run.rows[0].id)],
+  );
   const row = normalizeImportRow(draft("05/05/2026", "Same shop", "-100"), {
     dateOrder: "dmy",
     signConvention: "bankSigned",
@@ -253,7 +280,7 @@ it("does not treat an unlinked row from another provider as a duplicate", () => 
     accountCurrency: "ILS",
     today: "2026-11-26",
   }).row!;
-  const saved = saveImport({
+  const saved = await saveImport({
     workspaceId: 1,
     accountId: account.id,
     origin: "upload",
@@ -262,22 +289,9 @@ it("does not treat an unlinked row from another provider as a duplicate", () => 
   expect(saved.added).toBe(1);
 });
 
-// Type-only import guard used by older TS settings.
-it("keeps equal rows on two providers with the same account number", () => {
-  const leumi = resolveAccount(1, {
-    provider: "leumi",
-    kind: "bank",
-    number: "9999",
-    label: "Leumi 9999",
-    create: true,
-  })!.account;
-  const hapoalim = resolveAccount(1, {
-    provider: "hapoalim",
-    kind: "bank",
-    number: "9999",
-    label: "Hapoalim 9999",
-    create: true,
-  })!.account;
+it("keeps equal rows on two providers with the same account number", async () => {
+  const leumi = await createAccount("leumi", "bank", "9999", "Leumi 9999");
+  const hapoalim = await createAccount("hapoalim", "bank", "9999", "Hapoalim 9999");
   const rowFor = (accountId: number) => {
     const normalized = normalizeImportRow(draft("04/02/2024", "Same row", "-30"), {
       dateOrder: "dmy",
@@ -290,13 +304,13 @@ it("keeps equal rows on two providers with the same account number", () => {
     return [{ ...normalized, rowIndex: 1, accountId }];
   };
 
-  const first = saveImport({
+  const first = await saveImport({
     workspaceId: 1,
     accountId: leumi.id,
     origin: "upload",
     rows: rowFor(leumi.id),
   });
-  const second = saveImport({
+  const second = await saveImport({
     workspaceId: 1,
     accountId: hapoalim.id,
     origin: "upload",
@@ -305,26 +319,22 @@ it("keeps equal rows on two providers with the same account number", () => {
 
   expect(first.added).toBe(1);
   expect(second.added).toBe(1);
-  const hashes = getDb()
-    .prepare(
-      "SELECT dedup_hash AS hash, dedup_hash_legacy AS legacy FROM transactions WHERE account_id IN (?, ?)",
+  const hashes = (
+    await pg.owner.query(
+      "SELECT dedup_hash AS hash, dedup_hash_legacy AS legacy FROM transactions WHERE account_id = ANY($1::bigint[])",
+      [[leumi.id, hapoalim.id]],
     )
-    .all(leumi.id, hapoalim.id) as { hash: string; legacy: string }[];
+  ).rows as { hash: string; legacy: string }[];
   expect(hashes).toHaveLength(2);
   expect(hashes[0].hash).not.toBe(hashes[1].hash);
   expect(hashes[0].legacy).toBe(hashes[1].legacy);
 });
+
 describe("saveImport replay and atomicity", () => {
-  it("resolves a client token before the file hash and reruns failed post-commit work", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "token-account",
-      label: "Token account",
-      create: true,
-    })!.account;
+  it("resolves a client token before the file hash and reruns failed post-commit work", async () => {
+    const account = await createAccount("leumi", "bank", "token-account", "Token account");
     const rows = rowsFor(account.id);
-    const first = saveImport({
+    const first = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -334,10 +344,10 @@ describe("saveImport replay and atomicity", () => {
     });
     expect(first.added).toBe(3);
 
-    getDb()
-      .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
-      .run(first.batchId);
-    const replay = saveImport({
+    await pg.owner.query("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = $1", [
+      first.batchId,
+    ]);
+    const replay = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -346,34 +356,28 @@ describe("saveImport replay and atomicity", () => {
       fileSha256: "sha-token-before-hash",
     });
     expect(replay.batchId).toBe(first.batchId);
-    expect(getImportBatch(1, first.batchId)?.postCommitStatus).toBe("completed");
+    expect((await getImportBatch(1, first.batchId))?.postCommitStatus).toBe("completed");
     expect(
-      getDb()
-        .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
-        .get(first.batchId),
-    ).toEqual({ n: 3 });
+      await countRows("SELECT COUNT(*) FROM transactions WHERE import_batch_id = $1", [
+        first.batchId,
+      ]),
+    ).toBe(3);
   });
 
-  it("resumes a tokenless retry of an unfinished post-commit batch", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "resume-account",
-      label: "Resume account",
-      create: true,
-    })!.account;
+  it("resumes a tokenless retry of an unfinished post-commit batch", async () => {
+    const account = await createAccount("leumi", "bank", "resume-account", "Resume account");
     const rows = rowsFor(account.id);
-    const first = saveImport({
+    const first = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
       rows,
       fileSha256: "sha-resume-tokenless",
     });
-    getDb()
-      .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
-      .run(first.batchId);
-    const retry = saveImport({
+    await pg.owner.query("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = $1", [
+      first.batchId,
+    ]);
+    const retry = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -381,31 +385,34 @@ describe("saveImport replay and atomicity", () => {
       fileSha256: "sha-resume-tokenless",
     });
     expect(retry.batchId).toBe(first.batchId);
-    expect(getImportBatch(1, first.batchId)?.postCommitStatus).toBe("completed");
+    expect((await getImportBatch(1, first.batchId))?.postCommitStatus).toBe("completed");
     expect(
-      getDb()
-        .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
-        .get(first.batchId),
-    ).toEqual({ n: 3 });
+      await countRows("SELECT COUNT(*) FROM transactions WHERE import_batch_id = $1", [
+        first.batchId,
+      ]),
+    ).toBe(3);
   });
 
-  it("rolls back the batch marker when a row write fails", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "rollback-account",
-      label: "Rollback account",
-      create: true,
-    })!.account;
+  it("rolls back the batch marker when a row write fails", async () => {
+    const account = await createAccount("leumi", "bank", "rollback-account", "Rollback account");
     const rows = rowsFor(account.id);
     rows[0].description = "__force_insert_failure__";
-    getDb().exec(
-      `CREATE TRIGGER IF NOT EXISTS force_import_failure BEFORE INSERT ON transactions
-       WHEN NEW.description = '__force_insert_failure__'
-       BEGIN SELECT RAISE(ABORT, 'forced failure'); END;`,
-    );
+    await pg.owner.query(`
+      CREATE OR REPLACE FUNCTION penny_force_import_failure() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.description = '__force_insert_failure__' THEN
+          RAISE EXCEPTION 'forced failure';
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+    `);
+    await pg.owner.query(`
+      CREATE TRIGGER force_import_failure BEFORE INSERT ON transactions
+      FOR EACH ROW EXECUTE FUNCTION penny_force_import_failure()
+    `);
     try {
-      expect(() =>
+      await expect(
         saveImport({
           workspaceId: 1,
           accountId: account.id,
@@ -413,27 +420,22 @@ describe("saveImport replay and atomicity", () => {
           rows,
           clientToken: "atomic-failure-token",
         }),
-      ).toThrow();
+      ).rejects.toBeTruthy();
     } finally {
-      getDb().exec("DROP TRIGGER IF EXISTS force_import_failure");
+      await pg.owner.query("DROP TRIGGER IF EXISTS force_import_failure ON transactions");
+      await pg.owner.query("DROP FUNCTION IF EXISTS penny_force_import_failure()");
     }
     expect(
-      getDb()
-        .prepare("SELECT COUNT(*) AS n FROM import_batches WHERE client_token = ?")
-        .get("atomic-failure-token"),
-    ).toEqual({ n: 0 });
+      await countRows("SELECT COUNT(*) FROM import_batches WHERE client_token = $1", [
+        "atomic-failure-token",
+      ]),
+    ).toBe(0);
   });
 
-  it("keeps a repeated row after its twin was stored", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "repeat-save",
-      label: "Repeat save",
-      create: true,
-    })!.account;
+  it("keeps a repeated row after its twin was stored", async () => {
+    const account = await createAccount("leumi", "bank", "repeat-save", "Repeat save");
     const [row] = rowsFor(account.id);
-    const first = saveImport({
+    const first = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -441,7 +443,7 @@ describe("saveImport replay and atomicity", () => {
     });
     expect(first.added).toBe(1);
 
-    const second = saveImport({
+    const second = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -449,33 +451,28 @@ describe("saveImport replay and atomicity", () => {
     });
     expect(second.added).toBe(1);
     expect(second.duplicates).toBe(1);
-    const stored = getDb()
-      .prepare(
-        "SELECT dedup_sequence AS seq FROM transactions WHERE account_id = ? ORDER BY dedup_sequence",
+    const stored = (
+      await pg.owner.query(
+        "SELECT dedup_sequence AS seq FROM transactions WHERE account_id = $1 ORDER BY dedup_sequence",
+        [account.id],
       )
-      .all(account.id) as { seq: number }[];
-    expect(stored.map((entry) => entry.seq)).toEqual([0, 1]);
+    ).rows as { seq: number }[];
+    expect(stored.map((entry) => Number(entry.seq))).toEqual([0, 1]);
   });
 
-  it("restores the previous balance and forgets merchant memory learned only from the batch", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "undo-balance",
-      label: "Undo balance",
-      create: true,
-    })!.account;
-    const db = getDb();
-    db.prepare(
+  it("restores the previous balance and forgets merchant memory learned only from the batch", async () => {
+    const account = await createAccount("leumi", "bank", "undo-balance", "Undo balance");
+    await pg.owner.query(
       `INSERT INTO account_balances
          (workspace_id, provider, account_number, balance, account_id, source, as_of)
-       VALUES (1, 'leumi', 'undo-balance', 1000, ?, 'manual', '2026-01-01')`,
-    ).run(account.id);
+       VALUES (1, 'leumi', 'undo-balance', 1000, $1, 'manual', '2026-01-01')`,
+      [account.id],
+    );
     const rows = rowsFor(account.id).map((row, index) => ({
       ...row,
       description: `Undo merchant ${account.id} ${index}`,
     }));
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -483,61 +480,63 @@ describe("saveImport replay and atomicity", () => {
       balance: { value: 500, asOf: "2026-11-30" },
     });
     expect(saved.added).toBe(3);
-    expect(
-      db
-        .prepare(
-          "SELECT balance, source, as_of AS asOf FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
-        )
-        .get(account.id),
-    ).toEqual({ balance: 500, source: "file", asOf: "2026-11-30" });
+    const balanceRow = (
+      await pg.owner.query(
+        `SELECT balance::text AS balance, source, as_of::text AS "asOf"
+           FROM account_balances WHERE workspace_id = 1 AND account_id = $1`,
+        [account.id],
+      )
+    ).rows[0];
+    expect(Number(balanceRow.balance)).toBe(500);
+    expect(balanceRow).toMatchObject({ source: "file", asOf: "2026-11-30" });
 
     const key = normalizeMerchant(rows[0].description);
-    const category = db
-      .prepare("SELECT id FROM categories WHERE workspace_id = 1 AND kind = 'expense' LIMIT 1")
-      .get() as { id: number };
-    db.prepare(
-      `INSERT OR REPLACE INTO merchant_categories (workspace_id, merchant_key, category_id, kind, source)
-       VALUES (1, ?, ?, 'expense', 'user')`,
-    ).run(key, category.id);
+    const category = (
+      await pg.owner.query(
+        "SELECT id::text AS id FROM categories WHERE workspace_id = 1 AND kind = 'expense' LIMIT 1",
+      )
+    ).rows[0] as { id: string };
+    await pg.owner.query(
+      `INSERT INTO merchant_categories (workspace_id, merchant_key, category_id, kind, source)
+       VALUES (1, $1, $2, 'expense', 'user')
+       ON CONFLICT (workspace_id, merchant_key) DO UPDATE SET category_id = EXCLUDED.category_id,
+         kind = EXCLUDED.kind, source = EXCLUDED.source`,
+      [key, Number(category.id)],
+    );
 
-    expect(deleteImportBatch(1, saved.batchId).removed).toBe(3);
+    expect((await deleteImportBatch(1, saved.batchId)).removed).toBe(3);
+    const restored = (
+      await pg.owner.query(
+        `SELECT balance::text AS balance, source, as_of::text AS "asOf"
+           FROM account_balances WHERE workspace_id = 1 AND account_id = $1`,
+        [account.id],
+      )
+    ).rows[0];
+    expect(Number(restored.balance)).toBe(1000);
+    expect(restored).toMatchObject({ source: "manual", asOf: "2026-01-01" });
     expect(
-      db
-        .prepare(
-          "SELECT balance, source, as_of AS asOf FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
-        )
-        .get(account.id),
-    ).toEqual({ balance: 1000, source: "manual", asOf: "2026-01-01" });
-    expect(
-      db
-        .prepare(
-          "SELECT COUNT(*) AS n FROM merchant_categories WHERE workspace_id = 1 AND merchant_key = ?",
-        )
-        .get(key),
-    ).toEqual({ n: 0 });
+      await countRows(
+        "SELECT COUNT(*) FROM merchant_categories WHERE workspace_id = 1 AND merchant_key = $1",
+        [key],
+      ),
+    ).toBe(0);
   });
 
-  it("resumes a batch by id after its post-commit pass failed", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "resume-by-id",
-      label: "Resume by id",
-      create: true,
-    })!.account;
+  it("resumes a batch by id after its post-commit pass failed", async () => {
+    const account = await createAccount("leumi", "bank", "resume-by-id", "Resume by id");
     const rows = rowsFor(account.id);
-    const first = saveImport({
+    const first = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
       rows,
     });
     expect(first.added).toBe(3);
-    getDb()
-      .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
-      .run(first.batchId);
+    await pg.owner.query("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = $1", [
+      first.batchId,
+    ]);
 
-    const resumed = saveImport({
+    const resumed = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -545,62 +544,51 @@ describe("saveImport replay and atomicity", () => {
       resumeBatchId: first.batchId,
     });
     expect(resumed.batchId).toBe(first.batchId);
-    expect(getImportBatch(1, first.batchId)?.postCommitStatus).toBe("completed");
+    expect((await getImportBatch(1, first.batchId))?.postCommitStatus).toBe("completed");
     expect(
-      getDb()
-        .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
-        .get(first.batchId),
-    ).toEqual({ n: 3 });
+      await countRows("SELECT COUNT(*) FROM transactions WHERE import_batch_id = $1", [
+        first.batchId,
+      ]),
+    ).toBe(3);
   });
 });
 
 describe("import balance undo", () => {
-  it("removes the balance the import created", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "7001",
-      label: "Leumi 7001",
-      create: true,
-    })!.account;
+  it("removes the balance the import created", async () => {
+    const account = await createAccount("leumi", "bank", "7001", "Leumi 7001");
     const rows = rowsFor(account.id).slice(0, 1);
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
       rows,
       balance: { value: 1000, asOf: "2026-05-31" },
     });
+    const balance = (
+      await pg.owner.query(
+        "SELECT balance::text AS balance FROM account_balances WHERE workspace_id = 1 AND account_id = $1",
+        [account.id],
+      )
+    ).rows[0];
+    expect(Number(balance.balance)).toBe(1000);
+    await deleteImportBatch(1, saved.batchId);
     expect(
-      getDb()
-        .prepare("SELECT balance FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
-        .get(account.id),
-    ).toEqual({ balance: 1000 });
-    deleteImportBatch(1, saved.batchId);
-    expect(
-      getDb()
-        .prepare(
-          "SELECT COUNT(*) AS n FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
-        )
-        .get(account.id),
-    ).toEqual({ n: 0 });
+      await countRows(
+        "SELECT COUNT(*) FROM account_balances WHERE workspace_id = 1 AND account_id = $1",
+        [account.id],
+      ),
+    ).toBe(0);
   });
 
-  it("keeps a newer synced balance instead of rolling it back", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "7003",
-      label: "Leumi 7003",
-      create: true,
-    })!.account;
-    const db = getDb();
-    db.prepare(
+  it("keeps a newer synced balance instead of rolling it back", async () => {
+    const account = await createAccount("leumi", "bank", "7003", "Leumi 7003");
+    await pg.owner.query(
       `INSERT INTO account_balances
          (workspace_id, provider, account_number, balance, account_id, source, as_of)
-       VALUES (1, 'leumi', '7003', 1000, ?, 'manual', '2026-01-01')`,
-    ).run(account.id);
-    const saved = saveImport({
+       VALUES (1, 'leumi', '7003', 1000, $1, 'manual', '2026-01-01')`,
+      [account.id],
+    );
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -609,36 +597,37 @@ describe("import balance undo", () => {
     });
 
     // Use the production sync writer, not a hand-written source column.
-    saveAccountBalances(1, "leumi", [{ accountNumber: "7003", balance: 1234 }]);
+    await upsertImportAccountBalance(pg.owner, "1", {
+      accountId: account.id,
+      provider: "leumi",
+      accountNumber: "7003",
+      balance: 1234,
+      source: "sync",
+      asOf: new Date().toISOString().slice(0, 10),
+    });
 
-    const undone = deleteImportBatch(1, saved.batchId);
+    const undone = await deleteImportBatch(1, saved.batchId);
     expect(undone.removed).toBe(1);
     expect(undone.balanceWarning).toContain("newer synced balance");
-    expect(
-      db
-        .prepare(
-          "SELECT balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
-        )
-        .get(account.id),
-    ).toEqual({ balance: 1234, source: "sync" });
+    const row = (
+      await pg.owner.query(
+        "SELECT balance::text AS balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = $1",
+        [account.id],
+      )
+    ).rows[0];
+    expect(Number(row.balance)).toBe(1234);
+    expect(row.source).toBe("sync");
   });
 
-  it("puts the previous balance back even if a later action removed the row", () => {
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "7002",
-      label: "Leumi 7002",
-      create: true,
-    })!.account;
-    getDb()
-      .prepare(
-        `INSERT INTO account_balances
-           (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
-         VALUES (1, 'leumi', '7002', 500, ?, 'sync', '2026-05-01', datetime('now'))`,
-      )
-      .run(account.id);
-    const saved = saveImport({
+  it("puts the previous balance back even if a later action removed the row", async () => {
+    const account = await createAccount("leumi", "bank", "7002", "Leumi 7002");
+    await pg.owner.query(
+      `INSERT INTO account_balances
+         (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
+       VALUES (1, 'leumi', '7002', 500, $1, 'sync', '2026-05-01', now())`,
+      [account.id],
+    );
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: account.id,
       origin: "upload",
@@ -646,16 +635,18 @@ describe("import balance undo", () => {
       balance: { value: 900, asOf: "2026-05-31" },
     });
     // Simulate a later action that deleted the row before the user pressed undo.
-    getDb()
-      .prepare("DELETE FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
-      .run(account.id);
-    deleteImportBatch(1, saved.batchId);
-    expect(
-      getDb()
-        .prepare(
-          "SELECT balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
-        )
-        .get(account.id),
-    ).toEqual({ balance: 500, source: "sync" });
+    await pg.owner.query(
+      "DELETE FROM account_balances WHERE workspace_id = 1 AND account_id = $1",
+      [account.id],
+    );
+    await deleteImportBatch(1, saved.batchId);
+    const row = (
+      await pg.owner.query(
+        "SELECT balance::text AS balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = $1",
+        [account.id],
+      )
+    ).rows[0];
+    expect(Number(row.balance)).toBe(500);
+    expect(row.source).toBe("sync");
   });
 });

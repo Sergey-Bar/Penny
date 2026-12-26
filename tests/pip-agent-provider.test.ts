@@ -1,26 +1,44 @@
-import { afterAll, describe, expect, it, vi } from "vitest";
-import { closeDb, getDb } from "@/server/db";
-import { setGlobalSetting } from "@/server/db/queries/settings";
-import { createThread, setConsent } from "@/server/pip/repository";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 import { AI_MODELS } from "@/server/ai/models";
 
-const { completeAI } = vi.hoisted(() => ({ completeAI: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  provider: null as string | null,
+  completeAI: vi.fn(),
+}));
 
-vi.mock("@/server/ai/ask", () => ({ completeAI }));
+vi.mock("@/server/ai/ask", () => ({ completeAI: mocks.completeAI }));
+vi.mock("@/server/lib/pip-mode", () => ({ pipProviderName: () => mocks.provider }));
+vi.mock("@/server/db/queries/settings", () => ({ getGlobalSetting: () => null }));
 
 import { minimize, runPipAgent } from "@/server/pip/agent";
+import { createThread, setConsent } from "@/server/pip/repository";
 
-afterAll(() => {
-  setGlobalSetting("ai_provider", "none");
-  getDb().prepare("DELETE FROM pip_consents WHERE workspace_id = 1").run();
-  closeDb();
+let pg: TestDatabase;
+
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_pip_provider");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Provider', 'provider') ON CONFLICT DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("Pip provider gate", () => {
   it("rejects an answer with an invented amount and falls back", async () => {
-    setGlobalSetting("ai_provider", "ollama");
-    completeAI.mockResolvedValueOnce("You spent ₪9,999 on everything.");
-    const thread = createThread({
+    mocks.provider = "ollama";
+    mocks.completeAI.mockResolvedValueOnce("You spent ₪9,999 on everything.");
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -41,9 +59,9 @@ describe("Pip provider gate", () => {
   });
 
   it("uses a verified provider answer and records the provider", async () => {
-    setGlobalSetting("ai_provider", "ollama");
-    completeAI.mockResolvedValueOnce("Your spending is ₪0 for the period.");
-    const thread = createThread({
+    mocks.provider = "ollama";
+    mocks.completeAI.mockResolvedValueOnce("Your spending is ₪0 for the period.");
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -64,16 +82,16 @@ describe("Pip provider gate", () => {
   });
 
   it("uses OpenAI with the minimized_facts consent scope and records the model", async () => {
-    setGlobalSetting("ai_provider", "openai");
-    setConsent({
+    mocks.provider = "openai";
+    await setConsent({
       workspaceId: 1,
       provider: "openai",
       scopes: ["minimized_facts"],
       granted: true,
     });
-    completeAI.mockClear();
-    completeAI.mockResolvedValueOnce("Your spending is ₪0 for the period.");
-    const thread = createThread({
+    mocks.completeAI.mockClear();
+    mocks.completeAI.mockResolvedValueOnce("Your spending is ₪0 for the period.");
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -94,8 +112,8 @@ describe("Pip provider gate", () => {
   });
 
   it("records provider-reported token usage when the response exposes it", async () => {
-    setGlobalSetting("ai_provider", "ollama");
-    completeAI.mockImplementationOnce(async (...args: unknown[]) => {
+    mocks.provider = "ollama";
+    mocks.completeAI.mockImplementationOnce(async (...args: unknown[]) => {
       (
         args[4] as ((usage: { promptTokens: number; completionTokens: number }) => void) | undefined
       )?.({
@@ -104,7 +122,7 @@ describe("Pip provider gate", () => {
       });
       return "Your spending is ₪0 for the period.";
     });
-    const thread = createThread({
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -123,15 +141,15 @@ describe("Pip provider gate", () => {
   });
 
   it("does not call a cloud provider without the minimized_facts consent scope", async () => {
-    setGlobalSetting("ai_provider", "openai");
-    setConsent({
+    mocks.provider = "openai";
+    await setConsent({
       workspaceId: 1,
       provider: "openai",
       scopes: ["tool_results"],
       granted: true,
     });
-    completeAI.mockClear();
-    const thread = createThread({
+    mocks.completeAI.mockClear();
+    const thread = await createThread({
       workspaceId: 1,
       profileId: null,
       locale: "en",
@@ -148,7 +166,7 @@ describe("Pip provider gate", () => {
     });
     expect(reply.fallback).toBe(true);
     expect(reply.provider).toBeNull();
-    expect(completeAI).not.toHaveBeenCalled();
+    expect(mocks.completeAI).not.toHaveBeenCalled();
   });
 
   it("hides transfer names from a cloud prompt but keeps them local", () => {

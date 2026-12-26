@@ -1,7 +1,6 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 const quotePrice = vi.hoisted(() => ({ value: 90 }));
 const sendResult = vi.hoisted(() => ({ value: true }));
@@ -18,27 +17,36 @@ vi.mock("@/server/bot/index", () => ({
   sendPriceAlerts: vi.fn(async () => sendResult.value),
 }));
 
-let getDb: typeof import("@/server/db").getDb;
+let db: TestDatabase;
 let alerts: typeof import("@/server/db/queries/price-alerts");
 let run: typeof import("@/server/markets/price-alerts-run");
+const ws = 1;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-price-alert-"));
-  getDb = (await import("@/server/db")).getDb;
+  db = await createTestDatabase("penny_price_alert_run");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   alerts = await import("@/server/db/queries/price-alerts");
   run = await import("@/server/markets/price-alerts-run");
 });
 
-beforeEach(() => {
-  getDb().prepare("DELETE FROM price_alerts").run();
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await db.owner.query("DELETE FROM price_alerts");
   quotePrice.value = 90;
   sendResult.value = true;
 });
 
 describe("scheduled price alerts", () => {
   it("does not need a screen request to fire, and records delivery", async () => {
-    const ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-    const alert = alerts.createPriceAlert(ws, "AAPL", "above", 100);
+    const alert = await alerts.createPriceAlert(ws, "AAPL", "above", 100);
     expect(alert).not.toBeNull();
 
     const quiet = await run.evaluateWorkspacePriceAlerts(ws);
@@ -48,7 +56,7 @@ describe("scheduled price alerts", () => {
     const fired = await run.evaluateWorkspacePriceAlerts(ws);
     expect(fired).toMatchObject({ evaluated: 1, triggered: 1, delivered: true });
 
-    const stored = alerts.listPriceAlerts(ws).find((row) => row.id === alert!.id)!;
+    const stored = (await alerts.listPriceAlerts(ws)).find((row) => row.id === alert!.id)!;
     expect(stored.active).toBe(false);
     expect(stored.triggeredAt).not.toBeNull();
     expect(stored.deliveredAt).not.toBeNull();
@@ -59,13 +67,12 @@ describe("scheduled price alerts", () => {
 
   it("keeps the alert triggered and undelivered when Telegram cannot send", async () => {
     sendResult.value = false;
-    const ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-    alerts.createPriceAlert(ws, "MSFT", "above", 100);
+    await alerts.createPriceAlert(ws, "MSFT", "above", 100);
     quotePrice.value = 120;
 
     const result = await run.evaluateWorkspacePriceAlerts(ws);
     expect(result).toMatchObject({ triggered: 1, delivered: false });
-    const stored = alerts.listPriceAlerts(ws).find((row) => row.symbol === "MSFT");
+    const stored = (await alerts.listPriceAlerts(ws)).find((row) => row.symbol === "MSFT");
     expect(stored).toMatchObject({
       active: false,
       triggeredAt: expect.any(String),

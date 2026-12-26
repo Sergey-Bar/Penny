@@ -80,7 +80,7 @@ export async function getCompanionSnapshot(
   const summary = await getTodaySummary(client, workspaceId, { from: input.from, to: input.to });
   const needsReview = await countTransactionsNeedingReview(client, workspaceId);
 
-  const { syncRow, priceRow } = await inWorkspace(client, workspaceId, async (tx) => {
+  const { syncRow, alertCountRow } = await inWorkspace(client, workspaceId, async (tx) => {
     const syncRow = await tx.get<{
       last_success: Date | string | null;
       running: string;
@@ -96,16 +96,16 @@ export async function getCompanionSnapshot(
       [workspaceId],
     );
 
-    const priceRow = await tx.get<{ n: string }>(
+    const alertCountRow = await tx.get<{ n: string }>(
       `SELECT COUNT(*)::text AS n FROM price_alerts
         WHERE workspace_id = $1 AND active = true AND triggered_at IS NOT NULL`,
       [workspaceId],
     );
-    return { syncRow, priceRow };
+    return { syncRow, alertCountRow };
   });
 
   const byKind = emptyAlertKinds();
-  byKind.price = Number(priceRow?.n ?? 0);
+  byKind.price = Number(alertCountRow?.n ?? 0);
   byKind.other = needsReview;
 
   let warning = 0;

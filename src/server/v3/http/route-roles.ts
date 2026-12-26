@@ -163,6 +163,7 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     POST: ["admin", "editor"],
   },
   "/api/v3/rules/[id]": {
+    PATCH: ["admin", "editor"],
     DELETE: ["admin", "editor"],
   },
   "/api/v3/rules/preview": {
@@ -464,6 +465,106 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   },
   "/api/v3/metrics": {
     GET: ["admin"],
+  },
+  "/api/v3/finance360/members": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/members/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/facts": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/visibility": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/rights": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/rights/[id]": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/applications": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/applications/[id]": {
+    PATCH: ["admin", "editor"],
+  },
+  "/api/v3/finance360/insurance": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/insurance/[policyId]/terms": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/finance360/insurance/[id]/terms": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/finance360/claims": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/pension/fit": {
+    POST: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/pension/compare": {
+    POST: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/pension/fee-impact": {
+    POST: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/recommendations": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/recommendations/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+  },
+  "/api/v3/finance360/connections": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/connections/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/connections/[id]/sync": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/connections/[id]/preview": {
+    POST: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/finance360/engine-preferences": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/source-bindings": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/finance360/sync-conflicts": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/finance360/exports": {
+    GET: ["admin"],
+  },
+  "/api/v3/finance360/review": {
+    GET: ["admin", "editor", "viewer"],
   },
 };
 

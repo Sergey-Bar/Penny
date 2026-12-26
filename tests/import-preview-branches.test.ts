@@ -1,25 +1,34 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { NormalizedRow } from "@/lib/import/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-let getDb: typeof import("@/server/db/index").getDb;
-let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
-let createLegacySyncRun: typeof import("@/server/db/queries/imports").createLegacySyncRun;
+let pg: TestDatabase;
 let previewImport: typeof import("@/server/lib/import/preview").previewImport;
-let getAllCategories: typeof import("@/server/db/queries/categories").getAllCategories;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-preview-branch-"));
-  getDb = (await import("@/server/db/index")).getDb;
-  ({ resolveAccount } = await import("@/server/db/queries/accounts"));
-  ({ createLegacySyncRun } = await import("@/server/db/queries/imports"));
+  pg = await createTestDatabase("penny_preview_br");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Preview', 'preview') ON CONFLICT DO NOTHING",
+  );
+  await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind) VALUES
+       (1, 'Groceries', '#000000', 'expense'), (1, 'Salary', '#000000', 'income')
+     ON CONFLICT DO NOTHING`,
+  );
   ({ previewImport } = await import("@/server/lib/import/preview"));
-  ({ getAllCategories } = await import("@/server/db/queries/categories"));
 });
 
-const row = (overrides: Record<string, unknown> = {}) => ({
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+const row = (overrides: Record<string, unknown> = {} as Record<string, unknown>) => ({
   rowIndex: 1,
   date: "2024-05-05",
   processedDate: "2024-05-05",
@@ -47,17 +56,16 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-function account(provider: string, number: string) {
-  return resolveAccount(1, {
-    provider,
-    kind: "bank",
-    number,
-    label: `Preview ${number}`,
-    create: true,
-  })!.account;
+async function account(provider: string, number: string) {
+  const result = await pg.owner.query(
+    `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+     VALUES (1, $1, 'bank', $2, $3, 'ILS') RETURNING id::text AS id, number`,
+    [provider, number, `Preview ${number}`],
+  );
+  return { id: Number(result.rows[0].id), number: result.rows[0].number as string };
 }
 
-function insertStored(input: {
+async function insertStored(input: {
   accountId: number;
   accountNumber: string;
   date: string;
@@ -65,44 +73,50 @@ function insertStored(input: {
   amount: number;
   kind?: "expense" | "income" | "transfer";
 }) {
-  const run = createLegacySyncRun(1, "preview");
-  getDb()
-    .prepare(
-      `INSERT INTO transactions
-         (workspace_id, account_number, account_id, date, processed_date, original_amount,
-          original_currency, charged_amount, description, type, status, provider, sync_run_id,
-          dedup_hash, dedup_sequence, kind)
-       VALUES (1, ?, ?, ?, ?, ?, 'ILS', ?, ?, 'normal', 'completed', 'leumi', ?, ?, 0, ?)`,
-    )
-    .run(
+  const run = await pg.owner.query(
+    `INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES (1, 'leumi', 'completed', '1970-01-01', '2026-01-01') RETURNING id::text AS id`,
+  );
+  await pg.owner.query(
+    `INSERT INTO transactions
+       (workspace_id, account_number, account_id, date, processed_date, original_amount,
+        original_currency, charged_amount, description, type, status, provider, sync_run_id,
+        dedup_hash, dedup_sequence, kind)
+     VALUES (1, $1, $2, $3, $3, $4, 'ILS', $4, $5, 'normal', 'completed', 'leumi', $6, $7, 0, $8)`,
+    [
       input.accountNumber,
       input.accountId,
       input.date,
-      input.date,
-      input.amount,
       input.amount,
       input.description,
-      run,
+      Number(run.rows[0].id),
       `stored-${input.accountId}-${input.date}-${input.description}`,
       input.kind ?? "expense",
-    );
-}
-
-function insertRule(value: string, kind: string | null, categoryId: number | null) {
-  return Number(
-    getDb()
-      .prepare(
-        "INSERT INTO rules (workspace_id, field, op, value, category_id, kind) VALUES (1, 'merchant', 'contains', ?, ?, ?)",
-      )
-      .run(value, categoryId, kind).lastInsertRowid,
+    ],
   );
 }
 
+async function insertRule(value: string, kind: string | null, categoryId: number | null) {
+  const result = await pg.owner.query(
+    `INSERT INTO rules (workspace_id, field, op, value, category_id, kind)
+     VALUES (1, 'merchant', 'contains', $1, $2, $3) RETURNING id::text AS id`,
+    [value, categoryId, kind],
+  );
+  return Number(result.rows[0].id);
+}
+
+async function expenseCategoryId(): Promise<number> {
+  const result = await pg.owner.query(
+    "SELECT id::text AS id FROM categories WHERE workspace_id = 1 AND kind = 'expense' LIMIT 1",
+  );
+  return Number(result.rows[0].id);
+}
+
 describe("preview account handling", () => {
-  it("reports every row as an error when there is no destination account", () => {
+  it("reports every row as an error when there is no destination account", async () => {
     const rows = [row({ rowIndex: 1, accountId: 1 }), row({ rowIndex: 2, accountId: 1 })];
     for (const accountId of [null, 999_999]) {
-      const result = previewImport(1, accountId, rows);
+      const result = await previewImport(1, accountId, rows);
       expect(result.summary.errors).toBe(2);
       expect(result.summary.ready).toBe(0);
       expect(result.rows.every((r) => r.status === "error" && r.code === "accountMissing")).toBe(
@@ -111,18 +125,18 @@ describe("preview account handling", () => {
     }
   });
 
-  it("returns an empty summary for no rows", () => {
-    const acc = account("leumi", "preview-empty");
-    const result = previewImport(1, acc.id, []);
+  it("returns an empty summary for no rows", async () => {
+    const acc = await account("leumi", "preview-empty");
+    const result = await previewImport(1, acc.id, []);
     expect(result.rows).toEqual([]);
     expect(result.summary).toMatchObject({ ready: 0, errors: 0, byAccount: [] });
   });
 });
 
 describe("preview statuses and summary", () => {
-  it("mixes transfer, refund, income, repeated, fatal and possible-duplicate rows", () => {
-    const acc = account("leumi", "preview-mixed");
-    insertStored({
+  it("mixes transfer, refund, income, repeated, fatal and possible-duplicate rows", async () => {
+    const acc = await account("leumi", "preview-mixed");
+    await insertStored({
       accountId: acc.id,
       accountNumber: acc.number,
       date: "2024-05-04",
@@ -130,7 +144,7 @@ describe("preview statuses and summary", () => {
       amount: -100,
     });
 
-    const result = previewImport(1, acc.id, [
+    const result = await previewImport(1, acc.id, [
       row({
         rowIndex: 1,
         accountId: acc.id,
@@ -206,9 +220,9 @@ describe("preview statuses and summary", () => {
     expect(result.summary.byAccount).toEqual([{ accountId: acc.id, count: 4, net: 570 }]);
   });
 
-  it("flags a valid row whose reasons ask for review", () => {
-    const acc = account("leumi", "preview-review");
-    const result = previewImport(1, acc.id, [
+  it("flags a valid row whose reasons ask for review", async () => {
+    const acc = await account("leumi", "preview-review");
+    const result = await previewImport(1, acc.id, [
       row({
         rowIndex: 1,
         accountId: acc.id,
@@ -219,16 +233,16 @@ describe("preview statuses and summary", () => {
     expect(result.summary.needsReview).toBe(1);
   });
 
-  it("marks a stored identical row as a duplicate", () => {
-    const acc = account("leumi", "preview-duplicate");
-    insertStored({
+  it("marks a stored identical row as a duplicate", async () => {
+    const acc = await account("leumi", "preview-duplicate");
+    await insertStored({
       accountId: acc.id,
       accountNumber: acc.number,
       date: "2024-06-01",
       description: "Same Shop",
       amount: -100,
     });
-    const result = previewImport(1, acc.id, [
+    const result = await previewImport(1, acc.id, [
       row({
         rowIndex: 1,
         accountId: acc.id,
@@ -241,16 +255,16 @@ describe("preview statuses and summary", () => {
     expect(result.rows[0].reasons.map((r) => r.code)).toContain("duplicate");
   });
 
-  it("applies a rule kind unless the user chose the kind", () => {
-    const acc = account("leumi", "preview-rules");
-    const kindRule = insertRule("Rule kind merchant", "income", null);
-    const categoryRule = insertRule(
+  it("applies a rule kind unless the user chose the kind", async () => {
+    const acc = await account("leumi", "preview-rules");
+    const kindRule = await insertRule("Rule kind merchant", "income", null);
+    const categoryRule = await insertRule(
       "Rule category merchant",
       null,
-      getAllCategories(1, "expense")[0].id,
+      await expenseCategoryId(),
     );
     try {
-      const result = previewImport(1, acc.id, [
+      const result = await previewImport(1, acc.id, [
         row({ rowIndex: 1, accountId: acc.id, description: "Rule kind merchant" }),
         row({
           rowIndex: 2,
@@ -264,19 +278,21 @@ describe("preview statuses and summary", () => {
       expect(result.rows[1]).toMatchObject({ kind: "expense", kindSource: "user" });
       expect(result.rows[2]).toMatchObject({ kind: "expense", kindSource: "sign" });
     } finally {
-      getDb().prepare("DELETE FROM rules WHERE id IN (?, ?)").run(kindRule, categoryRule);
+      await pg.owner.query("DELETE FROM rules WHERE id = ANY($1::bigint[])", [
+        [kindRule, categoryRule],
+      ]);
     }
   });
 
-  it("resolves valid and unknown category ids", () => {
-    const acc = account("leumi", "preview-categories");
-    const category = getAllCategories(1, "expense").find((c) => c.kind === "expense")!;
-    const result = previewImport(1, acc.id, [
+  it("resolves valid and unknown category ids", async () => {
+    const acc = await account("leumi", "preview-categories");
+    const categoryId = await expenseCategoryId();
+    const result = await previewImport(1, acc.id, [
       row({
         rowIndex: 1,
         accountId: acc.id,
         description: "Categorized shop",
-        categoryId: category.id,
+        categoryId,
         categorySource: "user",
       }),
       row({
@@ -287,7 +303,7 @@ describe("preview statuses and summary", () => {
         categorySource: "user",
       }),
     ]);
-    expect(result.rows[0].categoryId).toBe(category.id);
+    expect(result.rows[0].categoryId).toBe(categoryId);
     expect(result.rows[0].categorySource).toBe("user");
     expect(result.rows[1].reasons.map((r) => r.code)).toContain("categoryUnknown");
   });

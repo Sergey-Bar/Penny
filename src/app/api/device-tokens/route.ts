@@ -1,6 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { createDeviceToken, listDeviceTokens, revokeDeviceToken } from "@/server/lib/device-tokens";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("device-tokens", async (request: Request) => {
   return NextResponse.json({
-    tokens: listDeviceTokens(getDb(), getWorkspaceIdFromRequest(request)),
+    tokens: await listDeviceTokens(requireV3Database(), getWorkspaceIdFromRequest(request)),
   });
 });
 
@@ -21,7 +21,7 @@ export const POST = handle("device-tokens", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
   if (typeof body?.name !== "string" || !body.name.trim())
     return NextResponse.json({ error: "name_required" }, { status: 400 });
-  return NextResponse.json(createDeviceToken(getDb(), ws, body.name));
+  return NextResponse.json(await createDeviceToken(requireV3Database(), ws, body.name));
 });
 
 export const DELETE = handle("device-tokens", async (request: Request) => {
@@ -29,5 +29,7 @@ export const DELETE = handle("device-tokens", async (request: Request) => {
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isSafeInteger(id) || id <= 0)
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  return NextResponse.json({ revoked: revokeDeviceToken(getDb(), ws, id) });
+  return NextResponse.json({
+    revoked: await revokeDeviceToken(requireV3Database(), ws, id),
+  });
 });

@@ -9,12 +9,12 @@ import { writeAudit } from "./audit";
  */
 export type WorkspaceAuditAction = "data.export" | "backup.create" | "backup.restore";
 
-export function auditWorkspaceAction(
+export async function auditWorkspaceAction(
   workspaceId: number,
   action: WorkspaceAuditAction,
   detail: string,
-): void {
-  writeAudit({
+): Promise<void> {
+  await writeAudit({
     workspaceId,
     actor: "user",
     action,

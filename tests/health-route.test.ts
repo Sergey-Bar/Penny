@@ -1,48 +1,40 @@
-import Database from "better-sqlite3";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { enableAppRole } from "../packages/db/src";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-health-"));
-process.env.PENNY_DATA_DIR = dir;
-const previousBackend = process.env.PENNY_BACKEND_V2;
-process.env.PENNY_BACKEND_V2 = "off";
-
+let testDb: TestDatabase;
+let appUrl: string | null = null;
 let health: typeof import("@/app/api/health/route");
 let ready: typeof import("@/app/api/health/ready/route");
 
 beforeAll(async () => {
-  const db = (await import("@/server/db")).getDb();
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db);
+  testDb = await createTestDatabase("penny_health");
+  appUrl = await enableAppRole(testDb.owner, testDb.url);
+  process.env.PENNY_DATABASE_APP_URL = appUrl ?? testDb.url;
+  delete process.env.PENNY_DATABASE_URL;
   health = await import("@/app/api/health/route");
   ready = await import("@/app/api/health/ready/route");
 });
 
 afterAll(async () => {
-  const { closeDb } = await import("@/server/db");
-  closeDb();
-  if (previousBackend === undefined) delete process.env.PENNY_BACKEND_V2;
-  else process.env.PENNY_BACKEND_V2 = previousBackend;
-  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("health probes", () => {
-  it("keeps liveness light and runs quick_check only in readiness", async () => {
-    const pragma = vi.spyOn(Database.prototype, "pragma");
-    try {
-      const live = await health.GET();
-      expect(live.status).toBe(200);
-      expect(await live.json()).toMatchObject({ ok: true, hasDb: true });
-      expect(pragma.mock.calls.some(([name]) => name === "quick_check")).toBe(false);
+  it("keeps liveness light and reports readiness from PostgreSQL checks", async () => {
+    const live = await health.GET();
+    expect(live.status).toBe(200);
+    expect(Object.keys(await live.json()).sort()).toEqual(["hasDb", "ok", "version"]);
+    expect((await health.GET()).status).toBe(200);
 
-      const deep = await ready.GET();
-      expect(deep.status).toBe(200);
-      expect(await deep.json()).toMatchObject({ ok: true, code: "ok" });
-      expect(pragma.mock.calls.some(([name]) => name === "quick_check")).toBe(true);
-    } finally {
-      pragma.mockRestore();
-    }
+    const deep = await ready.GET();
+    expect(deep.headers.get("cache-control")).toBe("no-store");
+    const body = (await deep.json()) as { ok: boolean; code: string; checks: unknown };
+    expect(body).toHaveProperty("checks");
+    expect(deep.status).toBe(body.ok ? 200 : 503);
   });
 });

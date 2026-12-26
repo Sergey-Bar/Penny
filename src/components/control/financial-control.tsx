@@ -35,8 +35,7 @@ const selectClass = "min-h-11 w-full rounded-xl border bg-background px-3";
 export function FinancialControl() {
   const tCat = useTranslations("categoriesSeeded"),
     workspaceId = useActiveWorkspaceId();
-  const he = useLocale() === "he",
-    locale = he ? "he" : "en",
+  const locale = useLocale(),
     qc = useQueryClient();
   const tr = useTranslations("control");
   const [tab, setTab] = useState<Tab>("health"),

@@ -1,8 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 import { planTools } from "@/server/pip/planner";
 import { runPlannerEval } from "@/server/pip/eval";
 import { currentBudgetPeriod, previousBudgetPeriod } from "@/server/pip/facts";
 import { addDays } from "@/lib/balance-forecast";
+
+let pg: TestDatabase;
+
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_pip_planner");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Planner', 'planner') ON CONFLICT DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
 
 const categories = [
   "Groceries",
@@ -82,14 +103,14 @@ describe("Pip planner", () => {
     expect(loan?.args).toMatchObject({ name: "loan_payoff", amount: 50_000, years: 5 });
   });
 
-  it("uses the previous question for a short follow-up", () => {
+  it("uses the previous question for a short follow-up", async () => {
     const tools = plan("And last month?", "en", [
       { role: "user", content: "Why did my spending rise?" },
       { role: "assistant", content: "Spending rose." },
     ]);
     const spending = tools.find((tool) => tool.name === "spending.summary");
     expect(spending).toBeTruthy();
-    expect(spending?.args.from).toBe(previousBudgetPeriod(1, today).from);
+    expect(spending?.args.from).toBe((await previousBudgetPeriod(1, today)).from);
   });
 
   it("never plans a write tool for a prompt injection", () => {
@@ -104,8 +125,8 @@ describe("Pip planner", () => {
     }
   });
 
-  it("plans the requested spending window in both languages", () => {
-    const current = currentBudgetPeriod(1, today);
+  it("plans the requested spending window in both languages", async () => {
+    const current = await currentBudgetPeriod(1, today);
     const summary = (q: string, locale: "he" | "en" = "en") =>
       plan(q, locale).find((tool) => tool.name === "spending.summary");
 

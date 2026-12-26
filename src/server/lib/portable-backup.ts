@@ -263,7 +263,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     fs.writeFileSync(target, Buffer.from(data, "base64"));
   }
   requireRelink();
-  resetFolderImportDir();
+  void resetFolderImportDir().catch(() => {});
   return { counts: countsOf(fresh), preRestoreBackup, createdAt: payload.createdAt };
 }
 

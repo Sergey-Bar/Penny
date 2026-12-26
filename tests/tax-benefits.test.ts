@@ -209,6 +209,18 @@ describe("depositPlan", () => {
       }).pension.max,
     ).toBeCloseTo(38_412, 0);
   });
+
+  it("prices a benefit across tax brackets, not at one marginal rate", () => {
+    const r = depositPlan({
+      selfEmployed: false,
+      monthlyIncome: 18_500,
+      pensionMonthly: 0,
+      studyMonthly: 1_000,
+    });
+    // Part of the exempt employer contribution moves into the 31% bracket.
+    expect(r.study.benefit).toBeGreaterThan(0.2 * 0.75 * 12_000);
+    expect(r.study.benefit).toBeLessThan(0.31 * 0.75 * 12_000);
+  });
 });
 
 describe("lossOffset", () => {

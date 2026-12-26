@@ -3,7 +3,8 @@ import "server-only";
 import crypto from "crypto";
 import fs from "fs/promises";
 import { ApiError } from "@/server/lib/api-error";
-import { getAccount } from "@/server/db/queries/accounts";
+import { getImportAccount } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import {
   detectBalance,
   detectImportDateOrder,
@@ -124,7 +125,10 @@ export async function parseImportBytes(
     mapping.kind == null
       ? []
       : body.map((row) => (row[mapping.kind!] ?? "").trim()).filter(Boolean);
-  const account = options.accountId == null ? null : getAccount(workspaceId, options.accountId);
+  const account =
+    options.accountId == null
+      ? null
+      : await getImportAccount(requireV3Database(), String(workspaceId), options.accountId);
   if (options.accountId != null && !account)
     throw new ApiError("account is required", 400, "accountMissing");
   const accountKind = account?.kind ?? preset?.preset.kind ?? "bank";

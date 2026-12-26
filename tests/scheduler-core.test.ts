@@ -3,6 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+vi.mock("@/server/lib/workspace-context", () => ({
+  listAllWorkspaceIds: () => Promise.resolve([1]),
+}));
+
 /** The daily scheduler: failures, the durable fan-out, a busy lock, start-up. */
 
 type Summary = import("@/server/sync/orchestrator").WorkspaceSummary;

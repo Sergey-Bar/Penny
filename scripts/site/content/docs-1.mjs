@@ -80,7 +80,7 @@ export const PAGES = [
       title: "איך Penny עובדת",
       desc: "מודל local-first: מאיפה מגיעים הנתונים, איפה הם נשמרים, מה יוצא מהמחשב ומתי, ואיך רצים Desktop, שירות מקומי ו-Docker.",
       h1: "איך Penny עובדת, מלמטה למעלה.",
-      lead: "Penny היא אפליקציה שרצה על המחשב שלכם ומחזיקה את כל נתוני הבית בקובץ מקומי אחד. עמוד זה מסביר את הזרימה המלאה, מה יוצא מהמחשב ומתי, ומה הוא לא עושה.",
+      lead: "Penny היא אפליקציה שרצה על המחשב שלכם ומחזיקה את כל נתוני הבית במסד PostgreSQL אחד. עמוד זה מסביר את הזרימה המלאה, מה יוצא מהמחשב ומתי, ומה הוא לא עושה.",
       sections: [
         {
           h: "מה זה Penny",
@@ -93,7 +93,11 @@ export const PAGES = [
             caption: "מה יוצא מהמחשב, ומתי",
             head: ["פעולה", "לאן", "מתי"],
             rows: [
-              ["סנכרון בנק", "לאתר הבנק או לספק בנקאות פתוחה", "בסנכרון יזום או יומי"],
+              [
+                "סנכרון בנק",
+                "לאתר הבנק, ל-API של RiseUp או לספק BYOP חיצוני",
+                "בסנכרון יזום או יומי",
+              ],
               ["ספק AI בענן", "לספק שנבחר (למשל Anthropic)", "רק אם בחרתם ספק וחיברתם מפתח"],
               ["בוט טלגרם", "ל-Telegram", "רק אם הבוט הופעל"],
               ["גישה מרחוק", "דרך Tailscale או Cloudflare", "רק אם הופעלה, עם מנעול אפליקציה"],
@@ -107,7 +111,7 @@ export const PAGES = [
           list: [
             "מקור: סנכרון מבנק או כרטיס, קובץ שיובא, תנועה ידנית או ייצוא AI.",
             "נרמול וסיווג: כללים, זיכרון בתי עסק והמילון המובנה קובעים קטגוריה, תגיות ובעלים.",
-            "שמירה: מסד SQLite מקומי עם הצפנת מסד, וגיבוי אוטומטי לפני מיגרציות.",
+            "שמירה: מסד PostgreSQL (מוטמע או מופע עצמאי), הצפנה לגיבויים ולסודות וגיבוי אוטומטי לפני מיגרציות.",
             "תצוגה: הדפדפן או האפליקציה קוראים מה-API המקומי; שום נתון לא נשלח לשירות צד שלישי כדי להציג מסך.",
           ],
         },
@@ -176,7 +180,7 @@ export const PAGES = [
       title: "How Penny works",
       desc: "The local-first model: where data comes from, where it is stored, what leaves the computer and when, and how Desktop, a local service and Docker run.",
       h1: "How Penny works, from the ground up.",
-      lead: "Penny is an app that runs on your computer and keeps a household's data in one local file. This page explains the full flow, what leaves the machine and when, and what Penny is not.",
+      lead: "Penny is an app that runs on your computer and keeps a household's data in one PostgreSQL database. This page explains the full flow, what leaves the machine and when, and what Penny is not.",
       sections: [
         {
           h: "What Penny is",
@@ -191,7 +195,7 @@ export const PAGES = [
             rows: [
               [
                 "Bank sync",
-                "The bank website or an open-banking provider",
+                "The bank website, the RiseUp API or an external BYOP provider",
                 "On a manual or daily sync",
               ],
               [
@@ -215,7 +219,7 @@ export const PAGES = [
           list: [
             "Source: a bank or card sync, an imported file, a manual transaction or an AI extraction.",
             "Normalize and categorize: rules, merchant memory and the built-in dictionary set category, tags and owner.",
-            "Store: a local SQLite database with database encryption, and an automatic backup before migrations.",
+            "Store: a PostgreSQL database (embedded or self-hosted), encrypted backups and secrets, and an automatic backup before migrations.",
             "Display: the browser or desktop app reads the local API; no data is sent to a third party to render a screen.",
           ],
         },
@@ -1488,13 +1492,13 @@ export const PAGES = [
     guides: ["connect-your-first-bank", "troubleshoot-install-and-sync"],
     he: {
       title: "סנכרון בנקים",
-      desc: "18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, RiseUp דרך MCP/API רשמי, מצב בטא וכשלים, והגנת כפילויות.",
+      desc: "18 גופים, תזמון יומי, קוד חד-פעמי, RiseUp דרך API רשמי, ספקי BYOP חיצוניים, מצב בטא וכשלים, והגנת כפילויות.",
       h1: "סנכרון בנקים: אוטומטי, בתנאי שהוא עובד.",
-      lead: "סנכרון מושך תנועות מבנק או מחברת כרטיס דרך הדפדפן, או דרך ספק בנקאות פתוחה. הוא בבטא, תלוי באתר הבנק, ותמיד יש לו חלופה: קובץ.",
+      lead: "סנכרון מושך תנועות מבנק או מחברת כרטיס דרך הדפדפן, או דרך API של RiseUp או ספק BYOP חיצוני עם חשבון משלכם. הוא בבטא, תלוי באתר הבנק, ותמיד יש לו חלופה: קובץ.",
       sections: [
         {
           h: "מה נתמך",
-          p: "18 גופים: 14 בנקים (פועלים, לאומי, דיסקונט, מזרחי טפחות, מרכנתיל, הבינלאומי, אוצר החייל, פאג״י, יהב, מסד, יוניון, One Zero, ביחד בשבילה, בתשדא״ה) ו-4 חברות כרטיסים (ישראכרט, ויזה כאל, מקס, אמריקן אקספרס). בנוסף, מחבר בנקאות פתוחה גנרי (XS2A).",
+          p: "18 גופים: 14 בנקים (פועלים, לאומי, דיסקונט, מזרחי טפחות, מרכנתיל, הבינלאומי, אוצר החייל, פאג״י, יהב, מסד, יוניון, One Zero, ביחד בשבילה, בתשדא״ה) ו-4 חברות כרטיסים (ישראכרט, ויזה כאל, מקס, אמריקן אקספרס). בנוסף, RiseUp דרך API רשמי וספקי BYOP חיצוניים (חשבון ואסימון משלכם).",
         },
         {
           h: "תזמון ו-OTP",
@@ -1505,12 +1509,12 @@ export const PAGES = [
           },
         },
         {
-          h: "בנקאות פתוחה",
-          p: "כשקיים מסלול בנקאות פתוחה, אפשר לבחור בצורת חיבור בלי סיסמה לבנק, עם אישור מחדש לתקופה. המסלול תלוי בספק ובאישור שלכם אצל הבנק, ולא כל חשבון זכאי.",
+          h: "ספקי BYOP וחיבורים חיצוניים",
+          p: "חיבורים פתוחים קיימים רק כספקי BYOP חיצוניים: אתם מביאים חשבון או אסימון משלכם והספק מחזיק בהם. Penny אינה ספק בנקאות פתוחה ואינה מתווכת בין הבנק לספק.",
         },
         {
-          h: "RiseUp דרך ה-MCP/API הרשמי",
-          p: "ל-RiseUp יש MCP/Exposed API רשמי לקריאה עם Personal Access Token (תוקף 30 יום, הרשאת budget:read). Penny קוראת דרכו תנועות; הקריאה היא בקריאה בלבד, האסימון נשמר מוצפן במחשב, ואין כאן שותפות או אישור מטעם RiseUp.",
+          h: "RiseUp דרך ה-API הרשמי",
+          p: "ל-RiseUp יש API רשמי לקריאה עם Personal Access Token (תוקף 30 יום, סקופי קריאה בלבד). Penny קוראת דרכו את כל סוגי הנתונים הנתמכים — תנועות, תקציב, תזרים, יתרות, משכנתאות, הלוואות, חיסכון והשקעות — בקריאה בלבד. סקופ budget:write או כלי MCP שאינם לקריאה אינם נשלחים. האסימון נשמר מוצפן, ואין כאן שותפות או אישור מטעם RiseUp.",
         },
         {
           h: "כשהסנכרון נכשל",
@@ -1548,7 +1552,10 @@ export const PAGES = [
           "הסנכרון שבור אחרי עדכון של הבנק?",
           "זו מגבלה ידועה של בטא. מייבאים קובץ עד שהסקרייפר מתעדכן.",
         ],
-        ["אפשר סנכרון בלי סיסמה?", "כן, דרך מסלול בנקאות פתוחה כשהוא זמין ומאושר."],
+        [
+          "אפשר סנכרון בלי סיסמה?",
+          "לא דרך Penny עצמה. חיבור בלי סיסמה לבנק זמין רק אם אתם משתמשים בספק BYOP חיצוני עם חשבון משלכם.",
+        ],
         [
           "אפשר לקרוא נתונים מ-RiseUp?",
           "כן, דרך ה-MCP/API הרשמי שלה עם Personal Access Token שלכם, בקריאה בלבד. זו אינה שותפות או אישור מטעם RiseUp.",
@@ -1556,19 +1563,19 @@ export const PAGES = [
       ],
       sources: [
         ["חיבורים", "docs/connections.md"],
-        ["ספקי בנקאות פתוחה", "docs/open-banking-providers.md"],
+        ["חיבורים וספריות", "docs/connections.md"],
         ["אבטחה", "docs/security.md"],
       ],
     },
     en: {
       title: "Bank sync",
-      desc: "18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.",
+      desc: "18 institutions, the daily schedule, one-time codes, RiseUp through its official API, external BYOP providers, beta status and failures, and duplicate protection.",
       h1: "Bank sync: automatic, as long as it works.",
-      lead: "Sync pulls transactions from a bank or card company through the browser, or through an open-banking provider. It is beta, it depends on the bank's website, and it always has a fallback: a file.",
+      lead: "Sync pulls transactions from a bank or card company through the browser, or through the RiseUp API or an external BYOP provider with your own account. It is beta, it depends on the bank's website, and it always has a fallback: a file.",
       sections: [
         {
           h: "What is supported",
-          p: "18 institutions: 14 banks (Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, FIBI, Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa) and 4 card companies (Isracard, Visa Cal, Max, American Express). There is also a generic open-banking connector (XS2A).",
+          p: "18 institutions: 14 banks (Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, FIBI, Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa) and 4 card companies (Isracard, Visa Cal, Max, American Express). There is also RiseUp through its official API and external BYOP providers (your own account and token).",
         },
         {
           h: "Schedule and OTP",
@@ -1579,12 +1586,12 @@ export const PAGES = [
           },
         },
         {
-          h: "Open banking",
-          p: "When an open-banking path exists, you can choose a connection with no bank password, with periodic re-approval. The path depends on the provider and your approval at the bank, and not every account is eligible.",
+          h: "BYOP providers and external connections",
+          p: "Open-banking connections exist only as external BYOP providers: you bring your own account or token and the provider holds them. Penny is not an open-banking provider and does not mediate between your bank and the provider.",
         },
         {
-          h: "RiseUp through its official MCP/API",
-          p: "RiseUp publishes an official read-only MCP/Exposed API reached with a Personal Access Token (30 days, budget:read scope). Penny reads transactions from it; the token is stored encrypted on your computer, and this is not a partnership or endorsement by RiseUp.",
+          h: "RiseUp through its official API",
+          p: "RiseUp publishes an official read-only API reached with a Personal Access Token (30 days, read scopes only). Penny reads every supported data type through it — transactions, budget, cashflow, balances, mortgages, loans, savings and investments — read-only. The budget:write scope and non-read MCP tools are never sent. The token is stored encrypted on your computer, and this is not a partnership or endorsement by RiseUp.",
         },
         {
           h: "When a sync fails",
@@ -1624,7 +1631,7 @@ export const PAGES = [
         ],
         [
           "Can I sync without a password?",
-          "Yes, through an open-banking path when one is available and approved.",
+          "Not through Penny itself. Passwordless bank access exists only through an external BYOP provider with your own account.",
         ],
         [
           "Can I read data from RiseUp?",
@@ -1633,7 +1640,7 @@ export const PAGES = [
       ],
       sources: [
         ["Connections", "docs/connections.md"],
-        ["Open-banking providers", "docs/open-banking-providers.md"],
+        ["Connections and libraries", "docs/connections.md"],
         ["Security", "docs/security.md"],
       ],
     },

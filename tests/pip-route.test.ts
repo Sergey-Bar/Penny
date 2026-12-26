@@ -1,16 +1,36 @@
-import { afterAll, describe, expect, it } from "vitest";
-import { closeDb } from "@/server/db";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-const previous = process.env.PENNY_PIP_V2;
-process.env.PENNY_PIP_V2 = "on";
+vi.mock("@/server/lib/workspace-context", () => ({
+  getWorkspaceIdFromRequest: () => 1,
+}));
 
+vi.mock("@/server/lib/pip-mode", () => ({
+  isPipEnabled: () => process.env.PENNY_PIP_KILL !== "1",
+  pipProviderName: () => null,
+  isPipKillSwitch: () => process.env.PENNY_PIP_KILL === "1",
+}));
+
+let pg: TestDatabase;
 const { POST } = await import("@/app/api/pip/chat/route");
 const threadsRoute = await import("@/app/api/pip/threads/route");
 
-afterAll(() => {
-  if (previous === undefined) delete process.env.PENNY_PIP_V2;
-  else process.env.PENNY_PIP_V2 = previous;
-  closeDb();
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_pip_route");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Route', 'route') ON CONFLICT DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("Pip chat route", () => {

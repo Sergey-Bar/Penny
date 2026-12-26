@@ -10,7 +10,7 @@ type Context = { params: Promise<{ groupId: string }> };
 export const GET = handle("import/group", async (request: Request, context: Context) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const { groupId } = await context.params;
-  const batches = listGroupBatches(workspaceId, groupId);
+  const batches = await listGroupBatches(workspaceId, groupId);
   if (batches.length === 0) throw new ApiError("Group not found", 404, "notFound");
   return NextResponse.json({ groupId, batches });
 });
@@ -22,7 +22,7 @@ export const DELETE = handle("import/group", async (request: Request, context: C
   if (new URL(request.url).searchParams.get("confirm") !== "1")
     throw new ApiError("confirm=1 is required", 400, "confirmRequired");
   const { groupId } = await context.params;
-  const first = findGroupBatch(workspaceId, groupId);
+  const first = await findGroupBatch(workspaceId, groupId);
   if (!first) throw new ApiError("Group not found", 404, "notFound");
-  return NextResponse.json(deleteImportBatch(workspaceId, first.id, { group: true }));
+  return NextResponse.json(await deleteImportBatch(workspaceId, first.id, { group: true }));
 });

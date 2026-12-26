@@ -1,898 +1,529 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
-import { processFileCleanup, receiptPath, type Receipt } from "@/server/db/queries/receipts";
-import { incrementMerchantHits, recordMerchantCategory } from "@/server/lib/merchant-memory";
-import { normalizeMerchant } from "@/lib/merchant-normalize";
-import { logEvent } from "@/server/lib/log";
-import type { ImportReasonCode } from "@/lib/import/types";
+import fs from "node:fs/promises";
+import {
+  cleanDependenciesForTransactions,
+  createImportBatch as createImportBatchInDb,
+  createLegacySyncRun as createLegacySyncRunInDb,
+  deleteImportBatch as deleteImportBatchInDb,
+  deleteImportedTransaction as deleteImportedTransactionInDb,
+  deleteFileImport as deleteFileImportInDb,
+  deleteSheetImport as deleteSheetImportInDb,
+  deletePendingFileCleanup,
+  failPendingFileCleanup,
+  finalizeBatch as finalizeBatchInDb,
+  findBatchBySha as findBatchByShaInDb,
+  findBatchBySyncRun as findBatchBySyncRunInDb,
+  findGroupBatch as findGroupBatchInDb,
+  getBatchByClientToken as getBatchByClientTokenInDb,
+  getImportBatch as getImportBatchInDb,
+  getImportProfileRow as getImportProfileRowInDb,
+  getPendingFile as getPendingFileInDb,
+  insertBatchRow as insertBatchRowInDb,
+  insertFileImport as insertFileImportInDb,
+  learnMerchantMemoryForBatch as learnMerchantMemoryForBatchInDb,
+  listFileImports as listFileImportsInDb,
+  listGroupBatches as listGroupBatchesInDb,
+  listImportBatchRows as listImportBatchRowsInDb,
+  listImportBatches as listImportBatchesInDb,
+  listImportProfileRows as listImportProfileRowsInDb,
+  listPendingFileCleanup,
+  listPendingFiles as listPendingFilesInDb,
+  putImportProfileRow as putImportProfileRowInDb,
+  receiptPathFor,
+  recordImportAudit as recordImportAuditInDb,
+  resolveBatchId as resolveBatchIdInDb,
+  setBatchPostCommitStatus as setBatchPostCommitStatusInDb,
+  setPendingStatus as setPendingStatusInDb,
+  storedImportCandidates as storedImportCandidatesInDb,
+  upsertPendingFile as upsertPendingFileInDb,
+  type BatchRef,
+  type BatchStatus,
+  type CreateBatchInput,
+  type DeleteBatchResult,
+  type ImportBatch,
+  type ImportBatchRow,
+  type ImportOrigin,
+  type PendingFile,
+  type PendingStatus,
+  type SqlClient,
+  type StoredImportCandidate,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
+import { detectKind } from "@/server/lib/transfers";
 
-export type ImportOrigin = "upload" | "paste" | "folder" | "text" | "document" | "sheet";
-export type BatchStatus = "saved" | "partial" | "undone" | "failed";
-
-export interface ImportBatch {
-  id: number;
-  workspaceId: number;
-  accountId: number | null;
-  syncRunId: number | null;
-  legacySheetImportId: number | null;
-  groupId: string | null;
-  chunkIndex: number | null;
-  origin: ImportOrigin;
-  fileName: string | null;
-  fileSha256: string | null;
-  fileSize: number | null;
-  sourceFormat: string | null;
-  profileFingerprint: string | null;
-  mappingJson: string | null;
-  headerJson: string | null;
-  status: BatchStatus;
-  added: number;
-  duplicates: number;
-  skipped: number;
-  errors: number;
-  balanceAsOf: string | null;
-  balanceValue: number | null;
-  clientToken: string | null;
-  postCommitStatus: "pending" | "running" | "completed" | "failed";
-  postCommitError: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ImportBatchRow {
-  id: number;
-  batchId: number;
-  transactionId: number | null;
-  rowIndex: number;
-  status: "added" | "duplicate" | "skipped" | "error" | "possibleDuplicate" | "adopted";
-  reasonCode: string | null;
-  reasonDetail: string | null;
-  rawJson: string | null;
-  createdAt: string;
-}
-
-const BATCH_COLUMNS = `id, workspace_id as workspaceId, account_id as accountId, sync_run_id as syncRunId,
-  legacy_sheet_import_id as legacySheetImportId, group_id as groupId, chunk_index as chunkIndex, origin,
-  file_name as fileName, file_sha256 as fileSha256, file_size as fileSize, source_format as sourceFormat,
-  profile_fingerprint as profileFingerprint, mapping_json as mappingJson, header_json as headerJson,
-  status, added, duplicates, skipped, errors, balance_as_of as balanceAsOf, balance_value as balanceValue,
-  client_token as clientToken, post_commit_status as postCommitStatus, post_commit_error as postCommitError,
-  created_at as createdAt, updated_at as updatedAt`;
+export type {
+  BatchRef,
+  BatchStatus,
+  CreateBatchInput,
+  DeleteBatchResult,
+  ImportBatch,
+  ImportBatchRow,
+  ImportOrigin,
+  PendingFile,
+  PendingStatus,
+  StoredImportCandidate,
+};
 
 /** A matching legacy sync_runs row, so transactions.sync_run_id (NOT NULL) keeps working. */
-export function createLegacySyncRun(
+export async function createLegacySyncRun(
   workspaceId: number,
   fileName: string | null,
   provider = "file",
-): number {
-  return Number(
-    getDb()
-      .prepare(
-        `INSERT INTO sync_runs (workspace_id, provider, started_at, completed_at, status, scrape_from_date, file_name)
-         VALUES (?, ?, datetime('now'), datetime('now'), 'completed', '1970-01-01', ?)`,
-      )
-      .run(workspaceId, provider, fileName).lastInsertRowid,
-  );
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  return createLegacySyncRunInDb(client, String(workspaceId), fileName, provider);
 }
 
-export interface CreateBatchInput {
-  workspaceId: number;
-  accountId: number | null;
-  syncRunId: number | null;
-  origin: ImportOrigin;
-  fileName?: string | null;
-  fileSha256?: string | null;
-  fileSize?: number | null;
-  sourceFormat?: string | null;
-  profileFingerprint?: string | null;
-  mappingJson?: string | null;
-  headerJson?: string | null;
-  groupId?: string | null;
-  chunkIndex?: number | null;
-  clientToken?: string | null;
-  status?: BatchStatus;
-  postCommitStatus?: ImportBatch["postCommitStatus"];
-  /** Snapshot of the balance before the batch wrote one, for undo (empty string = none existed). */
-  balanceAsOf?: string | null;
-  balanceValue?: number | null;
+export async function createImportBatch(
+  input: CreateBatchInput & { workspaceId: number },
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  return createImportBatchInDb(client, String(input.workspaceId), input);
 }
 
-export function createImportBatch(input: CreateBatchInput): number {
-  return Number(
-    getDb()
-      .prepare(
-        `INSERT INTO import_batches
-           (workspace_id, account_id, sync_run_id, origin, file_name, file_sha256, file_size, source_format,
-            profile_fingerprint, mapping_json, header_json, group_id, chunk_index, client_token, status,
-            post_commit_status, balance_as_of, balance_value)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        input.workspaceId,
-        input.accountId,
-        input.syncRunId,
-        input.origin,
-        input.fileName ?? null,
-        input.fileSha256 ?? null,
-        input.fileSize ?? null,
-        input.sourceFormat ?? null,
-        input.profileFingerprint ?? null,
-        input.mappingJson ?? null,
-        input.headerJson ?? null,
-        input.groupId ?? null,
-        input.chunkIndex ?? null,
-        input.clientToken ?? null,
-        input.status ?? "saved",
-        input.postCommitStatus ?? "completed",
-        input.balanceAsOf ?? null,
-        input.balanceValue ?? null,
-      ).lastInsertRowid,
-  );
-}
-
-export function insertBatchRow(input: {
-  batchId: number;
-  transactionId: number | null;
-  rowIndex: number;
-  status: ImportBatchRow["status"];
-  reasonCode?: ImportReasonCode | string | null;
-  reasonDetail?: string | null;
-  rawJson?: string | null;
-}): void {
-  getDb()
-    .prepare(
-      `INSERT OR REPLACE INTO import_batch_rows
-         (batch_id, transaction_id, row_index, status, reason_code, reason_detail, raw_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      input.batchId,
-      input.transactionId,
-      input.rowIndex,
-      input.status,
-      input.reasonCode ?? null,
-      input.reasonDetail ?? null,
-      input.rawJson ?? null,
+export async function insertBatchRow(
+  input: {
+    workspaceId?: number;
+    batchId: number;
+    transactionId: number | null;
+    rowIndex: number;
+    status: ImportBatchRow["status"];
+    reasonCode?: string | null;
+    reasonDetail?: string | null;
+    rawJson?: string | null;
+  },
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  let workspaceId = input.workspaceId;
+  if (workspaceId == null) {
+    const batch = await client.get<{ workspaceId: string }>(
+      'SELECT workspace_id::text AS "workspaceId" FROM import_batches WHERE id = $1',
+      [input.batchId],
     );
+    workspaceId = Number(batch?.workspaceId ?? 0);
+  }
+  await insertBatchRowInDb(client, String(workspaceId), input);
 }
 
-export function finalizeBatch(
+export async function finalizeBatch(
   workspaceId: number,
   id: number,
   counts: { added: number; duplicates: number; skipped: number; errors: number },
   status: BatchStatus = counts.errors > 0 && counts.added === 0 ? "failed" : "saved",
-): void {
-  getDb()
-    .prepare(
-      `UPDATE import_batches SET added = ?, duplicates = ?, skipped = ?, errors = ?, status = ?, updated_at = datetime('now')
-       WHERE workspace_id = ? AND id = ?`,
-    )
-    .run(counts.added, counts.duplicates, counts.skipped, counts.errors, status, workspaceId, id);
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await finalizeBatchInDb(client, String(workspaceId), id, counts, status);
 }
 
-export function setBatchPostCommitStatus(
+export async function setBatchPostCommitStatus(
   workspaceId: number,
   id: number,
   status: ImportBatch["postCommitStatus"],
   error: string | null = null,
-): void {
-  getDb()
-    .prepare(
-      `UPDATE import_batches SET post_commit_status = ?, post_commit_error = ?, updated_at = datetime('now')
-       WHERE workspace_id = ? AND id = ?`,
-    )
-    .run(status, error, workspaceId, id);
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await setBatchPostCommitStatusInDb(client, String(workspaceId), id, status, error);
 }
 
 /**
  * Relearn the merchant memory a batch represents. Idempotent: the mapping upsert and hit
  * recount can run again after a crash or a client-token replay without double-writing rows.
  */
-export function learnMerchantMemoryForBatch(
+export async function learnMerchantMemoryForBatch(
   workspaceId: number,
   batchId: number,
   options: { incrementHits?: boolean } = {},
-): number {
-  const rows = getDb()
-    .prepare(
-      `SELECT description, category_id as categoryId, kind, category_origin as categoryOrigin
-       FROM transactions
-       WHERE workspace_id = ? AND import_batch_id = ? AND category_id IS NOT NULL
-         AND kind IN ('expense','income')
-         AND category_origin IN ('user','rule','memory','file','dictionary','pattern')`,
-    )
-    .all(workspaceId, batchId) as {
-    description: string;
-    categoryId: number;
-    kind: "expense" | "income";
-    categoryOrigin: string;
-  }[];
-  const memoryKeys: string[] = [];
-  for (const row of rows) {
-    recordMerchantCategory(workspaceId, row.description, row.categoryId, row.kind, "user");
-    if (row.categoryOrigin === "memory") {
-      const key = normalizeMerchant(row.description);
-      if (key) memoryKeys.push(key);
-    }
-  }
-  if (options.incrementHits !== false) incrementMerchantHits(workspaceId, memoryKeys);
-  return rows.length;
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  return learnMerchantMemoryForBatchInDb(client, String(workspaceId), batchId, options);
 }
 
-export function getImportBatch(workspaceId: number, id: number): ImportBatch | null {
-  return (
-    (getDb()
-      .prepare(`SELECT ${BATCH_COLUMNS} FROM import_batches WHERE workspace_id = ? AND id = ?`)
-      .get(workspaceId, id) as ImportBatch | undefined) ?? null
-  );
+export async function getImportBatch(
+  workspaceId: number,
+  id: number,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch | null> {
+  return getImportBatchInDb(client, String(workspaceId), id);
 }
 
-export function getBatchByClientToken(workspaceId: number, token: string): ImportBatch | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${BATCH_COLUMNS} FROM import_batches WHERE workspace_id = ? AND client_token = ?`,
-      )
-      .get(workspaceId, token) as ImportBatch | undefined) ?? null
-  );
+export async function getBatchByClientToken(
+  workspaceId: number,
+  token: string,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch | null> {
+  return getBatchByClientTokenInDb(client, String(workspaceId), token);
 }
 
-export function findBatchBySyncRun(workspaceId: number, syncRunId: number): ImportBatch | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${BATCH_COLUMNS} FROM import_batches WHERE workspace_id = ? AND sync_run_id = ?`,
-      )
-      .get(workspaceId, syncRunId) as ImportBatch | undefined) ?? null
-  );
+export async function findBatchBySyncRun(
+  workspaceId: number,
+  syncRunId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch | null> {
+  return findBatchBySyncRunInDb(client, String(workspaceId), syncRunId);
 }
 
-export function findBatchBySha(
+export async function findBatchBySha(
   workspaceId: number,
   sha: string,
   accountId?: number | null,
-): ImportBatch | null {
-  const row = (
-    accountId == null
-      ? getDb()
-          .prepare(
-            `SELECT ${BATCH_COLUMNS} FROM import_batches
-             WHERE workspace_id = ? AND file_sha256 = ? AND status != 'undone'
-             ORDER BY id DESC LIMIT 1`,
-          )
-          .get(workspaceId, sha)
-      : getDb()
-          .prepare(
-            `SELECT ${BATCH_COLUMNS} FROM import_batches
-             WHERE workspace_id = ? AND file_sha256 = ? AND account_id = ? AND status != 'undone'
-             ORDER BY id DESC LIMIT 1`,
-          )
-          .get(workspaceId, sha, accountId)
-  ) as ImportBatch | undefined;
-  return row ?? null;
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch | null> {
+  return findBatchByShaInDb(client, String(workspaceId), sha, accountId);
 }
 
-export function listImportBatchRows(workspaceId: number, batchId: number): ImportBatchRow[] {
-  return getDb()
-    .prepare(
-      `SELECT r.id, r.batch_id as batchId, r.transaction_id as transactionId, r.row_index as rowIndex,
-              r.status, r.reason_code as reasonCode, r.reason_detail as reasonDetail,
-              r.raw_json as rawJson, r.created_at as createdAt
-       FROM import_batch_rows r
-       JOIN import_batches b ON b.id = r.batch_id AND b.workspace_id = ?
-       WHERE r.batch_id = ? ORDER BY r.row_index`,
-    )
-    .all(workspaceId, batchId) as ImportBatchRow[];
+export async function listImportBatchRows(
+  workspaceId: number,
+  batchId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatchRow[]> {
+  return listImportBatchRowsInDb(client, String(workspaceId), batchId);
 }
 
-export function listImportBatches(
+export async function listImportBatches(
   workspaceId: number,
   limit = 50,
-): (ImportBatch & {
-  accountLabel: string | null;
-  groupCount: number;
-})[] {
-  return getDb()
-    .prepare(
-      `SELECT ${BATCH_COLUMNS},
-              (SELECT label FROM accounts a WHERE a.id = import_batches.account_id) AS accountLabel,
-              (SELECT COUNT(*) FROM import_batches b2 WHERE b2.workspace_id = import_batches.workspace_id
-                 AND b2.group_id = import_batches.group_id) AS groupCount
-       FROM import_batches WHERE workspace_id = ? ORDER BY id DESC LIMIT ?`,
-    )
-    .all(workspaceId, limit) as (ImportBatch & {
-    accountLabel: string | null;
-    groupCount: number;
-  })[];
+  client: SqlClient = requireV3Database(),
+): Promise<(ImportBatch & { accountLabel: string | null; groupCount: number })[]> {
+  return listImportBatchesInDb(client, String(workspaceId), limit);
 }
-
-export type BatchRef = number | string;
 
 /**
  * Resolve a batch reference. A plain number or `batch-<id>` is a v2 batch ID only.
  * Legacy ids must say so: `sync-<id>` for a sync_run and `sheet-<id>` for a sheet import.
  * The namespace is what stops a legacy sync-run id from resolving to the same-numbered batch.
  */
-export function resolveBatchId(workspaceId: number, ref: BatchRef): number | null {
-  const db = getDb();
-  let kind: "batch" | "sync" | "sheet" = "batch";
-  let id: number;
-  if (typeof ref === "number") {
-    if (!Number.isInteger(ref) || ref <= 0) return null;
-    id = ref;
-  } else {
-    const value = ref.trim();
-    const match = /^(batch-|sync-|sheet-)?(\d+)$/.exec(value);
-    if (!match) return null;
-    if (match[1] === "sync-") kind = "sync";
-    else if (match[1] === "sheet-") kind = "sheet";
-    id = Number(match[2]);
-    if (!Number.isInteger(id) || id <= 0) return null;
-  }
-  if (kind === "batch") {
-    const row = db
-      .prepare("SELECT id FROM import_batches WHERE workspace_id = ? AND id = ?")
-      .get(workspaceId, id) as { id: number } | undefined;
-    return row?.id ?? null;
-  }
-  if (kind === "sync") {
-    const row = db
-      .prepare(
-        "SELECT id FROM import_batches WHERE workspace_id = ? AND sync_run_id = ? ORDER BY id DESC LIMIT 1",
-      )
-      .get(workspaceId, id) as { id: number } | undefined;
-    return row?.id ?? null;
-  }
-  const row = db
-    .prepare("SELECT id FROM import_batches WHERE workspace_id = ? AND legacy_sheet_import_id = ?")
-    .get(workspaceId, id) as { id: number } | undefined;
-  return row?.id ?? null;
+export async function resolveBatchId(
+  workspaceId: number,
+  ref: BatchRef,
+  client: SqlClient = requireV3Database(),
+): Promise<number | null> {
+  return resolveBatchIdInDb(client, String(workspaceId), ref);
 }
 
-interface DeletableRow {
-  id: number;
+interface LegacyStatement {
+  all(...params: unknown[]): unknown[];
+  get(...params: unknown[]): unknown;
+  run(...params: unknown[]): { changes: number };
 }
 
-/**
- * Rows this batch may delete: only imported rows (file/manual) that were not adopted by a sync.
- * An adopted row keeps the person's category, notes and tags and only loses the batch link.
- */
-function deletableTransactions(workspaceId: number, batchIds: number[]): DeletableRow[] {
-  if (batchIds.length === 0) return [];
-  const placeholders = batchIds.map(() => "?").join(",");
-  return getDb()
-    .prepare(
-      `SELECT id FROM transactions
-       WHERE workspace_id = ? AND import_batch_id IN (${placeholders})
-         AND origin IN ('file','manual') AND adopted_at IS NULL`,
-    )
-    .all(workspaceId, ...batchIds) as DeletableRow[];
+interface LegacyDatabase {
+  prepare(sql: string): LegacyStatement;
+}
+
+function isLegacyDatabase(value: unknown): value is LegacyDatabase {
+  return (
+    typeof value === "object" &&
+    value != null &&
+    typeof (value as { prepare?: unknown }).prepare === "function"
+  );
 }
 
 /**
  * Children of a transaction that must go with it. Receipt files are queued for the post-commit
  * sweeper, so every deletion path (manual trash, purge, sheet undo and both import undos) shares
- * one cleanup loop. The database is a parameter so callers using a scoped handle (tests, a route
- * already inside a transaction) clean the same database they are writing.
+ * one cleanup loop. Passing a legacy SQLite handle keeps the old synchronous path intact for the
+ * remaining SQLite callers; without it the cleanup runs in PostgreSQL.
  */
-export function cleanDependencies(workspaceId: number, ids: number[], database = getDb()): void {
-  if (ids.length === 0) return;
-  const db = database;
-  const receipts = db.prepare(
-    `SELECT id, transaction_id AS transactionId, file_name AS fileName
-     FROM transaction_receipts WHERE workspace_id = ? AND transaction_id = ?`,
-  );
-  const deleteReceipt = db.prepare(
-    "DELETE FROM transaction_receipts WHERE workspace_id = ? AND id = ?",
-  );
-  const queueCleanup = db.prepare("INSERT OR IGNORE INTO pending_file_cleanup (path) VALUES (?)");
-  for (const id of ids) {
-    for (const receipt of receipts.all(workspaceId, id) as Receipt[]) {
-      deleteReceipt.run(workspaceId, receipt.id);
-      const file = receiptPath(workspaceId, receipt);
-      if (file) queueCleanup.run(file);
-    }
-  }
-  // Large group undos must stay under SQLite's bind-variable limit; every chunk is still
-  // inside the caller's transaction, so the undo remains one unit.
-  const CHUNK = 5000;
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const chunk = ids.slice(i, i + CHUNK);
-    const placeholders = chunk.map(() => "?").join(",");
-    db.prepare(
-      `DELETE FROM expense_shares WHERE workspace_id = ? AND transaction_id IN (${placeholders})`,
-    ).run(workspaceId, ...chunk);
-    db.prepare(
-      `DELETE FROM flow_matches WHERE workspace_id = ? AND (primary_txn_id IN (${placeholders}) OR other_txn_id IN (${placeholders}))`,
-    ).run(workspaceId, ...chunk, ...chunk);
-    db.prepare(`DELETE FROM sheet_import_rows WHERE transaction_id IN (${placeholders})`).run(
-      ...chunk,
-    );
-  }
-}
-
-/** Deletes transactions in chunks, so a group undo larger than SQLite's bind limit still works. */
-function deleteTransactionsByIds(workspaceId: number, ids: number[], database = getDb()): number {
-  let removed = 0;
-  const CHUNK = 5000;
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const chunk = ids.slice(i, i + CHUNK);
-    removed += database
-      .prepare(
-        `DELETE FROM transactions WHERE workspace_id = ? AND id IN (${chunk.map(() => "?").join(",")})`,
-      )
-      .run(workspaceId, ...chunk).changes;
-  }
-  return removed;
-}
-
-/**
- * Merchant memory this batch taught. A key is forgotten only when no transaction outside the
- * batch still uses it; a merchant seen elsewhere keeps its learned category.
- */
-function forgetBatchMerchantMemory(
+export function cleanDependencies(
   workspaceId: number,
-  batchIds: number[],
-  database = getDb(),
-): number {
-  if (batchIds.length === 0) return 0;
-  const placeholders = batchIds.map(() => "?").join(",");
-  const keys = database
-    .prepare(
-      `SELECT DISTINCT merchant_key AS key FROM transactions
-       WHERE workspace_id = ? AND import_batch_id IN (${placeholders}) AND merchant_key IS NOT NULL`,
-    )
-    .all(workspaceId, ...batchIds) as { key: string }[];
-  if (keys.length === 0) return 0;
-  const stillUsed = database.prepare(
-    `SELECT 1 FROM transactions
-     WHERE workspace_id = ? AND merchant_key = ? AND deleted_at IS NULL
-       AND (import_batch_id IS NULL OR import_batch_id NOT IN (${placeholders}))
-     LIMIT 1`,
-  );
-  const forget = database.prepare(
-    "DELETE FROM merchant_categories WHERE workspace_id = ? AND merchant_key = ?",
-  );
-  let removed = 0;
-  for (const { key } of keys) {
-    if (stillUsed.get(workspaceId, key, ...batchIds)) continue;
-    removed += forget.run(workspaceId, key).changes;
+  ids: number[],
+  database: LegacyDatabase,
+): void;
+export function cleanDependencies(
+  workspaceId: number,
+  ids: number[],
+  client?: SqlClient | LegacyDatabase,
+): Promise<void> | void;
+export function cleanDependencies(
+  workspaceId: number,
+  ids: number[],
+  client: SqlClient | LegacyDatabase = requireV3Database(),
+): Promise<void> | void {
+  if (ids.length === 0) return isLegacyDatabase(client) ? undefined : Promise.resolve();
+  if (isLegacyDatabase(client)) {
+    const receipts = client.prepare(
+      `SELECT id, transaction_id AS transactionId, file_name AS fileName
+       FROM transaction_receipts WHERE workspace_id = ? AND transaction_id = ?`,
+    );
+    const deleteReceipt = client.prepare(
+      "DELETE FROM transaction_receipts WHERE workspace_id = ? AND id = ?",
+    );
+    const queueCleanup = client.prepare(
+      "INSERT OR IGNORE INTO pending_file_cleanup (path) VALUES (?)",
+    );
+    for (const id of ids) {
+      for (const receipt of receipts.all(workspaceId, id) as {
+        id: number;
+        transactionId: number;
+        fileName: string;
+      }[]) {
+        deleteReceipt.run(workspaceId, receipt.id);
+        const file = receiptPathFor(workspaceId, {
+          id: receipt.id,
+          transactionId: receipt.transactionId,
+          fileName: receipt.fileName,
+          originalName: receipt.fileName,
+          mime: "",
+          size: 0,
+          uploadedAt: "",
+        });
+        if (file) queueCleanup.run(file);
+      }
+    }
+    const CHUNK = 5000;
+    for (let i = 0; i < ids.length; i += CHUNK) {
+      const chunk = ids.slice(i, i + CHUNK);
+      const placeholders = chunk.map(() => "?").join(",");
+      client
+        .prepare(
+          `DELETE FROM expense_shares WHERE workspace_id = ? AND transaction_id IN (${placeholders})`,
+        )
+        .run(workspaceId, ...chunk);
+      client
+        .prepare(
+          `DELETE FROM flow_matches WHERE workspace_id = ? AND (primary_txn_id IN (${placeholders}) OR other_txn_id IN (${placeholders}))`,
+        )
+        .run(workspaceId, ...chunk, ...chunk);
+      client
+        .prepare(`DELETE FROM sheet_import_rows WHERE transaction_id IN (${placeholders})`)
+        .run(...chunk);
+    }
+    return undefined;
   }
-  return removed;
+  return cleanDependenciesForTransactions(client, String(workspaceId), ids);
 }
 
-interface BatchBalanceMeta {
-  hadPrevious?: boolean;
-  asOf?: string | null;
-  source?: string | null;
-  wroteAsOf?: string | null;
-  wroteSource?: string;
-}
-
-/**
- * Undo the balance the batch wrote: restore the previous value, or remove the row it created.
- * Returns false (and leaves the balance alone) when a newer sync or import has already replaced it:
- * an undo of old rows must not silently roll a fresh balance back.
- */
-function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database = getDb()): boolean {
-  const db = database;
-  if (batch.balanceAsOf == null || batch.accountId == null) return true;
-
-  let meta: BatchBalanceMeta | null = null;
+async function processFileCleanupNow(workspaceId: number, client: SqlClient): Promise<void> {
   try {
-    meta = JSON.parse(batch.balanceAsOf) as BatchBalanceMeta;
+    const pending = await listPendingFileCleanup(client, String(workspaceId), 200);
+    for (const item of pending) {
+      try {
+        await fs.unlink(item.path);
+      } catch (error) {
+        const code = (error as { code?: string }).code;
+        if (code !== "ENOENT") {
+          await failPendingFileCleanup(
+            client,
+            String(workspaceId),
+            item.id,
+            error instanceof Error ? error.message.slice(0, 200) : "unlink failed",
+          ).catch(() => {});
+          continue;
+        }
+      }
+      await deletePendingFileCleanup(client, String(workspaceId), item.id).catch(() => {});
+    }
   } catch {
-    // An older batch stored a plain date; the value is still enough to restore.
-    /* v8 ignore next -- legacy batches written before the JSON metadata format */
-    meta = { hadPrevious: true, asOf: batch.balanceAsOf, source: "file" };
+    // Best effort, matching the legacy post-commit sweeper.
   }
-  /* v8 ignore next -- a JSON null can only come from a hand-edited row */
-  if (!meta) meta = { hadPrevious: true, asOf: batch.balanceAsOf, source: "file" };
-
-  const current = db
-    .prepare(
-      `SELECT balance, as_of AS asOf, source FROM account_balances
-       WHERE workspace_id = ? AND account_id = ?
-       ORDER BY COALESCE(as_of, updated_at) DESC LIMIT 1`,
-    )
-    .get(workspaceId, batch.accountId) as
-    { balance: number; asOf: string | null; source: string } | undefined;
-
-  if (!current) {
-    // A later action removed the row. There is no newer value to protect, so put the previous
-    // balance back; with no previous value there is nothing to restore.
-    if (meta.hadPrevious !== false && batch.balanceValue != null) {
-      const account = db
-        .prepare("SELECT provider, number FROM accounts WHERE workspace_id = ? AND id = ?")
-        .get(workspaceId, batch.accountId) as { provider: string; number: string } | undefined;
-      if (account)
-        db.prepare(
-          `INSERT INTO account_balances
-             (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
-        ).run(
-          workspaceId,
-          account.provider,
-          account.number,
-          batch.balanceValue,
-          batch.accountId,
-          meta.source ?? "file",
-          meta.asOf ?? null,
-        );
-    }
-    return true;
-  }
-
-  const expectedAsOf = meta.wroteAsOf;
-  const expectedSource = meta.wroteSource ?? "file";
-  const stillOwnsBalance =
-    expectedAsOf !== undefined
-      ? current.asOf === expectedAsOf && current.source === expectedSource
-      : current.source === expectedSource;
-  if (!stillOwnsBalance) {
-    logEvent("imports.balance_kept", {
-      workspaceId,
-      batchId: batch.id,
-      reason: "newer_balance",
-    });
-    return false;
-  }
-
-  if (meta.hadPrevious !== false && batch.balanceValue != null) {
-    const previous = {
-      balance: batch.balanceValue,
-      asOf: meta.asOf ?? null,
-      source: meta.source ?? "file",
-    };
-    const updated = db
-      .prepare(
-        `UPDATE account_balances SET balance = ?, source = ?, as_of = ?, updated_at = datetime('now')
-         WHERE workspace_id = ? AND account_id = ?`,
-      )
-      .run(previous.balance, previous.source, previous.asOf, workspaceId, batch.accountId).changes;
-    if (updated === 0) {
-      const account = db
-        .prepare("SELECT provider, number FROM accounts WHERE workspace_id = ? AND id = ?")
-        .get(workspaceId, batch.accountId) as { provider: string; number: string } | undefined;
-      if (account)
-        db.prepare(
-          `INSERT INTO account_balances
-             (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
-        ).run(
-          workspaceId,
-          account.provider,
-          account.number,
-          previous.balance,
-          batch.accountId,
-          previous.source,
-          previous.asOf,
-        );
-    }
-    return true;
-  }
-
-  // The batch created the first balance; remove it now that we know no newer value replaced it.
-  db.prepare(
-    "DELETE FROM account_balances WHERE workspace_id = ? AND account_id = ? AND source = 'file'",
-  ).run(workspaceId, batch.accountId);
-  return true;
-}
-
-export interface DeleteBatchResult {
-  removed: number;
-  keptAdopted: number;
-  batches: number[];
-  groupId: string | null;
-  /** Set when a newer balance was kept instead of being rolled back by this undo. */
-  balanceWarning: string | null;
 }
 
 /** Undo one batch or one chunk. `group` removes every chunk of a large file together. */
-export function deleteImportBatch(
+export async function deleteImportBatch(
   workspaceId: number,
   batchId: number,
   options: { group?: boolean } = {},
-): DeleteBatchResult {
-  const db = getDb();
-  const result = db.transaction(() => {
-    const batch = getImportBatch(workspaceId, batchId);
-    if (!batch)
-      return {
-        removed: 0,
-        keptAdopted: 0,
-        batches: [],
-        groupId: null,
-        balanceWarning: null,
-      };
-    const batches =
-      options.group && batch.groupId
-        ? (
-            db
-              .prepare("SELECT id FROM import_batches WHERE workspace_id = ? AND group_id = ?")
-              .all(workspaceId, batch.groupId) as { id: number }[]
-          ).map((r) => r.id)
-        : [batchId];
-    const placeholders = batches.map(() => "?").join(",");
-    const adopted = (
-      db
-        .prepare(
-          `SELECT COUNT(*) AS n FROM transactions
-           WHERE workspace_id = ? AND import_batch_id IN (${placeholders})
-             AND (origin NOT IN ('file','manual') OR adopted_at IS NOT NULL)`,
-        )
-        .get(workspaceId, ...batches) as { n: number }
-    ).n;
-    db.prepare(
-      `UPDATE transactions SET import_batch_id = NULL, import_row_index = NULL
-       WHERE workspace_id = ? AND import_batch_id IN (${placeholders})
-         AND (origin NOT IN ('file','manual') OR adopted_at IS NOT NULL)`,
-    ).run(workspaceId, ...batches);
-    const rows = deletableTransactions(workspaceId, batches);
-    const ids = rows.map((r) => r.id);
-    // A merchant taught only by this batch leaves with it; one seen elsewhere stays learned.
-    forgetBatchMerchantMemory(workspaceId, batches, db);
-    cleanDependencies(workspaceId, ids, db);
-    deleteTransactionsByIds(workspaceId, ids, db);
-    // Unwind balances newest batch first, so chunk two restores chunk one's value before chunk one
-    // restores the value that predated the whole file.
-    const batchRows = batches
-      .map((id) => getImportBatch(workspaceId, id))
-      .filter((row): row is ImportBatch => row != null)
-      /* v8 ignore next -- only a multi-chunk file has more than one batch to order */
-      .sort((a, b) => b.id - a.id);
-    let keptNewerBalance = false;
-    for (const row of batchRows) {
-      if (row.status !== "undone" && !restoreBatchBalance(workspaceId, row, db)) {
-        keptNewerBalance = true;
-      }
-    }
-    db.prepare(
-      `UPDATE import_batches SET status = 'undone', updated_at = datetime('now') WHERE workspace_id = ? AND id IN (${placeholders})`,
-    ).run(workspaceId, ...batches);
-    return {
-      removed: ids.length,
-      keptAdopted: adopted,
-      batches,
-      groupId: batch.groupId ?? null,
-      balanceWarning: keptNewerBalance
-        ? "A newer synced balance was kept; the imported rows were still undone."
-        : null,
-    };
-  })();
-  processFileCleanup();
+  client: SqlClient = requireV3Database(),
+): Promise<DeleteBatchResult> {
+  const result = await deleteImportBatchInDb(client, String(workspaceId), batchId, options);
+  if (result.removed > 0) await processFileCleanupNow(workspaceId, client);
   return result;
 }
 
 /** Per-row delete from the transactions list. Synced rows are hidden, not deleted. */
-export function deleteImportedTransaction(
+export async function deleteImportedTransaction(
   workspaceId: number,
   id: number,
-): "deleted" | "hidden" | "missing" {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, origin, adopted_at FROM transactions WHERE workspace_id = ? AND id = ?")
-    .get(workspaceId, id) as { id: number; origin: string; adopted_at: string | null } | undefined;
-  if (!row) return "missing";
-  if (row.origin !== "file" && row.origin !== "manual") {
-    db.prepare(
-      "UPDATE transactions SET is_excluded = 1, updated_at = datetime('now') WHERE id = ?",
-    ).run(id);
-    return "hidden";
-  }
-  if (row.adopted_at) return "hidden";
-  const result = db.transaction(() => {
-    cleanDependencies(workspaceId, [id]);
-    db.prepare("DELETE FROM transactions WHERE workspace_id = ? AND id = ?").run(workspaceId, id);
-    return "deleted" as const;
-  })();
-  processFileCleanup();
+  client: SqlClient = requireV3Database(),
+): Promise<"deleted" | "hidden" | "missing"> {
+  const result = await deleteImportedTransactionInDb(client, String(workspaceId), id);
+  if (result === "deleted") await processFileCleanupNow(workspaceId, client);
   return result;
 }
 
-export type PendingStatus = "pending" | "imported" | "ignored" | "failed";
-
-export interface PendingFile {
-  id: number;
-  workspaceId: number;
-  path: string;
-  fileName: string;
-  fileSha256: string | null;
-  size: number;
-  mtimeMs: number;
-  detectedFormat: string | null;
-  reasonCode: string | null;
-  status: PendingStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export function listPendingFiles(
+export async function listPendingFiles(
   workspaceId: number,
   status: PendingStatus | "all" = "pending",
-): PendingFile[] {
-  const db = getDb();
-  const rows =
-    status === "all"
-      ? db
-          .prepare(
-            `SELECT id, workspace_id as workspaceId, path, file_name as fileName, file_sha256 as fileSha256,
-                    size, mtime_ms as mtimeMs, detected_format as detectedFormat, reason_code as reasonCode,
-                    status, created_at as createdAt, updated_at as updatedAt
-             FROM import_pending WHERE workspace_id = ? ORDER BY id DESC`,
-          )
-          .all(workspaceId)
-      : db
-          .prepare(
-            `SELECT id, workspace_id as workspaceId, path, file_name as fileName, file_sha256 as fileSha256,
-                    size, mtime_ms as mtimeMs, detected_format as detectedFormat, reason_code as reasonCode,
-                    status, created_at as createdAt, updated_at as updatedAt
-             FROM import_pending WHERE workspace_id = ? AND status = ? ORDER BY id DESC`,
-          )
-          .all(workspaceId, status);
-  return rows as PendingFile[];
+  client: SqlClient = requireV3Database(),
+): Promise<PendingFile[]> {
+  return listPendingFilesInDb(client, String(workspaceId), status);
 }
 
-export function upsertPendingFile(input: {
-  workspaceId: number;
-  path: string;
-  fileName: string;
-  fileSha256: string | null;
-  size: number;
-  mtimeMs: number;
-  detectedFormat: string | null;
-  reasonCode: string | null;
-  status?: PendingStatus;
-}): number {
-  const db = getDb();
-  const existing = db
-    .prepare("SELECT id, status FROM import_pending WHERE workspace_id = ? AND path = ?")
-    .get(input.workspaceId, input.path) as { id: number; status: PendingStatus } | undefined;
-  if (existing) {
-    db.prepare(
-      `UPDATE import_pending SET file_name = ?, file_sha256 = ?, size = ?, mtime_ms = ?, detected_format = ?,
-         reason_code = ?, updated_at = datetime('now')
-       WHERE id = ?`,
-    ).run(
-      input.fileName,
-      input.fileSha256,
-      input.size,
-      input.mtimeMs,
-      input.detectedFormat,
-      input.reasonCode,
-      existing.id,
-    );
-    return existing.id;
-  }
-  return Number(
-    db
-      .prepare(
-        `INSERT INTO import_pending
-           (workspace_id, path, file_name, file_sha256, size, mtime_ms, detected_format, reason_code, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        input.workspaceId,
-        input.path,
-        input.fileName,
-        input.fileSha256,
-        input.size,
-        input.mtimeMs,
-        input.detectedFormat,
-        input.reasonCode,
-        input.status ?? "pending",
-      ).lastInsertRowid,
-  );
+export async function upsertPendingFile(
+  input: {
+    workspaceId: number;
+    path: string;
+    fileName: string;
+    fileSha256: string | null;
+    size: number;
+    mtimeMs: number;
+    detectedFormat: string | null;
+    reasonCode: string | null;
+    status?: PendingStatus;
+  },
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  return upsertPendingFileInDb(client, String(input.workspaceId), input);
 }
 
-export function setPendingStatus(workspaceId: number, id: number, status: PendingStatus): void {
-  getDb()
-    .prepare(
-      "UPDATE import_pending SET status = ?, updated_at = datetime('now') WHERE workspace_id = ? AND id = ?",
-    )
-    .run(status, workspaceId, id);
+export async function setPendingStatus(
+  workspaceId: number,
+  id: number,
+  status: PendingStatus,
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await setPendingStatusInDb(client, String(workspaceId), id, status);
 }
 
-export function getPendingFile(workspaceId: number, id: number): PendingFile | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT id, workspace_id as workspaceId, path, file_name as fileName, file_sha256 as fileSha256,
-                size, mtime_ms as mtimeMs, detected_format as detectedFormat, reason_code as reasonCode,
-                status, created_at as createdAt, updated_at as updatedAt
-         FROM import_pending WHERE workspace_id = ? AND id = ?`,
-      )
-      .get(workspaceId, id) as PendingFile | undefined) ?? null
-  );
+export async function getPendingFile(
+  workspaceId: number,
+  id: number,
+  client: SqlClient = requireV3Database(),
+): Promise<PendingFile | null> {
+  return getPendingFileInDb(client, String(workspaceId), id);
 }
 
-export function getImportProfileRow(workspaceId: number, key: string): string | null {
-  const row = getDb()
-    .prepare(
-      "SELECT profile_json AS json FROM import_profiles WHERE workspace_id = ? AND profile_key = ?",
-    )
-    .get(workspaceId, key) as { json: string } | undefined;
-  return row?.json ?? null;
+export async function getImportProfileRow(
+  workspaceId: number,
+  key: string,
+  client: SqlClient = requireV3Database(),
+): Promise<string | null> {
+  return getImportProfileRowInDb(client, String(workspaceId), key);
 }
 
-export function putImportProfileRow(workspaceId: number, key: string, json: string): void {
-  getDb()
-    .prepare(
-      `INSERT INTO import_profiles (workspace_id, profile_key, profile_json)
-       VALUES (?, ?, ?)
-       ON CONFLICT(workspace_id, profile_key) DO UPDATE SET
-         profile_json = excluded.profile_json, updated_at = datetime('now')`,
-    )
-    .run(workspaceId, key, json);
+export async function putImportProfileRow(
+  workspaceId: number,
+  key: string,
+  json: string,
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await putImportProfileRowInDb(client, String(workspaceId), key, json);
 }
 
-export function listImportProfileRows(workspaceId: number): { key: string; json: string }[] {
-  return getDb()
-    .prepare(
-      "SELECT profile_key AS key, profile_json AS json FROM import_profiles WHERE workspace_id = ? ORDER BY updated_at DESC",
-    )
-    .all(workspaceId) as { key: string; json: string }[];
-}
-
-export interface StoredImportCandidate {
-  id: number;
-  accountId: number;
-  date: string;
-  description: string;
-  signedAmount: number;
-  identifier: string | null;
-  installmentNumber: number | null;
-  installmentTotal: number | null;
-  dedupHash: string;
-  dedupSequence: number;
+export async function listImportProfileRows(
+  workspaceId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<{ key: string; json: string }[]> {
+  return listImportProfileRowsInDb(client, String(workspaceId));
 }
 
 /** Stored rows of one account within a date range, for the duplicate scorer. */
-export function storedImportCandidates(
+export async function storedImportCandidates(
   workspaceId: number,
   accountId: number,
   accountNumber: string,
   from: string,
   to: string,
-): StoredImportCandidate[] {
-  return getDb()
-    .prepare(
-      `SELECT t.id, a.id AS accountId, substr(t.date, 1, 10) AS date, t.description,
-              t.charged_amount AS signedAmount, t.identifier,
-              t.installment_number AS installmentNumber, t.installment_total AS installmentTotal,
-              t.dedup_hash AS dedupHash, t.dedup_sequence AS dedupSequence
-       FROM accounts a JOIN transactions t ON t.workspace_id = a.workspace_id
-       WHERE a.workspace_id = ? AND a.id = ?
-         AND (t.account_id = a.id OR (
-           t.account_id IS NULL AND t.account_number = ? AND t.account_number = a.number
-           AND t.provider = a.provider AND NOT EXISTS (
-             SELECT 1 FROM accounts other
-             WHERE other.workspace_id = a.workspace_id AND other.number = a.number
-               AND other.provider = a.provider AND other.id != a.id
-           )
-         ))
-         AND substr(t.date, 1, 10) BETWEEN date(?, '-1 day') AND date(?, '+1 day')`,
-    )
-    .all(workspaceId, accountId, accountNumber, from, to) as StoredImportCandidate[];
-}
-
-export function findGroupBatch(workspaceId: number, groupId: string): ImportBatch | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${BATCH_COLUMNS} FROM import_batches
-         WHERE workspace_id = ? AND group_id = ? ORDER BY chunk_index, id LIMIT 1`,
-      )
-      .get(workspaceId, groupId) as ImportBatch | undefined) ?? null
+  client: SqlClient = requireV3Database(),
+): Promise<StoredImportCandidate[]> {
+  return storedImportCandidatesInDb(
+    client,
+    String(workspaceId),
+    accountId,
+    accountNumber,
+    from,
+    to,
   );
 }
 
-export function listGroupBatches(workspaceId: number, groupId: string): ImportBatch[] {
-  return getDb()
-    .prepare(
-      `SELECT ${BATCH_COLUMNS} FROM import_batches
-       WHERE workspace_id = ? AND group_id = ? ORDER BY chunk_index, id`,
-    )
-    .all(workspaceId, groupId) as ImportBatch[];
+export async function findGroupBatch(
+  workspaceId: number,
+  groupId: string,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch | null> {
+  return findGroupBatchInDb(client, String(workspaceId), groupId);
+}
+
+export async function listGroupBatches(
+  workspaceId: number,
+  groupId: string,
+  client: SqlClient = requireV3Database(),
+): Promise<ImportBatch[]> {
+  return listGroupBatchesInDb(client, String(workspaceId), groupId);
+}
+
+export async function listFileImports(
+  workspaceId: number,
+  limit = 50,
+  client: SqlClient = requireV3Database(),
+): Promise<
+  {
+    id: number;
+    ref: string;
+    undoRef: string;
+    createdAt: string;
+    fileName: string | null;
+    account: string;
+    rows: number;
+  }[]
+> {
+  return listFileImportsInDb(client, String(workspaceId), limit);
+}
+
+export async function deleteFileImport(
+  workspaceId: number,
+  batchId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  const removed = await deleteFileImportInDb(client, String(workspaceId), batchId);
+  if (removed > 0) await processFileCleanupNow(workspaceId, client);
+  return removed;
+}
+
+export async function deleteSheetImport(
+  workspaceId: number,
+  importId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  const removed = await deleteSheetImportInDb(client, String(workspaceId), importId);
+  if (removed > 0) await processFileCleanupNow(workspaceId, client);
+  return removed;
+}
+
+export async function recordImportAudit(
+  workspaceId: number,
+  action: string,
+  entityType: string,
+  entityId: number | string,
+  after: Record<string, unknown> | null,
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await recordImportAuditInDb(
+    client,
+    String(workspaceId),
+    action,
+    entityType,
+    entityId,
+    null,
+    after,
+  );
+}
+
+export async function insertFileImport(
+  workspaceId: number,
+  account: string,
+  rows: {
+    date: string;
+    description: string;
+    amount: number;
+    seq: number;
+    possibleDuplicate?: boolean;
+  }[],
+  source: "bank" | "card" = "bank",
+  fileName: string | null = null,
+  currency = "ILS",
+  client: SqlClient = requireV3Database(),
+): Promise<{ batchId: number; added: number }> {
+  return insertFileImportInDb(client, String(workspaceId), {
+    account,
+    rows,
+    source,
+    fileName,
+    currency,
+    kindFor: (description, amount, cardExplainsBill) =>
+      detectKind(description, source === "card" ? "isracard" : "hapoalim", amount, {
+        cardExplainsBill,
+      }),
+  });
 }

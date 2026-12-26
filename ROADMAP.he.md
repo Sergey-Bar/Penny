@@ -9,6 +9,8 @@
 
 ---
 
+Rules v2, one active budget period, per-card billing cycle, TWR/MWR investment performance and the 4.1 number-accuracy fixes are tracked in [COMPETITIVE-GAP-MAP.md](docs/roadmap/COMPETITIVE-GAP-MAP.md).
+
 ## 1. TL;DR - שלושה מסלולים
 
 | יש לך | מה עושים | איפה מתחילים |

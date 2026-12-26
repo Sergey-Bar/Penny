@@ -11,7 +11,8 @@ const tags = execFileSync("git", ["tag"], { cwd: ROOT, encoding: "utf8" })
   .split(/\r?\n/)
   .filter(Boolean);
 for (const tag of tags) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag)) failures.push(`tag ${tag} is not vX.Y.Z`);
+  if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(tag))
+    failures.push(`tag ${tag} is not vX.Y.Z`);
 }
 
 const labels = fs.readFileSync(path.join(ROOT, ".github/labels.yml"), "utf8");

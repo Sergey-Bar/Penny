@@ -1,63 +1,32 @@
 import "server-only";
-import { getDb } from "@/server/db";
-import { listCommitments } from "@/server/db/queries/financial-control";
-import { isBankProvider } from "@/server/lib/transfers";
-import { commitmentDates } from "@/lib/financial-control";
-import { chargesBetween } from "@/lib/balance-forecast";
+import { listCommitmentsPg, listTransactionAccountProviders } from "@penny/db";
+import { v3Database } from "@/server/v3/db";
+import type { Commitment } from "@/lib/financial-control";
 import type { Series } from "./recurring";
+import { assembleBankObligations } from "./obligations-shared";
+import { bankObligationsLegacy } from "./obligations-legacy";
+import type { BankObligation } from "./obligations-types";
 
-/** A direct debit from a bank account. `account` is null for hand-entered items with no account set. */
-export interface BankObligation {
-  date: string;
-  total: number;
-  name: string;
-  account: string | null;
-}
+export type { BankObligation };
 
 /** One source for direct bank obligations used by both available cash and the forecast. */
-export function bankObligations(
+export async function bankObligations(
   ws: number,
   series: Series[],
   from: string,
   to: string,
-): BankObligation[] {
-  const accounts = new Set(
-    (
-      getDb()
-        .prepare(
-          "SELECT DISTINCT account_number AS account,provider FROM transactions WHERE workspace_id=?",
-        )
-        .all(ws) as { account: string; provider: string }[]
-    )
-      .filter((a) => isBankProvider(a.provider))
-      .map((a) => a.account),
-  );
-  const commitments = listCommitments(ws),
-    overrides = new Set(commitments.map((c) => c.seriesKey).filter(Boolean));
-  const detected = series
-    .filter(
-      (s) =>
-        s.status === "suggested" &&
-        accounts.has(s.account) &&
-        !overrides.has(`${s.account}|${s.merchant}|${s.currency}`),
-    )
-    .flatMap((s) =>
-      chargesBetween(s.cadence, s.lastDate, from, to).map((date) => ({
-        date,
-        total: s.expectedAmount,
-        name: s.merchant,
-        account: s.account as string | null,
-      })),
-    );
-  const manual = commitments
-    .filter((c) => c.source === "bank")
-    .flatMap((c) =>
-      commitmentDates(c, from, to).map((date) => ({
-        date,
-        total: c.amount,
-        name: c.name,
-        account: null,
-      })),
-    );
-  return [...detected, ...manual].sort((a, b) => a.date.localeCompare(b.date));
+): Promise<BankObligation[]> {
+  const db = v3Database();
+  if (!db) return bankObligationsLegacy(ws, series, from, to);
+  const [accountRows, commitmentRows] = await Promise.all([
+    listTransactionAccountProviders(db, String(ws)),
+    listCommitmentsPg(db, String(ws)),
+  ]);
+  const commitments: Commitment[] = commitmentRows.map((c) => ({
+    ...c,
+    cadence: c.cadence as Commitment["cadence"],
+    source: c.source as Commitment["source"],
+    status: c.status as Commitment["status"],
+  }));
+  return assembleBankObligations(accountRows, commitments, series, from, to);
 }

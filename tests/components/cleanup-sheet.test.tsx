@@ -77,7 +77,7 @@ describe("CleanupSheet reconciliation", () => {
     });
     renderWithQuery(<CleanupSheet open onOpenChange={vi.fn()} />);
 
-    expect(await screen.findByText("reconcile.loading")).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: "reconcile.loading" })).toBeInTheDocument();
     gate.resolve(jsonResponse({ pairs: [], stale: [], days: 14 }));
     expect(await screen.findByText("reconcile.noPairs")).toBeInTheDocument();
   });

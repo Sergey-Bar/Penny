@@ -9,10 +9,12 @@ import {
   type PlatformUser,
 } from "@penny/db";
 import { allowedMemberRoute } from "@/server/lib/member-route-policy";
+import { setAuthHeaders } from "@/server/lib/auth-headers";
 import { v3Database } from "@/server/v3/db";
 
+/** PostgreSQL is the only runtime whenever a database URL is configured. */
 export function isV3PostgresAuthMode(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.PENNY_V3 === "1" && Boolean(env.PENNY_DATABASE_URL || env.PENNY_DATABASE_APP_URL);
+  return Boolean(env.PENNY_DATABASE_URL || env.PENNY_DATABASE_APP_URL);
 }
 
 export function cookieToken(request: Request, cookiename = USER_COOKIE): string | null {
@@ -32,11 +34,6 @@ const AUTH_OPEN_PATHS = new Set([
   "/api/lock/unlock",
   "/api/health",
   "/api/health/ready",
-  // Native companion routes authenticate with an Ed25519 device signature and their own app-lock
-  // check (423 core_locked); they never use the browser session cookie.
-  "/api/v3/companion/pair",
-  "/api/v3/companion/token",
-  "/api/v3/companion/snapshot",
 ]);
 
 function isAuthOpenPath(path: string): boolean {
@@ -72,6 +69,7 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
   | { response: NextResponse }
   | {
       response: null;
+      enabled: boolean;
       user: PlatformUser | null;
       workspaceId: string | null;
       role: "admin" | "editor" | "viewer" | null;
@@ -91,10 +89,47 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
   const path = requestUrl.pathname;
   const enabled = await accessEnabledInPostgres(db);
   if (!enabled) {
-    return { response: null, user: null, workspaceId: null, role: null, token: null };
+    let workspaceId: string | null = null;
+    if (path.startsWith("/api/")) {
+      const raw = request.headers.get("x-workspace-id")?.trim();
+      if (raw) {
+        if (!/^\d+$/.test(raw)) {
+          return {
+            response: ResponseClass.json({ error: "workspace-access-denied" }, { status: 403 }),
+          };
+        }
+        const exists = await db.get("SELECT 1 FROM workspaces WHERE id = $1", [raw]);
+        if (!exists) {
+          return {
+            response: ResponseClass.json({ error: "workspace-access-denied" }, { status: 403 }),
+          };
+        }
+        workspaceId = raw;
+      } else {
+        const row = await db.get<{ id: string }>(
+          "SELECT id::text AS id FROM workspaces ORDER BY id LIMIT 1",
+        );
+        workspaceId = row?.id ?? process.env.PENNY_WORKSPACE_ID ?? "1";
+      }
+    }
+    return {
+      response: null,
+      enabled: false,
+      user: null,
+      workspaceId,
+      role: null,
+      token: null,
+    };
   }
   if (isAuthOpenPath(path) || isCompanionNativeOpen(request)) {
-    return { response: null, user: null, workspaceId: null, role: null, token: null };
+    return {
+      response: null,
+      enabled: true,
+      user: null,
+      workspaceId: null,
+      role: null,
+      token: null,
+    };
   }
   const token = cookieToken(request);
   const session = token ? await currentPlatformUser(db, token) : null;
@@ -130,7 +165,7 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
       return { response: ResponseClass.json({ error: "owner-required" }, { status: 403 }) };
     }
   }
-  return { response: null, user, workspaceId, role, token };
+  return { response: null, enabled: true, user, workspaceId, role, token };
 }
 
 /**
@@ -143,8 +178,11 @@ export async function applyV3ProxyAuth(
 ): Promise<NextResponse | null> {
   const result = await resolveV3RequestAuth(request);
   if (result.response) return result.response;
-  if (!result.user) return null;
-  requestHeaders.set("x-penny-user", String(result.user.id));
-  if (result.workspaceId) requestHeaders.set("x-workspace-id", result.workspaceId);
+  setAuthHeaders(requestHeaders, {
+    enabled: result.enabled,
+    user: result.user,
+    workspaceId: result.workspaceId,
+    role: result.role,
+  });
   return null;
 }

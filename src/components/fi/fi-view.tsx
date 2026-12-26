@@ -10,6 +10,7 @@ import { fiNumber, fiOdds, yearsToTarget, yearsToTargetWithEvents } from "@/lib/
 import { RotateCw } from "lucide-react";
 import { CardShell } from "@/components/home/card-shell";
 import { IconButton } from "@/components/ui/icon-button";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { FiHero } from "@/components/ui/page-hero";
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +18,7 @@ import type { FiPayload } from "@/lib/types";
 import { FiExtras, PlanSettingsButton } from "./fi-extras";
 import { LifetimeCard } from "./lifetime-card";
 import { TABS, useStored, useTab, type Tab } from "./fi-hooks";
-import { Field, Stat } from "./fi-shared";
+import { Field } from "./fi-shared";
 import { LifeEvents } from "./fi-life-events";
 import { AggressiveSaving, Bridge, FireVariants, Inflation } from "./fi-cards";
 import { Calculators } from "./fi-calculators";
@@ -111,58 +112,85 @@ function Body({ data }: { data: FiPayload }) {
   const savingsRate = income > 0 ? monthlySaving / income : null;
 
   // Gentle mode keeps the years and odds one tap away instead of as the headline.
-  const heroNumbers = (
-    <>
-      <p className="figure text-[3.5rem] leading-none">
-        {years == null
-          ? t("never")
-          : years === 0
-            ? t("already")
-            : t("years", { years: fmt(years, locale, 1) })}
-      </p>
-      <p className="mt-3 text-footnote text-muted-foreground">
-        {years == null
-          ? t("neverHint")
-          : t("heroHint", {
-              target: shekels(target, locale),
-              rate: Math.round(plan.rate * 1000) / 10,
-            })}
-      </p>
-      {odds && (
-        <p className="mt-2 text-footnote tabular-nums">
-          {age != null
-            ? tt("oddsByAge", { age: saved.retirementAge, pct: Math.round(odds.probability * 100) })
-            : tt("oddsInYears", { years: horizon, pct: Math.round(odds.probability * 100) })}{" "}
-          {odds.p10 != null && odds.p90 != null && (
-            <span className="text-muted-foreground">
-              {tt("oddsRange", { good: fmt(odds.p10, locale, 0), bad: fmt(odds.p90, locale, 0) })}
-            </span>
-          )}
-        </p>
-      )}
-    </>
+  const headline =
+    years == null
+      ? t("never")
+      : years === 0
+        ? t("already")
+        : t("years", { years: fmt(years, locale, 1) });
+  const headlineHint =
+    years == null
+      ? t("neverHint")
+      : t("heroHint", {
+          target: shekels(target, locale),
+          rate: Math.round(plan.rate * 1000) / 10,
+        });
+  const oddsLine = odds && (
+    <span className="mt-2 block tabular-nums">
+      {age != null
+        ? tt("oddsByAge", { age: saved.retirementAge, pct: Math.round(odds.probability * 100) })
+        : tt("oddsInYears", { years: horizon, pct: Math.round(odds.probability * 100) })}{" "}
+      {odds.p10 != null &&
+        odds.p90 != null &&
+        tt("oddsRange", { good: fmt(odds.p10, locale, 0), bad: fmt(odds.p90, locale, 0) })}
+    </span>
   );
 
   const [tab, setTab] = useTab();
   const fiTab = (
     <>
-      <CardShell wallet label={t("heroLabel")} className="lg:col-span-2">
-        {gentle ? (
-          <>
-            <p className="text-2xl font-semibold leading-relaxed text-pretty">{t("gentleHero")}</p>
-            <details className="mt-3 text-footnote">
-              <summary className="min-h-11 w-fit cursor-pointer content-center font-medium text-muted-foreground">
-                {t("gentleMore")}
-              </summary>
-              {heroNumbers}
-            </details>
-          </>
-        ) : (
-          heroNumbers
+      <FigureHero
+        name={t("heroLabel")}
+        label={t("heroLabel")}
+        className="lg:col-span-2"
+        value={gentle ? undefined : headline}
+        sentence={
+          gentle ? (
+            <span className="block text-2xl leading-relaxed font-semibold text-foreground">
+              {t("gentleHero")}
+            </span>
+          ) : (
+            <>
+              {headlineHint}
+              {oddsLine}
+            </>
+          )
+        }
+        stats={[
+          {
+            key: "rate",
+            label: t("savingsRate"),
+            value: savingsRate == null ? "—" : <bdi>{Math.round(savingsRate * 100)}%</bdi>,
+          },
+          {
+            key: "living",
+            label: t("yearsOfLiving"),
+            value: spend > 0 ? fmt(savings / (spend * 12), locale, 1) : "—",
+            hint: t("yearsOfLivingHint"),
+          },
+          {
+            key: "safe",
+            label: t("safeWithdrawal"),
+            value: <bdi data-money>{shekels((savings * plan.rate) / 12, locale)}</bdi>,
+            hint: t("safeWithdrawalHint"),
+          },
+        ]}
+      >
+        {gentle && (
+          <details className="mt-3 text-footnote text-muted-foreground">
+            <summary className="mx-auto min-h-11 w-fit cursor-pointer content-center font-medium">
+              {t("gentleMore")}
+            </summary>
+            <p className="figure text-3xl text-foreground">{headline}</p>
+            <p className="mt-2">
+              {headlineHint}
+              {oddsLine}
+            </p>
+          </details>
         )}
-        <div className="mt-8">
+        <div className="mx-auto mt-6 max-w-xl">
           <div
-            className="h-1.5 overflow-hidden rounded-full bg-muted"
+            className="h-2 overflow-hidden rounded-full bg-muted"
             role="meter"
             aria-valuemin={0}
             aria-valuemax={100}
@@ -170,7 +198,7 @@ function Body({ data }: { data: FiPayload }) {
             aria-label={t("progressLabel")}
           >
             <div
-              className="h-full rounded-full bg-foreground"
+              className="bar-in h-full rounded-full bg-primary"
               style={{ width: `${progress * 100}%` }}
             />
           </div>
@@ -181,24 +209,7 @@ function Body({ data }: { data: FiPayload }) {
             <span>{shekels(target, locale)}</span>
           </div>
         </div>
-        <dl className="mt-8 grid grid-cols-3 gap-4 sm:gap-6">
-          <Stat
-            label={t("savingsRate")}
-            value={savingsRate == null ? "—" : `${Math.round(savingsRate * 100)}%`}
-            ltr
-          />
-          <Stat
-            label={t("yearsOfLiving")}
-            value={spend > 0 ? fmt(savings / (spend * 12), locale, 1) : "—"}
-            hint={t("yearsOfLivingHint")}
-          />
-          <Stat
-            label={t("safeWithdrawal")}
-            value={shekels((savings * plan.rate) / 12, locale)}
-            hint={t("safeWithdrawalHint")}
-          />
-        </dl>
-      </CardShell>
+      </FigureHero>
 
       <CardShell label={t("assumptions")}>
         <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>

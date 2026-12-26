@@ -12,5 +12,5 @@ export const GET = handle("reports/net-worth-drivers", async (request: Request) 
     Math.max(Math.trunc(Number(new URL(request.url).searchParams.get("months") ?? "12")) || 12, 1),
     36,
   );
-  return NextResponse.json(netWorthReport(workspaceId, israelToday(), months));
+  return NextResponse.json(await netWorthReport(workspaceId, israelToday(), months));
 });

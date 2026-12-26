@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>Synchronisation bancaire — Référence · Penny</title>
-<meta name="description" content="18 institutions, l'horaire quotidien, les codes à usage unique, l'open banking XS2A, RiseUp via son MCP/API officiel, le statut bêta et les échecs, et la protection contre les doublons.">
+<meta name="description" content="18 établissements, planification quotidienne, codes à usage unique, RiseUp via son API officielle, prestataires BYOP externes, statut bêta, échecs et anti-doublons.">
 <meta property="og:title" content="Synchronisation bancaire — Référence · Penny">
-<meta property="og:description" content="18 institutions, l'horaire quotidien, les codes à usage unique, l'open banking XS2A, RiseUp via son MCP/API officiel, le statut bêta et les échecs, et la protection contre les doublons.">
+<meta property="og:description" content="18 établissements, planification quotidienne, codes à usage unique, RiseUp via son API officielle, prestataires BYOP externes, statut bêta, échecs et anti-doublons.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -28,10 +28,10 @@
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Synchronisation bancaire — Référence · Penny">
-    <meta name="twitter:description" content="18 institutions, l'horaire quotidien, les codes à usage unique, l'open banking XS2A, RiseUp via son MCP/API officiel, le statut bêta et les échecs, et la protection contre les doublons.">
+    <meta name="twitter:description" content="18 établissements, planification quotidienne, codes à usage unique, RiseUp via son API officielle, prestataires BYOP externes, statut bêta, échecs et anti-doublons.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="Bank sync — Reference">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Bank sync","description":"18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Data and transactions","item":"https://sergey-bar.github.io/Penny/en/docs.html#data"},{"@type":"ListItem","position":3,"name":"Bank sync","item":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","mainEntity":[{"@type":"Question","name":"My bank isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import a statement file. Any file with a date, description and amount works, and so does the smart sheet."}},{"@type":"Question","name":"Why does it ask for a one-time code?","acceptedAnswer":{"@type":"Answer","text":"The bank requires verification. After the first one a token is kept, so most later syncs need no code."}},{"@type":"Question","name":"Sync broke after the bank changed its site?","acceptedAnswer":{"@type":"Answer","text":"That is a known beta limitation. Import a file until the scraper is updated."}},{"@type":"Question","name":"Can I sync without a password?","acceptedAnswer":{"@type":"Answer","text":"Yes, through an open-banking path when one is available and approved."}},{"@type":"Question","name":"Can I read data from RiseUp?","acceptedAnswer":{"@type":"Answer","text":"Yes, through RiseUp's official MCP/API with your own Personal Access Token, read-only. This is not a partnership or endorsement by RiseUp."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Bank sync","description":"18 institutions, the daily schedule, one-time codes, RiseUp through its official API, external BYOP providers, beta status and failures, and duplicate protection.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Data and transactions","item":"https://sergey-bar.github.io/Penny/en/docs.html#data"},{"@type":"ListItem","position":3,"name":"Bank sync","item":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","mainEntity":[{"@type":"Question","name":"My bank isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import a statement file. Any file with a date, description and amount works, and so does the smart sheet."}},{"@type":"Question","name":"Why does it ask for a one-time code?","acceptedAnswer":{"@type":"Answer","text":"The bank requires verification. After the first one a token is kept, so most later syncs need no code."}},{"@type":"Question","name":"Sync broke after the bank changed its site?","acceptedAnswer":{"@type":"Answer","text":"That is a known beta limitation. Import a file until the scraper is updated."}},{"@type":"Question","name":"Can I sync without a password?","acceptedAnswer":{"@type":"Answer","text":"Not through Penny itself. Passwordless bank access exists only through an external BYOP provider with your own account."}},{"@type":"Question","name":"Can I read data from RiseUp?","acceptedAnswer":{"@type":"Answer","text":"Yes, through RiseUp's official MCP/API with your own Personal Access Token, read-only. This is not a partnership or endorsement by RiseUp."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-bank-sync.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-bank-sync.html">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-bank-sync.html">
@@ -88,8 +88,8 @@
     <div class="wrap">
       <nav class="crumbs" aria-label="Fil d'Ariane"><a href="docs.html">Centre de connaissances</a><span aria-hidden="true">/</span><a href="docs.html#data">Données et transactions</a><span aria-hidden="true">/</span><span aria-current="page">Synchronisation bancaire</span></nav>
       <h1>Synchronisation bancaire : automatique, tant qu'elle fonctionne.</h1>
-      <p class="lead">Sync extrait les transactions d'une banque ou d'une société émettrice de cartes via le navigateur ou via un fournisseur de services bancaires ouverts. C'est une version bêta, cela dépend du site Internet de la banque, et il y a toujours une solution de secours : un fichier.</p>
-      <p class="dx-meta"><span>Mise à jour : 2026-12 · Version 4.0.0-rc.2</span><span>2 minutes de lecture</span><span>Intermédiaire</span></p>
+      <p class="lead">Sync extrait les transactions d'une banque ou d'une société émettrice de cartes via le navigateur, ou via l'API RiseUp ou un fournisseur BYOP externe avec votre propre compte. C'est une version bêta, cela dépend du site Internet de la banque, et il y a toujours une solution de secours : un fichier.</p>
+      <p class="dx-meta"><span>Updated: 2026-12 · Version 5.0.0</span><span>2 minutes de lecture</span><span>Intermédiaire</span></p>
     </div>
   </div>
 
@@ -112,13 +112,13 @@
           <summary>Toute la documentation</summary>
           <div class="dx-side-group dx-side-home"><h2>Centre de connaissances</h2><ul><li><a href="docs.html">Centre de connaissances</a></li><li><a href="docs.html#guides">Guides</a></li><li><a href="docs.html#answers">Réponses</a></li><li><a href="docs-glossary.html">Glossaire</a></li></ul></div>
           <div class="dx-side-group"><h2>Fondations</h2><ul><li><a href="docs-how-penny-works.html">Comment fonctionne Penny</a></li><li><a href="docs-key-concepts.html">Concepts clés</a></li><li><a href="docs-how-numbers-are-calculated.html">Comment les chiffres sont calculés</a></li><li><a href="docs-glossary.html">Glossaire</a></li></ul></div>
-          <div class="dx-side-group"><h2>Données et transactions</h2><ul><li><a href="docs-accounts.html">Comptes</a></li><li><a href="docs-transactions.html">Opérations</a></li><li><a href="docs-transfers-and-refunds.html">Virements et remboursements</a></li><li><a href="docs-rules-and-categorization.html">Règles et catégorisation</a></li><li><a href="docs-bank-sync.html" aria-current="page">Synchronisation bancaire</a></li><li><a href="docs-import-files.html">Importation de fichiers</a></li></ul></div>
+          <div class="dx-side-group"><h2>Données et transactions</h2><ul><li><a href="docs-accounts.html">Comptes</a></li><li><a href="docs-transactions.html">Opérations</a></li><li><a href="docs-transfers-and-refunds.html">Virements et remboursements</a></li><li><a href="docs-rules-and-categorization.html">Règles et catégorisation</a></li><li><a href="docs-bank-sync.html" aria-current="page">Synchronisation bancaire</a></li><li><a href="docs-import-files.html">Importation de fichiers</a></li><li><a href="docs-riseup-connection.html">Connexion RiseUp</a></li><li><a href="docs-connections-and-libraries.html">Connexions et bibliothèques</a></li></ul></div>
           <div class="dx-side-group"><h2>Planification</h2><ul><li><a href="docs-budgets.html">Budgets</a></li><li><a href="docs-forecast-and-insights.html">Prévisions et informations</a></li><li><a href="docs-trackers-and-reviews.html">Trackers et avis</a></li></ul></div>
-          <div class="dx-side-group"><h2>Valeur nette et avenir</h2><ul><li><a href="docs-net-worth-and-goals.html">Valeur nette et objectifs</a></li><li><a href="docs-pension.html">Pension</a></li><li><a href="docs-investments-and-markets.html">Investissements et marchés</a></li><li><a href="docs-insurance-and-family-document.html">L'assurance et le document familial</a></li><li><a href="docs-money-on-the-table.html">L'argent sur la table</a></li><li><a href="docs-benefits.html">Avantages</a></li></ul></div>
-          <div class="dx-side-group"><h2>Outils israéliens</h2><ul><li><a href="docs-israeli-tools.html">Outils israéliens</a></li><li><a href="docs-tax-and-benefits.html">Impôts et avantages</a></li><li><a href="docs-mortgage-and-home.html">Hypothèque et maison</a></li><li><a href="docs-retirement-tools.html">Outils de retraite</a></li></ul></div>
-          <div class="dx-side-group"><h2>Ménage</h2><ul><li><a href="docs-household-and-profiles.html">Ménage et profils</a></li><li><a href="docs-splitting-and-business.html">Le fractionnement et la part d'affaires</a></li></ul></div>
+          <div class="dx-side-group"><h2>Valeur nette et avenir</h2><ul><li><a href="docs-net-worth-and-goals.html">Valeur nette et objectifs</a></li><li><a href="docs-pension.html">Pension</a></li><li><a href="docs-investments-and-markets.html">Investissements et marchés</a></li><li><a href="docs-insurance-and-family-document.html">L'assurance et le document familial</a></li><li><a href="docs-money-on-the-table.html">L'argent sur la table</a></li><li><a href="docs-benefits.html">Avantages</a></li><li><a href="docs-insurance-360.html">Assurance 360</a></li><li><a href="docs-pension-and-savings-comparison.html">Comparatif retraite et épargne</a></li></ul></div>
+          <div class="dx-side-group"><h2>Outils israéliens</h2><ul><li><a href="docs-israeli-tools.html">Outils israéliens</a></li><li><a href="docs-tax-and-benefits.html">Impôts et avantages</a></li><li><a href="docs-mortgage-and-home.html">Hypothèque et maison</a></li><li><a href="docs-retirement-tools.html">Outils de retraite</a></li><li><a href="docs-rights-and-national-insurance.html">Droits et assurance nationale</a></li></ul></div>
+          <div class="dx-side-group"><h2>Ménage</h2><ul><li><a href="docs-household-and-profiles.html">Ménage et profils</a></li><li><a href="docs-splitting-and-business.html">Le fractionnement et la part d'affaires</a></li><li><a href="docs-household-360-and-profiles.html">Ménage 360 et profils</a></li></ul></div>
           <div class="dx-side-group"><h2>Automatisation et assistants</h2><ul><li><a href="docs-ai-and-mcp.html">IA et MCP</a></li><li><a href="docs-telegram.html">Bot de télégramme</a></li></ul></div>
-          <div class="dx-side-group"><h2>Opérations, confidentialité et dépannage</h2><ul><li><a href="docs-privacy-and-security.html">Confidentialité et sécurité</a></li><li><a href="docs-remote-access.html">Accès à distance</a></li><li><a href="docs-backup-restore-export.html">Sauvegarde, restauration et exportation</a></li><li><a href="docs-runs-anywhere.html">Où Penny court</a></li><li><a href="docs-settings.html">Paramètres</a></li><li><a href="docs-accessibility.html">Accessibilité</a></li><li><a href="docs-troubleshooting.html">Dépannage</a></li><li><a href="docs-data-locations-and-formats.html">Emplacements et formats des données</a></li></ul></div>
+          <div class="dx-side-group"><h2>Opérations, confidentialité et dépannage</h2><ul><li><a href="docs-privacy-and-security.html">Confidentialité et sécurité</a></li><li><a href="docs-remote-access.html">Accès à distance</a></li><li><a href="docs-backup-restore-export.html">Sauvegarde, restauration et exportation</a></li><li><a href="docs-runs-anywhere.html">Où Penny court</a></li><li><a href="docs-settings.html">Paramètres</a></li><li><a href="docs-accessibility.html">Accessibilité</a></li><li><a href="docs-troubleshooting.html">Dépannage</a></li><li><a href="docs-data-locations-and-formats.html">Emplacements et formats des données</a></li><li><a href="docs-postgresql-storage-backup-restore.html">Stockage, sauvegarde et restauration PostgreSQL</a></li></ul></div>
         </details>
       </aside>
     <article class="dx-article">
@@ -127,8 +127,8 @@
         <ol>
           <li><a href="#s-1">Ce qui est pris en charge</a></li>
           <li><a href="#s-2">Calendrier et OTP</a></li>
-          <li><a href="#s-3">Banque ouverte</a></li>
-          <li><a href="#s-4">RiseUp via son MCP/API officiel</a></li>
+          <li><a href="#s-3">Fournisseurs BYOP et connexions externes</a></li>
+          <li><a href="#s-4">RiseUp via son API officielle</a></li>
           <li><a href="#s-5">Lorsqu'une synchronisation échoue</a></li>
           <li><a href="#s-6">Protection contre les doubles</a></li>
           <li><a href="#s-7">Cas extrêmes</a></li>
@@ -139,7 +139,7 @@
       <div class="dx-body">
       <section class="dx-sec" id="s-1">
         <h2>Ce qui est pris en charge</h2>
-        <p>18 institutions : 14 banques (Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, FIBI, Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa) et 4 sociétés de cartes (Isracard, Visa Cal, Max, American Express). Il existe également un connecteur générique open-banking (XS2A).</p>
+        <p>18 institutions : 14 banques (Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, FIBI, Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa) et 4 sociétés de cartes (Isracard, Visa Cal, Max, American Express). Il existe également RiseUp via son API officielle et des fournisseurs BYOP externes (votre propre compte et token).</p>
       </section>
       <section class="dx-sec" id="s-2">
         <h2>Calendrier et OTP</h2>
@@ -147,12 +147,12 @@
       <div class="dx-callout dx-warn"><p><b>Avertissement</b> Il s'agit d'une synchronisation bêta et non d'un service bancaire officiel. Extraire des données d’un site Web bancaire peut enfreindre ses conditions d’utilisation. Ne désactivez pas l'authentification à deux facteurs pour vous connecter.</p></div>
       </section>
       <section class="dx-sec" id="s-3">
-        <h2>Banque ouverte</h2>
-        <p>Lorsqu'un parcours open-banking existe, vous pouvez choisir une connexion sans mot de passe bancaire, avec réapprobation périodique. Le chemin dépend du fournisseur et de votre approbation à la banque, et tous les comptes ne sont pas éligibles.</p>
+        <h2>Fournisseurs BYOP et connexions externes</h2>
+        <p>Les connexions bancaires ouvertes n'existent qu'en tant que fournisseurs BYOP externes : vous apportez votre propre compte ou token et le fournisseur les détient. Penny n'est pas un fournisseur d'open banking et ne fait pas d'intermédiaire entre votre banque et le fournisseur.</p>
       </section>
       <section class="dx-sec" id="s-4">
-        <h2>RiseUp via son MCP/API officiel</h2>
-        <p>RiseUp publie une API MCP/Exposed officielle en lecture seule atteinte avec un jeton d'accès personnel (30 jours, budget : portée de lecture). Penny en lit les transactions ; le jeton est stocké crypté sur votre ordinateur et il ne s'agit pas d'un partenariat ou d'une approbation de RiseUp.</p>
+        <h2>RiseUp via son API officielle</h2>
+        <p>RiseUp publie une API officielle en lecture seule atteinte avec un jeton d'accès personnel (30 jours, étendues en lecture uniquement). Penny lit tous les types de données pris en charge (transactions, budget, flux de trésorerie, soldes, hypothèques, prêts, épargne et investissements) en lecture seule. La portée budget:écriture et les outils MCP non lus ne sont jamais envoyés. Le jeton est stocké crypté sur votre ordinateur et il ne s'agit pas d'un partenariat ou d'une approbation de RiseUp.</p>
       </section>
       <section class="dx-sec" id="s-5">
         <h2>Lorsqu'une synchronisation échoue</h2>
@@ -174,13 +174,13 @@
           <details><summary>Ma banque n'est pas répertoriée. Et maintenant ?</summary><p>Importez un fichier de relevé. Tout fichier avec une date, une description et un montant fonctionne, tout comme la feuille intelligente.</p></details>
           <details><summary>Pourquoi demande-t-il un code à usage unique ?</summary><p>La banque exige une vérification. Après la première, un jeton est conservé, donc la plupart des synchronisations ultérieures ne nécessitent aucun code.</p></details>
           <details><summary>La synchronisation s'est interrompue après que la banque a changé de site ?</summary><p>Il s'agit d'une limitation bêta connue. Importez un fichier jusqu'à ce que le scraper soit mis à jour.</p></details>
-          <details><summary>Puis-je synchroniser sans mot de passe ?</summary><p>Oui, via une voie bancaire ouverte lorsqu’elle est disponible et approuvée.</p></details>
+          <details><summary>Puis-je synchroniser sans mot de passe ?</summary><p>Pas via Penny elle-même. L'accès bancaire sans mot de passe existe uniquement via un fournisseur BYOP externe avec votre propre compte.</p></details>
           <details><summary>Puis-je lire les données de RiseUp ?</summary><p>Oui, via le MCP/API officiel de RiseUp avec votre propre jeton d'accès personnel, en lecture seule. Il ne s'agit pas d'un partenariat ou d'une approbation de RiseUp.</p></details>
         </div>
       </section>
       <section class="dx-sources" id="sources">
         <h2>Sources</h2>
-        <ul class="ticks"><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/connections.md" rel="noopener">Connexions</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/open-banking-providers.md" rel="noopener">Fournisseurs de services bancaires ouverts</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/security.md" rel="noopener">Sécurité</a></li></ul>
+        <ul class="ticks"><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/connections.md" rel="noopener">Connexions</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/connections.md" rel="noopener">Connexions et bibliothèques</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/security.md" rel="noopener">Sécurité</a></li></ul>
       </section>
         <p class="dx-correction"><a href="https://github.com/Sergey-Bar/Penny/issues/new/choose" rel="noopener">Proposer une correction</a></p>
       </div>

@@ -1,11 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Database from "better-sqlite3";
-
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { SqlClient } from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
 import { importPensionReport } from "@/server/pension/report";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import {
   clearingDuplicates,
   clearingIdentity,
@@ -174,27 +171,47 @@ describe("clearing house duplicates, summary and masking", () => {
 });
 
 describe("clearing house import", () => {
-  beforeEach(() => {
-    holder.db = new Database(":memory:");
-    runMigrations(holder.db);
-    holder.db.pragma("foreign_keys = ON");
+  let testDb: TestDatabase;
+  let client: SqlClient;
+
+  beforeAll(async () => {
+    testDb = await createTestDatabase("penny_pension_clearing");
+    client = testDb.owner;
+    await client.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+    process.env.PENNY_DATABASE_URL = testDb.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
   });
-  afterEach(() => holder.db.close());
 
-  const count = (sql: string) => (holder.db.prepare(sql).get() as { n: number }).n;
+  afterAll(async () => {
+    delete process.env.PENNY_DATABASE_URL;
+    await closeV3Databases();
+    await testDb?.close();
+    await stopSharedPostgres();
+  });
 
-  it("imports every product as a pension asset and re-imports without duplicates", () => {
+  beforeEach(async () => {
+    await client.query("DELETE FROM asset_snapshots");
+    await client.query("DELETE FROM assets");
+    await client.query("DELETE FROM insurance_policies");
+    await client.query("DELETE FROM pension_reports");
+  });
+
+  const count = async (sql: string) => Number((await client.get<{ n: string }>(sql))?.n ?? 0);
+
+  it("imports every product as a pension asset and re-imports without duplicates", async () => {
     const report = parseClearingHouseCsv(CSV);
     if (typeof report === "string") throw new Error(report);
-    const first = importPensionReport(1, report);
+    const first = await importPensionReport(1, report);
     expect(first).toMatchObject({ products: 2, created: 2, updated: 0 });
-    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
-    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots WHERE date = '2026-06-30'")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM asset_snapshots WHERE date = '2026-06-30'")).toBe(
+      2,
+    );
 
-    const second = importPensionReport(1, report);
+    const second = await importPensionReport(1, report);
     expect(second).toMatchObject({ created: 0, updated: 2 });
-    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
-    expect(count("SELECT COUNT(*) AS n FROM pension_reports")).toBe(1);
-    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(await count("SELECT COUNT(*) AS n FROM pension_reports")).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM asset_snapshots")).toBe(2);
   });
 });

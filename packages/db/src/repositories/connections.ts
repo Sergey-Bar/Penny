@@ -120,6 +120,60 @@ export async function deletePriceAlert(
   });
 }
 
+/** Records the delivery of the alerts that were actually sent to the household. */
+export async function markPriceAlertsDelivered(
+  client: SqlClient,
+  workspaceId: string,
+  ids: number[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  await withWorkspace(client, workspaceId, async (tx) => {
+    await tx.query(
+      `UPDATE price_alerts SET delivered_at = now()
+        WHERE workspace_id = $1 AND id = ANY($2::bigint[])`,
+      [workspaceId, ids],
+    );
+  });
+}
+
+/** Marks every active threshold the current quote has crossed; returns the newly triggered rows. */
+export async function evaluatePriceAlerts(
+  client: SqlClient,
+  workspaceId: string,
+  quotes: Map<string, { price: number } | null>,
+): Promise<PriceAlertRow[]> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<Parameters<typeof alertOf>[0]>(
+      `${ALERT_SELECT} WHERE workspace_id = $1 AND active ORDER BY active DESC, symbol`,
+      [workspaceId],
+    );
+    const triggered: PriceAlertRow[] = [];
+    for (const row of rows) {
+      const alert = alertOf(row);
+      const quote = quotes.get(alert.symbol.toUpperCase());
+      if (!quote || !Number.isFinite(quote.price)) continue;
+      if (
+        (alert.direction === "above" && quote.price >= alert.price) ||
+        (alert.direction === "below" && quote.price <= alert.price)
+      ) {
+        await tx.query(
+          `UPDATE price_alerts
+              SET active = false, triggered_at = now(), delivered_at = NULL
+            WHERE workspace_id = $1 AND id = $2`,
+          [workspaceId, alert.id],
+        );
+        triggered.push({
+          ...alert,
+          active: false,
+          triggeredAt: new Date().toISOString(),
+          deliveredAt: null,
+        });
+      }
+    }
+    return triggered;
+  });
+}
+
 export async function listWatchedSymbols(
   client: SqlClient,
   workspaceId: string,

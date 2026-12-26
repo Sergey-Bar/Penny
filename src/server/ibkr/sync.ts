@@ -42,7 +42,7 @@ export async function connectIbkr(
     }
     const accountCurrency =
       [...currencyCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "ILS";
-    const linked = linkExternalAccount({
+    const linked = await linkExternalAccount({
       workspaceId,
       source: "ibkr",
       externalAccountId: credentials.queryId ?? "flex",

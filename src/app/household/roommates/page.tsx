@@ -15,7 +15,7 @@ export default async function RoommatesPage() {
   const locale = await getLocale();
   const ws = await activeWorkspaceId();
   const { transactions } = queryTransactions(ws, { tag: "shared", limit: 200 });
-  const payments = listExternalPayments(ws);
+  const payments = await listExternalPayments(ws);
   const total = transactions.reduce((sum, row) => sum + Math.abs(row.chargedAmount), 0);
   const currency = (value: number) => formatCurrency(value, "ILS", locale, 0);
 
@@ -23,11 +23,9 @@ export default async function RoommatesPage() {
     <AppShell>
       <PageHeader title={t("title")} meta={t("subtitle")} />
       <div className="mx-auto w-full max-w-[1000px] space-y-5 px-4 pb-10 md:px-6 lg:px-8">
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          {t("hint")}
-        </p>
+        <p className="rounded-3xl bg-card p-4 text-sm text-muted-foreground">{t("hint")}</p>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-3xl bg-card p-5">
           <h2 className="font-semibold text-strong">{t("sharedTitle")}</h2>
           <p className="text-sm text-muted-foreground">
             {t("sharedTotal", { total: currency(total), count: transactions.length })}
@@ -49,7 +47,7 @@ export default async function RoommatesPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-3xl bg-card p-5">
           <h2 className="font-semibold text-strong">{t("paidTitle")}</h2>
           {payments.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">{t("paidEmpty")}</p>

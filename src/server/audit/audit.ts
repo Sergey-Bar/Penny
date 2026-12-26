@@ -1,7 +1,8 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
+import { insertAuditLog } from "@penny/db";
 import { currentRequestId } from "@/server/lib/request-context";
+import { requireV3Database } from "@/server/v3/db";
 
 const MAX_JSON = 4096;
 
@@ -26,7 +27,9 @@ function encode(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   try {
     const json = JSON.stringify(redactValue("", value));
-    return json.length > MAX_JSON ? `${json.slice(0, MAX_JSON)}…` : json;
+    // PostgreSQL stores the payload as jsonb, so an oversized payload is kept as a bounded JSON
+    // string rather than an invalid truncated document.
+    return json.length > MAX_JSON ? JSON.stringify(`${json.slice(0, MAX_JSON)}…`) : json;
   } catch {
     return null;
   }
@@ -44,25 +47,19 @@ export interface AuditInput {
 }
 
 /** Append-only audit row. A failure is swallowed: the operation itself already succeeded. */
-export function writeAudit(input: AuditInput): void {
+export async function writeAudit(input: AuditInput): Promise<void> {
   try {
-    getDb()
-      .prepare(
-        `INSERT INTO audit_log
-           (workspace_id, actor, action, entity_type, entity_id, request_id, before_json, after_json, amount_cents)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        input.workspaceId ?? null,
-        input.actor.slice(0, 80),
-        input.action.slice(0, 120),
-        input.entityType.slice(0, 80),
-        input.entityId == null ? null : String(input.entityId).slice(0, 120),
-        currentRequestId() ?? null,
-        encode(input.before),
-        encode(input.after),
-        Number.isSafeInteger(input.amountCents) ? input.amountCents : null,
-      );
+    await insertAuditLog(requireV3Database(), {
+      workspaceId: input.workspaceId ?? null,
+      actor: input.actor.slice(0, 80),
+      action: input.action.slice(0, 120),
+      entityType: input.entityType.slice(0, 80),
+      entityId: input.entityId == null ? null : String(input.entityId).slice(0, 120),
+      requestId: currentRequestId() ?? null,
+      beforeJson: encode(input.before),
+      afterJson: encode(input.after),
+      amountCents: Number.isSafeInteger(input.amountCents) ? input.amountCents : null,
+    });
   } catch {
     // Auditing must never fail the change it records.
   }

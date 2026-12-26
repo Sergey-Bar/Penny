@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   reclassifyWorkspace: vi.fn(),
   categorizeLocally: vi.fn(),
   markSyncPostProcessing: vi.fn(),
+  getImportBatch: vi.fn(),
   scanImportFolder: vi.fn(),
   categorizeWithAI: vi.fn(),
   loadInsights: vi.fn(),
@@ -31,11 +32,22 @@ vi.mock("@/server/lib/import/reclassify", () => ({
   reclassifyBatch: mocks.reclassifyBatch,
   reclassifyWorkspace: mocks.reclassifyWorkspace,
 }));
-vi.mock("@/server/sync/categorize-local", () => ({ categorizeLocally: mocks.categorizeLocally }));
+vi.mock("@/server/lib/import/save", () => ({
+  categorizeWorkspaceLocally: mocks.categorizeLocally,
+}));
+vi.mock("@penny/db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@penny/db")>();
+  return {
+    ...actual,
+    getImportBatch: mocks.getImportBatch,
+    markImportSyncPostProcessing: mocks.markSyncPostProcessing,
+  };
+});
 vi.mock("@/server/db/queries/sync-runs", () => ({
   markSyncPostProcessing: mocks.markSyncPostProcessing,
 }));
 vi.mock("@/server/lib/folder-import", () => ({ scanImportFolder: mocks.scanImportFolder }));
+vi.mock("@/server/v3/db", () => ({ requireV3Database: () => ({}) }));
 vi.mock("@/server/sync/ai-categorize", () => ({ categorizeWithAI: mocks.categorizeWithAI }));
 vi.mock("@/server/insights/data", () => ({ loadInsights: mocks.loadInsights }));
 vi.mock("@/server/pip/briefing", () => ({
@@ -91,6 +103,7 @@ beforeEach(() => {
   mocks.reclassifyBatch.mockReturnValue({ changed: 2 });
   mocks.reclassifyWorkspace.mockReturnValue({ changed: 1 });
   mocks.categorizeLocally.mockReturnValue(3);
+  mocks.getImportBatch.mockReturnValue({ id: 1, syncRunId: 1 });
   mocks.scanImportFolder.mockResolvedValue({ status: "ok" });
   mocks.categorizeWithAI.mockResolvedValue({});
   mocks.loadInsights.mockReturnValue({ monthTotal: 1 });

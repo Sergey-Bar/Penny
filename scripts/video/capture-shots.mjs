@@ -28,7 +28,7 @@ if (!BASE || !/^http:\/\/127\.0\.0\.1:\d+$/.test(BASE) || !/^\d{4}-\d{2}-\d{2}$/
 }
 
 const ROUTES = {
-  home: "/",
+  home: "/?view=full",
   transactions: "/transactions",
   budget: "/budget",
   overview: "/overview",
@@ -110,10 +110,7 @@ for (const lang of ["he", "en"]) {
     locale: lang === "he" ? "he-IL" : "en-US",
     reducedMotion: "reduce",
   });
-  await ctx.addCookies([
-    { name: "NEXT_LOCALE", value: lang, url: BASE },
-    { name: "home_view", value: "detailed", url: BASE },
-  ]);
+  await ctx.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE }]);
   await ctx.addInitScript(() => {
     localStorage.setItem("theme", "light");
     localStorage.setItem("penny.pwa.install.dismissed", "1");
@@ -126,7 +123,7 @@ for (const lang of ["he", "en"]) {
     .first()
     .click({ timeout: 30_000 });
   await page.waitForURL((u) => !u.pathname.startsWith("/profiles"));
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.goto(`${BASE}/?view=full`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page
     .getByRole("button", { name: /להסתיר לצמיתות|Dismiss permanently/ })
     .first()

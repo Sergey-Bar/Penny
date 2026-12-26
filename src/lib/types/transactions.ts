@@ -39,6 +39,8 @@ export interface TransactionWithCategory extends Transaction {
   categoryColor: string | null;
   isExcluded: boolean;
   /** Household member id or "shared"; null = not set. */
+  /** External transfer recipient (tracked child wallet or untracked person/body). */
+  destinationId?: number | null;
   owner?: string | null;
   tags?: string[];
 }

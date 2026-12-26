@@ -80,7 +80,7 @@ export async function connectPayPal(
     const warnings: string[] = [];
     const accounts = new Map<string, ScrapedAccount>();
     for (const balance of balances) {
-      const linked = linkExternalAccount({
+      const linked = await linkExternalAccount({
         workspaceId,
         source: "paypal",
         externalAccountId: `paypal-${balance.currency}`,
@@ -108,7 +108,7 @@ export async function connectPayPal(
     for (const txn of transactions) {
       let account = accounts.get(txn.currency);
       if (!account) {
-        const linked = linkExternalAccount({
+        const linked = await linkExternalAccount({
           workspaceId,
           source: "paypal",
           externalAccountId: `paypal-${txn.currency}`,

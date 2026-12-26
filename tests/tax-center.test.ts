@@ -1,55 +1,68 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let getDb: typeof import("@/server/db").getDb;
-let tax: typeof import("@/server/tax/center");
-let createWorkspace: typeof import("@/server/db/queries/workspaces").createWorkspace;
-let ws = 1;
+import {
+  createTaxDividend,
+  createTaxLot,
+  listTaxLots,
+  sellTaxLots,
+  taxSummary,
+} from "@/server/tax/center";
+
+let db: TestDatabase;
+const ws = 1;
+const second = 2;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-tax-"));
-  getDb = (await import("@/server/db")).getDb;
-  tax = await import("@/server/tax/center");
-  createWorkspace = (await import("@/server/db/queries/workspaces")).createWorkspace;
-  ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
+  db = await createTestDatabase("penny_tax");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query(
+    `INSERT INTO workspaces (id, name, slug)
+     VALUES (1, 'Home', 'home'), (2, 'Tax second', 'tax-second')`,
+  );
 });
 
-beforeEach(() => {
-  getDb().prepare("DELETE FROM tax_sales").run();
-  getDb().prepare("DELETE FROM tax_lots").run();
-  getDb().prepare("DELETE FROM tax_dividends").run();
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await db.owner.query("DELETE FROM tax_sales; DELETE FROM tax_lots; DELETE FROM tax_dividends;");
 });
 
 describe("tax center", () => {
-  it("matches a sale FIFO across lots and computes nominal, real and tax", () => {
-    tax.createTaxLot(ws, {
+  it("matches a sale FIFO across lots and computes nominal, real and tax", async () => {
+    await createTaxLot(ws, {
       name: "Acme",
       symbol: "ACME",
       acquiredAt: "2024-01-10",
       quantity: 10,
       costIls: 1000,
-    })!;
-    tax.createTaxLot(ws, {
+    });
+    await createTaxLot(ws, {
       name: "Acme",
       symbol: "ACME",
       acquiredAt: "2024-06-10",
       quantity: 5,
       costIls: 750,
-    })!;
+    });
 
-    const result = tax.sellTaxLots(ws, {
+    const result = (await sellTaxLots(ws, {
       symbol: "ACME",
       soldAt: "2026-02-01",
       quantity: 12,
       proceedsIls: 2400,
       cpiFactor: 1.1,
       withholdingPct: 25,
-    })!;
+    }))!;
     expect(result.unallocated).toBe(0);
     expect(result.sales).toHaveLength(2);
-    const summary = tax.taxSummary(ws);
+    const summary = await taxSummary(ws);
     expect(summary).toMatchObject({
       proceeds: 2400,
       cost: 1300,
@@ -60,49 +73,49 @@ describe("tax center", () => {
       lots: 2,
       remainingCost: 450,
     });
-    expect(tax.listTaxLots(ws).find((lot) => lot.acquiredAt === "2024-06-10")).toMatchObject({
+    expect((await listTaxLots(ws)).find((lot) => lot.acquiredAt === "2024-06-10")).toMatchObject({
       soldQuantity: 2,
       remainingQuantity: 3,
     });
   });
 
-  it("reports units that had no open lot instead of inventing a cost", () => {
-    tax.createTaxLot(ws, {
+  it("reports units that had no open lot instead of inventing a cost", async () => {
+    await createTaxLot(ws, {
       name: "Acme",
       acquiredAt: "2024-01-10",
       quantity: 3,
       costIls: 300,
-    })!;
-    const result = tax.sellTaxLots(ws, {
+    });
+    const result = (await sellTaxLots(ws, {
       name: "Acme",
       soldAt: "2026-02-01",
       quantity: 5,
       proceedsIls: 500,
-    })!;
+    }))!;
     expect(result.unallocated).toBe(2);
     expect(result.sales).toHaveLength(1);
-    expect(tax.listTaxLots(ws)[0].remainingQuantity).toBe(0);
+    expect((await listTaxLots(ws))[0].remainingQuantity).toBe(0);
   });
 
-  it("sums dividends with their withheld tax", () => {
-    tax.createTaxDividend(ws, {
+  it("sums dividends with their withheld tax", async () => {
+    await createTaxDividend(ws, {
       name: "Acme",
       paidAt: "2026-03-01",
       grossIls: 400,
       taxWithheldIls: 100,
     });
-    tax.createTaxDividend(ws, {
+    await createTaxDividend(ws, {
       name: "Beta",
       paidAt: "2026-04-01",
       grossIls: 100,
       taxWithheldIls: 25,
     });
-    expect(tax.taxSummary(ws)).toMatchObject({ dividendsGross: 500, dividendsTax: 125 });
+    expect(await taxSummary(ws)).toMatchObject({ dividendsGross: 500, dividendsTax: 125 });
   });
 
-  it("rejects invalid lots, sales and dividends", () => {
+  it("rejects invalid lots, sales and dividends", async () => {
     expect(
-      tax.createTaxLot(ws, {
+      await createTaxLot(ws, {
         name: "",
         acquiredAt: "2024-01-01",
         quantity: 1,
@@ -110,7 +123,7 @@ describe("tax center", () => {
       }),
     ).toBeNull();
     expect(
-      tax.createTaxLot(ws, {
+      await createTaxLot(ws, {
         name: "Bad date",
         acquiredAt: "01/01/2024",
         quantity: 1,
@@ -118,7 +131,7 @@ describe("tax center", () => {
       }),
     ).toBeNull();
     expect(
-      tax.sellTaxLots(ws, {
+      await sellTaxLots(ws, {
         name: "Acme",
         soldAt: "2024-01-01",
         quantity: -1,
@@ -126,19 +139,18 @@ describe("tax center", () => {
       }),
     ).toBeNull();
     expect(
-      tax.createTaxDividend(ws, { name: "Acme", paidAt: "2024-01-01", grossIls: -1 }),
+      await createTaxDividend(ws, { name: "Acme", paidAt: "2024-01-01", grossIls: -1 }),
     ).toBeNull();
   });
 
-  it("does not expose another workspace's lots", () => {
-    const second = createWorkspace("Tax second").id;
-    tax.createTaxLot(ws, {
+  it("does not expose another workspace's lots", async () => {
+    await createTaxLot(ws, {
       name: "Private",
       acquiredAt: "2024-01-01",
       quantity: 1,
       costIls: 10,
     });
-    expect(tax.listTaxLots(second)).toEqual([]);
-    expect(tax.taxSummary(second).lots).toBe(0);
+    expect(await listTaxLots(second)).toEqual([]);
+    expect((await taxSummary(second)).lots).toBe(0);
   });
 });

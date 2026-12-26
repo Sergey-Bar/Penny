@@ -180,7 +180,7 @@ describe("v3 planned parity and writes", () => {
   });
 
   it("matches the legacy payload for every item, payment, candidate and total", async () => {
-    const expected = planned.plannedPayload(ws, TODAY, 10);
+    const expected = await planned.plannedPayload(ws, TODAY, 10);
     const actual = await getPlannedPayload(client, String(ws), { today: TODAY, billingDay: 10 });
     expect(actual).toEqual(expected);
   });

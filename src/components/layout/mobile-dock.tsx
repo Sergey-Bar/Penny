@@ -1,24 +1,15 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "next-intl";
-import {
-  LayoutDashboard,
-  CreditCard,
-  Flag,
-  Plus,
-  Grid2X2,
-  FileUp,
-  Landmark,
-  WalletCards,
-} from "lucide-react";
-import { NAVIGATION_GROUPS } from "@/lib/navigation";
+import { LayoutDashboard, CreditCard, Flag, Plus, Grid2X2 } from "lucide-react";
+import { AddMenuItems } from "@/components/layout/add-menu-items";
+import { areaOf } from "@/lib/navigation";
 import { useDemoState } from "@/lib/demo";
 
 export function MobileDock() {
@@ -26,13 +17,10 @@ export function MobileDock() {
   const t = useTranslations("nav");
   const tShell = useTranslations("shell");
   const tNav = useTranslations("navGroups");
-  const router = useRouter();
   const tTop = useTranslations("topBar");
   const demoActive = useDemoState().data?.active === true;
 
-  const activeGroup = NAVIGATION_GROUPS.find((group) =>
-    group.items.some((item) => item.match(path)),
-  )?.key;
+  const activeGroup = areaOf(path)?.group.key;
   const isActive = (href: string) =>
     href === "/"
       ? activeGroup === "home"
@@ -69,23 +57,8 @@ export function MobileDock() {
                 <Icon size={24} aria-hidden />
               </span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="center" className="min-w-56 bg-popover">
-              <DropdownMenuItem onClick={() => router.push("/transactions?add=1")}>
-                <Plus className="size-4" aria-hidden />
-                {tShell("addTransaction")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=import")}>
-                <FileUp className="size-4" aria-hidden />
-                {tTop("importFile")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=add")}>
-                <Landmark className="size-4" aria-hidden />
-                {tTop("connectBank")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/investments")}>
-                <WalletCards className="size-4" aria-hidden />
-                {tTop("addAccount")}
-              </DropdownMenuItem>
+            <DropdownMenuContent side="top" align="center" sideOffset={18} className="min-w-64">
+              <AddMenuItems />
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (

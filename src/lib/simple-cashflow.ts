@@ -40,13 +40,54 @@ const item = (t: TransactionWithCategory, amount = t.chargedAmount): Item => ({
 });
 const line = (): Line => ({ spent: 0, expected: 0, items: [] });
 
+const DAY = 86_400_000;
+const incomeKey = (description: string) => description.trim().toLowerCase().replace(/\s+/g, " ");
+const dayOf = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / DAY);
+
+/**
+ * Income descriptions that recur monthly in the history. A category marked "fixed" is not enough:
+ * a one-off bonus or refund in that category is variable income.
+ */
+export function recurringIncomeKeys(txns: TransactionWithCategory[]): Set<string> {
+  const groups = new Map<string, { dates: string[]; amounts: number[] }>();
+  for (const t of txns) {
+    if (!(t.chargedAmount > 0) || t.kind === "transfer" || t.isExcluded) continue;
+    const key = incomeKey(t.description);
+    if (!key) continue;
+    const group = groups.get(key) ?? { dates: [], amounts: [] };
+    group.dates.push(t.date.slice(0, 10));
+    group.amounts.push(t.chargedAmount);
+    groups.set(key, group);
+  }
+  const out = new Set<string>();
+  for (const [key, group] of groups) {
+    if (group.dates.length < 2) continue;
+    const order = group.dates
+      .map((_, i) => i)
+      .sort((a, b) => group.dates[a].localeCompare(group.dates[b]));
+    const dates = order.map((i) => group.dates[i]);
+    const amounts = order.map((i) => group.amounts[i]);
+    let matches = 0;
+    for (let i = 1; i < dates.length; i++) {
+      const gap = dayOf(dates[i]) - dayOf(dates[i - 1]);
+      if (gap < 26 || gap > 38) continue;
+      const prev = amounts[i - 1];
+      const cur = amounts[i];
+      if (prev <= 0 || Math.abs(cur - prev) / prev > 0.35) continue;
+      matches++;
+    }
+    if (matches >= 1) out.add(key);
+  }
+  return out;
+}
+
 /**
  * The month as Simple mode shows it, split into cash-flow lines.
  * Expected amounts are the category budget, else what the full previous month spent; expected income is the full
  * previous month's income. `previousMonth` must be the whole previous month (not "same days so far").
  * A refund (money in on an expense category) lowers that category's spend instead of counting as income.
  * Split transactions are charged to each part's category.
- * shortcut: income is "fixed" only when its category's costType is fixed. Upgrade when recurring income detection exists.
+ * Income is "fixed" when the same description recurs monthly in the history; a fixed category alone is not enough.
  */
 export function buildCashflow(
   txns: TransactionWithCategory[],
@@ -56,7 +97,10 @@ export function buildCashflow(
   /** First and last day of the cash-flow month (it can start on payday). */
   range: { from: Date; to: Date },
   today = new Date(),
+  /** Older rows used only to detect recurring income; same shape as `txns`. */
+  history: TransactionWithCategory[] = [],
 ) {
+  const recurringIncome = recurringIncomeKeys([...txns, ...history]);
   const cat = new Map(categories.map((c) => [c.id, c]));
   const budget = new Map(budgets.map((b) => [b.categoryId, b.monthlyAmount]));
   const previous = new Map(previousMonth.categories.map((c) => [c.categoryId, c.spent]));
@@ -129,7 +173,9 @@ export function buildCashflow(
     const c = categoryId != null ? cat.get(categoryId) : undefined;
     if (amount > 0 && c?.kind !== "expense") {
       income.received += amount;
-      (c?.costType === "fixed" ? income.fixed : income.variable).push(item(t, amount));
+      (recurringIncome.has(incomeKey(t.description)) ? income.fixed : income.variable).push(
+        item(t, amount),
+      );
       return;
     }
     const l = lineFor(c);

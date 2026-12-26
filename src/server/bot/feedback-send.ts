@@ -10,10 +10,10 @@ import { menuMarkup, splitMessage } from "./commands";
 export async function sendSpendFeedback(since: string): Promise<void> {
   const { chatId } = getBotConfig();
   const bot = globalThis.__pennyBot;
-  const ws = listAllWorkspaceIds()[0];
+  const ws = (await listAllWorkspaceIds())[0];
   if (!bot || !chatId || ws === undefined || isKeyLocked()) return;
   const { spendFeedback } = await import("./feedback");
-  const text = spendFeedback(ws, since, israelToday(), getHideAmounts());
+  const text = await spendFeedback(ws, since, israelToday(), getHideAmounts());
   if (!text) return;
   const parts = splitMessage(text);
   for (const [i, part] of parts.entries())

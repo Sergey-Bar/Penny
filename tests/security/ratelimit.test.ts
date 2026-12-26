@@ -1,9 +1,10 @@
-import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { underRateLimit } from "@/lib/quick-add";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "../v3/helpers/postgres";
 
 // L6 security: brute force and token floods. Quick-add has a per-device window; sign-in has
 // per-username and per-IP lockouts after repeated failures.
@@ -33,9 +34,9 @@ describe("quick-add device window", () => {
   });
 });
 
-function statusOf(fn: () => unknown): number | undefined {
+async function statusOf(fn: () => Promise<unknown>): Promise<number | undefined> {
   try {
-    fn();
+    await fn();
     return undefined;
   } catch (error) {
     return (error as { status?: number }).status;
@@ -44,35 +45,42 @@ function statusOf(fn: () => unknown): number | undefined {
 
 describe("sign-in lockout", () => {
   let userAccess: typeof import("@/server/lib/user-access");
-  let db: Database.Database;
+  let testDb: TestDatabase;
 
   beforeAll(async () => {
-    db = (await import("@/server/db")).getDb();
+    testDb = await createTestDatabase("penny_ratelimit");
+    process.env.PENNY_DATABASE_URL = testDb.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     userAccess = await import("@/server/lib/user-access");
-    userAccess.createUser("Owner", "lockout-owner", "a-long-owner-password", true);
+    await userAccess.createUser("Owner", "lockout-owner", "a-long-owner-password", true);
   });
 
-  it("blocks after five wrong passwords and keeps blocking", () => {
+  afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
+    await testDb?.close();
+    await stopSharedPostgres();
+  });
+
+  it("blocks after five wrong passwords and keeps blocking", async () => {
     for (let i = 0; i < 5; i++) {
-      expect(() => userAccess.loginUser("lockout-owner", "wrong-password-1")).toThrow();
+      await expect(userAccess.loginUser("lockout-owner", "wrong-password-1")).rejects.toThrow();
     }
-    expect(statusOf(() => userAccess.loginUser("lockout-owner", "wrong-password-1"))).toBe(429);
-  });
-
-  it("still refuses the correct password while blocked", () => {
-    expect(statusOf(() => userAccess.loginUser("lockout-owner", "a-long-owner-password"))).toBe(
+    expect(await statusOf(() => userAccess.loginUser("lockout-owner", "wrong-password-1"))).toBe(
       429,
     );
   });
 
-  it("does not reveal whether a username exists", () => {
-    const missing = () => userAccess.loginUser("no-such-user", "wrong-password-1");
-    expect(missing).toThrow();
-    try {
-      missing();
-    } catch (error) {
-      expect((error as { message: string }).message).toBe("Invalid credentials");
-    }
+  it("still refuses the correct password while blocked", async () => {
+    expect(
+      await statusOf(() => userAccess.loginUser("lockout-owner", "a-long-owner-password")),
+    ).toBe(429);
+  });
+
+  it("does not reveal whether a username exists", async () => {
+    await expect(userAccess.loginUser("no-such-user", "wrong-password-1")).rejects.toThrow(
+      "Invalid credentials",
+    );
   });
 
   it("reads the client IP from Cloudflare only behind a Cloudflare tunnel, then the first hop", () => {
@@ -93,27 +101,30 @@ describe("sign-in lockout", () => {
     }
   });
 
-  it("blocks an IP across usernames after ten failures, and another IP still works", () => {
-    userAccess.createUser("IP Owner", "ip-owner", "a-long-ip-password", true);
+  it("blocks an IP across usernames after ten failures, and another IP still works", async () => {
+    await userAccess.createUser("IP Owner", "ip-owner", "a-long-ip-password", true);
     const ip = "203.0.113.55";
     for (let i = 0; i < 10; i++)
-      expect(() => userAccess.loginUser(`missing-${i}`, "wrong-password-1", ip)).toThrow();
-    expect(statusOf(() => userAccess.loginUser("ip-owner", "a-long-ip-password", ip))).toBe(429);
-    expect(() =>
+      await expect(userAccess.loginUser(`missing-${i}`, "wrong-password-1", ip)).rejects.toThrow();
+    expect(await statusOf(() => userAccess.loginUser("ip-owner", "a-long-ip-password", ip))).toBe(
+      429,
+    );
+    await expect(
       userAccess.loginUser("ip-owner", "a-long-ip-password", "203.0.113.56"),
-    ).not.toThrow();
+    ).resolves.toBeTruthy();
   });
 
-  it("issues a session that works, then stops working after sign-out", () => {
-    db.prepare("DELETE FROM access_attempts WHERE username=?").run("lockout-owner");
+  it("issues a session that works, then stops working after sign-out", async () => {
+    await testDb.owner.query("DELETE FROM access_attempts WHERE username = $1", ["lockout-owner"]);
+    await testDb.owner.query("DELETE FROM access_ip_attempts");
 
-    const token = userAccess.loginUser("lockout-owner", "a-long-owner-password");
+    const token = await userAccess.loginUser("lockout-owner", "a-long-owner-password");
     const request = new Request("http://localhost/api/home", {
       headers: { cookie: `${userAccess.USER_COOKIE}=${token}` },
     });
-    expect(userAccess.currentUser(request)?.username).toBe("lockout-owner");
+    expect((await userAccess.resolveRequestUser(request))?.username).toBe("lockout-owner");
 
-    userAccess.endUserSession(request);
-    expect(userAccess.currentUser(request)).toBeNull();
+    await userAccess.endUserSession(request);
+    expect(await userAccess.resolveRequestUser(request)).toBeNull();
   });
 });

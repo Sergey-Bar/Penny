@@ -27,7 +27,17 @@ export type BankProvider =
   | "shavve"
   | "paypal"
   | "ibkr"
-  | "crypto";
+  | "crypto"
+  | "lunchflow"
+  | "simplefin"
+  | "monobank"
+  | "enablebanking"
+  | "akahu"
+  | "walutomat"
+  | "plaid"
+  | "synci"
+  | "moneymatter"
+  | "payoneer";
 
 interface CredentialField {
   key: string;
@@ -105,6 +115,8 @@ export interface Quote {
   change12m: number | null;
   /** About 52 closes over the past year, oldest first. */
   series: number[];
+  /** Dates matching `series` (YYYY-MM-DD), when known. */
+  seriesDates?: string[];
   asOf: string;
   /** True when Yahoo could not be reached and this is the last saved quote. */
   stale: boolean;
@@ -274,6 +286,10 @@ export interface Account {
   ownershipSharePct: number;
   /** How the household came to own it: self, joint, gift, inherited or other. */
   origin: "self" | "joint" | "gift" | "inherited" | "other";
+  /** Credit card billing cycle: charge day (1-28), or null when not configured. */
+  cardChargeDay?: number | null;
+  /** Days between a purchase and the card statement/posting, 0-30. */
+  cardPostingDays?: number;
   createdAt: string;
   updatedAt: string;
 }

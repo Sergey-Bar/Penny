@@ -28,6 +28,9 @@ import {
   deleteManualTransaction,
   getCategories,
   getOwners,
+  getTransferDestinations,
+  markTransactionDestination,
+  undoTransactionDestination,
   updateTransactionFields,
   type ManualTransactionInput,
 } from "@/lib/api";
@@ -152,6 +155,9 @@ function Form({
   const [memo, setMemo] = useState(txn?.memo ?? "");
   const [tags, setTags] = useState((txn?.tags ?? []).join(", "));
   const [owner, setOwner] = useState<string | null>(txn?.owner ?? null);
+  const [destinationId, setDestinationId] = useState<string>(
+    txn?.destinationId ? String(txn.destinationId) : "",
+  );
   const [excluded, setExcluded] = useState(txn?.isExcluded ?? false);
   const [businessShare, setBusinessShare] = useState(
     txn && txn.businessSharePct > 0 ? String(txn.businessSharePct) : "",
@@ -169,6 +175,11 @@ function Form({
       enabled: manual,
     }).data?.accounts ?? [];
   const category = categories.find((c) => c.id === categoryId);
+  const destinations = useQuery({
+    queryKey: ["transfer-destinations"],
+    queryFn: getTransferDestinations,
+    enabled: !!txn,
+  }).data?.destinations;
   const refresh = () => void queryClient.invalidateQueries();
   const locale = useLocale();
   // Saved entries that fill the form in one tap (new rows only).
@@ -224,6 +235,23 @@ function Form({
     try {
       if (txn) await updateTransactionFields(txn.id, input);
       else await createManualTransaction(input);
+      const nextDestination = destinationId ? Number(destinationId) : null;
+      if (txn && nextDestination !== (txn.destinationId ?? null)) {
+        const marked = await markTransactionDestination(txn.id, nextDestination);
+        refresh();
+        toast.success(t("saved"), {
+          duration: 6000,
+          action: {
+            label: t("undo"),
+            onClick: () =>
+              void undoTransactionDestination(marked.undoToken).then(refresh, () =>
+                toast.error(t("failed")),
+              ),
+          },
+        });
+        close();
+        return;
+      }
       refresh();
       toast.success(txn ? t("saved") : t("added"));
       close();
@@ -261,7 +289,13 @@ function Form({
   // Optional fields stay folded on a new entry; an edit opens them when one is already filled.
   const hasDetails = !!(
     txn &&
-    (memo || tags || owner || excluded || businessShare.trim() || (account && account !== "cash"))
+    (memo ||
+      tags ||
+      owner ||
+      excluded ||
+      businessShare.trim() ||
+      destinationId ||
+      (account && account !== "cash"))
   );
   return (
     <form
@@ -432,7 +466,7 @@ function Form({
             />
           </div>
         </div>
-        <details open={hasDetails} className="group rounded-xl border border-border/60">
+        <details open={hasDetails} className="group rounded-2xl bg-hover">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
             {t("moreDetails")}
             <ChevronDown
@@ -479,6 +513,28 @@ function Form({
                 onChange={(e) => setTags(e.target.value)}
               />
             </div>
+            {txn && (
+              <div className={field}>
+                <Label htmlFor="mt-destination">{t("destination")}</Label>
+                <select
+                  id="mt-destination"
+                  className={control}
+                  value={destinationId}
+                  onChange={(e) => setDestinationId(e.target.value)}
+                >
+                  <option value="">{t("noDestination")}</option>
+                  {(destinations ?? [])
+                    .filter((d) => !d.archived || d.id === Number(destinationId))
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                        {d.tracked ? ` (${t("trackedDestination")})` : ""}
+                      </option>
+                    ))}
+                </select>
+                <p className="text-xs text-pretty text-muted-foreground">{t("destinationHint")}</p>
+              </div>
+            )}
             {txn?.kind !== "transfer" && (
               <div className={field}>
                 <Label htmlFor="mt-business">{t("businessShare")}</Label>

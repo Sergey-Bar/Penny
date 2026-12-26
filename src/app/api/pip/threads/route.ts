@@ -16,7 +16,7 @@ const schema = z.object({
 export const GET = handle("pip/threads", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
-  return NextResponse.json({ threads: listThreads(workspaceId) });
+  return NextResponse.json({ threads: await listThreads(workspaceId) });
 });
 
 export const POST = handle("pip/threads", async (request: Request) => {
@@ -25,7 +25,7 @@ export const POST = handle("pip/threads", async (request: Request) => {
   const body = await readValidatedJson(request, schema);
   const profile = profileFromRequest(request, workspaceId);
   return NextResponse.json(
-    createThread({
+    await createThread({
       workspaceId,
       profileId: profile?.id ?? null,
       locale: body.locale,

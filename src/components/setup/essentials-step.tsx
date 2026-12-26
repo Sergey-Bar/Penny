@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fetchJSON, getSettings } from "@/lib/api";
+import { fetchJSON, getPlan, getSettings } from "@/lib/api";
 import {
   clampPayday,
   DEFAULT_RECOMMENDED_OPTIONS,
@@ -39,7 +39,6 @@ import {
 } from "@/lib/recommended-setup";
 
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 
 const OPTION_ICONS: Record<RecommendedOption, typeof Sparkles> = {
   allocation: TrendingUp,
@@ -62,6 +61,7 @@ export function EssentialsStep({
   const tOn = useTranslations("onboarding");
   const qc = useQueryClient();
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const planQuery = useQuery({ queryKey: ["plan"], queryFn: getPlan });
   const [risk, setRisk] = useState<RiskProfile>(DEFAULT_RISK_PROFILE);
   const [options, setOptions] = useState<Record<RecommendedOption, boolean>>(
     DEFAULT_RECOMMENDED_OPTIONS,
@@ -72,9 +72,16 @@ export function EssentialsStep({
   );
   const [paydayTouched, setPaydayTouched] = useState(false);
   const [targetTouched, setTargetTouched] = useState(false);
+  const [scheduleKind, setScheduleKind] = useState<
+    "monthly" | "weekly" | "biweekly" | "semimonthly"
+  >("monthly");
+  const [scheduleTouched, setScheduleTouched] = useState(false);
   // Settings can finish after this step mounts; untouched fields follow the stored value without
   // being reset by a second render (and without an effect that cascades state updates).
   const effectivePayday = paydayTouched ? payday : clampPayday(settings.data?.paydayDay ?? payday);
+  const effectiveScheduleKind = scheduleTouched
+    ? scheduleKind
+    : (planQuery.data?.plan.budgetSchedule.kind ?? scheduleKind);
   const effectiveTarget = targetTouched
     ? target
     : settings.data?.monthlyTarget != null
@@ -91,6 +98,16 @@ export function EssentialsStep({
       // Do not reset the real month settings from a field the person has not seen or chosen.
       if (options.moneyMonth && (paydayTouched || settings.data)) {
         payload.paydayDay = effectivePayday;
+      }
+      if (
+        (options.moneyMonth && (paydayTouched || planQuery.data || settings.data)) ||
+        scheduleTouched
+      ) {
+        payload.budgetSchedule = {
+          kind: effectiveScheduleKind,
+          anchorDay: effectivePayday,
+          weekStart: planQuery.data?.plan.budgetSchedule.weekStart ?? 0,
+        };
       }
       if (targetTouched || settings.data) payload.monthlyTarget = monthlyTarget;
       return fetchJSON<{ success: boolean }>("/api/setup/recommended", {
@@ -119,7 +136,6 @@ export function EssentialsStep({
       }}
     >
       <header className="space-y-2">
-        <div className={eyebrow}>{tOn("stepEssentials")}</div>
         <h1 className={title}>{t("title")}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{t("body")}</p>
       </header>
@@ -153,7 +169,7 @@ export function EssentialsStep({
         </div>
       </fieldset>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="overflow-hidden rounded-3xl bg-card">
         {RECOMMENDED_OPTIONS.map((key, index) => {
           const Icon = OPTION_ICONS[key];
           const detail =
@@ -186,7 +202,7 @@ export function EssentialsStep({
         })}
       </div>
 
-      <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-3xl bg-card p-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="essentials-payday" className="text-sm font-medium">
             {t("paydayLabel")}
@@ -210,6 +226,32 @@ export function EssentialsStep({
             </SelectContent>
           </Select>
           <p className="text-footnote text-muted-foreground">{t("paydayHint")}</p>
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="essentials-period-kind" className="text-sm font-medium">
+            {t("periodLabel")}
+          </label>
+          <Select
+            value={effectiveScheduleKind}
+            onValueChange={(value) => {
+              setScheduleTouched(true);
+              setScheduleKind(value as typeof scheduleKind);
+            }}
+          >
+            <SelectTrigger id="essentials-period-kind" className="w-full">
+              <SelectValue>
+                {(value: string) => t(`period_${value}` as "period_monthly")}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {(["monthly", "weekly", "biweekly", "semimonthly"] as const).map((kind) => (
+                <SelectItem key={kind} value={kind}>
+                  {t(`period_${kind}` as "period_monthly")}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-footnote text-muted-foreground">{t("periodHint")}</p>
         </div>
         <div className="space-y-1.5">
           <label htmlFor="essentials-target" className="text-sm font-medium">

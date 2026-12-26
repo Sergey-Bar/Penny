@@ -1,19 +1,35 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fsp from "node:fs/promises";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
+let pg: TestDatabase;
 let parseImportBytes: typeof import("@/server/lib/import/parse").parseImportBytes;
 let parseImportFile: typeof import("@/server/lib/import/parse").parseImportFile;
 let getParsePage: typeof import("@/server/lib/import/parse").getParsePage;
-let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
+let createImportAccount: typeof import("@penny/db").createImportAccount;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-parse-branch-"));
+  pg = await createTestDatabase("penny_parse_branch");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Parse', 'parse') ON CONFLICT DO NOTHING",
+  );
   await import("@/server/db/index");
   ({ parseImportBytes, parseImportFile, getParsePage } = await import("@/server/lib/import/parse"));
-  ({ resolveAccount } = await import("@/server/db/queries/accounts"));
+  ({ createImportAccount } = await import("@penny/db"));
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 const encode = (text: string) => new TextEncoder().encode(text);
@@ -148,13 +164,15 @@ describe("parseImportBytes mapping and warnings", () => {
     expect(missing.status).toBe(400);
     expect(missing.code).toBe("accountMissing");
 
-    const account = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "parse-1",
-      label: "Parse account",
-      create: true,
-    })!.account;
+    const account = (
+      await createImportAccount(pg.owner, "1", {
+        provider: "leumi",
+        kind: "bank",
+        number: "parse-1",
+        label: "Parse account",
+        currency: "ILS",
+      })
+    ).account;
     const found = await parse("Date,Description,Amount\n2024-01-01,Shop,-10", {
       accountId: account.id,
     });
@@ -179,13 +197,15 @@ describe("parseImportBytes mapping and warnings", () => {
     );
     expect(trusted.signConvention).toBe("explicit");
 
-    const other = resolveAccount(1, {
-      provider: "other",
-      kind: "other",
-      number: "parse-other",
-      label: "Other account",
-      create: true,
-    })!.account;
+    const other = (
+      await createImportAccount(pg.owner, "1", {
+        provider: "other",
+        kind: "other",
+        number: "parse-other",
+        label: "Other account",
+        currency: "ILS",
+      })
+    ).account;
     const otherResult = await parse(
       "\u05ea\u05d0\u05e8\u05d9\u05da,\u05ea\u05d9\u05d0\u05d5\u05e8,\u05e1\u05db\u05d5\u05dd\n01/02/2024,Shop,10",
       { accountId: other.id },

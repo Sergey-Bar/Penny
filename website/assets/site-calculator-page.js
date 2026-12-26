@@ -14,8 +14,8 @@ if (form) {
     maximumFractionDigits: 2,
   });
   const unit = (key) => {
-    if (key === "months") return "months";
-    if (key === "years") return "years";
+    if (key === "months" || key.startsWith("months")) return "months";
+    if (key === "years" || key.startsWith("years")) return "years";
     if (["yield", "cashOnCash", "netPct"].includes(key)) return "percent";
     if (["covered", "breakEven"].includes(key)) return "number";
     return "currency";
@@ -24,11 +24,12 @@ if (form) {
     if (typeof input === "string") return input;
     if (input == null) return "—";
     if (key === "covered" || key === "breakEven") return (Number(input) || 0).toFixed(1);
-    if (key === "months" || key === "years") {
-      if (input == null) return locale === "he" ? "מעל 100 שנה" : "over 100 years";
+    if (key === "months" || key.startsWith("months") || key === "years" || key.startsWith("years")) {
+      const isYears = key.startsWith("years");
+      if (input == null) return locale === "he" ? "יותר מ-100 שנה" : "over 100 years";
       return locale === "he"
-        ? Math.ceil(input) + (key === "years" ? " שנים" : " חודשים")
-        : Math.ceil(input) + (key === "years" ? " years" : " months");
+        ? Math.ceil(input) + (isYears ? " שנים" : " חודשים")
+        : Math.ceil(input) + (isYears ? " years" : " months");
     }
     if (unit(key) === "percent") return number.format(input) + "%";
     if (unit(key) === "currency") return money.format(input);

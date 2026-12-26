@@ -2,8 +2,7 @@ import "server-only";
 
 import { getDb } from "../db/index";
 import { getEffectiveBudgets } from "../db/queries/budget-periods";
-import { getPlan } from "../db/queries/plan";
-import { budgetMonthRange } from "@/lib/finance-period";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { computeCashAhead } from "../insights/cash-ahead";
 import { freeLine, moneyFor } from "./snapshot";
 
@@ -18,12 +17,12 @@ interface NewSpend {
  * The message sent right after a sync: the biggest new expenses, each with what is left in its
  * category budget, then the free-to-spend line. Null when the sync brought no new expense.
  */
-export function spendFeedback(
+export async function spendFeedback(
   ws: number,
   since: string,
   today: string,
   hide = false,
-): string | null {
+): Promise<string | null> {
   const db = getDb();
   const rows = db
     .prepare(
@@ -37,11 +36,11 @@ export function spendFeedback(
   if (rows.length === 0) return null;
 
   const money = moneyFor(hide);
-  const cash = computeCashAhead(ws, today);
+  const cash = await computeCashAhead(ws, today);
   // The same household month the budget screen uses, including any carry-in.
-  const startDay = getPlan(ws).monthStartDay;
-  const range = budgetMonthRange(startDay, today);
-  const budgets = getEffectiveBudgets(ws, range, startDay);
+  const active = activeBudgetPeriod(ws, today);
+  const range = active.period;
+  const budgets = getEffectiveBudgets(ws, range, active.schedule.anchorDay);
   const spentIn = db.prepare(
     `SELECT COALESCE(SUM(t.spend), 0) as total FROM v_spend_rows t
      WHERE t.workspace_id = ? AND t.category_id = ?

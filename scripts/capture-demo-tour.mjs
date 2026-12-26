@@ -17,7 +17,7 @@ const VIEW = { width: 1440, height: 900 };
 
 /** Tour screens, in order; `id` names the image and the step. */
 export const SCREENS = [
-  ["home", "/"],
+  ["home", "/?view=full"],
   ["savings", "/optimizations"],
   ["budget", "/budget"],
   ["transactions", "/transactions"],
@@ -49,11 +49,7 @@ for (const lang of ["he", "en"]) {
     locale: lang === "he" ? "he-IL" : "en-US",
     reducedMotion: "reduce",
   });
-  // home_view: the tour shows the detailed dashboard, which is no longer what Home opens on.
-  await context.addCookies([
-    { name: "NEXT_LOCALE", value: lang, url: BASE },
-    { name: "home_view", value: "detailed", url: BASE },
-  ]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE }]);
   const page = await context.newPage();
   // Two profiles: pick the first one, as a person would.
   await page.goto(`${BASE}/profiles`);

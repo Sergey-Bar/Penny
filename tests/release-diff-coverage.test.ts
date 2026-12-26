@@ -1,5 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { copyPgTransactionToSqlite } from "./helpers/pg-sqlite-mirror";
 
 const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
 vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
@@ -25,15 +28,35 @@ import {
 } from "@/server/db/queries/transactions";
 
 let workspaceId = 1;
+let pg: TestDatabase;
 
-beforeEach(() => {
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_release_diff");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+});
+
+beforeEach(async () => {
   holder.db = new Database(":memory:");
   runMigrations(holder.db);
   holder.db.pragma("foreign_keys = ON");
   workspaceId = createWorkspace("Release coverage").id;
+  await pg.owner.query(
+    `INSERT INTO workspaces (id, name, slug)
+     VALUES ($1, 'Release coverage', 'release-coverage') ON CONFLICT (id) DO NOTHING`,
+    [workspaceId],
+  );
 });
 
 afterEach(() => holder.db.close());
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
 
 describe("release diff coverage: server queries", () => {
   it("maps category VAT to a boolean and toggles it on an expense only", () => {
@@ -81,26 +104,28 @@ describe("release diff coverage: server queries", () => {
     );
   });
 
-  it("excludes hidden account numbers from cashBetween", () => {
-    createManualTransaction(
-      holder.db,
+  it("excludes hidden account numbers from cashBetween", async () => {
+    const id = await createManualTransaction(
       workspaceId,
       { kind: "expense", date: "2026-12-01", amount: 20, description: "Cash" },
       [],
+      pg.owner,
     );
+    await copyPgTransactionToSqlite(pg.owner, holder.db, workspaceId, id);
     expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31").spend).toBe(20);
     expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31", ["cash"]).spend).toBe(0);
   });
 });
 
 describe("release diff coverage: aggregate exclusions", () => {
-  it("removes a hidden account from every aggregate", () => {
-    createManualTransaction(
-      holder.db,
+  it("removes a hidden account from every aggregate", async () => {
+    const id = await createManualTransaction(
       workspaceId,
       { kind: "expense", date: "2026-12-02", amount: 30, description: "Hidden cafe" },
       [],
+      pg.owner,
     );
+    await copyPgTransactionToSqlite(pg.owner, holder.db, workspaceId, id);
     expect(getUncategorizedSpend(workspaceId, "2026-12-01", "2026-12-31", ["cash"]).count).toBe(0);
     expect(getMonthlySummary(workspaceId, 2, ["cash"])).toEqual([]);
     expect(getTopMerchants(workspaceId, "2026-12-01", "2026-12-31", 10, ["cash"])).toEqual([]);

@@ -5,7 +5,9 @@ release; the scoring contract and raw flows live in [`docs/qa/v2-parity.md`](../
 and [`docs/qa/v2-parity-run.json`](../qa/v2-parity-run.json). The comparison uses a self-hosted
 reference app and demo data only.
 
-Last refreshed: **2026-12-08** against the reference self-hosted instance.
+Last refreshed: **2026-12-23** against the reference self-hosted instance. The verified capability
+gap map and 4.1 closure status live in [COMPETITIVE-GAP-MAP.md](COMPETITIVE-GAP-MAP.md); rows there
+are checked against code, not against this flow-score snapshot.
 
 | #   | Flow                           | Penny steps | Reference steps | Score   | Gap issue |
 | --- | ------------------------------ | ----------- | --------------- | ------- | --------- |

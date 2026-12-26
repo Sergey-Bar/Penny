@@ -182,7 +182,7 @@ describe("TransactionsTable", () => {
     expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(0);
   });
 
-  it("renders weekly groups, status badges, split rows, foreign amounts and installments", async () => {
+  it("renders day groups, status badges, split rows, foreign amounts and installments", async () => {
     writeFetch();
     const rows = [
       makeTxn({
@@ -406,7 +406,7 @@ describe("TransactionsTable", () => {
     expect(onPageChange).toHaveBeenCalledWith(0);
   });
 
-  it("sorts from the header and the sort control", async () => {
+  it("sorts by field and flips the direction", async () => {
     const user = userEvent.setup();
     writeFetch();
     const onSortChange = vi.fn();
@@ -420,8 +420,8 @@ describe("TransactionsTable", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "transactions.headerAmount" }));
-    expect(onSortChange).toHaveBeenCalledWith("charged_amount");
+    await user.click(screen.getByRole("button", { name: "transactions.sortDesc" }));
+    expect(onSortChange).toHaveBeenCalledWith("date");
 
     await user.selectOptions(screen.getByRole("combobox"), "description");
     expect(onSortChange).toHaveBeenCalledWith("description");
@@ -667,7 +667,10 @@ describe("TransactionsTable", () => {
       />,
     );
 
-    await user.selectOptions(screen.getAllByLabelText("tags.ownerLabel")[0]!, "m1");
+    // The owner is asked only of a picked row.
+    expect(screen.queryByLabelText("tags.ownerLabel")).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText("transactions.selectRow"));
+    await user.selectOptions(screen.getByLabelText("tags.ownerLabel"), "m1");
     await waitFor(() =>
       expect(
         fetch.mock.calls.some(
@@ -688,7 +691,8 @@ describe("TransactionsTable", () => {
         members={members}
       />,
     );
-    await user.selectOptions(screen.getAllByLabelText("tags.ownerLabel")[0]!, "m2");
+    await user.click(screen.getByLabelText("transactions.selectRow"));
+    await user.selectOptions(screen.getByLabelText("tags.ownerLabel"), "m2");
     await waitFor(() =>
       expect(
         failFetch.mock.calls.some(
@@ -965,6 +969,81 @@ describe("TransactionsTable", () => {
       ).toBe(true),
     );
     await waitFor(() => expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument());
+  });
+
+  it("counts a category-only filter, shows ascending sort controls, and dims while refetching", async () => {
+    const user = userEvent.setup();
+    writeFetch();
+    const onSortChange = vi.fn();
+    const { container } = renderWithQuery(
+      <TransactionsTable
+        {...baseProps}
+        categoryFilter={[1]}
+        accountFilter={[]}
+        sortField="date"
+        sortOrder="asc"
+        onSortChange={onSortChange}
+        isFetching
+        transactions={[makeTxn()]}
+        total={1}
+        categories={categories}
+      />,
+    );
+
+    expect(screen.getAllByText("1").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "transactions.sortAsc" }));
+    expect(onSortChange).toHaveBeenCalledWith("date");
+    expect(container.querySelector(".opacity-60")).toBeTruthy();
+  });
+
+  it("keeps the loading skeletons while fetching in the background", () => {
+    stubFetch(() => jsonResponse([]));
+    const { container } = renderWithQuery(<TransactionsTable {...baseProps} loading isFetching />);
+
+    expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(0);
+  });
+
+  it("creates a new category from a row and assigns it to the transaction", async () => {
+    const user = userEvent.setup();
+    const created = makeCategory(9, "Coffee", "expense");
+    const fetch = stubFetch((input, init) => {
+      const url = String(input);
+      if (url.startsWith("/api/categories") && init?.method === "POST") {
+        return jsonResponse(created, 201);
+      }
+      if (url.startsWith("/api/categories")) return jsonResponse(categories);
+      if (url.startsWith("/api/transactions/edit")) {
+        return jsonResponse({ success: true, undoToken: "undo-1" });
+      }
+      return jsonResponse({ success: true });
+    });
+
+    renderWithQuery(
+      <TransactionsTable
+        {...baseProps}
+        transactions={[makeTxn()]}
+        total={1}
+        categories={categories}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Food" }));
+    await user.click(
+      await screen.findByRole("button", { name: "settings.categories.newCategoryButton" }),
+    );
+    await user.type(await screen.findByLabelText("settings.categories.newGroupName"), "Coffee");
+    await user.click(screen.getByRole("button", { name: "settings.categories.createButton" }));
+
+    await waitFor(() =>
+      expect(
+        fetch.mock.calls.some(
+          ([input, init]) =>
+            String(input) === "/api/transactions/edit" &&
+            (init as RequestInit | undefined)?.method === "POST" &&
+            JSON.parse(String((init as RequestInit).body)).categoryId === 9,
+        ),
+      ).toBe(true),
+    );
   });
 
   it("has no serious or critical axe violations", async () => {

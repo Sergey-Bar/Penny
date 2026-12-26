@@ -144,6 +144,11 @@ const BOOLEAN = new Set([
   "insurance_policies.archived",
   "pip_consents.granted",
   "price_alerts.active",
+  "rules.enabled",
+  "rules.stop_on_match",
+  "transfer_destinations.archived",
+  "transfer_destinations.tracked",
+  "webhook_endpoints.active",
   "transaction_tasks.done",
   "transactions.is_excluded",
   "transactions.needs_review",
@@ -152,6 +157,7 @@ const BOOLEAN = new Set([
 ]);
 
 const JSON_COLUMNS = new Set([
+  "api_tokens.scopes_json",
   "assets.details",
   "audit_log.after_json",
   "audit_log.before_json",
@@ -184,10 +190,21 @@ const JSON_COLUMNS = new Set([
   "quotes_cache.payload",
   "reconcile_undo.before_json",
   "resource_snapshots.detail_json",
+  "rules.actions_json",
+  "rules.conditions_json",
   "runtime_locks.meta_json",
   "transaction_edit_history.after_json",
   "transaction_edit_history.before_json",
   "transactions.category_reasons_json",
+  "webhook_endpoints.events_json",
+]);
+
+// Columns added as PG-only migrations whose type differs from the SQLite mapping.
+const TEXT_COLUMNS = new Set(["webhook_deliveries.last_error"]);
+const DOUBLE_COLUMNS = new Set([
+  "watch_only_wallets.balance",
+  "watch_only_wallets.price_usd",
+  "watch_only_wallets.value_usd",
 ]);
 
 const DATE_NAMES =
@@ -268,6 +285,7 @@ function mapType(table, column, sqliteType, isPk) {
     return { pg: "integer" };
   }
   if (/REAL|FLOAT|DOUBLE|NUMERIC|DECIMAL/.test(type)) {
+    if (DOUBLE_COLUMNS.has(entry)) return { pg: "double precision" };
     if (MONEY_2.has(entry)) return { pg: "numeric(18,2)" };
     if (DECIMAL.has(entry)) return { pg: DECIMAL.get(entry) };
     if (QUANTITY.has(entry)) return { pg: "numeric(28,8)" };
@@ -276,6 +294,7 @@ function mapType(table, column, sqliteType, isPk) {
   if (/BLOB/.test(type)) return { pg: "bytea" };
   if (/TEXT|CHAR|CLOB|VARCHAR/.test(type) || !type) {
     if (JSON_COLUMNS.has(entry)) return { pg: "jsonb" };
+    if (TEXT_COLUMNS.has(entry)) return { pg: "text" };
     if (DATE_NAMES.test(column) && column !== "date_from" && column !== "date_to")
       return { pg: "date" };
     if (DATE_NAMES.test(column)) return { pg: "date" };

@@ -1,9 +1,10 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { ScrapeResult } from "@/server/scrapers/types";
 import type { AIProvider } from "@/server/ai/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 /**
  * The sync orchestrator with every bank mocked at the scraper boundary (as tests/fake-bank.test.ts does),
@@ -110,12 +111,20 @@ let otp: typeof import("@/server/sync/otp-bridge");
 let enc: typeof import("@/server/lib/encryption");
 let db: import("better-sqlite3").Database;
 let ws: number;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-orch-"));
   globalThis.__pennyDataKey = undefined;
   db = (await import("@/server/db")).getDb();
   ws = (db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number }).id;
+  testDb = await createTestDatabase("penny_orchestrator");
+  await testDb.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Home', 'home') ON CONFLICT (id) DO NOTHING",
+    [ws],
+  );
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   creds = await import("@/server/db/queries/bank-credentials");
   settings = await import("@/server/db/queries/settings");
   otp = await import("@/server/sync/otp-bridge");
@@ -123,9 +132,11 @@ beforeAll(async () => {
   orch = await import("@/server/sync/orchestrator");
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   db.prepare("DELETE FROM bank_credentials").run();
   db.prepare("DELETE FROM pension_connections").run();
+  await testDb.owner.query("DELETE FROM pension_sync_logs");
+  await testDb.owner.query("DELETE FROM pension_connections");
   fake.scrapeBank =
     fake.oneZeroFirst =
     fake.oneZeroToken =
@@ -141,6 +152,13 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+});
+afterAll(async () => {
+  delete process.env.PENNY_DATABASE_URL;
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 const events = () => {
@@ -188,11 +206,12 @@ describe("syncWorkspace", () => {
   });
 
   it("announces pension connections in the plan and forwards their callbacks", async () => {
-    db.prepare(
+    await testDb.owner.query(
       `INSERT INTO pension_connections
         (workspace_id, fund_id, label, credentials_encrypted, iv, auth_tag)
-       VALUES (?, 'excellence', 'Excellence', ?, ?, ?)`,
-    ).run(ws, Buffer.from("x"), Buffer.from("x"), Buffer.from("x"));
+       VALUES ($1, 'excellence', 'Excellence', $2, $2, $2)`,
+      [ws, Buffer.from("x")],
+    );
     const ev = events();
     const s = await sync(undefined, ev);
     expect(ev.of("plan")[0].providers).toContain("excellence");
@@ -436,7 +455,7 @@ describe("syncWorkspace", () => {
     const id = creds.saveBankCredentials(ws, "wise", { apiToken: "tok" });
     const runs = await import("@/server/db/queries/sync-runs");
     const at = new Date("2026-11-01T00:00:00Z");
-    orch.storeScrapeResult(
+    await orch.storeScrapeResult(
       ws,
       "wise",
       id,
@@ -452,7 +471,7 @@ describe("syncWorkspace", () => {
       },
       at,
     );
-    orch.storeScrapeResult(
+    await orch.storeScrapeResult(
       ws,
       "wise",
       id,
@@ -581,6 +600,8 @@ describe("deadline and abandoned scrapes", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
     const first = sync();
+    // The orchestrator reads pension connections from PostgreSQL before announcing the plan.
+    while (fake.calls.length === 0) await new Promise((resolve) => setImmediate(resolve));
     await vi.advanceTimersByTimeAsync(10 * 60_000 - 1);
     let settled = false;
     void first.then(() => (settled = true));
@@ -726,14 +747,14 @@ describe("categorizing after a sync", () => {
 describe("runAllWorkspaces", () => {
   it("refuses to start while another sync holds the lock, unless the caller holds it", async () => {
     const { tryAcquireSync, SyncBusyError } = await import("@/server/sync/lock");
-    const release = tryAcquireSync("manual")!;
+    const release = (await tryAcquireSync("manual"))!;
     try {
       await expect(orch.runAllWorkspaces()).rejects.toBeInstanceOf(SyncBusyError);
       await expect(
         orch.runAllWorkspaces(undefined, undefined, "manual", { lockHeld: true }),
       ).resolves.toBeInstanceOf(Array);
     } finally {
-      release();
+      await release();
     }
   });
 
@@ -743,14 +764,14 @@ describe("runAllWorkspaces", () => {
     const { isSyncRunning } = await import("@/server/sync/lock");
 
     await orch.runAllWorkspaces(undefined, undefined, "manual");
-    expect(isSyncRunning()).toBe(false);
+    expect(await isSyncRunning()).toBe(false);
     await vi.waitFor(() => expect(fake.bot.feedback).toBe(1));
     expect(fake.bot.alerts).toEqual([]);
 
     const summaries = await orch.runAllWorkspaces(undefined, undefined, "scheduled");
     await vi.waitFor(() => expect(fake.bot.alerts).toHaveLength(1));
     expect(fake.bot.alerts[0]).toEqual(summaries.flatMap((w) => w.providers));
-    expect(isSyncRunning()).toBe(false);
+    expect(await isSyncRunning()).toBe(false);
   });
 
   it("a Telegram failure after the sync is logged, never thrown", async () => {
@@ -775,7 +796,7 @@ describe("runAllWorkspaces", () => {
     creds.saveBankCredentials(ws, "leumi", { username: "u", password: "p" });
     try {
       await expect(orch.runAllWorkspaces()).rejects.toThrow("settings unreadable");
-      expect(isSyncRunning()).toBe(false);
+      expect(await isSyncRunning()).toBe(false);
     } finally {
       spy.mockRestore();
     }

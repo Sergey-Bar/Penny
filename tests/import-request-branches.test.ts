@@ -8,8 +8,10 @@ const access = vi.hoisted(() => ({
   role: null as "editor" | "viewer" | null,
 }));
 
+vi.mock("@/server/lib/auth-headers", () => ({
+  requestAccessEnabled: () => access.enabled,
+}));
 vi.mock("@/server/lib/user-access", () => ({
-  accessEnabled: () => access.enabled,
   currentUser: () => access.user,
   membership: () => access.role,
 }));

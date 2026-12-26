@@ -1,38 +1,33 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "en",
   getTranslations: async () => Object.assign((key: string) => key, { raw: () => [] as string[] }),
 }));
 
+vi.mock("@/server/lib/workspace-context", () => ({
+  getWorkspaceIdFromRequest: () => 1,
+}));
+
 let POST: typeof import("@/app/api/ask/route").POST;
-let ws: number;
+let pg: TestDatabase;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-ask-views-"));
-  const { getDb } = await import("@/server/db");
-  const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
+  pg = await createTestDatabase("penny_ask_views");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Ask', 'ask') ON CONFLICT DO NOTHING",
+  );
   const { israelToday } = await import("@/server/lib/date-utils");
-  ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
-  const db = getDb();
-  const sync = Number(
-    db
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id,provider,status,scrape_from_date,started_at) VALUES (?,'manual','completed','2026-01-01','2026-11-01')",
-      )
-      .run(ws).lastInsertRowid,
+  const sync = await pg.owner.get<{ id: number }>(
+    `INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES (1, 'manual', 'completed', '2026-01-01', '2026-11-01') RETURNING id::int AS id`,
   );
   const today = israelToday();
-  const add = db.prepare(
-    `INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,
-       charged_amount,charged_currency,description,type,status,provider,sync_run_id,dedup_hash,kind,flow_type,
-       business_share_pct,deleted_at)
-     VALUES (?,'1',?,?,?,?,?,?,?,'normal','completed','manual',?,?,?,?,?,?)`,
-  );
-  const row = (
+  const add = async (
     hash: string,
     description: string,
     amount: number,
@@ -40,31 +35,33 @@ beforeAll(async () => {
     kind: "expense" | "income",
     share = 0,
     deleted: string | null = null,
-  ) =>
-    add.run(
-      ws,
-      today,
-      today,
-      amount,
-      currency,
-      amount,
-      currency,
-      description,
-      sync,
-      hash,
-      kind,
-      kind,
-      share,
-      deleted,
+  ) => {
+    await pg.owner.query(
+      `INSERT INTO transactions (workspace_id, account_number, date, processed_date,
+         original_amount, original_currency, charged_amount, charged_currency, description,
+         type, status, provider, sync_run_id, dedup_hash, kind, flow_type,
+         business_share_pct, deleted_at)
+       VALUES (1, '1', $1, $1, $2, $3, $2, $3, $4, 'normal', 'completed', 'manual', $5,
+               $6, $7, $7, $8, $9)`,
+      [today, amount, currency, description, sync!.id, hash, kind, share, deleted],
     );
-  row("grocer", "Grocer", -100, "ILS", "expense");
-  row("dup", "Duplicate charge", -2000, "ILS", "expense", 0, "2026-11-01");
-  row("usd", "Amazon US", -500, "USD", "expense");
-  row("office", "Office chair", -1000, "ILS", "expense", 50);
-  row("salary", "Salary", 8000, "ILS", "income");
-  row("salary-dup", "Salary", 8000, "ILS", "income", 0, "2026-11-01");
-  row("usd-income", "Freelance", 300, "USD", "income");
+  };
+  await add("grocer", "Grocer", -100, "ILS", "expense");
+  await add("dup", "Duplicate charge", -2000, "ILS", "expense", 0, "2026-11-01");
+  await add("usd", "Amazon US", -500, "USD", "expense");
+  await add("office", "Office chair", -1000, "ILS", "expense", 50);
+  await add("salary", "Salary", 8000, "ILS", "income");
+  await add("salary-dup", "Salary", 8000, "ILS", "income", 0, "2026-11-01");
+  await add("usd-income", "Freelance", 300, "USD", "income");
   ({ POST } = await import("@/app/api/ask/route"));
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 const ask = async (question: string) =>

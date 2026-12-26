@@ -9,14 +9,65 @@ import { getDb } from "../../index";
 import { accountKindForProvider, markAccountSynced, resolveAccount } from "../accounts";
 import { cleanDependencies } from "../imports";
 import { processFileCleanup } from "../receipts";
-import { dedupHashFor, hasCardCredential, type InsertResult, type RawTransaction } from "./shared";
+import { v3Database } from "@/server/v3/db";
+import {
+  dedupHashFor,
+  hasCardCredential,
+  legacyMarkAccountSynced,
+  legacyResolveAccount,
+  type InsertResult,
+  type RawTransaction,
+} from "./shared";
 
-export function insertTransactions(
+export async function insertTransactions(
   workspaceId: number,
   transactions: RawTransaction[],
   provider: string,
   credentialId: number,
   syncRunId: number,
+): Promise<InsertResult> {
+  if (!v3Database()) {
+    return insertTransactionsSync(workspaceId, transactions, provider, credentialId, syncRunId);
+  }
+  const resolved = await resolveAccountsForProvider(workspaceId, transactions, provider);
+  return insertTransactionsSync(
+    workspaceId,
+    transactions,
+    provider,
+    credentialId,
+    syncRunId,
+    resolved,
+  );
+}
+
+export async function resolveAccountsForProvider(
+  workspaceId: number,
+  transactions: RawTransaction[],
+  provider: string,
+): Promise<Map<string, number | null>> {
+  const resolved = new Map<string, number | null>();
+  for (const accountNumber of new Set(transactions.map((txn) => txn.accountNumber))) {
+    const match = await resolveAccount(workspaceId, {
+      provider,
+      kind: accountKindForProvider(provider),
+      number: accountNumber,
+      label: accountNumber,
+      create: true,
+    });
+    const id = match?.ambiguous ? null : (match?.account.id ?? null);
+    if (id != null) await markAccountSynced(workspaceId, id);
+    resolved.set(accountNumber, id);
+  }
+  return resolved;
+}
+
+export function insertTransactionsSync(
+  workspaceId: number,
+  transactions: RawTransaction[],
+  provider: string,
+  credentialId: number,
+  syncRunId: number,
+  preResolved?: Map<string, number | null>,
 ): InsertResult {
   const db = getDb();
   let added = 0;
@@ -26,9 +77,22 @@ export function insertTransactions(
   const occurrenceCounts = new Map<string, number>();
   const usedTwinIds = new Set<number>();
   const accountIds = new Map<string, number | null>();
+  const sqliteAccountStmt = db.prepare(
+    "SELECT 1 FROM accounts WHERE workspace_id = ? AND id = ? AND provider = ? AND number = ? LIMIT 1",
+  );
   const accountIdFor = (accountNumber: string): number | null => {
     if (accountIds.has(accountNumber)) return accountIds.get(accountNumber) ?? null;
-    const resolved = resolveAccount(workspaceId, {
+    if (preResolved) {
+      const pgId = preResolved.get(accountNumber) ?? null;
+      if (
+        pgId != null &&
+        sqliteAccountStmt.get(workspaceId, pgId, provider, accountNumber) !== undefined
+      ) {
+        accountIds.set(accountNumber, pgId);
+        return pgId;
+      }
+    }
+    const resolved = legacyResolveAccount(workspaceId, {
       provider,
       kind: accountKindForProvider(provider),
       number: accountNumber,
@@ -36,8 +100,9 @@ export function insertTransactions(
       create: true,
     });
     const id = resolved?.ambiguous ? null : (resolved?.account.id ?? null);
-    if (id != null) markAccountSynced(workspaceId, id);
+    if (id != null) legacyMarkAccountSynced(workspaceId, id);
     accountIds.set(accountNumber, id);
+    preResolved?.set(accountNumber, id);
     return id;
   };
 

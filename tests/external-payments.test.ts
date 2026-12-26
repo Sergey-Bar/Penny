@@ -1,28 +1,41 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let getDb: typeof import("@/server/db").getDb;
+let db: TestDatabase;
 let ledger: typeof import("@/server/household/external-payments");
-let createWorkspace: typeof import("@/server/db/queries/workspaces").createWorkspace;
 let ws = 1;
 
+async function createWorkspaceRow(name: string, slug: string): Promise<number> {
+  const row = await db.owner.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ($1, $2) RETURNING id::text AS id",
+    [name, slug],
+  );
+  return Number(row!.id);
+}
+
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-external-"));
-  getDb = (await import("@/server/db")).getDb;
+  db = await createTestDatabase("penny_external_payments");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  ws = await createWorkspaceRow("Home", "home");
   ledger = await import("@/server/household/external-payments");
-  createWorkspace = (await import("@/server/db/queries/workspaces")).createWorkspace;
-  ws = (getDb().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
 });
 
-beforeEach(() => {
-  getDb().prepare("DELETE FROM external_payments").run();
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await db.owner.query("DELETE FROM external_payments");
 });
 
 describe("external payments ledger", () => {
-  it("tracks the full amount and the household share by category", () => {
-    ledger.createExternalPayment(ws, {
+  it("tracks the full amount and the household share by category", async () => {
+    await ledger.createExternalPayment(ws, {
       date: "2026-12-01",
       description: "School trip",
       category: "school",
@@ -30,7 +43,7 @@ describe("external payments ledger", () => {
       paidBy: "Grandma",
       householdSharePct: 50,
     });
-    ledger.createExternalPayment(ws, {
+    await ledger.createExternalPayment(ws, {
       date: "2026-12-02",
       description: "Groceries",
       category: "food",
@@ -38,40 +51,40 @@ describe("external payments ledger", () => {
       paidBy: "Ex-partner",
       householdSharePct: 100,
     });
-    const summary = ledger.externalPaymentSummary(ws);
+    const summary = await ledger.externalPaymentSummary(ws);
     expect(summary).toMatchObject({ total: 600, householdShare: 400 });
     expect(summary.byCategory).toEqual([
       { category: "food", total: 200, householdShare: 200 },
       { category: "school", total: 400, householdShare: 200 },
     ]);
-    expect(ledger.listExternalPayments(ws)[0]).toMatchObject({
+    expect((await ledger.listExternalPayments(ws))[0]).toMatchObject({
       description: "Groceries",
       householdShare: 200,
     });
   });
 
-  it("rejects bad dates, negative amounts and shares outside 0-100", () => {
+  it("rejects bad dates, negative amounts and shares outside 0-100", async () => {
     const base = {
       date: "2026-12-01",
       description: "X",
       amount: 10,
       paidBy: "Y",
     };
-    expect(ledger.createExternalPayment(ws, { ...base, date: "01/12/2026" })).toBeNull();
-    expect(ledger.createExternalPayment(ws, { ...base, amount: -1 })).toBeNull();
-    expect(ledger.createExternalPayment(ws, { ...base, householdSharePct: 101 })).toBeNull();
+    expect(await ledger.createExternalPayment(ws, { ...base, date: "01/12/2026" })).toBeNull();
+    expect(await ledger.createExternalPayment(ws, { ...base, amount: -1 })).toBeNull();
+    expect(await ledger.createExternalPayment(ws, { ...base, householdSharePct: 101 })).toBeNull();
   });
 
-  it("deletes only in its workspace", () => {
-    const payment = ledger.createExternalPayment(ws, {
+  it("deletes only in its workspace", async () => {
+    const payment = (await ledger.createExternalPayment(ws, {
       date: "2026-12-01",
       description: "X",
       amount: 10,
       paidBy: "Y",
-    })!;
-    const second = createWorkspace("External second").id;
-    expect(ledger.deleteExternalPayment(second, payment.id)).toBe(false);
-    expect(ledger.deleteExternalPayment(ws, payment.id)).toBe(true);
-    expect(ledger.listExternalPayments(ws)).toEqual([]);
+    }))!;
+    const second = await createWorkspaceRow("External second", "external-second");
+    expect(await ledger.deleteExternalPayment(second, payment.id)).toBe(false);
+    expect(await ledger.deleteExternalPayment(ws, payment.id)).toBe(true);
+    expect(await ledger.listExternalPayments(ws)).toEqual([]);
   });
 });

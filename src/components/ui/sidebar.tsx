@@ -18,7 +18,7 @@ import { PanelLeftIcon } from "lucide-react";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "17rem";
+const SIDEBAR_WIDTH = "15rem";
 const SIDEBAR_WIDTH_STORAGE_KEY = "penny:sidebar-width";
 const SIDEBAR_WIDTH_MIN = 240;
 const SIDEBAR_WIDTH_MAX = 520;

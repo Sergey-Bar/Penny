@@ -41,4 +41,16 @@ describe("holiday templates", () => {
   it("picks this year's Pesach when it is far enough", () => {
     expect(holidaySuggestions("2027-01-05", new Set())[0].nextDue).toBe("2027-04");
   });
+  it("does not guess a holiday month beyond the calendar table", () => {
+    expect(
+      holidaySuggestions("2052-01-01", new Set()).some((x) => x.autoKey === "holiday:pesach"),
+    ).toBe(false);
+  });
+  it("counts a partial current month as zero saving months", () => {
+    const pesach = holidaySuggestions("2027-02-20", new Set()).find(
+      (x) => x.autoKey === "holiday:pesach",
+    );
+    // Pesach in April is only one full month away in late February, below the two-month lead.
+    expect(pesach?.nextDue).toBe("2028-04");
+  });
 });

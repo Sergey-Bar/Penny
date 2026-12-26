@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { addDays, israelToday } from "@/lib/dates";
 import Link from "next/link";
 import { useState } from "react";
@@ -102,7 +103,7 @@ export function TrackersView() {
 
       {draft && (
         <form
-          className="space-y-4 rounded-2xl border border-border bg-card p-5"
+          className="space-y-4 rounded-3xl bg-card p-5"
           onSubmit={(e) => {
             e.preventDefault();
             void save([...trackers, { ...draft, name: draft.name.trim() }]).then(() =>
@@ -189,7 +190,7 @@ export function TrackersView() {
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-medium">{t("categories")}</legend>
-            <div className="grid max-h-64 gap-1 overflow-y-auto rounded-xl border border-border p-2 sm:grid-cols-2">
+            <div className="grid max-h-64 gap-1 overflow-y-auto rounded-2xl bg-hover p-2 sm:grid-cols-2">
               {parents
                 .map((p) => [p, ...childrenOf(p.id)])
                 .flat()
@@ -247,21 +248,16 @@ export function TrackersView() {
           {t("loadFailed")}
         </p>
       ) : !pref.isFetched ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : trackers.length === 0 && !draft ? (
-        <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+        <div className="rounded-3xl bg-card px-6 py-10 text-center">
           <Target className="mx-auto mb-3 size-8 text-primary" aria-hidden />
           <p className="font-semibold">{t("emptyTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
         trackers.length > 0 && (
-          <section
-            aria-label={t("title")}
-            className="overflow-hidden rounded-2xl border border-border bg-card"
-          >
+          <section aria-label={t("title")} className="overflow-hidden rounded-3xl bg-card">
             <ul className="divide-y divide-border">
               {trackers.map((x, i) => {
                 const data = summaries[i]?.data;

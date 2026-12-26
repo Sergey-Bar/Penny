@@ -6,6 +6,13 @@ import { toast } from "sonner";
 import { DEFAULT_PET_COLOR } from "@/lib/chart-palettes";
 import { PET_COLORS, PET_SIZES, PET_SKINS, type PetSettings } from "@/lib/pet";
 import { Segmented } from "@/components/ui/segmented";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePlan } from "@/hooks/use-plan";
 import { PetFace } from "@/components/home/pet-face";
 
@@ -48,7 +55,7 @@ export function PetCustomizer() {
             const v = draft.name.trim();
             if (v !== plan.pet.name) save({ ...draft, name: v });
           }}
-          className="min-h-11 w-full rounded-lg border border-input bg-background px-3"
+          className="min-h-11 w-full rounded-2xl border border-input bg-background px-3"
         />
       </label>
       <div className="space-y-2">
@@ -108,12 +115,21 @@ export function PetCustomizer() {
       </div>
       <div className="space-y-2">
         <span className="block font-medium">{t("skinLabel")}</span>
-        <Segmented
-          label={t("skinLabel")}
-          value={draft.skin}
-          onChange={(skin) => save({ ...draft, skin })}
-          options={["", ...PET_SKINS].map((s) => ({ value: s, label: t(`skin_${s || "none"}`) }))}
-        />
+        <Select
+          value={draft.skin || "none"}
+          onValueChange={(v) => v && save({ ...draft, skin: v === "none" ? "" : v })}
+        >
+          <SelectTrigger aria-label={t("skinLabel")} className="w-64 max-w-full">
+            <SelectValue>{(v: string) => t(`skin_${v}`)}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {["none", ...PET_SKINS].map((s) => (
+              <SelectItem key={s} value={s}>
+                {t(`skin_${s}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-caption text-muted-foreground">{t("skinHint")}</p>
       </div>
       <label className="block space-y-2">

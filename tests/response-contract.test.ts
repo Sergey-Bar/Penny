@@ -19,6 +19,113 @@ const SKIP: { match: string; reason: string }[] = [
   { match: "/api/backup", reason: "writes an archive instead of returning JSON" },
   { match: "/api/data/export", reason: "streams a CSV export" },
   { match: "/api/v3", reason: "requires the PostgreSQL v3 database; covered by test:v3" },
+  { match: "/api/recap", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/savings-done", reason: "writes the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/spend-change", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/overdraft", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/alerts", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/inbox", reason: "reads and writes the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/payees", reason: "reads and writes the PostgreSQL workspace; covered by test:v3" },
+  {
+    match: "/api/household",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/managed",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/workspaces/split",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  { match: "/api/tax", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  {
+    match: "/api/business",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/calendar",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  { match: "/api/today", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/vault", reason: "reads and writes the PostgreSQL workspace; covered by test:v3" },
+  {
+    match: "/api/mcp/drafts",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/pension",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/reconciliation",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/pension/report",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/credit-scores",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/mcp/finance360",
+    reason: "requires the PostgreSQL v3 database; covered by test:v3",
+  },
+  { match: "/api/cashflow-health", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/import", reason: "reads and writes the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/reports", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  {
+    match: "/api/suggestions",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  { match: "/api/v1/reports", reason: "reads the PostgreSQL workspace; covered by test:v3" },
+  { match: "/api/pip", reason: "reads and writes the PostgreSQL workspace; covered by test:v3" },
+  {
+    match: "/api/accounts",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/crypto/watch-only",
+    reason: "writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/transactions/manual",
+    reason: "writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/webhooks",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/quick-add",
+    reason: "verifies the device token and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/device-tokens",
+    reason: "reads and writes the PostgreSQL workspace; covered by test:v3",
+  },
+  {
+    match: "/api/access",
+    reason: "authenticates against PostgreSQL; covered by tests/access-route.test.ts",
+  },
+  {
+    match: "/api/setup/onboarding",
+    reason: "reads and writes PostgreSQL progress; covered by tests/onboarding-progress.test.ts",
+  },
+  {
+    match: "/api/health",
+    reason: "probes PostgreSQL liveness/readiness; covered by tests/health-*.test.ts",
+  },
+  {
+    match: "/api/legacy",
+    reason: "reads and writes PostgreSQL legacy notes; covered by tests/v3",
+  },
+  {
+    match: "/api/tokens",
+    reason: "reads and writes PostgreSQL API tokens; covered by tests/competitive-services.test.ts",
+  },
 ];
 
 const isSkipped = (apiPath: string) => SKIP.some((s) => apiPath.startsWith(s.match));

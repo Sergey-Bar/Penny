@@ -11,7 +11,7 @@ const depth = {
           list: [
             "תזמון יומי כשהמחשב דלוק, או סנכרון יזום.",
             "אסימון אחרי אימות ראשון חוסך קוד חד-פעמי בסנכרונים הבאים.",
-            "בנקאות פתוחה (XS2A) היא מסלול בלי סיסמה, כשהבנק והספק תומכים.",
+            "חיבור בלי סיסמה זמין רק דרך ספק BYOP חיצוני עם חשבון משלכם; Penny אינה ספק בנקאות פתוחה.",
           ],
         },
         {
@@ -34,7 +34,7 @@ const depth = {
           "הבנק דורש קוד בכל סנכרון?",
           "אחרי אימות ראשון נשמר אסימון, ולרוב אין צורך בקוד חדש. אם האסימון פג, הבנק יבקש שוב.",
         ],
-        ["אפשר לסנכרן בלי סיסמה?", "כן, במסלול בנקאות פתוחה, כשהוא זמין ומאושר אצל הבנק."],
+        ["אפשר לסנכרן בלי סיסמה?", "לא דרך Penny עצמה; רק דרך ספק BYOP חיצוני עם חשבון משלכם."],
       ],
     },
     en: {
@@ -45,7 +45,7 @@ const depth = {
           list: [
             "A daily schedule while the computer is on, or a manual sync.",
             "A token after the first verification saves the one-time code on later syncs.",
-            "Open banking (XS2A) is a path without a password, when the bank and provider support it.",
+            "Passwordless access is available only through an external BYOP provider with your own account; Penny is not an open-banking provider.",
           ],
         },
         {
@@ -399,7 +399,7 @@ const depth = {
       sections: [
         {
           h: "Under the hood",
-          p: "Secrets are stored with AES-256-GCM under a random key, and the database is encrypted with a separate key. The app listens on 127.0.0.1, checks Origin on every request, and serves local files only.",
+          p: "Secrets are stored with AES-256-GCM under a random key, and PostgreSQL backups are encrypted with a separate key. The app listens on 127.0.0.1, checks Origin on every request, and serves local files only.",
           list: [
             "A key file with mode 0600; otherwise the server refuses to start.",
             "CSP allows self only, and X-Frame-Options is DENY.",

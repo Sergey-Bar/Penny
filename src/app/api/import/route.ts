@@ -1,18 +1,22 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { deleteFileImport, listFileImports } from "@/server/db/queries/transactions";
+import {
+  deleteFileImport,
+  deleteImportBatch,
+  listFileImports,
+  resolveBatchId,
+} from "@/server/db/queries/imports";
 import { saveStatementImport } from "@/server/lib/folder-import";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { MAX_IMPORT_ROWS, parseImportDate, type ImportRow } from "@/lib/file-import";
 import { roundCents } from "@/lib/money";
-import { getAccount, resolveAccount } from "@/server/db/queries/accounts";
-import { deleteImportBatch, resolveBatchId } from "@/server/db/queries/imports";
+import { getImportAccount, listImportHouseholdMembers, resolveImportAccount } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { importV2Enabled } from "@/server/lib/import/flag";
 import { legacyRow } from "@/server/lib/import/legacy-row";
 import { previewImport } from "@/server/lib/import/preview";
 import { saveImport } from "@/server/lib/import/save";
 import { readBody } from "@/server/lib/import/request";
-import { getAppSettings } from "@/server/db/queries/settings";
 
 const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 
@@ -57,14 +61,16 @@ export const POST = handle("import", async (request: Request) => {
     rows.push({ date, description, amount: roundCents(amount) });
   }
   const source = body.source === "card" ? "card" : "bank";
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
   const fileName = typeof body.fileName === "string" ? body.fileName.slice(0, 120) || null : null;
   const currency =
     typeof body.currency === "string" && /^[A-Za-z]{3}$/.test(body.currency)
       ? body.currency.toUpperCase()
       : "ILS";
 
-  if (importV2Enabled(workspaceId)) {
-    const resolved = resolveAccount(workspaceId, {
+  if (await importV2Enabled(workspaceId, client)) {
+    const resolved = await resolveImportAccount(client, workspace, {
       label: account,
       provider: "file",
       create: body.dryRun !== true,
@@ -72,7 +78,8 @@ export const POST = handle("import", async (request: Request) => {
       currency: typeof body.currency === "string" ? currency : null,
     });
     if (!resolved) return bad("account is required");
-    const accountEntity = getAccount(workspaceId, resolved.account.id) ?? resolved.account;
+    const accountEntity =
+      (await getImportAccount(client, workspace, resolved.account.id)) ?? resolved.account;
     const normalized = rows.map((row, index) =>
       legacyRow(
         row,
@@ -83,9 +90,15 @@ export const POST = handle("import", async (request: Request) => {
         accountEntity.currency,
       ),
     );
-    const members = getAppSettings(workspaceId).household.members.map((m) => m.id);
+    const members = (await listImportHouseholdMembers(client, workspace)).map((m) => m.id);
     if (body.dryRun === true) {
-      const preview = previewImport(workspaceId, accountEntity.id, normalized, { members });
+      const preview = await previewImport(
+        workspaceId,
+        accountEntity.id,
+        normalized,
+        { members },
+        client,
+      );
       return NextResponse.json({
         dryRun: true,
         ready: preview.summary.ready,
@@ -97,17 +110,26 @@ export const POST = handle("import", async (request: Request) => {
         importId: null,
       });
     }
-    const preview = previewImport(workspaceId, accountEntity.id, normalized, { members });
-    const saved = saveImport({
+    const preview = await previewImport(
       workspaceId,
-      accountId: accountEntity.id,
-      origin: "upload",
-      rows: normalized,
-      fileName,
-      sourceFormat: "text",
-      resumeBatchId:
-        typeof body.batchId === "number" && Number.isInteger(body.batchId) ? body.batchId : null,
-    });
+      accountEntity.id,
+      normalized,
+      { members },
+      client,
+    );
+    const saved = await saveImport(
+      {
+        workspaceId,
+        accountId: accountEntity.id,
+        origin: "upload",
+        rows: normalized,
+        fileName,
+        sourceFormat: "text",
+        resumeBatchId:
+          typeof body.batchId === "number" && Number.isInteger(body.batchId) ? body.batchId : null,
+      },
+      client,
+    );
     return NextResponse.json({
       dryRun: false,
       ready: preview.summary.ready,
@@ -121,7 +143,7 @@ export const POST = handle("import", async (request: Request) => {
   }
 
   return NextResponse.json(
-    saveStatementImport(
+    await saveStatementImport(
       workspaceId,
       account,
       rows,
@@ -129,13 +151,16 @@ export const POST = handle("import", async (request: Request) => {
       source,
       fileName,
       currency,
+      client,
     ),
   );
 });
 
 /** Import history: past statement imports with their account and row count. */
 export const GET = handle("import", async (request: Request) => {
-  return NextResponse.json({ imports: listFileImports(getWorkspaceIdFromRequest(request)) });
+  return NextResponse.json({
+    imports: await listFileImports(getWorkspaceIdFromRequest(request)),
+  });
 });
 
 /** Undo one import: ?batch=. Imports always identify their own kind of batch. */
@@ -145,19 +170,19 @@ export const DELETE = handle("import", async (request: Request) => {
   // Explicit references keep their namespace even when v2 is off: a `sync-<id>` that names a
   // v2 batch must undo that batch, not fall through to the legacy row delete and leave it saved.
   if (/^(?:batch-|sync-|sheet-)/.test(ref)) {
-    const id = resolveBatchId(workspaceId, ref);
-    if (id != null) return NextResponse.json(deleteImportBatch(workspaceId, id));
+    const id = await resolveBatchId(workspaceId, ref);
+    if (id != null) return NextResponse.json(await deleteImportBatch(workspaceId, id));
     if (/^(?:batch-|sheet-)/.test(ref)) return bad("invalid batch");
   }
-  if (importV2Enabled(workspaceId)) {
+  if (await importV2Enabled(workspaceId)) {
     // A bare number is a v2 batch id while the flag is on; `sync-<id>` without a v2 batch and
     // other names may still be legacy imports, so they fall through.
-    const id = resolveBatchId(workspaceId, ref);
-    if (id != null) return NextResponse.json(deleteImportBatch(workspaceId, id));
+    const id = await resolveBatchId(workspaceId, ref);
+    if (id != null) return NextResponse.json(await deleteImportBatch(workspaceId, id));
   }
   // History rows identify their sync run as `sync-<id>`; a bare number is still accepted.
   const legacy = /^(?:sync-)?(\d+)$/.exec(ref);
   const batch = legacy ? Number(legacy[1]) : Number.NaN;
   if (!Number.isInteger(batch) || batch <= 0) return bad("invalid batch");
-  return NextResponse.json({ removed: deleteFileImport(workspaceId, batch) });
+  return NextResponse.json({ removed: await deleteFileImport(workspaceId, batch) });
 });

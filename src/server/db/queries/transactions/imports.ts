@@ -5,12 +5,20 @@ import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { detectKind } from "../../../lib/transfers";
 import { enqueueJob } from "@/server/jobs/queue";
 import { getDb } from "../../index";
-import { getAccountByNumber, resolveAccount } from "../accounts";
+import { resolveAccount } from "../accounts";
 import { CAPTURED_PREFIX, matchCapturedCharges } from "../captured-charges";
-import { cleanDependencies, storedImportCandidates } from "../imports";
+import { cleanDependencies } from "../imports";
 import { processFileCleanup } from "../receipts";
-import { dedupHashFor, hasCardCredential, type InsertResult, type RawTransaction } from "./shared";
-import { insertTransactions } from "./writes";
+import { v3Database } from "@/server/v3/db";
+import {
+  dedupHashFor,
+  hasCardCredential,
+  legacyGetAccountByNumber,
+  legacyResolveAccount,
+  type InsertResult,
+  type RawTransaction,
+} from "./shared";
+import { insertTransactionsSync, resolveAccountsForProvider } from "./writes";
 
 /**
  * Drops rows whose provider identifier is already stored for this connection under a different
@@ -65,7 +73,7 @@ export function withoutKnownIdentifiers<T extends RawTransaction>(
  * scrape no longer returns. Some scrapers emit a pending charge in a different shape (identifier, date,
  * sign) than its completed form, so the two never dedupe; rows still pending keep their hash and edits.
  */
-export function saveSyncTransactions(
+export async function saveSyncTransactions(
   workspaceId: number,
   transactions: RawTransaction[],
   provider: string,
@@ -75,10 +83,21 @@ export function saveSyncTransactions(
   scrapedAccounts: string[],
   /** Durable mode: enqueue post-processing in the same transaction as the save. */
   postProcess?: { enabled: boolean; shadow: boolean; manualOwner?: string | null },
-): InsertResult & { prunedPending: number; postProcessJobId: number | null } {
+): Promise<InsertResult & { prunedPending: number; postProcessJobId: number | null }> {
   const db = getDb();
+  let preResolved: Map<string, number | null> | undefined;
+  if (v3Database()) {
+    preResolved = await resolveAccountsForProvider(workspaceId, transactions, provider);
+  }
   return db.transaction(() => {
-    const result = insertTransactions(workspaceId, transactions, provider, credentialId, syncRunId);
+    const result = insertTransactionsSync(
+      workspaceId,
+      transactions,
+      provider,
+      credentialId,
+      syncRunId,
+      preResolved,
+    );
     // A charge captured from a bank text folds into its bank twin here, so it never counts twice.
     matchCapturedCharges(db, workspaceId, syncRunId);
     const accounts = [...new Set(scrapedAccounts)];
@@ -90,13 +109,16 @@ export function saveSyncTransactions(
       const accountIdStmt = db.prepare(
         "SELECT id FROM accounts WHERE workspace_id = ? AND provider = ? AND number = ? LIMIT 1",
       );
+      const accountIdFor = (accountNumber: string): number | null =>
+        preResolved
+          ? (preResolved.get(accountNumber) ?? null)
+          : ((accountIdStmt.get(workspaceId, provider, accountNumber) as { id: number } | undefined)
+              ?.id ?? null);
       const keep = new Set<string>();
       for (const txn of transactions) {
         if (txn.status !== "pending") continue;
         keep.add(dedupHashFor(txn));
-        const accountId = (
-          accountIdStmt.get(workspaceId, provider, txn.accountNumber) as { id: number } | undefined
-        )?.id;
+        const accountId = accountIdFor(txn.accountNumber);
         if (accountId != null) keep.add(dedupHashFor(txn, `${accountId}:${provider}`));
       }
       const keepList = [...keep];
@@ -137,14 +159,14 @@ export function saveSyncTransactions(
   })();
 }
 
-function resolveStatementAccount(
+function resolveStatementAccountLegacy(
   workspaceId: number,
   account: string,
   source: "bank" | "card",
   create = false,
   currency = "ILS",
 ) {
-  const resolved = resolveAccount(workspaceId, {
+  const resolved = legacyResolveAccount(workspaceId, {
     provider: "file",
     kind: source,
     number: account,
@@ -154,28 +176,72 @@ function resolveStatementAccount(
     currency,
     create,
   });
-  // A lone account-number match of the wrong kind is not this statement's destination.
+  if (resolved && resolved.account.kind !== source) return null;
+  return resolved;
+}
+
+function sqliteHasAccount(
+  workspaceId: number,
+  account: { id: number; provider: string; number: string },
+): boolean {
+  return (
+    getDb()
+      .prepare(
+        "SELECT 1 FROM accounts WHERE workspace_id = ? AND id = ? AND provider = ? AND number = ? LIMIT 1",
+      )
+      .get(workspaceId, account.id, account.provider, account.number) !== undefined
+  );
+}
+
+async function resolveStatementAccountPg(
+  workspaceId: number,
+  account: string,
+  source: "bank" | "card",
+  create = false,
+  currency = "ILS",
+) {
+  const resolved = await resolveAccount(workspaceId, {
+    provider: "file",
+    kind: source,
+    number: account,
+    label: account,
+    currency,
+    create,
+  });
   if (resolved && resolved.account.kind !== source) return null;
   return resolved;
 }
 
 /** Stored rows of one account from a day before `from` to a day after `to` (bank sync and earlier files alike). */
-export function storedForImport(
+export async function storedForImport(
   workspaceId: number,
   account: string,
   from: string,
   to: string,
   source?: "bank" | "card",
   currency = "ILS",
-): { date: string; amount: number; description: string }[] {
+): Promise<{ date: string; amount: number; description: string }[]> {
   if (source != null) {
-    const resolved = resolveStatementAccount(workspaceId, account, source, false, currency);
+    let resolved = v3Database()
+      ? await resolveStatementAccountPg(workspaceId, account, source, false, currency)
+      : resolveStatementAccountLegacy(workspaceId, account, source, false, currency);
+    if (resolved?.account && !sqliteHasAccount(workspaceId, resolved.account)) {
+      resolved = resolveStatementAccountLegacy(workspaceId, account, source, false, currency);
+    }
     if (resolved?.ambiguous) return [];
     if (resolved) {
       const { id, number } = resolved.account;
-      return storedImportCandidates(workspaceId, id, number, from, to).map(
-        ({ date, signedAmount: amount, description }) => ({ date, amount, description }),
-      );
+      return getDb()
+        .prepare(
+          `SELECT substr(date, 1, 10) AS date, charged_amount AS amount, description FROM transactions
+           WHERE workspace_id = ? AND (account_id = ? OR (account_id IS NULL AND account_number = ? AND provider = 'file'))
+             AND substr(date, 1, 10) BETWEEN date(?, '-1 day') AND date(?, '+1 day')`,
+        )
+        .all(workspaceId, id, number, from, to) as {
+        date: string;
+        amount: number;
+        description: string;
+      }[];
     }
   }
   return getDb()
@@ -195,7 +261,7 @@ export function storedForImport(
  * Inserts one imported statement as its own placeholder sync run (provider 'file'), so the
  * run id is the batch id: rules apply to it like a sync, and undo deletes exactly this batch.
  */
-export function insertFileImport(
+export async function insertFileImport(
   workspaceId: number,
   account: string,
   rows: {
@@ -210,7 +276,24 @@ export function insertFileImport(
   fileName: string | null = null,
   /** ISO code of the statement units; defaults to ILS for the legacy import path. */
   currency = "ILS",
-): { batchId: number; added: number } {
+): Promise<{ batchId: number; added: number }> {
+  let resolved = v3Database()
+    ? await resolveStatementAccountPg(workspaceId, account, source, true, currency)
+    : resolveStatementAccountLegacy(workspaceId, account, source, true, currency);
+  if (resolved?.account && !sqliteHasAccount(workspaceId, resolved.account)) {
+    resolved = resolveStatementAccountLegacy(workspaceId, account, source, true, currency);
+  }
+  const resolvedAccount = resolved?.ambiguous ? null : (resolved?.account ?? null);
+  const accountId = resolvedAccount?.id ?? null;
+  // A statement belongs to one account. A foreign-currency account stays foreign until the
+  // multi-currency layer converts it; labelling its units as shekels is never acceptable.
+  const accountCurrency = (currency || resolvedAccount?.currency || "ILS").toUpperCase();
+  const unlinkedProvider = resolvedAccount
+    ? legacyGetAccountByNumber(workspaceId, resolvedAccount.provider, resolvedAccount.number)
+        ?.id === accountId
+      ? resolvedAccount.provider
+      : null
+    : null;
   const db = getDb();
   return db.transaction(() => {
     const runId = Number(
@@ -220,18 +303,6 @@ export function insertFileImport(
         )
         .run(workspaceId, fileName).lastInsertRowid,
     );
-    const resolved = resolveStatementAccount(workspaceId, account, source, true, currency);
-    const resolvedAccount = resolved?.ambiguous ? null : (resolved?.account ?? null);
-    const accountId = resolvedAccount?.id ?? null;
-    // A statement belongs to one account. A foreign-currency account stays foreign until the
-    // multi-currency layer converts it; labelling its units as shekels is never acceptable.
-    const accountCurrency = (currency || resolvedAccount?.currency || "ILS").toUpperCase();
-    const unlinkedProvider =
-      resolvedAccount &&
-      getAccountByNumber(workspaceId, resolvedAccount.provider, resolvedAccount.number)?.id ===
-        accountId
-        ? resolvedAccount.provider
-        : null;
     const existingHashes = db.prepare(
       `SELECT COUNT(*) AS count
        FROM transactions

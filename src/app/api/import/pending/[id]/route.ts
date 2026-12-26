@@ -22,7 +22,7 @@ export const POST = handle(
     const pendingId = Number(id);
     if (!Number.isInteger(pendingId) || pendingId <= 0)
       throw new ApiError("invalid id", 400, "notFound");
-    if (!getPendingFile(workspaceId, pendingId))
+    if (!(await getPendingFile(workspaceId, pendingId)))
       throw new ApiError("Pending file not found", 404, "notFound");
     const body = await readBody<{ action?: Action; sheetName?: string; headerRow?: number }>(
       request,
@@ -33,11 +33,11 @@ export const POST = handle(
       return NextResponse.json({ ok: true, status: "ignored" });
     }
     if (action === "retry") {
-      retryPending(workspaceId, pendingId);
+      await retryPending(workspaceId, pendingId);
       return NextResponse.json({ ok: true, status: "pending" });
     }
     if (action === "finish") {
-      finishPending(workspaceId, pendingId);
+      await finishPending(workspaceId, pendingId);
       return NextResponse.json({ ok: true, status: "imported" });
     }
     const parsed = await parsePending(workspaceId, pendingId, {

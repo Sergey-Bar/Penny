@@ -1,7 +1,8 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { getAppSettings } from "@/server/db/queries/settings";
+import { listImportHouseholdMembers } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { previewImport } from "@/server/lib/import/preview";
 import {
   assertBodySize,
@@ -20,6 +21,8 @@ export const POST = handle("import/preview", async (request: Request) => {
   if (typeof body.accountId !== "number" || !Number.isInteger(body.accountId))
     throw new ApiError("account is required", 400, "accountMissing");
   const rows = coerceNormalizedRows(body.rows, { accountId: body.accountId });
-  const members = getAppSettings(workspaceId).household.members.map((m) => m.id);
-  return NextResponse.json(previewImport(workspaceId, body.accountId, rows, { members }));
+  const members = (await listImportHouseholdMembers(requireV3Database(), String(workspaceId))).map(
+    (m) => m.id,
+  );
+  return NextResponse.json(await previewImport(workspaceId, body.accountId, rows, { members }));
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -122,14 +123,14 @@ function Duplicates() {
   const locale = useLocale() as Locale;
   const act = useReconcile();
   const q = useQuery({ queryKey: ["reconcile", 14], queryFn: () => getReconcile(14) });
-  if (!q.data) return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
+  if (!q.data) return <LoadingRows label={t("loading")} />;
   if (!q.data.pairs.length) return <p className="text-sm text-muted-foreground">{t("noPairs")}</p>;
   return (
     <ul className="grid gap-3" aria-label={t("tab.duplicates")}>
       {q.data.pairs.map(({ a, b, keepId }) => {
         const dropId = keepId === a.id ? b.id : a.id;
         return (
-          <li key={`${a.id}-${b.id}`} className="grid gap-2 rounded-xl border border-border p-3">
+          <li key={`${a.id}-${b.id}`} className="grid gap-2 rounded-2xl bg-hover p-3">
             <RowLine r={a} keep={a.id === keepId} locale={locale} />
             <RowLine r={b} keep={b.id === keepId} locale={locale} />
             <div className="flex flex-wrap gap-2">
@@ -296,7 +297,7 @@ function Recurring() {
   return (
     <div className="grid gap-4">
       <form
-        className="grid gap-2 rounded-xl border border-border p-3"
+        className="grid gap-2 rounded-2xl bg-hover p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -384,7 +385,7 @@ function SeriesCard({
     }, fail);
   const money = (n: number) => formatCurrency(n, item.currency, locale);
   return (
-    <section className="grid gap-2 rounded-xl border border-border p-3" aria-label={item.name}>
+    <section className="grid gap-2 rounded-2xl bg-hover p-3" aria-label={item.name}>
       <div className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1 truncate font-semibold">{item.name}</h3>
         <span className="text-xs text-muted-foreground">{t(`cadences.${item.cadence}`)}</span>

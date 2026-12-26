@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { uiText } from "@/content/ui-text";
 import { CardShell } from "@/components/home/card-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +13,7 @@ import {
   householdRetirementIncome,
   nationalInsuranceSource,
 } from "@/lib/retirement-income";
-import { estimate161d, form161dSourceLine } from "@/lib/form-161d";
+import { estimate161d, FORM_161D_2026 } from "@/lib/form-161d";
 import { shekels } from "@/lib/money";
 
 export function RetirementPlanningCard({ holdings }: { holdings: PensionHolding[] }) {
@@ -75,7 +76,11 @@ export function RetirementPlanningCard({ holdings }: { holdings: PensionHolding[
           <ul className="divide-y divide-border/60">
             {income.members[0]?.sources.map((source) => (
               <li key={source.id} className="flex items-center justify-between gap-2 py-2">
-                <span className="min-w-0 truncate text-footnote">{source.label}</span>
+                <span className="min-w-0 truncate text-footnote">
+                  {source.kind === "national_insurance"
+                    ? t("nationalInsurancePension")
+                    : source.label}
+                </span>
                 <span className="tabular-nums">
                   {source.monthlyAmount == null ? t("notReported") : money(source.monthlyAmount)}
                 </span>
@@ -126,7 +131,17 @@ export function RetirementPlanningCard({ holdings }: { holdings: PensionHolding[
               <dd className="tabular-nums">{money(estimate.remainingBasket)}</dd>
             </div>
           </dl>
-          <p className="text-caption text-muted-foreground sm:col-span-2">{form161dSourceLine()}</p>
+          <p className="text-caption text-muted-foreground sm:col-span-2">
+            {uiText({ he: "טופס 161ד", en: "Form 161d" }, locale)} · {FORM_161D_2026.year} ·{" "}
+            <a
+              href={FORM_161D_2026.source}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              {uiText({ he: "מקור רשמי", en: "Official source" }, locale)}
+            </a>
+          </p>
         </div>
       </CardShell>
     </div>

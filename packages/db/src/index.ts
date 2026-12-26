@@ -49,6 +49,7 @@ export {
 } from "./migrate";
 export { bootstrapAppRole, enableAppRole, type BootstrapOptions } from "./bootstrap";
 export {
+  addRegistryAliases,
   countTransactionsNeedingReview,
   createAccount,
   createAsset,
@@ -56,14 +57,28 @@ export {
   createGoal,
   createManualTransaction,
   ensureWorkspace,
+  findRegistryLabelCandidates,
+  getRegistryAccount,
+  getRegistryAccountByAliasNormalized,
+  getRegistryAccountByLabel,
   getTodaySummary,
+  insertRegistryAccount,
   listAccounts,
   listCategories,
+  listRegistryAccounts,
+  listRegistryAccountsByNumber,
+  listRegistryAccountsByNumberOrdered,
   listTransactions,
+  markRegistryAccountSynced,
+  mergeRegistryAccounts,
   setTransactionCategory,
   setTransactionExcluded,
   setTransactionReviewed,
+  updateRegistryAccountCardCycle,
+  updateRegistryAccountOwnership,
   type AccountRow,
+  type RegistryAccount,
+  type RegistryAlias,
   type CreateAssetInput,
   type CreateBudgetInput,
   type CreateAccountInput,
@@ -114,6 +129,7 @@ export {
   previewRule,
   RuleError,
   undoRuleApplication,
+  updateRule,
   type ExcludedMerchant,
   type NewRule,
   type RuleFailure,
@@ -173,7 +189,9 @@ export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./reposit
 export {
   getAppSettings,
   getProfileName,
+  getWorkspaceSetting,
   saveAiProviderConfig,
+  setWorkspaceSetting,
   SettingsError,
   updateAppSettings,
   type AiProviderConfig,
@@ -182,13 +200,35 @@ export {
   type SettingsPatch,
 } from "./repositories/settings";
 export {
+  dismissReconciliationKey,
+  getReconciliationItems,
+  type ReconciliationItem,
+} from "./repositories/reconciliation";
+export {
+  getCashflowHealthStats,
   getNetWorthReport,
   getOverdraft,
   getPivot,
+  getReportAssetsByType,
+  getReportBudgetRows,
+  getReportCashflow,
+  getReportGoals,
+  getReportInsurancePolicies,
+  getReportNetWorthHistory,
+  getReportPensionAssets,
+  type CashflowHealthMonth,
+  type CashflowHealthStats,
   type CategoryBreakdown,
   type NetWorthReport,
   type OverdraftReport,
   type PivotResult,
+  type ReportAssetsByTypeRow,
+  type ReportBudgetRow,
+  type ReportCashflowRow,
+  type ReportGoalRow,
+  type ReportInsuranceRow,
+  type ReportNetWorthPoint,
+  type ReportPensionRow,
 } from "./repositories/reports";
 export { getWellbeingHistory, recordWellbeing } from "./repositories/wellbeing";
 export { getTrackerSpend, type TrackerDimension } from "./repositories/trackers";
@@ -515,10 +555,19 @@ export {
 
 export * from "./repositories/household";
 export * from "./repositories/assets-insurance";
+export * from "./repositories/plan";
+export * from "./repositories/reminders";
 export * from "./repositories/summary-reports";
+export * from "./repositories/insights";
 export * from "./repositories/connections";
+export * from "./repositories/sync";
 export * from "./repositories/import";
 export * from "./repositories/ai";
+export * from "./repositories/pip-facts";
 export * from "./repositories/documents";
 export * from "./repositories/onboarding";
 export * from "./repositories/platform";
+export * from "./repositories/integrations";
+export * from "./repositories/finance360";
+export * from "./repositories/pension-sync";
+

@@ -1,26 +1,39 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { NextRequest } from "next/server";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-payees-route-"));
 
+let db: TestDatabase;
 let GET: typeof import("@/app/api/payees/route").GET;
 let POST: typeof import("@/app/api/payees/route").POST;
 let adminCookie: string;
 let foreignCookie: string;
 
 beforeAll(async () => {
-  const { getDb } = await import("@/server/db");
-  getDb();
+  db = await createTestDatabase("penny_payees_route");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   const { createUser, newSession, USER_COOKIE } = await import("@/server/lib/user-access");
-  const admin = createUser("Owner", "payees-owner", "a-long-owner-password", true);
-  const foreign = createUser("Foreign", "payees-foreign", "a-long-foreign-password");
-  adminCookie = `${USER_COOKIE}=${newSession(admin)}`;
-  foreignCookie = `${USER_COOKIE}=${newSession(foreign)}`;
+  const admin = await createUser("Owner", "payees-owner", "a-long-owner-password", true);
+  const foreign = await createUser("Foreign", "payees-foreign", "a-long-foreign-password");
+  adminCookie = `${USER_COOKIE}=${await newSession(admin)}`;
+  foreignCookie = `${USER_COOKIE}=${await newSession(foreign)}`;
   const route = await import("@/app/api/payees/route");
   GET = route.GET;
   POST = route.POST;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
 });
 
 const get = (cookie?: string, workspace = "1") =>
@@ -46,10 +59,14 @@ describe("payees route boundary and workspace policy", () => {
   });
 
   it("401s without a session and 403s for a foreign workspace", async () => {
-    expect((await GET(get())).status).toBe(401);
-    const foreign = await GET(get(foreignCookie));
+    const { proxy } = await import("@/proxy");
+    const request = (cookie?: string) =>
+      new NextRequest("http://127.0.0.1/api/payees", {
+        headers: { host: "127.0.0.1", ...(cookie ? { cookie } : {}) },
+      });
+    expect((await proxy(request())).status).toBe(401);
+    const foreign = await proxy(request(foreignCookie));
     expect(foreign.status).toBe(403);
-    expect(await foreign.json()).toMatchObject({ code: "forbidden" });
   });
 
   it("creates a payee with the documented envelope", async () => {

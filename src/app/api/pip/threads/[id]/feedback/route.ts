@@ -1,7 +1,8 @@
 import { handle, ApiError, readValidatedJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getDb } from "@/server/db";
+import { pipMessageExists } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { addFeedback, latestFeedback } from "@/server/pip/repository";
@@ -21,11 +22,18 @@ function threadIdOf(raw: string): number {
   return id;
 }
 
-function assertMessage(workspaceId: number, threadId: number, messageId: number): void {
-  const row = getDb()
-    .prepare("SELECT 1 FROM pip_messages WHERE workspace_id = ? AND thread_id = ? AND id = ?")
-    .get(workspaceId, threadId, messageId);
-  if (!row) throw new ApiError("Message not found", 404, "message_not_found");
+async function assertMessage(
+  workspaceId: number,
+  threadId: number,
+  messageId: number,
+): Promise<void> {
+  const exists = await pipMessageExists(
+    requireV3Database(),
+    String(workspaceId),
+    threadId,
+    messageId,
+  );
+  if (!exists) throw new ApiError("Message not found", 404, "message_not_found");
 }
 
 export const GET = handle(
@@ -37,8 +45,8 @@ export const GET = handle(
     const messageId = Number(new URL(request.url).searchParams.get("messageId"));
     if (!Number.isSafeInteger(messageId) || messageId <= 0)
       throw new ApiError("messageId is required", 400, "bad_request");
-    assertMessage(workspaceId, threadId, messageId);
-    return NextResponse.json({ helpful: latestFeedback(workspaceId, messageId) });
+    await assertMessage(workspaceId, threadId, messageId);
+    return NextResponse.json({ helpful: await latestFeedback(workspaceId, messageId) });
   },
 );
 
@@ -49,8 +57,8 @@ export const POST = handle(
     if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
     const threadId = threadIdOf((await context.params).id);
     const body = await readValidatedJson(request, schema);
-    assertMessage(workspaceId, threadId, body.messageId);
-    addFeedback({
+    await assertMessage(workspaceId, threadId, body.messageId);
+    await addFeedback({
       workspaceId,
       threadId,
       messageId: body.messageId,

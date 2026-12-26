@@ -9,12 +9,7 @@ import React, {
 } from "react";
 import { AppState, Platform, type AppStateStatus } from "react-native";
 import type { CompanionSnapshot } from "@penny/contracts";
-import {
-  ApiFailure,
-  fetchSnapshot,
-  pairWithCore,
-  refreshWithCore,
-} from "./api/client";
+import { ApiFailure, fetchSnapshot, pairWithCore, refreshWithCore } from "./api/client";
 import { DEMO_SNAPSHOT } from "./demo";
 import { DEFAULT_LOCALE, type Locale } from "./i18n";
 import { authenticateLocally, canAuthenticateLocally } from "./security/app-lock";
@@ -27,18 +22,10 @@ import {
 } from "./security/keys";
 import {
   clearStoredPairing,
-  getOrCreateCacheKey,
   loadStoredPairing,
   saveStoredPairing,
   updateStoredRefreshToken,
 } from "./security/secure-store";
-import {
-  clearCachedSnapshot,
-  closeEncryptedCache,
-  openEncryptedCache,
-  readCachedSnapshot,
-  writeCachedSnapshot,
-} from "./security/sqlcipher";
 import {
   INITIAL_SNAPSHOT_STATE,
   shouldPoll,
@@ -157,20 +144,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             refreshToken: stored.refreshToken,
           };
           setPaired(true);
-          const cacheKey = await getOrCreateCacheKey();
-          const db = openEncryptedCache(cacheKey);
-          void db;
-          const cached = readCachedSnapshot();
-          if (cached) {
-            setSnapshotState((state) =>
-              snapshotReducer(state, {
-                type: "success",
-                at: cached.savedAt,
-                snapshot: cached.snapshot,
-                etag: cached.etag,
-              }),
-            );
-          }
           const canLock = await canAuthenticateLocally();
           if (canLock) setLocked(true);
         }
@@ -266,9 +239,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             etag: result.etag,
           }),
         );
-        const cacheKey = await getOrCreateCacheKey();
-        openEncryptedCache(cacheKey);
-        writeCachedSnapshot(result.snapshot, result.etag, now);
       }
       setRevokeNotice(false);
     } catch (error) {
@@ -279,8 +249,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           activeRef.current = null;
           setPaired(false);
           clearAccessTokenInMemory();
-          clearCachedSnapshot();
-          closeEncryptedCache();
           setRevokeNotice(true);
           setSnapshotState(INITIAL_SNAPSHOT_STATE);
           return;
@@ -338,7 +306,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             const next =
               current.phase === "ready" && current.failure === null
                 ? 10_000
-                : current.nextDelayMs ?? 10_000;
+                : (current.nextDelayMs ?? 10_000);
             schedule(next);
             return current;
           });
@@ -356,9 +324,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const result = await authenticateLocally("Déverrouiller Penny");
     if (result.unlocked) {
       setLocked(false);
-      setSnapshotState((state) =>
-        snapshotReducer(state, { type: "foreground", at: Date.now() }),
-      );
+      setSnapshotState((state) => snapshotReducer(state, { type: "foreground", at: Date.now() }));
     }
   }, []);
 
@@ -439,8 +405,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     await clearStoredPairing();
     activeRef.current = null;
     clearSensitive();
-    clearCachedSnapshot();
-    closeEncryptedCache();
     setPaired(false);
     setLocked(false);
     setRevokeNotice(false);

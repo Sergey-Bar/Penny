@@ -1,18 +1,40 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { IMPORT_LIMITS } from "@/lib/import/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
 // L1: the drop folder. A half-downloaded statement must wait for a stable second scan, a finished
 // file must move without overwriting, and a subfolder name must map back to an account.
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-folder-"));
 
+let pg: TestDatabase;
 let folder: typeof import("@/server/lib/folder-import");
+let setImportGlobalSetting: typeof import("@penny/db").setImportGlobalSetting;
 
 beforeAll(async () => {
-  await import("@/server/db").then(({ getDb }) => getDb());
+  pg = await createTestDatabase("penny_folder_extra");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Default', 'default') ON CONFLICT DO NOTHING",
+  );
   folder = await import("@/server/lib/folder-import");
+  ({ setImportGlobalSetting } = await import("@penny/db"));
+});
+
+afterEach(() => {
+  if (globalThis.__folderImportTimer) clearInterval(globalThis.__folderImportTimer);
+  globalThis.__folderImportTimer = undefined;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("importable names", () => {
@@ -109,26 +131,25 @@ describe("folder names", () => {
 });
 
 describe("config", () => {
-  it("starts enabled on the data folder with a clamped interval", () => {
-    const config = folder.getFolderImportConfig();
+  it("starts enabled on the data folder with a clamped interval", async () => {
+    const config = await folder.getFolderImportConfig();
     expect(config.enabled).toBe(true);
     expect(config.dir).toContain("import");
     expect(config.minutes).toBe(5);
   });
 
-  it("stores a validated folder, clamps minutes and resets at restore", () => {
+  it("stores a validated folder, clamps minutes and resets at restore", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-config-"));
-    const updated = folder.updateFolderImportConfig({ dir, minutes: 999, account: "  " });
+    const updated = await folder.updateFolderImportConfig({ dir, minutes: 999, account: "  " });
     expect(updated.dir).toBe(path.resolve(dir));
     expect(updated.minutes).toBe(60);
 
-    const reset = folder.resetFolderImportDir();
+    const reset = await folder.resetFolderImportDir();
     expect(reset.dir).toContain("import");
   });
 
   it("survives an unreadable stored value", async () => {
-    const { setGlobalSetting } = await import("@/server/db/queries/settings");
-    setGlobalSetting("folder_import", "{not json");
-    expect(folder.getFolderImportConfig().enabled).toBe(true);
+    await setImportGlobalSetting(pg.owner, "1", "folder_import", "{not json");
+    expect((await folder.getFolderImportConfig()).enabled).toBe(true);
   });
 });

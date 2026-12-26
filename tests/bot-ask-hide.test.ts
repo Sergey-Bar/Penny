@@ -11,7 +11,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/pip/planner", () => ({ planTools: mocks.planTools }));
 vi.mock("@/server/pip/tools", () => ({ runTool: mocks.runTool }));
-vi.mock("@/server/pip/facts", () => ({ categoriesFact: mocks.categoriesFact }));
+vi.mock("@/server/pip/facts", () => ({
+  categoriesFact: mocks.categoriesFact,
+  currentBudgetPeriod: () => undefined,
+  previousBudgetPeriod: () => undefined,
+}));
 vi.mock("@/server/db/queries/settings", () => ({
   getGlobalSetting: (key: string) => mocks.settings.get(key) ?? null,
   setGlobalSetting: vi.fn(),
