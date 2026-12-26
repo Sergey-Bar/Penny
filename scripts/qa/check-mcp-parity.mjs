@@ -4,7 +4,7 @@
  *
  * The code exposes five draft tools behind the opt-in mcp_write flag (off by default). Public
  * copy used to say "read-only, no tool writes", which contradicted the app. This gate pins:
- *   - the five draft tool names in the server, the MCP server script and both migrations;
+ *   - the five draft tool names in the server, the MCP server script and the PostgreSQL migrations;
  *   - the proxy allow-list for drafts;
  *   - the docs, settings copy and current site content describing reads by default, opt-in drafts,
  *     approval in the Inbox, and no delete / money movement / settings / credentials;
@@ -48,10 +48,6 @@ if (JSON.stringify(serverTools) !== JSON.stringify(expected))
   fail(`src/server/lib/mcp-write.ts MCP_WRITE_TOOLS is ${JSON.stringify(serverTools)}`);
 if (JSON.stringify(scriptTools) !== JSON.stringify(serverTools))
   fail(`scripts/mcp.mjs WRITE_TOOL_NAMES (${scriptTools.length}) differs from the server list`);
-
-const sqliteMigration = read("src/server/db/migrations/125_mcp_drafts.sql");
-for (const tool of expected)
-  if (!sqliteMigration.includes(`'${tool}'`)) fail(`125_mcp_drafts.sql misses ${tool}`);
 
 const pgBaseline = "packages/db/migrations-postgres/0001_baseline.sql";
 const pgRls = "packages/db/migrations-postgres/0003_rls.sql";
@@ -146,5 +142,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `check:mcp-parity: 5 draft tools match across server, script, migrations and ${pages.length} public surfaces.`,
+  `check:mcp-parity: 5 draft tools match across server, script, PostgreSQL migrations and ${pages.length} public surfaces.`,
 );

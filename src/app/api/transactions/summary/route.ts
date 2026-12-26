@@ -1,12 +1,14 @@
+import { getTransactionsSummary } from "@penny/db";
 import { handle } from "@/server/lib/api-error";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
-import { getTransactionsSummary } from "@/server/db/queries/transactions";
 import { safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 
 export const GET = handle("transactions/summary", async (request: Request) => {
-  const workspaceId = getWorkspaceIdFromRequest(request);
+  const client = requireV3Database();
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
   const { searchParams } = new URL(request.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
@@ -24,7 +26,7 @@ export const GET = handle("transactions/summary", async (request: Request) => {
     .filter((n): n is number => n !== null);
 
   return NextResponse.json(
-    getTransactionsSummary(workspaceId, from, to, {
+    await getTransactionsSummary(client, workspaceId, from, to, {
       credentialIds: credentialIds.length > 0 ? credentialIds : undefined,
     }),
   );

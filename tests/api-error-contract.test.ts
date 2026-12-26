@@ -40,12 +40,10 @@ describe("errorResponse PostgreSQL SQLSTATE coverage", () => {
     });
   }
 
-  it("does not map SQLite codes on the v3 surface but keeps them for legacy routes", async () => {
+  it("does not map retired local database codes", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(errorResponse("v3/test", pgError("SQLITE_BUSY")).status).toBe(500);
-    const legacy = errorResponse("legacy/test", pgError("SQLITE_BUSY_SNAPSHOT"));
-    expect(legacy.status).toBe(503);
-    expect(await legacy.json()).toMatchObject({ code: "db_busy" });
+    expect(errorResponse("legacy/test", pgError("SQLITE_BUSY_SNAPSHOT")).status).toBe(500);
   });
 });
 

@@ -275,7 +275,10 @@ const LANGS = {
       flowTitle: "איך זה עובד",
       flow: [
         ["מביאים נתונים", "מהבנק, מהכרטיס, מקובץ, מדוח פנסיה או בהקלדה."],
-        ["נשמרים במחשב", "הסיסמאות מוצפנות, ואפשר להפעיל גיבוי מוצפן אוטומטי."],
+        [
+          "אחסון PostgreSQL",
+          "מסד PostgreSQL 17 אחד (מוטמע או מופע עצמאי), עם גיבוי מוצפן לפני שינוי.",
+        ],
         ["מסתדרים לבד", "כל תנועה מקבלת קטגוריה, והתקציב והתחזית מתעדכנים."],
         ["רואים ומחליטים", "מסך אחד עם המצב היום, מה שבדרך ומה דורש טיפול."],
       ],
@@ -604,8 +607,8 @@ const LANGS = {
       flow: [
         ["Bring in your data", "From a bank, a card, a file, a pension report or by typing."],
         [
-          "It is stored on your computer",
-          "Passwords are encrypted, and you can turn on automatic encrypted backup.",
+          "PostgreSQL storage",
+          "One PostgreSQL 17 database (embedded or self-hosted), with encrypted backups before a change.",
         ],
         [
           "It sorts itself",

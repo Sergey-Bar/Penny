@@ -10,13 +10,13 @@ import { israelToday } from "@penny/core/dates";
 import { closeV3Databases } from "@/server/v3/db";
 import {
   createPgClient,
-  etlAll,
   getTrackerSpend,
   getWellbeingHistory,
   recordWellbeing,
   runPostgresMigrations,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;

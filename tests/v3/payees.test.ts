@@ -12,7 +12,6 @@ import {
   backfillPayees,
   createPayee,
   createPgClient,
-  etlAll,
   listPayees,
   mergePayees,
   payeeReport,
@@ -20,6 +19,7 @@ import {
   runPostgresMigrations,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { closeV3Databases } from "@/server/v3/db";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 

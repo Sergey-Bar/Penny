@@ -2,14 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
 
 /**
  * v3.0 inventory: the frozen v2.2 schema, the API surface and the screen surface.
  *
- * The plan freezes SQLite at v2.2.0 and derives the Postgres baseline from it. This script replays
- * every SQL migration into an in-memory SQLite database, reads sqlite_master and PRAGMA metadata,
- * and records the TypeScript route surface next to it. It never opens the live data directory.
+ * The plan freezes SQLite at v2.2.0 and derives the Postgres baseline from it. This script reads
+ * the reviewed frozen schema manifest, and records the TypeScript route surface next to it. It
+ * never opens the live data directory.
  *
  * Usage:
  *   node scripts/v3/inventory.mjs            write docs/v3/inventory.md and qa/reports/v3-inventory.json
@@ -17,6 +16,7 @@ import Database from "better-sqlite3";
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const MANIFEST_DIR = path.join(ROOT, "packages", "db", "schema");
 const AS_OF = "2026-12-13";
 const MIGRATIONS_DIR = path.join(ROOT, "src", "server", "db", "migrations");
 const API_DIR = path.join(ROOT, "src", "app", "api");
@@ -53,59 +53,29 @@ function readMigrations() {
 }
 
 function readSchema() {
-  const db = new Database(":memory:");
-  db.pragma("foreign_keys = ON");
   const migrations = readMigrations();
-  for (const file of migrations) {
-    const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8").replace(/\r\n/g, "\n");
-    db.exec(sql);
-  }
+  const manifestName = fs
+    .readdirSync(MANIFEST_DIR)
+    .find((file) => file.endsWith("-manifest.json"));
+  if (!manifestName) throw new Error("frozen schema manifest not found");
+  const manifest = JSON.parse(fs.readFileSync(path.join(MANIFEST_DIR, manifestName), "utf8"));
 
-  const objects = db
-    .prepare(
-      `SELECT type, name, tbl_name, sql
-         FROM sqlite_master
-        WHERE type IN ('table', 'view', 'trigger', 'index')
-          AND name NOT LIKE 'sqlite_%'
-        ORDER BY type, name`,
-    )
-    .all();
-
-  const columns = db.prepare("SELECT name FROM pragma_table_info(?) ORDER BY cid");
-  const foreignKeys = db.prepare("SELECT * FROM pragma_foreign_key_list(?)");
-  const indexQuery = db.prepare("SELECT name FROM pragma_index_list(?)");
-
-  const tables = objects
-    .filter((row) => row.type === "table")
-    .map((row) => {
-      const cols = columns.all(row.name).map((col) => col.name);
-      const fks = foreignKeys.all(row.name).map((fk) => ({
+  const tables = manifest.tables
+    .map((table) => ({
+      name: table.name,
+      columns: table.columns.filter((column) => !column.generated).map((column) => column.name),
+      foreignKeys: table.foreignKeys.map((fk) => ({
         from: fk.from,
         table: fk.table,
         to: fk.to,
-      }));
-      let indexNames = [];
-      try {
-        indexNames = indexQuery
-          .all(row.name)
-          .map((index) => index.name)
-          .filter(Boolean);
-      } catch {
-        indexNames = [];
-      }
-      return {
-        name: row.name,
-        columns: cols,
-        foreignKeys: fks,
-        indexes: [...new Set(indexNames)].sort(),
-      };
-    });
+      })),
+      indexes: [...new Set(table.indexes.map((index) => index.name).filter(Boolean))].sort(),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-  const views = objects.filter((row) => row.type === "view").map((row) => row.name);
-  const triggers = objects.filter((row) => row.type === "trigger").map((row) => row.name);
-  const indexes = objects.filter((row) => row.type === "index").map((row) => row.name);
-
-  db.close();
+  const views = [...(manifest.views ?? [])];
+  const triggers = [...(manifest.triggers ?? [])];
+  const indexes = [...new Set((manifest.indexes ?? []).map((index) => index.name))].sort();
   return { migrations, tables, views, triggers, indexes };
 }
 
@@ -174,7 +144,7 @@ function buildReport() {
   return {
     asOf: AS_OF,
     source:
-      "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
+      "reviews frozen schema manifest; src/app routes; src/lib/navigation.ts",
     migrations: schema.migrations.length,
     migrationNames: schema.migrations,
     schema: {

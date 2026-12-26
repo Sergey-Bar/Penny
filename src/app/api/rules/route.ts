@@ -1,27 +1,32 @@
-import { handle, domainMessage } from "@/server/lib/api-error";
+import { applyRuleToPastWithUndo, createRule, listRules } from "@penny/db";
+import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { applyRuleToPastWithUndo, createRule, listRules } from "@/server/db/queries/rules";
 import { parseRuleBody } from "@/server/rules/parse";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
+import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle("rules", async (request: Request) => {
-  return NextResponse.json(listRules(getWorkspaceIdFromRequest(request)));
+  const client = requireV3Database();
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
+  return NextResponse.json(await listRules(client, workspaceId));
 });
 
 export const POST = handle("rules", async (request: Request) => {
-  const workspaceId = getWorkspaceIdFromRequest(request);
+  const client = requireV3Database();
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const rule = parseRuleBody(body);
   if (!rule || (body?.applyToPast != null && typeof body.applyToPast !== "boolean")) {
-    return NextResponse.json({ error: "Invalid rule" }, { status: 400 });
+    throw new ApiError("Invalid rule", 400, "bad_request");
   }
   try {
-    const id = createRule(workspaceId, rule);
+    const id = await createRule(client, workspaceId, rule);
     const applied =
       body?.applyToPast === true
-        ? applyRuleToPastWithUndo(workspaceId, rule)
+        ? await applyRuleToPastWithUndo(client, workspaceId, rule)
         : { applied: 0, undoToken: null };
     return NextResponse.json(
       {
@@ -32,9 +37,9 @@ export const POST = handle("rules", async (request: Request) => {
       },
       { status: 201 },
     );
-  } catch (err) {
-    const error = domainMessage(err);
-    if (error == null) throw err;
-    return NextResponse.json({ error }, { status: 400 });
+  } catch (error) {
+    if (isNamedDomainError(error, "RuleError"))
+      throw new ApiError(error.message, error.code === "undo-expired" ? 409 : 400, error.code);
+    throw error;
   }
 });

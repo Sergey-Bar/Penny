@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-25",
-  "baselineFiles": 170,
+  "updated": "2026-12-26",
+  "baselineFiles": 161,
   "domains": {
     "recap": {
       "order": 1,
@@ -53,14 +53,7 @@
         "src/app/v3/rules/page.tsx",
         "packages/db/src/repositories/rules.ts"
       ],
-      "files": [
-        "src/app/api/excluded-merchants/[id]/route.ts",
-        "src/app/api/excluded-merchants/route.ts",
-        "src/app/api/rules/[id]/route.ts",
-        "src/app/api/rules/preview/route.ts",
-        "src/app/api/rules/route.ts",
-        "src/app/api/rules/undo/route.ts"
-      ]
+      "files": []
     },
     "categories": {
       "order": 4,
@@ -134,9 +127,7 @@
         "src/lib/api/v3-currencies.ts",
         "packages/db/src/repositories/currencies.ts"
       ],
-      "files": [
-        "src/app/api/currencies/route.ts"
-      ]
+      "files": []
     },
     "setup-onboarding": {
       "order": 10,
@@ -247,10 +238,7 @@
         "src/lib/api/v3-transaction-summary.ts",
         "packages/db/src/repositories/transaction-summary.ts"
       ],
-      "files": [
-        "src/app/api/transactions/merchants/route.ts",
-        "src/app/api/transactions/summary/route.ts"
-      ]
+      "files": []
     },
     "connections": {
       "order": 15,

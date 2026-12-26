@@ -24,18 +24,16 @@ import {
   listCategories,
   listPushSubscriptions,
   listTransactions,
-  etlAll,
   revokeDeviceToken,
   savePushSubscription,
   MAX_PUSH_SUBSCRIPTIONS,
-  targetTables,
   runPostgresMigrations,
   setTransactionCategory,
   setTransactionExcluded,
-  startMigrationRun,
-  verifyAll,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll, targetTables, startMigrationRun } from "../../tools/legacy-sqlite-import/etl";
+import { verifyAll } from "../../tools/legacy-sqlite-import/verify";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 import { buildSqliteFixture } from "./fixture";
 

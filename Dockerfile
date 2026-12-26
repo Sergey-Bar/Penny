@@ -20,7 +20,7 @@ COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
 COPY packages/design/package.json packages/design/
 COPY packages/offline-client/package.json packages/offline-client/
-# No dependency install scripts: better-sqlite3 and sharp ship prebuilt binaries, and Chromium comes from Debian.
+# No dependency install scripts: sharp ships a prebuilt binary, and Chromium comes from Debian.
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 # The reviewed allowlist and npm registry signatures must match before tests or a runtime image.

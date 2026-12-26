@@ -1,7 +1,7 @@
 import DatabaseCtor from "better-sqlite3";
 import type Database from "better-sqlite3";
-import type { SqlClient, SqlValue } from "../client";
-import { israelWallTimeToIso } from "./time";
+import type { SqlClient, SqlValue } from "../../packages/db/src/client";
+import { israelWallTimeToIso } from "../../packages/db/src/etl/time";
 
 export interface TargetColumn {
   name: string;

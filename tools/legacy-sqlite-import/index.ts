@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import path from "node:path";
-import { UpgradeRunner } from "../../packages/db/src/upgrade/runner";
+import { UpgradeRunner } from "./runner";
 import { LEGACY_IMPORT_USAGE, parseLegacyImportArgs } from "./args";
 
 async function main(): Promise<void> {

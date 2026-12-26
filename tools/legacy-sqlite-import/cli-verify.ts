@@ -1,5 +1,7 @@
 #!/usr/bin/env tsx
-import { createPgClient, openSqlite, verifyAll } from "../index";
+import { createPgClient } from "../../packages/db/src/client";
+import { openSqlite } from "./etl";
+import { verifyAll } from "./verify";
 
 async function main(): Promise<void> {
   const source = process.argv[2] ?? process.env.PENNY_SQLITE_PATH;

@@ -9,7 +9,6 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-pla
 import {
   createPgClient,
   deletePlannedItem,
-  etlAll,
   getPlannedPayload,
   linkPlannedItem,
   listHouseholdMembers,
@@ -23,6 +22,7 @@ import {
   type PlannedInput,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 const TODAY = "2026-02-20";

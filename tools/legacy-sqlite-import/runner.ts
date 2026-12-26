@@ -2,11 +2,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
-import type { SqlClient } from "../client";
-import { createPgClient } from "../client";
-import { etlAll } from "../etl/sqlite";
-import { verifyAll } from "../etl/verify";
-import { runPostgresMigrations } from "../migrate";
+import type { SqlClient } from "../../packages/db/src/client";
+import { createPgClient } from "../../packages/db/src/client";
+import { etlAll } from "./etl";
+import { verifyAll } from "./verify";
+import { runPostgresMigrations } from "../../packages/db/src/migrate";
 import {
   createInitialState,
   reduce,
@@ -14,7 +14,7 @@ import {
   type UpgradeError,
   type UpgradeEvent,
   type UpgradeState,
-} from "./state";
+} from "../../packages/db/src/upgrade/state";
 
 export interface UpgradeHooks {
   stopWriters?: () => Promise<void>;

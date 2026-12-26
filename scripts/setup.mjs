@@ -90,12 +90,27 @@ function preflight() {
     );
   }
 
-  const sqliteBinding = path.join(REPO_ROOT, "node_modules", "better-sqlite3");
-  if (!fs.existsSync(sqliteBinding)) {
+  const pgBinary = process.platform === "win32" ? "initdb.exe" : "initdb";
+  const postgresBins = [
+    path.join(REPO_ROOT, "desktop", "postgres", "bin", pgBinary),
+    path.join(
+      REPO_ROOT,
+      "desktop",
+      "postgres",
+      `${process.platform}-${process.arch}`,
+      "bin",
+      pgBinary,
+    ),
+  ];
+  if (
+    !process.env.PENNY_DATABASE_URL &&
+    !process.env.PENNY_DATABASE_APP_URL &&
+    !postgresBins.some((candidate) => fs.existsSync(candidate))
+  ) {
     fail(
-      "better-sqlite3 is missing. Reinstall dependencies before setup:\n" +
-        "  npm ci\n" +
-        "A prebuilt binding is used on supported platforms; a compiler is only needed if none matches.",
+      "PostgreSQL is required. Set PENNY_DATABASE_URL or fetch the embedded server first:\n" +
+        "  node scripts/fetch-postgres.mjs\n" +
+        "Then re-run `npm run setup`.",
     );
   }
 
