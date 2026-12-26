@@ -292,7 +292,6 @@ export {
   type SyncPullResult,
 } from "./sync/service";
 export { startSyncApi, type SyncApi, type SyncApiOptions } from "./sync/server";
-export { UpgradeRunner, type UpgradeHooks, type UpgradeRunnerOptions } from "./upgrade/runner";
 export {
   createToken as createUpgradeToken,
   startUpgradeService,
@@ -314,32 +313,6 @@ export {
   type UpgradeState,
   type UpgradeStatus,
 } from "./upgrade/state";
-export {
-  checkpointTable,
-  etlAll,
-  etlTable,
-  finishMigrationRun,
-  foreignKeyOrder,
-  openSqlite,
-  resetSequences,
-  startMigrationRun,
-  targetTables,
-  type EtlOptions,
-  type EtlReport,
-  type EtlTableOptions,
-  type TableEtlResult,
-  type TargetColumn,
-  type TargetTable,
-} from "./etl/sqlite";
-export {
-  canonicalValue,
-  checksumTable,
-  verifyAll,
-  verifyCounts,
-  type TableChecksum,
-  type TableCount,
-  type VerificationReport,
-} from "./etl/verify";
 
 export {
   actorKeyOf,
@@ -570,4 +543,3 @@ export * from "./repositories/platform";
 export * from "./repositories/integrations";
 export * from "./repositories/finance360";
 export * from "./repositories/pension-sync";
-

@@ -10,7 +10,6 @@ import {
   createCategory,
   createPgClient,
   deleteCategory,
-  etlAll,
   listCategoriesV3,
   runPostgresMigrations,
   setBudgetModesBulk,
@@ -19,6 +18,7 @@ import {
   type SqlClient,
   type UpdateCategoryInput,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;

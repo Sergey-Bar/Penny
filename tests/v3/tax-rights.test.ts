@@ -10,7 +10,6 @@ import {
   createPgClient,
   createTaxDividend,
   createTaxLot,
-  etlAll,
   getBusinessProfile,
   getBusinessReport,
   isBusinessModeOn,
@@ -24,6 +23,7 @@ import {
   taxSummary,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;

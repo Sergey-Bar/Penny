@@ -12,7 +12,6 @@ import {
   createRule,
   deleteExcludedMerchant,
   deleteRule,
-  etlAll,
   listExcludedMerchants,
   listRules,
   previewRule,
@@ -21,6 +20,7 @@ import {
   undoRuleApplication,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import type { NewRule } from "../../packages/db/src";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 

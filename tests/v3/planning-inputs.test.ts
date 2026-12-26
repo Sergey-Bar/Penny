@@ -8,13 +8,13 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-pla
 
 import {
   createPgClient,
-  etlAll,
   getPlanningInputs,
   runPostgresMigrations,
   sanitizeOverrides,
   savePlanningOverrides,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;

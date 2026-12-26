@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 import path from "node:path";
-import { UpgradeRunner } from "../upgrade/runner";
-import { createToken, startUpgradeService } from "../upgrade/server";
+import { UpgradeRunner } from "./runner";
+import { createToken, startUpgradeService } from "../../packages/db/src/upgrade/server";
 
 async function main(): Promise<void> {
   const sourcePath = process.env.PENNY_SQLITE_PATH;
