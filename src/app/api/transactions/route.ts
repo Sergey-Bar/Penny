@@ -12,11 +12,12 @@ import { TRANSACTION_SORT_FIELDS } from "@/lib/transaction-sort";
 
 const KINDS: TransactionKindFilter[] = ["expense", "income", "transfer", "all"];
 
-/** A query value that must be a whole number; anything else is treated as "not provided" (never trusted as SQL). */
-function intParam(raw: string | null): number | undefined {
-  if (raw === null || raw.trim() === "") return undefined;
-  const n = Number(raw);
-  return Number.isFinite(n) ? Math.trunc(n) : undefined;
+/** Zero = uncategorized, positive = a category id. Only canonical decimal values are accepted. */
+function categoryParam(raw: string): number | null {
+  const value = raw.trim();
+  if (!/^(?:0|[1-9]\d*)$/.test(value)) return null;
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : null;
 }
 
 export const GET = handle("transactions", async (request: Request) => {
@@ -35,6 +36,18 @@ export const GET = handle("transactions", async (request: Request) => {
   if ((from !== undefined && !isISODate(from)) || (to !== undefined && !isISODate(to))) {
     return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
   }
+  const categoryRaw = searchParams.get("category");
+  let category: number | undefined;
+  if (categoryRaw !== null) {
+    const parsed = categoryParam(categoryRaw);
+    if (parsed === null) {
+      return NextResponse.json(
+        { error: "category must be a non-negative integer" },
+        { status: 400 },
+      );
+    }
+    category = parsed;
+  }
 
   // Support multi-id filter ("?categoryIds=1&categoryIds=2") for parent
   // category drilldowns (parent expands to its children client-side).
@@ -52,7 +65,7 @@ export const GET = handle("transactions", async (request: Request) => {
     from,
     to,
     search: searchParams.get("search") ?? undefined,
-    category: searchParams.has("category") ? intParam(searchParams.get("category")) : undefined,
+    category,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
     sort: list.sort,
     order: list.order,
