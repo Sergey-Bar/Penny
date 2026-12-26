@@ -1,6 +1,6 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { roundCents } from "@/lib/money";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { israelDay } from "@/server/lib/date-utils";
@@ -77,7 +77,7 @@ export function insertTransactionsSync(
   const occurrenceCounts = new Map<string, number>();
   const usedTwinIds = new Set<number>();
   const accountIds = new Map<string, number | null>();
-  const sqliteAccountStmt = db.prepare(
+  const accountStmt = db.prepare(
     "SELECT 1 FROM accounts WHERE workspace_id = ? AND id = ? AND provider = ? AND number = ? LIMIT 1",
   );
   const accountIdFor = (accountNumber: string): number | null => {
@@ -86,7 +86,7 @@ export function insertTransactionsSync(
       const pgId = preResolved.get(accountNumber) ?? null;
       if (
         pgId != null &&
-        sqliteAccountStmt.get(workspaceId, pgId, provider, accountNumber) !== undefined
+        accountStmt.get(workspaceId, pgId, provider, accountNumber) !== undefined
       ) {
         accountIds.set(accountNumber, pgId);
         return pgId;
@@ -405,7 +405,7 @@ export function deleteSettleEntry(workspaceId: number, id: number): boolean {
 export function softDeleteTransaction(
   workspaceId: number,
   id: number,
-  db: Database.Database = getDb(),
+  db: LegacyDatabase = getDb(),
 ): boolean {
   return (
     db
@@ -419,7 +419,7 @@ export function softDeleteTransaction(
 export function restoreTransaction(
   workspaceId: number,
   id: number,
-  db: Database.Database = getDb(),
+  db: LegacyDatabase = getDb(),
 ): boolean {
   return (
     db
@@ -434,7 +434,7 @@ export function restoreTransaction(
 export function purgeDeletedTransactions(
   workspaceId: number,
   days = 30,
-  db: Database.Database = getDb(),
+  db: LegacyDatabase = getDb(),
 ): number {
   const horizon = `-${Math.max(1, Math.trunc(days))} days`;
   const removed = db.transaction(() => {

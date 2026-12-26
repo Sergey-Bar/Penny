@@ -1,6 +1,6 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { normalizeMerchantV1, normalizeMerchantV2 } from "@/lib/merchant-normalize";
 import { roundCents } from "@/lib/money";
 
@@ -49,7 +49,7 @@ interface ColumnInfo {
   name: string;
 }
 
-function tableColumns(db: Database.Database, table: string): Set<string> {
+function tableColumns(db: LegacyDatabase, table: string): Set<string> {
   try {
     return new Set((db.pragma(`table_info(${table})`) as ColumnInfo[]).map((c) => c.name));
   } catch {
@@ -57,7 +57,7 @@ function tableColumns(db: Database.Database, table: string): Set<string> {
   }
 }
 
-function tableHasColumn(db: Database.Database, table: string, column: string): boolean {
+function tableHasColumn(db: LegacyDatabase, table: string, column: string): boolean {
   return tableColumns(db, table).has(column);
 }
 
@@ -69,7 +69,7 @@ interface CanonicalizeReport {
  * Rewrites only rounding-level drift (< half an agora) and records every row it touched.
  * Larger differences are left alone for integrity.check to surface as a suggestion.
  */
-function canonicalizeMoney(db: Database.Database): CanonicalizeReport {
+function canonicalizeMoney(db: LegacyDatabase): CanonicalizeReport {
   let rewritten = 0;
   const audit = db.prepare(
     `INSERT INTO audit_log
@@ -130,7 +130,7 @@ function keyFor(value: string): string {
  * Backfills `transactions.merchant_key` and folds learned keys into V2. Collisions keep the row
  * with the highest hit count (then the newest), and every merge is audited.
  */
-function backfillMerchantKeys(db: Database.Database): { transactions: number; merged: number } {
+function backfillMerchantKeys(db: LegacyDatabase): { transactions: number; merged: number } {
   if (!tableHasColumn(db, "transactions", "merchant_key")) return { transactions: 0, merged: 0 };
 
   let transactions = 0;
@@ -254,7 +254,7 @@ function backfillMerchantKeys(db: Database.Database): { transactions: number; me
 }
 
 /** Marks historical sync runs as fully post-processed (the inline path already ran). */
-function backfillSyncPostProcessing(db: Database.Database): void {
+function backfillSyncPostProcessing(db: LegacyDatabase): void {
   if (!tableHasColumn(db, "sync_runs", "post_processing_status")) return;
   db.exec(`
     UPDATE sync_runs
@@ -267,7 +267,7 @@ function backfillSyncPostProcessing(db: Database.Database): void {
   `);
 }
 
-export function applyBackendV2(db: Database.Database): void {
+export function applyBackendV2(db: LegacyDatabase): void {
   canonicalizeMoney(db);
   backfillMerchantKeys(db);
   backfillSyncPostProcessing(db);

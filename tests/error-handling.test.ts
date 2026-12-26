@@ -23,17 +23,16 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("errorResponse maps known failures", () => {
   const cases: [unknown, number, string | undefined][] = [
-    [coded("SQLITE_FULL", "database or disk is full"), 507, "disk_full"],
-    [coded("SQLITE_BUSY"), 503, "db_busy"],
-    [coded("SQLITE_BUSY_SNAPSHOT"), 503, "db_busy"],
-    [coded("SQLITE_LOCKED"), 503, "db_busy"],
-    [coded("SQLITE_CORRUPT"), 500, "db_corrupt"],
-    [coded("SQLITE_NOTADB"), 500, "db_corrupt"],
-    [coded("SQLITE_READONLY"), 500, "db_unavailable"],
-    [coded("SQLITE_CANTOPEN"), 500, "db_unavailable"],
+    [coded("53100", "database or disk is full"), 507, "disk_full"],
+    [coded("40P01"), 503, "db_busy"],
+    [coded("40001"), 503, "db_busy"],
+    [coded("55P03"), 503, "db_busy"],
+    [coded("57014"), 503, "db_timeout"],
+    [coded("08006"), 503, "db_unavailable"],
+    [coded("53300"), 503, "db_unavailable"],
     [named("AppLockedError"), 401, "locked"],
     [named("SyncBusyError", "A sync is already running."), 409, "sync-running"],
-    [coded("SQLITE_CONSTRAINT_UNIQUE"), 500, undefined],
+    [coded("SQLITE_BUSY"), 500, undefined],
     [coded("ENOENT"), 500, undefined],
   ];
   for (const [error, status, code] of cases) {
@@ -59,7 +58,7 @@ describe("errorResponse maps known failures", () => {
       "paydayDay must be a number 1-28",
     );
     expect(domainMessage(new TypeError("x is not a function"))).toBeNull();
-    expect(domainMessage(coded("SQLITE_FULL"))).toBeNull();
+    expect(domainMessage(coded("XX000"))).toBeNull();
     expect(domainMessage("text")).toBeNull();
   });
 });

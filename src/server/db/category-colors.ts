@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { childColor } from "@/lib/category-colors";
 import { CATEGORY_PARENTS, NEW_LEAVES } from "./category-hierarchy";
 import { SEED_CATEGORIES } from "./seed-categories";
@@ -68,7 +68,7 @@ function seededDefaults(): Map<string, Set<string>> {
  * hue. Only rows still on a seeded color change, so user-picked colors (and user-made
  * categories) are never touched. Idempotent: recolored rows no longer match a default.
  */
-export function applyFamilyColors(db: Database.Database, workspaceId?: number): void {
+export function applyFamilyColors(db: LegacyDatabase, workspaceId?: number): void {
   const defaults = seededDefaults();
   const isDefault = (name: string, color: string) =>
     defaults.get(name)?.has(color.toUpperCase()) ?? false;

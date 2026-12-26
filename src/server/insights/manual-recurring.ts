@@ -1,7 +1,7 @@
 import "server-only";
 
 import { addDays, israelToday } from "@/server/lib/date-utils";
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import type { Cadence, Series } from "./recurring";
 
 export interface ManualItem {
@@ -107,7 +107,7 @@ function clean(input: Input, partial: boolean) {
   return out;
 }
 
-export function createManualRecurring(db: Database.Database, ws: number) {
+export function createManualRecurring(db: LegacyDatabase, ws: number) {
   const items = () =>
     db
       .prepare(

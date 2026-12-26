@@ -1,5 +1,5 @@
 import "server-only";
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 
 /**
  * Charges captured from a bank text message wait, as pending manual rows, for the bank sync to bring
@@ -25,7 +25,7 @@ const CHILD_TABLES = [
  * captured category and note when it has none of its own. Only rows this sync run added can be a
  * twin: an older row is another charge, or a twin that already absorbed its own text.
  */
-export function matchCapturedCharges(db: Database.Database, ws: number, syncRunId: number): number {
+export function matchCapturedCharges(db: LegacyDatabase, ws: number, syncRunId: number): number {
   const captured = db
     .prepare(
       `SELECT id, provider, account_number AS account, date, ABS(charged_amount) AS amount, category_id AS categoryId, category_source AS categorySource, memo

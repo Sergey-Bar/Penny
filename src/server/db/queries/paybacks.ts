@@ -1,6 +1,6 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { roundSums } from "@/lib/money";
 import { getDb } from "../index";
 import { coversExpense, paybackPair, type PaybackError, type PaybackKind } from "@/lib/payback";
@@ -204,7 +204,7 @@ export function linkPayback(
 export function unlinkPayback(
   workspaceId: number,
   creditId: number,
-  db: Database.Database = getDb(),
+  db: LegacyDatabase = getDb(),
 ): boolean {
   const link = db
     .prepare(

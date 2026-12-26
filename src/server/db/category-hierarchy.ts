@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 
 /** Migration that runs applyCategoryHierarchy on existing installs. */
 export const CATEGORY_HIERARCHY_MIGRATION = "048_category_hierarchy.sql";
@@ -321,7 +321,7 @@ export const CATEGORY_PARENT_OF: Record<string, string> = {
  * subcategories, and re-points built-in subcategories. Idempotent and non-destructive:
  * transactions, budgets and rules keep their category ids; nothing is deleted.
  */
-export function applyCategoryHierarchy(db: Database.Database, workspaceId?: number): void {
+export function applyCategoryHierarchy(db: LegacyDatabase, workspaceId?: number): void {
   const workspaces =
     workspaceId != null
       ? [workspaceId]

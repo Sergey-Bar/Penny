@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import fs from "fs";
 import path from "path";
 import { AVATAR_ART } from "@/lib/profile-avatar";
@@ -24,7 +24,7 @@ export type ProfilesReport = {
 };
 
 /** Rows per table (with any rows) that belong to a workspace, excluding seeded/derived tables. */
-function workspaceDataCounts(db: Database.Database, workspaceId: number): Record<string, number> {
+function workspaceDataCounts(db: LegacyDatabase, workspaceId: number): Record<string, number> {
   const tables = (
     db
       .prepare(
@@ -50,7 +50,7 @@ function workspaceDataCounts(db: Database.Database, workspaceId: number): Record
  * It and every empty workspace become profiles of it, carrying name, avatar and synced UI prefs.
  * Workspaces with their own data are never touched: they stay intact, hidden, and are reported.
  */
-export function seedProfiles(db: Database.Database): ProfilesReport | null {
+export function seedProfiles(db: LegacyDatabase): ProfilesReport | null {
   if ((db.prepare("SELECT COUNT(*) AS n FROM profiles").get() as { n: number }).n > 0) return null;
   const workspaces = db
     .prepare("SELECT id, name, avatar_emoji, avatar_color FROM workspaces ORDER BY id")
@@ -89,7 +89,7 @@ export function seedProfiles(db: Database.Database): ProfilesReport | null {
 }
 
 /** Consistent copy of the live DB next to it, before the profiles migration touches anything. */
-export function backupBeforeProfiles(db: Database.Database): string | null {
+export function backupBeforeProfiles(db: LegacyDatabase): string | null {
   if (!db.name || db.memory) return null;
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const target = path.join(
@@ -101,7 +101,7 @@ export function backupBeforeProfiles(db: Database.Database): string | null {
 }
 
 export function writeProfilesReport(
-  db: Database.Database,
+  db: LegacyDatabase,
   report: ProfilesReport,
   backup: string | null,
 ): void {

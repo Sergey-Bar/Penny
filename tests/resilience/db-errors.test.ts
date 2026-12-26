@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { handle } from "@/server/lib/api-error";
 
-// L5 resilience: SQLite and lock failures are expected, not bugs. They must reach the client as a
-// coded answer, never as a stack trace or a generic 500 that hides a full disk or a locked file.
+// L5 resilience: database and lock failures are expected, not bugs. They must reach the client
+// as a coded answer, never as a stack trace or a generic 500 that hides a full disk or a lock.
 function routeThatThrows(error: unknown) {
   return handle("resilience-test", (_request: Request) => {
     throw error;
@@ -17,12 +17,12 @@ async function answer(error: unknown) {
 }
 
 function coded(code: string) {
-  return Object.assign(new Error("sqlite failure"), { code });
+  return Object.assign(new Error("database failure"), { code });
 }
 
 describe("database failures reach the client with a code", () => {
-  it("maps a busy or locked database to 503 db_busy", async () => {
-    for (const code of ["SQLITE_BUSY", "SQLITE_BUSY_SNAPSHOT", "SQLITE_LOCKED"]) {
+  it("maps a transient PostgreSQL conflict to 503 db_busy", async () => {
+    for (const code of ["40P01", "40001", "55P03"]) {
       expect(await answer(coded(code))).toMatchObject({
         status: 503,
         body: { code: "db_busy", requestId: expect.any(String) },
@@ -31,25 +31,25 @@ describe("database failures reach the client with a code", () => {
   });
 
   it("maps a full disk to 507 disk_full", async () => {
-    expect(await answer(coded("SQLITE_FULL"))).toMatchObject({
+    expect(await answer(coded("53100"))).toMatchObject({
       status: 507,
       body: { code: "disk_full" },
     });
   });
 
-  it("maps corruption and an unreadable file to 500 db_corrupt or db_unavailable", async () => {
-    expect(await answer(coded("SQLITE_CORRUPT"))).toMatchObject({
-      status: 500,
-      body: { code: "db_corrupt" },
-    });
-    expect(await answer(coded("SQLITE_NOTADB"))).toMatchObject({
-      status: 500,
-      body: { code: "db_corrupt" },
-    });
-    expect(await answer(coded("SQLITE_CANTOPEN"))).toMatchObject({
-      status: 500,
+  it("maps unavailable connections and timeouts to 503", async () => {
+    expect(await answer(coded("08006"))).toMatchObject({
+      status: 503,
       body: { code: "db_unavailable" },
     });
+    expect(await answer(coded("57014"))).toMatchObject({
+      status: 503,
+      body: { code: "db_timeout" },
+    });
+  });
+
+  it("does not map retired local database codes", async () => {
+    expect((await answer(coded("SQLITE_BUSY"))).status).toBe(500);
   });
 
   it("never leaks an internal message for an unknown bug", async () => {

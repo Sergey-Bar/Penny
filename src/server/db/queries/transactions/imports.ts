@@ -180,7 +180,7 @@ function resolveStatementAccountLegacy(
   return resolved;
 }
 
-function sqliteHasAccount(
+function hasAccountRow(
   workspaceId: number,
   account: { id: number; provider: string; number: string },
 ): boolean {
@@ -225,7 +225,7 @@ export async function storedForImport(
     let resolved = v3Database()
       ? await resolveStatementAccountPg(workspaceId, account, source, false, currency)
       : resolveStatementAccountLegacy(workspaceId, account, source, false, currency);
-    if (resolved?.account && !sqliteHasAccount(workspaceId, resolved.account)) {
+    if (resolved?.account && !hasAccountRow(workspaceId, resolved.account)) {
       resolved = resolveStatementAccountLegacy(workspaceId, account, source, false, currency);
     }
     if (resolved?.ambiguous) return [];
@@ -280,7 +280,7 @@ export async function insertFileImport(
   let resolved = v3Database()
     ? await resolveStatementAccountPg(workspaceId, account, source, true, currency)
     : resolveStatementAccountLegacy(workspaceId, account, source, true, currency);
-  if (resolved?.account && !sqliteHasAccount(workspaceId, resolved.account)) {
+  if (resolved?.account && !hasAccountRow(workspaceId, resolved.account)) {
     resolved = resolveStatementAccountLegacy(workspaceId, account, source, true, currency);
   }
   const resolvedAccount = resolved?.ambiguous ? null : (resolved?.account ?? null);

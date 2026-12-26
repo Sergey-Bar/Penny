@@ -1,6 +1,6 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 
 /** The one balance-write rule for every source. */
 export type BalanceSource = "sync" | "file" | "manual" | "calculated";
@@ -57,7 +57,7 @@ export interface BalanceWrite {
  * legacy row by provider + number while account_id is null, which keeps the two partial unique
  * indexes honest. Returns true when the balance was written.
  */
-export function upsertBalance(db: Database.Database, write: BalanceWrite): boolean {
+export function upsertBalance(db: LegacyDatabase, write: BalanceWrite): boolean {
   const linked = write.accountId != null;
   const stored = (
     linked

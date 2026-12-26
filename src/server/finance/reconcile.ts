@@ -1,6 +1,6 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { randomUUID } from "node:crypto";
 import { addDays, daysBetween, israelToday } from "../lib/date-utils";
 import { amountTolerance, merchantScore } from "./pairing";
@@ -100,7 +100,7 @@ type Snap = {
 };
 type Undo = { rows: Snap[]; dismissed: [number, number][] };
 
-export function createReconcile(db: Database.Database, ws: number) {
+export function createReconcile(db: LegacyDatabase, ws: number) {
   const snap = (id: number): Snap => {
     const r = db
       .prepare(

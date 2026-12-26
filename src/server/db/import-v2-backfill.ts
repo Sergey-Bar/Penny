@@ -1,13 +1,13 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
+import type { LegacyDatabase } from "@/server/db/types";
 import { categoryKeyForName } from "@/lib/category-keys";
 
 /**
  * Backfill for import v2 (081). Idempotent: it only fills missing values, so a retried or
  * interrupted run converges to the same rows. Existing sync_runs/sheet_imports are never moved.
  */
-export function applyImportV2(db: Database.Database): void {
+export function applyImportV2(db: LegacyDatabase): void {
   seedCategoryKeys(db);
   seedAccounts(db);
   linkTransactionsToAccounts(db);
@@ -32,7 +32,7 @@ const normalizeAlias = (value: string) =>
     .trim()
     .toLowerCase();
 
-function seedCategoryKeys(db: Database.Database): void {
+function seedCategoryKeys(db: LegacyDatabase): void {
   const workspaceIds = db.prepare("SELECT DISTINCT workspace_id AS id FROM categories").all() as {
     id: number;
   }[];
@@ -40,7 +40,7 @@ function seedCategoryKeys(db: Database.Database): void {
 }
 
 /** Used for a brand-new workspace too, so its dictionary/pattern categories resolve by key. */
-export function seedCategoryKeysForWorkspace(db: Database.Database, workspaceId: number): void {
+export function seedCategoryKeysForWorkspace(db: LegacyDatabase, workspaceId: number): void {
   const rows = db
     .prepare("SELECT id, workspace_id, name, key FROM categories WHERE workspace_id = ?")
     .all(workspaceId) as {
@@ -77,7 +77,7 @@ interface AccountRow {
 }
 
 function insertAccount(
-  db: Database.Database,
+  db: LegacyDatabase,
   workspaceId: number,
   provider: string,
   number: string,
@@ -105,7 +105,7 @@ function insertAccount(
 }
 
 function addAliases(
-  db: Database.Database,
+  db: LegacyDatabase,
   workspaceId: number,
   accountId: number,
   aliases: string[],
@@ -122,7 +122,7 @@ function addAliases(
 }
 
 function accountByNumber(
-  db: Database.Database,
+  db: LegacyDatabase,
   workspaceId: number,
   number: string,
   provider: string,
@@ -136,7 +136,7 @@ function accountByNumber(
   return row?.id ?? null;
 }
 
-function seedAccounts(db: Database.Database): void {
+function seedAccounts(db: LegacyDatabase): void {
   const rows = db
     .prepare(
       `SELECT t.workspace_id, t.provider, t.account_number, MAX(bc.label) AS label
@@ -158,7 +158,7 @@ function seedAccounts(db: Database.Database): void {
   }
 }
 
-function linkTransactionsToAccounts(db: Database.Database): void {
+function linkTransactionsToAccounts(db: LegacyDatabase): void {
   const rows = db
     .prepare(
       `SELECT DISTINCT workspace_id, provider, account_number FROM transactions WHERE account_id IS NULL`,
@@ -181,7 +181,7 @@ function linkTransactionsToAccounts(db: Database.Database): void {
   }
 }
 
-function seedBatchesFromLegacy(db: Database.Database): void {
+function seedBatchesFromLegacy(db: LegacyDatabase): void {
   const runs = db
     .prepare(
       `SELECT r.id, r.workspace_id, r.file_name, r.created_at,
@@ -281,7 +281,7 @@ function seedBatchesFromLegacy(db: Database.Database): void {
   }
 }
 
-function backfillTransactionOrigins(db: Database.Database): void {
+function backfillTransactionOrigins(db: LegacyDatabase): void {
   db.prepare(
     "UPDATE transactions SET origin = 'file' WHERE provider = 'file' AND origin = 'sync'",
   ).run();
@@ -306,7 +306,7 @@ function backfillTransactionOrigins(db: Database.Database): void {
   ).run();
 }
 
-function linkBalances(db: Database.Database): void {
+function linkBalances(db: LegacyDatabase): void {
   db.prepare(
     "UPDATE account_balances SET source = 'sync' WHERE source IS NULL OR source = ''",
   ).run();
