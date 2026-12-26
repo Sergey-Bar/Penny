@@ -1,6 +1,6 @@
 {
   "asOf": "2026-12-13",
-  "source": "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
+  "source": "reviews frozen schema manifest; src/app routes; src/lib/navigation.ts",
   "migrations": 139,
   "migrationNames": [
     "001_initial.sql",

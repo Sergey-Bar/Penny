@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Reports how much of the v2.2 SQLite code still waits for the PostgreSQL port, by domain.
+// Reports how much of the v2.2 legacy database layer still waits for the PostgreSQL port, by domain.
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const register = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/v3/legacy-port.json"), "utf8"));
-const SQLITE = /better-sqlite3|sqlite3|SQLite|\.prepare\(/;
+const LEGACY_DB = /\.prepare\(|from ["']@\/server\/db["']|getDb\(/;
 
 const rows = [];
 for (const [domain, info] of Object.entries(register.domains ?? {})) {
@@ -18,7 +18,7 @@ for (const [domain, info] of Object.entries(register.domains ?? {})) {
     const text = fs.readFileSync(full, "utf8");
     const prepares = (text.match(/\.prepare\(/g) ?? []).length;
     queries += prepares;
-    if (SQLITE.test(text)) remaining += 1;
+    if (LEGACY_DB.test(text)) remaining += 1;
   }
   rows.push({ domain, total: files.length, remaining, queries });
 }
@@ -31,10 +31,10 @@ const totals = rows.reduce(
   }),
   { total: 0, remaining: 0, queries: 0 },
 );
-console.log("domain\tregistered\tstill-sqlite\tprepare-calls");
+console.log("domain\tregistered\tstill-legacy\tprepare-calls");
 for (const row of rows)
   console.log(`${row.domain}\t${row.total}\t${row.remaining}\t${row.queries}`);
 console.log(`TOTAL\t${totals.total}\t${totals.remaining}\t${totals.queries}`);
 console.log(
-  `${((1 - totals.remaining / Math.max(1, totals.total)) * 100).toFixed(1)}% of registered files no longer reference SQLite.`,
+  `${((1 - totals.remaining / Math.max(1, totals.total)) * 100).toFixed(1)}% of registered files no longer reference the legacy database layer.`,
 );
