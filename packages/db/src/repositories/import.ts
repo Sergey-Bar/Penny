@@ -317,8 +317,7 @@ const batchOf = (row: RawBatch): ImportBatch => ({
   workspaceId: toNumber(row.workspaceId),
   accountId: row.accountId == null ? null : toNumber(row.accountId),
   syncRunId: row.syncRunId == null ? null : toNumber(row.syncRunId),
-  legacySheetImportId:
-    row.legacySheetImportId == null ? null : toNumber(row.legacySheetImportId),
+  legacySheetImportId: row.legacySheetImportId == null ? null : toNumber(row.legacySheetImportId),
   groupId: row.groupId,
   chunkIndex: row.chunkIndex,
   origin: row.origin,
@@ -495,15 +494,7 @@ export async function finalizeBatch(
       `UPDATE import_batches
           SET added = $3, duplicates = $4, skipped = $5, errors = $6, status = $7, updated_at = now()
         WHERE workspace_id = $1 AND id = $2`,
-      [
-        workspaceId,
-        id,
-        counts.added,
-        counts.duplicates,
-        counts.skipped,
-        counts.errors,
-        status,
-      ],
+      [workspaceId, id, counts.added, counts.duplicates, counts.skipped, counts.errors, status],
     );
   });
 }
@@ -1107,14 +1098,7 @@ export async function listImportAccounts(
   });
 }
 
-const CARD_PROVIDERS = new Set([
-  "isracard",
-  "cal",
-  "max",
-  "amex",
-  "beyahadBishvilha",
-  "behatsdaa",
-]);
+const CARD_PROVIDERS = new Set(["isracard", "cal", "max", "amex", "beyahadBishvilha", "behatsdaa"]);
 const MANUAL_PROVIDERS = new Set(["cash", "manual"]);
 
 function accountKindForProvider(provider: string): "bank" | "card" | "other" {
@@ -1310,7 +1294,12 @@ export async function resolveImportAccount(
         [workspaceId, input.id],
       );
       return account
-        ? { account: accountOf(account), created: false, ambiguous: false, candidates: [accountOf(account)] }
+        ? {
+            account: accountOf(account),
+            created: false,
+            ambiguous: false,
+            candidates: [accountOf(account)],
+          }
         : null;
     }
     const provider = (input.provider ?? "").trim();
@@ -1322,7 +1311,12 @@ export async function resolveImportAccount(
     if (provider && number) {
       const exact = await accountsByNumber(tx, workspaceId, provider, number, currency);
       if (exact.length > 0)
-        return { account: exact[0], created: false, ambiguous: exact.length > 1, candidates: exact };
+        return {
+          account: exact[0],
+          created: false,
+          ambiguous: exact.length > 1,
+          candidates: exact,
+        };
     }
     if (number && crossProviderLookup) {
       const rows = currency
@@ -1340,7 +1334,8 @@ export async function resolveImportAccount(
           );
       const matches = rows.map(accountOf);
       const hinted = matches.filter(
-        (account) => (!kind || account.kind === kind) && (!provider || account.provider === provider),
+        (account) =>
+          (!kind || account.kind === kind) && (!provider || account.provider === provider),
       );
       if (hinted.length === 1)
         return { account: hinted[0], created: false, ambiguous: false, candidates: hinted };
@@ -1361,10 +1356,7 @@ export async function resolveImportAccount(
     if (label) {
       const normalizedAlias = normalizeAccountAlias(label);
       const params: SqlValue[] = [workspaceId, label, normalizedAlias];
-      const conditions = [
-        "a.workspace_id = $1",
-        "(a.label = $2 OR al.normalized_alias = $3)",
-      ];
+      const conditions = ["a.workspace_id = $1", "(a.label = $2 OR al.normalized_alias = $3)"];
       if (!crossProviderLookup && provider) {
         params.push(provider);
         conditions.push(`a.provider = $${params.length}`);
@@ -1404,7 +1396,10 @@ export async function resolveImportAccount(
         .map(accountOf)
         .map((account) => ({
           account,
-          score: Math.max(similarity(reference, account.label), similarity(reference, account.number)),
+          score: Math.max(
+            similarity(reference, account.label),
+            similarity(reference, account.number),
+          ),
         }))
         .filter(
           (candidate) =>
@@ -1495,10 +1490,18 @@ export async function mergeImportAccounts(
       source.number,
       `${source.provider} (${source.number})`,
     ]);
-    await audit(tx, workspaceId, "import.account.merge", "accounts", targetId, { sourceId }, {
+    await audit(
+      tx,
+      workspaceId,
+      "import.account.merge",
+      "accounts",
       targetId,
-      moved: movedResult.rowCount ?? 0,
-    });
+      { sourceId },
+      {
+        targetId,
+        moved: movedResult.rowCount ?? 0,
+      },
+    );
     return { ok: true, moved: movedResult.rowCount ?? 0 };
   });
 }
@@ -1530,9 +1533,7 @@ export async function getImportGlobalSetting(
   key: string,
 ): Promise<string | null> {
   return inWorkspace(client, workspaceId, async (tx) => {
-    const row = await tx.get<{ value: string }>("SELECT value FROM settings WHERE key = $1", [
-      key,
-    ]);
+    const row = await tx.get<{ value: string }>("SELECT value FROM settings WHERE key = $1", [key]);
     return row?.value ?? null;
   });
 }
@@ -1983,7 +1984,11 @@ export async function upsertImportAccountBalance(
           input.accountNumber,
           input.accountId,
           input.balance,
-          input.drift === undefined ? (existing.drift == null ? null : toNumber(existing.drift)) : input.drift,
+          input.drift === undefined
+            ? existing.drift == null
+              ? null
+              : toNumber(existing.drift)
+            : input.drift,
           input.source,
           input.asOf,
           existing.id,
@@ -2018,7 +2023,12 @@ function dataDirPath(): string {
 }
 
 export function receiptPathFor(workspaceId: number | string, receipt: Receipt): string | null {
-  const folder = path.resolve(dataDirPath(), "receipts", String(workspaceId), String(receipt.transactionId));
+  const folder = path.resolve(
+    dataDirPath(),
+    "receipts",
+    String(workspaceId),
+    String(receipt.transactionId),
+  );
   const file = path.resolve(folder, receipt.fileName);
   if (!file.startsWith(folder + path.sep)) return null;
   return file;
@@ -2063,10 +2073,10 @@ async function cleanDependenciesIn(
       size: row.size,
       uploadedAt: row.uploadedAt,
     };
-    await tx.query(
-      "DELETE FROM transaction_receipts WHERE workspace_id = $1 AND id = $2",
-      [workspaceId, receipt.id],
-    );
+    await tx.query("DELETE FROM transaction_receipts WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      receipt.id,
+    ]);
     const file = receiptPathFor(workspaceId, receipt);
     if (file) await queueFileCleanupIn(tx, file);
   }
@@ -2153,15 +2163,7 @@ async function restoreBatchBalanceIn(
       `INSERT INTO account_balances
          (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7::date, now())`,
-      [
-        workspaceId,
-        accountRow.provider,
-        accountRow.number,
-        balance,
-        batch.accountId,
-        source,
-        asOf,
-      ],
+      [workspaceId, accountRow.provider, accountRow.number, balance, batch.accountId, source, asOf],
     );
   };
   if (!current) {
@@ -2283,9 +2285,17 @@ export async function deleteImportBatch(
         ? "A newer synced balance was kept; the imported rows were still undone."
         : null,
     };
-    await audit(tx, workspaceId, "import.batch.undo", "import_batches", batchId, {
-      status: batch.status,
-    }, result);
+    await audit(
+      tx,
+      workspaceId,
+      "import.batch.undo",
+      "import_batches",
+      batchId,
+      {
+        status: batch.status,
+      },
+      result,
+    );
     return result;
   });
 }
@@ -2483,10 +2493,18 @@ export async function deleteReceipt(
     ]);
     const file = receiptPathFor(workspaceId, receipt);
     if (file) await queueFileCleanupIn(tx, file);
-    await audit(tx, workspaceId, "receipt.delete", "transaction_receipts", id, {
-      transactionId: receipt.transactionId,
-      originalName: receipt.originalName,
-    }, null);
+    await audit(
+      tx,
+      workspaceId,
+      "receipt.delete",
+      "transaction_receipts",
+      id,
+      {
+        transactionId: receipt.transactionId,
+        originalName: receipt.originalName,
+      },
+      null,
+    );
     return true;
   });
 }
@@ -2638,16 +2656,7 @@ export async function insertSheetRows(
       const legacyHash = crypto
         .createHash("sha256")
         .update(
-          [
-            account,
-            row.date,
-            String(signed),
-            "ILS",
-            row.description,
-            "",
-            "",
-            "",
-          ]
+          [account, row.date, String(signed), "ILS", row.description, "", "", ""]
             .map((part) => part.replace(/[\\|]/g, "\\$&"))
             .join("|"),
         )
@@ -2780,7 +2789,7 @@ export async function deleteSheetImport(
     );
     if (!row) return 0;
     const idRows = await tx.all<{ transactionId: string }>(
-      "SELECT transaction_id::text AS \"transactionId\" FROM sheet_import_rows WHERE sheet_import_id = $1",
+      'SELECT transaction_id::text AS "transactionId" FROM sheet_import_rows WHERE sheet_import_id = $1',
       [importId],
     );
     const ids = idRows.map((r) => toNumber(r.transactionId));

@@ -41,7 +41,7 @@ The `gate` job of `release.yml` runs on the tag before any installer is built:
 3. `npm run qa:all` and `npm run e2e` on the full tree, with the full route tier and the
    no-flaky-retry policy. `check:flake` writes the report even when the gate fails.
 4. `npm run restore:drill` and `npm run security:gate`.
-5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.64.1-noble`.
+5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579`.
 
 Only then does the desktop matrix build:
 

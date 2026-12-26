@@ -20,7 +20,8 @@ function getDb() {
   }
   return openAuthDb();
 }
-import { getRemoteAccess } from "@/server/remote-access/config";
+import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
+import { resolveClientIp } from "@/lib/remote-access";
 import {
   consumeTwoFactorChallenge,
   createTwoFactorChallenge,
@@ -33,6 +34,7 @@ const SCRYPT_COST = 17;
 const SCRYPT_MIN = 14;
 const SCRYPT_MAX = 17;
 const IP_MAX_FAILURES = 10;
+const ipKeyOf = (ip: string) => ip.trim().slice(0, 64) || "local";
 const DUMMY_SALT = "00000000000000000000000000000000";
 const DUMMY_HASH = "00".repeat(64);
 const scryptOptions = (cost: number) => ({
@@ -80,16 +82,14 @@ function cookieToken(request: Request) {
   );
 }
 export function clientIp(request: Request): string {
-  // Cloudflare sets this header; a LAN client can set it too. Trust it only when a Cloudflare
-  // tunnel/quick tunnel is the configured remote access mode, not on loopback or LAN.
-  const mode = getRemoteAccess().mode;
-  if (mode === "named" || mode === "quick") {
-    const direct = request.headers.get("cf-connecting-ip")?.trim();
-    if (direct) return direct.slice(0, 64);
-  }
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded.slice(0, 64);
-  return "local";
+  // Cloudflare sets cf-connecting-ip; Tailscale Serve adds the marker header on its loopback hop.
+  // A LAN client can set any of these headers itself, so use them only when the configured edge
+  // proxy is actually in front of this request.
+  const remote = getRemoteAccess();
+  return resolveClientIp(request.headers, {
+    mode: remote.mode,
+    hostMatches: isRemoteHost(request.headers.get("host"), remote.host),
+  });
 }
 export function currentUser(request: Request): AppUser | null {
   const token = cookieToken(request);
@@ -204,7 +204,7 @@ export function authenticate(
     throw new ApiError("Invalid credentials", 401);
   const db = getDb(),
     key = username.toLowerCase(),
-    ipKey = ip.trim().slice(0, 64) || "local",
+    ipKey = ipKeyOf(ip),
     now = Date.now(),
     attempt = db
       .prepare("SELECT failures,blocked_until FROM access_attempts WHERE username=?")
@@ -248,6 +248,9 @@ export function authenticate(
   if (twoFactorStatus(user.id).enabled) {
     return { challenge: createTwoFactorChallenge(user.id, ip) };
   }
+  // Clear the shared-IP failure counter only after authentication is fully complete: when 2FA is
+  // enabled it is cleared in loginWithTwoFactor instead, so a password alone does not reset it.
+  db.prepare("DELETE FROM access_ip_attempts WHERE ip=?").run(ipKey);
   return { token: newSession(user.id, { ...meta, ip }) };
 }
 
@@ -275,6 +278,9 @@ export function loginWithTwoFactor(
   const outcome = consumeTwoFactorChallenge(challenge, code);
   if (!outcome) throw new ApiError("Invalid or expired two-factor code", 401);
   getDb().prepare("DELETE FROM access_attempts WHERE username=?").run(outcome.username);
+  getDb()
+    .prepare("DELETE FROM access_ip_attempts WHERE ip=?")
+    .run(ipKeyOf(outcome.ip ?? "local"));
   getDb()
     .prepare("INSERT INTO access_audit(user_id, action) VALUES (?, 'login-2fa')")
     .run(outcome.userId);

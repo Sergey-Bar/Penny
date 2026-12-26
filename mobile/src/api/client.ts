@@ -18,13 +18,7 @@ export const REQUEST_TIMEOUT_MS = 8_000;
 export const SNAPSHOT_PATH = "/api/v3/companion/snapshot";
 
 export type ApiFailureKind =
-  | "offline"
-  | "unauthorized"
-  | "locked"
-  | "revoked"
-  | "rate_limited"
-  | "http"
-  | "validation";
+  "offline" | "unauthorized" | "locked" | "revoked" | "rate_limited" | "http" | "validation";
 
 export class ApiFailure extends Error {
   constructor(
@@ -92,12 +86,19 @@ function failureFromResponse(response: Response, body: unknown): ApiFailure {
     body && typeof body === "object" && typeof (body as { code?: unknown }).code === "string"
       ? (body as { code: string }).code
       : undefined;
-  if (response.status === 401) return new ApiFailure("unauthorized", "Unauthorized", 401, undefined, code);
+  if (response.status === 401)
+    return new ApiFailure("unauthorized", "Unauthorized", 401, undefined, code);
   if (response.status === 403 && code === "revoked") {
     return new ApiFailure("revoked", "This phone was revoked", 403, undefined, code);
   }
   if (response.status === 423 || code === "core_locked") {
-    return new ApiFailure("locked", "The Penny Core is locked", response.status, undefined, "core_locked");
+    return new ApiFailure(
+      "locked",
+      "The Penny Core is locked",
+      response.status,
+      undefined,
+      "core_locked",
+    );
   }
   if (response.status === 429) {
     return new ApiFailure(
@@ -108,7 +109,13 @@ function failureFromResponse(response: Response, body: unknown): ApiFailure {
       "rate_limited",
     );
   }
-  return new ApiFailure("http", `Request failed (${response.status})`, response.status, undefined, code);
+  return new ApiFailure(
+    "http",
+    `Request failed (${response.status})`,
+    response.status,
+    undefined,
+    code,
+  );
 }
 
 async function readJson(response: Response): Promise<unknown> {

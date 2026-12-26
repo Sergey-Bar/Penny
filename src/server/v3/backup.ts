@@ -3,9 +3,14 @@ import "server-only";
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import type { SqlClient } from "@penny/db";
+import { dataDir } from "@/server/lib/data-dir";
+import {
+  DEFAULT_BACKUP_KEEP,
+  DEFAULT_BACKUP_MAX_AGE_DAYS,
+  backupRetentionFromEnv,
+} from "@/lib/backup-retention";
 
 export const V3_BACKUP_FORMAT = "penny-v3-postgres-backup";
 export const V3_BACKUP_VERSION = 3;
@@ -47,6 +52,21 @@ export interface V3BackupSummary {
   fileName: string;
   sizeBytes: number;
   createdAt: string;
+}
+
+/**
+ * A private work folder under the data directory (never the shared OS temp folder): a plaintext
+ * PostgreSQL dump or decrypted upload is as sensitive as the database itself.
+ */
+export function secureV3TempDir(prefix: string): string {
+  const root = path.join(dataDir(), "tmp");
+  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  try {
+    fs.chmodSync(root, 0o700);
+  } catch {
+    // Best effort on filesystems without POSIX modes.
+  }
+  return fs.mkdtempSync(path.join(root, `${prefix}-`));
 }
 
 function deriveKey(passphrase: string, salt: Buffer): Buffer {
@@ -305,7 +325,7 @@ export async function createV3Backup(
   const fileName = `penny-v3-${stamp}-${safeReason(options.reason)}${V3_BACKUP_EXTENSION}`;
   const filePath = path.join(options.backupDir, fileName);
   const manifestPath = `${filePath}.json`;
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-backup-"));
+  const work = secureV3TempDir("backup");
   const plainDump = path.join(work, "dump.pgcustom");
   const { url, env } = connectionEnv(options.connectionString);
   let runId: string | undefined;
@@ -368,6 +388,11 @@ export async function createV3Backup(
           .catch(() => undefined);
       }
     }
+    try {
+      pruneV3Backups(options.backupDir, { ...backupRetentionFromEnv(), now });
+    } catch (error) {
+      console.warn("[v3] could not prune old backups:", error);
+    }
     return { filePath, manifestPath, manifest };
   } catch (error) {
     if (options.client) {
@@ -392,7 +417,7 @@ export async function verifyV3Backup(
   passphrase: string,
   options: { binDir?: string } = {},
 ): Promise<{ ok: true; archiveEntries: number } | { ok: false; code: string; error: string }> {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-verify-"));
+  const work = secureV3TempDir("verify");
   try {
     const plain = path.join(work, "restore.pgcustom");
     await decryptV3Backup(filePath, plain, passphrase);
@@ -433,7 +458,7 @@ export async function restoreV3Backup(
   options: RestoreV3BackupOptions,
 ): Promise<{ ok: true; archiveEntries: number; restoredAt: string }> {
   const passphrase = validatePassphrase(options.passphrase);
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-restore-"));
+  const work = secureV3TempDir("restore");
   try {
     const plain = path.join(work, "restore.pgcustom");
     await decryptV3Backup(options.filePath, plain, passphrase);
@@ -471,6 +496,38 @@ export async function restoreV3Backup(
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
+}
+
+/**
+ * Removes old `.pennyv3` backups and their manifests, keeping at least `keepLatest` newest files
+ * (default 7) and only deleting files older than `maxAgeDays` (default 30), matching the
+ * scheduled PostgreSQL backup job's retention.
+ */
+export function pruneV3Backups(
+  backupDir: string,
+  options: { keepLatest?: number; maxAgeDays?: number; now?: Date } = {},
+): string[] {
+  if (!fs.existsSync(backupDir)) return [];
+  const keepLatest = Math.max(1, options.keepLatest ?? DEFAULT_BACKUP_KEEP);
+  const maxAgeMs = (options.maxAgeDays ?? DEFAULT_BACKUP_MAX_AGE_DAYS) * 86_400_000;
+  const now = (options.now ?? new Date()).getTime();
+  const files = fs
+    .readdirSync(backupDir)
+    .filter((name) => name.endsWith(V3_BACKUP_EXTENSION))
+    .map((name) => {
+      const full = path.join(backupDir, name);
+      return { full, mtimeMs: fs.statSync(full).mtimeMs };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const removed: string[] = [];
+  files.forEach((file, index) => {
+    if (index < keepLatest) return;
+    if (now - file.mtimeMs <= maxAgeMs) return;
+    fs.rmSync(file.full, { force: true });
+    fs.rmSync(`${file.full}.json`, { force: true });
+    removed.push(file.full);
+  });
+  return removed;
 }
 
 /** Lists the local v3 backups newest first; no paths leave the server. */

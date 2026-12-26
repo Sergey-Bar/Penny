@@ -41,10 +41,10 @@ export default defineConfig({
       // 20.53 overall, with every named P0 component and hook at or above 90/90. Ratchet only:
       // raise these floors when coverage rises, never lower them to green a build.
       thresholds: {
-        statements: 6,
-        branches: 4,
-        functions: 4,
-        lines: 7,
+        statements: 19,
+        branches: 17,
+        functions: 16,
+        lines: 20,
         "src/hooks/use-household.ts": { statements: 90, branches: 90, functions: 90, lines: 90 },
         "src/hooks/use-plan.ts": { statements: 90, branches: 90, functions: 90, lines: 90 },
         "src/hooks/use-sync-error-text.ts": {

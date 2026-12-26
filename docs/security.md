@@ -283,17 +283,21 @@ Files are overwritten before unlink, best effort as above.
 Retention windows, subject-access/export paths, deletion paths and the consent boundary are in
 [docs/qa/data-retention.md](qa/data-retention.md).
 
-## 11. Dependencies (`npm audit --omit=dev`, 2026-11-22)
+## 11. Dependencies (`npm audit --omit=dev`, 2026-12-26)
 
-12 findings, all high, all transitive under the `puppeteer` tree that
-`israeli-bank-scrapers` and `israeli-pension-scrapers` drive (extract-zip, basic-ftp, get-uri,
-proxy-agent, pac-proxy-agent, and zod inside chromium-bidi). The download-and-unpack path is
-dead in Penny: no browser is downloaded (`PUPPETEER_SKIP_DOWNLOAD`, system Chromium), no proxy is
-configured, and the scrapers speak CDP rather than BiDi, so chromium-bidi's zod validation never
-runs. **Triage documented, not fixable in range**: see SECURITY.md, "Known audit findings".
-`@sergienko4/israeli-bank-scrapers` is on 10.1.1 (browserless), which removed camoufox-js,
-playwright, glob and minimatch and the four moderate advisories that came with them. CI fails on
-any new critical advisory (`npm run security:audit:gate`).
+`npm audit --omit=dev` reports **0 known vulnerabilities** in production dependencies for the
+current lockfile (379 prod dependencies). The 2026-11-22 audit had 12 high-severity transitive
+findings under the `puppeteer` tree (`extract-zip`, `basic-ftp`, `get-uri`, `proxy-agent`,
+`pac-proxy-agent`, and `zod` inside `chromium-bidi`); those packages are now pinned to patched
+versions through the lockfile and `overrides`. `@sergienko4/israeli-bank-scrapers` is on 10.1.1
+(browserless), and the download-and-unpack path remains unreachable in Penny because no browser is
+downloaded (`PUPPETEER_SKIP_DOWNLOAD`, system Chromium).
+
+CI fails on any new **high or critical** advisory: `security:audit:gate` runs
+`npm audit --omit=dev --audit-level=high`. The supply-chain gate also enforces the reviewed
+dependency allowlist and the license policy; the one documented non-OSI exception is
+`@sergienko4/israeli-bank-scrapers` under PolyForm Noncommercial 1.0.0 (see `NOTICE.md` and
+`licenses/PolyForm-Noncommercial-1.0.0.txt`).
 
 ## 12. Update check
 

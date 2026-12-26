@@ -40,6 +40,48 @@ const roadmapVersion = /^\*\*Version:\*\* `([^`]+)`/m.exec(roadmap)?.[1];
 if (roadmapVersion && roadmapVersion !== version) {
   fail(`ROADMAP.md says ${roadmapVersion}, package says ${version}`);
 }
+const roadmapHe = fs.readFileSync(path.join(root, "ROADMAP.he.md"), "utf8");
+const roadmapHeVersion = /^\*\*גרסה:\*\* `([^`]+)`/m.exec(roadmapHe)?.[1];
+if (roadmapHeVersion && roadmapHeVersion !== version) {
+  fail(`ROADMAP.he.md says ${roadmapHeVersion}, package says ${version}`);
+}
+
+// Current-version statements outside the root package must move with a release.
+const versionStatements = [
+  ["README.md", `גרסת ה-release candidate הנוכחית היא \`${version}\``],
+  ["README.en.md", `the current release candidate is \`${version}\``],
+  ["docs/v3/status.md", `Current release candidate:** \`${version}\``],
+];
+for (const [file, statement] of versionStatements) {
+  const text = fs.readFileSync(path.join(root, file), "utf8");
+  if (!text.includes(statement)) fail(`${file} does not state: ${statement}`);
+}
+
+for (const file of ["CHANGELOG.he.md", "CHANGELOG.ru.md"]) {
+  const text = fs.readFileSync(path.join(root, file), "utf8");
+  if (!new RegExp(`^## \\[${escape(version)}\\] - \\d{4}-\\d{2}-\\d{2}$`, "m").test(text))
+    fail(`${file} has no "## [${version}] - YYYY-MM-DD" section`);
+}
+
+// Markdown links into the internal plan folder must point at a tracked file.
+const markdownFiles = [];
+const walkMarkdown = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkMarkdown(file);
+    else if (entry.name.endsWith(".md")) markdownFiles.push(file);
+  }
+};
+for (const file of ["README.md", "README.en.md", "ROADMAP.md", "ROADMAP.he.md"])
+  markdownFiles.push(path.join(root, file));
+walkMarkdown(path.join(root, "docs"));
+for (const file of markdownFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  for (const match of text.matchAll(/\.kilo\/plans\/[A-Za-z0-9._-]+\.md/g)) {
+    if (!fs.existsSync(path.join(root, match[0])))
+      fail(`${path.relative(root, file)} references missing plan ${match[0]}`);
+  }
+}
 
 const websiteFiles = [];
 const walk = (dir) => {

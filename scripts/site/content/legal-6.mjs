@@ -638,11 +638,12 @@ const PAGES = [
     "1.0",
     {
       title: "רישיונות והודעות",
-      desc: "רישיון MIT של Penny, הודעות צד שלישי, גופנים, israeli-bank-scrapers וטבלת תלויות.",
+      desc: "רישיון MIT של Penny, תלות PolyForm Noncommercial, הודעות צד שלישי, גופנים וטבלת תלויות.",
       h1: "רישיונות והודעות",
-      lead: "Penny עצמה ברישיון MIT. רכיבי צד שלישי כפופים לרישיונות שלהם, והודעותיהם נשמרות.",
+      lead: "הקוד של Penny עצמו ברישיון MIT. רכיב צד שלישי אחד — @sergienko4/israeli-bank-scrapers — מופץ ברישיון PolyForm Noncommercial, שאינו רישיון קוד פתוח ומגביל שימוש מסחרי.",
       short: [
         "Penny: MIT, כולל אחריות מוגבלת.",
+        "תלות סקרייפינג אחת: PolyForm Noncommercial (לא קוד פתוח; שימוש מסחרי מוגבל).",
         "גופנים: OFL.",
         "רכיבים: רישיונותיהם; ראו package-lock.json ו-NOTICE.md.",
         "אין אחריות על רכיבי צד שלישי.",
@@ -653,27 +654,32 @@ const PAGES = [
           html: '<p>הקוד ב-<a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">LICENSE</a>. מותר להשתמש, לשנות ולהפיץ, עם שמירת הודעת הזכויות. אין אחריות.</p>',
         },
         {
+          h: "תלות Noncommercial",
+          html: '<p><code>@sergienko4/israeli-bank-scrapers</code> (לסקרייפינג Isracard ו-Max) מופץ תחת <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>. זהו רישיון source-available, לא רישיון קוד פתוח, והוא מגביל שימוש או הפצה מסחריים. שימוש מסחרי מחייב רישיון נפרד מבעל החבילה. הנוסח המלא והודעת הזכויות ב-<a href="https://github.com/Sergey-Bar/Penny/blob/main/licenses/PolyForm-Noncommercial-1.0.0.txt">licenses/PolyForm-Noncommercial-1.0.0.txt</a>.</p>',
+        },
+        {
           h: "הודעות צד שלישי",
           html: '<p>הודעות ורישיונות של רכיבים מרוכזים ב-<a href="https://github.com/Sergey-Bar/Penny/blob/main/NOTICE.md">NOTICE.md</a>. הטבלה המלאה נגזרת מ-<code>package-lock.json</code>.</p>',
         },
         {
           h: "גופנים ורכיבים",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — רישיון החבילה.</li></ul><p>השמות והסימנים שייכים לבעליהם.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — MIT.</li><li>@sergienko4/israeli-bank-scrapers — PolyForm Noncommercial 1.0.0.</li></ul><p>השמות והסימנים שייכים לבעליהם.</p>",
         },
         {
           h: "מה זה אומר בשבילכם",
-          html: "<p>אם אתם מפיצים גרסה משלכם, שמרו על ההודעות ועמדו ברישיונות הרכיבים. שינוי השם נדרש לפי תנאי השימוש.</p>",
+          html: "<p>אם אתם מפיצים גרסה משלכם, שמרו על ההודעות ועמדו ברישיונות הרכיבים. שימוש או הפצה מסחריים עשויים להיות מוגבלים בגלל תלות ה-Noncommercial. שינוי השם נדרש לפי תנאי השימוש.</p>",
         },
       ],
       related: ["terms", "trust", "about"],
     },
     {
       title: "Licenses and notices",
-      desc: "Penny's MIT licence, third-party notices, fonts, israeli-bank-scrapers and the dependency table.",
+      desc: "Penny's MIT licence, the PolyForm Noncommercial dependency, third-party notices, fonts and the dependency table.",
       h1: "Licenses and notices",
-      lead: "Penny itself is MIT-licensed. Third-party components follow their own licences, and their notices are kept.",
+      lead: "Penny's own code is MIT-licensed. One third-party component — @sergienko4/israeli-bank-scrapers — is under the PolyForm Noncommercial licence, which is not an open-source licence and restricts commercial use.",
       short: [
         "Penny: MIT, with a warranty disclaimer.",
+        "One scraping dependency: PolyForm Noncommercial (not open source; commercial use restricted).",
         "Fonts: OFL.",
         "Components: their licences; see package-lock.json and NOTICE.md.",
         "No warranty for third-party components.",
@@ -684,27 +690,32 @@ const PAGES = [
           html: '<p>The code is in <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">LICENSE</a>. Use, modify and distribute it, keeping the copyright notice. No warranty.</p>',
         },
         {
+          h: "Noncommercial dependency",
+          html: '<p><code>@sergienko4/israeli-bank-scrapers</code> (used for Isracard and Max card scraping) is under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>. This is a source-available licence, not an open-source licence, and it restricts commercial use and distribution. Commercial use requires a separate licence from the package maintainer. The full text and required notice are in <a href="https://github.com/Sergey-Bar/Penny/blob/main/licenses/PolyForm-Noncommercial-1.0.0.txt">licenses/PolyForm-Noncommercial-1.0.0.txt</a>.</p>',
+        },
+        {
           h: "Third-party notices",
           html: '<p>Component notices and licences are collected in <a href="https://github.com/Sergey-Bar/Penny/blob/main/NOTICE.md">NOTICE.md</a>. The full table is derived from <code>package-lock.json</code>.</p>',
         },
         {
           h: "Fonts and components",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — the package licence.</li></ul><p>Names and marks belong to their owners.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — MIT.</li><li>@sergienko4/israeli-bank-scrapers — PolyForm Noncommercial 1.0.0.</li></ul><p>Names and marks belong to their owners.</p>",
         },
         {
           h: "What this means for you",
-          html: "<p>If you distribute your own build, keep the notices and comply with component licences. A rename is required by the terms of use.</p>",
+          html: "<p>If you distribute your own build, keep the notices and comply with component licences. The noncommercial dependency may restrict commercial use or distribution. A rename is required by the terms of use.</p>",
         },
       ],
       related: ["terms", "trust", "about"],
     },
     {
       title: "Лицензии и уведомления",
-      desc: "Лицензия MIT Penny, уведомления третьих сторон, шрифты, israeli-bank-scrapers и таблица зависимостей.",
+      desc: "Лицензия MIT Penny, зависимость PolyForm Noncommercial, уведомления третьих сторон, шрифты и таблица зависимостей.",
       h1: "Лицензии и уведомления",
-      lead: "Сама Penny под лицензией MIT. Сторонние компоненты действуют по своим лицензиям, и их уведомления сохраняются.",
+      lead: "Собственный код Penny распространяется по лицензии MIT. Один сторонний компонент — @sergienko4/israeli-bank-scrapers — распространяется по лицензии PolyForm Noncommercial, которая не является открытой и ограничивает коммерческое использование.",
       short: [
         "Penny: MIT, с отказом от гарантий.",
+        "Одна зависимость для скрапинга: PolyForm Noncommercial (не открытая лицензия; коммерческое использование ограничено).",
         "Шрифты: OFL.",
         "Компоненты: их лицензии; см. package-lock.json и NOTICE.md.",
         "Гарантий для сторонних компонентов нет.",
@@ -715,16 +726,20 @@ const PAGES = [
           html: '<p>Код в <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">LICENSE</a>. Используйте, изменяйте и распространяйте, сохраняя уведомление об авторских правах. Гарантий нет.</p>',
         },
         {
+          h: "Зависимость Noncommercial",
+          html: '<p><code>@sergienko4/israeli-bank-scrapers</code> (используется для скрапинга Isracard и Max) распространяется по <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>. Это лицензия с доступным исходным кодом (source-available), а не открытая лицензия; она ограничивает коммерческое использование и распространение. Для коммерческого использования требуется отдельная лицензия от сопровождающего пакета. Полный текст и обязательное уведомление — в <a href="https://github.com/Sergey-Bar/Penny/blob/main/licenses/PolyForm-Noncommercial-1.0.0.txt">licenses/PolyForm-Noncommercial-1.0.0.txt</a>.</p>',
+        },
+        {
           h: "Уведомления третьих сторон",
           html: '<p>Уведомления и лицензии компонентов собраны в <a href="https://github.com/Sergey-Bar/Penny/blob/main/NOTICE.md">NOTICE.md</a>. Полная таблица строится из <code>package-lock.json</code>.</p>',
         },
         {
           h: "Шрифты и компоненты",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — лицензия пакета.</li></ul><p>Названия и знаки принадлежат их владельцам.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — MIT.</li><li>@sergienko4/israeli-bank-scrapers — PolyForm Noncommercial 1.0.0.</li></ul><p>Названия и знаки принадлежат их владельцам.</p>",
         },
         {
           h: "Что это значит для вас",
-          html: "<p>Если вы распространяете свою сборку, сохраняйте уведомления и соблюдайте лицензии компонентов. Смена названия требуется условиями использования.</p>",
+          html: "<p>Если вы распространяете свою сборку, сохраняйте уведомления и соблюдайте лицензии компонентов. Зависимость Noncommercial может ограничивать коммерческое использование или распространение. Смена названия требуется условиями использования.</p>",
         },
       ],
       related: ["terms", "trust", "about"],

@@ -380,6 +380,9 @@ export async function authenticatePlatformUser(
     );
     return { challenge, userId: platformUser.id };
   }
+  // Clear the shared-IP failure counter only after authentication is fully complete: when 2FA is
+  // enabled it is cleared in the login-2fa route instead, so a password alone does not reset it.
+  await client.query("DELETE FROM access_ip_attempts WHERE ip = $1", [ip]);
   const token = await createPlatformSession(client, platformUser.id, {
     ...input.meta,
     ip,

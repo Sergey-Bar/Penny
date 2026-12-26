@@ -9,7 +9,8 @@
     "android": "expo run:android --variant release",
     "ios": "expo run:ios --configuration Release",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --config vitest.config.ts",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@noble/ed25519": "2.3.0",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
+    "prettier": "3.10.1",
     "typescript": "~5.9.2",
     "vitest": "^3.2.4"
   }

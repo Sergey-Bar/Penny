@@ -33,7 +33,99 @@ if (!Number.isInteger(lock.lockfileVersion) || lock.lockfileVersion < 3)
 const declaration = (name) => pkg.dependencies?.[name] ?? pkg.devDependencies?.[name] ?? null;
 const lockEntry = (name) => lock.packages?.[`node_modules/${name}`] ?? null;
 
+const normalizeLicense = (value) => {
+  if (typeof value === "string") return value.trim();
+  if (typeof value?.type === "string") return value.type.trim();
+  return "";
+};
+
+function licenseAllows(expression, allowedIds) {
+  const tokens = expression
+    .replace(/\(/g, " ( ")
+    .replace(/\)/g, " ) ")
+    .split(/\s+/)
+    .filter(Boolean);
+  let index = 0;
+  const peek = () => tokens[index];
+  const parseOr = () => {
+    let value = parseAnd();
+    while (peek() === "OR") {
+      index += 1;
+      const right = parseAnd();
+      value = value || right;
+    }
+    return value;
+  };
+  const parseAnd = () => {
+    let value = parseAtom();
+    while (peek() === "AND") {
+      index += 1;
+      const right = parseAtom();
+      value = value && right;
+    }
+    return value;
+  };
+  const parseAtom = () => {
+    const token = tokens[index++];
+    if (token === "(") {
+      const value = parseOr();
+      if (tokens[index++] !== ")") throw new Error("unbalanced parentheses");
+      return value;
+    }
+    if (!token || token === ")" || token === "AND" || token === "OR")
+      throw new Error("malformed expression");
+    if (peek() === "WITH") {
+      index += 1;
+      if (!tokens[index++]) throw new Error("missing license exception");
+    }
+    return allowedIds.has(token);
+  };
+  const value = parseOr();
+  if (index !== tokens.length) throw new Error("trailing tokens");
+  return value;
+}
+
 if (!write) {
+  const policy = allow.licensePolicy ?? {};
+  const allowedIds = new Set(policy.allowed ?? []);
+  const exceptions = policy.exceptions ?? {};
+  for (const [key, entry] of Object.entries(lock.packages ?? {})) {
+    if (!key || entry.link || !key.includes("node_modules/")) continue;
+    const name = key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
+    const expression = normalizeLicense(entry.license);
+    if (!expression) {
+      errors.push(`${name}: package-lock.json entry has no license metadata`);
+      continue;
+    }
+    let allowed = false;
+    try {
+      allowed = licenseAllows(expression, allowedIds);
+    } catch (error) {
+      errors.push(`${name}: unparseable license expression "${expression}" (${error.message})`);
+      continue;
+    }
+    if (allowed) continue;
+    const exception = exceptions[name];
+    const documented =
+      exception &&
+      exception.license === expression &&
+      typeof exception.rationale === "string" &&
+      exception.rationale.trim().length > 0 &&
+      typeof exception.disclosure === "string" &&
+      exception.disclosure.length > 0 &&
+      (exception.status === "documented-exception" || exception.status === "approved") &&
+      fs.existsSync(path.join(root, exception.disclosure));
+    if (!documented) {
+      errors.push(
+        `${name}: license ${expression} is not on the OSI/permissive allowlist and has no documented exception in ${allowPath}`,
+      );
+    } else {
+      warnings.push(
+        `${name}: non-OSI license ${expression} retained under a documented exception (${exception.disclosure})`,
+      );
+    }
+  }
+
   for (const [name, expected] of Object.entries(allow.packages ?? {})) {
     const spec = declaration(name);
     if (spec != null && spec !== expected.version)
