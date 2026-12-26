@@ -3,7 +3,8 @@ import { launcherUpdateState } from "@/server/update/launcher";
 
 const TOKEN = "a".repeat(32);
 
-const env = (overrides: Record<string, string | undefined> = {}) => ({
+const env = (overrides: Record<string, string | undefined> = {}): NodeJS.ProcessEnv => ({
+  NODE_ENV: "test",
   PENNY_LAUNCHER_CONTROL: "http://127.0.0.1:43111",
   PENNY_LAUNCHER_TOKEN: TOKEN,
   ...overrides,

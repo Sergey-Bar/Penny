@@ -91,27 +91,27 @@ describe("runCalculator locale coverage", () => {
   it("parses schema defaults for each calculator name", () => {
     expect(calculatorInputSchema.parse({ name: "gross_net", gross: 1000 }).name).toBe("gross_net");
     expect(
-      calculatorInputSchema.parse({ name: "emergency_fund", monthlyExpenses: 1000 }).months,
-    ).toBe(6);
-    expect(
-      calculatorInputSchema.parse({ name: "compound", years: 1, monthly: 100 }).annualReturnPct,
-    ).toBe(6);
+      calculatorInputSchema.parse({ name: "emergency_fund", monthlyExpenses: 1000 }),
+    ).toMatchObject({ name: "emergency_fund", months: 6 });
+    expect(calculatorInputSchema.parse({ name: "compound", years: 1, monthly: 100 })).toMatchObject(
+      { name: "compound", annualReturnPct: 6 },
+    );
     expect(
       calculatorInputSchema.parse({
         name: "loan_payoff",
         amount: 1000,
         annualRatePct: 3,
         years: 1,
-      }).extraMonthly,
-    ).toBe(0);
+      }),
+    ).toMatchObject({ name: "loan_payoff", extraMonthly: 0 });
     expect(
       calculatorInputSchema.parse({
         name: "retirement_gap",
         monthlySpend: 1000,
-      }).withdrawalRatePct,
-    ).toBe(4);
+      }),
+    ).toMatchObject({ name: "retirement_gap", withdrawalRatePct: 4 });
     expect(
-      calculatorInputSchema.parse({ name: "savings_goal", target: 1000, months: 12 }).saved,
-    ).toBe(0);
+      calculatorInputSchema.parse({ name: "savings_goal", target: 1000, months: 12 }),
+    ).toMatchObject({ name: "savings_goal", saved: 0 });
   });
 });

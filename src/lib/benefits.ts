@@ -3,6 +3,7 @@
  * data leaves the device. The catalog is the single source shared with the website builder.
  */
 export type {
+  BenefitAsset,
   BenefitLocale,
   BenefitOffer,
   BenefitMatch,

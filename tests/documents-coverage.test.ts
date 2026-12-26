@@ -337,7 +337,7 @@ describe("documents apply coverage", () => {
            JOIN transactions tx ON tx.id = t.transaction_id
           WHERE tx.import_batch_id = $1 AND tx.description = 'Apply Rule Payee'
           ORDER BY t.tag`,
-        [result.created.batchId],
+        [Number(result.created.batchId)],
       )
     ).rows.map((row) => row.tag);
     expect(tags).toEqual(["apply-t1", "apply-t2"]);
@@ -382,7 +382,7 @@ describe("documents apply coverage", () => {
       await testDb.owner.query(
         `SELECT status, reason_detail AS detail FROM import_batch_rows
           WHERE batch_id = $1 AND status = 'duplicate'`,
-        [result.created.batchId],
+        [Number(result.created.batchId)],
       )
     ).rows as { status: string; detail: string | null }[];
     expect(duplicateRows.some((r) => r.detail?.startsWith("matched "))).toBe(true);
@@ -399,7 +399,7 @@ describe("documents apply coverage", () => {
     const manualRow = await testDb.owner.get<Record<string, unknown>>(
       `SELECT provider, origin, memo_source AS "memoSource" FROM transactions
         WHERE import_batch_id = $1`,
-      [manual.created.batchId],
+      [Number(manual.created.batchId)],
     );
     expect(manualRow).toMatchObject({ provider: "cash", origin: "manual", memoSource: "user" });
 
@@ -411,7 +411,7 @@ describe("documents apply coverage", () => {
     const cash = await apply.approveInbox(1, cashId, { accountId: cashAccount.id });
     const cashRow = await testDb.owner.get<Record<string, unknown>>(
       `SELECT provider, origin FROM transactions WHERE import_batch_id = $1`,
-      [cash.created.batchId],
+      [Number(cash.created.batchId)],
     );
     expect(cashRow).toMatchObject({ provider: "cash", origin: "manual" });
   });
