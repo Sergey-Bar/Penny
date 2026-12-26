@@ -81,6 +81,85 @@ describe("restore safety", () => {
     expect(settings.getGlobalSetting("safety")).toBe("before");
   });
 
+  it("rolls back the database and overwritten documents when a document commit fails", () => {
+    settings.setGlobalSetting("safety", "live-before");
+    const { bytes } = backup.createBackup(PASSPHRASE);
+    settings.setGlobalSetting("safety", "live-after");
+    const payload = backup.readBackup(bytes, PASSPHRASE);
+    const one = path.join(dataDir, "receipts", "one.txt");
+    const two = path.join(dataDir, "receipts", "two.txt");
+    fs.mkdirSync(path.dirname(one), { recursive: true });
+    fs.writeFileSync(one, "old-one");
+    fs.rmSync(two, { force: true });
+    payload.files = {
+      "receipts/one.txt": Buffer.from("new-one").toString("base64"),
+      "receipts/two.txt": Buffer.from("new-two").toString("base64"),
+    };
+    const crafted = backup.encryptBackup(Buffer.from(JSON.stringify(payload)), PASSPHRASE);
+    const rename = fs.renameSync;
+    vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+      if (to === two) throw Object.assign(new Error("EIO"), { code: "EIO" });
+      return rename(from, to);
+    });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(() => backup.applyBackup(crafted, PASSPHRASE)).toThrow("EIO");
+    expect(settings.getGlobalSetting("safety")).toBe("live-after");
+    expect(fs.readFileSync(one, "utf8")).toBe("old-one");
+    expect(fs.existsSync(two)).toBe(false);
+    expect(fs.existsSync(`${live()}.restore-tmp`)).toBe(false);
+  });
+
+  it("removes newly created documents on rollback and survives a rollback copy failure", () => {
+    settings.setGlobalSetting("safety", "live-before-new");
+    const { bytes } = backup.createBackup(PASSPHRASE);
+    settings.setGlobalSetting("safety", "live-after-new");
+    const payload = backup.readBackup(bytes, PASSPHRASE);
+    const fresh = path.join(dataDir, "receipts", "fresh.txt");
+    const existing = path.join(dataDir, "receipts", "existing.txt");
+    const blocker = path.join(dataDir, "receipts", "blocker.txt");
+    fs.mkdirSync(path.dirname(fresh), { recursive: true });
+    fs.rmSync(fresh, { force: true });
+    fs.rmSync(blocker, { force: true });
+    fs.writeFileSync(existing, "old-existing");
+    payload.files = {
+      "receipts/fresh.txt": Buffer.from("fresh").toString("base64"),
+      "receipts/existing.txt": Buffer.from("new-existing").toString("base64"),
+      "receipts/blocker.txt": Buffer.from("blocker").toString("base64"),
+    };
+    const crafted = backup.encryptBackup(Buffer.from(JSON.stringify(payload)), PASSPHRASE);
+    const rename = fs.renameSync;
+    vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+      if (to === blocker) throw Object.assign(new Error("EIO"), { code: "EIO" });
+      return rename(from, to);
+    });
+    const copy = fs.copyFileSync;
+    vi.spyOn(fs, "copyFileSync").mockImplementation((from, to, mode) => {
+      if (to === existing) throw Object.assign(new Error("EROFS"), { code: "EROFS" });
+      return copy(from, to, mode);
+    });
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(() => backup.applyBackup(crafted, PASSPHRASE)).toThrow("EIO");
+    expect(fs.existsSync(fresh)).toBe(false);
+    expect(settings.getGlobalSetting("safety")).toBe("live-after-new");
+    expect(errorLog).toHaveBeenCalledWith(
+      "[restore] failed to roll back a document:",
+      expect.anything(),
+    );
+  });
+
+  it("rejects a document destination that is not a regular file before touching the database", () => {
+    settings.setGlobalSetting("safety", "before-bad-destination");
+    const { bytes } = backup.createBackup(PASSPHRASE);
+    settings.setGlobalSetting("safety", "after-bad-destination");
+    const payload = backup.readBackup(bytes, PASSPHRASE);
+    fs.mkdirSync(path.join(dataDir, "receipts", "blocked.txt"), { recursive: true });
+    payload.files = { "receipts/blocked.txt": Buffer.from("nope").toString("base64") };
+    const crafted = backup.encryptBackup(Buffer.from(JSON.stringify(payload)), PASSPHRASE);
+    expect(() => backup.applyBackup(crafted, PASSPHRASE)).toThrow(/not a regular file/);
+    expect(settings.getGlobalSetting("safety")).toBe("after-bad-destination");
+    fs.rmSync(path.join(dataDir, "receipts", "blocked.txt"), { recursive: true, force: true });
+  });
+
   it("the command-line backup carries documents and refuses while the lock is on", () => {
     const doc = path.join(dataDir, "policies", "1", "policy.pdf");
     fs.mkdirSync(path.dirname(doc), { recursive: true });

@@ -75,22 +75,48 @@ describe("sign-in lockout", () => {
     }
   });
 
-  it("reads the client IP from Cloudflare only behind a Cloudflare tunnel, then the first hop", () => {
+  it("reads the client IP only behind a configured trusted proxy", () => {
     const from = (headers: Record<string, string>) =>
       userAccess.clientIp(new Request("http://localhost/api/access", { headers }));
     const saved = process.env.PENNY_REMOTE_ACCESS;
+    const savedHost = process.env.PENNY_REMOTE_HOST;
     try {
       process.env.PENNY_REMOTE_ACCESS = "named";
       expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("203.0.113.9");
       process.env.PENNY_REMOTE_ACCESS = "off";
-      // A LAN client can set the Cloudflare header itself; it must not choose its own bucket.
+      delete process.env.PENNY_REMOTE_HOST;
+      // A LAN client can set the Cloudflare and forwarding headers itself; it must not choose its bucket.
       expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("local");
-      expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("198.51.100.4");
+      expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("local");
       expect(from({})).toBe("local");
+      process.env.PENNY_REMOTE_ACCESS = "proxy";
+      process.env.PENNY_REMOTE_HOST = "home.example.ts.net";
+      expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("local");
+      expect(
+        from({
+          host: "home.example.ts.net",
+          "x-forwarded-for": "198.51.100.4, 10.0.0.1",
+          "tailscale-headers-info": "https://tailscale.com/s/serve-headers",
+        }),
+      ).toBe("198.51.100.4");
     } finally {
       if (saved === undefined) delete process.env.PENNY_REMOTE_ACCESS;
       else process.env.PENNY_REMOTE_ACCESS = saved;
+      if (savedHost === undefined) delete process.env.PENNY_REMOTE_HOST;
+      else process.env.PENNY_REMOTE_HOST = savedHost;
     }
+  });
+
+  it("resets the shared-IP failure counter after a successful login", () => {
+    userAccess.createUser("Reset Owner", "reset-owner", "a-long-reset-password", true);
+    const ip = "203.0.113.77";
+    for (let i = 0; i < 9; i++)
+      expect(() => userAccess.loginUser(`reset-missing-${i}`, "wrong-password-1", ip)).toThrow();
+    expect(userAccess.loginUser("reset-owner", "a-long-reset-password", ip)).toBeTruthy();
+    expect(db.prepare("SELECT 1 FROM access_ip_attempts WHERE ip=?").get(ip)).toBeUndefined();
+    // One failure after a successful login starts from zero and must not trip the 10-failure lockout.
+    expect(() => userAccess.loginUser("reset-missing-next", "wrong-password-1", ip)).toThrow();
+    expect(() => userAccess.loginUser("reset-owner", "a-long-reset-password", ip)).not.toThrow();
   });
 
   it("blocks an IP across usernames after ten failures, and another IP still works", () => {

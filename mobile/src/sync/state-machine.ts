@@ -65,10 +65,7 @@ export function retryDelayForFailure(
   return backoffDelayMs(Math.max(1, consecutiveFailures), random);
 }
 
-export function snapshotReducer(
-  state: SnapshotViewState,
-  event: SnapshotEvent,
-): SnapshotViewState {
+export function snapshotReducer(state: SnapshotViewState, event: SnapshotEvent): SnapshotViewState {
   switch (event.type) {
     case "reset":
       return INITIAL_SNAPSHOT_STATE;

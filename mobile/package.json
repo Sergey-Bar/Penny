@@ -9,7 +9,8 @@
     "android": "expo run:android --variant release",
     "ios": "expo run:ios --configuration Release",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --config vitest.config.ts",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@noble/ed25519": "2.3.0",
@@ -30,10 +31,17 @@
     "react-native": "0.81.4",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
-    "zod": "^4.1.12"
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "image-size": "2.4.0",
+    "nanoid": "3.3.20",
+    "postcss": "8.5.35",
+    "tar": "8.2.1"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
+    "prettier": "3.10.1",
     "typescript": "~5.9.2",
     "vitest": "^3.2.4"
   }

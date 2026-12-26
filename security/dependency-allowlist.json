@@ -1,6 +1,36 @@
 {
   "version": 1,
   "comment": "Exact integrity pins for the third-party scraper stack. A change to any version, tarball or lifecycle-script flag requires updating this file in the same reviewed PR. Regenerate intentionally with `npm run security:deps:update` after reviewing the lockfile diff.",
+  "licensePolicy": {
+    "comment": "Every node_modules entry in package-lock.json must resolve to an identifier in `allowed` (OSI-approved or permissive licenses). Non-matching licenses fail unless the exact package and expression are listed in `exceptions` with a rationale, status and existing disclosure file.",
+    "allowed": [
+      "0BSD",
+      "Apache-2.0",
+      "BlueOak-1.0.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "CC-BY-4.0",
+      "CC0-1.0",
+      "EUPL-1.1+",
+      "ISC",
+      "LGPL-3.0-or-later",
+      "MIT",
+      "MIT-0",
+      "MPL-2.0",
+      "Python-2.0",
+      "Unlicense",
+      "WTFPL",
+      "Zlib"
+    ],
+    "exceptions": {
+      "@sergienko4/israeli-bank-scrapers": {
+        "license": "PolyForm-Noncommercial-1.0.0",
+        "status": "documented-exception",
+        "rationale": "Source-available noncommercial license required by the Isracard/Max connector. Disclosed in NOTICE.md, README and the licenses page; commercial use or redistribution may be restricted. Legal review is required before any commercial release.",
+        "disclosure": "NOTICE.md"
+      }
+    }
+  },
   "packages": {
     "israeli-bank-scrapers": {
       "version": "6.13.3",

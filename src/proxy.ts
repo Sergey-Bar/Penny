@@ -10,10 +10,12 @@ import { isAllowedHost, allowedHostsFromEnv } from "@/lib/host-guard";
 import { isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
 import { isLanEnabled } from "@/server/lib/lan-access";
 import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
+import { TAILSCALE_SERVE_MARKER } from "@/lib/remote-access";
 import { remoteAccessCheck } from "@/server/remote-access";
 import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
 import { DEMO_BLOCKED_MESSAGE, isReadOnlyDemo } from "@/server/demo/mode";
 import { contentSecurityPolicy } from "@/lib/csp";
+import { MAX_BACKUP_UPLOAD_BYTES } from "@/lib/backup-limits";
 
 /**
  * Same-origin enforcement for mutating API requests.
@@ -28,8 +30,8 @@ import { contentSecurityPolicy } from "@/lib/csp";
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const DEFAULT_API_BODY_BYTES = 16 * 1024 * 1024;
 const API_BODY_BYTES: [RegExp, number][] = [
-  [/^\/api\/backup\/restore$/, 128 * 1024 * 1024],
-  [/^\/api\/v3\/backup\/restore$/, 512 * 1024 * 1024],
+  [/^\/api\/backup\/restore$/, MAX_BACKUP_UPLOAD_BYTES],
+  [/^\/api\/v3\/backup\/restore$/, MAX_BACKUP_UPLOAD_BYTES],
   [/^\/api\/insurance\/[^/]+\/documents$/, 41 * 1024 * 1024],
   [/^\/api\/transactions\/[^/]+\/receipts$/, 41 * 1024 * 1024],
   [/^\/api\/vault$/, 41 * 1024 * 1024],
@@ -100,6 +102,22 @@ export function proxy(request: NextRequest) {
   if (!remoteHost) {
     requestHeaders.delete("tailscale-user-login");
     requestHeaders.delete("tailscale-headers-info");
+  }
+  // A direct LAN/loopback client can forge forwarding headers to dodge per-IP throttling or choose
+  // the IP recorded in audit rows. Keep them only from the configured edge proxy.
+  const trustedForwarding =
+    remote.mode === "named" ||
+    remote.mode === "quick" ||
+    (remote.mode === "proxy" &&
+      remoteHost &&
+      requestHeaders.get("tailscale-headers-info") === TAILSCALE_SERVE_MARKER);
+  if (!trustedForwarding) {
+    requestHeaders.delete("x-forwarded-for");
+    requestHeaders.delete("x-real-ip");
+    requestHeaders.delete("forwarded");
+  }
+  if (remote.mode !== "named" && remote.mode !== "quick") {
+    requestHeaders.delete("cf-connecting-ip");
   }
   const remoteCheck = remoteAccessCheck({
     host: request.headers.get("host"),

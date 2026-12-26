@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=flat-square&color=5541cc)](https://github.com/Sergey-Bar/Penny/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=flat-square&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC%20dependency-yellow.svg?style=flat-square)](NOTICE.md)
 
 [**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-demo-wdzc.onrender.com) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
 
@@ -21,7 +21,7 @@
 
 Penny היא אפליקציית ניהול כספים למשקי בית בישראל. היא מתחברת לבנק ולכרטיסי האשראי, מושכת את התנועות כל יום ומסדרת אותן לבד. פותחים אותה ורואים כמה נכנס, כמה יצא, כמה יישאר בסוף החודש ומה מצב הפנסיה.
 
-היא מותקנת על המחשב כמו כל תוכנה: בלי הרשמה, בלי מנוי, ובלי שרת שהנתונים שלכם נשלחים אליו. חינם וקוד פתוח (MIT), בעברית מלאה מימין לשמאל, עם ממשק באנגלית.
+היא מותקנת על המחשב כמו כל תוכנה: בלי הרשמה, בלי מנוי, ובלי שרת שהנתונים שלכם נשלחים אליו. חינם, קוד פתוח (MIT), בעברית מלאה מימין לשמאל, עם ממשק באנגלית. רכיב סקרייפינג אחד מופץ ברישיון PolyForm Noncommercial — ראו [NOTICE.md](NOTICE.md).
 
 [לוח מפה מקומי](docs/roadmap/board.html) · [מפת דרכים](ROADMAP.he.md) · [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
 
@@ -149,7 +149,7 @@ npm run dev      # http://127.0.0.1:3000
 
 **האם חייבים AI?** לא. הסיווג, התקציב והתחזיות עובדים גם בלי. AI (Claude, או Ollama מקומי) רק משפר את הסיווג ועונה על שאלות בשפה חופשית.
 
-**האם v3 זמינה?** v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA, ו-3.0.5 הוא ה-patch הנוכחי. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. מתקין Windows כולל cluster מוטמע; macOS נשאר source/Docker עד שהבינריים יאומתו. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
+**האם v3 זמינה?** v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA; גרסת ה-release candidate הנוכחית היא `4.0.0-rc.2`. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. מתקין Windows כולל cluster מוטמע; macOS נשאר source/Docker עד שהבינריים יאומתו. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
 
 עוד תשובות ב[דף השאלות](https://sergey-bar.github.io/Penny/faq.html) וב[מדריכים](https://sergey-bar.github.io/Penny/guides.html).
 
@@ -197,7 +197,7 @@ npx tsc --noEmit && npm run lint && npm run format:check && npm test
 
 ## רישיון ותודות
 
-MIT. ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md).
+הקוד של Penny עצמו ברישיון MIT. ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md). החבילה `@sergienko4/israeli-bank-scrapers` (לסקרייפינג Isracard ו-Max) מופצת ברישיון PolyForm Noncommercial 1.0.0 — קוד זמין (source-available), לא רישיון קוד פתוח, ושימוש או הפצה מסחריים עשויים להיות מוגבלים. הנוסח המלא והודעת הזכויות ב-[licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
 
 Penny נשענת על [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), שבלעדיו לא היה סנכרון בנקים, ועל [Next.js](https://nextjs.org/),‏ [`shadcn/ui`](https://ui.shadcn.com/),‏ [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3),‏ [`next-intl`](https://next-intl.dev/) ו-[BoopFace](https://github.com/CX-ArtLab/BoopFace) של CX ArtLab.
 

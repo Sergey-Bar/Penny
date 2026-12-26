@@ -14,7 +14,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "paths": {
-      "@penny/contracts": ["../packages/contracts/src/index.ts"]
+      "@penny/contracts": ["../packages/contracts/src/index.ts"],
+      "zod": ["./node_modules/zod"]
     }
   },
   "include": ["index.ts", "App.tsx", "src/**/*.ts", "src/**/*.tsx"]

@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=flat-square&color=5541cc)](https://github.com/Sergey-Bar/Penny/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=flat-square&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC%20dependency-yellow.svg?style=flat-square)](NOTICE.md)
 
 [**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-demo-wdzc.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
 
@@ -19,7 +19,7 @@
 
 Penny is a personal finance app for Israeli households. It connects to your bank and credit cards, pulls your transactions every day and sorts them for you. Open it and you see what came in, what went out, what will be left at the end of the month, and how your pension is doing.
 
-It installs like any other program: no sign-up, no subscription, and no server your data is sent to. Free and open source (MIT), Hebrew first and right-to-left, with a full English interface.
+It installs like any other program: no sign-up, no subscription, and no server your data is sent to. Free and open source (MIT), Hebrew first and right-to-left, with a full English interface. One card-scraping dependency is under the PolyForm Noncommercial license — see [NOTICE.md](NOTICE.md).
 
 [Local roadmap board](docs/roadmap/board.html) · [Roadmap](ROADMAP.md) · [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
 
@@ -140,7 +140,7 @@ The details: [docs/security.md](docs/security.md).
 
 **Do I need AI?** No. Sorting, budgets and forecasts work without it. AI (Claude, or a local Ollama model) only improves sorting and answers free-form questions.
 
-**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; 3.0.5 is the current patch. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The thin desktop installer ships an embedded PostgreSQL cluster per platform; macOS stays source/Docker until its binaries are verified and signed/notarized. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
+**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; the current release candidate is `4.0.0-rc.2`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The thin desktop installer ships an embedded PostgreSQL cluster per platform; macOS stays source/Docker until its binaries are verified and signed/notarized. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
 
 More answers in the [FAQ](https://sergey-bar.github.io/Penny/en/faq.html) and the [guides](https://sergey-bar.github.io/Penny/en/guides.html).
 
@@ -184,6 +184,6 @@ The full policies live on the site: [trust center](https://sergey-bar.github.io/
 
 ## License and thanks
 
-MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+Penny's own code is MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The `@sergienko4/israeli-bank-scrapers` package (used for Isracard and Max scraping) is under the PolyForm Noncommercial 1.0.0 license: it is source-available, not open source, and commercial use or redistribution may be restricted. The full text and required notice are in [licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
 
 Penny stands on [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), without which there would be no bank sync, and on [Next.js](https://nextjs.org/), [`shadcn/ui`](https://ui.shadcn.com/), [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3), [`next-intl`](https://next-intl.dev/) and [BoopFace](https://github.com/CX-ArtLab/BoopFace) by CX ArtLab.

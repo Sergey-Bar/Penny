@@ -21,7 +21,9 @@ afterEach(() => {
 describe("preference sync v3 guard", () => {
   it("never calls the legacy preference API from /v3", async () => {
     vi.stubGlobal("window", { location: { pathname: "/v3/settings" } });
-    await expect(loadPreference("theme")).resolves.toEqual({ revision: 0, value: null });
+    // Must look like "no stored preference" so callers such as StudioProvider don't parse the
+    // wrapper object as a preference value and reset local preferences on every v3 load.
+    await expect(loadPreference("theme")).resolves.toBeNull();
     await expect(storePreference("theme", "dark")).resolves.toBeUndefined();
     expect(getPreference).not.toHaveBeenCalled();
     expect(putPreference).not.toHaveBeenCalled();

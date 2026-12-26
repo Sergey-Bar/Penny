@@ -26,10 +26,14 @@ describe("v3 PostgreSQL auth cutover", () => {
     expect(match, `session cookie in ${raw}`).not.toBeNull();
     return `penny-user=${match![1]}`;
   };
-  const post = (body: unknown, cookie?: string) =>
+  const post = (body: unknown, cookie?: string, extraHeaders: Record<string, string> = {}) =>
     new Request("http://127.0.0.1/api/access", {
       method: "POST",
-      headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+      headers: {
+        "content-type": "application/json",
+        ...(cookie ? { cookie } : {}),
+        ...extraHeaders,
+      },
       body: JSON.stringify(body),
     });
   const get = (cookie?: string) =>
@@ -168,7 +172,59 @@ describe("v3 PostgreSQL auth cutover", () => {
     expect(afterLogout.status).toBe(401);
   });
 
+  it("resets the shared-IP failure counter after a successful PostgreSQL login", async () => {
+    const saved = process.env.PENNY_REMOTE_ACCESS;
+    const ip = "203.0.113.88";
+    process.env.PENNY_REMOTE_ACCESS = "named";
+    try {
+      const headers = { "cf-connecting-ip": ip };
+      for (let i = 0; i < 9; i++) {
+        const failed = await route.POST(
+          post(
+            { action: "login", username: `pg-missing-${i}`, password: "wrong-password-1" },
+            undefined,
+            headers,
+          ),
+        );
+        expect(failed.status).toBe(401);
+      }
+      const login = await route.POST(
+        post(
+          { action: "login", username: "viewer", password: "a-long-password" },
+          undefined,
+          headers,
+        ),
+      );
+      expect(login.status).toBe(200);
+      const rows = await testDb.owner.query(
+        "SELECT failures FROM access_ip_attempts WHERE ip = $1",
+        [ip],
+      );
+      expect(rows.rowCount).toBe(0);
+      const failedAfter = await route.POST(
+        post(
+          { action: "login", username: "pg-missing-next", password: "wrong-password-1" },
+          undefined,
+          headers,
+        ),
+      );
+      expect(failedAfter.status).toBe(401);
+      const after = await testDb.owner.query(
+        "SELECT failures FROM access_ip_attempts WHERE ip = $1",
+        [ip],
+      );
+      expect(after.rows[0]).toMatchObject({ failures: 1 });
+    } finally {
+      if (saved === undefined) delete process.env.PENNY_REMOTE_ACCESS;
+      else process.env.PENNY_REMOTE_ACCESS = saved;
+    }
+  });
+
   it("supports TOTP setup and two-factor login on PostgreSQL", async () => {
+    const saved = process.env.PENNY_REMOTE_ACCESS;
+    const ip = "203.0.113.89";
+    process.env.PENNY_REMOTE_ACCESS = "named";
+    const headers = { "cf-connecting-ip": ip };
     const setup = await route.POST(post({ action: "2fa-setup" }, ownerCookie));
     expect(setup.status).toBe(200);
     const { secret } = (await setup.json()) as { secret: string; recoveryCodes: string[] };
@@ -176,28 +232,58 @@ describe("v3 PostgreSQL auth cutover", () => {
     const enable = await route.POST(post({ action: "2fa-enable", code }, ownerCookie));
     expect(enable.status).toBe(200);
 
+    for (let i = 0; i < 9; i++) {
+      const failed = await route.POST(
+        post(
+          { action: "login", username: `pg-2fa-missing-${i}`, password: "wrong-password-1" },
+          undefined,
+          headers,
+        ),
+      );
+      expect(failed.status).toBe(401);
+    }
     const login = await route.POST(
-      post({ action: "login", username: "owner", password: "a-long-password" }),
+      post({ action: "login", username: "owner", password: "a-long-password" }, undefined, headers),
     );
     expect(login.status).toBe(200);
     const challenge = (await login.json()) as { twoFactor: boolean; challenge: string };
     expect(challenge.twoFactor).toBe(true);
+    const pending = await testDb.owner.query(
+      "SELECT failures FROM access_ip_attempts WHERE ip = $1",
+      [ip],
+    );
+    expect(pending.rows[0]).toMatchObject({ failures: 9 });
     const wrong = await route.POST(
-      post({ action: "login-2fa", challenge: challenge.challenge, code: "000000" }),
+      post(
+        { action: "login-2fa", challenge: challenge.challenge, code: "000000" },
+        undefined,
+        headers,
+      ),
     );
     expect(wrong.status).toBe(401);
     const freshLogin = await route.POST(
-      post({ action: "login", username: "owner", password: "a-long-password" }),
+      post({ action: "login", username: "owner", password: "a-long-password" }, undefined, headers),
     );
     const freshChallenge = (await freshLogin.json()) as { challenge: string };
     const ok = await route.POST(
-      post({
-        action: "login-2fa",
-        challenge: freshChallenge.challenge,
-        code: totpCode(secret, counterFor(Date.now())),
-      }),
+      post(
+        {
+          action: "login-2fa",
+          challenge: freshChallenge.challenge,
+          code: totpCode(secret, counterFor(Date.now())),
+        },
+        undefined,
+        headers,
+      ),
     );
     expect(ok.status).toBe(200);
+    const cleared = await testDb.owner.query(
+      "SELECT failures FROM access_ip_attempts WHERE ip = $1",
+      [ip],
+    );
+    expect(cleared.rowCount).toBe(0);
+    if (saved === undefined) delete process.env.PENNY_REMOTE_ACCESS;
+    else process.env.PENNY_REMOTE_ACCESS = saved;
     const newCookie = cookieOf(ok);
     const state = (await (await route.GET(get(newCookie))).json()) as {
       twoFactor: { enabled: boolean; recoveryCodesLeft: number };

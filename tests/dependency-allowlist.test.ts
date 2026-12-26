@@ -26,12 +26,15 @@ function fixture(
     version?: string;
     integrity?: string;
     installScript?: boolean;
+    license?: string;
+    licenseExceptions?: Record<string, unknown>;
   } = {},
 ) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "penny-deps-"));
   const spec = overrides.packageSpec ?? "6.13.0";
   const version = overrides.version ?? "6.13.0";
   const integrity = overrides.integrity ?? "sha512-reviewed==";
+  const license = overrides.license ?? "MIT";
   fs.mkdirSync(path.join(root, "security"));
   fs.writeFileSync(
     path.join(root, "package.json"),
@@ -48,23 +51,28 @@ function fixture(
           resolved:
             "https://registry.npmjs.org/israeli-bank-scrapers/-/israeli-bank-scrapers-6.13.0.tgz",
           integrity,
-          license: "MIT",
+          license,
           ...(overrides.installScript ? { hasInstallScript: true } : {}),
         },
       },
     }),
   );
+  fs.writeFileSync(path.join(root, "NOTICE.md"), "# Notice\n");
   fs.writeFileSync(
     path.join(root, "security", "dependency-allowlist.json"),
     JSON.stringify({
       version: 1,
+      licensePolicy: {
+        allowed: ["MIT"],
+        exceptions: overrides.licenseExceptions ?? {},
+      },
       packages: {
         "israeli-bank-scrapers": {
           version: "6.13.0",
           resolved:
             "https://registry.npmjs.org/israeli-bank-scrapers/-/israeli-bank-scrapers-6.13.0.tgz",
           integrity: "sha512-reviewed==",
-          license: "MIT",
+          license,
         },
       },
     }),
@@ -95,5 +103,64 @@ describe("dependency allowlist", () => {
     const result = run(fixture({ installScript: true }));
     expect(result.status).toBe(1);
     expect(result.output).toContain("install script");
+  });
+
+  it("fails on a noncommercial license without a documented exception", () => {
+    const result = run(fixture({ license: "PolyForm-Noncommercial-1.0.0" }));
+    expect(result.status).toBe(1);
+    expect(result.output).toContain("not on the OSI/permissive allowlist");
+  });
+
+  it("fails when a noncommercial exception has no rationale or missing disclosure", () => {
+    const result = run(
+      fixture({
+        license: "PolyForm-Noncommercial-1.0.0",
+        licenseExceptions: {
+          "israeli-bank-scrapers": {
+            license: "PolyForm-Noncommercial-1.0.0",
+            status: "documented-exception",
+            rationale: "",
+            disclosure: "NOTICE.md",
+          },
+        },
+      }),
+    );
+    expect(result.status).toBe(1);
+    expect(result.output).toContain("not on the OSI/permissive allowlist");
+  });
+
+  it("passes when a noncommercial license has a documented exception", () => {
+    const result = run(
+      fixture({
+        license: "PolyForm-Noncommercial-1.0.0",
+        licenseExceptions: {
+          "israeli-bank-scrapers": {
+            license: "PolyForm-Noncommercial-1.0.0",
+            status: "documented-exception",
+            rationale: "Required by a connector and disclosed in NOTICE.md.",
+            disclosure: "NOTICE.md",
+          },
+        },
+      }),
+    );
+    expect(result.status).toBe(0);
+    expect(result.output).toContain("documented exception");
+  });
+
+  it("fails when a package has no license metadata", () => {
+    const root = fixture();
+    const lockPath = path.join(root, "package-lock.json");
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    delete lock.packages["node_modules/israeli-bank-scrapers"].license;
+    fs.writeFileSync(lockPath, JSON.stringify(lock));
+    const result = run(root);
+    expect(result.status).toBe(1);
+    expect(result.output).toContain("no license metadata");
+  });
+
+  it("checks license expressions in the checked-in lockfile against the allowlist", () => {
+    const result = run(process.cwd());
+    expect(result.status).toBe(0);
+    expect(result.output).toContain("@sergienko4/israeli-bank-scrapers");
   });
 });

@@ -26,7 +26,8 @@ const fr: Entry = {
   pairAction: "Appairer",
   pairingInvalid: "Ce code QR n’est pas valide pour Penny.",
   pairingHostInvalid: "L’hôte doit être un nom https://….ts.net.",
-  pairingFailed: "L’appairage a échoué. Vérifiez que le Core est déverrouillé et que Tailscale est actif.",
+  pairingFailed:
+    "L’appairage a échoué. Vérifiez que le Core est déverrouillé et que Tailscale est actif.",
   pairingLocked: "Le Core Penny est verrouillé. Déverrouillez-le sur l’ordinateur puis réessayez.",
   unlockTitle: "Penny est verrouillé",
   unlockBody: "Authentifiez-vous pour afficher vos soldes.",
@@ -62,7 +63,8 @@ const fr: Entry = {
   demoNotice: "Données d’exemple locales, sans connexion au Core.",
   leaveDemo: "Quitter la démonstration",
   unpair: "Supprimer l’appairage sur ce téléphone",
-  unpairHint: "Le serveur bloque immédiatement les jetons révoqués depuis l’ordinateur ; la suppression locale est immédiate.",
+  unpairHint:
+    "Le serveur bloque immédiatement les jetons révoqués depuis l’ordinateur ; la suppression locale est immédiate.",
   back: "Retour",
   refreshNow: "Actualiser",
   readOnly: "Lecture seule",
@@ -129,7 +131,8 @@ const en: Entry = {
   demoNotice: "Local sample data, not connected to the Core.",
   leaveDemo: "Leave demo",
   unpair: "Remove pairing on this phone",
-  unpairHint: "The server blocks revoked tokens immediately from the computer; local deletion is immediate.",
+  unpairHint:
+    "The server blocks revoked tokens immediately from the computer; local deletion is immediate.",
   back: "Back",
   refreshNow: "Refresh",
   readOnly: "Read-only",
@@ -148,8 +151,7 @@ const he: Entry = {
     "לא נשלחים שמות חשבון, בית עסק או תנועה.\nאין אנליטיקה ואין דיווחי קריסה.\nאסימון הגישה נשמר בזיכרון בלבד; אסימון הרענון ומפתח המכשיר נשמרים באחסון המאובטח.",
   continue: "המשך",
   pairingTitle: "חיבור הטלפון",
-  pairingBody:
-    "במחשב פתחו הגדרות › גישה מרחוק והציגו את קוד ה-QR לחיבור (נדרש Tailscale).",
+  pairingBody: "במחשב פתחו הגדרות › גישה מרחוק והציגו את קוד ה-QR לחיבור (נדרש Tailscale).",
   scanQr: "סריקת קוד QR",
   manualEntry: "הזנה ידנית",
   hostLabel: "מארח Tailscale",
@@ -288,5 +290,6 @@ export function isRtl(locale: Locale): boolean {
 export function assertComplete(locale: Locale): void {
   const base = Object.keys(fr);
   const missing = base.filter((key) => !(key in DICTIONARIES[locale]));
-  if (missing.length > 0) throw new Error(`missing translations for ${locale}: ${missing.join(", ")}`);
+  if (missing.length > 0)
+    throw new Error(`missing translations for ${locale}: ${missing.join(", ")}`);
 }

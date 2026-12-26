@@ -244,17 +244,15 @@ Run `npm run security:audit` to check for known vulnerabilities, and
 `npm run security:outdated` to see if anything is out of date. Re-audit
 after every upgrade.
 
-### Known audit findings (re-checked 2026-12-02)
+### Known audit findings (re-checked 2026-12-26)
 
-`npm audit --omit=dev` reports **two high-severity advisories** that fan out to six
-package-level high findings: `GHSA-jmr9-qjv8-65gv` (unvalidated symlink path traversal) and
-`GHSA-7pqw-9j4j-h8q3` (arbitrary file write through symlink entries) in `extract-zip@2.0.1`.
-Trivy names the same package path with two CVE ids (`CVE-2026-19693`, `CVE-2026-56876`); the
-counts differ because npm counts advisories/packages and Trivy counts CVEs. None of the paths
-runs in Penny: `extract-zip` is reachable only from `@puppeteer/browsers`, which downloads and
-unpacks a browser. Penny never downloads a browser (`PUPPETEER_SKIP_DOWNLOAD`, system Chromium
-via `PUPPETEER_EXECUTABLE_PATH`), so the archive path is never called. No patched `extract-zip`
-release exists yet. The full register is `docs/qa/security-findings.md`.
+`npm audit --omit=dev` reports **0 known vulnerabilities** in production dependencies for the
+current lockfile. The previous audit (2026-12-02) reported two high-severity advisories fanning
+out to six package-level findings in `extract-zip@2.0.1` (`GHSA-jmr9-qjv8-65gv`,
+`GHSA-7pqw-9j4j-h8q3`); the dependency overrides and lockfile now pin the patched versions,
+and the download-and-unpack path remains unreachable in Penny (`PUPPETEER_SKIP_DOWNLOAD`,
+system Chromium via `PUPPETEER_EXECUTABLE_PATH`). The full register is
+`docs/qa/security-findings.md`.
 
 The full `npm audit` (development dependencies included) also reports moderate findings in
 `minimatch` through `electron-builder`, `@stryker-mutator/core` and `@electron/universal`.
@@ -275,7 +273,15 @@ scraper) still patches Puppeteer internals through CommonJS `require`, so forcin
 pension sync at risk for no reachable gain.
 
 Do not run `npm audit fix --force`: it downgrades `israeli-bank-scrapers` to 6.7.1. CI fails
-on any new **critical** advisory through `npm run security:audit:gate`.
+on any new **high or critical** advisory through `npm run security:audit:gate`
+(`npm audit --omit=dev --audit-level=high`).
+
+### Noncommercial dependency
+
+`@sergienko4/israeli-bank-scrapers` is distributed under PolyForm Noncommercial 1.0.0, which is
+source-available but **not** an OSI open-source licence and restricts commercial use or
+redistribution. It is an explicit, documented exception in `security/dependency-allowlist.json`;
+see `NOTICE.md` and `licenses/PolyForm-Noncommercial-1.0.0.txt`.
 
 ### Container image findings
 

@@ -20,8 +20,6 @@ const eslintConfig = defineConfig([
     "desktop/postgres/**",
     ".std/**",
     "coverage/**",
-    // Vendored BoopFace (MIT), copied from node_modules as published.
-    "website/assets/boopface/**",
   ]),
   // A leading underscore marks a value dropped on purpose.
   {

@@ -139,6 +139,16 @@ describe("createBackup", () => {
   });
 });
 
+describe("restore upload limit", () => {
+  it("rejects a legacy backup larger than the shared restore limit", () => {
+    expect(() => backup.assertBackupFitsRestoreLimit(1)).not.toThrow();
+    expect(() => backup.assertBackupFitsRestoreLimit(512 * 1024 * 1024)).not.toThrow();
+    expect(() => backup.assertBackupFitsRestoreLimit(512 * 1024 * 1024 + 1)).toThrow(
+      "backupTooLarge",
+    );
+  });
+});
+
 describe("listBackups", () => {
   it("lists only .pennybak files, newest first", () => {
     const dir = path.join(dataDir, "backups");

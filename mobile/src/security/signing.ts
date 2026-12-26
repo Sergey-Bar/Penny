@@ -1,10 +1,7 @@
 import * as ed from "@noble/ed25519";
 import { sha512 } from "@noble/hashes/sha512";
 import { sha256 } from "@noble/hashes/sha256";
-import {
-  companionPairSignaturePayload,
-  companionRefreshSignaturePayload,
-} from "@penny/contracts";
+import { companionPairSignaturePayload, companionRefreshSignaturePayload } from "@penny/contracts";
 import { base64urlDecode, base64urlEncode, bytesToHex, utf8 } from "./encoding";
 
 // @noble/ed25519 v2 needs a SHA-512 implementation injected (pure JS, no native crypto needed).

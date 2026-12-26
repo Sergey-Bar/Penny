@@ -107,6 +107,38 @@ export function parseRemoteAccessMode(value: unknown): RemoteAccessMode | null {
     : null;
 }
 
+/** The marker Tailscale Serve injects when its own headers are trustworthy. */
+export const TAILSCALE_SERVE_MARKER = "https://tailscale.com/s/serve-headers";
+
+export interface ClientIpContext {
+  mode: RemoteAccessMode | "off";
+  /** True only when the request host matches the configured remote host. */
+  hostMatches?: boolean;
+}
+
+/**
+ * Resolve the client IP only from headers written by the configured edge proxy. A direct LAN or
+ * loopback client can forge X-Forwarded-For, so outside Cloudflare named/quick mode or a verified
+ * Tailscale Serve hop the caller is recorded as "local".
+ */
+export function resolveClientIp(headers: Headers, context: ClientIpContext): string {
+  if (context.mode === "named" || context.mode === "quick") {
+    const direct = headers.get("cf-connecting-ip")?.trim();
+    if (direct) return direct.slice(0, 64);
+    const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    return forwarded ? forwarded.slice(0, 64) : "local";
+  }
+  if (
+    context.mode === "proxy" &&
+    context.hostMatches === true &&
+    headers.get("tailscale-headers-info") === TAILSCALE_SERVE_MARKER
+  ) {
+    const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (forwarded) return forwarded.slice(0, 64);
+  }
+  return "local";
+}
+
 export function normalizeRemoteHost(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim().toLowerCase();

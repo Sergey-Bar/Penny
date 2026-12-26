@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { dataDir } from "@/server/lib/data-dir";
 import { ApiError } from "@/server/lib/api-error";
@@ -19,6 +20,25 @@ export const dynamic = "force-dynamic";
 
 function v3BackupDir(): string {
   return path.join(dataDir(), "backups", "v3");
+}
+
+/** Streams a backup from disk so a large database backup never sits whole in Node memory. */
+function backupFileResponse(
+  filePath: string,
+  fileName: string,
+  extraHeaders: Record<string, string> = {},
+): Response {
+  const size = fs.statSync(filePath).size;
+  const body = Readable.toWeb(fs.createReadStream(filePath)) as unknown as ReadableStream;
+  return new Response(body, {
+    headers: {
+      "content-type": "application/octet-stream",
+      "content-disposition": `attachment; filename="${fileName}"`,
+      "content-length": String(size),
+      "cache-control": "no-store",
+      ...extraHeaders,
+    },
+  });
 }
 
 function ownerConnectionString(): string {
@@ -43,16 +63,9 @@ export const GET = defineRoute({
     if (requested) {
       const full = resolveV3BackupPath(dir, requested);
       if (!full) throw new ApiError("Backup not found", 404, "not_found");
-      const bytes = fs.readFileSync(full);
-      return new NextResponse(new Uint8Array(bytes), {
-        headers: {
-          "content-type": "application/octet-stream",
-          "content-disposition": `attachment; filename="${requested}"`,
-          "content-length": String(bytes.length),
-          "cache-control": "no-store",
-          "x-penny-backup-format": V3_BACKUP_FORMAT,
-          "x-penny-backup-version": String(V3_BACKUP_VERSION),
-        },
+      return backupFileResponse(full, requested, {
+        "x-penny-backup-format": V3_BACKUP_FORMAT,
+        "x-penny-backup-version": String(V3_BACKUP_VERSION),
       });
     }
     return NextResponse.json({
@@ -97,18 +110,11 @@ export const POST = defineRoute({
         client,
         reason: "manual",
       });
-      const bytes = fs.readFileSync(result.filePath);
-      return new NextResponse(new Uint8Array(bytes), {
-        headers: {
-          "content-type": "application/octet-stream",
-          "content-disposition": `attachment; filename="${result.manifest.fileName}"`,
-          "content-length": String(bytes.length),
-          "cache-control": "no-store",
-          "x-penny-backup-format": V3_BACKUP_FORMAT,
-          "x-penny-backup-version": String(V3_BACKUP_VERSION),
-          "x-penny-backup-sha256": result.manifest.sha256,
-          "x-penny-backup-created-at": result.manifest.createdAt,
-        },
+      return backupFileResponse(result.filePath, result.manifest.fileName, {
+        "x-penny-backup-format": V3_BACKUP_FORMAT,
+        "x-penny-backup-version": String(V3_BACKUP_VERSION),
+        "x-penny-backup-sha256": result.manifest.sha256,
+        "x-penny-backup-created-at": result.manifest.createdAt,
       });
     } catch (error) {
       if (error instanceof V3BackupError) {

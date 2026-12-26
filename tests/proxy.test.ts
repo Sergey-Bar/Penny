@@ -59,7 +59,23 @@ describe("proxy", () => {
       proxy(
         req("/api/backup/restore", "POST", {
           ...origin,
-          "content-length": String(129 * 1024 * 1024),
+          "content-length": String(512 * 1024 * 1024 + 1),
+        }),
+      ).status,
+    ).toBe(413);
+    expect(
+      proxy(
+        req("/api/backup/restore", "POST", {
+          ...origin,
+          "content-length": String(512 * 1024 * 1024),
+        }),
+      ).status,
+    ).toBe(200);
+    expect(
+      proxy(
+        req("/api/v3/backup/restore", "POST", {
+          ...origin,
+          "content-length": String(512 * 1024 * 1024 + 1),
         }),
       ).status,
     ).toBe(413);
