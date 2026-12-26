@@ -1,6 +1,6 @@
 # Gap and bug register (2026-12 premium finance plan)
 
-**Opened:** 2026-12-21 · **Source plan:** `.kilo/plans/1797887551617-penny-premium-fintech-plan.md` §4.3
+**Opened:** 2026-12-21 · **Source:** verified code-review findings (evidence cited per row)
 **Rule:** every item is verified in code before it is marked fixed. A fix needs a test that fails
 without it and a gate that keeps it green.
 

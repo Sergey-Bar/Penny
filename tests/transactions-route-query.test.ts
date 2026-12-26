@@ -18,6 +18,21 @@ describe("legacy transactions query validation", () => {
     expect(query).not.toHaveBeenCalled();
   });
 
+  it("rejects non-canonical category ids", async () => {
+    for (const category of ["0x10", "1.5", "01", "-1", "abc", ""]) {
+      const response = await GET(
+        new Request(`http://test.local/api/transactions?category=${encodeURIComponent(category)}`),
+      );
+      expect(response.status, category).toBe(400);
+    }
+    const ok = await GET(new Request("http://test.local/api/transactions?category=7"));
+    expect(ok.status).toBe(200);
+    expect(query).toHaveBeenLastCalledWith(1, expect.objectContaining({ category: 7 }));
+    const uncategorized = await GET(new Request("http://test.local/api/transactions?category=0"));
+    expect(uncategorized.status).toBe(200);
+    expect(query).toHaveBeenLastCalledWith(1, expect.objectContaining({ category: 0 }));
+  });
+
   it("keeps only positive integer ids in repeatable filters", async () => {
     const response = await GET(
       new Request(

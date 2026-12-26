@@ -5,24 +5,31 @@ import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-const numberParam = z
+const countParam = z
   .string()
-  .regex(/^\d+$/)
+  .regex(/^(?:0|[1-9]\d*)$/)
   .transform((value) => Number(value))
+  .refine((value) => Number.isSafeInteger(value), "invalid number")
+  .optional();
+const idParam = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .transform((value) => Number(value))
+  .refine((value) => Number.isSafeInteger(value), "invalid id")
   .optional();
 
 const querySchema = z.object({
   from: z.string().refine(isISODate, "expected YYYY-MM-DD").optional(),
   to: z.string().refine(isISODate, "expected YYYY-MM-DD").optional(),
   search: z.string().max(200).optional(),
-  category: numberParam,
-  categoryId: numberParam,
+  category: idParam,
+  categoryId: idParam,
   kind: z.enum(["expense", "income", "transfer"]).optional(),
   owner: z.string().max(100).optional(),
   account: z.string().max(100).optional(),
   hidden: z.string().optional(),
-  limit: numberParam,
-  offset: numberParam,
+  limit: countParam,
+  offset: countParam,
   cursor: z
     .string()
     .max(512)

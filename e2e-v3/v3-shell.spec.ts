@@ -19,7 +19,7 @@ test("root redirects to /v3 and the shell exposes only v3 navigation", async ({
   const links = await nav
     .locator("a")
     .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
-  expect(links.length).toBeGreaterThanOrEqual(15);
+  expect(links.length).toBeGreaterThanOrEqual(14);
   expect(links.every((href) => href.startsWith("/v3"))).toBe(true);
   expect(links).toContain("/v3/settings");
   // No legacy "back" control inside the v3 shell.
@@ -82,31 +82,28 @@ test("settings uses v3 store-independent endpoints and persists language/theme",
   await page.goto("/v3/settings");
   await expect(page.getByText("שפה ומראה")).toBeVisible();
   await expect(page.locator("#v3-language")).toHaveValue("he");
-  await expect(page.getByRole("heading", { name: "ספירת שימוש" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "גרסאות חדשות" })).toBeVisible();
   await page.waitForLoadState("networkidle");
-  expect(calls).toContain("/api/v3/usage");
-  expect(calls).toContain("/api/v3/update");
+  expect(calls).not.toContain("/api/settings");
   expect(calls.filter((path) => path === "/api/usage" || path === "/api/update")).toEqual([]);
 
   await page.locator("#v3-language").selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
 
   const darkBefore = await page.evaluate(
     () => document.documentElement.dataset.theme ?? document.documentElement.className,
   );
   const themeButton = page.getByRole("button", { name: /Switch to (dark|light) theme/ }).first();
   await themeButton.click();
-  const darkAfter = await page.evaluate(
-    () => document.documentElement.dataset.theme ?? document.documentElement.className,
-  );
-  expect(darkAfter).not.toBe(darkBefore);
+  const themeAfter = () =>
+    page.evaluate(
+      () => document.documentElement.dataset.theme ?? document.documentElement.className,
+    );
+  await expect.poll(themeAfter).not.toBe(darkBefore);
+  const darkAfter = await themeAfter();
   await page.reload();
-  const darkReloaded = await page.evaluate(
-    () => document.documentElement.dataset.theme ?? document.documentElement.className,
-  );
-  expect(darkReloaded).toBe(darkAfter);
+  await expect.poll(themeAfter).toBe(darkAfter);
 });
 
 test("data page shows encrypted backup and restore for the admin", async ({ page }) => {

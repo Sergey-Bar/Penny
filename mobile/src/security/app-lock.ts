@@ -24,7 +24,10 @@ export async function authenticateLocally(reason: string): Promise<UnlockResult>
       const biometric = hasHardware && enrolled && supported.length > 0;
       return { unlocked: true, method: biometric ? "biometric" : "passcode" };
     }
-    return { unlocked: false, method: result.error === "user_cancel" ? "cancelled" : "unavailable" };
+    return {
+      unlocked: false,
+      method: result.error === "user_cancel" ? "cancelled" : "unavailable",
+    };
   } catch {
     return { unlocked: false, method: "unavailable" };
   }

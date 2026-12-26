@@ -125,6 +125,18 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
     }
   });
 
+  it("uses strict decimal query values for reconcile day windows", async () => {
+    const { GET } = await import("@/app/api/transactions/reconcile/route");
+    for (const days of ["0x10", "1e1"])
+      expect(
+        (
+          await (
+            await GET(new Request(`http://127.0.0.1/api/transactions/reconcile?days=${days}`))
+          ).json()
+        ).days,
+      ).toBe(14);
+  });
+
   it("rejects non-decimal numeric query parameters", async () => {
     const overview = await import("@/app/api/overview/route");
     for (const offset of ["0x10", "1e1", "1.5", "-1", ""]) {

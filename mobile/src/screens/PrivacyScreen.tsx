@@ -29,12 +29,30 @@ export function PrivacyScreen({ onContinue }: { onContinue: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background, flexGrow: 1 },
+  container: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    backgroundColor: colors.background,
+    flexGrow: 1,
+  },
   title: { fontSize: 26, fontWeight: "700", color: colors.text },
   body: { fontSize: 16, lineHeight: 24, color: colors.text },
-  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   point: { fontSize: 15, lineHeight: 22, color: colors.text },
-  primary: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: "center", marginTop: spacing.sm },
+  primary: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: spacing.sm,
+  },
   primaryText: { color: "#fff", fontSize: 17, fontWeight: "600" },
   small: { color: colors.muted, fontSize: 12 },
 });

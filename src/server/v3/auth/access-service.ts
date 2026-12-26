@@ -124,6 +124,7 @@ export async function handlePlatformAccessPost(request: Request): Promise<NextRe
     if (!outcome) throw new ApiError("Invalid or expired two-factor code", 401, "unauthorized");
     const usernameLower = outcome.username.toLowerCase();
     await db.query("DELETE FROM access_attempts WHERE username = $1", [usernameLower]);
+    await db.query("DELETE FROM access_ip_attempts WHERE ip = $1", [outcome.ip ?? "local"]);
     await recordAccessAudit(db, { userId: outcome.userId, action: "login-2fa" });
     const newToken = await createPlatformSession(db, outcome.userId, {
       ip: outcome.ip ?? "local",

@@ -47,6 +47,6 @@ export const POST = handle("backup", async (request: Request) => {
   } catch (e) {
     const code = domainMessage(e) ?? "backupFailed";
     if (code === "backupFailed") logError("backup", e);
-    return NextResponse.json({ error: code }, { status: 500 });
+    return NextResponse.json({ error: code }, { status: code === "backupTooLarge" ? 413 : 500 });
   }
 });

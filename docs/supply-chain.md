@@ -14,7 +14,7 @@ dependency safe.
 | Reviewed dependency allowlist                | `security/dependency-allowlist.json`, `scripts/verify-dependencies.mjs` | A changed version, tarball URL, registry, license or install script reaching CI without an explicit, visible allowlist update |
 | No lifecycle scripts                         | `.npmrc`, CI, Dockerfile, release workflow (`npm ci --ignore-scripts`)  | `preinstall`/`install`/`postinstall` code running during install                                                              |
 | Registry signatures and attestations         | `npm run security:signatures` in the CI `dependencies` job              | Tampered tarballs that do not match the registry signature                                                                    |
-| Critical advisory gate                       | `npm run security:audit:gate`                                           | New critical advisories in production dependencies                                                                            |
+| High advisory gate                             | `npm run security:audit:gate` (`--audit-level=high`)                    | New high or critical advisories in production dependencies                                                                    |
 | Filesystem, image, secret and workflow scans | CI `trivy`, `trivy-image`, CodeQL, `zizmor`                             | Known vulnerable dependencies, image packages, committed secrets and unsafe workflow patterns                                 |
 | Delayed, grouped updates                     | `.github/dependabot.yml`                                                | A bot PR arriving minutes after a compromised release; the cooldown gives the registry time to yank it                        |
 | Container isolation                          | `Dockerfile`                                                            | Scrapers do not run directly on the host and only the `/data` volume is mounted                                               |
@@ -23,6 +23,24 @@ The allowlist covers the scraper stack: `israeli-bank-scrapers`, the browserless
 `israeli-pension-scrapers`, Puppeteer and its plugins, `@puppeteer/browsers`, `boopface` and
 `unpdf`. It is a tripwire, not a signature of trust: changing a package requires changing the
 allowlist in the same PR, so the change is visible in review and in git history.
+
+## License policy
+
+`scripts/verify-dependencies.mjs` also parses every `node_modules` license expression in
+`package-lock.json` against the OSI/permissive allowlist in `security/dependency-allowlist.json`.
+A package whose license is not on that list fails `npm run security:deps` (and therefore CI) unless
+the exact package and expression are listed under `licensePolicy.exceptions` with a rationale, a
+status and an existing disclosure file.
+
+There is currently one documented exception:
+
+- `@sergienko4/israeli-bank-scrapers` 10.1.1 — `PolyForm-Noncommercial-1.0.0`. This is a
+  source-available noncommercial license, **not** an OSI open-source license; commercial use or
+  redistribution may be restricted and a paid commercial license is required from its maintainer.
+  The required notice and full license text are in `NOTICE.md` and
+  `licenses/PolyForm-Noncommercial-1.0.0.txt`, and are included in the container and desktop
+  distributions. Legal review remains required before any commercial release; the alternative is to
+  remove or replace the package.
 
 ## Updating a scraper
 

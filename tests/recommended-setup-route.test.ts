@@ -115,6 +115,11 @@ describe("POST /api/setup/recommended", () => {
   it("rejects an invalid monthly target without applying anything", async () => {
     const before = getAppSettings(ws).monthlyTarget;
     expect((await post({ riskProfile: "balanced", monthlyTarget: -5 })).status).toBe(400);
+    for (const monthlyTarget of ["0x10", "1e2", " "])
+      expect(
+        (await post({ riskProfile: "balanced", monthlyTarget })).status,
+        String(monthlyTarget),
+      ).toBe(400);
     expect(getAppSettings(ws).monthlyTarget).toBe(before);
     expect(getAppSettings(ws).recommendedSetupVersion).toBe(0);
   });

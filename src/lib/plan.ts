@@ -243,7 +243,10 @@ export const DEFAULT_PLAN: FinancialPlan = {
 
 const numeric = (v: unknown) => {
   if (typeof v === "number") return v;
-  if (typeof v === "string" && v.trim() !== "") return Number(v);
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return Number(trimmed);
+  }
   return Number.NaN;
 };
 

@@ -6,10 +6,14 @@ import { toast } from "sonner";
 import { getSettings, updateSettings } from "@/lib/api";
 import { EMPTY_HOUSEHOLD, type Household } from "@/lib/household";
 
-export function useHousehold() {
+export function useHousehold(options: { enabled?: boolean } = {}) {
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const query = useQuery({
+    queryKey: ["settings"],
+    queryFn: getSettings,
+    enabled: options.enabled ?? true,
+  });
   const household = query.data?.household ?? EMPTY_HOUSEHOLD;
 
   const mutation = useMutation({

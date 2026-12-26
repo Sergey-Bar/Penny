@@ -85,6 +85,22 @@ describe("parsePlan", () => {
     expect(p.events[0].year).toBeGreaterThan(2000);
     expect(p.checkin.streak).toBe(0);
   });
+
+  it("does not coerce hex or exponent strings into plan numbers", () => {
+    const p = parsePlan({
+      monthStartDay: "0x10",
+      emergencyMonths: "1e1",
+      allocation: { equity: "0x10", bonds: "1e2", cash: "50" },
+      events: [{ name: "x", year: "0x7e8", amount: "1e3", monthlyChange: "1_000" }],
+      budgetSchedule: { kind: "monthly", anchorDay: "0x10" },
+    });
+    expect(p.monthStartDay).toBe(1);
+    expect(p.emergencyMonths).toBe(6);
+    expect(p.allocation).toEqual({ equity: 70, bonds: 20, cash: 50 });
+    expect(p.events[0]).toMatchObject({ amount: 0, monthlyChange: 0 });
+    expect(p.events[0].year).toBe(new Date().getFullYear());
+    expect(p.budgetSchedule.anchorDay).toBe(1);
+  });
 });
 
 describe("plan view defaults", () => {

@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { dataDir } from "@/server/lib/data-dir";
@@ -11,13 +10,13 @@ import {
   V3_BACKUP_VERSION,
   V3BackupError,
   restoreV3Backup,
+  secureV3TempDir,
   validatePassphrase,
 } from "@/server/v3/backup";
+import { storeMultipartUpload } from "@/server/v3/multipart-upload";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
-
-const MAX_UPLOAD_BYTES = 512 * 1024 * 1024;
 
 function ownerConnectionString(): string {
   const url = process.env.PENNY_DATABASE_URL;
@@ -40,86 +39,83 @@ export const POST = defineRoute({
   // Restoring runs DDL outside the workspace transaction that RLS context would hold open.
   transaction: false,
   handler: async ({ request, client }) => {
-    let form: FormData;
+    const work = secureV3TempDir("upload");
     try {
-      form = await request.formData();
-    } catch {
-      throw new ApiError("Send the backup file as multipart form data", 400, "bad_request");
-    }
-    const fileValue = form.get("file");
-    const file = fileValue instanceof File ? fileValue : null;
-    if (!file || file.size === 0) {
-      return NextResponse.json(
-        { error: "backup_file_required", code: "backup_file_required" },
-        { status: 400 },
-      );
-    }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json(
-        { error: "backup_too_large", code: "backup_too_large" },
-        { status: 413 },
-      );
-    }
-    const passphraseValue = form.get("passphrase");
-    let passphrase: string;
-    try {
-      passphrase = validatePassphrase(typeof passphraseValue === "string" ? passphraseValue : "");
-    } catch (error) {
-      if (error instanceof V3BackupError) {
+      let fields: Record<string, string>;
+      let uploadPath: string;
+      try {
+        const upload = await storeMultipartUpload(request, {
+          directory: work,
+          fileName: "upload.pennyv3",
+          fileField: "file",
+        });
+        fields = upload.fields;
+        uploadPath = upload.filePath;
+      } catch (error) {
+        if (error instanceof V3BackupError) {
+          return NextResponse.json(
+            { error: error.code, message: error.message, code: error.code },
+            { status: error.status },
+          );
+        }
+        throw error;
+      }
+      let passphrase: string;
+      try {
+        passphrase = validatePassphrase(fields.passphrase ?? "");
+      } catch (error) {
+        if (error instanceof V3BackupError) {
+          return NextResponse.json(
+            { error: error.code, message: error.message, code: error.code },
+            { status: error.status },
+          );
+        }
+        throw error;
+      }
+      const confirm = String(fields.confirm ?? "").trim();
+      if (confirm !== "restore" && confirm !== "שחזור" && confirm !== "восстановить") {
         return NextResponse.json(
-          { error: error.code, message: error.message, code: error.code },
-          { status: error.status },
+          { error: "confirm_required", code: "confirm_required" },
+          { status: 400 },
         );
       }
-      throw error;
-    }
-    const confirm = String(form.get("confirm") ?? "").trim();
-    if (confirm !== "restore" && confirm !== "שחזור" && confirm !== "восстановить") {
-      return NextResponse.json(
-        { error: "confirm_required", code: "confirm_required" },
-        { status: 400 },
-      );
-    }
-    const refused = await lockReauth(form.get("secret"));
-    if (refused) return refused;
-    const connectionString = ownerConnectionString();
-    fs.mkdirSync(path.join(dataDir(), "backups", "v3"), { recursive: true, mode: 0o700 });
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-upload-"));
-    const uploadPath = path.join(work, "upload.pennyv3");
-    try {
-      const bytes = Buffer.from(await file.arrayBuffer());
-      fs.writeFileSync(uploadPath, bytes, { mode: 0o600 });
-      const result = await restoreV3Backup({
-        filePath: uploadPath,
-        passphrase,
-        connectionString,
-        beforeRestore: () => {
-          // Always keep a dump of the current database before replacing it.
-          dumpPostgres("before-restore");
-        },
-      });
-      const tables = await client
-        .get<{ n: string }>(
-          `SELECT count(*)::text AS n FROM information_schema.tables
+      const refused = await lockReauth(fields.secret);
+      if (refused) return refused;
+      const connectionString = ownerConnectionString();
+      fs.mkdirSync(path.join(dataDir(), "backups", "v3"), { recursive: true, mode: 0o700 });
+      try {
+        const result = await restoreV3Backup({
+          filePath: uploadPath,
+          passphrase,
+          connectionString,
+          beforeRestore: () => {
+            // Always keep a dump of the current database before replacing it.
+            dumpPostgres("before-restore");
+          },
+        });
+        const tables = await client
+          .get<{ n: string }>(
+            `SELECT count(*)::text AS n FROM information_schema.tables
             WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
-        )
-        .catch(() => undefined);
-      return NextResponse.json({
-        ok: true,
-        format: V3_BACKUP_FORMAT,
-        version: V3_BACKUP_VERSION,
-        restoredAt: result.restoredAt,
-        archiveEntries: result.archiveEntries,
-        tables: Number(tables?.n ?? 0),
-      });
-    } catch (error) {
-      if (error instanceof V3BackupError) {
-        return NextResponse.json(
-          { error: error.code, message: error.message, code: error.code },
-          { status: error.status },
-        );
+          )
+          .catch(() => undefined);
+        return NextResponse.json({
+          ok: true,
+          format: V3_BACKUP_FORMAT,
+          version: V3_BACKUP_VERSION,
+          restoredAt: result.restoredAt,
+          archiveEntries: result.archiveEntries,
+          tables: Number(tables?.n ?? 0),
+        });
+      } catch (error) {
+        if (error instanceof V3BackupError) {
+          return NextResponse.json(
+            { error: error.code, message: error.message, code: error.code },
+            { status: error.status },
+          );
+        }
+        throw error;
       }
-      throw error;
     } finally {
       fs.rmSync(work, { recursive: true, force: true });
     }

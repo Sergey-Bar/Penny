@@ -3,6 +3,8 @@
  * Pure so it can be tested; the server feeds it rows and drops dismissed keys.
  */
 
+import { addMonths } from "./dates";
+
 export interface SuggestionTxn {
   date: string;
   description: string;
@@ -108,11 +110,13 @@ function recurringBy(txns: SuggestionTxn[], match: RegExp, minMonths = 2) {
 
 /** Sum of matching money-out over the last 12 months, scaled to a year from the months seen. */
 function yearlySum(txns: SuggestionTxn[], match: RegExp, today: string, exclude?: RegExp) {
-  const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const todayDay = today.slice(0, 10);
+  const since = addMonths(todayDay, -12);
   let total = 0;
   let count = 0;
   for (const t of txns) {
-    if (t.amount === 0 || t.date <= since) continue;
+    const day = t.date.slice(0, 10);
+    if (t.amount === 0 || day <= since || day > todayDay) continue;
     if (!match.test(t.description) || exclude?.test(t.description)) continue;
     if (t.amount < 0) {
       total += -t.amount;

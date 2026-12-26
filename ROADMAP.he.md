@@ -41,7 +41,7 @@ Rules v2, one active budget period, per-card billing cycle, TWR/MWR investment p
 
 ## 3. מצב נוכחי
 
-**גרסה:** `4.0.0-rc.1` (2026-12-21).
+**גרסה:** `4.0.0-rc.2` (2026-12-22).
 
 **חזק כבר היום:**
 - 18 בנקים וחברות אשראי, ייבוא קבצים, OFX, גיליונות חכמים.

@@ -191,7 +191,8 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     queryKey: ["control-tower-accounts", source],
     queryFn: api.accounts,
   });
-  const { household } = useHousehold();
+  // The household member filter reads legacy SQLite settings; v3 must not call that endpoint.
+  const { household } = useHousehold({ enabled: source === "legacy" });
   const tPlanned = useTranslations("planned");
   const ownerName = (owner: string | null | undefined) =>
     !owner

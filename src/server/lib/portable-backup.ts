@@ -13,6 +13,7 @@ import {
   probeDatabaseWithKey,
 } from "@/server/db/encryption";
 import { dataDir, dbPath } from "@/server/lib/data-dir";
+import { MAX_BACKUP_UPLOAD_BYTES } from "@/lib/backup-limits";
 import { dataKeyStore, getKey, setKeyInMemory, writeOwnerOnly } from "@/server/lib/encryption";
 import { isLockEnabled } from "@/server/lib/app-lock";
 import { requireRelink } from "@/server/bot/config";
@@ -71,6 +72,11 @@ export function backupFileName(now = new Date()): string {
   return `penny-backup-${stamp}.pennybak`;
 }
 
+/** A backup larger than the shared restore upload limit could never be restored through the UI. */
+export function assertBackupFitsRestoreLimit(size: number): void {
+  if (size > MAX_BACKUP_UPLOAD_BYTES) throw new Error("backupTooLarge");
+}
+
 /**
  * A private temp folder under the data directory, never the shared OS temp folder: a database copy
  * is as sensitive as the database itself.
@@ -114,8 +120,10 @@ export function createBackup(passphrase: string): {
     databaseEncrypted: true,
     files: collectDataFiles(dataDir()),
   };
+  const bytes = encryptBackup(Buffer.from(JSON.stringify(payload), "utf8"), passphrase);
+  assertBackupFitsRestoreLimit(bytes.length);
   return {
-    bytes: encryptBackup(Buffer.from(JSON.stringify(payload), "utf8"), passphrase),
+    bytes,
     fileName: backupFileName(),
     counts: countsOf(db),
   };
@@ -186,10 +194,19 @@ export interface RestoreResult {
   createdAt: string;
 }
 
+interface PreparedRestoreFile {
+  target: string;
+  staged: string;
+  backup: string | null;
+  existed: boolean;
+}
+
 /**
  * Replaces the live database with a backup, once the passphrase is checked. The current database is
- * copied to data/backups first. If the restored file does not open, migrate and pass an integrity
- * check, that copy is put back and "corruptRestore" is thrown: a bad backup never costs the data in use.
+ * copied to data/backups first. Documents are staged in a private folder and validated before the
+ * database is touched; the database and files are then committed together. Any failure puts back
+ * the previous database, keys and overwritten files, and throws "corruptRestore" for a rejected
+ * database (or rethrows the filesystem error for a failed file write).
  */
 export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
   const payload = readBackup(file, passphrase);
@@ -209,19 +226,61 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
   const oldDbKey = databaseKey();
   const replaceDbKey = encrypted && backupDbKey != null && backupDbKey !== oldDbKey;
   const preRestoreBackup = backupBeforeMigration(db, "restore");
+  // backupBeforeMigration skips an empty/migrations-only database, but rollback still needs a copy
+  // of whatever was there so it never has to delete the target without putting something back.
+  const fallbackDir = preRestoreBackup ? null : secureTempDir("restore-prev");
+  const fallbackSnapshot = fallbackDir ? path.join(fallbackDir, "penny.db") : null;
+  if (fallbackSnapshot) snapshotTo(db, fallbackSnapshot);
+  const rollbackDbCopy = preRestoreBackup ?? fallbackSnapshot;
   const oldKey = currentKey();
   const replaceKey = key && !isLockEnabled() && !key.equals(oldKey ?? Buffer.alloc(0)) ? key : null;
   // The replaced key goes beside the copy of the replaced database: that copy is unreadable without it.
   if (replaceKey && oldKey && preRestoreBackup)
     writeOwnerOnly(`${preRestoreBackup}.key`, oldKey.toString("hex"));
   if (replaceDbKey && preRestoreBackup) writeOwnerOnly(`${preRestoreBackup}.dbkey`, oldDbKey);
+
+  const filesStageDir = secureTempDir("restore-files");
+  const filesBackupDir = secureTempDir("restore-files-prev");
+  const cleanupRestoreDirs = () => {
+    fs.rmSync(filesStageDir, { recursive: true, force: true });
+    fs.rmSync(filesBackupDir, { recursive: true, force: true });
+    if (fallbackDir) fs.rmSync(fallbackDir, { recursive: true, force: true });
+  };
+
+  // Stage documents and snapshot files they will overwrite before touching the live database: a
+  // full disk, an invalid destination or a directory in the way fails here with nothing changed.
+  const stagedFiles: PreparedRestoreFile[] = [];
+  try {
+    let index = 0;
+    for (const [rel, data] of Object.entries(payload.files ?? {})) {
+      if (typeof data !== "string") continue;
+      const destination = restorePathFor(dataDir(), rel);
+      if (!destination) continue;
+      const stat = fs.lstatSync(destination, { throwIfNoEntry: false });
+      if (stat && !stat.isFile())
+        throw new Error(`restore destination is not a regular file: ${rel}`);
+      fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o700 });
+      const staged = path.join(filesStageDir, String(index));
+      const backup = stat ? path.join(filesBackupDir, String(index)) : null;
+      fs.writeFileSync(staged, Buffer.from(data, "base64"), { mode: 0o600 });
+      if (backup) fs.copyFileSync(destination, backup);
+      stagedFiles.push({ target: destination, staged, backup, existed: Boolean(stat) });
+      index += 1;
+    }
+  } catch (e) {
+    cleanupRestoreDirs();
+    throw e;
+  }
+
   const target = dbPath();
   // Written beside the target first, so a full disk fails here, before the live file is touched.
   const staged = `${target}.restore-tmp`;
   let swapped = false;
   let fresh: Database.Database;
+  let phase: "database" | "files" = "database";
+  const committedFiles: PreparedRestoreFile[] = [];
   try {
-    fs.writeFileSync(staged, database);
+    fs.writeFileSync(staged, database, { mode: 0o600 });
     closeDb();
     for (const suffix of ["-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
     if (replaceDbKey && backupDbKey) databaseKeyStore().write(backupDbKey);
@@ -237,13 +296,30 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
       dataKeyStore().write(replaceKey.toString("hex"));
       setKeyInMemory(replaceKey);
     }
+    phase = "files";
+    for (const file of stagedFiles) {
+      fs.renameSync(file.staged, file.target);
+      committedFiles.push(file);
+    }
   } catch (e) {
     if (!swapped) throw e;
     console.error("[restore] restored database rejected, putting the previous one back:", e);
     closeDb();
     for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
     if (replaceDbKey) databaseKeyStore().write(oldDbKey);
-    if (preRestoreBackup) fs.copyFileSync(preRestoreBackup, target);
+    if (rollbackDbCopy) fs.copyFileSync(rollbackDbCopy, target);
+    for (const file of committedFiles.reverse()) {
+      try {
+        if (file.existed && file.backup) {
+          fs.mkdirSync(path.dirname(file.target), { recursive: true });
+          fs.copyFileSync(file.backup, file.target);
+        } else {
+          fs.rmSync(file.target, { force: true });
+        }
+      } catch (rollbackError) {
+        console.error("[restore] failed to roll back a document:", rollbackError);
+      }
+    }
     /* v8 ignore start -- only reachable if a key appeared between the swap and the rollback */
     if (replaceKey) {
       if (oldKey) dataKeyStore().write(oldKey.toString("hex"));
@@ -251,16 +327,11 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
       setKeyInMemory(oldKey ?? undefined);
     }
     /* v8 ignore stop */
-    throw new Error("corruptRestore");
+    if (phase === "database") throw new Error("corruptRestore");
+    throw e;
   } finally {
     fs.rmSync(staged, { force: true });
-  }
-  // Documents and receipts come back beside the rows that point to them. Files already here stay.
-  for (const [rel, data] of Object.entries(payload.files ?? {})) {
-    const target = typeof data === "string" ? restorePathFor(dataDir(), rel) : null;
-    if (!target) continue;
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, Buffer.from(data, "base64"));
+    cleanupRestoreDirs();
   }
   requireRelink();
   resetFolderImportDir();

@@ -91,7 +91,12 @@ export default function App() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
-  splash: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  splash: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
   splashText: { fontSize: 30, fontWeight: "700", color: colors.text },
   privacyShield: {
     ...StyleSheet.absoluteFillObject,

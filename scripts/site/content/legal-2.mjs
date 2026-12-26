@@ -144,7 +144,7 @@ const PAGES = [
       title: "תנאי שימוש",
       desc: "תנאי השימוש של Penny: רישיון MIT, מה מותר ואסור, חיבורי בנק, גיבויים, אחריות, הגבלת אחריות, זכויות צרכן, דין ישראלי ויצירת קשר.",
       h1: "תנאי שימוש",
-      lead: "אלה תנאי השימוש באתר ובאפליקציה. התוכנה עצמה ניתנת ברישיון MIT; התנאים כאן מסבירים את השימוש באתר ובשירותים האופציונליים.",
+      lead: "אלה תנאי השימוש באתר ובאפליקציה. הקוד של Penny עצמו ניתן ברישיון MIT; רכיב סקרייפינג אחד (PolyForm Noncommercial) מגביל שימוש מסחרי. התנאים כאן מסבירים את השימוש באתר ובשירותים האופציונליים.",
       short: [
         "התוכנה ברישיון MIT. השימוש על אחריותכם.",
         "Penny אינה שירות פיננסי, ייעוץ או שירות מידע פיננסי מורשה.",
@@ -158,7 +158,7 @@ const PAGES = [
         },
         {
           h: "רישיון MIT וסימנים",
-          html: '<p>התוכנה ניתנת תחת <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">רישיון MIT</a>, כולל שימוש, שינוי והפצה, בכפוף לשמירת הודעת הזכויות. התנאים אינם מעניקים רישיון לסימן המסחרי \"Penny\" או ללוגו. פורקים חייבים לשנות שם ומיתוג.</p>',
+          html: '<p>הקוד של Penny ניתן תחת <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">רישיון MIT</a>, כולל שימוש, שינוי והפצה, בכפוף לשמירת הודעת הזכויות. החבילה <code>@sergienko4/israeli-bank-scrapers</code> מופצת תחת PolyForm Noncommercial 1.0.0 — לא רישיון קוד פתוח — ושימוש או הפצה מסחריים עשויים להיות מוגבלים; ראו <a href="licenses.html">רישיונות</a>. התנאים אינם מעניקים רישיון לסימן המסחרי "Penny" או ללוגו. פורקים חייבים לשנות שם ומיתוג.</p>',
         },
         {
           h: "לא שירות פיננסי",
@@ -203,7 +203,7 @@ const PAGES = [
       title: "Terms of use",
       desc: "Penny's terms of use: MIT licence, what is allowed and forbidden, bank connections, backups, warranty, liability, consumer rights, Israeli law and contact.",
       h1: "Terms of use",
-      lead: "These terms cover the website and the app. The software itself is under the MIT licence; these terms explain use of the site and optional services.",
+      lead: "These terms cover the website and the app. Penny's own code is under the MIT licence; one scraping dependency (PolyForm Noncommercial) restricts commercial use. These terms explain use of the site and optional services.",
       short: [
         "The software is MIT-licensed. Use it at your own risk.",
         "Penny is not a financial service, advice or a licensed financial information service.",
@@ -217,7 +217,7 @@ const PAGES = [
         },
         {
           h: "MIT licence and marks",
-          html: '<p>The software is released under the <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">MIT licence</a>, including use, modification and distribution, provided the copyright notice is kept. These terms grant no licence to the &quot;Penny&quot; trademark or logo. Forks must rename and rebrand.</p>',
+          html: '<p>Penny\'s code is released under the <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">MIT licence</a>, including use, modification and distribution, provided the copyright notice is kept. The <code>@sergienko4/israeli-bank-scrapers</code> package is under PolyForm Noncommercial 1.0.0 — not an open-source licence — and commercial use or distribution may be restricted; see <a href="licenses.html">licenses</a>. These terms grant no licence to the &quot;Penny&quot; trademark or logo. Forks must rename and rebrand.</p>',
         },
         {
           h: "Not a financial service",
@@ -262,7 +262,7 @@ const PAGES = [
       title: "Условия использования",
       desc: "Условия использования Penny: лицензия MIT, что разрешено и запрещено, банковские подключения, резервные копии, гарантии, ответственность, права потребителя, израильское право и контакты.",
       h1: "Условия использования",
-      lead: "Эти условия касаются сайта и приложения. Сама программа распространяется по лицензии MIT; условия объясняют использование сайта и необязательных сервисов.",
+      lead: "Эти условия касаются сайта и приложения. Собственный код Penny распространяется по лицензии MIT; одна зависимость для скрапинга (PolyForm Noncommercial) ограничивает коммерческое использование. Условия объясняют использование сайта и необязательных сервисов.",
       short: [
         "Программа распространяется по лицензии MIT. Используйте её на свой риск.",
         "Penny не является финансовой услугой, консультацией или лицензированной финансовой информационной службой.",
@@ -276,7 +276,7 @@ const PAGES = [
         },
         {
           h: "Лицензия MIT и обозначения",
-          html: '<p>Программа выпущена по <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">лицензии MIT</a>, включая использование, изменение и распространение при сохранении уведомления об авторских правах. Условия не дают лицензию на товарный знак или логотип «Penny». Форки обязаны сменить название и бренд.</p>',
+          html: '<p>Код Penny выпущен по <a href="https://github.com/Sergey-Bar/Penny/blob/main/LICENSE">лицензии MIT</a>, включая использование, изменение и распространение при сохранении уведомления об авторских правах. Пакет <code>@sergienko4/israeli-bank-scrapers</code> распространяется по PolyForm Noncommercial 1.0.0 — это не открытая лицензия — и коммерческое использование или распространение может быть ограничено; см. <a href="licenses.html">лицензии</a>. Условия не дают лицензию на товарный знак или логотип «Penny». Форки обязаны сменить название и бренд.</p>',
         },
         {
           h: "Не финансовая услуга",

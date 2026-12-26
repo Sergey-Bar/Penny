@@ -6,16 +6,8 @@ import { LOCALES } from "../i18n";
 import { colors, spacing } from "../theme";
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
-  const {
-    locale,
-    setLocale,
-    demo,
-    enableDemo,
-    disableDemo,
-    paired,
-    unpair,
-    lockNow,
-  } = useSession();
+  const { locale, setLocale, demo, enableDemo, disableDemo, paired, unpair, lockNow } =
+    useSession();
   const t = useT(locale);
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
@@ -45,10 +37,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
       <View style={styles.card}>
         <Text style={styles.label}>{t("demoMode")}</Text>
         <Text style={styles.body}>{t("demoNotice")}</Text>
-        <Pressable
-          style={styles.secondary}
-          onPress={() => (demo ? disableDemo() : enableDemo())}
-        >
+        <Pressable style={styles.secondary} onPress={() => (demo ? disableDemo() : enableDemo())}>
           <Text style={styles.secondaryText}>{demo ? t("leaveDemo") : t("demoMode")}</Text>
         </Pressable>
       </View>
@@ -79,18 +68,47 @@ const styles = StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.md },
   back: { color: colors.primary, fontSize: 16 },
   title: { fontSize: 28, fontWeight: "700", color: colors.text },
-  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   label: { fontSize: 14, fontWeight: "700", color: colors.muted, textTransform: "uppercase" },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   row: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.text, fontWeight: "600" },
   chipTextActive: { color: "#fff" },
-  primary: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
+  primary: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
   primaryText: { color: "#fff", fontWeight: "600" },
-  secondary: { borderWidth: 1, borderColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
+  secondary: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
   secondaryText: { color: colors.primary, fontWeight: "600" },
-  dangerButton: { backgroundColor: colors.dangerBg, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
+  dangerButton: {
+    backgroundColor: colors.dangerBg,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
   dangerText: { color: colors.danger, fontWeight: "600" },
 });

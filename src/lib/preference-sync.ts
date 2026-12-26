@@ -16,7 +16,7 @@ export async function loadPreference(
   key: string,
   workspaceId: number | null = getActiveWorkspaceIdSync(),
 ) {
-  if (isV3RuntimePath()) return { revision: 0, value: null };
+  if (isV3RuntimePath()) return null;
   const id = `${workspaceId ?? "default"}:${owner(key)}:${key}`,
     result = await getPreference(key, workspaceId);
   revisions.set(id, result.revision);

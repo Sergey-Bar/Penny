@@ -253,6 +253,18 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    for (const query of [
+      "limit=999999999999999999999",
+      "offset=01",
+      "category=999999999999999999999",
+      "category=0",
+      "categoryId=0x2",
+    ]) {
+      expect(
+        (await transactions(new Request(`http://localhost/api/v3/transactions?${query}`))).status,
+        query,
+      ).toBe(400);
+    }
   });
 
   it("validates the recap query and passes the workspace through", async () => {
@@ -1328,6 +1340,9 @@ describe("v3 API routes", () => {
     expect((await setCategory(post({ categoryId: 0 }), ctx())).status).toBe(400);
     expect((await setCategory(post({ categoryId: true }), ctx())).status).toBe(400);
     expect((await setCategory(post({ categoryId: "3" }), ctx())).status).toBe(200);
+    for (const categoryId of ["03", "0x3", " 3", "3 ", "1e1", "999999999999999999999"])
+      expect((await setCategory(post({ categoryId }), ctx())).status, categoryId).toBe(400);
+    expect((await setCategory(post({ categoryId: 3, version: 1e20 }), ctx())).status).toBe(400);
     state.repo.setTransactionCategory.mockResolvedValue(false);
     expect((await setCategory(post({ categoryId: 3 }), ctx())).status).toBe(404);
 

@@ -24,6 +24,12 @@ fs.cpSync(path.join(root, "public"), path.join(standalone, "public"), { recursiv
 fs.cpSync(path.join(root, ".next", "static"), path.join(standalone, ".next", "static"), {
   recursive: true,
 });
+for (const notice of ["LICENSE", "NOTICE.md"]) {
+  if (fs.existsSync(path.join(root, notice)))
+    fs.copyFileSync(path.join(root, notice), path.join(standalone, notice));
+}
+if (fs.existsSync(path.join(root, "licenses")))
+  fs.cpSync(path.join(root, "licenses"), path.join(standalone, "licenses"), { recursive: true });
 // Migrations are read from disk at runtime, which file tracing cannot see.
 fs.cpSync(
   path.join(root, "src", "server", "db", "migrations"),
@@ -105,6 +111,9 @@ const KEEP = new Set([
   "public",
   "src",
   "packages",
+  "LICENSE",
+  "NOTICE.md",
+  "licenses",
 ]);
 for (const entry of fs.readdirSync(standalone)) {
   if (!KEEP.has(entry)) fs.rmSync(path.join(standalone, entry), { recursive: true, force: true });

@@ -17,7 +17,12 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
   const [name, setName] = useState("Mon téléphone");
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const submit = async (input: { host: string; baseUrl: string; challenge: string; code: string }) => {
+  const submit = async (input: {
+    host: string;
+    baseUrl: string;
+    challenge: string;
+    code: string;
+  }) => {
     setLocalError(null);
     const ok = await pair(input, name);
     if (ok) onPaired();
@@ -30,7 +35,12 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
       setLocalError(parsed.code === "invalid_host" ? "pairingHostInvalid" : "pairingInvalid");
       return;
     }
-    await submit({ host: parsed.host, baseUrl: parsed.baseUrl, challenge: parsed.challenge, code: parsed.code });
+    await submit({
+      host: parsed.host,
+      baseUrl: parsed.baseUrl,
+      challenge: parsed.challenge,
+      code: parsed.code,
+    });
   };
 
   const submitManual = async () => {
@@ -47,7 +57,12 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
       setLocalError("pairingInvalid");
       return;
     }
-    await submit({ host: validated.host, baseUrl: validated.baseUrl, challenge: challenge.trim(), code: code.trim() });
+    await submit({
+      host: validated.host,
+      baseUrl: validated.baseUrl,
+      challenge: challenge.trim(),
+      code: code.trim(),
+    });
   };
 
   const errorKey = localError ?? pairingError;
@@ -122,7 +137,9 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
             disabled={pairingBusy}
             onPress={() => void submitManual()}
           >
-            <Text style={styles.primaryText}>{pairingBusy ? t("checkingNotice") : t("pairAction")}</Text>
+            <Text style={styles.primaryText}>
+              {pairingBusy ? t("checkingNotice") : t("pairAction")}
+            </Text>
           </Pressable>
           <Pressable style={styles.linkButton} onPress={() => setManual(false)}>
             <Text style={styles.linkText}>{t("scanQr")}</Text>
@@ -134,19 +151,55 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background, flexGrow: 1 },
+  container: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    backgroundColor: colors.background,
+    flexGrow: 1,
+  },
   title: { fontSize: 26, fontWeight: "700", color: colors.text },
   body: { fontSize: 16, lineHeight: 23, color: colors.text },
-  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   label: { fontSize: 14, fontWeight: "600", color: colors.text },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface, color: colors.text },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: colors.surface,
+    color: colors.text,
+  },
   camera: { height: 280, borderRadius: 12, overflow: "hidden" },
-  primary: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  primary: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
   primaryText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  secondary: { borderWidth: 1, borderColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  secondary: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
   secondaryText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
   linkButton: { paddingVertical: 10, alignItems: "center" },
   linkText: { color: colors.primary, fontSize: 15 },
-  error: { backgroundColor: colors.dangerBg, color: colors.danger, padding: spacing.md, borderRadius: 10 },
+  error: {
+    backgroundColor: colors.dangerBg,
+    color: colors.danger,
+    padding: spacing.md,
+    borderRadius: 10,
+  },
   disabled: { opacity: 0.6 },
 });

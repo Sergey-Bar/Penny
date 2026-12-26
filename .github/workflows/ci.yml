@@ -126,13 +126,36 @@ jobs:
       - run: npx next typegen
       - run: npm test
 
+  # The Expo companion holds refresh tokens and device keys. Expo-compatible ~ ranges are allowed
+  # in package.json; the committed lockfile pins the exact resolved tree.
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+      - name: Mobile typecheck, tests and format
+        working-directory: mobile
+        run: |
+          npm run typecheck
+          npm test
+          npm run format:check
+
   # PostgreSQL 17 is the v3 primary engine. This job is blocking: the schema, RLS, ETL and sync
   # suites must pass against a real cluster, not only a local Docker container.
   v3-db:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_PASSWORD: penny
           POSTGRES_DB: penny
@@ -162,8 +185,69 @@ jobs:
       - run: npm run check:v3:inventory
       - run: npm run check:v3:baseline
       - run: npm run check:legacy-port
-      - run: npm run test:v3
+      - run: npm run test:coverage:v3
       - run: npm run test:backend:concurrency
+
+  # The primary v3 runtime is browser-gated: migrate and seed PostgreSQL, build with PENNY_V3=1,
+  # start the app, then run the v3 shell, navigation, settings, data and axe E2E suite.
+  v3-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: penny
+          POSTGRES_DB: penny
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d penny"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PENNY_DATABASE_URL: postgres://postgres:penny@127.0.0.1:5432/penny
+      PENNY_V3: "1"
+      PENNY_WORKSPACE_ID: "1"
+      PENNY_DATA_DIR: .e2e-v3-data
+      PENNY_UPDATE_CHECK: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npx next typegen
+      - run: npm run v3:db:migrate -- "$PENNY_DATABASE_URL"
+      - run: npm run v3:db:seed -- "$PENNY_DATABASE_URL"
+      - run: npx next build
+      - run: npx playwright install --with-deps chromium
+      - name: Start the v3 server
+        run: |
+          npm start > /tmp/penny-v3.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:41234/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/penny-v3.log
+          exit 1
+      - run: npm run e2e:v3
+        env:
+          CI: "1"
+          PENNY_E2E_CHANNEL: "chromium"
+          PENNY_E2E_V3_URL: http://127.0.0.1:41234
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-v3-results
+          path: test-results
+          if-no-files-found: ignore
 
   # A new critical advisory should never reach main unnoticed. High and moderate findings are
   # triaged in SECURITY.md; criticals are not negotiable.
@@ -273,7 +357,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

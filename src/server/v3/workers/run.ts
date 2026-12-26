@@ -21,6 +21,7 @@ import {
   type RunningWorker,
   type SqlClient,
 } from "@penny/db";
+import { backupRetentionFromEnv } from "@/lib/backup-retention";
 import { recordJobMetric } from "@/server/observability/metrics";
 import { sendPushToWorkspace } from "@/server/push";
 import { runExitBundleJob } from "@/server/v3/exit-bundle";
@@ -130,10 +131,7 @@ export async function startV3Worker(options: {
           await taskClient.query("UPDATE backup_runs SET verified_at = now() WHERE sha256 = $1", [
             verified.sha256,
           ]);
-          pruneBackups(backupDir, {
-            keepLatest: Number(process.env.PENNY_BACKUP_KEEP) || 7,
-            maxAgeDays: Number(process.env.PENNY_BACKUP_MAX_AGE_DAYS) || 30,
-          });
+          pruneBackups(backupDir, backupRetentionFromEnv());
           recordJobMetric("backup_run", "ok", Date.now() - started);
         } catch (error) {
           recordJobMetric("backup_run", "error", Date.now() - started);

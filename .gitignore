@@ -52,7 +52,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.superpowers/
 
 # desktop installer output
 /dist-desktop/

@@ -876,7 +876,14 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
     exports.budgetSchedulePeriod = budgetSchedulePeriod;
     exports.budgetSchedulePeriods = budgetSchedulePeriods;
     exports.readyToAssign = readyToAssign;
-    const clampDay = (day) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
+    const clampDay = (day) => {
+        const n = typeof day === "number"
+            ? day
+            : typeof day === "string" && /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(day.trim())
+                ? Number(day.trim())
+                : Number.NaN;
+        return Number.isFinite(n) ? Math.max(1, Math.min(28, Math.trunc(n))) : 1;
+    };
     const pad = (n) => String(n).padStart(2, "0");
     const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
     /** True only for a real calendar date, so 2026-02-30 is rejected. */
@@ -1777,8 +1784,11 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     const numeric = (v) => {
         if (typeof v === "number")
             return v;
-        if (typeof v === "string" && v.trim() !== "")
-            return Number(v);
+        if (typeof v === "string") {
+            const trimmed = v.trim();
+            if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed))
+                return Number(trimmed);
+        }
         return Number.NaN;
     };
     const finite = (v, limit) => {

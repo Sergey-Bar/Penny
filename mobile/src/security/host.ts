@@ -4,8 +4,7 @@
  * and non-`.ts.net` hosts are refused.
  */
 export type HostResult =
-  | { ok: true; host: string; baseUrl: string }
-  | { ok: false; code: "invalid_host" };
+  { ok: true; host: string; baseUrl: string } | { ok: false; code: "invalid_host" };
 
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -53,7 +52,9 @@ export function assertCompanionUrl(url: string, expectedHost: string): URL {
 /** Parses and validates the QR pairing payload `{v:1, host, challenge, code}`. */
 export function parsePairingQrText(
   text: string,
-): { ok: true; host: string; baseUrl: string; challenge: string; code: string } | { ok: false; code: string } {
+):
+  | { ok: true; host: string; baseUrl: string; challenge: string; code: string }
+  | { ok: false; code: string } {
   let payload: unknown;
   try {
     payload = JSON.parse(text);
@@ -76,5 +77,11 @@ export function parsePairingQrText(
   if (Object.keys(record).some((key) => !["v", "host", "challenge", "code"].includes(key))) {
     return { ok: false, code: "invalid_qr" };
   }
-  return { ok: true, host: host.host, baseUrl: host.baseUrl, challenge: record.challenge, code: record.code };
+  return {
+    ok: true,
+    host: host.host,
+    baseUrl: host.baseUrl,
+    challenge: record.challenge,
+    code: record.code,
+  };
 }

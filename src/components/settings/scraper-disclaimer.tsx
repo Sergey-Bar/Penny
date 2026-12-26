@@ -5,18 +5,24 @@ import { ExternalLink, ShieldAlert } from "lucide-react";
 import { BetaBadge } from "@/components/settings/section-shell";
 import { Fold } from "@/components/ui/fold";
 
-/** The open-source scrapers behind the automatic connection, linked so the reader can inspect them. */
+/** The scrapers behind the automatic connection, linked so the reader can inspect them. */
 const LIBRARIES = [
   {
     name: "@sergienko4/israeli-bank-scrapers",
     href: "https://github.com/sergienko4/israeli-bank-scrapers",
+    license: "polyform",
   },
-  { name: "israeli-bank-scrapers", href: "https://github.com/eshaham/israeli-bank-scrapers" },
+  {
+    name: "israeli-bank-scrapers",
+    href: "https://github.com/eshaham/israeli-bank-scrapers",
+    license: "mit",
+  },
   {
     name: "israeli-pension-scrapers",
     href: "https://github.com/MotionPeak/israeli-pension-scrapers",
+    license: "mit",
   },
-];
+] as const;
 
 /** What an automatic connection does, what it cannot do, and which code reads the bank's site. */
 export function ScraperDisclaimer() {
@@ -45,6 +51,9 @@ export function ScraperDisclaimer() {
                   <bdi dir="ltr">{lib.name}</bdi>
                   <ExternalLink className="size-3" aria-hidden />
                 </a>
+                <span className="block text-muted-foreground">
+                  {lib.license === "polyform" ? t("disclaimerPolyform") : "MIT"}
+                </span>
               </li>
             ))}
           </ul>

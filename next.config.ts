@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 import createNextIntlPlugin from "next-intl/plugin";
+import { MAX_BACKUP_UPLOAD_MB } from "./src/lib/backup-limits";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -45,9 +46,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3", "pg", "pg-boss", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
   devIndicators: false,
   experimental: {
-    // The proxy buffers each request body, and its 10MB default would reject large backups and
-    // policy PDFs even though the proxy itself allows up to 128MB.
-    proxyClientMaxBodySize: "128mb",
+    // The proxy buffers each request body. Share one limit with src/proxy.ts and both restore
+    // routes so a large backup reaches the route that enforces it instead of being cut off early.
+    proxyClientMaxBodySize: `${MAX_BACKUP_UPLOAD_MB}mb`,
   },
   turbopack: {
     // Include shared worktree dependencies on the host and use /app inside Docker.

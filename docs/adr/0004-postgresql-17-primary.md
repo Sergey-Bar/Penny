@@ -44,6 +44,11 @@ movement. Postgres is the household's database, not a hosted service.
 5. CI runs the database suites against PostgreSQL 17 through Testcontainers. SQLite is not the CI
    database for new code.
 6. `pg-boss` runs on the same Postgres instance (ADR 0006). No Redis is added by default.
+7. The v2.2 SQLite runtime is frozen as the rollback build: only security and data-safety fixes are
+   accepted; no new features or schema changes. It is retired (and `docs/v3/legacy-port.md`'s
+   register deleted) after one stable v3 release cycle — at least 30 days after 4.0.0 GA with no
+   rollback-to-v2.2 incident and a passing `restore:v3` drill — or at the 4.1 release, whichever
+   comes first.
 
 ## Consequences
 

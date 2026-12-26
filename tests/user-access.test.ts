@@ -192,24 +192,39 @@ it("serves folder-import settings and history only to the owner", async () => {
   expect((await GET(get(newSession(admin)))).status).toBe(200);
 });
 
-it("trusts cf-connecting-ip only for a Cloudflare remote mode", () => {
+it("trusts forwarding headers only for a configured edge proxy", () => {
   const previous = process.env.PENNY_REMOTE_ACCESS;
-  const request = () =>
+  const previousHost = process.env.PENNY_REMOTE_HOST;
+  const marker = "https://tailscale.com/s/serve-headers";
+  const request = (headers: Record<string, string>) =>
     new Request("http://localhost", {
       headers: {
         "cf-connecting-ip": "203.0.113.9",
         "x-forwarded-for": "198.51.100.7, 10.0.0.2",
+        ...headers,
       },
     });
   try {
     delete process.env.PENNY_REMOTE_ACCESS;
-    expect(clientIp(request())).toBe("198.51.100.7");
+    delete process.env.PENNY_REMOTE_HOST;
+    // Direct/LAN: a client can forge both headers, so neither chooses the IP.
+    expect(clientIp(request({}))).toBe("local");
     process.env.PENNY_REMOTE_ACCESS = "named";
-    expect(clientIp(request())).toBe("203.0.113.9");
+    expect(clientIp(request({}))).toBe("203.0.113.9");
     process.env.PENNY_REMOTE_ACCESS = "proxy";
-    expect(clientIp(request())).toBe("198.51.100.7");
+    process.env.PENNY_REMOTE_HOST = "home.example.ts.net";
+    // Tailscale Serve: only the configured host with the proxy marker may supply X-Forwarded-For.
+    expect(clientIp(request({ host: "home.example.ts.net" }))).toBe("local");
+    expect(
+      clientIp(request({ host: "home.example.ts.net", "tailscale-headers-info": marker })),
+    ).toBe("198.51.100.7");
+    expect(
+      clientIp(request({ host: "other.example.ts.net", "tailscale-headers-info": marker })),
+    ).toBe("local");
   } finally {
     if (previous === undefined) delete process.env.PENNY_REMOTE_ACCESS;
     else process.env.PENNY_REMOTE_ACCESS = previous;
+    if (previousHost === undefined) delete process.env.PENNY_REMOTE_HOST;
+    else process.env.PENNY_REMOTE_HOST = previousHost;
   }
 });

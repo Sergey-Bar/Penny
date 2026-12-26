@@ -18,6 +18,10 @@ checked into the tree so every port starts by shrinking a known list instead of 
    must exist and must not import the legacy layer.
 5. A ported domain keeps its legacy files until the v2.2 rollback release is retired. At that point
    the files are deleted, the register is regenerated, and the baseline drops.
+6. The v2.2 runtime is frozen: security and data-safety fixes only, no new features or schema
+   changes. Exit criterion: retire it and delete this register after one stable v3 release cycle
+   (at least 30 days after 4.0.0 GA with no rollback-to-v2.2 incident and a passing `restore:v3`
+   drill) or at 4.1, whichever comes first (ADR 0004).
 
 ## Recording a port
 

@@ -23,6 +23,7 @@ beforeEach(() => {
   db.prepare("DELETE FROM two_factor_challenges").run();
   db.prepare("DELETE FROM user_sessions").run();
   db.prepare("DELETE FROM access_attempts").run();
+  db.prepare("DELETE FROM access_ip_attempts").run();
   db.prepare(
     `UPDATE app_users SET totp_secret = NULL, totp_enabled = 0, totp_last_step = NULL,
        totp_recovery = NULL, totp_enabled_at = NULL WHERE id = ?`,
@@ -66,6 +67,24 @@ describe("second factor", () => {
       .prepare("SELECT action FROM access_audit WHERE user_id = ? ORDER BY id")
       .all(userId) as { action: string }[];
     expect(audit.map((row) => row.action)).toContain("login-2fa");
+  });
+
+  it("clears the shared-IP failure counter only after the second factor completes", () => {
+    const setup = twoFactor.setupTwoFactor(userId, "owner");
+    expect(twoFactor.enableTwoFactor(userId, codeNow(setup.secret))).toBe(true);
+    const ip = "203.0.113.91";
+    expect(() => access.loginUser("owner", "wrong-password-1", ip)).toThrow();
+    expect(getDb().prepare("SELECT failures FROM access_ip_attempts WHERE ip=?").get(ip)).toEqual({
+      failures: 1,
+    });
+    const login = access.authenticate("owner", "correct horse battery", ip);
+    if (!("challenge" in login)) throw new Error("expected a challenge");
+    // A correct password alone does not reset the IP counter while 2FA is still pending.
+    expect(getDb().prepare("SELECT failures FROM access_ip_attempts WHERE ip=?").get(ip)).toEqual({
+      failures: 1,
+    });
+    access.loginWithTwoFactor(login.challenge, codeNow(setup.secret));
+    expect(getDb().prepare("SELECT 1 FROM access_ip_attempts WHERE ip=?").get(ip)).toBeUndefined();
   });
 
   it("rejects a replayed TOTP code and a reused recovery code", () => {

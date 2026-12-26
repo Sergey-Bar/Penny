@@ -56,7 +56,11 @@ export function closeEncryptedCache(): void {
   }
 }
 
-export function readCachedSnapshot(): { snapshot: CompanionSnapshot; etag: string | null; savedAt: number } | null {
+export function readCachedSnapshot(): {
+  snapshot: CompanionSnapshot;
+  etag: string | null;
+  savedAt: number;
+} | null {
   if (!cacheDb) return null;
   try {
     const row = cacheDb.getFirstSync<{ etag: string | null; payload: string; saved_at: number }>(
@@ -71,7 +75,11 @@ export function readCachedSnapshot(): { snapshot: CompanionSnapshot; etag: strin
   }
 }
 
-export function writeCachedSnapshot(snapshot: CompanionSnapshot, etag: string | null, savedAt: number): void {
+export function writeCachedSnapshot(
+  snapshot: CompanionSnapshot,
+  etag: string | null,
+  savedAt: number,
+): void {
   if (!cacheDb) return;
   cacheDb.runSync(
     "INSERT INTO snapshot_cache (id, etag, payload, saved_at) VALUES (0, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET etag = excluded.etag, payload = excluded.payload, saved_at = excluded.saved_at",

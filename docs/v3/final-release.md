@@ -45,7 +45,8 @@ npm run release:notes
 provide one. The release workflow's `v3-db` job runs the suite at 100k and 1M ETL rows and runs
 `restore:v3`; `publish` depends on that job.
 
-`npm run visual` must run in `mcr.microsoft.com/playwright:v1.64.1-noble`. Do not update baselines
+`npm run visual` must run in the pinned `mcr.microsoft.com/playwright:v1.65.1-noble` image (same
+version as `@playwright/test`; the tag and digest are enforced by `check:repo`). Do not update baselines
 from Windows. The 40x3 visual matrix remains a known limit; the existing Playwright gate is the
 release gate.
 
