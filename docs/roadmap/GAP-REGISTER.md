@@ -21,7 +21,7 @@ pass before closing.
 | BUG-09 estimated valuations | P1 | fixed | missing prices stay null and are listed by the investments `missingPrices` banner (`src/components/investments/investments-view.tsx`, `src/server/db/queries/assets.ts`); `tests/portfolio-net-worth-unpriced.test.ts`, `tests/assets-queries.test.ts` | unit |
 | BUG-10 duplicate navigation / dead links | P1 | fixed | one model: Home + five content areas (Money, Plan, Wealth, Household, Insights) in `src/lib/navigation.ts`, mobile dock Home/Money/+/Plan/More, sidebar, section tabs and one command palette; `page-wheel-nav` and `analytics-nav` removed; /today and /focus redirect to Home, /subscriptions to /recurring, /insights in next.config.ts; en/he/ru labels | `check:nav` |
 | BUG-11 date boundaries | P1 | fixed | `src/lib/dates.ts`, `src/lib/card-month.ts`, `src/lib/finance-period.ts`; date tests in `tests/` and `tests/v3/` | unit |
-| BUG-12 large import | P1 | partial | `PENNY_PERF=1 tests/perf-large.test.ts` (36k rows through the real routes) and `PENNY_V3_SCALE_ROWS=36000 tests/v3/scale.test.ts` both passed locally on 2026-12-22; CI `v3-db` runs `PENNY_V3_ETL_ROWS=100000` and release runs 100k/1M; import resume/undo covered by `tests/import-undo-ref.test.ts` and `tests/import-save*.test.ts`; the 100k streaming-import suite remains opt-in evidence, not a PR gate | `bench:v3` (evidence) |
+| BUG-12 large import | P1 | fixed | the permanent check:money-paths gate now parses and drafts 100,000 CSV rows in one pass, pins the 5000-row resumable chunk contract (20 chunks, one undo group) and the maxRows cap (	ests/import-scale.test.ts); PENNY_PERF=1 tests/perf-large.test.ts (36k rows through real routes), 	ests/v3/scale.test.ts and CI PENNY_V3_ETL_ROWS=100000 cover the storage side; resume/token replay/undo are covered by 	ests/import-save-branches.test.ts and 	ests/import-undo-ref.test.ts | check:money-paths |
 | BUG-13 new-year tax pack | P1 | fixed | `src/lib/tax-pack.ts`; `tests/tax-pack.test.ts` | unit |
 | BUG-14 hide amounts / quiet hours | P1 | fixed | Telegram hides amounts and honours quiet hours (`src/server/bot/*`); Web Push payloads drop amounts and extra fields (`safePushPayload`) and now skip the fan-out inside workspace quiet hours (`sendPushToWorkspace`, `tests/push-server.test.ts`), with the explicit test button bypassing quiet hours | `check:localization`, unit |
 | BUG-15 accessibility | P1 | fixed (automated) + external manual audit | axe sweep (`e2e/a11y.spec.ts`, serious/critical, every release route in light and dark) runs inside `npm run e2e:rest` and passed in CI on 2026-12-22; contrast is covered by `tests/theme-contrast.test.ts`; the manual WCAG 2.2 AA keyboard pass is the open external charter `docs/qa/a11y-manual-charter.md` | `e2e:rest` (a11y project) |
@@ -74,9 +74,9 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
   backup gates, the nav consolidation, the RiseUp PAT adapter and scraper CSV/JSON import, the MCP
   parity and PostgreSQL drafts, and the install/checksum/licence/advice wording.
 - Action 2 (IA) is covered by Home + five content areas (Money, Plan, Wealth, Household, Insights),
-  the Home/Money/+/Plan/More mobile dock, and `docs/roadmap/NAV-MAP.md`; the four legacy pages
-  `/control`, `/recap`, `/pivot` and `/calendar` are still reachable direct pages rather than
-  query-tab redirects, so no link breaks and every screen stays within two clicks.
+  the Home/Money/+/Plan/More mobile dock, and `docs/roadmap/NAV-MAP.md`; the legacy pages
+  `/control`, `/recap`, `/pivot` and `/calendar` redirect to the control, recap, pivot and calendar
+  tabs of Home, Overview, Reports and Planned (`check:nav` and e2e cover them).
 - Action 8 (Home) is covered on `/v3`: one safe-to-spend hero until the end of the month with a
   "why?" breakdown (account balance, remaining budget commitments, remaining goals, buffer, days
   left), and three cards (what's ahead, what changed vs last month, what needs a decision from
@@ -88,10 +88,26 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
 - What is still not closable from code in this repository: the external Stage 6 packs
   (penetration test, legal/privacy review, native Russian review, real devices, beta households,
   signing), the full legacy-to-PostgreSQL runtime retirement (tracked in `docs/v3/status.md`), and
-  the remaining long-run feature depth rows in plan §5.2 (e.g. investment lots/dividends, mortgage
-  tracks, remote MCP OAuth, family shared-config merge). The four legacy pages `/control`,
-  `/recap`, `/pivot`, `/calendar` also stay direct pages instead of query-tab redirects so working
-  links and e2e flows do not break.
+  the remaining long-run feature depth rows in plan §5.2 (remote MCP OAuth/scopes, RSU and option
+  grant modeling, deeper vehicle/FIRE scenario UI). Shared config, audit history, the Exit bundle,
+  price alerts, mortgage multi-track, investment lots/dividends/splits, FIRE Monte Carlo and the
+  Israeli tax packs now exist.
 - Stage 6 evidence (penetration test, legal/privacy review, native Russian review, real devices,
   beta households, signing) is external and stays open in `docs/qa/evidence/external/index.json`;
   nothing here changes those statuses.
+- Follow-up pass: the Exit bundle (dry-run preview, async `export_bundle` job, manifest, SHA-256
+  and document index, three newest files kept, admin-only download, `/v3/data` panel) landed with
+  its unit and PostgreSQL tests, and the 100k-row import pipeline became a permanent
+  `check:money-paths` gate (`tests/import-scale.test.ts`).
+- Alias pass: `/control`, `/recap`, `/pivot` and `/calendar` are redirects to their content-area
+  tabs now (`/?view=today&tab=control`, `/overview?tab=recap`, `/reports?tab=pivot`,
+  `/planned?tab=calendar`), with the tab views rendering the same components and headings.
+- Shared-config pass: categories, budgets and rules export as a checksummed
+  `penny-shared-config` snapshot; import previews the merge and applies it add-only or
+  prefer-import without deleting anything (`packages/db/src/shared-config.ts`, `/v3/settings/
+  shared-config`, `/api/v3/shared-config`), with PostgreSQL and route-role tests and en/he/ru/fr
+  copy.
+- Evidence pass (2026-12-23): `bench:v3` at 36k rows, the 10 s HTTP load and 30 s soak scripts and
+  `check:perf` were run on the current tree; results and the nightly/release split are recorded in
+  `docs/qa/perf-evidence.md`. The scheduled `qa-nightly.yml` and release 100k/1M ETL gates remain
+  the authoritative baselines.

@@ -51,7 +51,7 @@ export function RetirementPlanningCard({ holdings }: { holdings: PensionHolding[
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("incomeTitle")}>
-        <div className="grid gap-3 px-4 pb-4">
+        <div className="grid gap-3">
           <div>
             <Label htmlFor="ni-years">{t("contributionYears")}</Label>
             <Input
@@ -92,7 +92,7 @@ export function RetirementPlanningCard({ holdings }: { holdings: PensionHolding[
       </CardShell>
 
       <CardShell label={t("formTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="161d-years">{t("serviceYears")}</Label>
             <Input

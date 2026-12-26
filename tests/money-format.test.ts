@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   compactShekels,
   fmt,
+  formatCompactNumber,
+  formatCurrency,
   formatMoney,
   formatMoneyCompact,
+  formatPercent,
+  formatUnit,
   roundCents,
   roundSums,
   shekels,
@@ -108,6 +112,20 @@ describe("formatMoney", () => {
     );
   });
 
+  it("uses the currency's own minor units when digits are not forced", () => {
+    expect(formatMoney(1234, { locale: "en-US", currency: "JPY" })).toBe(iso("¥1,234"));
+    expect(formatMoney(1234.567, { locale: "en-US", currency: "KWD" })).toBe(
+      iso("KWD\u00a01,234.567"),
+    );
+  });
+
+  it("drops a negative sign when the amount rounds to zero", () => {
+    expect(formatMoney(-0.4, { locale: "en" })).toBe(iso("₪0"));
+    expect(formatMoney(-0.001, { locale: "en-US", currency: "USD" })).toBe(iso("$0.00"));
+    expect(formatPercent(-0.04, "en", 1)).toBe(`${LRI}0.0%${PDI}`);
+    expect(formatMoneyCompact(-0.04, { locale: "en" })).toBe(iso("₪0"));
+  });
+
   it("keeps the sign and currency only when the amount is private", () => {
     const hidden = formatMoney(-1234, { locale: "en", privacy: true });
     expect(hidden).toBe(iso("\u2212\u20AA\u2022\u2022\u2022"));
@@ -148,12 +166,14 @@ describe("roundCents", () => {
     expect(roundCents(2.675)).toBe(2.68);
     expect(roundCents(10)).toBe(10);
     expect(roundCents(1.004)).toBe(1);
+    expect(Object.is(roundCents(-0.001), -0)).toBe(false);
+    expect(roundCents(-0.001)).toBe(0);
   });
 
   it("rounds negatives symmetrically (half away from zero)", () => {
     expect(roundCents(-1.005)).toBe(-1.01);
     expect(roundCents(-2.675)).toBe(-2.68);
-    expect(roundCents(-0.001)).toBe(-0);
+    expect(roundCents(-0.001)).toBe(0);
     expect(roundCents(-1.004)).toBe(-1);
   });
 
@@ -197,5 +217,34 @@ describe("roundSums", () => {
     const text: { total: unknown } = { total: "1.239" };
     roundSums(text, "total");
     expect(text.total).toBe("1.239");
+  });
+});
+
+describe("French, Russian and Hebrew number formats", () => {
+  const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
+
+  it("uses the decimal comma for short numbers and units", () => {
+    for (const locale of ["fr", "fr-FR", "ru"])
+      expect(plain(formatCompactNumber(1500, locale))).toMatch(/^1,5 /);
+    expect(formatCompactNumber(1500, "en")).toBe("1.5K");
+    expect(formatCompactNumber(1500, "he")).toBe("1.5K");
+    for (const locale of ["fr", "fr-FR", "ru", "he", "en"])
+      expect(formatUnit(3, "minute", locale)).toContain("3");
+  });
+
+  it("formats absolute amounts in shekels and in other currencies", () => {
+    for (const locale of ["fr", "fr-FR", "ru", "ru-RU"]) {
+      expect(plain(formatCurrency(-1234.5, "ILS", locale))).toBe("₪1 234,50");
+      expect(plain(formatCurrency(-1234.5, "EUR", locale))).toBe("1 234,50 €");
+    }
+    expect(formatCurrency(-1234.5, "ILS")).toBe("₪1,234.50");
+    expect(formatCurrency(-1234.5, "EUR")).toBe("€1,234.50");
+  });
+
+  it("treats the full French tag like the short one", () => {
+    for (const currency of ["ILS", "USD"])
+      expect(formatMoney(1234, { currency, locale: "fr-FR" })).toBe(
+        formatMoney(1234, { currency, locale: "fr" }),
+      );
   });
 });

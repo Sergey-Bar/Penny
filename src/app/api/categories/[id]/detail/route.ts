@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import {
   queryTransactions,
@@ -9,6 +10,7 @@ import { getAllCategories } from "@/server/db/queries/categories";
 import { getAllBudgets, getAutoBudgetAverage } from "@/server/db/queries/budgets";
 import { toLocalISODate, israelNoon } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 import type { BudgetSource } from "@/lib/types";
 
 export const GET = handle(
@@ -16,8 +18,8 @@ export const GET = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
-    const categoryId = Number(id);
-    if (!Number.isFinite(categoryId)) {
+    const categoryId = safePositiveInt(id);
+    if (categoryId === null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
@@ -27,6 +29,9 @@ export const GET = handle(
     const defaultTo = toLocalISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
     const from = searchParams.get("from") ?? defaultFrom;
     const to = searchParams.get("to") ?? defaultTo;
+    if (!isISODate(from) || !isISODate(to)) {
+      return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
+    }
 
     const fromDate = new Date(from);
     const prevMonthStart = new Date(fromDate.getFullYear(), fromDate.getMonth() - 1, 1);

@@ -36,6 +36,8 @@ describe("set-aside math", () => {
   it("rolls the next due month forward past today", () => {
     expect(nextDueFrom("2025-03-10", 12, "2026-11-06")).toBe("2027-03");
     expect(nextDueFrom("2026-09-01", 2, "2026-11-06")).toBe("2026-11");
+    expect(nextDueFrom("2025-03-10", 0, "2026-11-06")).toBe("2026-11");
+    expect(nextDueFrom("2025-03-10", Number.NaN, "2026-11-06")).toBe("2026-11");
   });
 });
 
@@ -73,6 +75,19 @@ describe("detectPeriodic", () => {
       ),
     ).toBe(false);
   });
+  it("ignores future-dated charges as yearly evidence", () => {
+    const charges = [
+      { description: "Gym", amount: 100, date: "2026-01-15", category: null },
+      { description: "Gym", amount: 100, date: "2027-01-15", category: null },
+    ];
+    const s = detectPeriodic(
+      charges,
+      [{ merchant: "Gym", expectedAmount: 100, lastDate: "2026-01-15" }],
+      today,
+      new Set(),
+    );
+    expect(s.some((x) => x.autoKey === "yearly:Gym")).toBe(false);
+  });
   it("puts the two-monthly utilities aside too", () => {
     const charges = ["2026-05-10", "2026-07-10", "2026-09-10"].flatMap((date) => [
       { description: "חברת החשמל לישראל", amount: 640, date, category: null },
@@ -96,6 +111,21 @@ describe("detectPeriodic", () => {
     }).map((c) => ({ ...c, amount: c.date.startsWith("2026-09") ? 3000 : 2000 }));
     const s = detectPeriodic(charges, [], today, new Set());
     expect(s.some((x) => x.autoKey === "kw:vaad")).toBe(false);
+    expect(s.find((x) => x.autoKey === "holidays-tishrei")).toMatchObject({
+      amount: 1000,
+      nextDue: "2027-09",
+    });
+  });
+
+  it("uses the latest holiday month when the 13-month window contains two", () => {
+    const charges = [
+      { description: "Groceries", amount: 2_500, date: "2025-09-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2025-10-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2025-11-10", category: "Groceries" },
+      { description: "Groceries", amount: 2_000, date: "2026-01-10", category: "Groceries" },
+      { description: "Groceries", amount: 3_000, date: "2026-09-10", category: "Groceries" },
+    ];
+    const s = detectPeriodic(charges, [], "2026-09-20", new Set());
     expect(s.find((x) => x.autoKey === "holidays-tishrei")).toMatchObject({
       amount: 1000,
       nextDue: "2027-09",

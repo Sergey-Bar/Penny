@@ -6,6 +6,7 @@
  * updates the matched policy and never duplicates it. Policy numbers are stored and displayed
  * masked to the last four digits; the full number is never exported.
  */
+import { isCalendarDate } from "./dates";
 import { POLICY_KINDS, type InsurancePolicy } from "./types";
 import { splitCsvLine } from "./pension-clearing";
 import { readXlsxWorkbook } from "./xlsx";
@@ -41,7 +42,6 @@ const KIND_ALIASES: Record<RegistryPolicyKind, string[]> = {
   other: ["other", "אחר", "כללי"],
 };
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const text = (value: unknown, max: number): string | null =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
@@ -72,8 +72,7 @@ function registryKind(value: unknown): RegistryPolicyKind | null {
 
 function date(value: unknown): string | null {
   const raw = text(value, 10);
-  if (raw && DATE.test(raw) && !Number.isNaN(Date.parse(raw))) return raw;
-  return null;
+  return isCalendarDate(raw) ? raw : null;
 }
 
 function normalizeRow(row: Record<string, unknown>): RegistryPolicy | null {
@@ -90,9 +89,11 @@ function normalizeRow(row: Record<string, unknown>): RegistryPolicy | null {
   const insurer = text(pick("insurer", "company", "מבטח", "חברה"), 120);
   const kind = registryKind(pick("type", "policy_type", "סוג", "סוג ביטוח"));
   const policyNumber = text(pick("policy_number", "policy", "מספר פוליסה", "פוליסה"), 40);
-  const premium = Number(
-    String(pick("premium", "monthly_premium", "פרמיה", "דמי ביטוח") ?? "").replace(/[₪,\s]/g, ""),
+  const premiumRaw = String(pick("premium", "monthly_premium", "פרמיה", "דמי ביטוח") ?? "").replace(
+    /[₪,\s]/g,
+    "",
   );
+  const premium = premiumRaw === "" ? Number.NaN : Number(premiumRaw);
   if (!insurer || !kind || !policyNumber || !Number.isFinite(premium) || premium < 0) return null;
   const coverageRaw = Number(
     String(pick("coverage", "sum_insured", "סכום ביטוח") ?? "").replace(/[₪,\s]/g, ""),
@@ -153,6 +154,8 @@ export async function parseHarHaBituachXlsx(
 
 function parseRows(rows: Record<string, unknown>[]): RegistryPolicy[] | string {
   if (rows.length > 200) return "registry file: more than 200 policies";
+  if (rows.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+    return "registry file: every policy must be an object";
   const policies = rows.map(normalizeRow).filter((row): row is RegistryPolicy => row != null);
   if (policies.length === 0) return "registry file: no usable policy rows";
   if (policies.length !== rows.filter((row) => Object.keys(row).length > 0).length)

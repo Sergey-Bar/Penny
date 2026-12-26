@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDeterministicAnswer } from "@/server/pip/answers";
 import { briefingText } from "@/server/pip/briefing";
 import type { PipBriefing, PipToolResult } from "@/lib/pip";
+import { expectTranslated } from "./locale-text";
 
 const spending: PipToolResult = {
   tool: "spending.summary",
@@ -44,7 +45,7 @@ describe("Pip deterministic answers", () => {
       },
     } as PipToolResult;
     const answer = buildDeterministicAnswer({ locale: "en", results: [scoped] });
-    expect(answer).toContain("On Groceries");
+    expect(answer).toContain("Spending on Groceries");
     expect(answer).not.toContain("income was");
   });
 
@@ -84,7 +85,7 @@ describe("Pip deterministic answer coverage", () => {
       ],
     });
     expect(cash).toContain("₪1,200");
-    expect(cash).toContain("2026-12-10");
+    expect(cash).toContain("עד 10 בדצמבר");
     expect(cash).toContain("₪9,000");
   });
 
@@ -295,13 +296,13 @@ describe("Pip answer optional fact branches", () => {
         }),
       ],
     });
-    expect(noPeriodEn).toContain("In , spending was ₪100 and income was .");
+    expect(noPeriodEn).toContain("Spending was ₪100 and income was");
 
     const noPeriodHe = buildDeterministicAnswer({
       locale: "he",
       results: [result("spending.summary", { spent: { amount: 100, formatted: "₪100" } })],
     });
-    expect(noPeriodHe).toContain("בתקופה  יצאו ₪100 ונכנסו .");
+    expect(noPeriodHe).toContain("יצאו ₪100 ונכנסו .");
 
     const noCurrentAmount = buildDeterministicAnswer({
       locale: "en",
@@ -312,7 +313,7 @@ describe("Pip answer optional fact branches", () => {
         }),
       ],
     });
-    expect(noCurrentAmount).toContain("spending was ₪100");
+    expect(noCurrentAmount).toContain("Spending was ₪100");
     expect(noCurrentAmount).not.toContain("previous period");
 
     const tinyDelta = buildDeterministicAnswer({
@@ -538,4 +539,86 @@ describe("Pip answer optional fact branches", () => {
     expect(noAssumptions).toContain("תוצאת המחשבון");
     expect(noAssumptions).not.toContain("הנחות");
   });
+});
+
+describe("answers in French and Russian", () => {
+  const f = (formatted: string, amount = 1) => ({ formatted, amount });
+  const fact = (tool: string, data: unknown): PipToolResult => ({ ...spending, tool, data });
+  const cases: [string, PipToolResult[]][] = [
+    ["nothing read", []],
+    [
+      "spending",
+      [
+        {
+          ...spending,
+          data: { ...(spending.data as object), previous: { spent: f("₪900", 900) } },
+        },
+      ],
+    ],
+    [
+      "spending down",
+      [
+        {
+          ...spending,
+          data: { ...(spending.data as object), previous: { spent: f("₪2,000", 2000) } },
+        },
+      ],
+    ],
+    ["one category", [fact("spending.summary", { scope: "Food", spent: f("₪5") })]],
+    ["no bank balance", [fact("cash.toPayday", { safeToSpend: null })]],
+    [
+      "cash",
+      [
+        fact("cash.toPayday", {
+          safeToSpend: f("₪5"),
+          until: "2026-12-10",
+          daysLeft: 3,
+          billsDue: f("₪2"),
+          salaryExpected: f("₪9"),
+        }),
+      ],
+    ],
+    ["no recurring", [fact("recurring.list", { items: [] })]],
+    [
+      "recurring",
+      [
+        fact("recurring.list", {
+          monthlyTotal: f("₪20"),
+          items: [{ merchant: "Cloud", monthly: f("₪20"), priceChange: {} }],
+        }),
+      ],
+    ],
+    [
+      "budget",
+      [
+        fact("budgets.status", {
+          planned: f("₪9"),
+          spent: f("₪5"),
+          remaining: f("₪4"),
+          elapsedPercent: 50,
+          lines: [{ name: "Food", usedRatio: 2 }],
+        }),
+      ],
+    ],
+    ["no knowledge", [fact("knowledge.search", { entries: [] })]],
+    [
+      "knowledge",
+      [
+        fact("knowledge.search", {
+          entries: [{ title: "T", body: "B", source: "S", citation: "C" }],
+        }),
+      ],
+    ],
+    [
+      "calculator",
+      [fact("calculator.run", { name: "loan", outputs: { monthly: f("₪5") }, assumptions: ["A"] })],
+    ],
+  ];
+  it.each(cases.flatMap(([n, r]) => [[n, "fr", r] as const, [n, "ru", r] as const]))(
+    "%s in %s",
+    (_name, locale, results) => {
+      const english = buildDeterministicAnswer({ locale: "en", results });
+      expectTranslated(buildDeterministicAnswer({ locale, results }), english, locale);
+    },
+  );
 });

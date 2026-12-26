@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { applyMcpDraft, decideMcpDraft, getMcpDraft, mcpWriteEnabled } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +12,8 @@ const decisionBody = z.object({
 });
 
 function draftId(params: Record<string, string>): number {
-  const id = Number(params.id);
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError("bad id", 400, "bad_request");
+  const id = positiveIdString(params.id);
+  if (id == null) throw new ApiError("bad id", 400, "bad_request");
   return id;
 }
 

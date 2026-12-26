@@ -61,8 +61,9 @@ describe("creditCheck", () => {
     expect(r.checks).toEqual(["form101", "donations"]);
   });
 
-  it("donation at or below the minimum gives nothing", () => {
-    expect(creditCheck({ ...base, donations: 207 }).refund).toBe(0);
+  it("donation below the minimum gives nothing, and the minimum itself qualifies", () => {
+    expect(creditCheck({ ...base, donations: 206 }).refund).toBe(0);
+    expect(creditCheck({ ...base, donations: 207 }).refund).toBeCloseTo(207 * 0.35, 2);
   });
 
   it("refund never exceeds the tax actually paid", () => {
@@ -221,6 +222,21 @@ describe("depositPlan", () => {
     expect(r.study.benefit).toBeGreaterThan(0.2 * 0.75 * 12_000);
     expect(r.study.benefit).toBeLessThan(0.31 * 0.75 * 12_000);
   });
+
+  it("treats negative deposits and income as zero instead of negative benefits", () => {
+    const r = depositPlan({
+      selfEmployed: false,
+      monthlyIncome: -5_000,
+      pensionMonthly: -500,
+      studyMonthly: -100,
+    });
+    expect(r.pension.max).toBe(0);
+    expect(r.pension.now).toBe(0);
+    expect(r.pension.benefit).toBe(0);
+    expect(r.study.now).toBe(0);
+    expect(r.study.benefit).toBe(0);
+    expect(Number.isFinite(r.missed)).toBe(true);
+  });
 });
 
 describe("lossOffset", () => {
@@ -236,6 +252,18 @@ describe("lossOffset", () => {
       taxAfter: 0,
       saved: 1_250,
       carryForward: 3_000,
+    });
+    expect(lossOffset(-5_000, -1_000)).toEqual({
+      taxBefore: 0,
+      taxAfter: 0,
+      saved: 0,
+      carryForward: 0,
+    });
+    expect(lossOffset(Number.NaN, 4_000)).toEqual({
+      taxBefore: 0,
+      taxAfter: 0,
+      saved: 0,
+      carryForward: 4_000,
     });
   });
 });

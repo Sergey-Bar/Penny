@@ -6,11 +6,10 @@ import { getSummary } from "@/lib/api";
 import { Money } from "@/components/ui/money";
 import { israelToday } from "@/lib/dates";
 import { calendarMonthRange } from "@/lib/finance-period";
+import { MoneyFlowCard } from "@/components/overview/money-flow-card";
+import { monthLabel } from "@/components/reports/month-label";
 import { SettingCard } from "@/components/settings/section-shell";
 import { QueryState } from "@/components/ui/data-state";
-import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
-import { cashFlowSankey } from "@/lib/sankey";
-import { CHART_PALETTE } from "@/lib/chart-palettes";
 
 export function CashFlowReport() {
   const t = useTranslations("reports");
@@ -23,25 +22,9 @@ export function CashFlowReport() {
   const income = q.data?.income ?? 0;
   const spend = q.data?.periodTotal ?? 0;
   const rate = income > 0 ? Math.round(((income - spend) / income) * 100) : null;
-  const sankey = cashFlowSankey(
-    income,
-    (q.data?.categoryBreakdown ?? []).map((category) => ({
-      name: category.name,
-      amount: category.amount,
-    })),
-  );
-  const palette = CHART_PALETTE;
-  const sankeyData = {
-    nodes: sankey.nodes.map((node, index) => ({
-      name: node.name === "income" ? t("income") : node.name === "saved" ? t("saved") : node.name,
-      fill: palette[index % palette.length],
-    })),
-    links: sankey.links,
-  };
   return (
     <div className="space-y-5">
-      <SettingCard title={t("cashFlow")}>
-        <p className="mb-4 text-sm text-muted-foreground">{t("cashFlowDesc")}</p>
+      <SettingCard card description={t("cashFlowDesc")}>
         <QueryState
           loading={q.isLoading}
           error={q.isError}
@@ -70,24 +53,19 @@ export function CashFlowReport() {
           </dl>
         </QueryState>
       </SettingCard>
-      {sankeyData.links.length > 0 && (
-        <SettingCard title={t("cashFlow")}>
-          <div className="h-72 w-full" aria-label={t("cashFlow")}>
-            <ResponsiveContainer width="100%" height="100%">
-              <Sankey
-                data={sankeyData}
-                nodePadding={24}
-                margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
-                link={{ stroke: "var(--border)" }}
-                node={{ fill: "var(--primary)" }}
-              >
-                <Tooltip />
-              </Sankey>
-            </ResponsiveContainer>
-          </div>
-        </SettingCard>
+      {q.data && (
+        <MoneyFlowCard
+          data={{
+            totals: { income },
+            categories: q.data.categoryBreakdown.map((c) => ({
+              name: c.name,
+              spent: c.amount,
+              color: c.color,
+            })),
+          }}
+        />
       )}
-      <SettingCard title={t("trends")}>
+      <SettingCard card title={t("trends")}>
         <QueryState
           loading={q.isLoading}
           error={q.isError}
@@ -98,14 +76,14 @@ export function CashFlowReport() {
             <thead>
               <tr className="text-xs text-muted-foreground">
                 <th className="py-2 text-start font-medium">{t("month")}</th>
-                <th className="py-2 text-end font-medium">{t("amount")}</th>
+                <th className="py-2 ps-3 text-end font-medium">{t("amount")}</th>
               </tr>
             </thead>
             <tbody>
               {(q.data?.monthlySpend ?? []).map((month) => (
                 <tr key={month.month} className="border-t border-border">
-                  <td className="py-2 tabular-nums">{month.month}</td>
-                  <td className="py-2 text-end tabular-nums">
+                  <td className="py-2 tabular-nums">{monthLabel(month.month, locale)}</td>
+                  <td className="py-2 ps-3 text-end tabular-nums">
                     <Money value={month.amount} locale={locale} />
                   </td>
                 </tr>

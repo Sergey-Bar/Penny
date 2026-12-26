@@ -157,7 +157,7 @@ export function SimpleHome({
     : [];
 
   // A new household has nothing to show yet: one card that says how to begin, instead of a page of zeros.
-  if (initialFresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
+  if (initialFresh) return <FreshHome cardOnly={cardOnly} />;
   const fresh =
     offset === 0 &&
     homeQuery.isSuccess &&
@@ -165,7 +165,7 @@ export function SimpleHome({
     Array.isArray(txns.data) &&
     txns.data.length === 0 &&
     wealth.length === 0;
-  if (fresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
+  if (fresh) return <FreshHome cardOnly={cardOnly} />;
 
   return (
     <div className={cardOnly ? "" : "w-full"}>

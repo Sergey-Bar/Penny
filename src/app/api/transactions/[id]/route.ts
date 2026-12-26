@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
   approveTransaction,
@@ -18,13 +19,14 @@ export const PUT = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { id } = await params;
+    const numericId = safePositiveInt(id);
+    if (numericId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const body = ((await request.json().catch(() => null)) ?? {}) as { categoryId: number };
 
     if (!Number.isSafeInteger(body.categoryId) || body.categoryId <= 0) {
       return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
     }
 
-    const numericId = Number(id);
     const client = requireV3Database();
     const result = await changeTransactionCategory(
       client,
@@ -55,7 +57,8 @@ export const PATCH = handle(
       owner?: unknown;
     };
 
-    const numericId = Number(id);
+    const numericId = safePositiveInt(id);
+    if (numericId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
 
     if (body.tags !== undefined || body.owner !== undefined) {
       let tags: string[] | undefined;
@@ -124,8 +127,8 @@ export const PATCH = handle(
     }
 
     const client = requireV3Database();
-    await setTransactionKind(client, String(workspaceId), numericId, body.kind);
-
+    const found = await setTransactionKind(client, String(workspaceId), numericId, body.kind);
+    if (!found) return NextResponse.json({ error: "not found" }, { status: 404 });
     return NextResponse.json({ success: true });
   },
 );

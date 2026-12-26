@@ -40,7 +40,8 @@ export interface ChildPlan {
 
 /** Age on 1 January of the given year; a missing birth year returns null. */
 function childAge(birthYear: number | null, year = IL.year): number | null {
-  return birthYear == null ? null : Math.max(0, year - birthYear);
+  if (birthYear == null || !Number.isFinite(birthYear) || !Number.isFinite(year)) return null;
+  return Math.max(0, year - birthYear);
 }
 
 function childStage(age: number | null): ChildPlan["stage"] {
@@ -62,7 +63,7 @@ export interface TeenMode {
 }
 
 export function teenMode(age: number | null, monthlyLimit: number): TeenMode | null {
-  if (age == null || age < 13 || age >= 18) return null;
+  if (age == null || !Number.isFinite(age) || age < 13 || age >= 18) return null;
   return {
     age,
     monthlyLimit: round2(positive(monthlyLimit)),
@@ -81,8 +82,8 @@ export function childPlan(input: ChildPlanInput): ChildPlan {
   const yearsTo18 = Math.max(0, 18 - age);
   const yearsTo21 = Math.max(0, 21 - age);
   // No return assumption here: the savings plan projects with the rate the user sets elsewhere.
-  const stateAccountAt18 = round2(stateMonthly * 12 * yearsTo18);
-  const stateAccountAt21 = round2(stateAccountAt18 + stateMonthly * 12 * (yearsTo21 - yearsTo18));
+  const stateAccountAt18 = round2(monthlyTotal * 12 * yearsTo18);
+  const stateAccountAt21 = round2(monthlyTotal * 12 * yearsTo21);
   const budget = positive(input.monthlyBudget);
   return {
     age,
@@ -124,11 +125,14 @@ export function serviceGrantStatus(
   deadline: string | null;
 } {
   const months = monthsBetween(grant.releaseDate.slice(0, 7), today.slice(0, 7));
-  const deadline = addMonthsIso(grant.releaseDate, 12);
+  const releaseDay = grant.releaseDate.slice(0, 10);
+  const todayDay = today.slice(0, 10);
+  const deadline = addMonthsIso(releaseDay, 12);
+  const serviceMonths = Number.isFinite(grant.serviceMonths) ? Math.max(1, grant.serviceMonths) : 1;
   return {
     monthsSince: Math.max(0, months),
-    eligible: !grant.claimed && months >= 0 && months <= 12,
-    amount: round2(positive(grant.monthlyGrant) * Math.max(1, grant.serviceMonths)),
+    eligible: !grant.claimed && todayDay >= releaseDay && todayDay <= deadline,
+    amount: round2(positive(grant.monthlyGrant) * serviceMonths),
     deadline,
   };
 }

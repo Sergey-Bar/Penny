@@ -14,15 +14,15 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-22";
 
 function cloneRaw(): { offers: Record<string, unknown>[] } {
   return JSON.parse(JSON.stringify(raw)) as { offers: Record<string, unknown>[] };
 }
 
 describe("shared benefits catalog", () => {
-  it("has six approved offers with unique ids and complete translations", () => {
-    expect(catalog).toHaveLength(6);
+  it("has seven approved offers with unique ids and complete translations", () => {
+    expect(catalog).toHaveLength(7);
     expect(new Set(catalog.map((offer) => offer.id)).size).toBe(catalog.length);
     for (const offer of catalog) {
       for (const locale of ["he", "en", "ru"] as const) {
@@ -68,14 +68,14 @@ describe("shared benefits catalog", () => {
   });
 
   it("marks offers not verified for 90 days as stale", () => {
-    expect(isStale(catalog[0], "2026-12-19")).toBe(false);
+    expect(isStale(catalog[0], "2026-12-24")).toBe(false);
     expect(isStale(catalog[0], "2027-06-01")).toBe(true);
   });
 
   it("orders the general catalog by category, then sortValue", () => {
     const active = activeBenefitOffers(catalog, TODAY);
     const categories = active.map((offer) => offer.category);
-    const expected = ["bank", "trading", "trading", "trading", "everyday", "cashflow"];
+    const expected = ["bank", "trading", "trading", "trading", "everyday", "everyday", "cashflow"];
     expect(categories).toEqual(expected);
     const trading = active.filter((offer) => offer.category === "trading");
     expect(trading.map((offer) => offer.sortValue)).toEqual([20, 30, 40]);
@@ -87,10 +87,9 @@ describe("shared benefits catalog", () => {
       category: "everyday",
       partner: "Cover",
       featured: true,
-      referralLink: true,
       affiliate: true,
       validUntil: null,
-      lastVerified: "2026-12-19",
+      lastVerified: "2026-12-22",
       sortValue: 10,
     });
     expect(cover?.ctaUrl).toBe("https://my.coverai.co.il/he/home/?fnd=H0cKeC");
@@ -108,12 +107,14 @@ describe("shared benefits catalog", () => {
       maxSaving: 100,
       estimatedValue: 0,
     });
-    expect(cover?.translations.he).toMatchObject({
-      title: "COVER",
-      summary:
-        "מצרפים חברים ומקבלים ₪100 על כל חבר ב-Wolt או Buyme! שלחו את הקישור האישי שלכם לחברים — על כל חבר שמתאים תקבלו ₪100 ב-Wolt או Buyme!",
-      valueLabel: "₪100 לכל חבר",
-    });
+    // The reader signs up through our link: the free service is their offer, and the ₪100 is only for referring a friend.
+    expect(cover?.translations.he.valueLabel).toBe("הרשמה חינם");
+    for (const text of Object.values(cover!.translations)) {
+      expect(text.summary).not.toMatch(/100/);
+      expect(text.terms).toMatch(/10[,  ]000/);
+    }
+    for (const text of Object.values(cover!.disclosure)) expect(text).toMatch(/100/);
+    expect(cover?.translations.he.title).toBe("COVER");
     expect(cover?.translations.en.title).toBe("COVER");
     expect(cover?.translations.ru.title).toBe("COVER");
   });
@@ -126,22 +127,25 @@ describe("shared benefits catalog", () => {
             {
               ...(cloneRaw().offers[0] as Record<string, unknown>),
               featured: undefined,
-              referralLink: undefined,
             },
           ],
         }),
       ) as unknown,
     );
     expect(parsed[0].featured).toBe(false);
-    expect(parsed[0].referralLink).toBe(false);
 
     const badFeatured = cloneRaw();
     badFeatured.offers[0].featured = "yes";
     expect(() => parseBenefitCatalog(badFeatured)).toThrow(/featured/);
+  });
 
-    const badReferral = cloneRaw();
-    badReferral.offers[0].referralLink = 1;
-    expect(() => parseBenefitCatalog(badReferral)).toThrow(/referralLink/);
+  it("rejects fractional saving caps and sort values", () => {
+    const badMax = cloneRaw();
+    (badMax.offers[0].match as Record<string, unknown>).maxSaving = 125.5;
+    expect(() => parseBenefitCatalog(badMax)).toThrow(/integer/);
+    const badSort = cloneRaw();
+    badSort.offers[0].sortValue = 1.5;
+    expect(() => parseBenefitCatalog(badSort)).toThrow(/integer/);
   });
 
   it("rejects a duplicated id", () => {
@@ -154,6 +158,14 @@ describe("shared benefits catalog", () => {
     const broken = cloneRaw();
     broken.offers[0].ctaUrl = "http://example.com";
     expect(() => parseBenefitCatalog(broken)).toThrow(/HTTPS/);
+  });
+
+  it("rejects an HTTPS URL with no host", () => {
+    for (const bad of ["https://", "https:///path", "https://?x=1"]) {
+      const broken = cloneRaw();
+      broken.offers[0].ctaUrl = bad;
+      expect(() => parseBenefitCatalog(broken)).toThrow(/HTTPS/);
+    }
   });
 
   it("rejects an offer without Russian strings", () => {

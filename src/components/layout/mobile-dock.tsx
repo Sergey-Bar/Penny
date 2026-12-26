@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,11 +9,11 @@ import {
 import { useTranslations } from "next-intl";
 import { LayoutDashboard, CreditCard, Flag, Plus, Grid2X2 } from "lucide-react";
 import { AddMenuItems } from "@/components/layout/add-menu-items";
-import { areaOf } from "@/lib/navigation";
+import { areaOf, navPath } from "@/lib/navigation";
 import { useDemoState } from "@/lib/demo";
 
 export function MobileDock() {
-  const path = usePathname();
+  const path = navPath(usePathname(), useSearchParams().get("tab"));
   const t = useTranslations("nav");
   const tShell = useTranslations("shell");
   const tNav = useTranslations("navGroups");
@@ -38,7 +38,7 @@ export function MobileDock() {
     { href: "/more", name: tShell("menu"), Icon: Grid2X2 },
   ].filter((item) => !demoActive || !item.href.includes("add=1"));
   return (
-    <nav className="mobile-dock" aria-label={t("mobileNavigation")}>
+    <nav className="mobile-dock" data-tour="menu" aria-label={t("mobileNavigation")}>
       {items.map(({ href, name, Icon }) =>
         href === "/more" ? (
           <Link

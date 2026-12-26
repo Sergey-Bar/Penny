@@ -31,4 +31,13 @@ describe("GET /api/integrations/[id]", () => {
     expect(body.credentials.password).toBeUndefined();
     expect(body.credentials.card6Digits).toBe("654321");
   });
+
+  it("rejects fractional, negative and non-numeric ids", async () => {
+    for (const id of ["0", "-1", "abc", "1.5", "true"]) {
+      const res = await GET(new Request(`http://127.0.0.1/api/integrations/${id}`), {
+        params: Promise.resolve({ id }),
+      });
+      expect(res.status).toBe(400);
+    }
+  });
 });

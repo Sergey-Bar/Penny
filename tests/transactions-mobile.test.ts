@@ -5,8 +5,8 @@ const page = readFileSync("src/components/transactions/transactions-page.tsx", "
 const table = readFileSync("src/components/dashboard/transactions-table.tsx", "utf8");
 
 describe("transactions on a phone (I22)", () => {
-  it("hides the duplicate page header and the large totals below sm", () => {
-    expect(page).toContain('<div className="max-sm:hidden">');
+  it("keeps one page header and hides the large totals below sm", () => {
+    expect(page.match(/<PageHeader/g)).toHaveLength(1);
     expect(page).toContain("max-sm:hidden");
     expect(page).toContain("sm:hidden");
   });
@@ -18,8 +18,8 @@ describe("transactions on a phone (I22)", () => {
     expect(table).toContain("dayHeading(day.date)");
   });
 
-  it("keeps the filters folded and brings the area tabs the hidden header held", () => {
+  it("keeps the filters folded and leaves the area tabs to the header", () => {
     expect(table).toContain('filtersOpen ? "" : "hidden"');
-    expect(page).toContain("<SectionTabs />");
+    expect(page).not.toContain("<SectionTabs />");
   });
 });

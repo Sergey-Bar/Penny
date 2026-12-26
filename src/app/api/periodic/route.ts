@@ -11,6 +11,7 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
 import type { PeriodicPayload } from "@/lib/periodic";
 import { assertCanonicalAmount } from "@/lib/money-contract";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export const GET = handle("periodic", async (request: Request) => {
 function parseItem(item: Record<string, unknown>) {
   const name = text(item.name, 60);
   const amt = amount(item.amount);
-  const everyMonths = Number(item.everyMonths);
+  const everyMonths = finiteNumber(item.everyMonths);
   const nextDue =
     typeof item.nextDue === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(item.nextDue)
       ? item.nextDue
@@ -47,6 +48,7 @@ function parseItem(item: Record<string, unknown>) {
   if (
     !name ||
     !amt ||
+    everyMonths == null ||
     !Number.isInteger(everyMonths) ||
     everyMonths < 1 ||
     everyMonths > 24 ||
@@ -85,8 +87,8 @@ export const PUT = handle("periodic", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const body = await request.json().catch(() => null);
   const raw = (body?.item ?? {}) as Record<string, unknown>;
-  const id = Number(raw.id);
-  if (!Number.isInteger(id) || id < 1) return bad("invalid id");
+  const id = safePositiveInt(raw.id);
+  if (id == null) return bad("invalid id");
   const item = parseItem(raw);
   if (!item) return bad(INVALID);
   return upsertPeriodic(ws, { ...item, id })
@@ -97,8 +99,8 @@ export const PUT = handle("periodic", async (request: Request) => {
 /** ?id=… */
 export const DELETE = handle("periodic", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
-  const id = Number(new URL(request.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || id < 1) return bad("invalid id");
+  const id = safePositiveInt(new URL(request.url).searchParams.get("id"));
+  if (id == null) return bad("invalid id");
   return deletePeriodic(ws, id)
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });

@@ -64,6 +64,20 @@ describe("parseImportBytes mapping and warnings", () => {
       originalCurrency: 4,
     });
     expect(result.warnings.map((w) => w.code)).toContain("headerNotFound");
+    const sanitized = await parse("Date,Description,Amount\n2024-01-01,Shop,10", {
+      headerRow: -1,
+      mapping: { amount: "bad" as never, description: -2 as never },
+      dateOrder: "bad" as never,
+      signConvention: "bad" as never,
+    });
+    expect(sanitized.header.row).toBe(0);
+    expect(sanitized.mapping).toMatchObject({ date: 0, description: 1, amount: 2 });
+    expect(sanitized.dateOrder).toBe("ymd");
+    expect(sanitized.signConvention).not.toBe("bad");
+    const badAccount = await errorOf(
+      parse("Date,Description,Amount\n2024-01-01,Shop,10", { accountId: true as never }),
+    );
+    expect(badAccount).toMatchObject({ status: 400, code: "accountMissing" });
   });
 
   it("rejects an upload above the byte cap before reading it", async () => {
@@ -247,6 +261,15 @@ describe("parseImportBytes mapping and warnings", () => {
 
     const clamped = await parse(text, { offset: -5, limit: 0 });
     expect(clamped.rows).toMatchObject({ offset: 0, limit: 1 });
+
+    const fractional = await parse(text, { offset: 1.9, limit: 1.5 });
+    expect(fractional.rows).toMatchObject({ offset: 1, limit: 1 });
+    expect(fractional.rows.page.map((row) => row.description)).toEqual(["B"]);
+    const nonFinite = await parse(text, {
+      offset: Number.NaN,
+      limit: Number.POSITIVE_INFINITY,
+    });
+    expect(nonFinite.rows).toMatchObject({ offset: 0, limit: 200 });
   });
 });
 
@@ -335,6 +358,12 @@ describe("parseImportFile guards and parse pages", () => {
     const clamped = getParsePage(parsed.parseId, 1, -1, 0);
     expect(clamped.rows).toMatchObject({ offset: 0, limit: 1 });
     expect(clamped.rows.page).toHaveLength(1);
+
+    const fractional = getParsePage(parsed.parseId, 1, 1.9, 1.5);
+    expect(fractional.rows).toMatchObject({ offset: 1, limit: 1 });
+    expect(fractional.rows.page.map((row) => row.description)).toEqual(["B"]);
+    const nonFinite = getParsePage(parsed.parseId, 1, Number.NaN, Number.POSITIVE_INFINITY);
+    expect(nonFinite.rows).toMatchObject({ offset: 0, limit: 200 });
   });
 
   it("rejects an expired parse and another workspace's parse", async () => {

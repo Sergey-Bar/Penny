@@ -1,4 +1,5 @@
 import type { SuggestionTxn } from "../suggestions";
+import { addMonths } from "../dates";
 import { insuranceOverlaps } from "../insurance";
 import { fundFeeGap } from "../money-on-table";
 import { shekels } from "../money";
@@ -98,17 +99,19 @@ function reviewMatch(args: {
 }
 
 function sumMatching(txns: SuggestionTxn[], regex: RegExp, today: string, exclude?: RegExp) {
-  const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const todayDay = today.slice(0, 10);
+  const since = addMonths(todayDay, -12);
   let total = 0;
   let count = 0;
   for (const txn of txns) {
-    if (txn.amount >= 0 || txn.date <= since) continue;
+    const day = txn.date.slice(0, 10);
+    if (txn.amount === 0 || day <= since || day > todayDay) continue;
     if (!regex.test(txn.description)) continue;
     if (exclude?.test(txn.description)) continue;
-    total += -txn.amount;
-    count++;
+    total -= txn.amount;
+    if (txn.amount < 0) count++;
   }
-  return { total, count };
+  return { total: Math.max(0, total), count };
 }
 
 function fundNames(assets: BenefitAsset[]): { names: string[]; gap: number } {
@@ -135,7 +138,8 @@ function insuranceGap(policies: BenefitPolicy[]): { names: string[]; yearly: num
       .filter(
         (policy) =>
           overlap.names.includes(policy.name) &&
-          (policy.insured ?? "").trim() === overlap.who &&
+          (policy.insured ?? "").trim().replace(/\s+/g, " ").toLowerCase() ===
+            overlap.who.toLowerCase() &&
           (policy.kind === kind || (kind === "life" && policy.kind === "mortgage_life")),
       )
       .map((policy) => policy.monthlyPremium)
@@ -182,6 +186,22 @@ function computedChecking(assets: BenefitAsset[]): number | undefined {
   return rows.length ? rows.reduce((sum, asset) => sum + asset.valueIls, 0) : undefined;
 }
 
+function computedKnownBalance(assets: BenefitAsset[]): number | undefined {
+  const types = new Set(["cash", "deposit", "bank"]);
+  const moneyMarket = /כספית|money.?market/i;
+  const rows = assets.filter(
+    (asset) =>
+      asset.valueIls != null &&
+      (types.has(asset.type) || (asset.type === "fund" && moneyMarket.test(asset.name))),
+  );
+  return rows.length
+    ? rows.reduce((sum, asset) => {
+        const liability = (asset as BenefitAsset & { isLiability?: boolean }).isLiability === true;
+        return sum + (liability ? -1 : 1) * (asset.valueIls ?? 0);
+      }, 0)
+    : undefined;
+}
+
 /**
  * Matches the existing suggestion/asset/policy signals to catalog offers. Returns at most one
  * partner offer per opportunity and review-only findings for the rest. Never sums overlapping
@@ -197,18 +217,17 @@ export function matchBenefits(input: MatchBenefitsInput): BenefitMatch[] {
   const income = monthlyIncome(input.transactions);
   const liquid = input.liquid ?? computedLiquid(input.assets ?? []);
   const checking = input.checking ?? computedChecking(input.assets ?? []);
-  // Checking is a subset of liquid assets; use the larger known pool so a zero checking balance
-  // does not hide a deposit the household could still make from savings. With no liquid account
-  // at all, the balance is unknown — not zero — and eligibility stays "check the terms".
-  const hasKnownLiquid =
-    (input.assets ?? []).some(
-      (asset) =>
-        (asset.type === "cash" || asset.type === "deposit" || asset.type === "bank") &&
-        asset.valueIls != null,
-    ) ||
-    (checking != null && checking > 0) ||
-    (liquid != null && liquid > 0);
-  const knownBalance = hasKnownLiquid ? Math.max(checking ?? 0, liquid ?? 0) : undefined;
+  // Checking and liquid assets are separate pools (bank accounts vs cash/deposits); summing every
+  // known liquid type once avoids undercounting a household that holds both. With no liquid
+  // account at all the balance is unknown — not zero.
+  const fromAssets = computedKnownBalance(input.assets ?? []);
+  const hasExplicit = (checking != null && checking > 0) || (liquid != null && liquid > 0);
+  const knownBalance =
+    fromAssets != null
+      ? fromAssets
+      : hasExplicit
+        ? Math.max(checking ?? 0, liquid ?? 0) + Math.min(checking ?? 0, liquid ?? 0)
+        : undefined;
   const eligibilityInput = { knownBalance, monthlyIncome: income, months };
   const dismissed = new Set(input.dismissed ?? []);
   const out: BenefitMatch[] = [];

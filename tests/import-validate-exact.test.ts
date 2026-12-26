@@ -44,6 +44,20 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(validateNormalizedRow(row())).toEqual([]);
   });
 
+  it("reports a malformed date only once", () => {
+    for (const date of ["bad", "01/02/2024"])
+      expect(reasons(row({ date }))).toEqual([{ code: "dateInvalid", field: "date" }]);
+  });
+
+  it("rejects unsafe account ids", () => {
+    expect(reasons(row({ accountId: 1e20 }))).toEqual([
+      { code: "accountMissing", field: "account" },
+    ]);
+    expect(reasons(row({ categoryId: -1 }), { categoryKind: () => "expense" as const })).toEqual([
+      { code: "categoryUnknown", field: "category" },
+    ]);
+  });
+
   it.each([
     ["not ISO", row({ date: "bad" }), "date", "dateInvalid"],
     ["impossible day", row({ date: "2024-02-31" }), "date", "dateInvalid"],
@@ -195,5 +209,8 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(rowsTooMany(IMPORT_LIMITS.maxRows)).toBe(false);
     expect(chunkRows([], 2)).toEqual([]);
     expect(chunkRows([1, 2, 3], 2)).toEqual([[1, 2], [3]]);
+    expect(chunkRows([1, 2, 3], 0)).toEqual([[1, 2, 3]]);
+    expect(chunkRows([1, 2, 3], -1)).toEqual([[1, 2, 3]]);
+    expect(chunkRows([1, 2, 3], Number.NaN)).toEqual([[1, 2, 3]]);
   });
 });

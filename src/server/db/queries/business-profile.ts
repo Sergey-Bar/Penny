@@ -35,7 +35,13 @@ export function parseBusinessProfile(raw: unknown): BusinessProfile {
   const vatFrequency = FREQUENCIES.includes(value.vatFrequency as VatFrequency)
     ? (value.vatFrequency as VatFrequency)
     : "monthly";
-  const reserve = Number(value.taxReservePct);
+  const reserveValue =
+    typeof value.taxReservePct === "number"
+      ? value.taxReservePct
+      : typeof value.taxReservePct === "string" && value.taxReservePct.trim() !== ""
+        ? Number(value.taxReservePct)
+        : Number.NaN;
+  const reserve = reserveValue;
   const year = Number(value.fiscalYear);
   return {
     mode,

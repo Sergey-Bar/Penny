@@ -75,6 +75,15 @@ export const NATIONAL_INSURANCE_2026 = {
   reviewed: true,
 } as const;
 
+function numeric(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 /** A National Insurance old-age pension estimate for one member. */
 export function nationalInsuranceSource(input: {
   id?: string;
@@ -82,18 +91,19 @@ export function nationalInsuranceSource(input: {
   monthlyAmount?: number | null;
   year?: number;
 }): RetirementIncomeSource {
-  if (input.monthlyAmount != null && Number.isFinite(input.monthlyAmount)) {
+  const explicit = numeric(input.monthlyAmount);
+  if (explicit != null) {
     return {
       id: input.id ?? "national-insurance",
       label: "National Insurance old-age pension",
       kind: "national_insurance",
-      monthlyAmount: Math.max(0, round2(input.monthlyAmount)),
+      monthlyAmount: Math.max(0, round2(explicit)),
       asOf: null,
       source: NATIONAL_INSURANCE_2026.source,
       official: true,
     };
   }
-  const years = Math.max(0, Math.min(80, input.contributionYears ?? 0));
+  const years = Math.max(0, Math.min(80, numeric(input.contributionYears) ?? 0));
   const addition = Math.min(
     NATIONAL_INSURANCE_2026.maxAddition,
     years * NATIONAL_INSURANCE_2026.perYear,
@@ -123,12 +133,12 @@ export function nationalInsuranceRange(
 
 /** One pension fund as an income source; a missing expected annuity is missing, not zero. */
 export function fundIncomeSource(fund: PensionHolding): RetirementIncomeSource {
-  const amount = fund.expectedAnnuityWithDeposits ?? fund.expectedAnnuity ?? null;
+  const amount = numeric(fund.expectedAnnuityWithDeposits ?? fund.expectedAnnuity);
   return {
     id: `fund:${fund.assetId}`,
     label: fund.name,
     kind: fund.type,
-    monthlyAmount: amount == null ? null : round2(amount),
+    monthlyAmount: amount == null ? null : Math.max(0, round2(amount)),
     asOf: fund.reportAsOf ?? fund.balanceAsOf ?? null,
     source: fund.provider ? `${fund.provider} · report` : "Pension report",
     official: false,
@@ -142,11 +152,12 @@ export function otherAnnuitySource(input: {
   asOf?: string | null;
   source?: string;
 }): RetirementIncomeSource {
+  const amount = numeric(input.monthlyAmount);
   return {
     id: input.id,
     label: input.label,
     kind: "annuity",
-    monthlyAmount: input.monthlyAmount == null ? null : Math.max(0, round2(input.monthlyAmount)),
+    monthlyAmount: amount == null ? null : Math.max(0, round2(amount)),
     asOf: input.asOf ?? null,
     source: input.source ?? "User entered",
     official: false,
@@ -162,9 +173,11 @@ function latestDate(dates: (string | null)[]): string | null {
 export function memberRetirementIncome(member: MemberRetirementInput): MemberRetirementIncome {
   const sources = member.sources;
   const missing = sources
-    .filter((source) => source.monthlyAmount == null)
+    .filter((source) => numeric(source.monthlyAmount) == null)
     .map((source) => source.id);
-  const total = round2(sources.reduce((sum, source) => sum + (source.monthlyAmount ?? 0), 0));
+  const total = round2(
+    sources.reduce((sum, source) => sum + Math.max(0, numeric(source.monthlyAmount) ?? 0), 0),
+  );
   return {
     id: member.id,
     name: member.name,
@@ -201,7 +214,10 @@ export function fiMonthlyPension(
   computed: HouseholdRetirementIncome | null,
   manual: number,
 ): { amount: number; source: "computed" | "manual" | "missing" } {
-  if (computed && computed.members.some((member) => member.total > 0)) {
+  if (
+    computed &&
+    computed.members.some((member) => member.sources.some((source) => source.monthlyAmount != null))
+  ) {
     return { amount: computed.total, source: "computed" };
   }
   if (Number.isFinite(manual) && manual > 0) return { amount: manual, source: "manual" };
@@ -221,13 +237,12 @@ export function pensionLiquidity(
   fund: Pick<PensionHolding, "type" | "joinDate" | "liquidityDate" | "status">,
   today: string = israelToday(),
 ): PensionLiquidity {
-  if (fund.status === "inactive" && fund.type === "study_fund") {
-    return { state: "conditionally_liquid", date: fund.liquidityDate, reason: "inactiveStudyFund" };
-  }
   if (fund.type === "study_fund") {
     const liquidAt =
       fund.liquidityDate ??
       (fund.joinDate ? addYears(fund.joinDate, IL.studyFundLiquidYears) : null);
+    if (fund.status === "inactive")
+      return { state: "conditionally_liquid", date: liquidAt, reason: "inactiveStudyFund" };
     if (!liquidAt) return { state: "locked", date: null, reason: "noJoinDate" };
     return liquidAt <= today
       ? { state: "liquid", date: liquidAt, reason: "studyFundMature" }
@@ -246,5 +261,9 @@ export function pensionLiquidity(
 function addYears(day: string, years: number): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
   const [y, m, d] = day.split("-").map(Number);
-  return utcDay(new Date(Date.UTC(y + years, m - 1, d)));
+  const base = new Date(Date.UTC(y, m - 1, d));
+  if (base.getUTCFullYear() !== y || base.getUTCMonth() !== m - 1 || base.getUTCDate() !== d)
+    return null;
+  const lastDay = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  return utcDay(new Date(Date.UTC(y + years, m - 1, Math.min(d, lastDay))));
 }

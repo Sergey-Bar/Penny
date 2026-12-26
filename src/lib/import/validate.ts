@@ -42,10 +42,10 @@ export function validateNormalizedRow(
   if (
     !isoDay.test(row.date) ||
     Number.isNaN(parsedDate) ||
-    utcDay(new Date(parsedDate)) !== row.date
+    utcDay(new Date(parsedDate)) !== row.date ||
+    row.date < "1990-01-01" ||
+    row.date > "2100-12-31"
   )
-    reasons.push({ code: "dateInvalid", field: "date" });
-  if (row.date < "1990-01-01" || row.date > "2100-12-31")
     reasons.push({ code: "dateInvalid", field: "date" });
   if (!row.description.trim()) reasons.push({ code: "descriptionMissing", field: "description" });
   if (row.description.length > IMPORT_LIMITS.maxDescription)
@@ -62,19 +62,23 @@ export function validateNormalizedRow(
   }
   if (row.kind !== "expense" && row.kind !== "income" && row.kind !== "transfer")
     reasons.push({ code: "kindAmbiguous", field: "kind" });
-  if (!Number.isInteger(row.accountId) || row.accountId <= 0)
+  if (!Number.isSafeInteger(row.accountId) || row.accountId <= 0)
     reasons.push({ code: "accountMissing", field: "account" });
   else if (context.accountExists && !context.accountExists(row.accountId))
     reasons.push({ code: "accountMissing", field: "account" });
 
   if (row.categoryId != null) {
-    const kind = context.categoryKind?.(row.categoryId) ?? null;
-    if (kind === null) reasons.push({ code: "categoryUnknown", field: "category" });
-    else if (kind !== "expense" && kind !== "income")
-      reasons.push({ code: "categoryKindMismatch", field: "category" });
-    else if (row.kind === "transfer")
-      reasons.push({ code: "categoryKindMismatch", field: "category" });
-    else if (kind !== row.kind) reasons.push({ code: "categoryKindMismatch", field: "category" });
+    if (!Number.isSafeInteger(row.categoryId) || row.categoryId <= 0)
+      reasons.push({ code: "categoryUnknown", field: "category" });
+    else {
+      const kind = context.categoryKind?.(row.categoryId) ?? null;
+      if (kind === null) reasons.push({ code: "categoryUnknown", field: "category" });
+      else if (kind !== "expense" && kind !== "income")
+        reasons.push({ code: "categoryKindMismatch", field: "category" });
+      else if (row.kind === "transfer")
+        reasons.push({ code: "categoryKindMismatch", field: "category" });
+      else if (kind !== row.kind) reasons.push({ code: "categoryKindMismatch", field: "category" });
+    }
   }
 
   if (row.owner != null && context.memberIds && !context.memberIds.includes(row.owner))
@@ -105,7 +109,8 @@ export function rowsTooMany(count: number, limit = IMPORT_LIMITS.maxRows): boole
 /** Splits a file larger than the row cap into sequential chunks that share a group id. */
 export function chunkRows<T>(rows: readonly T[], size = IMPORT_LIMITS.maxRows): T[][] {
   if (rows.length === 0) return [];
+  const step = Number.isFinite(size) && size > 0 ? Math.trunc(size) : IMPORT_LIMITS.maxRows;
   const chunks: T[][] = [];
-  for (let i = 0; i < rows.length; i += size) chunks.push(rows.slice(i, i + size));
+  for (let i = 0; i < rows.length; i += step) chunks.push(rows.slice(i, i + step));
   return chunks;
 }

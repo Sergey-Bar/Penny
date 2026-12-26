@@ -47,4 +47,14 @@ describe("InstallPrompt", () => {
     render(<InstallPrompt />);
     expect(screen.queryByText("pwa.title")).not.toBeInTheDocument();
   });
+
+  it("keeps Chrome's own banner away after a dismissal", () => {
+    stubEnvironment("Mozilla/5.0 (Linux; Android 15)");
+    window.localStorage.setItem("penny.pwa.install.dismissed", "1");
+    render(<InstallPrompt />);
+    const event = new Event("beforeinstallprompt", { cancelable: true });
+    act(() => void window.dispatchEvent(event));
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.queryByText("pwa.title")).not.toBeInTheDocument();
+  });
 });

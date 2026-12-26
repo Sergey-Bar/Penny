@@ -1,5 +1,15 @@
 /** Bare ISO business-date helpers. Calendar arithmetic is UTC; "today" needs a named zone. */
 
+/** True only for a real calendar day written YYYY-MM-DD. */
+export function isISODate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
 export function toLocalISODate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -32,8 +42,12 @@ export function addDays(date: string, days: number): string {
 }
 
 export function monthDate(year: number, month1: number, day: number): string {
-  const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-  return `${year}-${String(month1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+  const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+  const y = year + Math.floor(shifted / 12);
+  const m1 = (((shifted % 12) + 12) % 12) + 1;
+  const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+  const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+  return `${y}-${String(m1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
 }
 
 export function addMonths(date: string, months: number): string {

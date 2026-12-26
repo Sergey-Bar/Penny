@@ -1,4 +1,4 @@
-import { addDays } from "./dates";
+import { addDays, isCalendarDate } from "./dates";
 
 export type InsightStatus = "seen" | "planned" | "done" | "dismissed" | "snoozed";
 
@@ -17,5 +17,6 @@ export function isInsightSuppressed(state: InsightState | undefined, today: stri
 
 /** ISO date math that keeps the calendar day stable across DST. */
 export function addDaysISO(date: string, days: number): string {
+  if (!Number.isFinite(days) || !isCalendarDate(date)) return date;
   return addDays(date, Math.trunc(days));
 }

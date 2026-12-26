@@ -68,6 +68,62 @@ describe("MCP write opt-in", () => {
     expect(validateWriteArgs("tag_transaction", { transactionId: 1, tags: [] })).toContain("tags");
   });
 
+  it("rejects impossible dates, empty ids, booleans and non-string tags", () => {
+    expect(
+      validateWriteArgs("add_transaction", {
+        date: "2026-02-30",
+        amount: -50,
+        description: "Coffee",
+        accountId: 1,
+      }),
+    ).toContain("date");
+    expect(
+      validateWriteArgs("add_transaction", {
+        date: "2026-12-08",
+        amount: -50,
+        description: "Coffee",
+        accountId: "",
+      }),
+    ).toContain("accountId");
+    expect(
+      validateWriteArgs("add_transaction", {
+        date: "2026-12-08",
+        amount: true,
+        description: "Coffee",
+        accountId: 1,
+      }),
+    ).toContain("amount");
+    expect(validateWriteArgs("set_budget", { categoryId: 1, amount: "" })).toContain("amount");
+    expect(validateWriteArgs("set_budget", { categoryId: null, amount: 0 })).toContain(
+      "categoryId",
+    );
+    expect(validateWriteArgs("tag_transaction", { transactionId: 1, tags: [{}] })).toContain(
+      "tags",
+    );
+    expect(validateWriteArgs("add_holding", { symbol: "VTI", quantity: true })).toContain(
+      "quantity",
+    );
+    expect(validateWriteArgs("create_goal", { name: "Trip", amount: " " })).toContain("positive");
+    expect(
+      validateWriteArgs("tag_transaction", { transactionId: 1, tags: ["food", " "] }),
+    ).toContain("tags");
+    expect(
+      validateWriteArgs("tag_transaction", {
+        transactionId: 1,
+        tags: Array.from({ length: 21 }, (_, index) => `tag${index}`),
+      }),
+    ).toContain("tags");
+    expect(
+      validateWriteArgs("tag_transaction", {
+        transactionId: 1,
+        tags: ["x".repeat(41)],
+      }),
+    ).toContain("tags");
+    expect(validateWriteArgs("set_budget", { categoryId: "1e20", amount: 1 })).toContain(
+      "categoryId",
+    );
+  });
+
   it("keeps every write as a draft until a person decides", () => {
     const call = {
       tool: "add_transaction" as const,

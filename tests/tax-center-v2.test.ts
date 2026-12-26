@@ -128,6 +128,18 @@ describe("what if I sell", () => {
     expect(result.tradeOff).toMatch(/under these assumptions/i);
     expect(result.tradeOff).not.toMatch(/\bshould\b/);
   });
+
+  it("clamps excessive withholding and ignores non-finite later years", () => {
+    const withheld = estimateSale(profile(), { ...sale, withholdingPct: 150 });
+    expect(withheld.withholding).toBe(3_000);
+    const result = whatIfSell(profile(), sale, {
+      years: Number.NaN,
+      annualReturnPct: 10,
+      annualCpiPct: 2,
+    });
+    expect(Number.isFinite(result.keepLater)).toBe(true);
+    expect(Number.isFinite(result.laterTax)).toBe(true);
+  });
 });
 
 describe("annual estimate and forms", () => {
@@ -136,6 +148,11 @@ describe("annual estimate and forms", () => {
     expect(year.offset.usedLoss).toBe(1_100);
     expect(year.estimatedTax).toBe((5_000 - 1_100) * 0.25);
     expect(year.range.low).toBeLessThanOrEqual(year.estimatedTax);
+  });
+
+  it("ignores negative other annual income when placing gains in the surtax band", () => {
+    const year = estimateYear(profile({ otherAnnualIncome: -1_000_000 }), 800_000, 0);
+    expect(year.estimatedTax).toBe(200_000 + 2_353.2);
   });
 
   it("has every form with a purpose, documents, year, link and review flag", () => {

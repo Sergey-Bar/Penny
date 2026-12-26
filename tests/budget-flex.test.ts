@@ -44,10 +44,12 @@ describe("budget moves", () => {
   it("parses only valid months and moves", () => {
     expect(
       parseMoves({
+        "2026-13": [{ from: 1, to: 2, amount: 50 }],
         "2026-11": [
           { from: 1, to: 2, amount: 50 },
           { from: 1, to: 1, amount: 5 },
           { from: 1, to: 2, amount: -3 },
+          { from: 0, to: 2, amount: 5 },
         ],
         bad: [],
       }),
@@ -117,12 +119,26 @@ describe("overdraft", () => {
     expect(c).toEqual({ yearlyInterest: 85, monthsInOverdraft: 2 });
   });
 
+  it("counts dated timestamps for today and ignores future or older timestamps", () => {
+    const c = overdraftCost(
+      [
+        { date: "2026-11-06T09:30:00", description: "ריבית חובה", amount: -10 },
+        { date: "2026-11-07T00:00:00", description: "ריבית חובה", amount: -20 },
+        { date: "2025-11-05T23:59:59", description: "ריבית חובה", amount: -30 },
+        { date: "2025-11-07T08:00:00", description: "ריבית חובה", amount: -40 },
+      ],
+      "2026-11-06",
+    );
+    expect(c).toEqual({ yearlyInterest: 50, monthsInOverdraft: 2 });
+  });
+
   it("depth, monthly plan and visibility", () => {
     expect(overdraftDepth(-3000, -4200)).toBe(4200);
     expect(overdraftDepth(500, null)).toBe(0);
     expect(monthlyToClear(4200, 6)).toBe(700);
     expect(monthlyToClear(1000, 3)).toBe(350);
     expect(monthlyToClear(0, 3)).toBe(0);
+    expect(monthlyToClear(4200, 0)).toBe(0);
     expect(shouldShowOverdraft({ yearlyInterest: 0, monthsInOverdraft: 0 }, 100)).toBe(false);
     expect(shouldShowOverdraft({ yearlyInterest: 0, monthsInOverdraft: 0 }, -1)).toBe(true);
   });

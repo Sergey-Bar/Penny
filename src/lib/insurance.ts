@@ -17,16 +17,20 @@ export interface Overlap {
   names: string[];
 }
 
-type P = Pick<InsurancePolicy, "name" | "kind" | "insured">;
+type P = Pick<InsurancePolicy, "name" | "kind" | "insured"> & { archived?: boolean };
 
 export function insuranceOverlaps(policies: P[]): Overlap[] {
-  const byWho = new Map<string, P[]>();
+  const byWho = new Map<string, { who: string; list: P[] }>();
   for (const p of policies) {
-    const who = (p.insured ?? "").trim();
-    byWho.set(who, [...(byWho.get(who) ?? []), p]);
+    if (p.archived) continue;
+    const label = (p.insured ?? "").trim().replace(/\s+/g, " ");
+    const key = label.toLowerCase();
+    const group = byWho.get(key) ?? { who: label, list: [] };
+    group.list.push(p);
+    byWho.set(key, group);
   }
   const out: Overlap[] = [];
-  for (const [who, list] of byWho) {
+  for (const { who, list } of byWho.values()) {
     const of = (...kinds: string[]) => list.filter((p) => kinds.includes(p.kind));
     const names = (ps: P[]) => ps.map((p) => p.name);
     const health = of("health"),
@@ -61,8 +65,12 @@ export interface InsuranceCharge {
   amount: number;
 }
 
+function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 function patternOf(policy: Pick<InsurancePolicy, "matchPattern">): string {
-  return (policy.matchPattern ?? "").trim().toLowerCase();
+  return normalizeText(policy.matchPattern ?? "");
 }
 
 /**
@@ -76,9 +84,9 @@ export function policyMatchesCharge(
 ): boolean {
   const pattern = patternOf(policy);
   if (!pattern) return false;
-  if (!charge.description.toLowerCase().includes(pattern)) return false;
-  const account = (policy.paymentAccount ?? "").trim();
-  return !account || account === charge.account;
+  if (!normalizeText(charge.description).includes(pattern)) return false;
+  const account = normalizeText(policy.paymentAccount ?? "");
+  return !account || account === normalizeText(charge.account);
 }
 
 /** What the household actually paid for a policy in the given charges. */
@@ -110,7 +118,7 @@ export function unlinkedCharges(
   for (const c of charges) {
     if (active.some((p) => policyMatchesCharge(p, c))) continue;
     // The same text on two cards is two different things (his and hers at one insurer).
-    const key = `${c.description}|${c.account}`;
+    const key = `${normalizeText(c.description)}|${normalizeText(c.account)}`;
     const g = groups.get(key) ?? {
       description: c.description,
       account: c.account,
@@ -211,8 +219,8 @@ export function coverageMap(
   const map = new Map<string, CoverageRow>();
   for (const policy of policies) {
     if (policy.archived) continue;
-    const who = (policy.insured ?? "").trim();
-    const key = `${who}|${policy.kind}`;
+    const who = (policy.insured ?? "").trim().replace(/\s+/g, " ");
+    const key = `${who.toLowerCase()}|${policy.kind}`;
     const row = map.get(key) ?? { kind: policy.kind, who, monthly: 0, count: 0, names: [] };
     row.monthly = round(row.monthly + policy.monthlyPremium);
     row.count++;

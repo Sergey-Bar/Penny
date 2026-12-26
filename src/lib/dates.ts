@@ -22,6 +22,18 @@ export function utcDay(d: Date): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** True only for a real calendar day in YYYY-MM-DD form, so 2026-02-30 is rejected. */
+export function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return (
+    instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+  );
+}
+
 function parts(date: string): [number, number, number] {
   const [y, m, d] = date.slice(0, 10).split("-").map(Number);
   return [y, m, d];
@@ -42,10 +54,14 @@ export function addDays(date: string, days: number): string {
   return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
 }
 
-/** Same day of month, clamped to the target month's length. */
+/** Same day of month, clamped to a real day in the target month. */
 export function monthDate(year: number, month1: number, day: number): string {
-  const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-  return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
+  const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+  const y = year + Math.floor(shifted / 12);
+  const m1 = (((shifted % 12) + 12) % 12) + 1;
+  const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+  const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+  return `${y}-${pad(m1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
 }
 
 export function addMonths(date: string, months: number): string {

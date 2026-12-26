@@ -44,7 +44,7 @@ import type { Locale } from "@/i18n/routing";
 function dropAddParam() {
   const url = new URL(window.location.href);
   if (!url.searchParams.has("add")) return;
-  url.searchParams.delete("add");
+  for (const key of ["add", "description", "amount"]) url.searchParams.delete(key);
   window.history.replaceState(window.history.state, "", url);
 }
 
@@ -93,6 +93,12 @@ export function TransactionsPage() {
   const [sheet, setSheet] = useState<TransactionWithCategory | "new" | null>(() =>
     params.get("add") === "1" ? "new" : null,
   );
+
+  // A charge shared from another app fills the add form once.
+  const [draft, setDraft] = useState(() => ({
+    description: params.get("description") ?? "",
+    amount: params.get("amount") ?? "",
+  }));
 
   const filterOptions: { value: TransactionKindFilter; label: string }[] = [
     { value: "all", label: t("filterAll") },
@@ -222,26 +228,24 @@ export function TransactionsPage() {
         title={t("pageTitle")}
         largeTitle={false}
         actions={
-          <div className="max-sm:hidden">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-sm:hidden">
+            <IconButton
+              label={tReconcile("open")}
+              variant="outline"
+              onClick={() => setCleanup(true)}
+            >
+              <ListChecks className="size-4" aria-hidden />
+            </IconButton>
+            {headerAdd && (
               <IconButton
-                label={tReconcile("open")}
+                label={tManual("addTitle")}
                 variant="outline"
-                onClick={() => setCleanup(true)}
+                className="hidden md:inline-flex"
+                onClick={() => setSheet("new")}
               >
-                <ListChecks className="size-4" aria-hidden />
+                <Plus className="size-4" aria-hidden />
               </IconButton>
-              {headerAdd && (
-                <IconButton
-                  label={tManual("addTitle")}
-                  variant="outline"
-                  className="hidden md:inline-flex"
-                  onClick={() => setSheet("new")}
-                >
-                  <Plus className="size-4" aria-hidden />
-                </IconButton>
-              )}
-            </div>
+            )}
           </div>
         }
       />
@@ -253,15 +257,14 @@ export function TransactionsPage() {
           if (!o) {
             setSheet(null);
             dropAddParam();
+            setDraft({ description: "", amount: "" });
           }
         }}
         txn={sheet === "new" ? null : sheet}
+        draft={draft}
         members={members}
       />
       <div className="mx-auto max-w-5xl space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
-        <div className="sm:hidden">
-          <SectionTabs />
-        </div>
         {/* One slim line opens the page: the month, the view, and the month's money in three numbers. The table follows at once. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <MonthNav

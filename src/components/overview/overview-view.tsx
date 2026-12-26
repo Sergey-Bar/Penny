@@ -543,9 +543,9 @@ function YearTable({ data }: { data: OverviewPayload }) {
   const colTotal = (m: string) => data.categories.reduce((s, c) => s + (c.monthly[m] ?? 0), 0);
 
   return (
-    <CardShell label={t("tableTitle")} className="p-0 md:p-0">
+    <CardShell label={t("tableTitle")}>
       <div
-        className="relative overflow-x-auto px-5 pb-5 md:px-6 md:pb-6"
+        className="relative overflow-x-auto"
         tabIndex={0}
         role="region"
         aria-label={t("tableCaption")}

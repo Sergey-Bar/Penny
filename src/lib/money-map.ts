@@ -63,7 +63,11 @@ export function buildMoneyMap(i: MoneyMapInput): { rows: MapRow[]; more: MapRow[
   ).length;
   if (A && filled >= 2) {
     const assetsTotal = sum(A.filter((a) => !a.isLiability));
-    rows.push({ area: "netWorth", href: "/fi", value: assetsTotal - (debts ?? 0) });
+    rows.push({
+      area: "netWorth",
+      href: "/fi",
+      value: debts == null ? null : assetsTotal - debts,
+    });
   }
   return { rows, more };
 }

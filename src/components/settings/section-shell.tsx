@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface SectionShellProps {
   title: string;
@@ -47,13 +48,15 @@ interface SettingCardProps {
   /** Shown at the end of the title line, e.g. a <StatusChip>. */
   aside?: ReactNode;
   id?: string;
+  /** Its own card, for a screen that is not inside a <SectionShell>. */
+  card?: boolean;
   children: ReactNode;
 }
 
-export function SettingCard({ title, description, aside, id, children }: SettingCardProps) {
+export function SettingCard({ title, description, aside, id, card, children }: SettingCardProps) {
   return (
     // A section of the screen's card: its title and a one-line explanation in plain view, then the controls.
-    <section id={id} className="scroll-mt-20">
+    <section id={id} className={cn("scroll-mt-20", card && "rounded-3xl bg-card p-5 sm:p-6")}>
       {(title || description || aside) && (
         <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0 flex-1">
@@ -91,7 +94,7 @@ export function SettingRow({
   const Label = htmlFor ? "label" : "span";
   return (
     <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-3">
         {icon && (
           <span
             aria-hidden

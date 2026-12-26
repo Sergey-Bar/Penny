@@ -24,6 +24,9 @@ const BASELINE_PATH = path.join(OUT_DIR, "0001_baseline.sql");
 const RLS_PATH = path.join(OUT_DIR, "0003_rls.sql");
 const MANIFEST_PATH = path.join(ROOT, "packages", "db", "schema", "sqlite-manifest.json");
 
+// Databases already ran 0001 with this checksum: a later SQLite migration gets its own Postgres file.
+const LAST_BASELINE_MIGRATION = "132_member_budgets.sql";
+
 const check = process.argv.includes("--check");
 
 const MONEY_2 = new Set([
@@ -222,7 +225,7 @@ function key(table, column) {
 function readMigrations() {
   return fs
     .readdirSync(MIGRATIONS_DIR)
-    .filter((file) => file.endsWith(".sql"))
+    .filter((file) => file.endsWith(".sql") && file <= LAST_BASELINE_MIGRATION)
     .sort((a, b) => a.localeCompare(b));
 }
 

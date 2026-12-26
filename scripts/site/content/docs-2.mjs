@@ -50,7 +50,7 @@ export const PAGES = [
         ],
         [
           "מה קורה כשעוברים את התקציב?",
-          "מוצגת חריגה וקצב מעל 110%. אפשר להעביר תקציב בין קטגוריות באמצעות ״העברה״.",
+          "מוצגת חריגה, וגם הוצאה צפויה שגבוהה מהתקציב ביותר מ-10%. אפשר להעביר תקציב בין קטגוריות באמצעות ״העברה״.",
         ],
         [
           "תקציב נבנה מהממוצע או מאפס?",
@@ -106,7 +106,7 @@ export const PAGES = [
         ],
         [
           "What happens when I overspend?",
-          "An overspend and a pace above 110% are shown. You can move budget between categories with 'Move'.",
+          "Penny shows an overspend, and also a projected spend more than 10% above the budget. You can move budget between categories with 'Move'.",
         ],
         [
           "Is a budget built from the average or from zero?",
@@ -824,7 +824,7 @@ export const PAGES = [
           p: "תשלום שמופיע בבנק ומתאים לפוליסה (לפי סכום, תדירות ובית עסק) מוצמד אליה. תשלום שאין לו פוליסה מסומן כ״חיוב דמוי ביטוח ללא פוליסה״, כדי לבדוק אם הפוליסה חסרה או שהחיוב שגוי.",
           example: {
             title: "פרמיה רבעונית",
-            p: "פוליסה עם פרמיה שנתית 3,600 ₪ מחויבת 900 ₪ כל רבעון. Penny מחלקת את הפרמיה השנתית ב-4 ומצפה לחיוב רבעוני; תשלום של 900 ₪ בשלושה חודשים רצופים מזוהה כאותה פוליסה, ואינו נספר שלוש פעמים.",
+            p: "פוליסה עם פרמיה שנתית 3,600 ₪ מחויבת 900 ₪ כל רבעון. Penny מחלקת את הפרמיה השנתית ב-4 ומצפה לחיוב רבעוני, ולכן כל תשלום של 900 ₪ משויך לאותה פוליסה.",
           },
         },
         {
@@ -880,7 +880,7 @@ export const PAGES = [
           p: "A payment in the bank that matches a policy (by amount, frequency and merchant) is attached to it. A payment with no policy is flagged as 'insurance-looking charge with no policy', to check whether a policy is missing or the charge is wrong.",
           example: {
             title: "A quarterly premium",
-            p: "A policy with a ₪3,600 yearly premium is charged ₪900 each quarter. Penny divides the yearly premium by 4 and expects a quarterly charge; a ₪900 payment in three consecutive months is recognized as the same policy and is not counted three times.",
+            p: "A policy with a ₪3,600 yearly premium is charged ₪900 each quarter. Penny divides the yearly premium by 4 and expects a quarterly charge, so each ₪900 payment is matched to the same policy.",
           },
         },
         {
@@ -937,7 +937,7 @@ export const PAGES = [
       title: "כסף על השולחן",
       desc: "שמונת מקורות החיסכון, כללי זיהוי וספים, הצעד הבא, מה שנשמר, וציון הבריאות.",
       h1: "כסף על השולחן: מה אפשר לחסוך, ואיך.",
-      lead: "העמוד מרכז במקום אחד את הסכומים שאפשר לחסוך בשנה: עמלות, ריבית מינוס, פער המרה, דמי קרן מעל השוק, ביטוח חופף, מזומן לא מנוצל וזיכוי תרומות. לכל סעיף יש צעד הבא, ומה שסימנתם כנשמר נחשב כנשמר.",
+      lead: "העמוד מרכז במקום אחד את הסכומים שאפשר לחסוך בשנה: עמלות, ריבית מינוס, פער המרה, דמי קרן מעל השוק, ביטוח חופף, מזומן לא מנוצל, זיכוי תרומות ומנויים לא בשימוש. לכל סעיף יש צעד הבא, ומה שסימנתם כנשמר נחשב כנשמר.",
       sections: [
         {
           h: "שמונת המקורות",
@@ -998,7 +998,7 @@ export const PAGES = [
       title: "Money on the table",
       desc: "The eight savings sources, identification rules and thresholds, the next step, what is marked saved, and the health score.",
       h1: "Money on the table: what can be saved, and how.",
-      lead: "The page gathers the amounts that could be saved in a year: fees, overdraft interest, FX markup, fund fees above the market, overlapping insurance, idle cash and the donation tax credit. Each has a next step, and what you mark done counts as saved.",
+      lead: "The page gathers the amounts that could be saved in a year: fees, overdraft interest, FX markup, fund fees above the market, overlapping insurance, idle cash, the donation tax credit and unused subscriptions. Each has a next step, and what you mark done counts as saved.",
       sections: [
         {
           h: "The eight sources",

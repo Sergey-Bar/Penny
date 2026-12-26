@@ -71,10 +71,11 @@ const normalCdf = (z: number) => 0.5 * (1 + erf(z / Math.SQRT2));
  * make a goal look certain or hopeless.
  */
 export function goalSuccessProbability(input: GoalProbabilityInput): GoalProbability {
-  const gap = Math.max(0, input.gap);
-  const months = Math.max(0, Math.trunc(input.months));
-  const monthly = Math.max(0, input.monthlySaving);
-  const volatility = Math.min(Math.max(0, input.monthlyVolatility), monthly * 2 + 1);
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const gap = Math.max(0, finite(input.gap));
+  const months = Math.max(0, Math.trunc(finite(input.months)));
+  const monthly = Math.max(0, finite(input.monthlySaving));
+  const volatility = Math.min(Math.max(0, finite(input.monthlyVolatility)), monthly * 2 + 1);
   const projected = monthly * months;
   if (gap === 0) return { probability: 1, projected, months };
   if (months === 0 || monthly === 0) return { probability: 0, projected, months };
@@ -94,7 +95,7 @@ export function goalsFit(goals: FitGoal[], monthlySaving: number, today: Date): 
     .filter((g) => g.dated !== false && g.savedAmount < g.targetAmount)
     .sort((a, b) => a.targetDate.localeCompare(b.targetDate) || a.id - b.id);
   if (ordered.length === 0) return [];
-  const pool = Math.max(0, monthlySaving);
+  const pool = Number.isFinite(monthlySaving) ? Math.max(0, monthlySaving) : 0;
   const current = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
   const currentIndex = today.getFullYear() * 12 + today.getMonth();
   const state = ordered.map((g) => ({

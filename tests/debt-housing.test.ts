@@ -98,7 +98,9 @@ describe("debt cockpit", () => {
       total: 10_000,
       markup: 0,
     });
-    expect(installmentPlan({ price: 12_000, months: 12, fixedFee: 600 }).total).toBe(12_600);
+    const total = installmentPlan({ price: 12_000, months: 12, fixedFee: 600 });
+    expect(total.total).toBe(12_600);
+    expect(total.markup).toBe(5);
     expect(debtReconciliation({ balance: 1_000 }, -1_000)).toEqual({
       difference: 0,
       matches: true,
@@ -141,6 +143,7 @@ describe("purchase tax 2026", () => {
     });
     expect(costs.lawyer).toBeCloseTo(14_750, 2);
     expect(costs.broker).toBeCloseTo(59_000, 2);
+    expect(costs.overheadRate).toBeCloseTo(6.02, 2);
     const cash = cashToClose({
       price: 2_500_000,
       downPayment: 750_000,
@@ -149,7 +152,7 @@ describe("purchase tax 2026", () => {
     });
     expect(cash.loanNeeded).toBe(1_750_000);
     expect(cash.cashRequired).toBeGreaterThan(750_000);
-    expect(cash.overheadRate).toBeGreaterThan(0);
+    expect(cash.overheadRate).toBeCloseTo(1.62, 2);
   });
 });
 
@@ -193,6 +196,14 @@ describe("mortgage and affordability", () => {
     });
     expect(costs.totalMonthly).toBe(1_400);
     expect(costs.totalYearly).toBe(16_800);
+    const odd = ownershipCosts({
+      arnonaYearly: 6_000,
+      vaadMonthly: 400,
+      insuranceYearly: 2_400,
+      maintenanceYearly: 1_000,
+    });
+    expect(odd.totalMonthly).toBe(1_183.33);
+    expect(odd.totalYearly).toBe(14_200);
   });
 });
 
@@ -238,6 +249,25 @@ describe("resilience and mortgage extras", () => {
     expect(result.interestSaved).toBeGreaterThan(0);
     expect(result.investmentGain).toBeGreaterThan(0);
     expect(result.note).toContain("guaranteed");
+    const loss = prepayVsInvest({
+      balance: 500_000,
+      annualRatePct: 4.5,
+      termMonths: 240,
+      prepay: 100_000,
+      annualReturnPct: -10,
+      years: 1,
+    });
+    expect(loss.investmentGain).toBe(-10_000);
+    expect(Number.isFinite(loss.difference)).toBe(true);
+    const missing = prepayVsInvest({
+      balance: 500_000,
+      annualRatePct: 4.5,
+      termMonths: 240,
+      prepay: 100_000,
+      annualReturnPct: Number.NaN,
+      years: 1,
+    });
+    expect(missing.investmentGain).toBe(0);
   });
 
   it("weights a fixed and variable mortgage mix", () => {

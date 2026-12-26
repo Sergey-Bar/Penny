@@ -5,6 +5,7 @@ import type {
   BenefitTranslation,
 } from "./types";
 import { BENEFIT_CATEGORIES, BENEFIT_LOCALES, BENEFIT_OPPORTUNITY_TYPES } from "./types";
+import { isCalendarDate } from "../dates";
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -17,8 +18,8 @@ function text(value: unknown, path: string): string {
 }
 
 function integer(value: unknown, path: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error(`${path} must be a finite number`);
+  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value)) {
+    throw new Error(`${path} must be an integer`);
   }
   return value;
 }
@@ -48,13 +49,18 @@ function nullableString(value: unknown, path: string): string | null {
 
 function https(value: unknown, path: string): string {
   const url = text(value, path);
-  if (!url.startsWith("https://")) throw new Error(`${path} must be an HTTPS URL`);
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !parsed.hostname.includes(".")) throw new Error("bad url");
+  } catch {
+    throw new Error(`${path} must be an HTTPS URL`);
+  }
   return url;
 }
 
 function isoDate(value: unknown, path: string): string {
   const date = text(value, path);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+  if (!isCalendarDate(date)) {
     throw new Error(`${path} must be a YYYY-MM-DD date`);
   }
   return date;
@@ -127,10 +133,6 @@ export function parseBenefitCatalog(raw: unknown): BenefitOffer[] {
     if (typeof affiliate !== "boolean") throw new Error(`${path}.affiliate must be a boolean`);
     const featured =
       entry.featured === undefined ? false : boolean(entry.featured, `${path}.featured`);
-    const referralLink =
-      entry.referralLink === undefined
-        ? false
-        : boolean(entry.referralLink, `${path}.referralLink`);
     return {
       id,
       category: category as BenefitCategory,
@@ -163,7 +165,6 @@ export function parseBenefitCatalog(raw: unknown): BenefitOffer[] {
       lastVerified,
       affiliate,
       featured,
-      referralLink,
       compensation: nullableString(entry.compensation, `${path}.compensation`),
       disclosure: {
         he: String(disclosure.he),

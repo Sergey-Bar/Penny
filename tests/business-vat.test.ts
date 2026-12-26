@@ -97,6 +97,11 @@ describe("amountWithVat", () => {
   it("keeps cents at the boundary", () => {
     expect(amountWithVat(1, 0.18, false)).toEqual({ net: 1, vat: 0.18, gross: 1.18 });
   });
+
+  it("preserves the sign of a credit note or refund", () => {
+    expect(amountWithVat(-1000, 0.18, false)).toEqual({ net: -1000, vat: -180, gross: -1180 });
+    expect(amountWithVat(-1180, 0.18, true)).toEqual({ net: -1000, vat: -180, gross: -1180 });
+  });
 });
 
 describe("input VAT", () => {
@@ -121,6 +126,30 @@ describe("input VAT", () => {
     expect(estimate.input.net).toBe(8_000);
     expect(estimate.input.vat).toBe(1_440);
     expect(estimate.payable).toBe(7_560);
+  });
+
+  it("carries a negative input VAT when refunds exceed expenses", async () => {
+    await txn({ date: "2026-03-05", amount: 50_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-06", amount: -10_000, categoryId: officeId, kind: "expense" });
+    await txn({ date: "2026-03-20", amount: 12_000, categoryId: officeId, kind: "expense" });
+
+    const estimate = await estimateVat(1, { today: "2026-03-25" });
+    expect(estimate.input.net).toBe(-2_000);
+    expect(estimate.input.vat).toBe(-360);
+    expect(estimate.payable).toBe(9_360);
+  });
+
+  it("carries a negative output VAT when income refunds exceed sales", async () => {
+    await txn({ date: "2026-03-05", amount: 10_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-06", amount: -12_000, categoryId: null, kind: "income" });
+    await txn({ date: "2026-03-07", amount: -5_000, categoryId: officeId, kind: "expense" });
+
+    const estimate = await estimateVat(1, { today: "2026-03-25" });
+    expect(estimate.output.net).toBe(-2_000);
+    expect(estimate.output.vat).toBe(-360);
+    expect(estimate.input.vat).toBe(900);
+    expect(estimate.payable).toBe(0);
+    expect(estimate.carryForward).toBe(1_260);
   });
 });
 

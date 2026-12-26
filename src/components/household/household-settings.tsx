@@ -2,6 +2,7 @@
 
 import { intlLocale } from "@/i18n/locales";
 import { israelToday } from "@/lib/dates";
+import { localCalendarDate } from "@/lib/formatters";
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -283,7 +284,7 @@ function StructureCard() {
         >
           <SelectTrigger id="household-structure" aria-label={t("title")} className="w-56">
             <SelectValue placeholder={t("placeholder")}>
-              {(value: string) => t(`names.${value}`)}
+              {(value: string) => (value ? t(`names.${value}`) : t("placeholder"))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -466,7 +467,9 @@ function LifeEventsCard() {
             <li key={e.id} className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-sm font-medium">{t(`event.${e.type}`)}</div>
-                <div className="text-xs text-muted-foreground">{fmt.format(new Date(e.date))}</div>
+                <div className="text-xs text-muted-foreground">
+                  {fmt.format(localCalendarDate(e.date))}
+                </div>
                 {/* Benefits: we link out to Kol-Zchut instead of keeping our own rules. */}
                 <a
                   href={`https://www.kolzchut.org.il/w/index.php?search=${encodeURIComponent(t(`rightsSearch.${e.type}`))}`}

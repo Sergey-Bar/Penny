@@ -1,3 +1,4 @@
+import { isISODate } from "@penny/core/dates";
 import crypto from "node:crypto";
 import { moneyFromDecimal, subMoney, toDecimalString } from "@penny/core/money";
 import type { CompanionAlertKind, CompanionSnapshot } from "@penny/contracts";
@@ -5,8 +6,6 @@ import { inWorkspace } from "../client";
 import { DomainError } from "../runtime/errors";
 import type { SqlClient } from "../runtime/types";
 import { countTransactionsNeedingReview, getTodaySummary } from "../repositories/core";
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface CompanionSnapshotInput {
   from: string;
@@ -74,7 +73,7 @@ export async function getCompanionSnapshot(
   workspaceId: string,
   input: CompanionSnapshotInput,
 ): Promise<CompanionSnapshot> {
-  if (!DATE.test(input.from) || !DATE.test(input.to) || input.from > input.to) {
+  if (!isISODate(input.from) || !isISODate(input.to) || input.from > input.to) {
     throw new DomainError("Invalid date range", "bad_request", 400);
   }
   const summary = await getTodaySummary(client, workspaceId, { from: input.from, to: input.to });
@@ -105,7 +104,7 @@ export async function getCompanionSnapshot(
   });
 
   const byKind = emptyAlertKinds();
-  byKind.price = Number(alertCountRow?.n ?? 0);
+  byKind.price = Number.parseInt(alertCountRow?.n ?? "0", 10) || 0;
   byKind.other = needsReview;
 
   let warning = 0;

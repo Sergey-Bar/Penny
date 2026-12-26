@@ -110,5 +110,7 @@ describe("assigning ahead and Ready to Assign", () => {
       kind: "monthly",
       anchorDay: 1,
     });
+    for (const anchorDay of ["0x10", "1e1", Infinity])
+      expect(normalizeBudgetSchedule({ kind: "monthly", anchorDay }, 1).anchorDay).toBe(1);
   });
 });

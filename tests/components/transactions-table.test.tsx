@@ -406,6 +406,25 @@ describe("TransactionsTable", () => {
     expect(onPageChange).toHaveBeenCalledWith(0);
   });
 
+  it("names the ascending direction and counts an account filter", async () => {
+    writeFetch();
+    const onSortChange = vi.fn();
+    renderWithQuery(
+      <TransactionsTable
+        {...baseProps}
+        transactions={[makeTxn()]}
+        total={1}
+        accountFilter={[10]}
+        sortOrder="asc"
+        isFetching
+        onSortChange={onSortChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "transactions.sortAsc" }));
+    expect(onSortChange).toHaveBeenCalledWith("date");
+    expect(screen.getByRole("button", { name: /transactions\.filters/ })).toHaveTextContent("1");
+  });
+
   it("sorts by field and flips the direction", async () => {
     const user = userEvent.setup();
     writeFetch();

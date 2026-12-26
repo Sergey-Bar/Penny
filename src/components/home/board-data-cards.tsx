@@ -10,6 +10,7 @@ import { motionReduced } from "@/lib/a11y-prefs";
 import { CHART_PALETTE } from "@/lib/chart-palettes";
 import { Sparkline } from "@/components/ui/sparkline";
 import { formatMoney, shekels } from "@/lib/money";
+import { localCalendarDate } from "@/lib/formatters";
 import { Delta, Tile, useCategoryName, useMoney } from "./board-tile";
 import { CardError } from "./card-shell";
 import type { HomePayload } from "@/lib/types";
@@ -56,7 +57,7 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                     {r.categoryName ? cat(r.categoryName) : t("uncategorized")}
                     {" · "}
                     {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
-                      new Date(r.date),
+                      localCalendarDate(r.date),
                     )}
                   </span>
                 </span>

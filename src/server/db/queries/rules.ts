@@ -116,13 +116,17 @@ export function listRules(workspaceId: number): Rule[] {
   const invalid = rules.filter((rule) =>
     ruleConditions(rule).some(
       (condition) =>
-        (condition.field === "merchant" || condition.field === "account") &&
-        (condition.op === "contains" ||
-          condition.op === "equals" ||
-          condition.op === "startsWith") &&
-        typeof condition.value === "string" &&
-        normalizeMerchant(condition.value) === "",
+        ((condition.field === "merchant" || condition.field === "account") &&
+          (condition.op === "contains" ||
+            condition.op === "equals" ||
+            condition.op === "startsWith") &&
+          typeof condition.value === "string" &&
+          normalizeMerchant(condition.value) === "") ||
+        (condition.op === "regex" &&
+          typeof condition.value === "string" &&
+          condition.value.trim() === ""),
     ),
+
   );
   if (invalid.length > 0) {
     const remove = getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?");
@@ -138,6 +142,14 @@ export function validateRule(workspaceId: number, rule: NewRule): void {
   if (error) throw new Error(error);
   const actions = ruleActions(rule);
   const conditions = ruleConditions(rule);
+  for (const condition of conditions) {
+    if (
+      condition.op === "regex" &&
+      typeof condition.value === "string" &&
+      condition.value.trim() === ""
+    )
+      throw new Error("Regex pattern must not be empty");
+  }
   const categoryIds = new Set<number>();
   if (actions.setCategory != null) categoryIds.add(actions.setCategory);
   for (const condition of conditions) {

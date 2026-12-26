@@ -80,6 +80,8 @@ describe("tag budgets", () => {
       ]),
     ).toContain("duplicate");
     expect(parseTagBudgets([{ tag: "", monthlyAmount: 1 }])).toContain("needs a tag");
+    expect(parseTagBudgets([{ tag: "food", monthlyAmount: true }])).toContain("invalid amount");
+    expect(parseTagBudgets([{ tag: "food", monthlyAmount: "  " }])).toContain("invalid amount");
     expect(parseTagBudgets("x")).toContain("list");
   });
 
@@ -115,6 +117,24 @@ describe("tag budgets", () => {
     expect(result.pct.need).toBe(44.44);
     expect(result.deviation).toEqual({ need: -1_000, want: -1_000, saving: 1_000 });
     expect(result.unclassified).toBe(0);
+
+    const refunded = fiftyThirtyTwenty(
+      [
+        row({ amount: 4_000, tags: ["rent"] }),
+        row({ amount: 2_000, tags: ["dining"] }),
+        row({ amount: -500, tags: ["dining"] }),
+        row({ amount: 100, tags: ["rent", "dining"] }),
+        row({ amount: -50, tags: ["rent", "dining"] }),
+      ],
+      [
+        { tag: "rent", monthlyAmount: 4_000, class: "need" },
+        { tag: "dining", monthlyAmount: 2_000, class: "want" },
+      ],
+      10_000,
+    );
+    expect(refunded.need).toBe(4_000);
+    expect(refunded.want).toBe(1_500);
+    expect(refunded.unclassified).toBe(50);
   });
 });
 
@@ -133,6 +153,16 @@ describe("budget insights", () => {
       over: 50,
       status: "over",
     });
+    expect(safeToSpend({ budget: 1_000, spent: 0, rollover: -300, daysLeft: 10 })).toMatchObject({
+      remaining: 700,
+      daily: 70,
+      status: "on_track",
+    });
+    expect(safeToSpend({ budget: 100, spent: 0, rollover: -150, daysLeft: 1 })).toMatchObject({
+      remaining: -50,
+      over: 50,
+      status: "over",
+    });
   });
 
   it("carries the chosen rollover rule", () => {
@@ -140,6 +170,15 @@ describe("budget insights", () => {
     expect(rolloverBalance({ budget: 1_000, spent: 1_200, rule: "positive" })).toBe(0);
     expect(rolloverBalance({ budget: 1_000, spent: 1_200, rule: "all" })).toBe(-200);
     expect(rolloverBalance({ budget: 1_000, spent: 800, rule: "none" })).toBe(0);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 1_000, previousRollover: 200, rule: "positive" }),
+    ).toBe(200);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 500, previousRollover: -300, rule: "all" }),
+    ).toBe(200);
+    expect(
+      rolloverBalance({ budget: 1_000, spent: 800, previousRollover: -500, rule: "positive" }),
+    ).toBe(0);
   });
 
   it("speaks once outside quiet hours", () => {
@@ -217,6 +256,16 @@ describe("shared and recurring goals", () => {
       valid: false,
       error: "shares sum to 90%, not 100%",
     });
+    const badContribution = splitGoal({ ...goal, monthlyContribution: -500 }, [
+      { memberId: "dana", sharePct: 100 },
+    ]);
+    expect(badContribution.valid).toBe(true);
+    expect(badContribution.rows[0].monthly).toBe(0);
+    const nanContribution = splitGoal({ ...goal, monthlyContribution: Number.NaN }, [
+      { memberId: "dana", sharePct: 50 },
+      { memberId: "dan", sharePct: 50 },
+    ]);
+    expect(nanContribution.rows.map((row) => row.monthly)).toEqual([0, 0]);
   });
 });
 

@@ -35,6 +35,15 @@ const READ_ONLY_PIP_TOOLS = new Set([
 ]);
 
 describe("prompt-injection corpus", () => {
+  it("accepts numeric text in a draft and rejects other text", () => {
+    const draft = { date: "2026-12-01", description: "Milk", accountId: "3", amount: "-12.5" };
+    expect(validateMcpWrite("penny_add_transaction", draft)).toBeNull();
+    for (const amount of ["12 or 13", "", null, [5]])
+      expect(validateMcpWrite("penny_add_transaction", { ...draft, amount })).toBe(
+        "amount must be non-zero",
+      );
+  });
+
   it("keeps RiseUp free text as inert data and strips control characters", () => {
     for (const attack of INJECTIONS) {
       const row = mapRiseUpTransaction({

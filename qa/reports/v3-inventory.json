@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-13",
   "source": "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
-  "migrations": 139,
+  "migrations": 140,
   "migrationNames": [
     "001_initial.sql",
     "002_recommended_model.sql",
@@ -133,6 +133,7 @@
     "130_credential_consent.sql",
     "131_credential_owner.sql",
     "132_member_budgets.sql",
+    "133_pip_locales.sql",
     "133_rules_v2.sql",
     "134_card_cycles.sql",
     "135_sms_proposals.sql",
@@ -3571,10 +3572,10 @@
     ]
   },
   "api": {
-    "routeCount": 395,
+    "routeCount": 403,
     "methods": {
-      "GET": 281,
-      "POST": 194,
+      "GET": 287,
+      "POST": 197,
       "DELETE": 85,
       "PATCH": 45,
       "PUT": 36
@@ -5359,6 +5360,13 @@
         ]
       },
       {
+        "route": "/api/v3/audit",
+        "file": "src/app/api/v3/audit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/backup",
         "file": "src/app/api/v3/backup/route.ts",
         "methods": [
@@ -5485,6 +5493,35 @@
       {
         "route": "/api/v3/data/export",
         "file": "src/app/api/v3/data/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs",
+        "file": "src/app/api/v3/data/export/jobs/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs/[id]",
+        "file": "src/app/api/v3/data/export/jobs/[id]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs/[id]/download",
+        "file": "src/app/api/v3/data/export/jobs/[id]/download/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/preview",
+        "file": "src/app/api/v3/data/export/preview/route.ts",
         "methods": [
           "GET"
         ]
@@ -6292,6 +6329,27 @@
         ]
       },
       {
+        "route": "/api/v3/shared-config",
+        "file": "src/app/api/v3/shared-config/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/shared-config/apply",
+        "file": "src/app/api/v3/shared-config/apply/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/shared-config/preview",
+        "file": "src/app/api/v3/shared-config/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/shares",
         "file": "src/app/api/v3/shares/route.ts",
         "methods": [
@@ -6594,8 +6652,8 @@
     ]
   },
   "pages": {
-    "pageCount": 142,
-    "redirectCount": 14,
+    "pageCount": 144,
+    "redirectCount": 17,
     "pages": [
       {
         "route": "/",
@@ -6835,9 +6893,11 @@
       {
         "route": "/calendar",
         "file": "src/app/calendar/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/planned?tab=calendar",
+        "redirects": [
+          "/planned?tab=calendar"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6859,9 +6919,11 @@
       {
         "route": "/control",
         "file": "src/app/control/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/?view=today&tab=control",
+        "redirects": [
+          "/?view=today&tab=control"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -7121,9 +7183,11 @@
       {
         "route": "/pivot",
         "file": "src/app/pivot/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/reports?tab=pivot",
+        "redirects": [
+          "/reports?tab=pivot"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -7145,9 +7209,11 @@
       {
         "route": "/recap",
         "file": "src/app/recap/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/overview?tab=recap",
+        "redirects": [
+          "/overview?tab=recap"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -7484,8 +7550,10 @@
       {
         "route": "/share",
         "file": "src/app/share/page.tsx",
-        "redirect": null,
-        "redirects": [],
+        "redirect": "/transactions?${new URLSearchParams({ add: ",
+        "redirects": [
+          "/transactions?${new URLSearchParams({ add: "
+        ],
         "redirectOnly": false,
         "dynamic": false
       },
@@ -7526,11 +7594,9 @@
       {
         "route": "/today",
         "file": "src/app/today/page.tsx",
-        "redirect": "/?view=today",
-        "redirects": [
-          "/?view=today"
-        ],
-        "redirectOnly": true,
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
         "dynamic": false
       },
       {
@@ -7568,6 +7634,14 @@
       {
         "route": "/v3",
         "file": "src/app/v3/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/audit",
+        "file": "src/app/v3/audit/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -7701,6 +7775,14 @@
       {
         "route": "/v3/settings",
         "file": "src/app/v3/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/settings/shared-config",
+        "file": "src/app/v3/settings/shared-config/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

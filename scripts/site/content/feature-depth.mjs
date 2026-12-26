@@ -458,7 +458,7 @@ const depth = {
         },
         {
           h: "דוגמה",
-          p: 'הוצאתם 300 ₪, מהם 200 ₪ מזון ו-100 ₪ בית. התזרים גדל ב-300 ₪, והקטגוריות מסתכמות ל-300 ₪. <a href="docs-transactions.html">לעומק: תנועות</a>.',
+          p: 'הוצאתם 300 ₪, מהם 200 ₪ מזון ו-100 ₪ בית. ההוצאה בתזרים גדלה ב-300 ₪, והקטגוריות מסתכמות ל-300 ₪. <a href="docs-transactions.html">לעומק: תנועות</a>.',
         },
       ],
       faq: [
@@ -489,7 +489,7 @@ const depth = {
         },
         {
           h: "A worked example",
-          p: 'You spent ₪300, of which ₪200 was food and ₪100 was home. Cash flow grows by ₪300, and the categories sum to ₪300. <a href="docs-transactions.html">Deeper: transactions</a>.',
+          p: 'You spent ₪300, of which ₪200 was food and ₪100 was home. Spending in cash flow grows by ₪300, and the categories sum to ₪300. <a href="docs-transactions.html">Deeper: transactions</a>.',
         },
       ],
       faq: [
@@ -1110,7 +1110,7 @@ const depth = {
           h: "Under the hood",
           p: "The same app runs as Desktop, a local service or Docker, and every package uses the same local API and database. A phone opens the site on the home network, not over the internet.",
           list: [
-            "Thin installer with self-update for Windows, Linux and macOS; on macOS use source/Docker while the thin installer is unsigned until the thin installer is signed/notarized.",
+            "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker until the installer is signed and notarized.",
             "A service starts with the computer: LaunchAgent, systemd or Task Scheduler.",
             "Docker keeps data in a volume named penny-data.",
           ],

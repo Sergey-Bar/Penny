@@ -91,27 +91,32 @@ describe("runCalculator locale coverage", () => {
   it("parses schema defaults for each calculator name", () => {
     expect(calculatorInputSchema.parse({ name: "gross_net", gross: 1000 }).name).toBe("gross_net");
     expect(
-      calculatorInputSchema.parse({ name: "emergency_fund", monthlyExpenses: 1000 }).months,
+      (calculatorInputSchema.parse({ name: "emergency_fund", monthlyExpenses: 1000 }) as { months: number })
+        .months,
     ).toBe(6);
     expect(
-      calculatorInputSchema.parse({ name: "compound", years: 1, monthly: 100 }).annualReturnPct,
+      (calculatorInputSchema.parse({ name: "compound", years: 1, monthly: 100 }) as {
+        annualReturnPct: number;
+      }).annualReturnPct,
     ).toBe(6);
     expect(
-      calculatorInputSchema.parse({
+      (calculatorInputSchema.parse({
         name: "loan_payoff",
         amount: 1000,
         annualRatePct: 3,
         years: 1,
-      }).extraMonthly,
+      }) as { extraMonthly: number }).extraMonthly,
     ).toBe(0);
     expect(
-      calculatorInputSchema.parse({
+      (calculatorInputSchema.parse({
         name: "retirement_gap",
         monthlySpend: 1000,
-      }).withdrawalRatePct,
+      }) as { withdrawalRatePct: number }).withdrawalRatePct,
     ).toBe(4);
     expect(
-      calculatorInputSchema.parse({ name: "savings_goal", target: 1000, months: 12 }).saved,
+      (calculatorInputSchema.parse({ name: "savings_goal", target: 1000, months: 12 }) as {
+        saved: number;
+      }).saved,
     ).toBe(0);
   });
 });

@@ -7,6 +7,7 @@ export type {
   BenefitOffer,
   BenefitMatch,
   BenefitPolicy,
+  BenefitAsset,
   MatchBenefitsInput,
 } from "./benefits/types";
 export {

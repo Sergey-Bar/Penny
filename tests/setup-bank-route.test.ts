@@ -57,6 +57,29 @@ describe("bank setup uses the stored provider", () => {
     expect(res.status).toBe(200);
   });
 
+  it("rejects coerced boolean credential ids on save and test", async () => {
+    const { POST: save } = await import("@/app/api/setup/bank/route");
+    const { POST: test } = await import("@/app/api/setup/bank/test/route");
+    expect(
+      (
+        await save(
+          request({ provider: "hapoalim", credentialId: true, credentials: { password: "x" } }),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await test(
+          new Request("http://localhost/api/setup/bank/test", {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-workspace-id": "1" },
+            body: JSON.stringify({ provider: "hapoalim", credentialId: true }),
+          }),
+        )
+      ).status,
+    ).toBe(400);
+  });
+
   it("tests with the stored provider rather than the client's", async () => {
     const credentialId = saveBankCredentials(
       1,

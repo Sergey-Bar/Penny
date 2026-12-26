@@ -3,7 +3,7 @@
  * concentration of employer stock in the portfolio. Estimates only; no trading and no advice.
  */
 
-import { addMonths as addCalendarMonths } from "./dates";
+import { addMonths as addCalendarMonths, isCalendarDate } from "./dates";
 
 type GrantKind = "rsu" | "option" | "espp";
 
@@ -83,13 +83,19 @@ export function grantPosition(grant: EquityGrant, asOf: string, fxRate = 1): Gra
   const vested = schedule.filter((event) => event.date <= asOf);
   const vestedUnits = vested.length ? vested[vested.length - 1].cumulative : 0;
   const next = schedule.find((event) => event.date > asOf) ?? null;
-  const price = grant.price ?? null;
-  const value = price == null ? null : round2(vestedUnits * price * fxRate);
+  const price =
+    Number.isFinite(grant.price) && (grant.price as number) >= 0 ? (grant.price as number) : null;
+  const strike =
+    Number.isFinite(grant.strike) && (grant.strike as number) >= 0
+      ? (grant.strike as number)
+      : null;
+  const fx = Number.isFinite(fxRate) && fxRate > 0 ? fxRate : 1;
+  const value = price == null ? null : round2(vestedUnits * price * fx);
   const exerciseCost =
-    grant.kind === "option" && grant.strike != null ? round2(vestedUnits * grant.strike) : null;
+    grant.kind === "option" && strike != null ? round2(vestedUnits * strike * fx) : null;
   const intrinsicValue =
-    grant.kind === "option" && price != null && grant.strike != null
-      ? round2(Math.max(0, vestedUnits * (price - grant.strike) * fxRate))
+    grant.kind === "option" && price != null && strike != null
+      ? round2(Math.max(0, vestedUnits * (price - strike) * fx))
       : null;
   return {
     vestedUnits: round4(vestedUnits),
@@ -110,11 +116,16 @@ export function esppValue(input: {
   discountPct: number;
   fxRate?: number;
 }) {
-  const price = Math.max(0, input.marketPrice);
-  const discount = Math.min(100, Math.max(0, input.discountPct)) / 100;
+  const units = Number.isFinite(input.units) ? Math.max(0, input.units) : 0;
+  const price = Number.isFinite(input.marketPrice) ? Math.max(0, input.marketPrice) : 0;
+  const discount = Number.isFinite(input.discountPct)
+    ? Math.min(100, Math.max(0, input.discountPct)) / 100
+    : 0;
+  const fx =
+    Number.isFinite(input.fxRate) && (input.fxRate as number) > 0 ? (input.fxRate as number) : 1;
   const purchasePrice = round2(price * (1 - discount));
-  const cost = round2(input.units * purchasePrice);
-  const value = round2(input.units * price * (input.fxRate ?? 1));
+  const cost = round2(units * purchasePrice * fx);
+  const value = round2(units * price * fx);
   return {
     purchasePrice,
     cost,
@@ -128,8 +139,9 @@ export function concentration(
   employerValue: number,
   portfolioValue: number,
 ): { share: number; level: "low" | "moderate" | "high" } {
-  const share =
-    portfolioValue > 0 ? round2((Math.max(0, employerValue) / portfolioValue) * 100) : 0;
+  const employer = Number.isFinite(employerValue) ? Math.max(0, employerValue) : 0;
+  const portfolio = Number.isFinite(portfolioValue) ? portfolioValue : 0;
+  const share = portfolio > 0 ? round2((employer / portfolio) * 100) : 0;
   return { share, level: share >= 30 ? "high" : share >= 15 ? "moderate" : "low" };
 }
 
@@ -138,14 +150,17 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
   const body = (raw ?? {}) as Record<string, unknown>;
   const text = (value: unknown, max: number) =>
     typeof value === "string" && value.trim() ? value.trim().slice(0, max) : "";
-  const number = (value: unknown) => (value == null || value === "" ? null : Number(value));
+  const number = (value: unknown) => {
+    if (value == null || value === "") return null;
+    if (typeof value === "number") return value;
+    return typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+  };
   const kind = body.kind;
   if (kind !== "rsu" && kind !== "option" && kind !== "espp")
     return "kind must be rsu, option or espp";
   const company = text(body.company, 120);
   if (!company) return "company is required";
-  if (typeof body.grantDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.grantDate))
-    return "grantDate must be YYYY-MM-DD";
+  if (!isCalendarDate(body.grantDate)) return "grantDate must be YYYY-MM-DD";
   const totalUnits = number(body.totalUnits);
   const vestingMonths = number(body.vestingMonths);
   if (!Number.isFinite(totalUnits) || (totalUnits as number) <= 0)
@@ -155,6 +170,8 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
   const strike = number(body.strike);
   const discount = number(body.discountPct);
   const price = number(body.price);
+  const cliffMonths = number(body.cliffMonths) ?? 0;
+  if (!Number.isFinite(cliffMonths) || cliffMonths < 0) return "cliffMonths must be zero or more";
   if (strike != null && (!Number.isFinite(strike) || strike < 0))
     return "strike must be zero or more";
   if (discount != null && (!Number.isFinite(discount) || discount < 0 || discount > 100))
@@ -168,7 +185,7 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
     grantDate: body.grantDate,
     totalUnits: totalUnits as number,
     vestingMonths: vestingMonths as number,
-    cliffMonths: number(body.cliffMonths) ?? 0,
+    cliffMonths,
     strike,
     discountPct: discount,
     price,

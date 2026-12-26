@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PiggyBank } from "lucide-react";
 import { PensionCards } from "@/components/investments/pension-cards";
 import { ClearingHouseGuide, TrackHelper } from "@/components/more/retirement-tools";
@@ -8,10 +8,10 @@ import type { PensionHolding } from "@/lib/pension-overview";
 import { FigureHero } from "@/components/ui/figure-hero";
 import { formatCurrency } from "@/lib/money";
 
-const money = (value: number) => formatCurrency(value, "ILS", "he", 0);
-
 export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
   const t = useTranslations("pension");
+  const locale = useLocale();
+  const money = (value: number) => formatCurrency(value, "ILS", locale, 0);
   const total = holdings.reduce((sum, fund) => sum + fund.balance, 0);
   const pension = holdings
     .filter((fund) => fund.type === "pension")
@@ -58,7 +58,7 @@ export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
           />
 
           {inactive > 0 && (
-            <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+            <p className="rounded-2xl bg-status-heads-up/10 p-4 text-sm">
               {t("inactiveHint", { count: inactive })}
             </p>
           )}

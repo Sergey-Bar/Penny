@@ -3,6 +3,7 @@ import { decodeStatementText, parseAmount, parseCsv, sniffFileKind } from "@/lib
 import { roundCents } from "@/lib/money";
 import { elements, readXlsx } from "@/lib/xlsx";
 import { matchStored, type StoredCandidate } from "@/lib/import/dedupe";
+import { decodeNumericEntity } from "./import/entities";
 
 /** Bank / credit-card statement import: header detection, column mapping and row parsing. */
 export const IMPORT_FIELDS = ["date", "description", "amount", "debit", "credit"] as const;
@@ -317,8 +318,8 @@ export function parseHtmlTable(html: string): string[][] {
   const text = (s: string) =>
     stripTags(s.replace(/<br\s*\/?>/gi, " "))
       // One pass, so "&amp;lt;" stays "&lt;" instead of turning into "<".
-      .replace(/&(nbsp|amp|lt|gt|quot|#\d+);/g, (_, e: string) =>
-        e[0] === "#" ? String.fromCodePoint(Number(e.slice(1))) : ENTITIES[e],
+      .replace(/&(nbsp|amp|lt|gt|quot|#\d+);/g, (whole, e: string) =>
+        e[0] === "#" ? decodeNumericEntity(whole, Number(e.slice(1))) : ENTITIES[e],
       )
       .replace(/\s+/g, " ")
       .trim();

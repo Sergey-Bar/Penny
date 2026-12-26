@@ -33,7 +33,10 @@ export const PUT = handle("settings", async (request: Request) => {
       "language",
     ];
     if (globalFields.some((key) => (body as Record<string, unknown>)[key] !== undefined)) {
-      return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+      return NextResponse.json(
+        { error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" },
+        { status: 403 },
+      );
     }
   }
   try {

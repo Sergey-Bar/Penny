@@ -1,6 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { requireV3Database } from "@/server/v3/db";
 import {
   getAccount,
@@ -17,8 +18,8 @@ export const PATCH = handle(
   "accounts/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
-    const id = Number((await params).id);
-    if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const id = safePositiveInt((await params).id);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body) return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
     const client = requireV3Database();
@@ -27,8 +28,8 @@ export const PATCH = handle(
     const share =
       body.ownershipSharePct === undefined
         ? current.ownershipSharePct
-        : Number(body.ownershipSharePct);
-    if (!Number.isFinite(share) || share < 0 || share > 100) {
+        : finiteNumber(body.ownershipSharePct);
+    if (share == null || share < 0 || share > 100) {
       return NextResponse.json({ error: "ownership share must be 0-100" }, { status: 400 });
     }
     const origin =

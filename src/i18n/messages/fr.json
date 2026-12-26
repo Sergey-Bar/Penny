@@ -255,7 +255,8 @@
     "endBalance": "Solde final",
     "difference": "Écart",
     "versusBaseline": "par rapport au scénario de référence",
-    "empty": "Connectez un compte pour projeter un scénario."
+    "empty": "Connectez un compte pour projeter un scénario.",
+    "more": "Autres hypothèses : logement, retraite et rendement"
   },
   "nav": {
     "home": "Accueil",
@@ -605,7 +606,8 @@
     "pensionNoData": "Aucun produit n’a été trouvé sur le site du fournisseur ; vos actifs sont donc restés inchangés. Le site a peut-être été modifié ; réessayez plus tard.",
     "pensionIncomplete": "Certains produits du site du fournisseur n’ont pas pu être lus ; rien n’a été enregistré. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
     "pensionExportFailed": "L’export du portefeuille n’a pas pu être téléchargé ou lu ; rien n’a été enregistré. Réessayez plus tard.",
-    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
+    "pensionUnexpected": "La synchronisation s’est arrêtée de manière inattendue et vos actifs sont restés inchangés. Réessayez plus tard ; si le problème persiste, mettez à jour l’application.",
+    "maxLoginFailed": "Max n’a pas terminé la connexion. Il peut s’agir d’une vérification anti-robot temporaire ou d’un changement côté Max. Réessayez plus tard ; si le problème persiste, mettez à jour l’application."
   },
   "aiBanner": {
     "notConnected": "IA non connectée",
@@ -842,7 +844,8 @@
     "loading": "Chargement des objectifs de budget…",
     "loadFailed": "Impossible de charger les objectifs de budget.",
     "retry": "Réessayer",
-    "empty": "Aucun poste de budget pour l’instant."
+    "empty": "Aucun poste de budget pour l’instant.",
+    "set": "Définir un objectif"
   },
   "reports": {
     "title": "Rapports",
@@ -1106,7 +1109,7 @@
       "themeSystemDesc": "Suit les réglages de votre système",
       "languageCardTitle": "Langue",
       "languageCardDescription": "Choisissez la langue et le sens de lecture.",
-      "languageEnglish": "Anglais",
+      "languageEnglish": "English",
       "languageHebrew": "עברית",
       "languageRussian": "Русский",
       "languageSaving": "Changement de langue…",
@@ -2076,7 +2079,7 @@
     "investOpen": "Ouvrir les investissements",
     "investOptional": "Facultatif ; tout ce que vous avez déjà ajouté continue de fonctionner.",
     "introTitle": "Bonjour ! Mettons de l’ordre dans vos finances",
-    "introBody": "Quelques minutes de configuration, puis tout s’actualise automatiquement.",
+    "introBody": "Quatre questions rapides, environ deux minutes. Ensuite, tout s’actualise automatiquement.",
     "introAll": "Tous vos comptes et cartes au même endroit, classés en catégories.",
     "introBudget": "Un budget et un objectif mensuels pour toujours savoir ce qu’il vous reste.",
     "introFuture": "Anticiper : épargne, objectifs et retraite.",
@@ -2116,8 +2119,8 @@
     "introDemoStarting": "Ouverture de la démo…",
     "introDemoFailed": "Impossible d’ouvrir la démo. Réessayez.",
     "household": {
-      "title": "Qui vit à la maison ?",
-      "body": "Quelques informations sur la famille aident Penny à comprendre les dépenses communes, les allocations et la planification à long terme. Vous pouvez passer cette étape et y revenir dans les Paramètres.",
+      "title": "Où en êtes-vous dans la vie ?",
+      "body": "Votre réponse adapte les conseils, les droits et les avantages affichés. Modifiable à tout moment dans les Paramètres.",
       "statusTitle": "Situation familiale",
       "status_married": "Marié(e)",
       "status_commonLaw": "Union libre",
@@ -2153,11 +2156,20 @@
       "memberRoommateName": "Colocataire",
       "memberParentName": "Parent",
       "memberSiblingName": "Frère ou sœur",
-      "saveFailed": "Impossible d’enregistrer les informations du foyer. Réessayez."
+      "saveFailed": "Impossible d’enregistrer les informations du foyer. Réessayez.",
+      "profile_single": "Célibataire",
+      "profile_couple": "En couple",
+      "profile_married": "Marié(e)",
+      "profile_parents": "Parents",
+      "profile_singleParent": "Parent solo",
+      "profile_divorced": "Divorcé(e)",
+      "profile_student": "Étudiant(e)",
+      "profile_retired": "Retraité(e)",
+      "selfEmployed": "J’ai une activité indépendante"
     },
     "essentials": {
-      "title": "Une base de départ professionnelle",
-      "body": "Une configuration équilibrée entre sécurité et croissance. Choisissez un profil de risque, voyez exactement ce qui change et ajustez-la plus tard.",
+      "title": "Tout configurer en un geste",
+      "body": "Quand arrive votre salaire ? Nous nous occupons du reste.",
       "riskTitle": "Profil de risque",
       "risk_conservative": "Prudent",
       "risk_conservative_hint": "50 % actions · 35 % obligations · 15 % liquidités",
@@ -2192,10 +2204,16 @@
       "targetHint": "Sert de comparaison sur l’écran du budget. Laissez vide pour passer.",
       "targetInvalid": "L’objectif mensuel doit être un nombre positif.",
       "quietNote": "Les heures silencieuses, de 22:00 à 07:00, évitent que les alertes vous réveillent.",
-      "apply": "Appliquer la configuration",
+      "apply": "Tout configurer",
       "applying": "Application en cours…",
       "applied": "La configuration professionnelle est appliquée",
-      "failed": "Impossible d’appliquer la configuration. Réessayez."
+      "failed": "Impossible d’appliquer la configuration. Réessayez.",
+      "auto_sync": "Vos banques et cartes s’actualisent seules une fois par jour",
+      "auto_sort": "Les opérations sont classées par catégorie",
+      "auto_reminders": "Un rappel trois jours avant chaque prélèvement régulier",
+      "auto_plan": "Un objectif d’épargne de précaution et un plan de retraite",
+      "customTitle": "Personnaliser",
+      "customHint": "Niveau de risque, options et objectif mensuel"
     },
     "protect": {
       "title": "Verrouiller, sauvegarder, connecter",
@@ -2210,7 +2228,9 @@
       "off": "Désactivé",
       "openSettings": "Ouvrir les paramètres",
       "laterNote": "Vous pouvez continuer maintenant et y revenir à tout moment dans les Paramètres."
-    }
+    },
+    "skipShort": "Passer",
+    "introName": "Comment vous appeler ? (facultatif)"
   },
   "setupChecklist": {
     "title": "Terminer la configuration",
@@ -2346,7 +2366,7 @@
     "budgetsSkip": "Passer et définir selon les dépenses après la première synchronisation",
     "completeStep": "Terminé",
     "completeTitle": "Tout est prêt",
-    "completeDescription": "Terminez la configuration pour ouvrir Penny. Vous pourrez synchroniser et catégoriser plus tard depuis Budget ou Connexions.",
+    "completeDescription": "C’est fait. Si vous avez connecté une banque, les premières opérations arrivent.",
     "completeSummary": "Résumé de la configuration",
     "completeConnections": "Connexions · {count}",
     "completeAi": "IA",
@@ -2379,7 +2399,9 @@
     "relationship_commonLaw": "Union libre",
     "relationship_single": "Célibataire",
     "relationship_divorced": "Divorcé(e)",
-    "relationship_widowed": "Veuf / veuve"
+    "relationship_widowed": "Veuf / veuve",
+    "completeProtect": "Ajouter un verrouillage ou une sauvegarde",
+    "completeMembers": "{count, plural, one {Une personne} other {# personnes}}"
   },
   "categoriesSeeded": {
     "Groceries": "Courses alimentaires",
@@ -2476,7 +2498,8 @@
     "Pet Food": "Nourriture pour animaux",
     "Electronics": "Électronique",
     "Rental Income": "Revenus locatifs",
-    "Pension": "Retraite"
+    "Pension": "Retraite",
+    "Uncategorized": "Sans catégorie"
   },
   "banks": {
     "cash": {
@@ -2674,7 +2697,7 @@
   },
   "rules": {
     "title": "Règles",
-    "description": "Description",
+    "description": "Catégorisez ou marquez automatiquement les opérations lors de leur synchronisation.",
     "when": "Si",
     "merchant": "Commerçant",
     "amount": "Montant",
@@ -2741,7 +2764,7 @@
     "pulling": "Chargement des opérations…",
     "bankFallback": "Banque",
     "needs2fa": "{label} demande un code de double authentification",
-    "needs2faDescription": "Sélectionnez Synchroniser et catégoriser dans Budget pour saisir le code à usage unique. Le jeton sera enregistré pour les prochaines synchronisations.",
+    "needs2faDescription": "Sélectionnez Synchroniser et catégoriser dans Réglages, Connexions, pour saisir le code à usage unique. Le jeton sera enregistré pour les prochaines synchronisations.",
     "solve2fa": "Validez la double authentification dans la fenêtre…",
     "categorizing": "Catégorisation…",
     "working": "Traitement…",
@@ -2893,7 +2916,9 @@
     "tab_period": "La période",
     "tab_ahead": "À venir",
     "tab_recurring": "Débits récurrents",
-    "tab_tags": "Étiquettes"
+    "tab_tags": "Étiquettes",
+    "tab_recap": "Récapitulatif",
+    "tab_back": "Retour à l'aperçu"
   },
   "investments": {
     "title": "Investissements",
@@ -4160,7 +4185,10 @@
     "loading": "Chargement du rapport…",
     "loadFailed": "Le rapport ne s’est pas chargé. Réessayez.",
     "csv": "Télécharger le CSV",
-    "hint": "La part professionnelle est calculée sur le montant réellement débité. La modifier sur une opération met à jour à la fois ce rapport et les totaux du foyer."
+    "hint": "La part professionnelle est calculée sur le montant réellement débité. La modifier sur une opération met à jour à la fois ce rapport et les totaux du foyer.",
+    "vatNotePatur": "Non assujetti à la TVA (osek patur) : aucune TVA collectée ou déductible à déclarer.",
+    "vatNoteOver": "Non assujetti à la TVA (osek patur), mais le chiffre d’affaires de l’année dépasse le plafond officiel. Vérifiez votre statut avec un professionnel avant de continuer.",
+    "vatNoteEstimate": "Estimation d’après la part professionnelle des opérations étiquetées. Ce n’est pas une déclaration de TVA et rien n’est transmis."
   },
   "sheetImport": {
     "aiRead": "Lire avec l’IA",
@@ -4409,7 +4437,10 @@
       "Combien est arrivé ce trimestre ?",
       "Combien reste-t-il jusqu'au jour de paie ?",
       "Quels sont mes abonnements ?"
-    ]
+    ],
+    "paydayShort": "Rien n’est disponible jusqu’au {date} : après les débits et l’argent mis de côté, il manque {total}.",
+    "nDebits": "Débits bancaires à venir",
+    "nReserved": "Argent mis de côté"
   },
   "legacy": {
     "nav": "Document familial",
@@ -5824,7 +5855,7 @@
     "security_body": "Les identifiants bancaires et les jetons sont chiffrés au repos avec AES-256-GCM. Le verrouillage de l’application et la double authentification protègent la session locale. Les identifiants ne sont jamais partagés entre les profils, et le contrôle d’export et d’effacement garantit que chaque table de l’espace de travail est exportée ou explicitement exclue.",
     "security_link": "Ouvrir les paramètres de sécurité",
     "data_title": "Vos données",
-    "data_body": "Penny conserve les opérations, les soldes, les actifs, les documents et les préférences dans PostgreSQL (intégré ou auto-hébergé). Vous pouvez exporter l’espace de travail, créer une sauvegarde chiffrée et effacer l’espace de travail. Penny ne vend pas de données et n’a aucun stockage hébergé partagé entre clients.",
+    "data_body": "Penny conserve les opérations, les soldes, les actifs, les documents et les préférences dans la base SQLite locale. Vous pouvez exporter l’espace de travail, créer une sauvegarde chiffrée et effacer l’espace de travail. Penny ne vend pas de données et n’a aucun stockage hébergé partagé entre clients.",
     "data_link": "Exporter ou effacer",
     "ai_title": "IA",
     "ai_body": "L’IA est facultative. Sans fournisseur sélectionné, le classement et Pip utilisent des règles locales. Avec un fournisseur cloud, seules les informations minimales nécessaires à la réponse sont envoyées, dans la limite de votre consentement ; les identifiants bancaires ne sont jamais envoyés. La consommation de jetons est enregistrée lorsque le fournisseur la communique.",
@@ -5866,7 +5897,8 @@
     "simpleCta": "Mode minimal et affichage",
     "trustCta": "Confiance et transparence",
     "importTitle": "Importer des opérations depuis un fichier",
-    "importCta": "Ouvrir l’import et le dossier automatique"
+    "importCta": "Ouvrir l’import et le dossier automatique",
+    "tourCta": "Faire une courte visite"
   },
   "lock": {
     "title": "Application verrouillée",
@@ -7489,7 +7521,7 @@
   },
   "benefits": {
     "title": "Avantages",
-    "subtitle": "Offres de partenaires approuvés, avec l’économie, les conditions et la date de notre vérification.",
+    "subtitle": "Les droits et offres qui vous correspondent, au même endroit.",
     "disclosure": "Liens d’affiliation : si vous vous inscrivez par leur intermédiaire, nous pouvons recevoir une commission. Ceci n’est ni une recommandation ni un conseil financier.",
     "lastVerified": "Dernière vérification le {date}.",
     "filtersLabel": "Filtrer les avantages",
@@ -7508,7 +7540,7 @@
     "forYouEmptyTitle": "Pas encore de correspondance fondée sur vos données",
     "forYouEmpty": "Connectez des comptes ou ajoutez des opérations pour lancer la recherche en local. Rien ne quitte cet appareil.",
     "noEligibleTitle": "Aucune offre partenaire éligible pour le moment",
-    "noEligible": "Vos données ne permettent pas de proposer une offre éligible à ce seuil. Le catalogue complet reste disponible, et « À vérifier » peut contenir des constats locaux.",
+    "noEligible": "Aucune offre ne correspond à vos données pour l’instant. Vous pouvez toutes les parcourir.",
     "browseAll": "Parcourir toutes les offres",
     "personalizationOffTitle": "Les suggestions personnalisées sont désactivées",
     "personalizationOff": "Le catalogue général reste disponible. Réactivez les suggestions personnalisées pour voir celles fondées sur vos données.",
@@ -7556,7 +7588,20 @@
     "reviewOnly": "À vérifier",
     "reviewCta": "Ouvrir la vérification",
     "howRanked": "Fonctionnement du classement",
-    "rankingNote": "Les suggestions sont classées par économie annuelle estimée, puis par fiabilité, puis par nombre d’étapes croissant. La rémunération n’influence jamais la sélection ni l’ordre."
+    "rankingNote": "Les suggestions sont classées par économie annuelle estimée, puis par fiabilité, puis par nombre d’étapes croissant. La rémunération n’influence jamais la sélection ni l’ordre.",
+    "rightsTitle": "Droits à vérifier",
+    "rightsBody": "De l’État et de votre commune, selon votre foyer. L’éligibilité est décidée par le site officiel.",
+    "rightsMore": "Vérification complète : revenus, loyer et réserve",
+    "rightsAsk": "Indiquez qui vit chez vous pour voir les droits adaptés",
+    "partnersTitle": "Offres de partenaires",
+    "reminderSaving": "Vous pourriez économiser jusqu’à {amount} par an",
+    "reminderRights": "{count, plural, one {Un avantage à vérifier} other {# avantages à vérifier}}",
+    "reminderChance": "Nous avons trouvé une nouvelle occasion dans vos données",
+    "reminderHalfYear": "Votre bilan semestriel des avantages est prêt",
+    "reminderClose": "Fermer le rappel",
+    "findingsTitle": "Économies trouvées dans vos données",
+    "findingsBody": "À partir de vos opérations et prélèvements. Sans partenaire ni commission.",
+    "perYear": "{amount} par an"
   },
   "navGroups": {
     "groups": {
@@ -8354,7 +8399,10 @@
     "connectBank": "Connecter une banque",
     "addAccount": "Nouveau compte ou actif",
     "search": "Rechercher",
-    "addMenu": "Ajouter"
+    "addMenu": "Ajouter",
+    "addPlanned": "Dépense prévue",
+    "addGoal": "Objectif d’épargne",
+    "addDocument": "Document ou reçu"
   },
   "sideRail": {
     "title": "Alertes",
@@ -8988,7 +9036,9 @@
     "check3": "Vérifiez le taux de retenue et toute surtaxe correspondant à votre niveau de revenu.",
     "check4": "Conservez les confirmations du courtier et une copie de l’indice officiel.",
     "sourceNote": "Chiffres et liens à jour en 2026-12 ; vérifiez sur gov.il avant de déclarer. Ceci n’est pas un conseil.",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "emptyTitle": "Pas encore de gain ni d’impôt",
+    "emptyBody": "Ajoutez un achat de titre, puis une vente ou un dividende. Le gain et l’impôt estimé se calculent tout seuls."
   },
   "householdHub": {
     "title": "Foyer",
@@ -9286,7 +9336,7 @@
     "employer": "Employeur",
     "useAsPrevious": "Utiliser comme précédent",
     "restorePrevious": "Restaurer la version enregistrée",
-    "lines": "Lignes : code, libellé, montant, type",
+    "lines": "Lignes de la fiche de paie",
     "linesHint": "Un élément par ligne. Types : gross, tax, national_insurance, health, pension, study_fund, deduction, benefit, net.",
     "decoded": "Décodé",
     "gross": "Brut",
@@ -9303,7 +9353,22 @@
     "deposit_studyFund": "Keren hishtalmut",
     "deposit_tax": "Impôt sur le revenu",
     "deposit_nationalInsurance": "Bituah Leumi",
-    "deposit_health": "Santé"
+    "deposit_health": "Santé",
+    "kind": "Type de ligne",
+    "lineName": "Nom sur la fiche (facultatif)",
+    "lineAmount": "Montant : {name}",
+    "removeLine": "Supprimer la ligne {name}",
+    "addLine": "Ajouter une ligne",
+    "kind_gross": "Salaire brut",
+    "kind_tax": "Impôt sur le revenu",
+    "kind_national_insurance": "Bituah Leumi",
+    "kind_health": "Assurance santé",
+    "kind_pension": "Pension",
+    "kind_study_fund": "Keren hishtalmut",
+    "kind_deduction": "Autre retenue",
+    "kind_benefit": "Prime ou avantage",
+    "kind_net": "Net",
+    "sampleHint": "Ces montants sont un exemple. Remplacez-les par ceux de votre bulletin de paie."
   },
   "budgetInsights": {
     "title": "Montant disponible et budgets par étiquette",
@@ -9605,18 +9670,20 @@
     "colFlags": "Indicateurs",
     "excludedFlag": "Masquée",
     "reviewFlag": "À vérifier",
-    "sharedFlag": "Commune"
+    "sharedFlag": "Commune",
+    "all": "Tout",
+    "selectAll": "Sélectionner toutes les lignes"
   },
   "pwa": {
-    "title": "Installer Penny",
-    "body": "Ouvrez Penny depuis votre écran d’accueil, en plein écran, avec une interface disponible hors ligne. Vos données restent sur votre propre serveur.",
+    "title": "Ajouter Penny à l’écran d’accueil ?",
+    "body": "S’ouvre d’un geste, en plein écran. Vos données restent sur votre ordinateur.",
     "action": "Installer",
     "notNow": "Pas maintenant",
     "dismiss": "Ignorer",
-    "iosTitle": "Ajoutez Penny à votre écran d’accueil",
-    "iosBody": "Touchez Partager, puis « Sur l’écran d’accueil ». Penny s’ouvre en plein écran et garde une interface hors ligne.",
+    "iosTitle": "Ajouter Penny à l’écran d’accueil ?",
+    "iosBody": "Touchez Partager, puis « Sur l’écran d’accueil ».",
     "httpsTitle": "Ouvrir via HTTPS pour installer",
-    "httpsBody": "L’installation, l’interface hors ligne et les notifications push nécessitent une connexion HTTPS sécurisée. Utilisez Tailscale Serve ou Cloudflare Tunnel pour les téléphones du réseau domestique.",
+    "httpsBody": "L’installation et les notifications sur téléphone exigent une connexion sécurisée (HTTPS), par exemple avec Tailscale Serve ou Cloudflare Tunnel.",
     "gotIt": "Compris",
     "installed": "Penny est installé",
     "desktopTitle": "Installer Penny sur votre ordinateur",
@@ -9822,7 +9889,9 @@
     "settingsPrivacy": "Verrouillage de l’application, statistiques d’utilisation et recherche de mises à jour",
     "community": "Communauté",
     "communityTelegram": "Telegram",
-    "communityDiscord": "Discord"
+    "communityDiscord": "Discord",
+    "audit": "Historique des actions",
+    "sharedConfig": "Configuration partagée"
   },
   "v3SetupWizard": {
     "title": "Configurer Penny",
@@ -10002,7 +10071,26 @@
     "restoreConfirmMismatch": "Tapez restore pour confirmer la restauration.",
     "lockErrorWrong": "La phrase secrète de verrouillage de l’application est incorrecte.",
     "lockErrorWait": "Trop de tentatives. Patientez un instant et réessayez.",
-    "lockErrorFailed": "La demande a été refusée."
+    "lockErrorFailed": "La demande a été refusée.",
+    "exitTitle": "Archive de sortie",
+    "exitHint": "Un export autonome de toutes les tables métier, préparé en arrière-plan, avec un manifeste, une somme de contrôle SHA-256 et l'index des documents. Les trois archives les plus récentes restent sur cet ordinateur.",
+    "exitPreview": "Contiendra {rows} lignes de {tables} tables et {documents} fiches de documents.",
+    "exitPreviewDetails": "Nombre de lignes par table et exclusions",
+    "exitExcluded": "Exclues volontairement : {count} tables d'identifiants, d'appareils, de jetons et de réglages.",
+    "exitCreate": "Créer l'archive de sortie",
+    "exitCreating": "Mise en file…",
+    "exitLoading": "Chargement de l'historique des exports…",
+    "exitEmpty": "Aucune archive de sortie pour le moment.",
+    "exitQueued": "L'archive de sortie est en file d'attente. Elle apparaîtra ici une fois prête.",
+    "exitConflict": "Trois archives de sortie sont déjà en file ou en cours. Attendez que l'une se termine.",
+    "exitUnavailable": "Les tâches en arrière-plan ne sont pas configurées sur ce serveur.",
+    "exitError": "Impossible de mettre l'archive de sortie en file.",
+    "exitStatusQueued": "En file",
+    "exitStatusRunning": "En cours",
+    "exitStatusDone": "Prête",
+    "exitStatusFailed": "Échec",
+    "exitDownload": "Télécharger",
+    "exitFailedHint": "L'export a échoué. Consultez les journaux du processus d'arrière-plan et réessayez."
   },
   "v3Devices": {
     "title": "Appareils associés",
@@ -10054,7 +10142,7 @@
     "openMoney": "Ouvrir Argent",
     "manualTitle": "Ajouter une opération",
     "manualHint": "Utilisez le formulaire d’opération manuelle de l’écran Argent pour une ou deux saisies.",
-    "migrationTitle": "Migrer un fichier de base de données v2.2",
+    "migrationTitle": "Migrer un fichier SQLite v2.2",
     "migrationHint": "L’ETL transfère une copie de votre penny.db v2.2 dans PostgreSQL. Faites d’abord une sauvegarde, puis exécutez les deux commandes sur la base de données.",
     "migrationPreflight": "Avant de commencer : téléchargez une sauvegarde chiffrée depuis Données, ou copiez data/penny.db en lieu sûr. L’ETL ne s’exécute jamais sur le fichier v2.2 en cours d’utilisation.",
     "migrationRun": "Les identifiants numériques et les relations sont conservés. Exécutez ensuite verify pour comparer le nombre de lignes.",
@@ -10343,5 +10431,97 @@
     "low": "Faible",
     "medium": "Moyen",
     "high": "Élevé"
+  },
+  "bottomBar": {
+    "placeholder": "Question, recherche ou / actions",
+    "footer": "Entrée pour choisir · Maj+Entrée pour une nouvelle ligne · / pour les actions · Échap pour fermer · Ctrl+K partout",
+    "connectAi": "Connecter l’IA",
+    "aiSettings": "Réglages de l’IA",
+    "closeChat": "Fermer la discussion",
+    "dictate": "Dicter",
+    "dictateStop": "Arrêter la dictée",
+    "dictateSoon": "La dictée vocale arrive bientôt"
+  },
+  "tour": {
+    "progress": "{n} sur {total}",
+    "next": "Suivant",
+    "skip": "Passer la visite",
+    "done": "C’est parti",
+    "menu_title": "Le menu",
+    "menu_body": "Tout part d’ici : accueil, opérations, budget et argent à long terme.",
+    "home_title": "Votre situation",
+    "home_body": "Ce que vous avez, ce qui est sorti ce mois-ci et ce qui devrait rester. Mise à jour automatique.",
+    "quick_title": "Demander, rechercher, ajouter",
+    "quick_body": "Écrivez une question sur votre argent ou le nom d’un écran. Le plus ajoute une opération, un fichier ou un compte.",
+    "pip_title": "Votre assistant et les alertes",
+    "pip_body": "Ce qui demande votre attention vous attend ici, et vous pouvez poser vos questions.",
+    "profile_title": "Votre profil",
+    "profile_body": "Touchez-le pour les paramètres, les connexions bancaires et les autres membres du foyer.",
+    "stage_title": "Vous êtes prêt",
+    "stage_body": "La page Étapes de vie propose une courte liste pour chaque période : études, couple, enfants, logement et retraite.",
+    "stage_for": "Pour vous en ce moment : {stage}",
+    "stageLink": "Voir toutes les étapes"
+  },
+  "v3Audit": {
+    "title": "Historique des actions",
+    "subtitle": "Qui a modifié quoi : approbations, brouillons, exports, actions de l’IA et paramètres, du plus récent au plus ancien. Seuls les administrateurs du foyer peuvent l’ouvrir.",
+    "setup": "Connectez PostgreSQL pour voir l’historique des actions.",
+    "forbiddenTitle": "Réservé aux administrateurs",
+    "forbiddenHint": "Demandez à un administrateur du foyer d’ouvrir l’historique des actions.",
+    "filterLabel": "Type d’action",
+    "filterAll": "Toutes les actions",
+    "filterData": "Données et export",
+    "filterMcp": "Actions MCP",
+    "filterAi": "IA (Pip)",
+    "filterSettings": "Paramètres",
+    "loading": "Chargement de l’historique…",
+    "error": "Impossible de charger l’historique des actions.",
+    "retry": "Réessayer",
+    "empty": "Aucune action correspondante pour le moment.",
+    "actor": "Auteur",
+    "entity": "Élément",
+    "details": "Détails",
+    "loadMore": "Charger les actions plus anciennes",
+    "loadingMore": "Chargement…"
+  },
+  "v3SharedConfig": {
+    "title": "Configuration partagée du foyer",
+    "subtitle": "Exportez catégories, budgets et règles d'automatisation dans un instantané avec empreinte, prévisualisez les changements d'un import et appliquez-les sans rien supprimer.",
+    "setup": "Connectez PostgreSQL pour partager la configuration du foyer.",
+    "exportTitle": "Exporter la configuration",
+    "exportHint": "Télécharge un instantané penny-shared-config des catégories (avec descriptions et budgets) et des règles. Le fichier contient une empreinte SHA-256.",
+    "exportButton": "Exporter l'instantané",
+    "exporting": "Préparation…",
+    "exported": "Instantané prêt : {categories} catégories et {rules} règles.",
+    "importTitle": "Importer une configuration partagée",
+    "importHint": "Collez ou chargez un instantané d'un autre foyer ou appareil. Prévisualisez d'abord ; les conflits sont listés et jamais écrasés sauf en mode prefer-import.",
+    "fileLabel": "Charger un fichier",
+    "pasteLabel": "Ou collez le JSON de l'instantané",
+    "pastePlaceholder": "JSON penny-shared-config",
+    "modeLabel": "Éléments existants",
+    "modeAddOnly": "Garder les miens (ajout seulement)",
+    "modePreferImport": "Préférer les valeurs importées",
+    "modeHint": "Le mode ajout seul ne modifie jamais catégories, budgets ou règles existants. prefer-import met à jour les champs modifiables des catégories et budgets correspondants, sans rien supprimer ni changer le type d'une catégorie.",
+    "previewButton": "Prévisualiser les changements",
+    "previewing": "Vérification…",
+    "applyButton": "Appliquer l'import",
+    "applying": "Application…",
+    "viewerOnly": "Seuls les administrateurs et éditeurs peuvent importer une configuration partagée.",
+    "stalePreview": "L'instantané ou le mode a changé ; relancez la prévisualisation avant d'appliquer.",
+    "errorPrefix": "Impossible de terminer la requête",
+    "appliedMessage": "Import appliqué : {categories} catégories, {rules} règles et {budgets} changements de budget.",
+    "previewTitle": "Aperçu",
+    "totalsAdd": "À ajouter",
+    "totalsUpdate": "À mettre à jour",
+    "totalsSkip": "Inchangé ou ignoré",
+    "totalsConflicts": "Conflits",
+    "categoriesToAdd": "Catégories à ajouter : {names}",
+    "categoriesToUpdate": "Catégories à mettre à jour : {names}",
+    "conflictLine": "{name} : conservé localement, diffère sur {fields}",
+    "rulesAndBudgets": "Règles à ajouter : {rules} ; changements de budget : {budgets}.",
+    "invalidJson": "Ce n'est pas du JSON valide.",
+    "previewError": "Échec de l'aperçu.",
+    "applyError": "Échec de l'import.",
+    "exportError": "Échec de l'export."
   }
 }

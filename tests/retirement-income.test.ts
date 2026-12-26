@@ -69,6 +69,22 @@ describe("retirement income from all sources", () => {
     expect(household.missing).toEqual(["dan:fund:2"]);
   });
 
+  it("rejects coerced boolean anniversary amounts and contribution years", () => {
+    expect(
+      otherAnnuitySource({
+        id: "a",
+        label: "Annuity",
+        monthlyAmount: true as unknown as number,
+      }).monthlyAmount,
+    ).toBeNull();
+    expect(
+      nationalInsuranceSource({ contributionYears: true as unknown as number }).monthlyAmount,
+    ).toBe(NATIONAL_INSURANCE_2026.baseMonthly);
+    expect(nationalInsuranceSource({ monthlyAmount: " " as unknown as number }).monthlyAmount).toBe(
+      NATIONAL_INSURANCE_2026.baseMonthly,
+    );
+  });
+
   it("shows a missing annuity as missing, never zero", () => {
     const source = fundIncomeSource(
       fund({ expectedAnnuity: null, expectedAnnuityWithDeposits: null }),
@@ -77,6 +93,18 @@ describe("retirement income from all sources", () => {
     const row = memberRetirementIncome(member({ sources: [source] }));
     expect(row.total).toBe(0);
     expect(row.missing).toEqual(["fund:1"]);
+  });
+
+  it("treats non-finite fund annuities as missing and negative values as zero", () => {
+    const broken = fundIncomeSource(
+      fund({ expectedAnnuity: Number.NaN, expectedAnnuityWithDeposits: null }),
+    );
+    expect(broken.monthlyAmount).toBeNull();
+    expect(memberRetirementIncome(member({ sources: [broken] })).missing).toEqual(["fund:1"]);
+    const negative = fundIncomeSource(
+      fund({ expectedAnnuity: -200, expectedAnnuityWithDeposits: null }),
+    );
+    expect(negative.monthlyAmount).toBe(0);
   });
 
   it("prefers a fund's expected annuity with deposits and falls back to the report date", () => {
@@ -116,6 +144,19 @@ describe("retirement income from all sources", () => {
       source: "manual",
     });
     expect(fiMonthlyPension(null, 0)).toEqual({ amount: 0, source: "missing" });
+    const zeroKnown = householdRetirementIncome([
+      member({
+        sources: [
+          otherAnnuitySource({
+            id: "none",
+            label: "Known zero annuity",
+            monthlyAmount: 0,
+          }),
+        ],
+      }),
+    ]);
+    expect(zeroKnown.complete).toBe(true);
+    expect(fiMonthlyPension(zeroKnown, 3_000)).toEqual({ amount: 0, source: "computed" });
   });
 });
 
@@ -137,6 +178,33 @@ describe("pension liquidity", () => {
         "2026-12-08",
       ),
     ).toMatchObject({ state: "conditionally_liquid", date: "2030-01-01" });
+    expect(
+      pensionLiquidity(
+        fund({ type: "study_fund", joinDate: "2024-02-29", liquidityDate: null }),
+        "2026-12-08",
+      ),
+    ).toMatchObject({ state: "conditionally_liquid", date: "2030-02-28" });
+    expect(
+      pensionLiquidity(
+        fund({ type: "study_fund", joinDate: "2026-02-30", liquidityDate: null }),
+        "2026-12-08",
+      ),
+    ).toMatchObject({ state: "locked", date: null, reason: "noJoinDate" });
+    expect(
+      pensionLiquidity(
+        fund({
+          type: "study_fund",
+          joinDate: "2024-01-01",
+          liquidityDate: null,
+          status: "inactive",
+        }),
+        "2026-12-08",
+      ),
+    ).toMatchObject({
+      state: "conditionally_liquid",
+      date: "2030-01-01",
+      reason: "inactiveStudyFund",
+    });
     expect(pensionLiquidity(fund({ liquidityDate: "2026-01-01" }), "2026-12-08")).toMatchObject({
       state: "liquid",
       reason: "liquidityDateReached",

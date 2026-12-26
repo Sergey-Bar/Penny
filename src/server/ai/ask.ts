@@ -12,7 +12,7 @@ import { isPipKillSwitch } from "./gate";
 const CLAUDE_TIMEOUT_MS = 60_000;
 
 const SYSTEM = `You answer questions about a person's own household money, using ONLY the aggregated JSON data given.
-Answer in the same language as the question (Hebrew or English), in at most two short, calm sentences, numbers in ₪.
+Answer in the same language as the question, in at most two short, calm sentences, numbers in ₪.
 If the data cannot answer the question, say so plainly. Never give investment advice.`;
 
 export type VisionMediaType = "image/jpeg" | "image/png" | "image/gif" | "image/webp";

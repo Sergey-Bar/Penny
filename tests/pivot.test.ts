@@ -47,3 +47,18 @@ it("exports the pivot with group and child rows, quoting commas", () => {
     'Category,2026-01,Total,Average\n"Food, dining",100,100,100\n',
   );
 });
+
+it("neutralizes spreadsheet formulas in category names", () => {
+  const rows = buildPivot(
+    ["2026-01"],
+    [[{ categoryId: 1, name: "=CMD()", color: "#a", amount: 100 }]],
+    new Map(),
+  );
+  expect(pivotCsv(["2026-01"], rows)).toContain("'=CMD(),100,100,100");
+  const refund = buildPivot(
+    ["2026-01"],
+    [[{ categoryId: 1, name: "Food", color: "#a", amount: -100 }]],
+    new Map(),
+  );
+  expect(pivotCsv(["2026-01"], refund)).toContain("Food,-100,-100,-100");
+});

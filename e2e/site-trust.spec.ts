@@ -192,7 +192,7 @@ test("Russian search labels are localized", async ({ page }) => {
   await expect(page.locator("[data-kind-term]")).toHaveAttribute("data-kind-term", "Термин");
   await expect(page.locator("[data-docs-suggest]").first()).toHaveAttribute(
     "data-docs-suggest",
-    "Установить",
+    "Установка",
   );
 });
 
@@ -293,11 +293,11 @@ test("the contributors project links are visible", async ({ page }) => {
 
 test("What's new shows localized highlights", async ({ page }) => {
   await page.goto("/ru/whats-new.html");
-  await expect(page.locator("body")).toContainText("Главное в 4.0.0-rc.1");
+  await expect(page.locator("body")).toContainText("Что изменилось в 4.0.0-rc.1");
   await page.goto("/whats-new.html");
-  await expect(page.locator("body")).toContainText("4.0.0-rc.1 — עיקרי השינויים");
+  await expect(page.locator("body")).toContainText("מה השתנה ב-4.0.0-rc.1");
   await page.goto("/en/whats-new.html");
-  await expect(page.locator("body")).toContainText("Highlights in 4.0.0-rc.1");
+  await expect(page.locator("body")).toContainText("What changed in 4.0.0-rc.1");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
@@ -306,7 +306,7 @@ test("the language switcher never links to a missing translation", async ({ page
     const hrefs = await page
       .locator("header .nav-prefs .lang-switch a[data-lang]")
       .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-    expect(hrefs).toHaveLength(3);
+    expect(hrefs).toHaveLength(4);
     for (const href of hrefs) {
       const res = await request.get(href);
       expect(res.status(), href).toBe(200);
@@ -369,6 +369,20 @@ test("calculators open on a grid, deep-link to one panel and filter from search"
   await expect(page).not.toHaveURL(/#budget$/);
 });
 
+test("calculator hub keeps negative return inputs instead of clamping them to zero", async ({
+  page,
+}) => {
+  await page.goto("/calculators.html#compound");
+  const ret = page.locator("#cf-compound-ret");
+  await expect(ret).toHaveAttribute("min", "-100");
+  const primary = page.locator('[data-calc-panel="compound"] [data-calc-primary]');
+  await ret.fill("0");
+  const atZero = await primary.textContent();
+  await ret.fill("-5");
+  const negative = await primary.textContent();
+  expect(negative).not.toBe(atZero);
+});
+
 test("canonical calculator pages wear the shared site chrome and language links", async ({
   page,
   request,
@@ -380,18 +394,18 @@ test("canonical calculator pages wear the shared site chrome and language links"
   const hrefs = await page
     .locator("header .nav-prefs .lang-switch a[data-lang]")
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs).toHaveLength(3);
+  expect(hrefs).toHaveLength(4);
   for (const href of hrefs) {
     const res = await request.get(href);
     expect(res.status(), href).toBe(200);
   }
 });
 
-test("homepage hero stats fit inside their card on a phone", async ({ page }) => {
+test("homepage numbers fit inside their row on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["index.html", "en/index.html", "ru/index.html"]) {
     await page.goto(`/${path}`);
-    const overflow = await page.locator(".hero-stats").evaluate((stats) => {
+    const overflow = await page.locator(".proof").evaluate((stats) => {
       const box = stats.getBoundingClientRect();
       // A hidden item (a usage metric with no number yet) has no box to measure.
       return [...stats.children].some((child) => {
@@ -542,4 +556,34 @@ test("no page makes a visitor's browser call GitHub's API", async ({ page }) => 
   await expect(page.locator("#download-dialog")).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(calls).toEqual([]);
+});
+
+test("offers page: the pension tab is accessible, and a phone unfolds a long comparison", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/benefits.html");
+  await expect(page.locator(".ox-panel:visible")).toHaveCount(1);
+  await page.goto("/benefits.html#pension");
+  await page.reload();
+  await expect(page.locator("#op-3")).toBeVisible();
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.locator("#ot-4").click();
+  await expect(page.locator("#op-4")).toBeVisible();
+  // axe must not sample the previous tab in mid-fade.
+  await expect(page.locator("#ot-3")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await page.locator("#ot-0").click();
+  const table = page.locator("#op-0 .ox-table").last();
+  const rows = table.locator("tbody tr");
+  await expect(rows.nth(5)).toBeVisible();
+  await expect(rows.nth(6)).toBeHidden();
+  await page.locator("#op-0 .ox-more-rows").last().click();
+  await expect(rows.last()).toBeVisible();
+  await expect(table).toBeFocused();
 });

@@ -39,6 +39,26 @@ test.describe("core screens", () => {
       expect(overflow, path).toBeLessThanOrEqual(1);
     }
   });
+
+  test("legacy recap, pivot, control and calendar URLs land on their content-area tabs", async ({
+    page,
+  }) => {
+    await page.goto("/control");
+    await expect(page).toHaveURL(/\/\?view=today&tab=control$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await page.goto("/recap");
+    await expect(page).toHaveURL(/\/overview\?tab=recap$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await page.goto("/pivot");
+    await expect(page).toHaveURL(/\/reports\?tab=pivot$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await page.goto("/calendar");
+    await expect(page).toHaveURL(/\/planned\?tab=calendar$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
 });
 
 test.describe("security", () => {

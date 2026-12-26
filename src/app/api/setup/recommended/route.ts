@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { getPlan, savePlan } from "@/server/db/queries/plan";
@@ -56,8 +57,8 @@ export const POST = handle("setup/recommended", async (request: Request) => {
   if (body.monthlyTarget !== undefined) {
     if (body.monthlyTarget === null || body.monthlyTarget === "") monthlyTarget = null;
     else {
-      const n = Number(body.monthlyTarget);
-      if (!Number.isFinite(n) || n < 0) return bad("monthlyTarget must be a positive amount");
+      const n = finiteNumber(body.monthlyTarget);
+      if (n == null || n < 0) return bad("monthlyTarget must be a positive amount");
       monthlyTarget = n > 0 ? Math.round(n) : null;
     }
   }

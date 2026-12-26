@@ -25,13 +25,19 @@ import { budgetMonthRange } from "@/lib/finance-period";
 import { shekels } from "@/lib/money";
 import he from "@/i18n/messages/he.json";
 import en from "@/i18n/messages/en.json";
+import ru from "@/i18n/messages/ru.json";
+import fr from "@/i18n/messages/fr.json";
 
 export const dynamic = "force-dynamic";
 
 const day = (y: number, m: number, d: number) =>
   new Intl.DateTimeFormat("en-CA").format(new Date(y, m, d));
-const HE_CATS = he.categoriesSeeded as Record<string, string>;
-const EN_CATS = en.categoriesSeeded as Record<string, string>;
+const CATS: Record<string, Record<string, string>> = {
+  he: he.categoriesSeeded,
+  en: en.categoriesSeeded,
+  ru: ru.categoriesSeeded,
+  fr: fr.categoriesSeeded,
+};
 
 export const POST = handle("ask", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as { question?: unknown } | null;
@@ -43,7 +49,7 @@ export const POST = handle("ask", async (request: Request) => {
   if (demoBlocked) return demoBlocked;
   const locale = await getLocale();
   const t = await getTranslations("ask");
-  const tCat = (name: string) => (locale === "he" ? HE_CATS : EN_CATS)[name] ?? name;
+  const tCat = (name: string) => CATS[locale]?.[name] ?? name;
   const money = (n: number) => shekels(n, locale);
   const db = requireV3Database();
   const todayIso = israelToday();
@@ -53,7 +59,7 @@ export const POST = handle("ask", async (request: Request) => {
   const catRows = await listPipCategories(db, String(ws));
   const categories: AskCategory[] = catRows.map((c) => ({
     id: c.id,
-    names: [c.name, HE_CATS[c.name] ?? c.name, EN_CATS[c.name] ?? c.name],
+    names: [c.name, ...Object.values(CATS).map((names) => names[c.name] ?? c.name)],
   }));
   const descriptions = await askDescriptions(db, String(ws));
   const parsed = parseQuestion(question, today, categories, descriptions, startDay);
@@ -65,7 +71,12 @@ export const POST = handle("ask", async (request: Request) => {
     amount: money(Math.abs(r.amount)),
   });
   const answer = (a: Omit<AskAnswer, "source">) =>
-    NextResponse.json({ source: "rules", ...a } satisfies AskAnswer);
+    NextResponse.json({
+      source: "rules",
+      ...a,
+      // Russian and French short months end in a dot of their own: "9 дек."
+      sentence: a.sentence.replace(/\.\.$/, "."),
+    } satisfies AskAnswer);
 
   switch (parsed.intent) {
     case "spent":
@@ -137,6 +148,8 @@ export const POST = handle("ask", async (request: Request) => {
         safeToSpend: number;
         bank: number | null;
         billsDue: number;
+        bankDebitsDue?: number;
+        reservedCash?: number;
         salaryExpected: number;
         until: string;
         daysLeft: number;
@@ -149,10 +162,16 @@ export const POST = handle("ask", async (request: Request) => {
         sentence:
           c.bank == null
             ? t("paydayNoBank", { date })
-            : t("payday", { total: money(c.safeToSpend), date, days: c.daysLeft }),
+            : t(c.safeToSpend < 0 ? "paydayShort" : "payday", {
+                total: money(Math.abs(c.safeToSpend)),
+                date,
+                days: c.daysLeft,
+              }),
         numbers: [
           ...(c.bank == null ? [] : [{ label: t("nBank"), value: money(c.bank) }]),
           { label: t("nBills"), value: money(c.billsDue) },
+          ...(c.bankDebitsDue ? [{ label: t("nDebits"), value: money(c.bankDebitsDue) }] : []),
+          ...(c.reservedCash ? [{ label: t("nReserved"), value: money(c.reservedCash) }] : []),
           { label: t("nSalary"), value: money(c.salaryExpected) },
         ],
         rows: [],

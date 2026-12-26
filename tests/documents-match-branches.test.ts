@@ -50,11 +50,16 @@ const seedExpense = async (input: {
 describe("matchReceipt guards", () => {
   it("rejects an unparseable receipt date without querying", async () => {
     expect(await match.matchReceipt(1, { ...receipt, date: "not-a-date" })).toBeNull();
+    expect(await match.matchReceipt(1, { ...receipt, date: "2026-02-30" })).toBeNull();
   });
 
   it("rejects a zero and a negative amount", async () => {
     expect(await match.matchReceipt(1, { ...receipt, amount: 0 })).toBeNull();
     expect(await match.matchReceipt(1, { ...receipt, amount: -5 })).toBeNull();
+    expect(await match.matchReceipt(1, { ...receipt, amount: true as unknown as number })).toBeNull();
+    expect(
+      await match.matchReceipt(1, { ...receipt, merchant: undefined as unknown as string }),
+    ).toBeNull();
   });
 
   it("returns null when no candidate rows exist", async () => {

@@ -59,6 +59,9 @@ describe("categorizeRow exact decisions", () => {
       exact(2, "file", 0.85, []),
     );
     expect(
+      categorizeRow(input({ requestedCategoryName: "  עמלות   בנק " }), { categories }),
+    ).toEqual(exact(3, "file", 0.85, []));
+    expect(
       categorizeRow(input({ description: "העברה", requestedCategoryName: "משכורת" }), {
         categories,
       }),

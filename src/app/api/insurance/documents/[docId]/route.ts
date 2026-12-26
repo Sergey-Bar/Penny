@@ -10,6 +10,7 @@ import {
   setInsuranceDocumentKind,
 } from "@/server/db/queries/insurance";
 import { parseClaimStatus, parseDocumentKind } from "@/server/lib/insurance-input";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,9 @@ export const GET = handle(
   async (request: Request, { params }: { params: Promise<{ docId: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { docId } = await params;
-    const doc = getInsuranceDocument(workspaceId, Number(docId));
+    const id = safePositiveInt(docId);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const doc = getInsuranceDocument(workspaceId, id);
     if (!doc) return NextResponse.json({ error: "not found" }, { status: 404 });
     const file = insuranceDocumentFile(workspaceId, doc);
     if (!file) return NextResponse.json({ error: "file is missing" }, { status: 404 });
@@ -43,6 +46,8 @@ export const PATCH = handle(
   async (request: Request, { params }: { params: Promise<{ docId: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { docId } = await params;
+    const id = safePositiveInt(docId);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const body = (await request.json().catch(() => null)) as {
       kind?: unknown;
       claimStatus?: unknown;
@@ -53,13 +58,13 @@ export const PATCH = handle(
     if (body.claimStatus !== undefined) {
       const status = parseClaimStatus(body.claimStatus);
       if (!status) return NextResponse.json({ error: "bad claim status" }, { status: 400 });
-      if (!setInsuranceDocumentClaimStatus(workspaceId, Number(docId), status))
+      if (!setInsuranceDocumentClaimStatus(workspaceId, id, status))
         return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     if (body.kind !== undefined) {
       const kind = parseDocumentKind(body.kind);
       if (!kind) return NextResponse.json({ error: "bad kind" }, { status: 400 });
-      if (!setInsuranceDocumentKind(workspaceId, Number(docId), kind))
+      if (!setInsuranceDocumentKind(workspaceId, id, kind))
         return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     return NextResponse.json({ success: true });
@@ -71,7 +76,9 @@ export const DELETE = handle(
   async (request: Request, { params }: { params: Promise<{ docId: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { docId } = await params;
-    return deleteInsuranceDocument(workspaceId, Number(docId))
+    const id = safePositiveInt(docId);
+    if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    return deleteInsuranceDocument(workspaceId, id)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
   },

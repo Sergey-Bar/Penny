@@ -1,6 +1,7 @@
 // Life stages: plain checklists plus links out to official / כל-זכות pages.
 // We never show benefit amounts or eligibility rules ourselves — the linked pages own that.
 
+import { isCalendarDate, addMonths, toLocalISODate } from "./dates";
 import { isGentle, type Household, type LifeEventType } from "./household";
 import type { FinancialPlan } from "./plan";
 
@@ -183,9 +184,35 @@ export const LIFE_STAGES: LifeStage[] = [
     links: [],
   },
   {
+    id: "single",
+    keyItem: "single-1",
+    title: { he: "חיים עצמאיים", en: "On your own" },
+    intro: {
+      he: "כשיש משכורת אחת, כמה הגנות קטנות עושות הבדל גדול.",
+      en: "With one income, a few small safeguards make a big difference.",
+    },
+    items: items("single", [
+      [
+        "לפתוח קרן חירום: אין בבית משכורת נוספת שתגבה",
+        "Open an emergency fund: there is no second income to lean on",
+      ],
+      [
+        "לבדוק שיש כיסוי לאובדן כושר עבודה, בפנסיה או בפוליסה",
+        "Check that you have disability cover, in the pension or a policy",
+      ],
+      ["לרשום מוטבים בפנסיה ובביטוחים", "Name beneficiaries on pension and insurance"],
+      [
+        "לבדוק אם אתם משלמים בפנסיה על כיסוי לשארים בלי צורך",
+        "Check whether your pension charges for survivors' cover you do not need",
+      ],
+      ["לבחור יעד אחד שהוא רק שלכם", "Pick one goal that is only yours"],
+    ]),
+    links: [SWIFTNESS, TAX_REFUND],
+  },
+  {
     id: "couple",
     keyItem: "couple-5",
-    title: { he: "זוגיות וחתונה", en: "Couple and wedding" },
+    title: { he: "זוגיות ונישואין", en: "Couple and marriage" },
     intro: {
       he: "שני אנשים, תמונה כלכלית אחת — בקצב שנוח לכם.",
       en: "Two people, one money picture — at your own pace.",
@@ -523,10 +550,11 @@ const PRIORITY = [
   "young",
   "firstJob",
   "home",
+  "kids",
   "couple",
   "movingIn",
-  "kids",
   "commonLaw",
+  "single",
   "estate",
 ];
 const RECENT_MONTHS = 24;
@@ -535,11 +563,14 @@ const RECENT_MONTHS = 24;
 export function relevantStages(h: Household, today = new Date()): string[] {
   const year = today.getFullYear();
   const ids = new Set<string>();
-  const cutoff = new Date(today);
-  cutoff.setMonth(cutoff.getMonth() - RECENT_MONTHS);
-  for (const e of h.events) if (!e.date || new Date(e.date) >= cutoff) ids.add(EVENT_STAGE[e.type]);
+  const cutoff = addMonths(toLocalISODate(today), -RECENT_MONTHS);
+  for (const e of h.events)
+    if (!e.date || (isCalendarDate(e.date) && e.date >= cutoff)) ids.add(EVENT_STAGE[e.type]);
   for (const m of h.members) {
     if (m.role === "parent") ids.add("parents");
+    if (m.role === "partner") ids.add("couple");
+    // A child without a birth year is still a child: setup asks how many, not how old.
+    if (m.role === "child" && m.birthYear == null) ids.add("kids");
     if (m.birthYear == null) continue;
     const age = year - m.birthYear;
     if (m.role === "child" && age <= 1) ids.add("birth");
@@ -553,6 +584,8 @@ export function relevantStages(h: Household, today = new Date()): string[] {
   if (h.incomeShape === "freelancer" || h.incomeShape === "mixed") ids.add("freelance");
   if (h.incomeShape === "pension") ids.add("retirement");
   if (h.relationshipStatus === "commonLaw") ids.add("commonLaw");
+  if (h.relationshipStatus === "married") ids.add("couple");
+  if (h.relationshipStatus === "single" || h.relationshipStatus === "divorced") ids.add("single");
   return PRIORITY.filter((id) => ids.has(id));
 }
 

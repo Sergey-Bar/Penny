@@ -1,3 +1,4 @@
+import { isISODate } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const toNumber = (raw: unknown): number =>
@@ -157,17 +158,22 @@ export interface TaxDividendInput {
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value));
-const positive = (raw: unknown): number | null => {
-  const number = Number(raw);
-  return Number.isFinite(number) && number > 0 ? number : null;
+const isDate = isISODate;
+const strictNumber = (raw: unknown): number | null => {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+  if (typeof raw === "string" && raw.trim() !== "") {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
 };
-const nonNegative = (raw: unknown): number | null => {
-  const number = Number(raw);
-  return Number.isFinite(number) && number >= 0 ? number : null;
+const positive = (value: unknown): number | null => {
+  const number = strictNumber(value);
+  return number != null && number > 0 ? number : null;
+};
+const nonNegative = (value: unknown): number | null => {
+  const number = strictNumber(value);
+  return number != null && number >= 0 ? number : null;
 };
 
 const MODES: BusinessMode[] = ["osek_patur", "osek_murshe", "company"];
@@ -578,8 +584,7 @@ const LOT_SELECT = `SELECT l.id::text AS id, l.asset_id::text AS "assetId", l.na
   l.cost_ils::text AS "costIls", l.fees_ils::text AS "feesIls",
   l.cpi_factor::text AS "cpiFactor", l.notes,
   COALESCE(SUM(s.quantity), 0)::text AS "soldQuantity"
-  FROM tax_lots l
-  LEFT JOIN tax_sales s ON s.lot_id = l.id AND s.workspace_id = l.workspace_id`;
+  FROM tax_lots l LEFT JOIN tax_sales s ON s.lot_id = l.id AND s.workspace_id = l.workspace_id`;
 
 async function listTaxLotsIn(tx: SqlClient, workspaceId: string): Promise<TaxLot[]> {
   const rows = await tx.all<LotRow>(

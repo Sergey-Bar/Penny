@@ -9,6 +9,7 @@ import { enqueueWorkspaceEnablement } from "@/server/jobs/schedule";
 import { initJobWorker } from "@/server/jobs/worker";
 
 import { errorResponse, handle, readJson } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { isDemoWorkspace } from "@/server/demo/workspace";
@@ -19,8 +20,8 @@ export const PATCH = handle(
     const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
     if (demoBlocked) return demoBlocked;
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
+    const numericId = positiveIdString(id);
+    if (numericId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
     if (isDemoWorkspace(numericId)) {
@@ -97,8 +98,8 @@ export const DELETE = handle(
     const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
     if (demoBlocked) return demoBlocked;
     const { id } = await params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
+    const numericId = positiveIdString(id);
+    if (numericId == null) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 

@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { createManualRecurring, ManualRecurringError } from "@/server/insights/manual-recurring";
@@ -8,9 +9,11 @@ type Ctx = { params: Promise<{ id: string }> };
 type Manual = ReturnType<typeof createManualRecurring>;
 
 async function run(request: Request, ctx: Ctx, fn: (m: Manual, id: number) => unknown) {
+  const id = positiveIdString((await ctx.params).id);
+  if (id == null) return NextResponse.json({ error: "Invalid series" }, { status: 400 });
   const m = createManualRecurring(getDb(), getWorkspaceIdFromRequest(request));
   try {
-    return NextResponse.json((await fn(m, Number((await ctx.params).id))) ?? { success: true });
+    return NextResponse.json((await fn(m, id)) ?? { success: true });
   } catch (e) {
     if (e instanceof ManualRecurringError)
       return NextResponse.json({ error: e.message }, { status: 400 });

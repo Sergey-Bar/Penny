@@ -103,7 +103,7 @@ export function CardMonthCard() {
 
   return (
     <CardShell label={t("title")}>
-      <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {cards.length > 1 && (
           <div className="sm:col-span-3">
             <Label htmlFor="card-month-account">{t("card")}</Label>

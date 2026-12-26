@@ -8,6 +8,7 @@ import { FigureHero } from "@/components/ui/figure-hero";
 import { useLocale, useTranslations } from "next-intl";
 import { Briefcase, Download } from "lucide-react";
 import { getBusinessReport } from "@/lib/api";
+import { businessCsvUrl } from "@/lib/api/v3-business";
 import { taxReserve } from "@/lib/business";
 import { formatNumber, shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
@@ -69,7 +70,7 @@ export function BusinessReportView() {
           />
         </label>
         <a
-          href={`/api/v3/business?${new URLSearchParams({ from, to, format: "csv" })}`}
+          href={businessCsvUrl(from, to)}
           download
           className="ms-auto inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
         >

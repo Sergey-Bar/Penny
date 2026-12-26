@@ -26,7 +26,7 @@ const releases = [
       asset("Penny-1.2.0-installer-linux-x64.tar.gz", 3),
       asset("Penny-Setup-1.2.0.exe", 50),
       asset("Penny-1.2.0-arm64.dmg", 40),
-      asset("Penny-1.2.0-server-win32-x64.zip", 20),
+      asset("Penny-1.2.0-server-win32-x64.tar.zst", 20),
       asset("update-manifest.json", 11),
       asset("latest.yml", 900),
     ],

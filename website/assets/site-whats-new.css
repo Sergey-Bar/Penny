@@ -1,11 +1,15 @@
 /* What's New: version list (sticky sidebar on desktop, horizontal strip on mobile) and one active release panel.
    Loaded after site.bundle.css and trust.css. Uses the site tokens, so light/dark and RTL/LTR need no overrides. */
-.wn-main { padding-block: clamp(28px, 4vw, 56px) 72px; }
-.wn-hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
-.wn-hero .lead { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
+.wn-body { padding-block: 0 72px; }
+.wn-hero { padding-bottom: clamp(20px, 3vw, 40px); }
+.wn-hero .wn-meta, .wn-hero .wn-hero-links { justify-content: center; }
+/* The latest version's number is the picture; the line above it carries the same number as text. */
+.wn-num { display: block; color: var(--brand-fg); font-size: clamp(110px, 28vw, 400px); font-weight: 600; line-height: .92; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+.wn-num small { display: block; margin-top: -0.1em; color: var(--ink); font-size: .22em; line-height: 1.2; letter-spacing: -0.04em; }
+.wn-art .ta-2 { top: -6%; right: 0; } .wn-art .ta-1 { top: 58%; left: -1%; }
 .wn-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; color: var(--ink-3); font-size: 0.9375rem; }
 .wn-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-.wn-hero-links { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 0.9375rem; }
+.wn-hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.9375rem; }
 .wn-hero-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--brand-fg); text-decoration: none; }
 .wn-hero-links a:hover,
 .wn-hero-links a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
@@ -20,9 +24,9 @@
 .wn-tab:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .wn-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .wn-tab[aria-selected="true"] { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
-.wn-tab-version { color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; }
+.wn-tab-version { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wn-tab time { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
-.wn-tab-latest { margin-inline-start: auto; padding: 1px 7px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 700; }
+.wn-tab-latest { margin-inline-start: auto; padding: 1px 7px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 600; }
 
 .wn-panels { min-width: 0; }
 .wn-release { padding: clamp(20px, 3vw, 34px); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); scroll-margin-top: calc(var(--nav-h) + 20px); }
@@ -34,10 +38,9 @@
 .wn-release h2:focus { outline: none; }
 .wn-release h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
 .wn-release-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
-.wn-latest-badge { padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 700; }
 .wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
 .wn-highlights-title,
-.wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+.wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
 .wn-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .wn-highlights li { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .wn-fixes { margin: 0; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
@@ -72,3 +75,20 @@ html:not(.js) .wn-layout { grid-template-columns: minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) {
   .wn-tab { transition: none; }
 }
+
+/* Colour fields, no outlines. */
+.wn-layout { margin-top: 0; }
+.wn-release { padding: clamp(24px, 4.5vw, 64px); border: 0; border-radius: var(--r-panel); box-shadow: none; }
+.wn-release h2 { font-size: clamp(38px, 5vw, 72px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; }
+.wn-release-date { font-size: 15px; }
+.wn-summary { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -0.01em; }
+.wn-highlights li { padding: 20px; border: 0; border-radius: 20px; background: var(--sky); font-size: 16px; }
+.wn-note { padding: 20px; border: 0; border-radius: 20px; }
+.wn-tab { padding: 10px 16px; border: 0; border-radius: var(--r-pill); font-size: 15px; }
+.wn-tab[aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.wn-tab[aria-selected="true"] :is(.wn-tab-version, time) { color: inherit; }
+.wn-about { gap: 16px; margin-top: 16px; padding-top: 0; border-top: 0; }
+.wn-about > div { padding: clamp(24px, 3.5vw, 48px); border-radius: var(--r-panel); background: var(--sky); }
+.wn-about h2 { margin-bottom: 12px; font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; }
+.wn-about p { font-size: 16px; }
+:root.a11y-hc :is(.wn-release, .wn-highlights li, .wn-about > div) { border: 2px solid var(--ink); }

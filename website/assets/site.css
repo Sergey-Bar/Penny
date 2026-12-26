@@ -1,5 +1,5 @@
 /* The site's shared design layer: every subpage (he and en) loads this one file. It is the premium homepage's system
-   (poc-home.css: tokens, type, top bar, menus, footer, buttons, arrow links) plus page-type layouts for feature pages,
+   (tokens, type, top bar, menus, footer, buttons, arrow links) plus page-type layouts for feature pages,
    guides, comparisons, hubs, help, FAQ, install and the legal pages.
    The pre-premium styles.css still styles the page-specific components (offers, chat, tables); scripts/site/build-pages.mjs bundles it into the
    `legacy` layer of assets/site.bundle.css (the file pages link), so anything here wins over it without a specificity fight, and its colours resolve to the new tokens. */
@@ -14,33 +14,41 @@
 /* ---------- tokens ---------- */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f7f6f3, #0c0b0e);
-  --surface: light-dark(#ffffff, #16151a);
-  --ink: light-dark(#0e0d12, #f3f2f5);
-  --ink-2: light-dark(#57555f, #b4b1bc);
-  --ink-3: light-dark(#6b6974, #908d99);
-  --line: light-dark(rgb(14 13 18 / 10%), rgb(255 255 255 / 10%));
+  --canvas: light-dark(#f4f6f9, #13171c);
+  --surface: light-dark(#ffffff, #1c2128);
+  --ink: light-dark(#191c1f, #eef1f6);
+  --ink-2: light-dark(#3f4650, #bac2ce);
+  --ink-3: light-dark(#555865, #a3abb8);
+  --line: light-dark(#e3e8f0, #2c323b);
   /* Dark brand stays a saturated blue under white text (5.1:1). On dark ground, brand-coloured text and icons use
      --brand-fg, a lighter tint of the same blue: no one blue passes 4.5:1 against both white and the dark canvas. */
-  --brand: light-dark(#1440e6, #3a60f0);
-  --brand-press: light-dark(#0f33bd, #2c52e0);
+  --brand: light-dark(#3562bd, #4a6fc0);
+  --brand-press: light-dark(#2a4f9b, #3f62ae);
   --brand-ink: #ffffff;
-  --brand-fg: light-dark(#1440e6, #8ea8ff);
-  --brand-soft: light-dark(#e7ecff, rgb(127 160 255 / 14%));
+  --brand-fg: light-dark(#3562bd, #9db9ee);
+  --brand-soft: light-dark(#e4ecf8, #263248);
   --ok: light-dark(#12703c, #5fd08f);
   /* Warm gold for the star on hover: 3.5:1 on the light pill, 9:1 on the dark one (a graphic needs 3:1). */
-  --gold: light-dark(#b7791f, #f2c14e);
+  --gold: light-dark(#a97a24, #d8a650);
   --warn: light-dark(#9a4d00, #f0a95a);
-  --alert: light-dark(#b3261e, #ff8a80);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --r-card: 24px;
+  --alert: light-dark(#9c4431, #f0a48f);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-card: 28px;
   --r-pill: 999px;
   /* One elevation recipe: a hairline ring drawn by the shadow (no border), plus an offset soft shadow. */
-  --shadow-1: 0 0 0 1px var(--line), 0 1px 2px light-dark(rgb(14 13 18 / 6%), rgb(0 0 0 / 40%));
-  --shadow-2: 0 0 0 1px var(--line), 0 2px 4px light-dark(rgb(14 13 18 / 5%), rgb(0 0 0 / 30%)), 0 24px 48px -20px light-dark(rgb(20 40 120 / 30%), rgb(0 0 0 / 70%));
+  --shadow-1: 0 0 0 1px var(--line);
+  --shadow-2: 0 0 0 1px var(--line), 0 30px 60px -32px light-dark(rgb(60 84 130 / 45%), rgb(0 0 0 / 70%));
+  /* Colour fields, as on the homepage: a section is a tint, never an outline. */
+  --mist: light-dark(#e2e9f4, #10151d);
+  --sky: light-dark(#e4ecf8, #1a2230);
+  --sand: light-dark(#f6f1e8, #24232a);
+  --night: linear-gradient(200deg, light-dark(#191c1f, #1a1f27) 30%, light-dark(#2c3950, #2b3a56));
+  --dusk: linear-gradient(light-dark(#4f6a9c, #33496f), light-dark(#3c5587, #243653));
+  --r-panel: clamp(28px, 3vw, 44px);
   --wrap: min(1200px, 100% - 48px);
   --nav-h: 64px;
 }
+:root.a11y-hc { --mist: var(--canvas); --sky: var(--canvas); --sand: var(--canvas); --night: #000; --dusk: #000; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
@@ -49,7 +57,7 @@
   --paper: var(--canvas);
   --raised: var(--surface);
   --ink-strong: var(--ink);
-  --line-strong: light-dark(#8a8893, #6e6b78);
+  --line-strong: light-dark(#838b98, #6d7684);
   --accent: var(--brand);
   --accent-hover: var(--brand-press);
   --accent-press: var(--brand-press);
@@ -63,7 +71,7 @@
   --font: "Rubik", system-ui, sans-serif;
   --radius-l: var(--r-card);
   --radius-m: 20px;
-  --lift: 0 1px 2px light-dark(rgb(14 13 18 / 6%), rgb(0 0 0 / 40%));
+  --lift: 0 1px 2px light-dark(rgb(25 28 31 / 6%), rgb(0 0 0 / 40%));
 }
 
 @layer base {
@@ -77,7 +85,7 @@ html {
   font-variant-numeric: tabular-nums;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 16px);
-  scrollbar-color: light-dark(#c9c7cf, #3a3842) var(--canvas);
+  scrollbar-color: light-dark(#c5cddb, #3a424e) var(--canvas);
   caret-color: var(--brand);
   -webkit-text-size-adjust: 100%;
 }
@@ -106,8 +114,8 @@ p, li { text-wrap: pretty; }
 
 /* Type scale. :where() keeps it low-specificity so chrome and components can size their own headings. */
 :where(h1, h2, h3, h4) { margin: 0 0 0.5em; color: var(--ink); text-wrap: balance; }
-:where(h1) { font-size: clamp(44px, 6.4vw, 88px); font-weight: 700; line-height: 0.98; letter-spacing: -0.04em; }
-:where(h2) { font-size: clamp(34px, 4vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; }
+:where(h1) { font-size: clamp(44px, 6.4vw, 88px); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
+:where(h2) { font-size: clamp(34px, 4vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
 :where(h3) { font-size: clamp(19px, 1.6vw, 22px); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
 :where(h4) { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 }
@@ -122,13 +130,13 @@ p, li { text-wrap: pretty; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding-inline: 22px; border: 0; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease); }
 .btn:active { transform: scale(0.97); }
 .btn svg { width: 20px; height: 20px; }
-.btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--brand) 60%, transparent); }
+.btn-primary { background: var(--ink); color: var(--canvas); }
 .btn-ghost { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 .btn-lg { min-height: 56px; padding-inline: 30px; font-size: 17px; }
 @media (max-width: 380px) { .btn { max-width: 100%; height: auto; min-height: 44px; padding-block: 10px; text-align: center; white-space: normal; } }
 @media (hover: hover) {
-  .btn-primary:hover { background: var(--brand-press); }
-  .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--canvas)); }
+  .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(25 28 31 / 6%); }
 }
 
 /* ---------- arrow links ----------
@@ -141,7 +149,7 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .more > span { padding-bottom: 2px; background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px; transition: background-size 320ms var(--ease); }
 @media (hover: hover) {
   .more:hover > span { background-size: 100% 1px; }
-  :is(.more, .coverage-methods a):hover svg.arw { translate: -2px 0; }
+  .more:hover svg.arw { translate: -2px 0; }
 }
 .more:focus-visible > span { background-size: 100% 1px; }
 @media (prefers-reduced-motion: reduce) { .more > span, svg.arw { transition: none; } }
@@ -158,7 +166,7 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
 :is(.foot-cols, .foot-compare) h2, .foot-col > summary { margin: 0 0 12px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
 .foot-cols ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .foot-cols a { display: inline-flex; align-items: center; min-height: 34px; }
-/* Columns are accordions only on a phone (poc-home.js folds them there); wider, the heading is just a heading. */
+/* Columns are accordions only on a phone (site-chrome.js folds them there); wider, the heading is just a heading. */
 .foot-col > summary { display: flex; align-items: center; justify-content: space-between; }
 @media (min-width: 641px) { .foot-col > summary { pointer-events: none; } }
 /* The comparisons: one compact row of links. */
@@ -194,7 +202,7 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
 .nav { padding: 0; }
 .nav-bar { padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 .brand { margin: 0; }
-.nav-links a, .mega > summary, .mega-mini .mega-pop a { border: 0; }
+.nav-links a, .mega > summary { border: 0; }
 .mega-pop { border: 0; }
 .mega-pop strong:not(:first-child) { margin-top: 0; }
 .pref-menu > summary { min-height: 0; border: 0; background: transparent; font-size: inherit; gap: 0; }
@@ -213,13 +221,14 @@ main > section, footer { content-visibility: visible; }
 :lang(ru) .pref-pop .theme button[data-set="system"]::after { content: "Системная"; }
 :lang(ru) .pref-pop .theme button[data-set="light"]::after { content: "Светлая"; }
 :lang(ru) .pref-pop .theme button[data-set="dark"]::after { content: "Тёмная"; }
-@media (hover: hover) { [dir="ltr"] :is(.more, .coverage-methods a):hover svg.arw { translate: 2px 0; } }
+@media (hover: hover) { [dir="ltr"] .more:hover svg.arw { translate: 2px 0; } }
 
 /* ---------- page type: shared page head (feature, guide, hub, comparison, help, FAQ, install, offers) ---------- */
 main { display: block; overflow-x: clip; }
-.page-head { position: relative; isolation: isolate; padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4.5vw, 64px); }
-.page-head::before { inset: 0 0 auto; height: 520px; background: radial-gradient(52% 78% at 50% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 72%); }
-.page-head h1 { max-inline-size: 20ch; margin: 0 0 20px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; } /* as the homepage H1 */
+.page-head { position: relative; isolation: isolate; overflow: clip; margin-top: calc(-1 * var(--nav-h)); padding-block: calc(var(--nav-h) + clamp(44px, 6vw, 96px)) clamp(40px, 5vw, 80px); background: linear-gradient(var(--mist) 20%, var(--canvas)); } /* the field runs behind the clear top bar */
+.page-head::before { content: none; }
+.page-head h1 { max-inline-size: 18ch; margin: 0 0 20px; font-size: clamp(42px, 5.8vw, 84px); font-weight: 600; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.page-head h1:lang(ru) { font-size: clamp(34px, 4.8vw, 66px); hyphens: auto; }
 .page-head .lead { max-inline-size: 40rem; margin: 0 0 28px; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
 .page-head .lead:last-child { margin-bottom: 0; }
 .page-head .cta { gap: 12px; }
@@ -230,10 +239,10 @@ main { display: block; overflow-x: clip; }
 
 /* Bands: paper and surface alternate, divided by hairlines. */
 section, .step { padding-block: clamp(56px, 7vw, 104px); }
-.tint { border-block: 1px solid var(--line); background: var(--surface); }
+.tint { background: var(--sky); }
 .wrap { width: var(--wrap); }
 .head { max-width: 46rem; margin-bottom: clamp(28px, 4vw, 48px); }
-.head h2, .spread h2, .narrow h2, #know h2, #faq h2 { margin: 0 0 14px; font-size: clamp(28px, 3.2vw, 40px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+.head h2, .spread h2, .narrow h2, #know h2, #faq h2 { margin: 0 0 14px; font-size: clamp(32px, 4vw, 56px); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
 .head p, .spread .copy > p, .narrow .copy > p { max-inline-size: min(68ch, 36em); color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
 .narrow > * { max-width: 68ch; }
 .spread { gap: clamp(32px, 5vw, 72px); }
@@ -250,12 +259,11 @@ section, .step { padding-block: clamp(56px, 7vw, 104px); }
 
 /* Product screenshots: a framed window, lifted, swapping to the dark twin with the theme (assets/site-chrome.js). */
 .shot { border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-2); transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
-@media (hover: hover) { a.shot:hover { translate: 0 -2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent), 0 24px 48px -20px light-dark(rgb(20 40 120 / 34%), rgb(0 0 0 / 70%)); } }
+@media (hover: hover) { a.shot:hover { translate: 0 -2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent), 0 24px 48px -20px light-dark(rgb(60 84 130 / 45%), rgb(0 0 0 / 70%)); } }
 
 /* ---------- cards: feature grids, hubs, help, related ---------- */
 .feat-grid { gap: 16px; }
-.feat { position: relative; padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
-.tint .feat { background: var(--canvas); }
+.feat { position: relative; padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
 a.feat { display: block; color: var(--ink); text-decoration: none; }
 @media (hover: hover) { a.feat:hover { translate: 0 -2px; box-shadow: var(--shadow-2); } a.feat:hover :is(h2, h3) { color: var(--brand-fg); } }
 /* The icon sits beside its heading, not in a tile above it: one row of icon and title, the text under both. */
@@ -285,52 +293,19 @@ a.feat { display: block; color: var(--ink); text-decoration: none; }
 .faq summary::after { position: absolute; inset-inline-end: 8px; top: 50%; width: 8px; height: 8px; border-width: 0 1.5px 1.5px 0; border-style: solid; border-color: var(--ink-2); translate: 0 -70%; transform: none; rotate: 45deg; transition: rotate 240ms var(--ease), translate 240ms var(--ease); }
 .faq details[open] summary::after { transform: none; rotate: 225deg; translate: 0 -20%; }
 @media (hover: hover) { .faq summary:hover { color: var(--brand-fg); } }
-.faq details p { max-width: 68ch; margin: 0 0 22px; color: var(--ink-2); line-height: 1.65; }
 .faq-topics { gap: 8px; width: var(--wrap); }
 .faq-topics a { min-height: 40px; padding-inline: 16px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 15px; font-weight: 500; }
 .faq-topics a:hover { border: 0; color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); }
-.faq-topic { padding-block: clamp(28px, 4vw, 48px); border-top: 1px solid var(--line); }
-.faq-topic-title h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
-.faq-topic-title span { display: inline-grid; place-items: center; min-width: 36px; height: 24px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 13px; font-weight: 600; }
-@media (max-width: 760px) { .faq-topic-wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.faq details p { max-width: 68ch; margin: 0 0 22px; color: var(--ink-2); line-height: 1.65; }
 
-/* ---------- comparisons: refined tables, a sticky head row, a scroll hint on phones ---------- */
-.compare { border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.compare table { font-size: 15px; }
-.compare th, .compare td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
-.compare thead th { background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; box-shadow: 0 1px 0 var(--line); }
-.compare tbody th { color: var(--ink); font-weight: 600; }
-.compare td:nth-child(2), .compare thead th:nth-child(2) { background: color-mix(in srgb, var(--brand) 6%, var(--surface)); }
-.compare thead th:nth-child(2) { color: var(--brand-fg); }
-.compare tbody tr:last-child :is(th, td) { border-bottom: 0; }
-.compare tbody tr:hover :is(td, th) { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
-.compare tr.group th { background: var(--canvas); color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
-.compare .y { color: var(--brand-fg); }
 /* Text measure for the comparison hub's summary and the guide cards. */
 .compare-summary-intro p, .gx-card > p { max-inline-size: min(68ch, 36em); }
-/* The features hub's detail card sits inside the map's panel: a flat block there, not a card in a card. */
-.hub-card { border: 0; background: none; padding-inline: 4px; }
-.compare .n { color: var(--alert); }
-.compare:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.compare.vs table { min-width: 560px; }
-@media (max-width: 720px) { .table-scroll-hint { display: block; color: var(--ink-3); font-size: 14px; } .compare th, .compare td { padding: 12px 14px; } }
-.choose > div { padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.tint .choose > div { background: var(--canvas); }
-.choose :is(h2, h3) { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
-@media (max-width: 720px) { .choose { grid-template-columns: minmax(0, 1fr); } }
 .note { max-inline-size: min(68ch, 40em); color: var(--ink-3); font-size: 14px; }
 .more-links { gap: 6px 20px; color: var(--ink-3); font-size: 15px; }
 .more-links a { color: var(--brand-fg); font-weight: 500; text-decoration: none; }
 .more-links a:hover { text-decoration: underline; }
 
-/* ---------- install: tabs, panels, steps, commands ---------- */
-.tabs { border: 0; background: var(--surface); box-shadow: var(--shadow-1); }
-.tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--canvas); }
-.install .panel { padding: clamp(24px, 3.5vw, 40px); border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-1); }
-.install .panel h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
-.install .panel h4 { margin: 28px 0 6px; font-size: 16px; font-weight: 600; }
-.install ol { gap: 12px; line-height: 1.6; }
-@media (max-width: 760px) { .install { grid-template-columns: minmax(0, 1fr); } .install .tabs { flex-direction: row; flex-wrap: wrap; border-radius: 20px; } }
+/* ---------- commands ---------- */
 pre, .code { border-radius: 16px; font-size: 14px; line-height: 1.65; overflow-x: auto; }
 .cmd { position: relative; }
 .copy-btn { border-radius: var(--r-pill); }
@@ -340,17 +315,10 @@ pre, .code { border-radius: 16px; font-size: 14px; line-height: 1.65; overflow-x
 main:has(.crumbs a[href="guides.html"]) .spread .copy > p, main:has(.crumbs a[href="guides.html"]) .narrow > * { max-width: 68ch; }
 main:has(.crumbs a[href="guides.html"]) .step:not(.step-cards) h2 { font-size: clamp(28px, 3.2vw, 40px); }
 
-/* ---------- legal pages: comfortable reading ---------- */
-.legal { max-width: min(68ch, 38em); padding-block: clamp(40px, 6vw, 88px); line-height: 1.7; }
-.legal h1 { margin: 0 0 12px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; } /* the page-head H1 */
-.legal h1 + p { color: var(--ink-3); font-size: 15px; }
-.legal h2 { margin: 44px 0 10px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
-.legal p, .legal li { color: var(--ink-2); }
-.legal a { color: var(--brand-fg); }
-
 /* Phones: nothing may scroll sideways. */
 @media (max-width: 640px) {
-  :is(.page-head, .legal) h1 { font-size: clamp(34px, 9.5vw, 44px); }
+  .page-head h1 { font-size: clamp(34px, 9.5vw, 44px); }
+  .page-head h1:lang(ru) { font-size: clamp(27px, 7.9vw, 38px); }
   .cta .btn { flex: 1 1 auto; }
 }
 
@@ -360,7 +328,7 @@ main:has(.crumbs a[href="guides.html"]) .step:not(.step-cards) h2 { font-size: c
 /* Scrolling tables hold their own visually hidden labels: unpositioned, those would stretch the page sideways. */
 :is(.compare, .runs, td) { position: relative; }
 
-/* ---------- the download sheet (from poc-home.css; site.js opens it and puts this machine first) ---------- */
+/* ---------- the download sheet (site.js opens it and puts this machine first) ---------- */
 /* ---------- dialogs ---------- */
 dialog { max-width: calc(100% - 24px); max-height: min(86dvh, 900px); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); overscroll-behavior: contain; }
 dialog::backdrop { background: rgb(10 9 13 / 44%); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
@@ -368,12 +336,12 @@ dialog[open] { animation: dialog-in 320ms var(--ease); }
 dialog[open]::backdrop { animation: fade-in 320ms var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
-dialog :where(h2) { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+dialog :where(h2) { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
 dialog form { margin: 0; }
 .tests-close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0 0 2px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 24px; font-weight: 400; line-height: 1; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 @media (hover: hover) { .tests-close:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink); } }
 
-/* Download: an install sheet. site.js puts this machine's rows first and names its system (data-os); poc-home.js turns
+/* Download: an install sheet. site.js puts this machine's rows first and names its system (data-os), and turns
    the first into the large card (version, arch, size once GitHub answers) and the rest into a quiet list under a label.
    With no system detected (phones, tablets) every row is the quiet kind. The title takes focus on open (autofocus,
    tabindex -1), so no ring lands on the close button; Tab reaches it next. */
@@ -408,7 +376,7 @@ dialog form { margin: 0; }
 .download-option.is-recommended :is(.download-ext, .download-go, small) { display: none; }
 .download-rec { color: var(--brand-fg); font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
 .download-meta { justify-self: start; color: var(--ink-3); font: 500 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
-.download-cta { grid-area: cta; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+.download-cta { grid-area: cta; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 16px; font-weight: 600; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
 .download-option.is-recommended:active .download-cta { transform: scale(0.985); }
 .download-others { margin: 10px 12px 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .download-option:not(.is-recommended) { position: relative; }
@@ -418,7 +386,7 @@ dialog form { margin: 0; }
   .download-option:not(.is-recommended):hover::before, .download-option:not(.is-recommended):hover + .download-option::before { opacity: 0; }
   .download-option:hover .download-go { color: var(--brand-fg); translate: 0 2px; }
   .download-option[data-os="linux"]:hover .download-go { translate: -2px 0; }
-  .download-option.is-recommended:hover .download-cta { background: var(--brand-press); }
+  .download-option.is-recommended:hover .download-cta { background: color-mix(in srgb, var(--ink) 86%, var(--canvas)); }
   .download-close:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
 }
 /* The foot is three quiet links in one line: the guide, the checksums, every release. */
@@ -443,7 +411,7 @@ dialog form { margin: 0; }
 .cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { padding: clamp(22px, 2.4vw, 32px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.tint .card { background: var(--canvas); }
+.tint .card { background: var(--surface); box-shadow: none; }
 .card:has(> .glyph) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-content: start; align-items: center; }
 .card:has(> .glyph) > :not(.glyph, h2) { grid-column: 1 / -1; }
 .card .glyph { display: grid; place-items: center; width: 24px; height: 24px; color: var(--brand-fg); }
@@ -462,7 +430,7 @@ dialog form { margin: 0; }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) > * { grid-column: span 2; }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) > :is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :first-child:nth-last-child(4), :first-child:nth-last-child(4) ~ *) { grid-column: span 3; }
-  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :nth-child(3n+1):last-child:not(:first-child) { grid-column: 3 / span 2; }
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :nth-child(3n+1):last-child:not(:first-child, :nth-child(4)) { grid-column: 3 / span 2; }
 }
 @media (min-width: 641px) and (max-width: 960px) { :is(.feat-grid, .cards-3) > :nth-child(odd):last-child { grid-column: 1 / -1; } }
 /* Hairline lists: an odd last item takes the full row, four runs read as 2 + 2. */
@@ -470,14 +438,45 @@ dialog form { margin: 0; }
 @media (min-width: 901px) { .runs:has(> :first-child:nth-last-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- the end of a page: one call to action (feature pages and hub, guides hub, help, FAQ) ---------- */
-.end-band { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
-.end-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(28px, 4vw, 48px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.end-band { padding-block: clamp(32px, 4vw, 56px) clamp(56px, 7vw, 104px); }
+/* The close, as on the homepage: one blue field, the words large, a white button, a coin at the edge. */
+.end-cta { position: relative; isolation: isolate; overflow: clip; display: grid; justify-items: center; gap: clamp(24px, 3vw, 36px); padding: clamp(56px, 8vw, 120px) clamp(24px, 5vw, 72px); border-radius: var(--r-panel); background: var(--dusk); color: #fff; text-align: center; }
+.end-cta::before, .end-cta::after { content: ""; position: absolute; z-index: -1; aspect-ratio: 1; background: center / contain no-repeat; }
+.end-cta::before { inset: auto auto -9% -3%; width: clamp(110px, 17vw, 230px); background-image: url("hero/coin-gold.webp"); }
+.end-cta::after { inset: -7% -2% auto auto; width: clamp(84px, 13vw, 176px); background-image: url("hero/coin-tilt.webp"); }
 .end-cta:not(:first-child) { margin-top: clamp(40px, 5vw, 64px); }
-.tint .end-cta { background: var(--canvas); }
-.end-cta > div:first-child { flex: 1 1 22rem; }
-.end-cta h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.end-cta p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
-.end-cta .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.end-cta h2 { max-inline-size: 16ch; margin: 0 auto 16px; color: #fff; font-size: clamp(34px, 5.4vw, 76px); font-weight: 600; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.end-cta p { max-width: 46ch; margin: 0 auto; color: #fff; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
+.end-cta .btn-primary { background: #fff; color: #191c1f; }
+.end-cta .btn-ghost { background: rgb(255 255 255 / 16%); color: #fff; box-shadow: none; }
+@media (hover: hover) { .end-cta .btn-primary:hover { background: #e6ecf6; color: #191c1f; } .end-cta .btn-ghost:hover { background: rgb(255 255 255 / 26%); color: #fff; } }
+:root.a11y-hc .end-cta { border: 2px solid #fff; }
+:root.a11y-hc .end-cta :is(h2, p, .btn-ghost) { color: #fff !important; }
+:root.a11y-hc .end-cta .btn-primary { background: #fff !important; color: #000 !important; }
+.end-cta .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- the top-menu pages: a centred head with the homepage's vault or its coins ---------- */
+.tab-hero .wrap { display: grid; justify-items: center; text-align: center; }
+.tab-hero h1 { max-inline-size: 15ch; font-size: clamp(46px, 7.6vw, 112px); }
+.tab-hero h1:lang(ru) { max-inline-size: 22ch; font-size: clamp(32px, 5.4vw, 80px); }
+.tab-hero .lead { max-inline-size: 36rem; font-size: clamp(18px, 1.6vw, 22px); }
+.tab-art { position: relative; width: min(1000px, 100%); margin-top: clamp(16px, 2vw, 32px); }
+.tab-art img { display: block; height: auto; }
+.ta-vault { width: min(480px, 72%); margin-inline: auto; mask-image: linear-gradient(#000 62%, transparent 96%); }
+.ta-coin { position: absolute; }
+.ta-1 { left: 4%; top: 30%; width: clamp(60px, 11vw, 128px); }
+.ta-2 { right: 5%; top: 4%; width: clamp(52px, 9.5vw, 112px); }
+.ta-3 { right: 12%; top: 56%; width: clamp(34px, 6vw, 70px); }
+@media (prefers-reduced-motion: no-preference) {
+  .tab-hero :is(h1, .lead), .ta-vault { animation: tab-rise 800ms var(--ease) both; }
+  .tab-hero .lead { animation-delay: 70ms; }
+  .ta-vault { animation-delay: 120ms; }
+  .ta-coin { animation: tab-float 7s ease-in-out infinite alternate; }
+  .ta-2 { animation-duration: 9s; animation-delay: -3s; }
+  .ta-3 { animation-duration: 8s; animation-delay: -5s; }
+}
+@keyframes tab-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes tab-float { from { transform: translateY(-9px) rotate(-5deg); } to { transform: translateY(9px) rotate(6deg); } }
 @media (max-width: 640px) { .end-cta .cta, .end-cta .btn { width: 100%; } }
 
 /* What the legacy layer would still add to the sheet. */
@@ -490,40 +489,3 @@ dialog form { margin: 0; }
 .download-option:hover { transform: none; }
 .download-icon { background: none; }
 .download-foot span { margin-inline-start: 0; }
-
-/* ---- FAQ: help cards on the side, questions in cards (build-pages.mjs) ---- */
-.fq { padding-block: clamp(40px, 6vw, 88px); }
-.fq-grid { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
-.fq-side { position: sticky; inset-block-start: 96px; }
-.fq-side h1 { margin: 0 0 14px; font-size: clamp(34px, 4vw, 56px); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; }
-.fq-side .lead { margin: 0 0 26px; color: var(--ink-2); }
-.fq-help { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.fq-help-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
-.fq-help-card strong { display: block; font-size: 16px; }
-.fq-help-card small { display: block; color: var(--ink-2); font-size: 14px; }
-.fq-help-ico { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-fg); }
-.fq-help-ico svg { inline-size: 20px; block-size: 20px; }
-@media (hover: hover) { .fq-help-card:hover { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); } }
-.fq-search { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-2); }
-.fq-search:focus-within { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); }
-.fq-search svg { inline-size: 20px; block-size: 20px; flex: none; }
-.fq-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
-.fq-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
-.fq-topics a { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14px; text-decoration: none; }
-.fq-topics a:hover { color: var(--ink); }
-.fq-group { padding-block-start: 28px; scroll-margin-block-start: 96px; }
-.fq-group h2 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
-.fq-list { padding-inline: clamp(16px, 2.4vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
-.fq-item + .fq-item { border-top: 1px solid var(--line); }
-.fq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-size: 17px; font-weight: 600; line-height: 1.4; }
-.fq-item summary::-webkit-details-marker { display: none; }
-.fq-pm { position: relative; flex: none; inline-size: 30px; block-size: 30px; border: 1px solid var(--line); border-radius: 50%; transition: background 160ms var(--ease), rotate 200ms var(--ease); }
-.fq-pm::before, .fq-pm::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 11px; block-size: 1.6px; border-radius: 2px; background: currentColor; translate: -50% -50%; }
-.fq-pm::after { rotate: 90deg; }
-.fq-item[open] .fq-pm { rotate: 45deg; background: var(--brand-soft); color: var(--brand-fg); border-color: transparent; }
-@media (hover: hover) { .fq-item summary:hover .fq-pm { background: var(--brand-soft); } }
-.fq-item p { max-width: 68ch; margin: 0 0 20px; color: var(--ink-2); line-height: 1.7; }
-.fq-empty { margin: 24px 0 0; color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) { .fq-pm { transition: none; } }
-@media (max-width: 860px) { .fq-grid { grid-template-columns: minmax(0, 1fr); } .fq-side { position: static; } }
-

@@ -9,7 +9,9 @@ export default async function PlanningPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("description")} />
-      <ScenarioPlanner />
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+        <ScenarioPlanner />
+      </div>
     </AppShell>
   );
 }

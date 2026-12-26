@@ -20,6 +20,15 @@ describe("parseCsv", () => {
       ["1", "2"],
     ]);
   });
+
+  it("keeps an unquoted quote literal instead of swallowing following rows", () => {
+    expect(parseCsv('desc,amount\n2" pipe,30\nnext,40')).toEqual([
+      ["desc", "amount"],
+      ['2" pipe', "30"],
+      ["next", "40"],
+    ]);
+    expect(parseCsv('a, "b,c" ,d')).toEqual([["a", "b,c", "d"]]);
+  });
 });
 
 describe("parseAmount", () => {

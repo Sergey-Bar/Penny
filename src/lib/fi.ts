@@ -39,20 +39,29 @@ export function fiBridge(i: {
   withdrawalRate: number;
   realReturn: number;
 }) {
-  const gapYears = Math.max(0, i.pensionAge - i.fiAge);
-  const after = fiNumber(Math.max(0, i.monthlySpend - i.monthlyPension) * 12, i.withdrawalRate);
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const gapYears = Math.max(0, finite(i.pensionAge) - finite(i.fiAge));
+  const monthlySpend = Math.max(0, finite(i.monthlySpend));
+  const monthlyPension = Math.max(0, finite(i.monthlyPension));
+  const after = fiNumber(Math.max(0, monthlySpend - monthlyPension) * 12, finite(i.withdrawalRate));
   // Spend through the gap, then have `after` left at pension age; both discounted back to fiAge.
-  const r = Math.pow(1 + i.realReturn, 1 / 12) - 1;
+  const r = Math.pow(1 + Math.max(-0.99, finite(i.realReturn)), 1 / 12) - 1;
   const n = Math.round(gapYears * 12);
-  const bridge = r === 0 ? i.monthlySpend * n : (i.monthlySpend * (1 - (1 + r) ** -n)) / r;
+  const bridge = r === 0 ? monthlySpend * n : (monthlySpend * (1 - (1 + r) ** -n)) / r;
   const total = bridge + after / (1 + r) ** n;
   return { gapYears, bridge, after, total };
 }
 
 /** "Can I stop saving now": does today's balance grow, with no more deposits, to `target` in `years`? */
 export function coastCheck(current: number, annualReturn: number, years: number, target: number) {
-  const f = (1 + annualReturn) ** Math.max(0, years);
-  return { atTarget: current * f, coastNumber: target / f, canStop: current * f >= target };
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const f = (1 + Math.max(-1, finite(annualReturn))) ** Math.max(0, finite(years));
+  const atTarget = finite(current) * f;
+  return {
+    atTarget,
+    coastNumber: f === 0 ? Infinity : finite(target) / f,
+    canStop: atTarget >= finite(target),
+  };
 }
 
 /** Years to FI at each savings rate, for a given income, current savings, return and withdrawal rate. */

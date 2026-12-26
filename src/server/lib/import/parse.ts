@@ -4,6 +4,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import { ApiError } from "@/server/lib/api-error";
 import { getImportAccount } from "@penny/db";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { requireV3Database } from "@/server/v3/db";
 import {
   detectBalance,
@@ -61,7 +62,11 @@ const mergeMapping = (
   if (!override) return base;
   const out = { ...base };
   for (const key of Object.keys(out) as (keyof ImportMapping)[]) {
-    if (override[key] !== undefined) out[key] = override[key] ?? null;
+    const value = override[key];
+    if (value === undefined) continue;
+    if (value === null) out[key] = null;
+    else if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0)
+      out[key] = value;
   }
   return out;
 };
@@ -96,9 +101,14 @@ export async function parseImportBytes(
   const warnings: { code: string; detail?: string }[] = [...read.warnings];
 
   const detectedHeader = findImportHeaderRow(table);
-  const headerRow =
-    options.headerRow != null ? options.headerRow : detectedHeader >= 0 ? detectedHeader : 0;
-  if (detectedHeader < 0 && options.headerRow == null) warnings.push({ code: "headerNotFound" });
+  const requestedHeaderRow =
+    typeof options.headerRow === "number" &&
+    Number.isSafeInteger(options.headerRow) &&
+    options.headerRow >= 0
+      ? options.headerRow
+      : null;
+  const headerRow = requestedHeaderRow ?? (detectedHeader >= 0 ? detectedHeader : 0);
+  if (detectedHeader < 0 && requestedHeaderRow == null) warnings.push({ code: "headerNotFound" });
   const header = table[headerRow] ?? [];
   const preset = detectPreset(header, input.name);
   const base = preset ? presetMapping(preset.preset, header) : guessImportMapping(header);
@@ -107,7 +117,10 @@ export async function parseImportBytes(
 
   const body = table.slice(headerRow + 1);
   const dateCells = mapping.date == null ? [] : body.map((row) => row[mapping.date!] ?? "");
-  const dateOrder: DateOrder = options.dateOrder ?? detectImportDateOrder(dateCells);
+  const dateOrder: DateOrder =
+    options.dateOrder === "dmy" || options.dateOrder === "mdy" || options.dateOrder === "ymd"
+      ? options.dateOrder
+      : detectImportDateOrder(dateCells);
   const amounts =
     mapping.amount == null
       ? []
@@ -125,11 +138,14 @@ export async function parseImportBytes(
     mapping.kind == null
       ? []
       : body.map((row) => (row[mapping.kind!] ?? "").trim()).filter(Boolean);
+  const requestedAccountId = options.accountId == null ? null : safePositiveInt(options.accountId);
+  if (options.accountId != null && requestedAccountId == null)
+    throw new ApiError("account is required", 400, "accountMissing");
   const account =
-    options.accountId == null
+    requestedAccountId == null
       ? null
-      : await getImportAccount(requireV3Database(), String(workspaceId), options.accountId);
-  if (options.accountId != null && !account)
+      : await getImportAccount(requireV3Database(), String(workspaceId), requestedAccountId);
+  if (requestedAccountId != null && !account)
     throw new ApiError("account is required", 400, "accountMissing");
   const accountKind = account?.kind ?? preset?.preset.kind ?? "bank";
   const headerOnlyBankPreset =
@@ -142,8 +158,16 @@ export async function parseImportBytes(
     amounts.length > 0 &&
     amounts.every((amount) => amount > 0);
   const signPreset = headerOnlyBankPreset ? null : preset;
+  const requestedSign =
+    options.signConvention === "bankSigned" ||
+    options.signConvention === "cardPositive" ||
+    options.signConvention === "cardNegative" ||
+    options.signConvention === "explicit" ||
+    options.signConvention === "unknown"
+      ? options.signConvention
+      : null;
   const signConvention: SignConvention =
-    options.signConvention ??
+    requestedSign ??
     (signPreset && accountKind !== "other"
       ? signPreset.preset.signConvention
       : detectSignConvention({ amounts, mapping, accountKind, kindValues, rows: signRows }));
@@ -183,8 +207,10 @@ export async function parseImportBytes(
     warnings,
   };
   const parseId = putParse(stored);
-  const offset = Math.max(0, options.offset ?? 0);
-  const limit = Math.min(1000, Math.max(1, options.limit ?? 200));
+  const rawOffset = options.offset ?? 0;
+  const rawLimit = options.limit ?? 200;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.trunc(rawOffset)) : 0;
+  const limit = Math.min(1000, Math.max(1, Number.isFinite(rawLimit) ? Math.trunc(rawLimit) : 200));
   return {
     parseId,
     format: read.format,
@@ -249,8 +275,8 @@ export function getParsePage(
 ): ParsePage {
   const stored = getParse(parseId, workspaceId);
   if (!stored) throw new ApiError("Parse expired; parse the file again", 410, "parseExpired");
-  const safeOffset = Math.max(0, offset);
-  const safeLimit = Math.min(1000, Math.max(1, limit));
+  const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.trunc(offset)) : 0;
+  const safeLimit = Math.min(1000, Math.max(1, Number.isFinite(limit) ? Math.trunc(limit) : 200));
   return {
     rows: {
       total: stored.drafts.length,

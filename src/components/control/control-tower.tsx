@@ -2,12 +2,15 @@
 
 import { intlLocale } from "@/i18n/locales";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useHousehold } from "@/hooks/use-household";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   approveTransactionCategory,
   getCategories,
+  getOwners,
   getTransactions,
   setTransactionExcluded,
   unapproveTransaction,
@@ -16,6 +19,7 @@ import {
 } from "@/lib/api";
 import {
   getV3Categories,
+  getV3Today,
   getV3Transactions,
   setV3TransactionCategory,
   setV3TransactionExcluded,
@@ -27,6 +31,7 @@ import { translateCategoryName, translateProviderName } from "@/lib/i18n-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Money } from "@/components/ui/money";
+import { Segmented } from "@/components/ui/segmented";
 import {
   Table,
   TableBody,
@@ -40,7 +45,7 @@ interface Filters {
   from: string;
   to: string;
   search: string;
-  kind: TransactionKindFilter | "transfer";
+  kind: TransactionKindFilter;
   category: string;
   owner: string;
   account: string;
@@ -55,6 +60,44 @@ interface SavedView {
 
 const PREFERENCE_KEY = "control-tower-views";
 const PAGE_SIZE = 100;
+
+/** The same calls against each backend, so the component never asks which one it talks to. */
+const SOURCES = {
+  legacy: {
+    transactions: getTransactions,
+    categories: getCategories,
+    accounts: async () => {
+      const today = todayInIsrael();
+      const known = await getOwners(`${Number(today.slice(0, 4)) - 1}${today.slice(4)}`, today);
+      return known.accounts.map((a) => ({
+        number: a.accountNumber,
+        label: a.label,
+        provider: a.provider,
+      }));
+    },
+    exclude: (id: number, excluded: boolean) => setTransactionExcluded(id, excluded),
+    categorize: (id: number, categoryId: number) => updateTransactionCategory(id, categoryId),
+    approve: approveTransactionCategory,
+    unapprove: unapproveTransaction,
+  },
+  v3: {
+    transactions: getV3Transactions,
+    categories: getV3Categories,
+    accounts: async () =>
+      (await getV3Today()).accounts.map((a) => ({
+        number: a.number,
+        label: a.label,
+        provider: "",
+      })),
+    exclude: setV3TransactionExcluded,
+    categorize: setV3TransactionCategory,
+    approve: (id: number) => setV3TransactionReviewed(id, true),
+    unapprove: (id: number) => setV3TransactionReviewed(id, false),
+  },
+};
+
+/** An empty field means no filter. */
+const filled = (value: string) => value || undefined;
 
 function todayInIsrael(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -91,8 +134,9 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   const tBanks = useTranslations("banks");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<Filters>(initialFilters);
-  const [applied, setApplied] = useState<Filters>(initialFilters);
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  // Every filter works at once; typing waits for a short pause.
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [categoryToApply, setCategoryToApply] = useState("");
@@ -112,29 +156,49 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     };
   }, []);
 
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(filters.search.trim()), 250);
+    return () => clearTimeout(id);
+  }, [filters.search]);
+
+  const api = SOURCES[source];
   const query = {
-    from: applied.from || undefined,
-    to: applied.to || undefined,
-    search: applied.search.trim() || undefined,
-    kind: applied.kind === "transfer" ? ("all" as const) : applied.kind,
-    category: applied.category ? Number(applied.category) : undefined,
-    owner: applied.owner.trim() || undefined,
-    account: applied.account.trim() || undefined,
-    hidden: applied.hidden ? "1" : undefined,
+    from: filled(filters.from),
+    to: filled(filters.to),
+    search: filled(search),
+    kind: filters.kind === "all" ? undefined : filters.kind,
+    category: filters.category ? Number(filters.category) : undefined,
+    owner: filled(filters.owner),
+    account: filled(filters.account),
+    hidden: filters.hidden ? "1" : undefined,
     sort: "date",
     order: "desc" as const,
     limit: PAGE_SIZE,
     offset: page * PAGE_SIZE,
   };
   const transactions = useQuery({
-    queryKey: ["control-tower", source, applied, page],
-    queryFn: () => (source === "v3" ? getV3Transactions(query) : getTransactions(query)),
+    queryKey: ["control-tower", source, query],
+    queryFn: () => api.transactions(query),
+    placeholderData: keepPreviousData,
   });
 
   const categories = useQuery({
     queryKey: ["categories", source],
-    queryFn: () => (source === "v3" ? getV3Categories() : getCategories()),
+    queryFn: () => api.categories(),
   });
+  const categoryList = categories.data ?? [];
+  const accounts = useQuery({
+    queryKey: ["control-tower-accounts", source],
+    queryFn: api.accounts,
+  });
+  const { household } = useHousehold();
+  const tPlanned = useTranslations("planned");
+  const ownerName = (owner: string | null | undefined) =>
+    !owner
+      ? "—"
+      : owner === "shared"
+        ? tPlanned("shared")
+        : (household.members.find((m) => m.id === owner)?.name ?? owner);
   const rows = useMemo(
     () => (transactions.data?.transactions ?? []) as TransactionWithCategory[],
     [transactions.data],
@@ -144,18 +208,17 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   const allSelected = rows.length > 0 && rows.every((row) => selected.has(row.id));
   const selectedRows = rows.filter((row) => selected.has(row.id));
 
-  const apply = () => {
-    setApplied(draft);
+  const show = (next: Filters) => {
+    setFilters(next);
     setPage(0);
     setSelected(new Set());
   };
-  const reset = () => {
-    const next = initialFilters();
-    setDraft(next);
-    setApplied(next);
-    setPage(0);
-    setSelected(new Set());
-  };
+  const change = (patch: Partial<Filters>) => show({ ...filters, ...patch });
+  const reset = () => show(initialFilters());
+  const start = initialFilters();
+  const narrowed = (["from", "to", "category", "owner", "account", "hidden"] as const).filter(
+    (key) => filters[key] !== start[key],
+  ).length;
 
   const toggleAll = () => {
     setSelected(allSelected ? new Set() : new Set(rows.map((row) => row.id)));
@@ -169,15 +232,8 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     });
   };
 
+  const errorText = (error: unknown) => (error instanceof Error ? error.message : t("failed"));
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["control-tower"] });
-  const excludeOne = source === "v3" ? setV3TransactionExcluded : setTransactionExcluded;
-  const categoryOne = source === "v3" ? setV3TransactionCategory : updateTransactionCategory;
-  const approveOne =
-    source === "v3"
-      ? (id: number) => setV3TransactionReviewed(id, true)
-      : approveTransactionCategory;
-  const unapproveOne =
-    source === "v3" ? (id: number) => setV3TransactionReviewed(id, false) : unapproveTransaction;
 
   const refreshSavedViews = (next: SavedView[]) => {
     setViews(next);
@@ -187,7 +243,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   const saveView = () => {
     const name = viewName.trim();
     if (!name) return;
-    refreshSavedViews([...views, { id: String(Date.now()), name, filters: applied }]);
+    refreshSavedViews([...views, { id: String(Date.now()), name, filters }]);
     setViewName("");
   };
 
@@ -195,57 +251,46 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     refreshSavedViews(views.filter((view) => view.id !== id));
   };
 
-  const applyView = (id: string) => {
-    const view = views.find((entry) => entry.id === id);
-    if (!view) return;
-    setDraft(view.filters);
-    setApplied(view.filters);
-    setPage(0);
-    setSelected(new Set());
-  };
-
   const bulk = async (action: "exclude" | "include" | "categorize" | "approve") => {
-    if (selectedRows.length === 0) return;
     try {
-      if (action === "exclude" || action === "include") {
-        const excluded = action === "exclude";
-        const previous = selectedRows.map((row) => ({ id: row.id, excluded: row.isExcluded }));
-        await Promise.all(selectedRows.map((row) => excludeOne(row.id, excluded)));
-        toast.success(`${selectedRows.length} ${t("updated")}`, {
-          action: {
-            label: t("undo"),
-            onClick: () => {
-              void Promise.all(previous.map((entry) => excludeOne(entry.id, entry.excluded))).then(
-                invalidate,
-              );
-            },
-          },
-        });
-      } else if (action === "approve") {
+      if (action === "approve") {
         const previous = selectedRows.filter((row) => row.needsReview).map((row) => row.id);
-        await Promise.all(selectedRows.map((row) => approveOne(row.id)));
+        await Promise.all(selectedRows.map((row) => api.approve(row.id)));
         toast.success(`${selectedRows.length} ${t("updated")}`, {
           action: {
             label: t("undo"),
             onClick: () => {
-              void Promise.all(previous.map((id) => unapproveOne(id))).then(invalidate);
+              void Promise.all(previous.map((id) => api.unapprove(id))).then(invalidate);
             },
           },
         });
-      } else {
-        if (!categoryToApply) return;
+      } else if (action === "categorize") {
         const categoryId = Number(categoryToApply);
         const previous = selectedRows.map((row) => ({ id: row.id, categoryId: row.categoryId }));
-        await Promise.all(selectedRows.map((row) => categoryOne(row.id, categoryId)));
+        await Promise.all(selectedRows.map((row) => api.categorize(row.id, categoryId)));
         toast.success(`${selectedRows.length} ${t("updated")}`, {
           action: {
             label: t("undo"),
             onClick: () => {
               void Promise.all(
                 previous.map((entry) =>
-                  entry.categoryId ? categoryOne(entry.id, entry.categoryId) : Promise.resolve(),
+                  entry.categoryId ? api.categorize(entry.id, entry.categoryId) : Promise.resolve(),
                 ),
               ).then(invalidate);
+            },
+          },
+        });
+      } else {
+        const excluded = action === "exclude";
+        const previous = selectedRows.map((row) => ({ id: row.id, excluded: row.isExcluded }));
+        await Promise.all(selectedRows.map((row) => api.exclude(row.id, excluded)));
+        toast.success(`${selectedRows.length} ${t("updated")}`, {
+          action: {
+            label: t("undo"),
+            onClick: () => {
+              void Promise.all(previous.map((entry) => api.exclude(entry.id, entry.excluded))).then(
+                invalidate,
+              );
             },
           },
         });
@@ -253,7 +298,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
       setSelected(new Set());
       void invalidate();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("failed"));
+      toast.error(errorText(error));
     }
   };
 
@@ -270,205 +315,205 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   return (
     <div className="space-y-5">
       <section aria-label={t("filters")} className="rounded-3xl bg-card p-4 shadow-sm">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("from")}</span>
-            <Input
-              type="date"
-              value={draft.from}
-              onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <Input
+            type="search"
+            className="md:flex-1"
+            value={filters.search}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            onChange={(event) => change({ search: event.target.value })}
+          />
+          <Segmented
+            label={t("kind")}
+            value={filters.kind}
+            onChange={(kind) => change({ kind })}
+            className="max-md:[&>button]:px-1.5"
+            options={[
+              { value: "all", label: t("all") },
+              { value: "expense", label: t("expense") },
+              { value: "income", label: t("income") },
+              { value: "transfer", label: t("transfer") },
+            ]}
+          />
+        </div>
+
+        {views.length > 0 ? (
+          <ul aria-label={t("savedViews")} className="mt-3 flex flex-wrap gap-2">
+            {views.map((view) => (
+              <li key={view.id} className="flex items-center rounded-full bg-hover">
+                <button
+                  type="button"
+                  className="press min-h-11 rounded-full ps-4 pe-1 text-sm font-medium"
+                  onClick={() => show(view.filters)}
+                >
+                  {view.name}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`${t("deleteView")}: ${view.name}`}
+                  className="press grid size-11 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+                  onClick={() => deleteView(view.id)}
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <details className="group mt-1">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            {t("filters")}
+            {narrowed > 0 ? (
+              <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
+                {narrowed}
+              </span>
+            ) : null}
+            <ChevronDown
+              className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden
             />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("to")}</span>
-            <Input
-              type="date"
-              value={draft.to}
-              onChange={(event) => setDraft({ ...draft, to: event.target.value })}
+          </summary>
+          <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
+            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">
+              <span>{t("from")}</span>
+              <Input
+                type="date"
+                value={filters.from}
+                onChange={(event) => change({ from: event.target.value })}
+              />
+            </label>
+            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">
+              <span>{t("to")}</span>
+              <Input
+                type="date"
+                value={filters.to}
+                onChange={(event) => change({ to: event.target.value })}
+              />
+            </label>
+            <Choice
+              label={t("category")}
+              all={t("allCategories")}
+              value={filters.category}
+              onChange={(category) => change({ category })}
+              options={categoryList.map((category) => ({
+                value: String(category.id),
+                label: translateCategoryName(category.name, tCat),
+              }))}
             />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground sm:col-span-2">
-            <span>{t("searchPlaceholder")}</span>
-            <Input
-              type="search"
-              value={draft.search}
-              placeholder={t("searchPlaceholder")}
-              onChange={(event) => setDraft({ ...draft, search: event.target.value })}
+            {household.members.length > 0 ? (
+              <Choice
+                label={t("owner")}
+                all={t("allOwners")}
+                value={filters.owner}
+                onChange={(owner) => change({ owner })}
+                options={[
+                  ...household.members.map((m) => ({ value: m.id, label: m.name })),
+                  { value: "shared", label: tPlanned("shared") },
+                ]}
+              />
+            ) : null}
+            <Choice
+              label={t("account")}
+              all={t("allAccounts")}
+              value={filters.account}
+              onChange={(account) => change({ account })}
+              options={(accounts.data ?? []).map((a) => ({
+                value: a.number,
+                label:
+                  a.label?.trim() ||
+                  `${translateProviderName(a.provider, a.provider, tBanks)} ${a.number}`,
+              }))}
             />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("kind")}</span>
-            <select
-              className="h-11 rounded-xl border border-input bg-background px-3"
-              value={draft.kind}
-              onChange={(event) =>
-                setDraft({ ...draft, kind: event.target.value as Filters["kind"] })
-              }
-            >
-              <option value="all">{t("allKinds")}</option>
-              <option value="expense">{t("expense")}</option>
-              <option value="income">{t("income")}</option>
-              <option value="transfer">{t("transfer")}</option>
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("category")}</span>
-            <select
-              className="h-11 rounded-xl border border-input bg-background px-3"
-              value={draft.category}
-              onChange={(event) => setDraft({ ...draft, category: event.target.value })}
-            >
-              <option value="">{t("allCategories")}</option>
-              {(categories.data ?? []).map((category) => (
-                <option key={category.id} value={category.id}>
-                  {translateCategoryName(category.name, tCat)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("owner")}</span>
-            <Input
-              value={draft.owner}
-              placeholder={t("allOwners")}
-              onChange={(event) => setDraft({ ...draft, owner: event.target.value })}
-            />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("account")}</span>
-            <Input
-              value={draft.account}
-              placeholder={t("allAccounts")}
-              onChange={(event) => setDraft({ ...draft, account: event.target.value })}
-            />
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4"
-              checked={draft.hidden}
-              onChange={(event) => setDraft({ ...draft, hidden: event.target.checked })}
-            />
-            <span>{t("hiddenOnly")}</span>
-          </label>
-          <div className="flex items-end gap-2">
-            <Button onClick={apply}>{t("apply")}</Button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={filters.hidden}
+                onChange={(event) => change({ hidden: event.target.checked })}
+              />
+              <span>{t("hiddenOnly")}</span>
+            </label>
             <Button variant="ghost" onClick={reset}>
               {t("reset")}
             </Button>
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-border pt-3">
-          <label className="grid min-w-40 flex-1 gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("saveView")}</span>
-            <Input
-              value={viewName}
-              placeholder={t("viewNamePlaceholder")}
-              onChange={(event) => setViewName(event.target.value)}
-            />
-          </label>
-          <Button variant="outline" onClick={saveView} disabled={!viewName.trim()}>
-            {t("saveView")}
-          </Button>
-          <label className="grid min-w-44 gap-1 text-xs font-medium text-muted-foreground">
-            <span>{t("savedViews")}</span>
-            <select
-              className="h-11 rounded-xl border border-input bg-background px-3"
-              defaultValue=""
-              onChange={(event) => applyView(event.target.value)}
-            >
-              <option value="" disabled>
-                {views.length === 0 ? t("noViews") : t("savedViews")}
-              </option>
-              {views.map((view) => (
-                <option key={view.id} value={view.id}>
-                  {view.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {views.length > 0 ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                const current = views[views.length - 1];
-                if (current) deleteView(current.id);
+            <form
+              className="flex min-w-0 items-center gap-2 max-sm:w-full sm:ms-auto"
+              onSubmit={(event) => {
+                event.preventDefault();
+                saveView();
               }}
             >
-              {t("deleteView")}
-            </Button>
-          ) : null}
-        </div>
+              <Input
+                className="min-w-0 flex-1 sm:w-44"
+                value={viewName}
+                placeholder={t("viewNamePlaceholder")}
+                aria-label={t("viewNamePlaceholder")}
+                onChange={(event) => setViewName(event.target.value)}
+              />
+              <Button type="submit" variant="outline" disabled={!viewName.trim()}>
+                {t("saveView")}
+              </Button>
+            </form>
+          </div>
+        </details>
       </section>
 
       <section className="rounded-3xl bg-card shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
           <span className="text-sm text-muted-foreground">
-            {selectedRows.length} {t("selected")} · {total} {t("rows")}
+            {selectedRows.length > 0 ? `${selectedRows.length} ${t("selected")} · ` : ""}
+            {total} {t("rows")}
           </span>
-          <div className="ms-auto flex flex-wrap items-center gap-2">
-            <select
-              className="h-11 rounded-xl border border-input bg-background px-3"
-              value={categoryToApply}
-              onChange={(event) => setCategoryToApply(event.target.value)}
-              aria-label={t("categorize")}
-            >
-              <option value="">{t("categorize")}</option>
-              {(categories.data ?? []).map((category) => (
-                <option key={category.id} value={category.id}>
-                  {translateCategoryName(category.name, tCat)}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              disabled={selectedRows.length === 0 || !categoryToApply}
-              onClick={() => void bulk("categorize")}
-            >
-              {t("categorize")}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={selectedRows.length === 0}
-              onClick={() => void bulk("exclude")}
-            >
-              {t("exclude")}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={selectedRows.length === 0}
-              onClick={() => void bulk("include")}
-            >
-              {t("include")}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={selectedRows.length === 0}
-              onClick={() => void bulk("approve")}
-            >
-              {t("approve")}
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={selectedRows.length === 0}
-              onClick={() => setSelected(new Set())}
-            >
-              {t("clear")}
-            </Button>
-          </div>
+          {selectedRows.length > 0 ? (
+            <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2">
+              <select
+                className="h-11 max-w-full min-w-0 rounded-xl border border-input bg-background px-3"
+                value={categoryToApply}
+                onChange={(event) => setCategoryToApply(event.target.value)}
+                aria-label={t("categorize")}
+              >
+                <option value="">{t("categorize")}</option>
+                {categoryList.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {translateCategoryName(category.name, tCat)}
+                  </option>
+                ))}
+              </select>
+              <Button
+                variant="outline"
+                disabled={!categoryToApply}
+                onClick={() => void bulk("categorize")}
+              >
+                {t("categorize")}
+              </Button>
+              <Button variant="outline" onClick={() => void bulk("exclude")}>
+                {t("exclude")}
+              </Button>
+              <Button variant="outline" onClick={() => void bulk("include")}>
+                {t("include")}
+              </Button>
+              <Button variant="outline" onClick={() => void bulk("approve")}>
+                {t("approve")}
+              </Button>
+              <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                {t("clear")}
+              </Button>
+            </div>
+          ) : null}
         </div>
 
         {transactions.isError ? (
-          <div className="p-6 text-sm text-destructive">
-            {transactions.error instanceof Error ? transactions.error.message : t("failed")}
-          </div>
+          <div className="p-6 text-sm text-destructive">{errorText(transactions.error)}</div>
         ) : transactions.isLoading ? (
           <div className="p-6 text-sm text-muted-foreground">{t("loading")}</div>
         ) : rows.length === 0 ? (
           <div className="p-6 text-sm text-muted-foreground">{t("empty")}</div>
         ) : (
-          <Table>
+          <Table className="max-md:table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">
@@ -477,16 +522,16 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                     className="size-4"
                     checked={allSelected}
                     onChange={toggleAll}
-                    aria-label={t("clear")}
+                    aria-label={t("selectAll")}
                   />
                 </TableHead>
-                <TableHead>{t("colDate")}</TableHead>
+                <TableHead className="max-md:hidden">{t("colDate")}</TableHead>
                 <TableHead>{t("colDescription")}</TableHead>
-                <TableHead>{t("colAccount")}</TableHead>
-                <TableHead>{t("colCategory")}</TableHead>
-                <TableHead>{t("colOwner")}</TableHead>
-                <TableHead className="text-end">{t("colAmount")}</TableHead>
-                <TableHead>{t("colFlags")}</TableHead>
+                <TableHead className="max-md:hidden">{t("colAccount")}</TableHead>
+                <TableHead className="max-md:hidden">{t("colCategory")}</TableHead>
+                <TableHead className="max-md:hidden">{t("colOwner")}</TableHead>
+                <TableHead className="text-end max-md:w-28">{t("colAmount")}</TableHead>
+                <TableHead className="max-md:hidden">{t("colFlags")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -501,17 +546,23 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                       aria-label={`${t("selected")} ${row.description}`}
                     />
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell className="text-sm max-md:hidden">
                     {dateFormat.format(new Date(`${row.date}T12:00:00`))}
                   </TableCell>
                   <TableCell className="max-w-72 truncate text-sm" title={row.description}>
                     {row.description}
+                    <span className="block truncate text-caption text-muted-foreground md:hidden">
+                      {dateFormat.format(new Date(`${row.date}T12:00:00`))}
+                      {row.categoryName
+                        ? ` · ${translateCategoryName(row.categoryName, tCat)}`
+                        : ""}
+                    </span>
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell className="text-sm max-md:hidden">
                     {row.accountLabel?.trim() ||
                       translateProviderName(row.provider, row.provider, tBanks)}
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell className="text-sm max-md:hidden">
                     <span className="inline-flex items-center gap-2">
                       <span
                         aria-hidden="true"
@@ -521,11 +572,11 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                       {row.categoryName ? translateCategoryName(row.categoryName, tCat) : "—"}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm">{row.owner ?? "—"}</TableCell>
+                  <TableCell className="text-sm max-md:hidden">{ownerName(row.owner)}</TableCell>
                   <TableCell className="text-end text-sm">
                     <Money value={row.chargedAmount} currency={row.chargedCurrency ?? "ILS"} tone />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden">
                     <span className="flex flex-wrap gap-1">
                       {row.isExcluded ? (
                         <span className="rounded-full bg-muted px-2 py-0.5 text-[0.6875rem]">
@@ -550,34 +601,68 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
           </Table>
         )}
 
-        <div className="flex items-center justify-between border-t border-border p-3 text-sm">
-          <span className="text-muted-foreground">
-            {page + 1} {t("of")} {pageCount}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              disabled={page === 0}
-              onClick={() => {
-                setSelected(new Set());
-                setPage((p) => p - 1);
-              }}
-            >
-              {t("previous")}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={page + 1 >= pageCount}
-              onClick={() => {
-                setSelected(new Set());
-                setPage((p) => p + 1);
-              }}
-            >
-              {t("next")}
-            </Button>
+        {pageCount > 1 ? (
+          <div className="flex items-center justify-between border-t border-border p-3 text-sm">
+            <span className="text-muted-foreground">
+              {page + 1} {t("of")} {pageCount}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                disabled={page === 0}
+                onClick={() => {
+                  setSelected(new Set());
+                  setPage((p) => p - 1);
+                }}
+              >
+                {t("previous")}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={page + 1 >= pageCount}
+                onClick={() => {
+                  setSelected(new Set());
+                  setPage((p) => p + 1);
+                }}
+              >
+                {t("next")}
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : null}
       </section>
     </div>
+  );
+}
+
+function Choice({
+  label,
+  all,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  all: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">
+      <span>{label}</span>
+      <select
+        className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm text-foreground"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{all}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

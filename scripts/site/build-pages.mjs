@@ -71,8 +71,8 @@ const USAGE = JSON.parse(fs.readFileSync(path.join(SITE, "assets/usage.json"), "
 const usageValue = (value, locale) =>
   value == null
     ? locale === "he-IL"
-      ? "בקרוב"
-      : "early access"
+      ? "אין נתונים עדיין"
+      : "no data yet"
     : new Intl.NumberFormat(locale).format(value);
 const usageAsOf = String(USAGE.generatedAt).slice(0, 10);
 const bakeUsage = (html, locale) => {
@@ -198,14 +198,14 @@ const LANGS = {
     },
     calc: {
       title: "מחשבונים פיננסיים",
-      desc: "המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. כולם חיים באתר, וכולם גם באפליקציה.",
+      desc: "המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. אפשר לחשב כאן באתר, או באפליקציה עם הנתונים שלכם.",
       h1: "מחשבונים פיננסיים",
-      lead: "מחשבונים לפי שלב בחיים, מהחודש השוטף ועד פרישה, כאן באתר ובאפליקציה עם הנתונים שלכם.",
+      browse: "חישוב מהיר לשאלה אחת, למשל כמה עולה הלוואה.",
+      lead: "בחרו שאלה, הכניסו כמה מספרים וקבלו תשובה. אפשר לחשב כאן, בלי להתקין.",
       search: "חיפוש מחשבון",
       searchHint: "משכנתא, פנסיה, חוב, חופשה…",
       searchAria: "חיפוש בכל המחשבונים",
-      live: "מחשבון חי",
-      badgeLive: "חי",
+      live: "אפשר לחשב כאן",
       inApp: "באפליקציה",
       allCalcs: "כל המחשבונים",
       inputs: "מה מכניסים",
@@ -214,9 +214,9 @@ const LANGS = {
       how: "איך זה מחושב",
       docs: "לעומק",
       install: "להתקין את Penny",
-      installLead:
-        "המחשבון באתר הוא תצוגה מקדימה. באפליקציה הוא רץ על הנתונים האמיתיים שלכם, עם שמירה והיסטוריה.",
-      disclaimer: "הערכה בלבד, לא ייעוץ פיננסי או מס. המספרים הרגולטוריים מסומנים לפי שנת התוקף.",
+      installLead: "באפליקציה המחשבון משתמש בנתונים שלכם ושומר את התוצאות.",
+      disclaimer:
+        "התוצאה היא הערכה, לא ייעוץ פיננסי או מס. ליד מספרים שנקבעים בחוק מופיעה שנת התוקף.",
       choose: "איזה מחשבון מתאים לי?",
       chooseLead: "בחרו את השאלה שמעסיקה אתכם עכשיו.",
       openCalc: "פתיחת המחשבון",
@@ -225,7 +225,6 @@ const LANGS = {
       noResults: "לא נמצא מחשבון מתאים. נסו מילה אחרת.",
       groupLabel: "נושאים",
       total: "מחשבונים",
-      liveCount: "חיים",
       count: "מחשבונים",
       single: "מחשבון",
       relatedDocs: "התיעוד שמאחורי המחשבון",
@@ -259,134 +258,130 @@ const LANGS = {
     },
     product: {
       kicker: "המוצר",
-      title: "כל הכסף של הבית, על המחשב שלכם.",
-      lead: "Penny מחזירה לכם שליטה על הכסף: היא מושכת תנועות מבנקים וכרטיסים, מסדרת אותן, ומחברת תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים לתמונה אחת — בלי חשבון ענן ובלי למסור את הנתונים הפיננסיים לאף אחד.",
+      title: "כל הכסף של הבית במקום אחד.",
+      lead: "Penny אוספת תנועות מהבנקים ומהכרטיסים ומסדרת אותן לפי נושאים. לידן רואים את התקציב, התחזית והפנסיה. הנתונים הפיננסיים נשמרים במחשב שלכם.",
       principles: [
         [
-          "הכל מקומי",
-          "המסד, המפתחות והגיבויים במחשב שלכם. אין חשבון משתמש ואין שרת שאוסף את הנתונים הפיננסיים; ספירת שימוש אקראית אפשר לכבות.",
+          "הנתונים אצלכם",
+          "הם נשמרים במחשב שלכם, ואין צורך לפתוח חשבון. ספירת שימוש עם מזהה אקראי נשלחת פעם ביום לכל היותר, ואפשר לכבות אותה.",
         ],
+        ["תמונה אחת", "חשבונות, תקציב, נכסים ופנסיה מתעדכנים יחד, במקום בכמה קובצי אקסל."],
         [
-          "תמונה אחת",
-          "חשבונות, תנועות, תקציב, נכסים ופנסיה יושבים על אותם נתונים, ולא על חמישה קבצי אקסל.",
+          "מה לעשות עכשיו",
+          "תחזית היתרה וההתראות מראות מראש כשמתקרבים למינוס, או כשתקציב עומד להיגמר.",
         ],
-        [
-          "לא רק דוח",
-          "תחזית יתרה, התראות, כללים וסוכן שקורא את המספרים — כדי שתדעו מה לעשות, לא רק מה קרה.",
-        ],
-        ["קוד פתוח", "אפשר לבדוק, להריץ לבד, לתרום, ולא להיות נעולים אצל ספק אחד."],
+        ["קוד פתוח", "כל אחד יכול לבדוק איך זה עובד. האפליקציה חינם."],
       ],
-      flowTitle: "איך זה זורם",
+      flowTitle: "איך זה עובד",
       flow: [
-        ["מקורות", "בנק, כרטיס, קובץ, דוח פנסיה או תנועה ידנית."],
-        ["מסד מקומי", "SQLite מוצפן בתיקיית הנתונים, עם גיבוי לפני שינוי."],
-        ["מנוע", "נרמול, סיווג, תקציב, תחזית, שווי נקי ו-FI."],
-        ["תמונה ופעולה", "מסך אחד, חיפוש, התראות וסוכן בקריאה בלבד."],
+        ["מביאים נתונים", "מהבנק, מהכרטיס, מקובץ, מדוח פנסיה או בהקלדה."],
+        ["נשמרים במחשב", "הסיסמאות מוצפנות, ואפשר להפעיל גיבוי מוצפן אוטומטי."],
+        ["מסתדרים לבד", "כל תנועה מקבלת קטגוריה, והתקציב והתחזית מתעדכנים."],
+        ["רואים ומחליטים", "מסך אחד עם המצב היום, מה שבדרך ומה דורש טיפול."],
       ],
-      mapTitle: "מה יש בפנים",
-      mapLead: "שמונה אזורי מוצר, שכולם מחוברים לאותם נתונים.",
+      mapTitle: "מה אפשר לעשות",
+      mapLead: "שמונה נושאים. לחיצה פותחת את ההסברים.",
       map: [
-        ["נתונים ותנועות", "סנכרון, ייבוא, כללים וסיווג.", "data"],
-        ["תכנון", "תקציב, תחזית ותובנות.", "planning"],
-        ["שווי ועתיד", "שווי נקי, יעדים, פנסיה והשקעות.", "wealth"],
-        ["כלים ישראליים", "מס, משכנתא, פרישה וזכויות.", "israeli"],
-        ["משק בית", "פרופילים, פיצול וחלק עסקי.", "household"],
-        ["אוטומציה", "סוכן AI, MCP וטלגרם.", "automation"],
-        ["תפעול ופרטיות", "אבטחה, גיבוי, התקנה ונגישות.", "operations"],
-        ["מחשבונים", "40 מחשבונים לפי שלב בחיים.", "calculators.html"],
+        ["חשבונות ותנועות", "לחבר בנק, לייבא קובץ ולסדר לפי קטגוריות.", "data"],
+        ["תקציב ותחזית", "כמה נשאר החודש, ומה עוד צפוי.", "planning"],
+        ["פנסיה והשקעות", "מה יש לכם בסך הכול, ולאן אתם מתקדמים.", "wealth"],
+        ["כסף בישראל", "החזר מס, משכנתא, פרישה וזכויות.", "israeli"],
+        ["הבית והעסק", "מסך לכל אחד, חלוקת הוצאות וחלק עסקי.", "household"],
+        ["AI וטלגרם", "לשאול שאלות על הכסף ולקבל עדכונים לטלפון.", "automation"],
+        ["התקנה ופרטיות", "אבטחה, גיבוי, עדכונים ונגישות.", "operations"],
+        ["מחשבונים", "40 חישובים, מהלוואה ועד פרישה.", "calculators.html"],
       ],
-      notTitle: "מה Penny לא",
+      notTitle: "כדאי לדעת לפני שמתחילים",
       not: [
-        "לא שירות ענן: אין סנכרון בין מכשירים ואין גיבוי לשרת שלנו.",
-        "לא ייעוץ פיננסי, מס או פנסיוני; המחשבונים הם מידע כללי.",
-        "לא מערכת הנהלת חשבונות עסקית; החלק העסקי הוא דוח בתוך הבית.",
-        "לא כל בנק אוטומטית: 18 גופים בסנכרון, והשאר דרך קובץ.",
+        "אין אצלנו גיבוי של הנתונים. מפעילים גיבוי לתיקייה שלכם.",
+        "המחשבונים וההסברים הם מידע כללי. הם לא ייעוץ פיננסי, פנסיוני או מס.",
+        "לעסק יש דוח בתוך האפליקציה, אבל היא לא מחליפה תוכנת הנהלת חשבונות.",
+        "18 בנקים וחברות אשראי מתחברים אוטומטית. מכל בנק אחר מייבאים קובץ.",
       ],
       cta: "להתקין את Penny",
-      cta2: "למה זה מקומי?",
+      cta2: "איך הנתונים נשמרים",
     },
     docs: {
       title: "מרכז מידע",
-      desc: "מרכז מידע של Penny: כל המדריכים, כל התשובות וכל עמודי האסמכתא במקום אחד. חיפוש אחד, מסלולים לפי מטרה, ומילון מונחים מלא.",
+      desc: "מרכז המידע של Penny: מדריכים צעד אחר צעד, תשובות קצרות, הסברים מפורטים ומילון מונחים, עם חיפוש אחד לכולם.",
       h1: "מרכז מידע.",
-      lead: "כל מה שצריך כדי לעבוד עם Penny, בלי לנחש איפה להתחיל: מדריכים צעד אחר צעד, אסמכתא לכל מספר, 61 תשובות ומילון. חיפוש אחד על הכל.",
+      lead: "כתבו מה אתם רוצים לעשות, או בחרו מדריך. יש כאן גם תשובות קצרות, הסבר לכל מספר ומילון.",
       hub: "מרכז מידע",
       search: "חיפוש בכל הידע",
       searchHint: "בנק, תקציב, פנסיה, גיבוי, MCP…",
-      searchAria: "חיפוש בכל המדריכים, האסמכתאות והתשובות",
+      searchAria: "חיפוש בכל המדריכים, ההסברים והתשובות",
       suggestLabel: "נסו:",
       suggestions: ["התקנה", "בנק", "תקציב", "פנסיה", "גיבוי", "MCP"],
       navHome: "מרכז מידע",
       navQuick: "התחלה מהירה",
       navGuides: "מדריכים",
-      navReference: "אסמכתא",
+      navReference: "הסברים",
       navAnswers: "תשובות",
       navGlossary: "מילון",
       navSearch: "חיפוש",
       heroKicker: "Penny · מרכז מידע",
       heroShot: "מהאפליקציה",
-      tabOverview: "סקירה",
+      tabOverview: "התחלה",
       browseTitle: "מה תמצאו כאן",
-      browseLead: "ארבע דרכים להיכנס, לפי מה שצריך עכשיו.",
-      browseGuides: "משימות עם התחלה וסוף, זמן משוער ומה לעשות אם נתקעים.",
-      browseReference: "ההגדרה המדויקת של כל מספר, מונח וכלל.",
-      browseAnswers: "פתרון מהיר לשאלה נפוצה, עם קישור לעמוד העמוק.",
-      browseGlossary: "מונח פיננסי או מוצרי, בעברית ובאנגלית.",
+      browseLead: "בחרו לפי מה שאתם צריכים עכשיו.",
+      browseGuides: "איך עושים משהו, צעד אחר צעד, וכמה זמן זה לוקח.",
+      browseReference: "איך כל מסך עובד, ואיך כל מספר מחושב.",
+      browseAnswers: "תשובה קצרה לשאלה נפוצה.",
+      browseGlossary: "מה פירוש כל מונח, בעברית ובאנגלית.",
       panelOverview: "סקירה",
       panelGuides: "מדריכים",
-      panelReference: "אסמכתא",
+      panelReference: "הסברים",
       panelAnswers: "תשובות",
       panelGlossary: "מילון",
       statsGuides: "מדריכים",
-      statsReference: "עמודי אסמכתא",
+      statsReference: "עמודי הסבר",
       statsAnswers: "תשובות",
       statsTerms: "מונחים",
       quickKicker: "התחלה מהירה",
-      quickTitle: "מהתקנה לתמונה ראשונה בפחות מרבע שעה.",
-      quickLead: "שלושה צעדים, כל אחד עם מדריך משלו. אפשר לעצור באמצע ולחזור.",
-      quickTldrTitle: "אם יש לך 60 שניות",
+      quickTitle: "מתחילים בפחות מרבע שעה.",
+      quickLead: "שלושה צעדים. אפשר לעצור באמצע ולהמשיך אחר כך.",
+      quickTldrTitle: "הדברים החשובים",
       quickTldr: [
-        "הכל נשמר במחשב שלך. אין חשבון ענן ואין שרת שאוסף את הנתונים הפיננסיים.",
-        "18 בנקים וחברות אשראי מסונכרנים; השאר נכנסים בקובץ.",
-        "תקציב, תחזית, שווי נקי ופנסיה יושבים על אותם נתונים.",
-        "כל התיעוד באתר הזה, עם חיפוש אחד.",
+        "הנתונים הפיננסיים נשמרים במחשב שלכם.",
+        "18 בנקים וחברות אשראי מתחברים אוטומטית. לכל השאר מייבאים קובץ.",
+        "תקציב, תחזית ופנסיה מתעדכנים יחד.",
       ],
       quickSteps: [
         {
           n: "1",
           h: "מורידים ומתקינים",
-          p: "בוחרים Windows, macOS או Docker, מתקינים ופותחים את האפליקציה המקומית.",
+          p: "בוחרים Windows, ‏Mac או Docker, מתקינים ופותחים.",
           time: "3 דק׳",
         },
         {
           n: "2",
           h: "מחברים בנק או מייבאים קובץ",
-          p: "סנכרון עם קוד חד-פעמי, או ייבוא דף בנק. אם הבנק לא נתמך, הקובץ תמיד עובד.",
+          p: "מזינים פרטי כניסה וקוד חד-פעמי, או מייבאים דף חשבון. קובץ מתאים לכל בנק.",
           time: "5 דק׳",
         },
         {
           n: "3",
           h: "קובעים תקציב ורואים תחזית",
-          p: "מתחילים מהממוצע, בודקים קצב, ומוסיפים הוצאה מתוכננת אחת.",
+          p: "התקציב הראשון נבנה מהממוצע שלכם. אחר כך מוסיפים הוצאה אחת שמתכננים.",
           time: "5 דק׳",
         },
       ],
       quickCta: "למדריך ההתקנה",
-      quickDemo: "לדמו בלי נתונים",
+      quickDemo: "לנסות בלי להתקין",
       openStep: "פתיחת המדריך",
-      quickNotAll: "לא צריך לקרוא הכול. חפשו מה שצריך, או בחרו מסלול למטה.",
+      quickNotAll: "לא צריך לקרוא הכול. חפשו מה שמעניין אתכם.",
       guidesTitle: "מדריכים צעד אחר צעד",
-      guidesLead: "כל מדריך עונה על שאלה אחת, עם התחלה, סוף ומה לעשות אם נתקעים.",
-      referenceTitle: "אסמכתא",
-      referenceLead: "ההגדרה המדויקת של כל מספר, מונח וכלל. זאת שכבת האמת.",
+      guidesLead: "כל מדריך עושה דבר אחד, מההתחלה ועד הסוף, וגם אומר מה לעשות אם נתקעים.",
+      referenceTitle: "הסברים מפורטים",
+      referenceLead: "איך כל חלק באפליקציה עובד, ואיך כל מספר מחושב.",
       answersTitle: "תשובות מהירות",
-      answersLead: "61 שאלות נפוצות, מקובצות לפי נושא. כל תשובה מפנה לעמוד העמוק.",
+      answersLead: "שאלות נפוצות לפי נושא. בכל תשובה יש קישור להסבר המלא.",
       glossaryTitle: "מילון מונחים",
-      glossaryLead: "עברית ואנגלית, עם ההגדרה שבה Penny משתמשת. אפשר לחפש מונח בחיפוש למעלה.",
+      glossaryLead: "כל מונח בעברית ובאנגלית, עם הסבר קצר.",
       filters: {
         all: "הכל",
         guide: "מדריכים",
-        reference: "אסמכתא",
+        reference: "הסבר",
         answer: "תשובות",
         learn: "למידה",
         calculator: "מחשבונים",
@@ -394,7 +389,7 @@ const LANGS = {
       },
       kinds: {
         guide: "מדריך",
-        reference: "אסמכתא",
+        reference: "הסבר",
         answer: "תשובה",
         learn: "מאמר",
         calculator: "מחשבון",
@@ -407,47 +402,47 @@ const LANGS = {
       results: "תוצאות",
       noResults: "לא נמצאו תוצאות. נסו מונח אחר.",
       searching: "מחפש…",
-      pathsTitle: "מסלולים",
-      pathsLead: "לפי מה שצריך עכשיו.",
+      pathsTitle: "מאיפה להתחיל?",
+      pathsLead: "בחרו את מה שמתאר אתכם.",
       paths: [
         {
-          h: "משתמש חדש",
+          h: "פעם ראשונה כאן",
           p: "מההתקנה ועד הבנק הראשון.",
           links: ["how-penny-works", "accounts", "bank-sync"],
         },
         {
-          h: "פרטיות תחילה",
+          h: "הפרטיות חשובה לכם",
           p: "מה נשמר, מה יוצא, ואיך מגנים.",
           links: ["privacy-and-security", "backup-restore-export", "remote-access"],
         },
         {
-          h: "משתמש מתקדם",
-          p: "כללים, תחזית, MCP ואוטומציה.",
+          h: "רוצים שזה יעבוד לבד",
+          p: "כללים לסיווג, תחזית וחיבור ל-AI.",
           links: ["rules-and-categorization", "forecast-and-insights", "ai-and-mcp"],
         },
         {
-          h: "מהגר מ-Excel",
-          p: "ייבוא, מיפוי וסיווג.",
+          h: "עוברים מאקסל",
+          p: "איך מעבירים את הקובץ ומסדרים קטגוריות.",
           links: ["import-files", "transactions", "how-numbers-are-calculated"],
         },
         {
-          h: "פנסיה והשקעות",
-          p: "דוח סוכן, דמי ניהול, תיק ו-FI.",
+          h: "רוצים לסדר את הפנסיה",
+          p: "דמי ניהול, חיסכון ומתי אפשר לפרוש.",
           links: ["pension", "retirement-tools", "net-worth-and-goals"],
         },
         {
-          h: "משק בית ועסק",
-          p: "פרופילים, פיצול וחלק עסקי.",
+          h: "מנהלים כסף ביחד",
+          p: "מסך לכל אחד, חלוקת הוצאות וחלק עסקי.",
           links: ["household-and-profiles", "splitting-and-business", "settings"],
         },
         {
-          h: "אוטומציה",
-          p: "סוכן AI, MCP וטלגרם.",
+          h: "רוצים AI או טלגרם",
+          p: "איך מחברים, ומה הם רואים.",
           links: ["ai-and-mcp", "telegram"],
         },
         {
           h: "משהו לא עובד",
-          p: "סנכרון, פורט, Docker ולוגים.",
+          p: "סנכרון שנכשל, אפליקציה שלא נפתחת ו-Docker.",
           links: ["troubleshooting", "bank-sync", "data-locations-and-formats"],
         },
       ],
@@ -528,14 +523,14 @@ const LANGS = {
     },
     calc: {
       title: "Financial calculators",
-      desc: "Penny's financial calculators in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. They all run live on the site and in the app.",
+      desc: "Penny's financial calculators in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. Use them here on the site, or in the app with your own data.",
       h1: "Financial calculators",
-      lead: "Calculators by life stage, from the current month to retirement, here on the site and in the app on your own data.",
+      browse: "A quick answer to one question, such as what a loan costs.",
+      lead: "Pick a question, enter a few numbers and get an answer. You can calculate here, with nothing to install.",
       search: "Search calculators",
       searchHint: "Mortgage, pension, debt, holiday…",
       searchAria: "Search every calculator",
-      live: "Live calculator",
-      badgeLive: "Live",
+      live: "Calculate it here",
       inApp: "In the app",
       allCalcs: "All calculators",
       inputs: "Inputs",
@@ -544,10 +539,9 @@ const LANGS = {
       how: "How it is calculated",
       docs: "Deeper",
       install: "Install Penny",
-      installLead:
-        "The calculator on the site is a preview. In the app it runs on your real data, with saving and history.",
+      installLead: "In the app, the calculator uses your own data and saves the results.",
       disclaimer:
-        "An estimate only, not financial or tax advice. Regulatory figures are marked with their valid year.",
+        "The result is an estimate, not financial or tax advice. Figures set by law show the year they apply to.",
       choose: "Which calculator fits me?",
       chooseLead: "Pick the question on your mind right now.",
       openCalc: "Open calculator",
@@ -556,7 +550,6 @@ const LANGS = {
       noResults: "No matching calculator. Try another word.",
       groupLabel: "Topics",
       total: "calculators",
-      liveCount: "live",
       count: "calculators",
       single: "Calculator",
       relatedDocs: "The documentation behind it",
@@ -590,137 +583,152 @@ const LANGS = {
     },
     product: {
       kicker: "The product",
-      title: "The household's whole money picture, on your computer.",
-      lead: "Penny gives you back control of your money: it pulls transactions from banks and cards, sorts them, and connects budget, forecast, net worth, pension and Israeli tools into one picture — with no cloud account and no financial data handed to anyone.",
+      title: "All your household's money in one place.",
+      lead: "Penny collects transactions from your banks and cards and sorts them by topic. Your budget, forecast and pension sit next to them. Your financial data is stored on your computer.",
       principles: [
         [
-          "All local",
-          "The database, keys and backups stay on your computer. No user account and no server that collects your financial data; the pseudonymous usage count can be turned off.",
+          "Your data stays with you",
+          "It is stored on your computer, and you do not open an account. A pseudonymous usage count is sent at most once a day, and you can turn it off.",
         ],
         [
           "One picture",
-          "Accounts, transactions, budgets, assets and pension sit on the same data, not five spreadsheets.",
+          "Accounts, budgets, assets and pension update together, instead of in several spreadsheets.",
         ],
         [
-          "More than a report",
-          "A balance forecast, alerts, rules and an agent that reads the numbers — so you know what to do, not only what happened.",
+          "What to do now",
+          "The balance forecast and alerts warn you when an overdraft is close or a budget is running out.",
         ],
-        ["Open source", "Inspect it, self-host it, contribute, and avoid lock-in to one vendor."],
+        ["Open source", "Anyone can check how it works. The app is free."],
       ],
-      flowTitle: "How it flows",
+      flowTitle: "How it works",
       flow: [
-        ["Sources", "Bank, card, file, pension report or a manual transaction."],
-        ["Local database", "Encrypted SQLite in the data folder, with a backup before a change."],
-        ["Engine", "Normalize, categorize, budget, forecast, net worth and FI."],
-        ["Picture and action", "One screen, search, alerts and a read-only agent."],
+        ["Bring in your data", "From a bank, a card, a file, a pension report or by typing."],
+        [
+          "It is stored on your computer",
+          "Passwords are encrypted, and you can turn on automatic encrypted backup.",
+        ],
+        [
+          "It sorts itself",
+          "Every transaction gets a category, and the budget and forecast update.",
+        ],
+        ["See and decide", "One screen with today, what is coming and what needs care."],
       ],
-      mapTitle: "What is inside",
-      mapLead: "Eight product areas, all connected to the same data.",
+      mapTitle: "What you can do",
+      mapLead: "Eight topics. Select one to open its pages.",
       map: [
-        ["Data and transactions", "Sync, import, rules and categorization.", "data"],
-        ["Planning", "Budgets, forecast and insights.", "planning"],
-        ["Net worth and the future", "Net worth, goals, pension and investments.", "wealth"],
-        ["Israeli tools", "Tax, mortgage, retirement and rights.", "israeli"],
-        ["Household", "Profiles, splitting and the business share.", "household"],
-        ["Automation", "An AI agent, MCP and Telegram.", "automation"],
-        ["Operations and privacy", "Security, backup, install and accessibility.", "operations"],
-        ["Calculators", "40 calculators by life stage.", "calculators.html"],
+        [
+          "Accounts and transactions",
+          "Connect a bank, import a file and sort by category.",
+          "data",
+        ],
+        [
+          "Budget and forecast",
+          "How much is left this month, and what is still coming.",
+          "planning",
+        ],
+        ["Pension and investments", "What you own in total, and where you are heading.", "wealth"],
+        ["Money in Israel", "Tax refund, mortgage, retirement and benefits.", "israeli"],
+        [
+          "Home and business",
+          "A screen for everyone, shared expenses and a business share.",
+          "household",
+        ],
+        ["AI and Telegram", "Ask about your money and get updates on your phone.", "automation"],
+        ["Install and privacy", "Security, backup, updates and accessibility.", "operations"],
+        ["Calculators", "36 calculations, from a loan to retirement.", "calculators.html"],
       ],
-      notTitle: "What Penny is not",
+      notTitle: "Good to know before you start",
       not: [
-        "Not a cloud service: no sync between devices and no backup to our server.",
-        "Not financial, tax or pension advice; the calculators are general information.",
-        "Not business bookkeeping; the business share is a report inside the household.",
-        "Not every bank automatically: 18 institutions sync, the rest come in as a file.",
+        "We keep no backup of your data. Turn on backup to a folder of your own.",
+        "The calculators and articles are general information, not financial, pension or tax advice.",
+        "There is a business report in the app, but it does not replace bookkeeping software.",
+        "18 banks and card companies connect automatically. For any other bank, import a file.",
       ],
       cta: "Install Penny",
-      cta2: "Why local?",
+      cta2: "How your data is stored",
     },
     docs: {
       title: "Knowledge center",
-      desc: "Penny's knowledge base: every guide, every answer and every reference page in one place. One search, paths by goal, and a full glossary.",
+      desc: "Penny's knowledge center: step-by-step guides, short answers, detailed explanations and a glossary, with one search over all of them.",
       h1: "Knowledge center.",
-      lead: "Everything needed to work with Penny, without guessing where to start: step-by-step guides, the reference for every number, 61 answers and a glossary. One search over all of it.",
+      lead: "Type what you want to do, or pick a guide. There are also short answers, an explanation of every number and a glossary.",
       hub: "Knowledge center",
       search: "Search everything",
       searchHint: "Bank, budget, pension, backup, MCP…",
-      searchAria: "Search every guide, reference page and answer",
+      searchAria: "Search every guide, explanation and answer",
       suggestLabel: "Try:",
       suggestions: ["Install", "Bank", "Budget", "Pension", "Backup", "MCP"],
       navHome: "Knowledge center",
       navQuick: "Quick start",
       navGuides: "Guides",
-      navReference: "Reference",
+      navReference: "Explanations",
       navAnswers: "Answers",
       navGlossary: "Glossary",
       navSearch: "Search",
       heroKicker: "Penny · Knowledge center",
       heroShot: "From the app",
-      tabOverview: "Overview",
+      tabOverview: "Quick start",
       browseTitle: "What is here",
-      browseLead: "Four ways in, by what you need now.",
-      browseGuides: "Tasks with a start, an end, an estimate and a way out when stuck.",
-      browseReference: "The exact definition of every number, term and rule.",
-      browseAnswers: "A quick fix for a common question, linked to the deep page.",
-      browseGlossary: "A financial or product term, in Hebrew and English.",
+      browseLead: "Pick by what you need now.",
+      browseGuides: "How to do something, step by step, and how long it takes.",
+      browseReference: "How each screen works, and how each number is calculated.",
+      browseAnswers: "A short answer to a common question.",
+      browseGlossary: "What each term means, in Hebrew and English.",
       panelOverview: "Overview",
       panelGuides: "Guides",
-      panelReference: "Reference",
+      panelReference: "Explanations",
       panelAnswers: "Answers",
       panelGlossary: "Glossary",
       statsGuides: "guides",
-      statsReference: "reference pages",
+      statsReference: "explanations",
       statsAnswers: "answers",
       statsTerms: "terms",
       quickKicker: "Quick start",
-      quickTitle: "From install to the first picture in under fifteen minutes.",
-      quickLead: "Three steps, each with its own guide. You can stop halfway and come back.",
-      quickTldrTitle: "If you have 60 seconds",
+      quickTitle: "Get started in under fifteen minutes.",
+      quickLead: "Three steps. You can stop halfway and carry on later.",
+      quickTldrTitle: "The important things",
       quickTldr: [
-        "Everything stays on your computer. No cloud account and no server that collects your financial data.",
-        "18 banks and card companies sync; the rest come in as a file.",
-        "Budgets, forecast, net worth and pension sit on the same data.",
-        "All the documentation on this site, with one search.",
+        "Your financial data is stored on your computer.",
+        "18 banks and card companies connect automatically. For the rest, import a file.",
+        "Budget, forecast and pension update together.",
       ],
       quickSteps: [
         {
           n: "1",
           h: "Download and install",
-          p: "Pick Windows, macOS or Docker, install it and open the local app.",
+          p: "Pick Windows, Mac or Docker, install it and open it.",
           time: "3 min",
         },
         {
           n: "2",
           h: "Connect a bank or import a file",
-          p: "Sync with a one-time code, or import a statement. If the bank is unsupported, a file always works.",
+          p: "Enter your sign-in details and a one-time code, or import a statement. A file works with any bank.",
           time: "5 min",
         },
         {
           n: "3",
           h: "Set a budget and see the forecast",
-          p: "Start from the average, check the pace, and add one planned expense.",
+          p: "Your first budget is built from your average. Then add one expense you are planning.",
           time: "5 min",
         },
       ],
       quickCta: "Open the install guide",
-      quickDemo: "Try the demo",
+      quickDemo: "Try it without installing",
       openStep: "Open the guide",
-      quickNotAll:
-        "You do not have to read it all. Search for what you need, or pick a path below.",
+      quickNotAll: "You do not have to read it all. Search for what interests you.",
       guidesTitle: "Step-by-step guides",
       guidesLead:
-        "Each guide answers one question, with a start, an end and what to do when stuck.",
-      referenceTitle: "Reference",
-      referenceLead:
-        "The exact definition of every number, term and rule. This is the source of truth.",
+        "Each guide does one thing from start to finish, and says what to do if you get stuck.",
+      referenceTitle: "Detailed explanations",
+      referenceLead: "How each part of the app works, and how each number is calculated.",
       answersTitle: "Quick answers",
-      answersLead: "61 common questions, grouped by topic. Every answer points to the deep page.",
+      answersLead: "Common questions by topic. Every answer links to the full explanation.",
       glossaryTitle: "Glossary",
-      glossaryLead: "Hebrew and English, with the definition Penny uses. Search a term at the top.",
+      glossaryLead: "Every term in Hebrew and English, with a short explanation.",
       filters: {
         all: "All",
         guide: "Guides",
-        reference: "Reference",
+        reference: "Explanation",
         answer: "Answers",
         learn: "Learn",
         calculator: "Calculators",
@@ -728,7 +736,7 @@ const LANGS = {
       },
       kinds: {
         guide: "Guide",
-        reference: "Reference",
+        reference: "Explanation",
         answer: "Answer",
         learn: "Article",
         calculator: "Calculator",
@@ -741,47 +749,47 @@ const LANGS = {
       results: "Results",
       noResults: "No results. Try another term.",
       searching: "Searching…",
-      pathsTitle: "Paths",
-      pathsLead: "By what you need now.",
+      pathsTitle: "Where should I start?",
+      pathsLead: "Pick what describes you.",
       paths: [
         {
-          h: "New user",
+          h: "I am new here",
           p: "From install to the first bank.",
           links: ["how-penny-works", "accounts", "bank-sync"],
         },
         {
-          h: "Privacy first",
+          h: "Privacy matters to me",
           p: "What is stored, what leaves, and how to protect it.",
           links: ["privacy-and-security", "backup-restore-export", "remote-access"],
         },
         {
-          h: "Power user",
-          p: "Rules, forecasts, MCP and automation.",
+          h: "I want it to run by itself",
+          p: "Sorting rules, forecasts and connecting an AI.",
           links: ["rules-and-categorization", "forecast-and-insights", "ai-and-mcp"],
         },
         {
-          h: "Migrating from Excel",
-          p: "Import, mapping and categorization.",
+          h: "I am moving from Excel",
+          p: "How to bring your file in and set up categories.",
           links: ["import-files", "transactions", "how-numbers-are-calculated"],
         },
         {
-          h: "Pension and investments",
-          p: "Agent report, fees, portfolio and FI.",
+          h: "I want to sort out my pension",
+          p: "Fees, savings and when you can retire.",
           links: ["pension", "retirement-tools", "net-worth-and-goals"],
         },
         {
-          h: "Household and business",
-          p: "Profiles, splitting and the business share.",
+          h: "We manage money together",
+          p: "A screen for everyone, shared expenses and a business share.",
           links: ["household-and-profiles", "splitting-and-business", "settings"],
         },
         {
-          h: "Automation",
-          p: "An AI agent, MCP and Telegram.",
+          h: "I want AI or Telegram",
+          p: "How to connect them, and what they can see.",
           links: ["ai-and-mcp", "telegram"],
         },
         {
           h: "Something is broken",
-          p: "Sync, a busy port, Docker and logs.",
+          p: "A failed sync, an app that will not open and Docker.",
           links: ["troubleshooting", "bank-sync", "data-locations-and-formats"],
         },
       ],
@@ -872,10 +880,10 @@ const bundleCss = () => {
     // The shared, render-blocking base: the token system, type, top bar and floating stack.
     base: own + lf("assets/site-shell.css"),
     // Page-type sheets are loaded only by the pages that use them.
-    features: lf("assets/site-features.css"),
+    features: lf("assets/site-components.css") + lf("assets/site-features.css"),
     guides: lf("assets/site-guides.css"),
-    docs: lf("assets/site-docs.css"),
-    calculators: lf("assets/site-calculators.css"),
+    docs: lf("assets/site-components.css") + lf("assets/site-docs.css"),
+    calculators: lf("assets/site-components.css") + lf("assets/site-calculators.css"),
     // The legacy component sheet and the offers components load only on offer and comparison pages.
     legacy:
       `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` +
@@ -1002,17 +1010,17 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ),
     ].map((m) => [m[1], { icon: m[2], title: m[3], blurb: m[4] }]),
   );
+  const readPartial = (name) =>
+    fs
+      .readFileSync(path.join(CONTENT, `${name}.${lang}.partial`), "utf8")
+      .replace(/\r\n/g, "\n")
+      .trim();
   const EMBED = {
     banks: () => grab(feat, /<ul class="chips"[\s\S]*?<\/ul>/, "bank chips")[0],
     houses: () => grab(feat, /<ul class="houses"[\s\S]*?<\/ul>/, "pension houses")[0],
-    // The home page no longer shows the chat, so its markup lives in content/telegram-chat.<lang>.partial.
-    chat: () =>
-      fs
-        .readFileSync(path.join(CONTENT, `telegram-chat.${lang}.partial`), "utf8")
-        .replace(/\r\n/g, "\n")
-        .trim(),
-    ledger: () =>
-      grab(read(t.dir + "index.html"), /<ul class="ledger">[\s\S]*?<\/ul>/, "privacy ledger")[0],
+    // The home page shows neither, so their markup lives in content/<name>.<lang>.partial.
+    chat: () => readPartial("telegram-chat"),
+    ledger: () => readPartial("privacy-ledger"),
   };
   const INLINE = new Set(["banks", "houses"]); // these sit under the text; the others stand beside it
 
@@ -1064,7 +1072,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.2.0-2"></script>\n<script type="module" src="${t.up}assets/site-docs-nav.js?v=1"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.3.0"></script>\n<script type="module" src="${t.up}assets/site-docs-nav.js?v=1"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -1738,7 +1746,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     return calcMoney(n);
   };
   const calcField = (c, f) =>
-    `<label class="cf-field" for="cf-${c.id}-${f.k}"><span>${f[lang]}</span><span class="cf-input"><input id="cf-${c.id}-${f.k}" data-calc-field="${f.k}" data-default="${f.v}" type="number" inputmode="decimal" min="0" step="${f.step}" value="${f.v}"><small>${f.unit}</small></span></label>`;
+    `<label class="cf-field" for="cf-${c.id}-${f.k}"><span>${f[lang]}</span><span class="cf-input"><input id="cf-${c.id}-${f.k}" data-calc-field="${f.k}" data-default="${f.v}" type="number" inputmode="decimal" min="${esc(f.min ?? 0)}" step="${f.step}" value="${f.v}"><small>${f.unit}</small></span></label>`;
   const calcDocs = (c) =>
     (c.docs ?? [])
       .map((slug) => {
@@ -1797,22 +1805,36 @@ for (const [lang, t] of Object.entries(LANGS)) {
           const searchText = plain(
             `${c[lang].title} ${c[lang].q} ${c[lang].what}`,
           ).toLocaleLowerCase();
-          return `<li><button type="button" class="calc-card" data-calc-target="${c.id}" data-calc-search-text="${esc(searchText)}"><span class="calc-card-icon" aria-hidden="true">${svg(calcGlyph[group.id] ?? calcGlyph.goals)}</span><span class="calc-card-body"><span class="calc-card-name">${c[lang].title}</span><span class="calc-card-q">${c[lang].q}</span></span><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.badgeLive : calc.inApp}</span></button></li>`;
+          return `<li><button type="button" class="calc-card" data-calc-target="${c.id}" data-calc-search-text="${esc(searchText)}"><span class="calc-card-icon" aria-hidden="true">${svg(calcGlyph[group.id] ?? calcGlyph.goals)}</span><span class="calc-card-body"><span class="calc-card-q">${c[lang].q}</span><span class="calc-card-name">${c[lang].title}</span></span>${live ? "" : `<span class="calc-badge is-app">${calc.inApp}</span>`}</button></li>`;
         })
         .join("") +
       `</ul></section>`
     );
   }).join("");
+  // The head's own calculator: the compound-interest card's formula and defaults, on two sliders.
+  const calcPlay = () => {
+    const c = CALCULATORS.find((x) => x.id === "compound");
+    const v = Object.fromEntries(CALC_FIELDS.compound.map((f) => [f.k, f.v]));
+    const slide = (k, min, max) => {
+      const f = CALC_FIELDS.compound.find((x) => x.k === k);
+      const shown = k === "monthly" ? calcMoney(f.v) : f.v;
+      return `<label><span>${f[lang]}</span><output data-calc-shown="${k}">${shown}</output><input type="range" data-calc-slide="${k}" min="${min}" max="${max}" step="${f.step}" value="${f.v}"></label>`;
+    };
+    const fixed = ["initial", "ret"].map((k) => {
+      const f = CALC_FIELDS.compound.find((x) => x.k === k);
+      return `${f[lang]}: ${k === "initial" ? calcMoney(f.v) : `${f.v}%`}`;
+    });
+    return `      <section class="calc-play" data-calc-play='${JSON.stringify(v)}' aria-labelledby="calc-play-title"><h2 id="calc-play-title">${c[lang].title}</h2><p class="calc-play-sum" data-calc-sum>${calcMoney(calcCore.compute("compound", v, lang).rows.balance)}</p><div class="calc-play-row">${slide("monthly", 0, 5000)}${slide("years", 1, 40)}</div><p class="calc-play-note">${fixed.join(" · ")}</p></section>\n`;
+  };
   const calcPage = () => {
-    const live = CALCULATORS.filter((c) => c.interactive).length;
-    const meta = `      <p class="dx-meta calc-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${live} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n`;
+    const meta = `      <p class="dx-meta calc-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${calc.disclaimer}</span></p>\n`;
     return (
-      pageHead("", calc.h1, calc.lead, meta) +
-      `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div></section>\n` +
+      `  <div class="page-head tab-hero calc-hero">\n    <div class="wrap">\n      <h1>${calc.h1}</h1>\n      <p class="lead">${calc.lead}</p>\n` +
+      `      <div class="calc-search-band" id="calc-search"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div>\n${meta}${calcPlay()}    </div>\n  </div>\n` +
       `  <section class="wrap calc-home" data-calc-home aria-labelledby="calc-grid-title">\n    <h2 class="sr" id="calc-grid-title" tabindex="-1">${calc.allCalcs}</h2>\n    <div id="calc-index-groups" data-calc-groups class="calc-groups">${calcIndex}</div>\n    <p class="calc-empty" data-calc-empty hidden>${calc.noResults}</p>\n  </section>\n` +
       `  <div class="wrap calc-workspace" data-calc-workspace>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
       endBand([["docs.html", t.docs.hub]]) +
-      `<script type="module" src="${t.up}assets/site-calculators.js?v=2"></script>\n`
+      `<script type="module" src="${t.up}assets/site-calculators.js?v=3"></script>\n`
     );
   };
 
@@ -2273,7 +2295,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         url: `docs-glossary.html#s-${i + 1}`,
       })),
     );
-  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="${t.up}demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
+  const kbHero = `  <section class="page-head tab-hero kb-hero">\n    <div class="wrap">\n      <div class="kb-hero-copy">\n        <h1>${dx.h1}</h1>\n        <p class="lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary btn-lg" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost btn-lg" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${lang === "he" ? `<bdi>${VERSION}</bdi>` : VERSION}</p>\n      </div>\n    </div>\n  </section>\n\n`;
   const kbTabs =
     `  <nav class="kb-tabs" role="tablist" aria-label="${dx.hub}">\n    <div class="wrap kb-tabs-in">\n` +
     [
@@ -2328,7 +2350,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       label: t.calc.title,
       count: CALCULATORS.length,
       unit: t.calc.total,
-      desc: t.calc.lead,
+      desc: t.calc.browse,
       tab: false,
       href: "calculators.html",
     },
@@ -2391,7 +2413,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           `          <li><span class="dx-step-n" aria-hidden="true">${step.n}</span><div><h3>${step.h}</h3><p>${step.p}</p><span class="dx-step-meta">${step.time}</span></div><a href="${quickSteps[i][0]}">${dx.openStep}</a></li>\n`,
       )
       .join("") +
-    `        </ol>\n      </div>\n      <div class="dx-quick-cta"><a class="btn btn-primary" href="guide-install-step-by-step.html">${dx.quickCta}</a><a class="btn btn-ghost" href="./#demo">${dx.quickDemo}</a></div>\n    </div>\n  </section>\n\n`;
+    `        </ol>\n      </div>\n      <div class="dx-quick-cta"><a class="btn btn-primary" href="guide-install-step-by-step.html">${dx.quickCta}</a><a class="btn btn-ghost" href="https://penny-demo-wdzc.onrender.com/">${dx.quickDemo}</a></div>\n    </div>\n  </section>\n\n`;
 
   const pathBand =
     `  <section class="dx-paths-band">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.pathsTitle}</h2><p>${dx.pathsLead}</p></div>\n      <div class="dx-paths">\n` +
@@ -2613,7 +2635,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       kbHero +
       kbTabs +
       searchBand +
-      `<div class="kb-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-kb-panel="overview">${productBand}${quickBand}${pathBand}${browseBand}</div>\n` +
+      `<div class="kb-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-kb-panel="overview">${quickBand}${pathBand}${browseBand}${productBand}</div>\n` +
       `<div class="kb-panel" id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" data-kb-panel="guides" hidden>${guidesBand}</div>\n` +
       `<div class="kb-panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" data-kb-panel="reference" hidden>${referenceBand}</div>\n` +
       `<div class="kb-panel" id="panel-answers" role="tabpanel" aria-labelledby="tab-answers" data-kb-panel="answers" hidden>${answersBand}</div>\n` +

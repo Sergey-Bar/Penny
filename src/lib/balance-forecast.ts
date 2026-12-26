@@ -14,7 +14,8 @@ export function monthDay(year: number, month0: number, day: number): string {
   const y = year + Math.floor(month0 / 12);
   const m0 = ((month0 % 12) + 12) % 12;
   const last = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
-  return `${y}-${pad(m0 + 1)}-${pad(Math.min(day, last))}`;
+  const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+  return `${y}-${pad(m0 + 1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
 }
 
 export type Cadence = "weekly" | "monthly" | "yearly";
@@ -99,9 +100,11 @@ export function forecastBalance(input: {
 
   const [y, m] = parts(input.today);
   const paydays: string[] = [];
-  for (let k = 0; k <= 4; k++) {
+  const payMonths = Math.min(1200, Math.ceil(Math.max(0, days) / 28) + 2);
+  for (let k = 0; k <= payMonths; k++) {
     const d = monthDay(y, m - 1 + k, input.payday);
-    if (d >= from && d <= end) paydays.push(d);
+    if (d > end) break;
+    if (d >= from) paydays.push(d);
   }
   if (!(input.monthlyIncome > 0)) paydays.length = 0;
   for (const d of paydays) {
@@ -294,7 +297,7 @@ export function projectAccounts(input: {
       dailyRate: round2(rate),
       shortfall: {
         amount: round2(Math.max(0, buffer - Math.min(lowest.expected, acc.balance))),
-        by: belowZero ?? belowBuffer,
+        by: belowBuffer ?? belowZero,
       },
     };
   });

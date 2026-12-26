@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { requireV3Database } from "@/server/v3/db";
@@ -16,7 +17,7 @@ export const GET = handle("trackers/spend", async (request: Request) => {
   const to = url.searchParams.get("to") ?? "";
   if (!dimension || !DIMENSIONS.has(dimension))
     return NextResponse.json({ error: "unknown dimension" }, { status: 400 });
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to))
+  if (!isISODate(from) || !isISODate(to))
     return NextResponse.json({ error: "from and to are required" }, { status: 400 });
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({

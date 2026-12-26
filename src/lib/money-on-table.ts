@@ -1,4 +1,5 @@
 import type { Suggestion } from "./suggestions";
+import { israelToday } from "./dates";
 import { BENCHMARK_FEES } from "./plan";
 import { insuranceOverlaps } from "./insurance";
 import type { InsurancePolicy } from "./types";
@@ -54,10 +55,12 @@ const MIN_FUND_GAP = 100;
 /** What this year's fees cost over the market benchmark: % of balance plus % of a year's deposits. */
 export function fundFeeGap(a: FundAsset): number {
   const bench = BENCHMARK_FEES[a.type];
-  if (!bench || !a.valueIls || a.valueIls <= 0) return 0;
-  const onBalance = (a.valueIls * Math.max(0, (a.feeBalance ?? 0) - bench.balance)) / 100;
+  if (!bench) return 0;
+  const value = Math.max(0, a.valueIls ?? 0);
+  const onBalance = (value * Math.max(0, (a.feeBalance ?? 0) - bench.balance)) / 100;
   const onDeposits =
-    ((a.monthlyDeposit ?? 0) * 12 * Math.max(0, (a.feeDeposit ?? 0) - bench.deposit)) / 100;
+    (Math.max(0, a.monthlyDeposit ?? 0) * 12 * Math.max(0, (a.feeDeposit ?? 0) - bench.deposit)) /
+    100;
   return Math.round(onBalance + onDeposits);
 }
 
@@ -127,9 +130,9 @@ export function moneyOnTable(input: {
   }
   // Donations last tax year: a 35% credit (§46) most employees only get by asking for it. Capped at 30% of income,
   // which only very large donors reach, so it isn't modelled here.
-  const lastYear = Number((input.today ?? new Date().toISOString()).slice(0, 4)) - 1;
+  const lastYear = Number((input.today ?? israelToday()).slice(0, 4)) - 1;
   const gave = input.donations?.find((d) => d.year === lastYear)?.total ?? 0;
-  if (gave > IL.donationCredit.min) {
+  if (gave >= IL.donationCredit.min) {
     items.push({
       key: `donation:${lastYear}`,
       kind: "donationCredit",
@@ -147,7 +150,7 @@ export function moneyOnTable(input: {
       .filter(
         (p) =>
           o.names.includes(p.name) &&
-          (p.insured ?? "").trim() === o.who &&
+          (p.insured ?? "").trim().replace(/\s+/g, " ").toLowerCase() === o.who.toLowerCase() &&
           (p.kind === kind || (kind === "life" && p.kind === "mortgage_life")),
       )
       .map((p) => p.monthlyPremium)

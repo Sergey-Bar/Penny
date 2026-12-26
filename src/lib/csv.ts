@@ -14,8 +14,12 @@ export function parseCsv(text: string): string[][] {
         i++;
       } else if (ch === '"') quoted = false;
       else field += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === delimiter) {
+    } else if (ch === '"') {
+      if (field.trim() === "") {
+        field = "";
+        quoted = true;
+      } else field += ch;
+    } else if (ch === delimiter) {
       row.push(field.trim());
       field = "";
     } else if (ch === "\n" || ch === "\r") {
@@ -83,7 +87,8 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
         .map((cell) => {
           const raw = cell == null ? "" : String(cell);
           // Text starting with = + - @ runs as a formula in Excel; plain numbers like -84.90 stay as they are.
-          const text = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?\d[\d.,]*$/.test(raw) ? `'${raw}` : raw;
+          const text =
+            /^\s*[=+\-@\t\r]/.test(raw) && !/^[+-]?\d[\d.,]*$/.test(raw) ? `'${raw}` : raw;
           return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
         })
         .join(","),

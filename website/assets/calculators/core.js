@@ -16,6 +16,107 @@ define("src/lib/calculators/types", ["require", "exports"], function (require, e
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
 });
+// Shared by server and client: no server-only imports here.
+define("src/lib/dates", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.toLocalISODate = toLocalISODate;
+    exports.utcDay = utcDay;
+    exports.isCalendarDate = isCalendarDate;
+    exports.dayNumber = dayNumber;
+    exports.daysBetween = daysBetween;
+    exports.addDays = addDays;
+    exports.monthDate = monthDate;
+    exports.addMonths = addMonths;
+    exports.monthKey = monthKey;
+    exports.israelToday = israelToday;
+    exports.israelDay = israelDay;
+    exports.israelNoon = israelNoon;
+    /**
+     * Format a Date as YYYY-MM-DD in *local* time.
+     * Using `toISOString().slice(0, 10)` rolls the date back to UTC midnight,
+     * which can shift it by a day in timezones east of UTC (e.g., Asia/Jerusalem).
+     */
+    function toLocalISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+    }
+    /** UTC calendar day of an instant. For dates built with Date.UTC; for "today" use israelToday(). */
+    function utcDay(d) {
+        const iso = d.toISOString();
+        return iso.slice(0, 10);
+    }
+    // Calendar arithmetic on YYYY-MM-DD strings, done in UTC so the host timezone never shifts a day.
+    const pad = (n) => String(n).padStart(2, "0");
+    /** True only for a real calendar day in YYYY-MM-DD form, so 2026-02-30 is rejected. */
+    function isCalendarDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return false;
+        const [year, month, day] = value.split("-").map(Number);
+        const instant = new Date(Date.UTC(year, month - 1, day));
+        return (instant.getUTCFullYear() === year &&
+            instant.getUTCMonth() === month - 1 &&
+            instant.getUTCDate() === day);
+    }
+    function parts(date) {
+        const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+        return [y, m, d];
+    }
+    /** Day number since the epoch, for day differences. */
+    function dayNumber(date) {
+        const [y, m, d] = parts(date);
+        return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+    }
+    function daysBetween(from, to) {
+        return dayNumber(to) - dayNumber(from);
+    }
+    function addDays(date, days) {
+        const [y, m, d] = parts(date);
+        return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
+    }
+    /** Same day of month, clamped to a real day in the target month. */
+    function monthDate(year, month1, day) {
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${pad(m1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
+    }
+    function addMonths(date, months) {
+        const [y, m, d] = parts(date);
+        const idx = y * 12 + (m - 1) + months;
+        return monthDate(Math.floor(idx / 12), (idx % 12) + 1, d);
+    }
+    /** YYYY-MM of `date` shifted by whole months. */
+    function monthKey(date, shift = 0) {
+        const [y, m] = parts(date);
+        const idx = y * 12 + (m - 1) + shift;
+        return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`;
+    }
+    const israelFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" });
+    /** Today's date in Israel, whatever time zone the host runs in. */
+    function israelToday(now = new Date()) {
+        return israelFormat.format(now);
+    }
+    /** Israeli calendar day of a date or instant. Scrapers send UTC instants (Israeli midnight reads as 21:00/22:00Z the day before); transactions are stored as the day this returns. */
+    function israelDay(value) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return value;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? value.slice(0, 10) : israelFormat.format(d);
+    }
+    /**
+     * Israel's calendar day as a host-local Date at noon, for code that does local-calendar arithmetic
+     * (getMonth, toLocalISODate). `new Date()` there answers the host's day, which in Docker is UTC.
+     */
+    function israelNoon(now = new Date()) {
+        const [y, m, d] = israelToday(now).split("-").map(Number);
+        return new Date(y, m - 1, d, 12);
+    }
+});
 define("packages/core/src/il", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -232,16 +333,20 @@ define("src/lib/project-balance", ["require", "exports"], function (require, exp
     exports.projectBalance = projectBalance;
     /** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
     function projectBalance(balance, monthlyDeposit, years, grossReturn, feeDepositPct, feeBalancePct) {
-        const monthly = Math.pow(1 + grossReturn - feeBalancePct / 100, 1 / 12) - 1;
-        let b = balance;
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const rate = Math.max(-1, finite(grossReturn) - finite(feeBalancePct) / 100);
+        const monthly = Math.pow(1 + rate, 1 / 12) - 1;
+        const depositFee = Math.min(100, Math.max(0, finite(feeDepositPct)));
+        const deposit = Math.max(0, finite(monthlyDeposit)) * (1 - depositFee / 100);
+        let b = Math.max(0, finite(balance));
         // Capped at 100 years: a typed 1e9 years would otherwise loop billions of times and freeze the page.
-        const months = Math.min(1200, Math.round(years * 12));
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
         for (let m = 0; m < months; m++)
-            b = b * (1 + monthly) + monthlyDeposit * (1 - feeDepositPct / 100);
+            b = b * (1 + monthly) + deposit;
         return b;
     }
 });
-define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/project-balance"], function (require, exports, il_defaults_1, project_balance_1) {
+define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defaults", "src/lib/project-balance"], function (require, exports, dates_1, il_defaults_1, project_balance_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.KID_TRACKS = exports.STATE_MONTHLY_PER_CHILD = void 0;
@@ -315,23 +420,22 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
             at21: state21 + parent21,
         };
     }
+    const numeric = (v) => typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
     const num = (v, max) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
     };
-    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
     function parseOtherHomeCosts(raw) {
         return (Array.isArray(raw) ? raw : [])
             .filter((c) => !!c &&
             typeof c === "object" &&
-            typeof c.date === "string" &&
-            DATE_RE.test(c.date) &&
-            Number.isFinite(Number(c.amount)) &&
-            Number(c.amount) >= 0)
+            (0, dates_1.isCalendarDate)(c.date) &&
+            Number.isFinite(numeric(c.amount)) &&
+            numeric(c.amount) >= 0)
             .slice(0, 100)
             .map((c) => ({
             date: String(c.date),
-            amount: Math.min(1e8, Number(c.amount)),
+            amount: Math.min(1e8, numeric(c.amount)),
             category: typeof c.category === "string" && c.category.trim() ? c.category.trim().slice(0, 80) : null,
         }));
     }
@@ -346,11 +450,11 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
             track: exports.KID_TRACKS.includes(k.track) ? k.track : "medium",
             doubling: k.doubling === true,
             extraMonthly: num(k.extraMonthly, 1e6),
-            returnPct: k.returnPct == null || !Number.isFinite(Number(k.returnPct))
+            returnPct: k.returnPct == null || !Number.isFinite(numeric(k.returnPct))
                 ? 4
-                : Math.min(15, Math.max(0, Number(k.returnPct))),
+                : Math.min(15, Math.max(0, numeric(k.returnPct))),
             assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
-                .filter((n) => Number.isInteger(n))
+                .filter((n) => Number.isSafeInteger(n) && n > 0)
                 .slice(0, 50),
             otherHomeCosts: parseOtherHomeCosts(k.otherHomeCosts),
         }));
@@ -360,6 +464,7 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
 define("packages/core/src/dates", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
+    exports.isISODate = isISODate;
     exports.toLocalISODate = toLocalISODate;
     exports.utcDay = utcDay;
     exports.dayNumber = dayNumber;
@@ -374,6 +479,14 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
     exports.israelToday = israelToday;
     exports.israelDay = israelDay;
     exports.israelNoon = israelNoon;
+    /** True only for a real calendar day written YYYY-MM-DD. */
+    function isISODate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return false;
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        return (date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day);
+    }
     function toLocalISODate(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -401,8 +514,12 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
         return utcDay(new Date(Date.UTC(year, month - 1, day + days)));
     }
     function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+        const shifted = Number.isFinite(month1) ? Math.trunc(month1) - 1 : 0;
+        const y = year + Math.floor(shifted / 12);
+        const m1 = (((shifted % 12) + 12) % 12) + 1;
+        const last = new Date(Date.UTC(y, m1, 0)).getUTCDate();
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${String(m1).padStart(2, "0")}-${String(Math.max(1, Math.min(safeDay, last))).padStart(2, "0")}`;
     }
     function addMonths(date, months) {
         const [year, month, day] = parts(date);
@@ -438,7 +555,7 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
         return new Date(year, month - 1, day, 12);
     }
 });
-define("packages/core/src/period", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_1) {
+define("packages/core/src/period", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shiftBudgetMonthKey = shiftBudgetMonthKey;
@@ -456,8 +573,8 @@ define("packages/core/src/period", ["require", "exports", "packages/core/src/dat
         const day = clampDay(startDay);
         const [year, month] = key.split("-").map(Number);
         const nextIndex = year * 12 + month;
-        const next = (0, dates_1.monthDate)(Math.floor(nextIndex / 12), (nextIndex % 12) + 1, day);
-        return { key: `${year}-${pad(month)}`, from: (0, dates_1.monthDate)(year, month, day), to: (0, dates_1.addDays)(next, -1) };
+        const next = (0, dates_2.monthDate)(Math.floor(nextIndex / 12), (nextIndex % 12) + 1, day);
+        return { key: `${year}-${pad(month)}`, from: (0, dates_2.monthDate)(year, month, day), to: (0, dates_2.addDays)(next, -1) };
     }
     /** The period containing `today`, shifted back `offset` periods (0 = current). */
     function budgetMonthRange(startDay, today, offset = 0) {
@@ -471,93 +588,7 @@ define("packages/core/src/period", ["require", "exports", "packages/core/src/dat
         return budgetMonthByKey(day, key);
     }
 });
-// Shared by server and client: no server-only imports here.
-define("src/lib/dates", ["require", "exports"], function (require, exports) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.toLocalISODate = toLocalISODate;
-    exports.utcDay = utcDay;
-    exports.dayNumber = dayNumber;
-    exports.daysBetween = daysBetween;
-    exports.addDays = addDays;
-    exports.monthDate = monthDate;
-    exports.addMonths = addMonths;
-    exports.monthKey = monthKey;
-    exports.israelToday = israelToday;
-    exports.israelDay = israelDay;
-    exports.israelNoon = israelNoon;
-    /**
-     * Format a Date as YYYY-MM-DD in *local* time.
-     * Using `toISOString().slice(0, 10)` rolls the date back to UTC midnight,
-     * which can shift it by a day in timezones east of UTC (e.g., Asia/Jerusalem).
-     */
-    function toLocalISODate(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-    }
-    /** UTC calendar day of an instant. For dates built with Date.UTC; for "today" use israelToday(). */
-    function utcDay(d) {
-        const iso = d.toISOString();
-        return iso.slice(0, 10);
-    }
-    // Calendar arithmetic on YYYY-MM-DD strings, done in UTC so the host timezone never shifts a day.
-    const pad = (n) => String(n).padStart(2, "0");
-    function parts(date) {
-        const [y, m, d] = date.slice(0, 10).split("-").map(Number);
-        return [y, m, d];
-    }
-    /** Day number since the epoch, for day differences. */
-    function dayNumber(date) {
-        const [y, m, d] = parts(date);
-        return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
-    }
-    function daysBetween(from, to) {
-        return dayNumber(to) - dayNumber(from);
-    }
-    function addDays(date, days) {
-        const [y, m, d] = parts(date);
-        return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
-    }
-    /** Same day of month, clamped to the target month's length. */
-    function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
-    }
-    function addMonths(date, months) {
-        const [y, m, d] = parts(date);
-        const idx = y * 12 + (m - 1) + months;
-        return monthDate(Math.floor(idx / 12), (idx % 12) + 1, d);
-    }
-    /** YYYY-MM of `date` shifted by whole months. */
-    function monthKey(date, shift = 0) {
-        const [y, m] = parts(date);
-        const idx = y * 12 + (m - 1) + shift;
-        return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`;
-    }
-    const israelFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" });
-    /** Today's date in Israel, whatever time zone the host runs in. */
-    function israelToday(now = new Date()) {
-        return israelFormat.format(now);
-    }
-    /** Israeli calendar day of a date or instant. Scrapers send UTC instants (Israeli midnight reads as 21:00/22:00Z the day before); transactions are stored as the day this returns. */
-    function israelDay(value) {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(value))
-            return value;
-        const d = new Date(value);
-        return Number.isNaN(d.getTime()) ? value.slice(0, 10) : israelFormat.format(d);
-    }
-    /**
-     * Israel's calendar day as a host-local Date at noon, for code that does local-calendar arithmetic
-     * (getMonth, toLocalISODate). `new Date()` there answers the host's day, which in Docker is UTC.
-     */
-    function israelNoon(now = new Date()) {
-        const [y, m, d] = israelToday(now).split("-").map(Number);
-        return new Date(y, m - 1, d, 12);
-    }
-});
-define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_2) {
+define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.addDays = void 0;
@@ -571,7 +602,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
     exports.sizeTier = sizeTier;
     // Client-safe date math on YYYY-MM-DD strings, in UTC so the host timezone never shifts a day.
     const pad = (n) => String(n).padStart(2, "0");
-    const ymd = (y, m0, d) => (0, dates_2.utcDay)(new Date(Date.UTC(y, m0, d)));
+    const ymd = (y, m0, d) => (0, dates_3.utcDay)(new Date(Date.UTC(y, m0, d)));
     const parts = (date) => date.split("-").map(Number);
     const addDays = (date, days) => {
         const [y, m, d] = parts(date);
@@ -583,7 +614,8 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const y = year + Math.floor(month0 / 12);
         const m0 = ((month0 % 12) + 12) % 12;
         const last = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
-        return `${y}-${pad(m0 + 1)}-${pad(Math.min(day, last))}`;
+        const safeDay = Number.isFinite(day) ? Math.trunc(day) : 1;
+        return `${y}-${pad(m0 + 1)}-${pad(Math.max(1, Math.min(safeDay, last)))}`;
     }
     /** The k-th expected charge after `lastDate` (k = 1 is the next one). */
     function nthCharge(cadence, lastDate, k) {
@@ -630,9 +662,12 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         const add = (date, n) => delta.set(date, (delta.get(date) ?? 0) + n);
         const [y, m] = parts(input.today);
         const paydays = [];
-        for (let k = 0; k <= 4; k++) {
+        const payMonths = Math.min(1200, Math.ceil(Math.max(0, days) / 28) + 2);
+        for (let k = 0; k <= payMonths; k++) {
             const d = monthDay(y, m - 1 + k, input.payday);
-            if (d >= from && d <= end)
+            if (d > end)
+                break;
+            if (d >= from)
                 paydays.push(d);
         }
         if (!(input.monthlyIncome > 0))
@@ -742,7 +777,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
                 dailyRate: round2(rate),
                 shortfall: {
                     amount: round2(Math.max(0, buffer - Math.min(lowest.expected, acc.balance))),
-                    by: belowZero ?? belowBuffer,
+                    by: belowBuffer ?? belowZero,
                 },
             };
         });
@@ -819,7 +854,14 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
     exports.budgetSchedulePeriod = budgetSchedulePeriod;
     exports.budgetSchedulePeriods = budgetSchedulePeriods;
     exports.readyToAssign = readyToAssign;
-    const clampDay = (day) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
+    const clampDay = (day) => {
+        const n = typeof day === "number"
+            ? day
+            : typeof day === "string" && /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(day.trim())
+                ? Number(day.trim())
+                : Number.NaN;
+        return Number.isFinite(n) ? Math.max(1, Math.min(28, Math.trunc(n))) : 1;
+    };
     const pad = (n) => String(n).padStart(2, "0");
     const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
     /** True only for a real calendar date, so 2026-02-30 is rejected. */
@@ -890,10 +932,10 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             const schedule = input.schedule ??
                 normalizeBudgetSchedule({ kind: "monthly", anchorDay: input.monthStartDay ?? 1, weekStart: 0 }, input.monthStartDay ?? 1);
             if (schedule.kind === "monthly") {
-                const range = budgetPeriodRange(schedule.anchorDay, from ?? nowIso);
+                const range = budgetPeriodRange(schedule.anchorDay, from ?? to ?? nowIso);
                 return { ...range, basis, label: monthName(range.from) };
             }
-            const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : nowIso, 0);
+            const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : (to ?? nowIso), 0);
             return {
                 key: period.key,
                 from: period.from,
@@ -1043,21 +1085,45 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             const prefix = schedule.kind === "weekly" ? "W:" : "B:";
             return { key: `${prefix}${weekKey(aligned)}`, from: aligned, to: end };
         }
-        // Semi-monthly: A is anchorDay..anchorDay+13, B is anchorDay+14..end of month.
-        const [y, m, d] = today.split("-").map(Number);
-        const split = schedule.anchorDay + 14;
-        const half = d < split ? 0 : 1;
-        const index = (y * 12 + (m - 1)) * 2 + half + offset;
+        // Semi-monthly: A starts on anchorDay and runs 14 days; B runs from day 15 of that cycle to
+        // the day before the next anchorDay. A can spill into the next calendar month when anchorDay
+        // is late, so classify by date against the neighbouring anchors instead of by day-of-month.
+        const [y, m] = today.split("-").map(Number);
+        const anchorStart = (0, balance_forecast_1.monthDay)(y, m - 1, schedule.anchorDay);
+        const prevStart = (0, balance_forecast_1.monthDay)(y, m - 2, schedule.anchorDay);
+        const prev = new Date(Date.UTC(y, m - 2, 1));
+        const prevYear = prev.getUTCFullYear();
+        const prevMonth0 = prev.getUTCMonth();
+        let baseYear;
+        let baseMonth0;
+        let part;
+        if (today >= anchorStart) {
+            baseYear = y;
+            baseMonth0 = m - 1;
+            part = today < (0, balance_forecast_1.addDays)(anchorStart, 14) ? 0 : 1;
+        }
+        else if (today < (0, balance_forecast_1.addDays)(prevStart, 14)) {
+            baseYear = prevYear;
+            baseMonth0 = prevMonth0;
+            part = 0;
+        }
+        else {
+            baseYear = prevYear;
+            baseMonth0 = prevMonth0;
+            part = 1;
+        }
+        const index = (baseYear * 12 + baseMonth0) * 2 + part + offset;
         const monthIndex = Math.floor(index / 2);
         const year = Math.floor(monthIndex / 12);
         const month0 = ((monthIndex % 12) + 12) % 12;
-        const part = ((index % 2) + 2) % 2;
-        const from = part === 0 ? (0, balance_forecast_1.monthDay)(year, month0, schedule.anchorDay) : (0, balance_forecast_1.monthDay)(year, month0, split);
-        const to = part === 0
-            ? (0, balance_forecast_1.addDays)((0, balance_forecast_1.monthDay)(year, month0, split), -1)
+        const periodPart = ((index % 2) + 2) % 2;
+        const anchor = (0, balance_forecast_1.monthDay)(year, month0, schedule.anchorDay);
+        const from = periodPart === 0 ? anchor : (0, balance_forecast_1.addDays)(anchor, 14);
+        const to = periodPart === 0
+            ? (0, balance_forecast_1.addDays)(from, 13)
             : (0, balance_forecast_1.addDays)((0, balance_forecast_1.monthDay)(year, month0 + 1, schedule.anchorDay), -1);
         return {
-            key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${part === 0 ? "A" : "B"}`,
+            key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${periodPart === 0 ? "A" : "B"}`,
             from,
             to,
         };
@@ -1407,7 +1473,7 @@ define("src/lib/pet-skins", ["require", "exports"], function (require, exports) 
     };
 });
 /** Pocket Pal: a small household pet whose mood comes from the finances. Pure. */
-define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/pet-skins"], function (require, exports, category_colors_2, pet_skins_1) {
+define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/finance-period", "src/lib/pet-skins"], function (require, exports, category_colors_2, finance_period_1, pet_skins_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PET_ACTION = exports.PET_COLORS = exports.PET_SKINS = exports.PET_SIZES = exports.petToday = exports.petNeedsCare = exports.petTodo = exports.petKey = void 0;
@@ -1541,7 +1607,7 @@ define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib
                 ? Math.min(100, Math.max(0, Math.round(r.roundness)))
                 : null,
             snooze: Object.fromEntries(Object.entries(r.snooze && typeof r.snooze === "object" ? r.snooze : {})
-                .filter(([k, v]) => /^[a-z]+:[a-zA-Z]+$/.test(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v))
+                .filter(([k, v]) => /^[a-z]+:[a-zA-Z]+$/.test(k) && (0, finance_period_1.isISODate)(v))
                 .slice(0, 20)),
         };
     }
@@ -1553,7 +1619,7 @@ define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib
         caring: "inspect",
     };
 });
-define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-period", "src/lib/pet", "src/lib/project-balance"], function (require, exports, kids_1, finance_period_1, pet_1, project_balance_2) {
+define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-period", "src/lib/pet", "src/lib/project-balance"], function (require, exports, kids_1, finance_period_2, pet_1, project_balance_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DEFAULT_PLAN = exports.EMPTY_PROFILE = exports.HOME_STYLES = exports.CLASS_OF = exports.ALLOCATION_CLASSES = exports.GOAL_COLORS = exports.BENCHMARK_FEES = exports.projectBalance = void 0;
@@ -1585,7 +1651,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     /** Peer medians from the fund's public data, when the asset is linked to a fund. */
     peers) {
         const bench = peers ?? exports.BENCHMARK_FEES[type];
-        if (!bench || years <= 0)
+        if (!bench || !Number.isFinite(years) || years <= 0)
             return null;
         const yours = (0, project_balance_2.projectBalance)(balance, monthlyDeposit, years, grossReturn, feeDepositPct, feeBalancePct);
         const benchmark = (0, project_balance_2.projectBalance)(balance, monthlyDeposit, years, grossReturn, Math.min(feeDepositPct, bench.deposit), Math.min(feeBalancePct, bench.balance));
@@ -1594,6 +1660,8 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     /** Months to pay off a debt and the interest paid; null if the payment doesn't cover the interest. */
     function debtPayoff(balance, ratePct, payment) {
         const r = ratePct / 100 / 12;
+        if (!Number.isFinite(balance) || !Number.isFinite(ratePct) || !Number.isFinite(payment))
+            return null;
         if (balance <= 0)
             return { months: 0, interest: 0 };
         if (payment <= balance * r)
@@ -1675,7 +1743,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     const pick = (list, v) => list.includes(v) ? v : null;
     exports.DEFAULT_PLAN = {
         monthStartDay: 1,
-        budgetSchedule: (0, finance_period_1.normalizeBudgetSchedule)(undefined, 1),
+        budgetSchedule: (0, finance_period_2.normalizeBudgetSchedule)(undefined, 1),
         birthYear: null,
         retirementAge: 67,
         emergencyMonths: 6,
@@ -1691,12 +1759,22 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
         kids: [],
         pet: (0, pet_1.parsePet)(undefined),
     };
+    const numeric = (v) => {
+        if (typeof v === "number")
+            return v;
+        if (typeof v === "string") {
+            const trimmed = v.trim();
+            if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed))
+                return Number(trimmed);
+        }
+        return Number.NaN;
+    };
     const finite = (v, limit) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
     };
     const int = (v, min, max, fallback) => {
-        const n = Number(v);
+        const n = numeric(v);
         return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
     };
     /** Validate a plan from the client or storage; unknown or bad fields fall back to defaults. */
@@ -1709,7 +1787,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
         const monthStartDay = int(r.monthStartDay, 1, 28, exports.DEFAULT_PLAN.monthStartDay);
         return {
             monthStartDay,
-            budgetSchedule: (0, finance_period_1.normalizeBudgetSchedule)(r.budgetSchedule, monthStartDay),
+            budgetSchedule: (0, finance_period_2.normalizeBudgetSchedule)(r.budgetSchedule, monthStartDay),
             birthYear: r.birthYear == null || r.birthYear === "" ? null : int(r.birthYear, 1920, 2015, 0) || null,
             retirementAge: int(r.retirementAge, 40, 80, exports.DEFAULT_PLAN.retirementAge),
             emergencyMonths: int(r.emergencyMonths, 1, 24, exports.DEFAULT_PLAN.emergencyMonths),
@@ -1722,7 +1800,9 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
             razeMode: r.razeMode === true || (r.razeMode == null && r.simpleMode === true),
             wheelPaging: r.wheelPaging === true,
             checkin: {
-                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W\d{2}$/.test(c.lastWeek) ? c.lastWeek : null,
+                lastWeek: typeof c.lastWeek === "string" && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(c.lastWeek)
+                    ? c.lastWeek
+                    : null,
                 streak: int(c.streak, 0, 1000, 0),
             },
             events: (Array.isArray(r.events) ? r.events : [])
@@ -1777,19 +1857,28 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      * Gemel as a monthly annuity after 60: tax-free, so the full balance.
      */
     function gemelVsBroker(i) {
-        const months = Math.min(1200, Math.round(i.years * 12)); // 100-year cap: huge typed years would freeze the page
-        const mGemel = Math.pow(1 + i.grossReturn - i.gemelFeePct / 100, 1 / 12) - 1;
-        const mEtf = Math.pow(1 + i.grossReturn - i.etfFeePct / 100, 1 / 12) - 1;
-        const mInf = Math.pow(1 + i.inflation, 1 / 12) - 1;
-        let gemel = i.initial;
-        let broker = i.initial;
-        let basis = i.initial;
-        let indexedBasis = i.initial;
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const nonNegative = (value) => Math.max(0, finite(value));
+        const months = Number.isFinite(i.years)
+            ? Math.min(1200, Math.max(0, Math.round(i.years * 12)))
+            : 0; // 100-year cap: huge typed years would freeze the page
+        const gross = Math.max(-1, finite(i.grossReturn));
+        const inflation = Math.max(-1, finite(i.inflation));
+        const mGemel = Math.pow(Math.max(0, 1 + gross - nonNegative(i.gemelFeePct) / 100), 1 / 12) - 1;
+        const mEtf = Math.pow(Math.max(0, 1 + gross - nonNegative(i.etfFeePct) / 100), 1 / 12) - 1;
+        const mInf = Math.pow(1 + inflation, 1 / 12) - 1;
+        const initial = nonNegative(i.initial);
+        const monthly = nonNegative(i.monthly);
+        const custody = nonNegative(i.custodyMonthly);
+        let gemel = initial;
+        let broker = initial;
+        let basis = initial;
+        let indexedBasis = initial;
         for (let m = 0; m < months; m++) {
-            gemel = gemel * (1 + mGemel) + i.monthly;
-            broker = Math.max(0, broker * (1 + mEtf) - i.custodyMonthly) + i.monthly;
-            indexedBasis = indexedBasis * (1 + mInf) + i.monthly;
-            basis += i.monthly;
+            gemel = gemel * (1 + mGemel) + monthly;
+            broker = Math.max(0, broker * (1 + mEtf) - custody) + monthly;
+            indexedBasis = indexedBasis * (1 + mInf) + monthly;
+            basis += monthly;
         }
         const brokerNet = broker - exports.CAPITAL_GAINS_TAX * Math.max(0, broker - indexedBasis);
         const gemelLump = gemel - exports.CAPITAL_GAINS_TAX * Math.max(0, gemel - basis);
@@ -1797,14 +1886,23 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
     }
     /** Value after `years` of buying `monthly` in `tradesPerMonth` trades through a broker, and the fees paid along the way. */
     function brokerOutcome(b, monthly, tradesPerMonth, years, grossReturn) {
-        const r = Math.pow(1 + grossReturn, 1 / 12) - 1;
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const nonNegative = (value) => Math.max(0, finite(value));
+        const safeMonthly = nonNegative(monthly);
+        const safeTrades = nonNegative(tradesPerMonth);
+        const perTrade = nonNegative(b.perTrade);
+        const pct = nonNegative(b.pct);
+        const custody = nonNegative(b.custodyMonthly);
+        const gross = Math.max(-1, finite(grossReturn));
+        const r = Math.pow(1 + gross, 1 / 12) - 1;
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
         let value = 0;
         let fees = 0;
-        for (let m = 0; m < Math.min(1200, Math.round(years * 12)); m++) {
+        for (let m = 0; m < months; m++) {
             // 100-year cap, as above
-            const fee = tradesPerMonth * b.perTrade + (monthly * b.pct) / 100 + b.custodyMonthly;
+            const fee = safeTrades * perTrade + (safeMonthly * pct) / 100 + custody;
             fees += fee;
-            value = Math.max(0, value * (1 + r) + monthly - fee);
+            value = Math.max(0, value * (1 + r) + safeMonthly - fee);
         }
         return { value, fees };
     }
@@ -1829,31 +1927,49 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      * invests what the buyer paid upfront. Owner costs grow with rent. Ignores selling costs and taxes on gains.
      */
     function rentVsBuy(i) {
-        const loan = Math.max(0, i.price - i.down);
-        const payment = spitzer(loan, i.mortgageRate, i.mortgageYears);
-        const mr = i.mortgageRate / 12, ir = (1 + i.investReturn) ** (1 / 12) - 1;
-        let balance = loan, home = i.price, buyPf = 0, rentPf = i.down + i.purchaseTax + i.oneOffs;
-        let rent = i.rent, owner = i.ownerMonthly;
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const price = Math.max(0, finite(i.price));
+        const down = Math.max(0, finite(i.down));
+        const mortgageRate = Math.max(0, finite(i.mortgageRate));
+        const mortgageYears = Math.max(0, finite(i.mortgageYears));
+        const purchaseTax = Math.max(0, finite(i.purchaseTax));
+        const oneOffs = Math.max(0, finite(i.oneOffs));
+        const ownerMonthly = Math.max(0, finite(i.ownerMonthly));
+        const appreciation = Math.max(-1, finite(i.appreciation));
+        const rentStart = Math.max(0, finite(i.rent));
+        const rentGrowth = Math.max(-1, finite(i.rentGrowth));
+        const investReturn = Math.max(-1, finite(i.investReturn));
+        const years = Math.max(0, finite(i.years));
+        const loan = Math.max(0, price - down);
+        const payment = spitzer(loan, mortgageRate, mortgageYears);
+        const mr = mortgageRate / 12, ir = (1 + investReturn) ** (1 / 12) - 1;
+        let balance = loan, home = price, buyPf = 0, rentPf = down + purchaseTax + oneOffs;
+        let rent = rentStart, owner = ownerMonthly;
         const yearly = [];
         let breakEven = null;
         const firstMonth = { buy: payment + owner, rent };
-        for (let m = 1; m <= i.years * 12; m++) {
+        const months = Math.min(1200, Math.round(years * 12));
+        for (let m = 1; m <= months; m++) {
             const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
             balance = Math.max(0, balance * (1 + mr) - pay);
             const buyCost = pay + owner;
             buyPf = buyPf * (1 + ir) + Math.max(0, rent - buyCost);
             rentPf = rentPf * (1 + ir) + Math.max(0, buyCost - rent);
-            home *= (1 + i.appreciation) ** (1 / 12);
+            home *= (1 + appreciation) ** (1 / 12);
             if (m % 12 === 0) {
                 const y = { year: m / 12, buy: home - balance + buyPf, rent: rentPf };
                 yearly.push(y);
                 if (breakEven == null && y.buy >= y.rent)
                     breakEven = y.year;
-                rent *= 1 + i.rentGrowth;
-                owner *= 1 + i.rentGrowth;
+                rent *= 1 + rentGrowth;
+                owner *= 1 + rentGrowth;
             }
         }
-        const last = yearly.at(-1) ?? { year: 0, buy: i.price - loan, rent: rentPf };
+        const last = yearly.at(-1) ?? {
+            year: months / 12,
+            buy: home - balance + buyPf,
+            rent: rentPf,
+        };
         return {
             payment,
             firstMonth,
@@ -1885,7 +2001,8 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
      */
     function payoffVsInvest(lump, loanRate, investReturn, years) {
         const saved = lump * ((1 + loanRate) ** years - 1);
-        const earned = lump * ((1 + investReturn) ** years - 1) * (1 - exports.CAPITAL_GAINS_TAX);
+        const gain = lump * ((1 + investReturn) ** years - 1);
+        const earned = gain - Math.max(0, gain) * exports.CAPITAL_GAINS_TAX;
         return { saved, earned, diff: earned - saved };
     }
     /** Rental property yields: gross, net of costs, and the cash return on your own money after the mortgage. */
@@ -1902,10 +2019,15 @@ define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defau
     }
     /** Money left in checking vs a money-market fund: fund value after fee and 25% tax on real gains. */
     function moneyMarket(amount, years, yieldPct, feePct, inflation) {
-        const gross = amount * (1 + (yieldPct - feePct) / 100) ** years;
-        const realBasis = amount * (1 + inflation / 100) ** years;
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const safeAmount = Math.max(0, finite(amount));
+        const safeYears = Math.max(0, finite(years));
+        const netYield = Math.max(-100, finite(yieldPct) - finite(feePct));
+        const safeInflation = Math.max(-100, finite(inflation));
+        const gross = safeAmount * (1 + netYield / 100) ** safeYears;
+        const realBasis = safeAmount * (1 + safeInflation / 100) ** safeYears;
         const net = gross - exports.CAPITAL_GAINS_TAX * Math.max(0, gross - realBasis);
-        return { net, gain: net - amount };
+        return { net, gain: net - safeAmount };
     }
 });
 define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function (require, exports, tools_1) {
@@ -1998,12 +2120,14 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
         const r = Math.pow(1 + annualReturn, 1 / 12) - 1;
         const yearly = [];
         let balance = initial;
-        for (let m = 1; m <= Math.round(years * 12); m++) {
+        // 100-year cap: a typed 1e9 years would otherwise loop billions of times and freeze the page.
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
+        for (let m = 1; m <= months; m++) {
             balance = balance * (1 + r) + monthly;
             if (m % 12 === 0)
                 yearly.push({ year: m / 12, deposited: initial + monthly * m, balance });
         }
-        const deposited = initial + monthly * Math.round(years * 12);
+        const deposited = initial + monthly * months;
         return { balance, deposited, earned: balance - deposited, yearly };
     }
     /**
@@ -2052,8 +2176,8 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
                     paidOff.push({ name: d.name, month });
                 }
         }
-        // A budget that never beats the interest keeps the loop at its cap.
-        if (month >= 1200)
+        // A budget that never beats the interest leaves a balance at the loop cap.
+        if (order.some((d) => d.balance > 0.005))
             return null;
         return { months: month, interest, paidOff };
     }
@@ -2082,7 +2206,7 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
             fromSavings: Math.min(savings, total),
             loan,
             monthly,
-            interest: monthly * n - loan,
+            interest: monthly > 0 && n > 0 ? monthly * n - loan : 0,
         };
     }
 });
@@ -2129,8 +2253,7 @@ define("src/lib/net-salary", ["require", "exports", "src/lib/il-defaults"], func
         };
     }
 });
-// Household profile and life events — stored as one JSON workspace setting.
-define("packages/core/src/household", ["require", "exports"], function (require, exports) {
+define("packages/core/src/household", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_4) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.EMPTY_HOUSEHOLD = exports.HARD_EVENTS = exports.LIFE_EVENTS = exports.HOUSEHOLD_STRUCTURES = exports.RELATIONSHIP_STATUSES = exports.MONEY_STYLES = exports.INCOME_SHAPES = exports.MEMBER_ROLES = void 0;
@@ -2206,7 +2329,6 @@ define("packages/core/src/household", ["require", "exports"], function (require,
         welcomeDismissed: false,
         events: [],
     };
-    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
     const MAX_ITEMS = 100;
     function str(v, max = 80) {
         if (typeof v !== "string" || v.trim() === "" || v.length > max)
@@ -2229,7 +2351,7 @@ define("packages/core/src/household", ["require", "exports"], function (require,
         return v.map((x) => map((x ?? {})));
     }
     function date(v) {
-        if (typeof v !== "string" || !DATE_RE.test(v))
+        if (!(0, dates_4.isISODate)(v))
             throw new Error("invalid date");
         return v;
     }
@@ -2376,7 +2498,7 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
         const extra = parentPoint + sharedCustody + exSpouseSupport + disabledChild + degree + service + aliyah;
         const income = a.monthlyGross * 12;
         const d = il_defaults_4.IL.donationCredit;
-        const donation = a.donations > d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
+        const donation = a.donations >= d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
         const life = il_defaults_4.IL.lifeInsuranceCreditRate * a.lifeInsurance;
         const se = il_defaults_4.IL.selfEmployedDeposits;
         // shortcut: treats all salary as eligible for the 5.5% credit part, ignores the 11% deduction; fine for a "worth checking" flag.
@@ -2442,8 +2564,9 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
      * shortcut: one marginal rate for the whole deduction (ignores dropping a bracket); upgrade if users sit on a bracket edge.
      */
     function depositPlan({ selfEmployed, monthlyIncome, pensionMonthly, studyMonthly, }) {
-        const annual = monthlyIncome * 12;
-        const m = marginalRate(monthlyIncome);
+        const income = Number.isFinite(monthlyIncome) ? Math.max(0, monthlyIncome) : 0;
+        const annual = income * 12;
+        const m = marginalRate(income);
         const se = il_defaults_4.IL.selfEmployedDeposits;
         const credit = il_defaults_4.IL.pensionCredit.rate;
         let pension;
@@ -2463,17 +2586,17 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
             };
         }
         else {
-            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(monthlyIncome, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
+            const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(income, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
             pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
             // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
-            const sMax = 0.1 * Math.min(monthlyIncome, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
+            const sMax = 0.1 * Math.min(income, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
             study = {
                 max: sMax,
                 value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
             };
         }
         const row = (p, monthly) => {
-            const now = monthly * 12;
+            const now = (Number.isFinite(monthly) ? Math.max(0, monthly) : 0) * 12;
             return {
                 max: p.max,
                 now,
@@ -2492,11 +2615,13 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     /** Tax saved by selling at a loss in the same year as a gain (Form 867 / annual report). Real gains, 25%. */
     function lossOffset(gains, losses) {
         const r = il_defaults_4.IL.capitalGainsTax;
+        const g = Number.isFinite(gains) ? Math.max(0, gains) : 0;
+        const l = Number.isFinite(losses) ? Math.max(0, losses) : 0;
         return {
-            taxBefore: r * gains,
-            taxAfter: r * Math.max(0, gains - losses),
-            saved: r * Math.min(gains, losses),
-            carryForward: Math.max(0, losses - gains),
+            taxBefore: r * g,
+            taxAfter: r * Math.max(0, g - l),
+            saved: r * Math.min(g, l),
+            carryForward: Math.max(0, l - g),
         };
     }
     /** The official 2026 ceiling for one product, with its source. */
@@ -2704,7 +2829,7 @@ define("src/lib/calculators/savings", ["require", "exports", "src/lib/calculator
             },
         ],
         labels: {
-            saved: { he: "ההפרש מול עמלות שוק", en: "Difference from benchmark fees" },
+            saved: { he: "עלות דמי הניהול", en: "Fee cost" },
             withFees: { he: "עם העמלות שלך", en: "With your fees" },
             noFees: { he: "בלי עמלות", en: "Without fees" },
             benchmark: { he: "פער מול עמלות שוק", en: "Gap from benchmark" },
@@ -3375,19 +3500,28 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
      * then only the part of spending the pensions don't cover. Today's money, with `realReturn` a year.
      */
     function fiBridge(i) {
-        const gapYears = Math.max(0, i.pensionAge - i.fiAge);
-        const after = fiNumber(Math.max(0, i.monthlySpend - i.monthlyPension) * 12, i.withdrawalRate);
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const gapYears = Math.max(0, finite(i.pensionAge) - finite(i.fiAge));
+        const monthlySpend = Math.max(0, finite(i.monthlySpend));
+        const monthlyPension = Math.max(0, finite(i.monthlyPension));
+        const after = fiNumber(Math.max(0, monthlySpend - monthlyPension) * 12, finite(i.withdrawalRate));
         // Spend through the gap, then have `after` left at pension age; both discounted back to fiAge.
-        const r = Math.pow(1 + i.realReturn, 1 / 12) - 1;
+        const r = Math.pow(1 + Math.max(-0.99, finite(i.realReturn)), 1 / 12) - 1;
         const n = Math.round(gapYears * 12);
-        const bridge = r === 0 ? i.monthlySpend * n : (i.monthlySpend * (1 - (1 + r) ** -n)) / r;
+        const bridge = r === 0 ? monthlySpend * n : (monthlySpend * (1 - (1 + r) ** -n)) / r;
         const total = bridge + after / (1 + r) ** n;
         return { gapYears, bridge, after, total };
     }
     /** "Can I stop saving now": does today's balance grow, with no more deposits, to `target` in `years`? */
     function coastCheck(current, annualReturn, years, target) {
-        const f = (1 + annualReturn) ** Math.max(0, years);
-        return { atTarget: current * f, coastNumber: target / f, canStop: current * f >= target };
+        const finite = (value) => (Number.isFinite(value) ? value : 0);
+        const f = (1 + Math.max(-1, finite(annualReturn))) ** Math.max(0, finite(years));
+        const atTarget = finite(current) * f;
+        return {
+            atTarget,
+            coastNumber: f === 0 ? Infinity : finite(target) / f,
+            canStop: atTarget >= finite(target),
+        };
     }
     /** Years to FI at each savings rate, for a given income, current savings, return and withdrawal rate. */
     function yearsBySavingsRate(income, current, annualReturn, withdrawalRate, rates = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {
@@ -3552,7 +3686,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
      */
     function annuityVsLump(i) {
         const annuity = i.factor > 0 ? i.balance / i.factor : 0;
-        const lumpNet = i.balance * (1 - Math.min(100, i.lumpTaxPct) / 100);
+        const taxPct = Number.isFinite(i.lumpTaxPct) ? Math.min(100, Math.max(0, i.lumpTaxPct)) : 0;
+        const lumpNet = i.balance * (1 - taxPct / 100);
         const months = Math.min(1200, Math.max(0, Math.round((i.untilAge - i.age) * 12)));
         const lumpMonthly = drawdown(lumpNet, (1 + i.returnPct / 100) ** (1 / 12) - 1, months);
         const breakEvenAge = annuity > 0 ? i.age + lumpNet / annuity / 12 : null;
@@ -3570,7 +3705,8 @@ define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (
         const net = i.amount - taxNow;
         const growth = (1 + i.returnPct / 100) ** Math.min(100, Math.max(0, i.yearsToRetire));
         const keep = i.amount * growth;
-        const invested = net + (net * growth - net) * (1 - tools_2.CAPITAL_GAINS_TAX);
+        const gain = net * growth - net;
+        const invested = net + gain - Math.max(0, gain) * tools_2.CAPITAL_GAINS_TAX;
         return { exempt, taxNow, net, keep, withdrawInvested: invested, lost: keep - invested };
     }
     /**

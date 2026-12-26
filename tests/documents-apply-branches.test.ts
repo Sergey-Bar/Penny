@@ -140,6 +140,34 @@ describe("document apply branches", () => {
     const missing = await inbox(1, "insurance_policy", base({ kind: "insurance_policy" }));
     await expect(apply.approveInbox(1, missing)).rejects.toThrow(/name and a premium/);
 
+    const badDate = await inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: 80, startDate: "2026-02-30" },
+      }),
+    );
+    await expect(apply.approveInbox(1, badDate)).rejects.toThrow(/start date/);
+    const badMonth = await inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: 80, renewalMonth: "2026-13" },
+      }),
+    );
+    await expect(apply.approveInbox(1, badMonth)).rejects.toThrow(/renewal month/);
+    const negative = await inbox(
+      1,
+      "insurance_policy",
+      base({
+        kind: "insurance_policy",
+        insurancePolicy: { name: "Life", monthlyPremium: -5 },
+      }),
+    );
+    await expect(apply.approveInbox(1, negative)).rejects.toThrow(/monthly premium/);
+
     const noKind = await inbox(
       1,
       "insurance_policy",
@@ -174,6 +202,39 @@ describe("document apply branches", () => {
       }),
     );
     await expect(apply.approveInbox(1, bad)).rejects.toThrow(/merchant, date and amount/);
+
+    const badDate = await inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: { merchant: "Cafe", date: "2026-02-30", amount: 22 },
+      }),
+    );
+    await expect(apply.approveInbox(1, badDate)).rejects.toThrow(/merchant, date and amount/);
+    const badAmount = await inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: { merchant: "Cafe", date: "2026-11-02", amount: true as unknown as number },
+      }),
+    );
+    await expect(apply.approveInbox(1, badAmount)).rejects.toThrow(/merchant, date and amount/);
+    const badLink = await inbox(
+      1,
+      "receipt",
+      base({
+        kind: "receipt",
+        receipt: {
+          merchant: "Cafe",
+          date: "2026-11-02",
+          amount: 22,
+          transactionId: true as unknown as number,
+        },
+      }),
+    );
+    await expect(apply.approveInbox(1, badLink)).rejects.toThrow(/invalid receipt transaction/);
 
     const missing = await inbox(
       1,

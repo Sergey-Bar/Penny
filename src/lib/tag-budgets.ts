@@ -94,7 +94,13 @@ export function parseTagBudgets(raw: unknown): TagBudget[] | string {
     if (!entry || typeof entry !== "object") return "invalid tag budget";
     const body = entry as Record<string, unknown>;
     const tag = typeof body.tag === "string" ? body.tag.trim().slice(0, 40) : "";
-    const amount = Number(body.monthlyAmount);
+    const rawAmount = body.monthlyAmount;
+    const amount =
+      typeof rawAmount === "number"
+        ? rawAmount
+        : typeof rawAmount === "string" && rawAmount.trim() !== ""
+          ? Number(rawAmount)
+          : Number.NaN;
     if (!tag) return "a tag budget needs a tag";
     if (seen.has(tag)) return `duplicate tag: ${tag}`;
     if (!Number.isFinite(amount) || amount < 0 || amount > 1e9) return `invalid amount for ${tag}`;
@@ -160,7 +166,7 @@ export function fiftyThirtyTwenty(
   };
   const seen = new Set<TagRow>();
   for (const row of rows) {
-    if (row.kind !== "expense" || row.amount <= 0 || seen.has(row)) continue;
+    if (row.kind !== "expense" || row.amount === 0 || seen.has(row)) continue;
     seen.add(row);
     const classes = new Set(
       row.tags.map((tag) => classOf.get(tag)).filter((value): value is TagClass => Boolean(value)),
@@ -169,6 +175,9 @@ export function fiftyThirtyTwenty(
       const cls = [...classes][0];
       spent[cls] += row.amount;
     } else spent.unclassified += row.amount;
+  }
+  for (const key of Object.keys(spent) as (TagClass | "unclassified")[]) {
+    spent[key] = Math.max(0, spent[key]);
   }
   const total = spent.need + spent.want + spent.saving + spent.unclassified;
   const base = positive(income);

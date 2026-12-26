@@ -166,7 +166,7 @@ export function closingCosts(input: ClosingCostInput): ClosingCosts {
   return {
     ...costs,
     total,
-    overheadRate: price > 0 ? round2((total / price) * 100) / 100 : 0,
+    overheadRate: price > 0 ? round2((total / price) * 100) : 0,
   };
 }
 
@@ -284,21 +284,23 @@ export function ownershipCosts(input: {
   insuranceYearly: number;
   maintenanceYearly: number;
 }): OwnershipCosts {
-  const arnonaMonthly = round2(positive(input.arnonaYearly) / 12);
-  const insuranceMonthly = round2(positive(input.insuranceYearly) / 12);
+  const arnonaYearly = positive(input.arnonaYearly);
+  const vaadYearly = positive(input.vaadMonthly) * 12;
+  const insuranceYearly = positive(input.insuranceYearly);
+  const maintenanceYearly = positive(input.maintenanceYearly);
+  const arnonaMonthly = round2(arnonaYearly / 12);
+  const insuranceMonthly = round2(insuranceYearly / 12);
+  const maintenanceMonthly = round2(maintenanceYearly / 12);
   const totalMonthly = round2(
-    arnonaMonthly +
-      positive(input.vaadMonthly) +
-      insuranceMonthly +
-      positive(input.maintenanceYearly) / 12,
+    arnonaMonthly + positive(input.vaadMonthly) + insuranceMonthly + maintenanceMonthly,
   );
   return {
     arnonaMonthly,
     vaadMonthly: round2(positive(input.vaadMonthly)),
     insuranceMonthly,
-    maintenanceMonthly: round2(positive(input.maintenanceYearly) / 12),
+    maintenanceMonthly,
     totalMonthly,
-    totalYearly: round2(totalMonthly * 12),
+    totalYearly: round2(arnonaYearly + vaadYearly + insuranceYearly + maintenanceYearly),
   };
 }
 
@@ -393,7 +395,10 @@ export function prepayVsInvest(input: {
   const years = Math.max(0, positive(input.years));
   const interestNow = totalInterest(balance, input.annualRatePct, months);
   const interestAfter = totalInterest(balance - prepay, input.annualRatePct, months);
-  const rate = positive(input.annualReturnPct) / 100;
+  const returnPct = Number.isFinite(input.annualReturnPct)
+    ? Math.max(-100, input.annualReturnPct)
+    : 0;
+  const rate = returnPct / 100;
   const investmentGain = round2(prepay * ((1 + rate) ** years - 1));
   const interestSaved = round2(interestNow - interestAfter);
   return {

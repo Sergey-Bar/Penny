@@ -18,7 +18,9 @@ import {
   isRolloverRule,
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { isISODate } from "@/lib/finance-period";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +33,14 @@ export const GET = handle("budgets/period", async (request: Request) => {
   const startDay = schedule.anchorDay;
   const today = israelToday();
   const month = params.get("month");
-  const months = Math.min(Math.max(Math.trunc(Number(params.get("months") ?? "6")) || 6, 1), 12);
-  const ahead = Math.min(Math.max(Math.trunc(Number(params.get("ahead") ?? "0")) || 0, 0), 12);
+  const months = Math.min(
+    Math.max(Math.trunc(finiteNumber(params.get("months") ?? "6") ?? 6) || 6, 1),
+    12,
+  );
+  const ahead = Math.min(
+    Math.max(Math.trunc(finiteNumber(params.get("ahead") ?? "0") ?? 0) || 0, 0),
+    12,
+  );
   if (month && !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(month)) {
     return NextResponse.json({ error: "invalid month" }, { status: 400 });
   }
@@ -63,16 +71,19 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
     goalDue?: unknown;
     period?: unknown;
   } | null;
-  const categoryId = Number(body?.categoryId);
-  if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+  const categoryId = safePositiveInt(body?.categoryId);
+  if (categoryId == null) {
     return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
   }
   if (body && ("goalAmount" in body || "goalDue" in body)) {
-    const amount = body.goalAmount == null ? null : Number(body.goalAmount);
+    let amount: number | null = null;
+    if (body.goalAmount != null) {
+      amount = finiteNumber(body.goalAmount);
+      if (amount == null || amount < 0)
+        return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
+    }
     const due = body.goalDue == null ? null : String(body.goalDue);
-    if (amount != null && (!Number.isFinite(amount) || amount < 0))
-      return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
-    if (due != null && !/^\d{4}-\d{2}-\d{2}$/.test(due))
+    if (due != null && !isISODate(due))
       return NextResponse.json({ error: "goalDue must be YYYY-MM-DD" }, { status: 400 });
     const plan = getPlan(workspaceId);
     const schedule = budgetScheduleOf(plan);

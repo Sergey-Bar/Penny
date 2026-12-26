@@ -1,11 +1,12 @@
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { deleteProfile, getProfile, updateProfile } from "@/server/db/queries/profiles";
 import { parseAvatar } from "@/lib/profile-avatar";
 
 type Ctx = { params: Promise<{ id: string }> };
 async function profileId({ params }: Ctx) {
-  const id = Number((await params).id);
-  return Number.isInteger(id) && id > 0 && getProfile(id) ? id : null;
+  const id = positiveIdString((await params).id);
+  return id != null && getProfile(id) ? id : null;
 }
 
 import { errorResponse, handle } from "@/server/lib/api-error";

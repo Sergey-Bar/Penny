@@ -142,6 +142,13 @@ describe("Har HaBituach registry import", () => {
     expect(policies[0]).toMatchObject({ insurer: "הרםל", kind: "life", premium: 87.5 });
     expect(parseHarHaBituachJson({ policies: [{ insurer: "" }] })).toContain("no usable");
     expect(parseHarHaBituachJson(null)).toContain("expected");
+    expect(parseHarHaBituachJson([null])).toContain("every policy");
+    expect(parseHarHaBituachJson({ policies: [null, "x"] })).toContain("every policy");
+    expect(
+      parseHarHaBituachJson({
+        policies: [{ insurer: "Harel", type: "car", policy_number: "123456", premium: " " }],
+      }),
+    ).toContain("no usable");
   });
 
   it("matches an existing policy and never duplicates it on re-import", () => {

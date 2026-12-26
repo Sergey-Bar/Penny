@@ -70,12 +70,23 @@ export interface MoneyFormatOptions {
  * text; other currencies use Intl's currency symbol and grouping. Privacy, sign, compact and
  * fraction digits are options, not ad-hoc string concatenation at the call site.
  */
+const roundsToZero = (value: number, digits: number): boolean => {
+  if (!Number.isFinite(value)) return false;
+  const factor = 10 ** digits;
+  return Number.isFinite(factor) && Math.round(value * factor) === 0;
+};
+
 export function formatMoney(n: number, options: MoneyFormatOptions = {}): string {
   const currency = (options.currency ?? "ILS").toUpperCase();
   const locale = bcp47(options.locale ?? "he");
-  const sign = n < 0 ? MINUS : options.sign === "always" && n > 0 ? "+" : "";
+  const digits = options.digits ?? (currency === "ILS" ? 0 : currencyDecimals(currency));
+  const sign =
+    n < 0 && !roundsToZero(Math.abs(n), options.compact ? 1 : digits)
+      ? MINUS
+      : options.sign === "always" && n > 0
+        ? "+"
+        : "";
   const abs = Math.abs(n);
-  const digits = options.digits ?? (currency === "ILS" ? 0 : 2);
 
   if (options.privacy) {
     return `${LTR_ISOLATE}${sign}${currencySymbol(currency, locale)}${BULLETS}${POP_DIRECTIONAL_ISOLATE}`;
@@ -128,21 +139,27 @@ export function formatPercent(
   digits = 1,
   sign: "auto" | "always" = "auto",
 ): string {
-  const prefix = percent < 0 ? MINUS : sign === "always" && percent > 0 ? "+" : "";
+  const prefix =
+    percent < 0 && !roundsToZero(Math.abs(percent), digits)
+      ? MINUS
+      : sign === "always" && percent > 0
+        ? "+"
+        : "";
   return `${LTR_ISOLATE}${prefix}${fmt(Math.abs(percent), locale, digits)}%${POP_DIRECTIONAL_ISOLATE}`;
 }
 
+const localeTag = (locale: string) =>
+  locale === "he" || locale === "he-IL"
+    ? "he-IL"
+    : locale === "ru" || locale === "ru-RU"
+      ? "ru-RU"
+      : locale === "fr" || locale === "fr-FR"
+        ? "fr-FR"
+        : "en-US";
+
 /** Compact plain numbers for chart axes and counts (1.5K, 2.4M). */
 export function formatCompactNumber(n: number, locale: string, digits = 1): string {
-  const tag =
-    locale === "he"
-      ? "he-IL"
-      : locale === "ru"
-        ? "ru-RU"
-        : locale === "fr" || locale === "fr-FR"
-          ? "fr-FR"
-          : "en-US";
-  return new Intl.NumberFormat(tag, {
+  return new Intl.NumberFormat(localeTag(locale), {
     notation: "compact",
     maximumFractionDigits: digits,
   })
@@ -152,15 +169,7 @@ export function formatCompactNumber(n: number, locale: string, digits = 1): stri
 
 /** Narrow unit formatting for durations such as "3 min". */
 export function formatUnit(n: number, unit: string, locale: string): string {
-  const tag =
-    locale === "he"
-      ? "he-IL"
-      : locale === "ru"
-        ? "ru-RU"
-        : locale === "fr" || locale === "fr-FR"
-          ? "fr-FR"
-          : "en-US";
-  return new Intl.NumberFormat(tag, {
+  return new Intl.NumberFormat(localeTag(locale), {
     style: "unit",
     unit,
     unitDisplay: "narrow",
@@ -255,6 +264,7 @@ export function shekels(n: number, locale: string, sign: "auto" | "always" = "au
 export const roundCents = (n: number): number => {
   if (!Number.isFinite(n)) return 0;
   const cents = Math.round(Number((Math.abs(n) * 100).toPrecision(12)));
+  if (cents === 0) return 0;
   return (n < 0 ? -1 : 1) * (cents / 100);
 };
 

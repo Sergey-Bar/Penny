@@ -88,7 +88,7 @@ export const PAGES = [
         },
         {
           h: "local-first: הנתונים במחשב",
-          p: "מסד הנתונים, קובץ ההצפנה, הגיבויים והגדרות החיבור יושבים בתיקיית הנתונים במחשב. האפליקציה מאזינה רק לכתובת המקומית 127.0.0.1, ולאינטרנט היא יוצאת רק בקריאות שאתם בוחרים.",
+          p: "מסד הנתונים, קובץ ההצפנה, הגיבויים והגדרות החיבור יושבים בתיקיית הנתונים במחשב. האפליקציה מאזינה רק לכתובת המקומית 127.0.0.1, והטבלה מפרטת מתי היא יוצאת לאינטרנט.",
           table: {
             caption: "מה יוצא מהמחשב, ומתי",
             head: ["פעולה", "לאן", "מתי"],
@@ -159,7 +159,7 @@ export const PAGES = [
         ],
         [
           "איפה הנתונים נשמרים?",
-          "בתיקיית הנתונים במחשב; במצב מקור data/penny.db, ובהתקנות ארוזות בתיקייה הייעודית של האפליקציה. ראו data-locations-and-formats.",
+          "בתיקיית הנתונים במחשב; במצב מקור data/penny.db, ובהתקנות ארוזות בתיקייה הייעודית של האפליקציה. ראו ״מיקומי נתונים ופורמטים״.",
         ],
         [
           "אפשר להשתמש בשני מחשבים?",
@@ -188,7 +188,7 @@ export const PAGES = [
         },
         {
           h: "Local-first: the data stays on the machine",
-          p: "The database, encryption key, backups and connection settings live in the data folder on the computer. The app listens only on 127.0.0.1, and reaches the internet only through calls you choose.",
+          p: "The database, encryption key, backups and connection settings live in the data folder on the computer. The app listens only on 127.0.0.1, and the table lists every time it reaches the internet.",
           table: {
             caption: "What leaves the computer, and when",
             head: ["Action", "Destination", "When"],
@@ -232,7 +232,7 @@ export const PAGES = [
             rows: [
               [
                 "Desktop app",
-                "Thin installer with self-update for Windows, Linux and macOS; on macOS use source/Docker while the thin installer is unsigned until the thin installer is signed/notarized",
+                "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker until the installer is signed and notarized",
                 "127.0.0.1:41234",
               ],
               ["Local service", "An always-on home computer", "penny.localhost:41234"],
@@ -271,7 +271,7 @@ export const PAGES = [
         ],
         [
           "Where is the data stored?",
-          "In the data folder on the computer; data/penny.db for a source install, and the app's own folder for packaged installs. See data-locations-and-formats.",
+          "In the data folder on the computer; data/penny.db for a source install, and the app's own folder for packaged installs. See “Data locations and formats”.",
         ],
         [
           "Can I use two computers?",
@@ -501,7 +501,7 @@ export const PAGES = [
           p: "העברה פנימית מזוהה לפי שני הצדדים שלה או לפי סימון ידני, ומוצאת מהתזרים. זיכוי מקושר להוצאה המקורית ומקטין אותה. פיצול לא משנה את סכום התנועה: הוא מחלק אותו בין קטגוריות או בעלים, והסכום הכולל נספר פעם אחת.",
           example: {
             title: "פיצול לא מכפיל",
-            p: "הוצאתם 300 ₪, מהם 200 ₪ מזון ו-100 ₪ בית. התזרים גדל ב-300 ₪, לא ב-300 ₪ ובנוסף 200 ₪. אם תסכמו את הקטגוריות תקבלו 300 ₪, כי הן רק מחלקות את אותה תנועה.",
+            p: "הוצאתם 300 ₪, מהם 200 ₪ מזון ו-100 ₪ בית. ההוצאה בתזרים גדלה ב-300 ₪, לא ב-300 ₪ ובנוסף 200 ₪. אם תסכמו את הקטגוריות תקבלו 300 ₪, כי הן רק מחלקות את אותה תנועה.",
           },
         },
         {
@@ -616,7 +616,7 @@ export const PAGES = [
           p: "An internal transfer is recognized from its two sides or a manual mark, and leaves the cash flow. A refund links to the original expense and reduces it. A split does not change the transaction's amount: it divides it between categories or owners, and the overall total counts once.",
           example: {
             title: "A split does not multiply",
-            p: "You spent ₪300, of which ₪200 was food and ₪100 was home. Cash flow grows by ₪300, not by ₪300 plus ₪200. If you sum the categories you get ₪300, because they only divide the same transaction.",
+            p: "You spent ₪300, of which ₪200 was food and ₪100 was home. Spending in cash flow grows by ₪300, not by ₪300 plus ₪200. If you sum the categories you get ₪300, because they only divide the same transaction.",
           },
         },
         {
@@ -1093,7 +1093,7 @@ export const PAGES = [
           p: "עסקה בתשלומים נשמרת עם מספר התשלומים והחיוב החודשי. Beta: יתרת התשלומים מוצגת בתובנות ובתחזית. תנועה שממתינה להשלמה (למשל חיוב שטרם נגבה) מוצגת בנפרד ולא נספרת פעמיים.",
           example: {
             title: "תשלומים בתזרים",
-            p: "קנייה של 1,200 ₪ ב-12 תשלומים של 100 ₪. התזרים החודשי גדל ב-100 ₪ ולא ב-1,200 ₪; היתרה שנותרה לתשלום מוצגת כ-1,100 ₪ אחרי התשלום הראשון.",
+            p: "קנייה של 1,200 ₪ ב-12 תשלומים של 100 ₪. ההוצאה בתזרים החודשי גדלה ב-100 ₪ ולא ב-1,200 ₪; היתרה שנותרה לתשלום מוצגת כ-1,100 ₪ אחרי התשלום הראשון.",
           },
         },
         {
@@ -1152,7 +1152,7 @@ export const PAGES = [
           p: "An installment purchase is stored with its number of payments and monthly charge. Beta: the remaining installments appear in insights and the forecast. A transaction waiting to settle (a charge not yet debited, for example) is shown separately and is not counted twice.",
           example: {
             title: "Installments in cash flow",
-            p: "A ₪1,200 purchase in 12 payments of ₪100. This month's cash flow grows by ₪100, not ₪1,200; the remaining balance shows as ₪1,100 after the first payment.",
+            p: "A ₪1,200 purchase in 12 payments of ₪100. This month's spending in cash flow grows by ₪100, not ₪1,200; the remaining balance shows as ₪1,100 after the first payment.",
           },
         },
         {
@@ -1222,7 +1222,7 @@ export const PAGES = [
           p: "תשלום הלוואה מתפצל לקרן ולריבית. הקרן מקטינה התחייבות, הריבית היא הוצאה. אם התשלום מוזן כתנועה אחת, Penny מציגה את שני החלקים לפי נתוני ההלוואה.",
           example: {
             title: "קרן מול ריבית",
-            p: "תשלום חודשי 1,800 ₪ על הלוואה: 1,500 ₪ קרן ו-300 ₪ ריבית. התזרים גדל ב-300 ₪; היתרה שנותרה להחזיר קטנה ב-1,500 ₪.",
+            p: "תשלום חודשי 1,800 ₪ על הלוואה: 1,500 ₪ קרן ו-300 ₪ ריבית. ההוצאה בתזרים גדלה ב-300 ₪; היתרה שנותרה להחזיר קטנה ב-1,500 ₪.",
           },
         },
         {
@@ -1286,7 +1286,7 @@ export const PAGES = [
           p: "A loan payment splits into principal and interest. Principal reduces a liability; interest is an expense. When the payment is entered as one row, Penny shows the two parts from the loan data.",
           example: {
             title: "Principal versus interest",
-            p: "A ₪1,800 monthly payment: ₪1,500 principal and ₪300 interest. Cash flow grows by ₪300; the remaining balance falls by ₪1,500.",
+            p: "A ₪1,800 monthly payment: ₪1,500 principal and ₪300 interest. Spending in cash flow grows by ₪300; the remaining balance falls by ₪1,500.",
           },
         },
         {
@@ -1661,7 +1661,7 @@ export const PAGES = [
       sections: [
         {
           h: "פורמטים ומקורות",
-          p: "אפשר להעלות CSV, XLSX, או XLS אמיתי (שלפעמים הוא בעצם HTML), קובץ JSON שהוא מערך של תנועות, להדביק טבלה מהאקסל או מהגוגל שיטס, ולשלוח PDF או צילום דרך מסלול AI. קבצים מתיקיית הייבוא נקראים רק מתיקיית הייבוא.",
+          p: "אפשר להעלות CSV, XLSX, OFX/QFX או XLS אמיתי (שלפעמים הוא בעצם HTML), קובץ JSON שהוא מערך של תנועות, להדביק טבלה מהאקסל או מהגוגל שיטס, ולשלוח PDF או צילום דרך מסלול AI. קובץ ששמים בתיקיית הייבוא מיובא לבד.",
           table: {
             caption: "מה נתמך",
             head: ["פורמט", "מתאים ל", "הערה"],
@@ -1732,7 +1732,7 @@ export const PAGES = [
       sections: [
         {
           h: "Formats and sources",
-          p: "Upload CSV, XLSX, a real XLS (which is sometimes HTML) or a JSON array of transactions, paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. Files in the import folder are read only from the import folder.",
+          p: "Upload CSV, XLSX, OFX/QFX, a real XLS (which is sometimes HTML) or a JSON array of transactions, paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. A file you put in the import folder is imported by itself.",
           table: {
             caption: "What is supported",
             head: ["Format", "Best for", "Note"],

@@ -69,7 +69,26 @@ describe("care costs", () => {
       await care.createCareCost(ws, { person: "", date: "2026-12-01", amount: 10 }),
     ).toBeNull();
     expect(
+      await care.createCareCost(ws, { person: "Dad", date: "2026-02-30", amount: 10 }),
+    ).toBeNull();
+    expect(
+      await care.createCareCost(ws, {
+        person: "Dad",
+        date: "2026-12-01",
+        amount: true as unknown as number,
+      }),
+    ).toBeNull();
+    expect(
       await care.createCareCost(ws, { person: "Dad", date: "01/12/2026", amount: 10 }),
+    ).toBeNull();
+    expect(
+      await care.createCareCost(ws, {
+        person: "Dad",
+        date: "2026-12-01",
+        amount: 10,
+        benefit: true as unknown as number,
+      }),
+
     ).toBeNull();
   });
 

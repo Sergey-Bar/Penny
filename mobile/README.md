@@ -12,11 +12,11 @@ update channel. It imports only `@penny/contracts` and pure modules from this fo
 - Polls every 10 seconds only while foreground and interactive, supports `If-None-Match`/304,
   backs off 10→20→40→60 seconds with jitter and has an 8-second request timeout.
 - Cannot write, unlock the Core or bypass the app lock. A locked Core answers `423 core_locked` and
-  the app clears its visible data and in-memory snapshot.
+  the app clears its visible data and cached snapshot.
 - Pairing scans the desktop QR `{v:1, host, challenge, code}`, signs the challenge with a device
   Ed25519 key and stores the refresh token and device key in `expo-secure-store`. The access token
-  stays in memory. There is no local database cache: the snapshot lives only in memory and is
-  fetched again from the PostgreSQL-backed Core.
+  stays in memory. The cache is SQLCipher-encrypted with a random key in secure storage and fails
+  closed when `PRAGMA cipher_version` is missing.
 - Demo mode uses the static local `DEMO_SNAPSHOT` only for store review; it never contacts the Core.
 
 ## Build prerequisites (external)
@@ -24,10 +24,12 @@ update channel. It imports only `@penny/contracts` and pure modules from this fo
 Store accounts, signing keys and a native French review are not in this repository:
 
 1. `npm install` inside `mobile/`, then `npx expo prebuild` (native projects).
-2. Build store artifacts only: `eas build -p android --profile production` (AAB) and
+2. Confirm the SQLCipher-enabled `expo-sqlite` build reports `PRAGMA cipher_version` on both
+   platforms; the app refuses to open the cache otherwise.
+3. Build store artifacts only: `eas build -p android --profile production` (AAB) and
    `eas build -p ios --profile production` (App Store archive). No public APK is published.
-3. Native-speaker French review of the store listing and app strings before publishing French.
-4. No push, analytics, crash reporting or OTA credentials are needed; keep them unconfigured.
+4. Native-speaker French review of the store listing and app strings before publishing French.
+5. No push, analytics, crash reporting or OTA credentials are needed; keep them unconfigured.
 
 ## Tests
 

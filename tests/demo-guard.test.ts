@@ -14,7 +14,7 @@ describe("demo outbound guard", () => {
     expect(isDemoMode()).toBe(true);
     const res = demoBlockedResponse();
     expect(res?.status).toBe(403);
-    expect(await res?.json()).toEqual({ error: DEMO_BLOCKED_MESSAGE });
+    expect(await res?.json()).toEqual({ error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" });
   });
 
   it("stays out of the way of a normal install", () => {
@@ -51,7 +51,7 @@ describe("in-app demo workspace guard", () => {
     mocks.isDemoWorkspace.mockReturnValue(true);
     const res = demoWorkspaceBlockedResponse(7);
     expect(res?.status).toBe(403);
-    expect(await res?.json()).toEqual({ error: DEMO_BLOCKED_MESSAGE });
+    expect(await res?.json()).toEqual({ error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" });
 
     mocks.isDemoWorkspace.mockReturnValue(false);
     expect(demoWorkspaceBlockedResponse(1)).toBeNull();

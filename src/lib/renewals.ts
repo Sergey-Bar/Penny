@@ -1,11 +1,10 @@
 /** Whole months from today's month to a YYYY-MM renewal (negative once passed), and days to its first day. */
 export function renewalIn(month: string, today: Date): { months: number; days: number } {
   const [y, m] = month.split("-").map(Number);
-  const start = new Date(y, m - 1, 1);
-  const days = Math.ceil(
-    (start.getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) /
-      86_400_000,
-  );
+  const dayNumber = (year: number, month: number, day: number) =>
+    Date.UTC(year, month - 1, day) / 86_400_000;
+  const days =
+    dayNumber(y, m, 1) - dayNumber(today.getFullYear(), today.getMonth() + 1, today.getDate());
   return { months: (y - today.getFullYear()) * 12 + (m - 1 - today.getMonth()), days };
 }
 

@@ -199,7 +199,8 @@ export function pensionDepositGap(
   thresholdMonths = 2,
 ): PensionDepositGap | null {
   if (fund.status !== "active" || !fund.regularDeposit || fund.regularDeposit <= 0) return null;
-  const todayDay = pensionDate(today) ?? today.slice(0, 10);
+  const todayDay = pensionDate(today);
+  if (!todayDay) return null;
   const todayMonth = todayDay.slice(0, 7);
   if (!fund.lastDeposit) {
     return {

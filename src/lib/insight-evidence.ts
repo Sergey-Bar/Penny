@@ -1,5 +1,6 @@
 import type { Suggestion } from "./suggestions";
 import type { InsightStatus } from "./insight-lifecycle";
+import { isISODate } from "./finance-period";
 
 type InsightDomain =
   | "cashflow"
@@ -73,7 +74,20 @@ export interface EvidenceIssue {
   evidenceIndex?: number;
 }
 
-const AS_OF = /^\d{4}-\d{2}(?:-\d{2})?$/;
+const AS_OF_MONTH = /^(\d{4})-(\d{2})$/;
+
+function validAsOf(value: string): boolean {
+  const month = AS_OF_MONTH.exec(value);
+  if (month) {
+    const number = Number(month[2]);
+    return number >= 1 && number <= 12;
+  }
+  return isISODate(value);
+}
+
+function localHref(href: string): boolean {
+  return href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\");
+}
 
 /**
  * The evidence contract: no insight without at least one source, an as-of date, and a formula or
@@ -103,7 +117,7 @@ export function validateInsightEvidence(draft: InsightDraft): EvidenceIssue[] {
         message: "Evidence needs an as-of date",
         evidenceIndex: index,
       });
-    } else if (!AS_OF.test(evidence.asOf)) {
+    } else if (!validAsOf(evidence.asOf)) {
       issues.push({
         code: "bad_as_of",
         message: `Evidence as-of must be YYYY-MM or YYYY-MM-DD, got ${evidence.asOf}`,
@@ -121,7 +135,7 @@ export function validateInsightEvidence(draft: InsightDraft): EvidenceIssue[] {
         evidenceIndex: index,
       });
     }
-    if (!evidence.href || !evidence.href.startsWith("/")) {
+    if (!evidence.href || !localHref(evidence.href)) {
       issues.push({
         code: "bad_href",
         message: "Evidence must link to a local surface",

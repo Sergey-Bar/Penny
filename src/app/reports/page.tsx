@@ -10,13 +10,30 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
+import { PivotView } from "@/components/analytics/pivot-view";
 
 import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
-export default async function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   await requireOnboardingComplete();
+  const { tab } = await searchParams;
   const t = await getTranslations("reports");
+  if (tab === "pivot") {
+    const pivot = await getTranslations("pivot");
+    return (
+      <AppShell>
+        <PageHeader title={pivot("title")} largeTitle={false} />
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <PivotView />
+        </div>
+      </AppShell>
+    );
+  }
   const links = [
     { href: "/reports/trends", title: t("trends"), description: t("trendsDesc"), Icon: TrendingUp },
     {
@@ -44,7 +61,12 @@ export default async function ReportsPage() {
       description: t("investmentProjectionDesc"),
       Icon: Calculator,
     },
-    { href: "/pivot", title: t("pivot"), description: t("description"), Icon: PieChart },
+    {
+      href: "/reports?tab=pivot",
+      title: t("pivot"),
+      description: t("description"),
+      Icon: PieChart,
+    },
     { href: "/fi", title: t("fi"), description: t("description"), Icon: Coins },
   ];
   return (

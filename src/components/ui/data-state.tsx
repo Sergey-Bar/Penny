@@ -129,7 +129,7 @@ export function QueryState({
       <div className="space-y-2">
         <p
           role="status"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-footnote text-amber-800 dark:text-amber-200"
+          className="rounded-lg bg-status-heads-up/10 px-3 py-2 text-footnote text-status-heads-up"
         >
           {staleLabel ?? t("stale")}
         </p>

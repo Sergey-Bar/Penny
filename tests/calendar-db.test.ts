@@ -100,6 +100,16 @@ describe("calendar with a database", () => {
     );
     expect(events.some((event) => event.source === "planned")).toBe(true);
     expect(events.some((event) => event.source === "insurance")).toBe(true);
+    const tripId = await reminders.addReminder(1, {
+      title: "Winter trip",
+      date: "2026-12-29",
+      endDate: "2027-01-03",
+    });
+    const january = await calendar.getCalendar(1, "2027-01-01", "2027-01-31", "2027-01-01");
+    expect(
+      january.some((event) => event.title === "Winter trip" && event.sourceId === tripId),
+    ).toBe(true);
+    expect(await reminders.deleteReminder(1, tripId)).toBe(true);
     expect(await reminders.deleteReminder(1, id)).toBe(true);
     expect(
       (await calendar.getCalendar(1, "2026-01-01", "2026-12-31", "2026-01-01")).some(
@@ -151,6 +161,19 @@ describe("calendar with a database", () => {
 
   it("rejects invalid reminders", async () => {
     await expect(reminders.addReminder(1, { title: "", date: "2026-04-01" })).rejects.toThrow();
+    await expect(
+      reminders.addReminder(1, { title: undefined as never, date: "2026-04-01" }),
+    ).rejects.toThrow(/title is required/);
+    await expect(
+      reminders.addReminder(1, { title: 42 as never, date: "2026-04-01" }),
+    ).rejects.toThrow(/title is required/);
     await expect(reminders.addReminder(1, { title: "x", date: "2026-02-30" })).rejects.toThrow();
+    await expect(
+      reminders.addReminder(1, {
+        title: "x",
+        date: "2026-04-10",
+        endDate: "2026-04-09",
+      }),
+    ).rejects.toThrow(/before/);
   });
 });

@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { areaOf } from "@/lib/navigation";
+import { areaOf, navPath } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /** The overview is one page with two views; each is a tab of its own beside the area's other pages. */
@@ -17,8 +17,9 @@ const OVERVIEW_VIEWS = [
 let previous: { group: string; left: number; width: number } | null = null;
 
 /** Centres the active tab and slides its pill over from the last one of the same area. */
-function settle(link: HTMLAnchorElement | null, group: string) {
+function settle(link: HTMLAnchorElement | null) {
   if (!link) return;
+  const group = link.dataset.area ?? "";
   link.scrollIntoView({ block: "nearest", inline: "center" });
   const { left, width } = link.getBoundingClientRect();
   const from = previous;
@@ -50,13 +51,9 @@ export function SectionTabs() {
   const [pressed, setPressed] = useState<{ from: string; href: string } | null>(null);
   const target = pressed?.from === here ? pressed.href : null;
   // Home switches its views in the header instead.
-  const area = areaOf(pathname);
+  const at = navPath(pathname, tab);
+  const area = areaOf(at);
   const group = area && area.group.items.length > 1 ? area.group : undefined;
-  // Stable per page, so the pill moves on a change of tab and not on every render.
-  const settleActive = useCallback(
-    (el: HTMLAnchorElement | null) => settle(el, areaOf(pathname)?.group.key ?? ""),
-    [pathname],
-  );
   if (!group) return null;
   // A quieter page of the area joins its tabs while it is open, so the way back is always in the same place.
   const pages = group.items.some((item) => item.href === area.page.href)
@@ -90,7 +87,8 @@ export function SectionTabs() {
               key={x.href}
               href={x.href}
               onNavigate={() => setPressed({ from: here, href: x.href })}
-              ref={x.active ? settleActive : undefined}
+              data-area={group.key}
+              ref={x.active ? settle : undefined}
               aria-current={x.active ? "page" : undefined}
               className={cn(
                 "press relative isolate min-h-11 shrink-0 content-center rounded-full px-4 text-sm font-medium md:px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:min-h-9",

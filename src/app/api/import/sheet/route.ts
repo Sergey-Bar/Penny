@@ -1,4 +1,6 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import {
   categoryIdsByName,
@@ -59,8 +61,7 @@ function readRow(
   memberIds: string[],
 ): { row: IncomingRow; code: null } | { row: null; code: string } {
   const date = typeof raw.date === "string" ? raw.date.trim() : "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))
-    return { row: null, code: "dateInvalid" };
+  if (!isISODate(date)) return { row: null, code: "dateInvalid" };
   if (date < "1990-01-01" || date > "2100-01-01") return { row: null, code: "dateInvalid" };
 
   const description =
@@ -296,8 +297,8 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 export const DELETE = handle("import/sheet", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const client = requireV3Database();
-  const importId = Number(new URL(request.url).searchParams.get("import"));
-  if (!Number.isInteger(importId) || importId <= 0) return bad("invalid import");
+  const importId = positiveIdString(new URL(request.url).searchParams.get("import"));
+  if (importId == null) return bad("invalid import");
   return NextResponse.json({
     removed: await deleteSheetImport(workspaceId, importId, client),
   });

@@ -48,19 +48,28 @@ export interface GemelVsBrokerInputs {
  * Gemel as a monthly annuity after 60: tax-free, so the full balance.
  */
 export function gemelVsBroker(i: GemelVsBrokerInputs) {
-  const months = Math.min(1200, Math.round(i.years * 12)); // 100-year cap: huge typed years would freeze the page
-  const mGemel = Math.pow(1 + i.grossReturn - i.gemelFeePct / 100, 1 / 12) - 1;
-  const mEtf = Math.pow(1 + i.grossReturn - i.etfFeePct / 100, 1 / 12) - 1;
-  const mInf = Math.pow(1 + i.inflation, 1 / 12) - 1;
-  let gemel = i.initial;
-  let broker = i.initial;
-  let basis = i.initial;
-  let indexedBasis = i.initial;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const nonNegative = (value: number) => Math.max(0, finite(value));
+  const months = Number.isFinite(i.years)
+    ? Math.min(1200, Math.max(0, Math.round(i.years * 12)))
+    : 0; // 100-year cap: huge typed years would freeze the page
+  const gross = Math.max(-1, finite(i.grossReturn));
+  const inflation = Math.max(-1, finite(i.inflation));
+  const mGemel = Math.pow(Math.max(0, 1 + gross - nonNegative(i.gemelFeePct) / 100), 1 / 12) - 1;
+  const mEtf = Math.pow(Math.max(0, 1 + gross - nonNegative(i.etfFeePct) / 100), 1 / 12) - 1;
+  const mInf = Math.pow(1 + inflation, 1 / 12) - 1;
+  const initial = nonNegative(i.initial);
+  const monthly = nonNegative(i.monthly);
+  const custody = nonNegative(i.custodyMonthly);
+  let gemel = initial;
+  let broker = initial;
+  let basis = initial;
+  let indexedBasis = initial;
   for (let m = 0; m < months; m++) {
-    gemel = gemel * (1 + mGemel) + i.monthly;
-    broker = Math.max(0, broker * (1 + mEtf) - i.custodyMonthly) + i.monthly;
-    indexedBasis = indexedBasis * (1 + mInf) + i.monthly;
-    basis += i.monthly;
+    gemel = gemel * (1 + mGemel) + monthly;
+    broker = Math.max(0, broker * (1 + mEtf) - custody) + monthly;
+    indexedBasis = indexedBasis * (1 + mInf) + monthly;
+    basis += monthly;
   }
   const brokerNet = broker - CAPITAL_GAINS_TAX * Math.max(0, broker - indexedBasis);
   const gemelLump = gemel - CAPITAL_GAINS_TAX * Math.max(0, gemel - basis);
@@ -81,14 +90,23 @@ export function brokerOutcome(
   years: number,
   grossReturn: number,
 ) {
-  const r = Math.pow(1 + grossReturn, 1 / 12) - 1;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const nonNegative = (value: number) => Math.max(0, finite(value));
+  const safeMonthly = nonNegative(monthly);
+  const safeTrades = nonNegative(tradesPerMonth);
+  const perTrade = nonNegative(b.perTrade);
+  const pct = nonNegative(b.pct);
+  const custody = nonNegative(b.custodyMonthly);
+  const gross = Math.max(-1, finite(grossReturn));
+  const r = Math.pow(1 + gross, 1 / 12) - 1;
+  const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
   let value = 0;
   let fees = 0;
-  for (let m = 0; m < Math.min(1200, Math.round(years * 12)); m++) {
+  for (let m = 0; m < months; m++) {
     // 100-year cap, as above
-    const fee = tradesPerMonth * b.perTrade + (monthly * b.pct) / 100 + b.custodyMonthly;
+    const fee = safeTrades * perTrade + (safeMonthly * pct) / 100 + custody;
     fees += fee;
-    value = Math.max(0, value * (1 + r) + monthly - fee);
+    value = Math.max(0, value * (1 + r) + safeMonthly - fee);
   }
   return { value, fees };
 }
@@ -134,35 +152,53 @@ export interface RentBuyInputs {
  * invests what the buyer paid upfront. Owner costs grow with rent. Ignores selling costs and taxes on gains.
  */
 export function rentVsBuy(i: RentBuyInputs) {
-  const loan = Math.max(0, i.price - i.down);
-  const payment = spitzer(loan, i.mortgageRate, i.mortgageYears);
-  const mr = i.mortgageRate / 12,
-    ir = (1 + i.investReturn) ** (1 / 12) - 1;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const price = Math.max(0, finite(i.price));
+  const down = Math.max(0, finite(i.down));
+  const mortgageRate = Math.max(0, finite(i.mortgageRate));
+  const mortgageYears = Math.max(0, finite(i.mortgageYears));
+  const purchaseTax = Math.max(0, finite(i.purchaseTax));
+  const oneOffs = Math.max(0, finite(i.oneOffs));
+  const ownerMonthly = Math.max(0, finite(i.ownerMonthly));
+  const appreciation = Math.max(-1, finite(i.appreciation));
+  const rentStart = Math.max(0, finite(i.rent));
+  const rentGrowth = Math.max(-1, finite(i.rentGrowth));
+  const investReturn = Math.max(-1, finite(i.investReturn));
+  const years = Math.max(0, finite(i.years));
+  const loan = Math.max(0, price - down);
+  const payment = spitzer(loan, mortgageRate, mortgageYears);
+  const mr = mortgageRate / 12,
+    ir = (1 + investReturn) ** (1 / 12) - 1;
   let balance = loan,
-    home = i.price,
+    home = price,
     buyPf = 0,
-    rentPf = i.down + i.purchaseTax + i.oneOffs;
-  let rent = i.rent,
-    owner = i.ownerMonthly;
+    rentPf = down + purchaseTax + oneOffs;
+  let rent = rentStart,
+    owner = ownerMonthly;
   const yearly: { year: number; buy: number; rent: number }[] = [];
   let breakEven: number | null = null;
   const firstMonth = { buy: payment + owner, rent };
-  for (let m = 1; m <= i.years * 12; m++) {
+  const months = Math.min(1200, Math.round(years * 12));
+  for (let m = 1; m <= months; m++) {
     const pay = balance > 0.01 ? Math.min(payment, balance * (1 + mr)) : 0;
     balance = Math.max(0, balance * (1 + mr) - pay);
     const buyCost = pay + owner;
     buyPf = buyPf * (1 + ir) + Math.max(0, rent - buyCost);
     rentPf = rentPf * (1 + ir) + Math.max(0, buyCost - rent);
-    home *= (1 + i.appreciation) ** (1 / 12);
+    home *= (1 + appreciation) ** (1 / 12);
     if (m % 12 === 0) {
       const y = { year: m / 12, buy: home - balance + buyPf, rent: rentPf };
       yearly.push(y);
       if (breakEven == null && y.buy >= y.rent) breakEven = y.year;
-      rent *= 1 + i.rentGrowth;
-      owner *= 1 + i.rentGrowth;
+      rent *= 1 + rentGrowth;
+      owner *= 1 + rentGrowth;
     }
   }
-  const last = yearly.at(-1) ?? { year: 0, buy: i.price - loan, rent: rentPf };
+  const last = yearly.at(-1) ?? {
+    year: months / 12,
+    buy: home - balance + buyPf,
+    rent: rentPf,
+  };
   return {
     payment,
     firstMonth,
@@ -218,7 +254,8 @@ export function payoffVsInvest(
   years: number,
 ) {
   const saved = lump * ((1 + loanRate) ** years - 1);
-  const earned = lump * ((1 + investReturn) ** years - 1) * (1 - CAPITAL_GAINS_TAX);
+  const gain = lump * ((1 + investReturn) ** years - 1);
+  const earned = gain - Math.max(0, gain) * CAPITAL_GAINS_TAX;
   return { saved, earned, diff: earned - saved };
 }
 
@@ -250,8 +287,13 @@ export function moneyMarket(
   feePct: number,
   inflation: number,
 ) {
-  const gross = amount * (1 + (yieldPct - feePct) / 100) ** years;
-  const realBasis = amount * (1 + inflation / 100) ** years;
+  const finite = (value: number) => (Number.isFinite(value) ? value : 0);
+  const safeAmount = Math.max(0, finite(amount));
+  const safeYears = Math.max(0, finite(years));
+  const netYield = Math.max(-100, finite(yieldPct) - finite(feePct));
+  const safeInflation = Math.max(-100, finite(inflation));
+  const gross = safeAmount * (1 + netYield / 100) ** safeYears;
+  const realBasis = safeAmount * (1 + safeInflation / 100) ** safeYears;
   const net = gross - CAPITAL_GAINS_TAX * Math.max(0, gross - realBasis);
-  return { net, gain: net - amount };
+  return { net, gain: net - safeAmount };
 }

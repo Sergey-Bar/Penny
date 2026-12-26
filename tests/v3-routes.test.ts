@@ -36,6 +36,10 @@ const state = vi.hoisted(() => ({
     addPayeeAlias: vi.fn(),
     assignPayee: vi.fn(),
     previewPayeeMerge: vi.fn(),
+    listWorkspaceAudit: vi.fn(),
+    AUDIT_ACTION_PREFIX: /^[a-z0-9._-]+$/,
+    getPendingFile: vi.fn(),
+    setPendingStatus: vi.fn(),
     mergePayees: vi.fn(),
     backfillPayees: vi.fn(),
     payeeReport: vi.fn(),
@@ -43,6 +47,10 @@ const state = vi.hoisted(() => ({
     getBaseCurrency: vi.fn(),
     getAppSettings: vi.fn(),
     updateAppSettings: vi.fn(),
+    getAccountNumbers: vi.fn(),
+    getOwnerRows: vi.fn(),
+    getWorkspaceSettingRows: vi.fn(),
+    setWorkspaceSettingValue: vi.fn(),
     getProfileName: vi.fn(),
     getPivot: vi.fn(),
     getNetWorthReport: vi.fn(),
@@ -54,9 +62,40 @@ const state = vi.hoisted(() => ({
     getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
+    createManualTransaction: vi.fn(),
+    deleteManualTransaction: vi.fn(),
+    updateTransactionFields: vi.fn(),
+    listDeletedTransactions: vi.fn(),
+    purgeDeletedTransactions: vi.fn(),
+    restoreTransaction: vi.fn(),
+    getPlanSummary: vi.fn(),
+    previewSplit: vi.fn(),
+    applySplit: vi.fn(),
     setTransactionCategory: vi.fn(),
     setTransactionExcluded: vi.fn(),
     setTransactionReviewed: vi.fn(),
+    setTransactionNeedsReview: vi.fn(),
+    getTransactionContext: vi.fn(),
+    softDeleteTransaction: vi.fn(),
+    updateTransactionMetadata: vi.fn(),
+    getPipThread: vi.fn(),
+    listPipMessages: vi.fn(),
+    addPipMessage: vi.fn(),
+    getManagedPerson: vi.fn(),
+    managedPersonReport: vi.fn(),
+    listManagedPersons: vi.fn(),
+    managedPersonReminder: vi.fn(),
+    createManagedPerson: vi.fn(),
+    updateManagedPerson: vi.fn(),
+    matchInboxDocument: vi.fn(),
+    getInboxDocument: vi.fn(),
+    setInboxDocumentStatus: vi.fn(),
+    listInbox: vi.fn(),
+    countPendingInbox: vi.fn(),
+    addPipFeedback: vi.fn(),
+    addPipMemory: vi.fn(),
+    deletePipMemory: vi.fn(),
+    readPipMemory: vi.fn(),
   },
 }));
 
@@ -89,6 +128,31 @@ import {
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
+import { GET as planGetRoute } from "@/app/api/v3/plan/route";
+import {
+  DELETE as manualDeleteRoute,
+  PATCH as manualPatchRoute,
+  POST as manualPostRoute,
+} from "@/app/api/v3/transactions/manual/route";
+import { DELETE as cashDeleteRoute } from "@/app/api/v3/transactions/cash/route";
+import { POST as workspaceSplitRoute } from "@/app/api/v3/workspaces/split/route";
+import { GET as pipMessagesRoute } from "@/app/api/v3/pip/threads/[id]/messages/route";
+import { GET as managedReportRoute } from "@/app/api/v3/managed/[id]/report/route";
+import { POST as managedCreateRoute } from "@/app/api/v3/managed/route";
+import { PATCH as managedPatchRoute } from "@/app/api/v3/managed/[id]/route";
+import { POST as documentMatchRoute } from "@/app/api/v3/documents/[id]/match/route";
+import { POST as trashPostRoute } from "@/app/api/v3/trash/route";
+import { GET as ownersGetRoute } from "@/app/api/v3/transactions/owners/route";
+import { GET as payeesGetRoute, POST as payeesPostRoute } from "@/app/api/v3/payees/route";
+import { GET as auditGetRoute } from "@/app/api/v3/audit/route";
+import { POST as pendingActionRoute } from "@/app/api/v3/import/pending/[id]/route";
+import { GET as inboxRoute } from "@/app/api/v3/inbox/route";
+import { GET as inboxDocumentRoute } from "@/app/api/v3/inbox/[id]/route";
+import {
+  DELETE as pipMemoryDeleteRoute,
+  POST as pipMemoryPostRoute,
+} from "@/app/api/v3/pip/memory/route";
+import { POST as pipFeedbackRoute } from "@/app/api/v3/pip/threads/[id]/feedback/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -111,6 +175,7 @@ import { dailyRates } from "@/server/insights/fx-rates";
 import { POST as setCategory } from "@/app/api/v3/transactions/[id]/category/route";
 import { POST as setExcluded } from "@/app/api/v3/transactions/[id]/exclude/route";
 import { POST as setApproved } from "@/app/api/v3/transactions/[id]/approve/route";
+import { PATCH as transactionPatchRoute } from "@/app/api/v3/transactions/[id]/route";
 
 const ctx = (id = "5") => ({ params: Promise.resolve({ id }) });
 const post = (body: unknown) =>
@@ -129,7 +194,8 @@ const jsonRequest = (body: unknown) =>
 
 beforeEach(() => {
   state.db = {};
-  for (const fn of Object.values(state.repo)) fn.mockReset();
+  for (const fn of Object.values(state.repo))
+    if (typeof fn === "function") (fn as ReturnType<typeof vi.fn>).mockReset();
 });
 
 describe("v3 API routes", () => {
@@ -152,6 +218,14 @@ describe("v3 API routes", () => {
     state.repo.listTransactions.mockResolvedValue({ transactions: [], total: 0 });
 
     expect((await today(new Request("http://localhost/api/v3/today"))).status).toBe(200);
+    expect(
+      (await today(new Request("http://localhost/api/v3/today?from=2026-02-30&to=2026-03-01")))
+        .status,
+    ).toBe(400);
+    expect(
+      (await today(new Request("http://localhost/api/v3/today?from=2026-02-01&to=2026-13-01")))
+        .status,
+    ).toBe(400);
     expect((await categories(new Request("http://localhost/api/v3/categories"))).status).toBe(200);
 
     const response = await transactions(
@@ -165,6 +239,32 @@ describe("v3 API routes", () => {
       "1",
       expect.objectContaining({ search: "market", kind: "expense", hidden: true, limit: 10 }),
     );
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-30&to=2026-03-01"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactions(
+          new Request("http://localhost/api/v3/transactions?from=2026-02-01&to=2026-04-31"),
+        )
+      ).status,
+    ).toBe(400);
+    for (const query of [
+      "limit=999999999999999999999",
+      "offset=01",
+      "category=999999999999999999999",
+      "category=0",
+      "categoryId=0x2",
+    ]) {
+      expect(
+        (await transactions(new Request(`http://localhost/api/v3/transactions?${query}`))).status,
+        query,
+      ).toBe(400);
+    }
   });
 
   it("validates the recap query and passes the workspace through", async () => {
@@ -201,6 +301,32 @@ describe("v3 API routes", () => {
       totals: { planned: 0, matched: 0, overdue: 0, upcoming: 0 },
     });
     expect((await plannedGet(new Request("http://localhost/api/v3/planned"))).status).toBe(200);
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=1.5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=-5"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 10 }),
+    );
+    await plannedGet(new Request("http://localhost/api/v3/planned?billingDay=15"));
+    expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ billingDay: 15 }),
+    );
+    for (const value of ["0x10", "1e1", ""]) {
+      await plannedGet(new Request(`http://localhost/api/v3/planned?billingDay=${value}`));
+      expect(state.repo.getPlannedPayload).toHaveBeenLastCalledWith(
+        expect.anything(),
+        "1",
+        expect.objectContaining({ billingDay: 10 }),
+      );
+    }
 
     state.repo.savePlannedItem.mockResolvedValue(9);
     expect(
@@ -316,6 +442,16 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(204);
+    state.repo.deleteRule.mockClear();
+    expect(
+      (
+        await deleteRuleRoute(
+          new Request("http://localhost/api/v3/rules/0x7", { method: "DELETE" }),
+          ctx("0x7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(state.repo.deleteRule).not.toHaveBeenCalled();
 
     state.repo.listExcludedMerchants.mockResolvedValue([]);
     expect(
@@ -330,6 +466,16 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(200);
+    state.repo.deleteExcludedMerchant.mockClear();
+    expect(
+      (
+        await deleteExcludedMerchant(
+          new Request("http://localhost/api/v3/excluded-merchants/0x3", { method: "DELETE" }),
+          ctx("0x3"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(state.repo.deleteExcludedMerchant).not.toHaveBeenCalled();
 
     state.db = null;
     expect((await rules(new Request("http://localhost/api/v3/rules"))).status).toBe(503);
@@ -352,6 +498,21 @@ describe("v3 API routes", () => {
     expect((await createCategoryRoute(jsonRequest({ name: "QA", kind: "transfer" }))).status).toBe(
       400,
     );
+    expect(
+      (await createCategoryRoute(jsonRequest({ name: "QA", kind: "expense", parentId: -1 })))
+        .status,
+    ).toBe(400);
+    expect(
+      (await createCategoryRoute(jsonRequest({ name: "QA", kind: "expense", parentId: 1e20 })))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await createCategoryRoute(
+          jsonRequest({ name: "QA", kind: "expense", description: "x".repeat(501) }),
+        )
+      ).status,
+    ).toBe(400);
 
     state.repo.updateCategory.mockResolvedValue({ id: 7, name: "QA2" });
     expect(
@@ -373,6 +534,42 @@ describe("v3 API routes", () => {
             method: "PATCH",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ budgetMode: "nope" }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/0x7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: "QA2" }),
+          }),
+          ctx("0x7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ parentId: -1 }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ parentId: 1e20 }),
           }),
           ctx("7"),
         )
@@ -416,6 +613,355 @@ describe("v3 API routes", () => {
     ).toBe(503);
   });
 
+  it("validates the pip messages thread id and existence", async () => {
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    state.repo.listPipMessages.mockResolvedValue([{ id: 1, content: "hi" }]);
+    const ok = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/messages"),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.listPipMessages).toHaveBeenCalledWith(expect.anything(), "1", 5);
+
+    for (const id of ["abc", "0", "-2", "1.5", "0x5"]) {
+      const response = await pipMessagesRoute(
+        new Request(`http://localhost/api/v3/pip/threads/${id}/messages`),
+        ctx(id),
+      );
+      expect(response.status).toBe(404);
+    }
+    state.repo.getPipThread.mockResolvedValue(null);
+    const missing = await pipMessagesRoute(
+      new Request("http://localhost/api/v3/pip/threads/999/messages"),
+      ctx("999"),
+    );
+    expect(missing.status).toBe(404);
+  });
+
+  it("does not coerce boolean split ids to item 1", async () => {
+    state.repo.previewSplit.mockResolvedValue({
+      accounts: { total: 0, moving: 0, staying: 0 },
+      transactions: { total: 0, moving: 0, staying: 0 },
+      assets: { total: 0, moving: 0, staying: 0 },
+      goals: { total: 0, moving: 0, staying: 0 },
+      membersRemoved: [],
+      warnings: [],
+    });
+    const response = await workspaceSplitRoute(
+      new Request("http://localhost/api/v3/workspaces/split", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          preview: true,
+          accountIds: [true],
+          assetIds: [false, 2],
+          goalIds: ["3"],
+        }),
+      }),
+      ctx(),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.previewSplit).toHaveBeenCalledWith(expect.anything(), "1", {
+      accountIds: [],
+      assetIds: [2],
+      goalIds: [3],
+    });
+  });
+
+  it("validates v3 manual transaction category and path ids", async () => {
+    state.repo.createManualTransaction.mockResolvedValue({ id: 1 });
+    const badCategory = await manualPostRoute(
+      new Request("http://localhost/api/v3/transactions/manual", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          accountNumber: "cash",
+          date: "2026-01-01",
+          description: "Shop",
+          amount: "10.00",
+          kind: "expense",
+          categoryId: 1e20,
+        }),
+      }),
+    );
+    expect(badCategory.status).toBe(400);
+    expect(state.repo.createManualTransaction).not.toHaveBeenCalled();
+
+    for (const id of ["01", "0x1", "1e1", "0", "-1", "1.5"]) {
+      const patch = await manualPatchRoute(
+        new Request(`http://localhost/api/v3/transactions/manual?id=${id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: "{}",
+        }),
+      );
+      expect(patch.status).toBe(400);
+      const del = await manualDeleteRoute(
+        new Request(`http://localhost/api/v3/transactions/manual?id=${id}`, {
+          method: "DELETE",
+        }),
+      );
+      expect(del.status).toBe(400);
+    }
+    expect(state.repo.updateTransactionFields).not.toHaveBeenCalled();
+    expect(state.repo.deleteManualTransaction).not.toHaveBeenCalled();
+  });
+
+  it("validates the cash delete query id strictly", async () => {
+    for (const id of ["01", "0x1", "1e1", "0", "-1", "1.5", " 1", "1 "]) {
+      const response = await cashDeleteRoute(
+        new Request(`http://localhost/api/v3/transactions/cash?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("validates the plan period before querying", async () => {
+    state.repo.getPlanSummary.mockResolvedValue({
+      period: "2026-11",
+      budgetsTotal: "0",
+      lines: [],
+      goals: { count: 0, target: "0", saved: "0" },
+    });
+    const ok = await planGetRoute(new Request("http://localhost/api/v3/plan?period=2026-11"));
+    expect(ok.status).toBe(200);
+    expect(state.repo.getPlanSummary).toHaveBeenCalledWith(expect.anything(), "1", "2026-11");
+    for (const period of ["2026-13", "2026-00", "2026-1", "99-2026"]) {
+      const response = await planGetRoute(
+        new Request(`http://localhost/api/v3/plan?period=${period}`),
+      );
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("validates managed report dates before querying", async () => {
+    const badPath = await managedReportRoute(
+      new Request("http://localhost/api/v3/managed/5/report"),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
+    expect(state.repo.getManagedPerson).not.toHaveBeenCalled();
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.managedPersonReport.mockResolvedValue({ from: "2026-01-01", to: "2026-01-31" });
+    const ok = await managedReportRoute(
+      new Request(
+        "http://localhost/api/v3/managed/5/report?from=2026-01-01&to=2026-01-31&openingBalance=100",
+      ),
+      ctx("5"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.managedPersonReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      { id: 5 },
+      "2026-01-01",
+      "2026-01-31",
+      100,
+    );
+    await managedReportRoute(
+      new Request("http://localhost/api/v3/managed/5/report?openingBalance=0x10"),
+      ctx("5"),
+    );
+    expect(state.repo.managedPersonReport).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      { id: 5 },
+      expect.any(String),
+      expect.any(String),
+      0,
+    );
+    for (const value of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      const fromResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?from=${value}`),
+        ctx("5"),
+      );
+      expect(fromResponse.status).toBe(400);
+      const toResponse = await managedReportRoute(
+        new Request(`http://localhost/api/v3/managed/5/report?to=${value}`),
+        ctx("5"),
+      );
+      expect(toResponse.status).toBe(400);
+    }
+  });
+
+  it("validates managed person dates on create and update", async () => {
+    state.repo.createManagedPerson.mockResolvedValue({ id: 1 });
+    const createInvalid = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-02-30" }),
+      }),
+    );
+    expect(createInvalid.status).toBe(400);
+    expect(state.repo.createManagedPerson).not.toHaveBeenCalled();
+
+    const created = await managedCreateRoute(
+      new Request("http://localhost/api/v3/managed", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ personName: "Dana", poaDate: "2026-01-01", reviewDate: null }),
+      }),
+    );
+    expect(created.status).toBe(201);
+    expect(state.repo.createManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ poaDate: "2026-01-01", reviewDate: null }),
+    );
+
+    state.repo.getManagedPerson.mockResolvedValue({ id: 5 });
+    state.repo.updateManagedPerson.mockResolvedValue({ id: 5 });
+    const patchInvalid = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: "2026-04-31" }),
+      }),
+      ctx("5"),
+    );
+    expect(patchInvalid.status).toBe(400);
+    expect(state.repo.updateManagedPerson).not.toHaveBeenCalled();
+
+    const cleared = await managedPatchRoute(
+      new Request("http://localhost/api/v3/managed/5", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reviewDate: null }),
+      }),
+      ctx("5"),
+    );
+    expect(cleared.status).toBe(200);
+    expect(state.repo.updateManagedPerson).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      expect.objectContaining({ reviewDate: null }),
+    );
+  });
+
+  it("passes integer limit and offset to the inbox repository", async () => {
+    state.repo.listInbox.mockResolvedValue([]);
+    state.repo.countPendingInbox.mockResolvedValue(0);
+    const response = await inboxRoute(
+      new Request("http://localhost/api/v3/inbox?limit=1.5&offset=2.9"),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.listInbox).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 1, offset: 2 }),
+    );
+
+    await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=abc&offset=Infinity"));
+    expect(state.repo.listInbox).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+    await inboxRoute(new Request("http://localhost/api/v3/inbox?limit=0x10&offset=1e1"));
+    expect(state.repo.listInbox).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
+
+  it("validates pip memory expiry dates", async () => {
+    state.repo.addPipMemory.mockResolvedValue({ id: 1 });
+    const invalid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-30",
+        }),
+      }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(state.repo.addPipMemory).not.toHaveBeenCalled();
+
+    const valid = await pipMemoryPostRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "goal",
+          key: "trip",
+          value: "Greece",
+          expiresAt: "2026-02-28",
+        }),
+      }),
+    );
+    expect(valid.status).toBe(201);
+    expect(state.repo.addPipMemory).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({ expiresAt: "2026-02-28" }),
+    );
+  });
+
+  it("rejects boolean ids in JSON bodies instead of coercing them to 1", async () => {
+    state.repo.matchInboxDocument.mockResolvedValue({ id: 5 });
+    const badPath = await documentMatchRoute(
+      new Request("http://localhost/api/v3/documents/0x5/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: 5 }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
+    expect(state.repo.matchInboxDocument).not.toHaveBeenCalled();
+    const match = await documentMatchRoute(
+      new Request("http://localhost/api/v3/documents/5/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transactionId: true }),
+      }),
+      ctx("5"),
+    );
+    expect(match.status).toBe(400);
+    expect(state.repo.matchInboxDocument).not.toHaveBeenCalled();
+
+    const memory = await pipMemoryDeleteRoute(
+      new Request("http://localhost/api/v3/pip/memory", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: true }),
+      }),
+    );
+    expect(memory.status).toBe(400);
+    expect(state.repo.deletePipMemory).not.toHaveBeenCalled();
+
+    const badThread = await pipFeedbackRoute(
+      new Request("http://localhost/api/v3/pip/threads/0x5/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: 1, helpful: true }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badThread.status).toBe(404);
+    expect(state.repo.addPipFeedback).not.toHaveBeenCalled();
+    state.repo.getPipThread.mockResolvedValue({ id: 5 });
+    const feedback = await pipFeedbackRoute(
+      new Request("http://localhost/api/v3/pip/threads/5/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: true, helpful: true }),
+      }),
+      ctx("5"),
+    );
+    expect(feedback.status).toBe(400);
+    expect(state.repo.addPipFeedback).not.toHaveBeenCalled();
+  });
+
   it("serves the category detail and validates its inputs", async () => {
     state.db = {};
     state.repo.getCategoryDetail.mockResolvedValue({ category: { id: 7 }, spent: 10 });
@@ -452,6 +998,34 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    for (const id of ["0", "-3", "1.5"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/${id}/detail`),
+            ctx(id),
+          )
+        ).status,
+      ).toBe(400);
+    }
+    for (const date of ["2026-02-30", "2026-13-01", "2026-04-31"]) {
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?from=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await categoryDetailRoute(
+            new Request(`http://localhost/api/v3/categories/7/detail?to=${date}`),
+            ctx("7"),
+          )
+        ).status,
+      ).toBe(400);
+    }
 
     state.repo.getCategoryDetail.mockResolvedValue(null);
     expect(
@@ -593,6 +1167,32 @@ describe("v3 API routes", () => {
     );
   });
 
+  it("ignores non-decimal profile id headers", async () => {
+    state.db = {};
+    state.repo.isPreferenceKey.mockReturnValue(true);
+    state.repo.preferenceProfile.mockResolvedValue("local");
+    state.repo.getPreference.mockResolvedValue({ value: null, revision: 0 });
+    const pref = await getPreferenceRoute(
+      new Request("http://localhost/api/v3/preferences?key=studio", {
+        headers: { "x-profile-id": "0x1" },
+      }),
+    );
+    expect(pref.status).toBe(200);
+    expect(state.repo.preferenceProfile).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "studio",
+      null,
+    );
+    state.repo.getProfileName.mockResolvedValue(null);
+    state.repo.getAppSettings.mockResolvedValue({});
+    const settings = await getSettingsRoute(
+      new Request("http://localhost/api/v3/settings", { headers: { "x-profile-id": "0x1" } }),
+    );
+    expect(settings.status).toBe(200);
+    expect(state.repo.getProfileName).not.toHaveBeenCalled();
+  });
+
   it("serves the report read endpoints", async () => {
     state.db = {};
     state.repo.getPivot.mockResolvedValue({ months: [], rows: [] });
@@ -600,11 +1200,22 @@ describe("v3 API routes", () => {
       200,
     );
     expect(state.repo.getPivot).toHaveBeenCalledWith(expect.anything(), "1", 24);
+    await pivotRoute(new Request("http://localhost/api/v3/pivot?months=0x12"));
+    expect(state.repo.getPivot).toHaveBeenLastCalledWith(expect.anything(), "1", 6);
     state.repo.getNetWorthReport.mockResolvedValue({ history: [], drivers: [] });
     expect(
       (await netWorthRoute(new Request("http://localhost/api/v3/reports/net-worth-drivers")))
         .status,
     ).toBe(200);
+    await netWorthRoute(
+      new Request("http://localhost/api/v3/reports/net-worth-drivers?months=0x10"),
+    );
+    expect(state.repo.getNetWorthReport).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      expect.any(String),
+      12,
+    );
     state.repo.getOverdraft.mockResolvedValue({
       yearlyInterest: 0,
       monthsInOverdraft: 0,
@@ -644,6 +1255,15 @@ describe("v3 API routes", () => {
       (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=tag")))
         .status,
     ).toBe(400);
+    expect(
+      (
+        await trackerSpendRoute(
+          new Request(
+            "http://localhost/api/v3/trackers/spend?dimension=tag&from=2026-02-30&to=2026-02-28",
+          ),
+        )
+      ).status,
+    ).toBe(400);
     state.db = null;
     expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
       503,
@@ -677,6 +1297,20 @@ describe("v3 API routes", () => {
         )
       ).status,
     ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-30&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-01&to=2026-13-01"),
+        )
+      ).status,
+    ).toBe(400);
     state.repo.getMerchantRows.mockResolvedValue([]);
     expect(
       (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
@@ -704,6 +1338,11 @@ describe("v3 API routes", () => {
     expect(state.repo.setTransactionCategory).toHaveBeenCalledWith(expect.anything(), "1", 5, 3);
 
     expect((await setCategory(post({ categoryId: 0 }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: true }), ctx())).status).toBe(400);
+    expect((await setCategory(post({ categoryId: "3" }), ctx())).status).toBe(200);
+    for (const categoryId of ["03", "0x3", " 3", "3 ", "1e1", "999999999999999999999"])
+      expect((await setCategory(post({ categoryId }), ctx())).status, categoryId).toBe(400);
+    expect((await setCategory(post({ categoryId: 3, version: 1e20 }), ctx())).status).toBe(400);
     state.repo.setTransactionCategory.mockResolvedValue(false);
     expect((await setCategory(post({ categoryId: 3 }), ctx())).status).toBe(404);
 
@@ -716,6 +1355,201 @@ describe("v3 API routes", () => {
     expect((await setApproved(post({ approved: 1 }), ctx())).status).toBe(400);
     state.repo.setTransactionReviewed.mockResolvedValue(false);
     expect((await setApproved(post({ approved: true }), ctx())).status).toBe(404);
+  });
+
+  it("validates owners date query before querying rows", async () => {
+    state.repo.getAppSettings.mockResolvedValue({
+      household: { members: [{ id: "m1", role: "owner" }] },
+    });
+    state.repo.getWorkspaceSettingRows.mockResolvedValue({});
+    state.repo.getOwnerRows.mockResolvedValue([]);
+    state.repo.getAccountNumbers.mockResolvedValue([]);
+    const bad = await ownersGetRoute(
+      new Request("http://localhost/api/v3/transactions/owners?from=2026-02-30&to=2026-03-01"),
+    );
+    expect(bad.status).toBe(400);
+    expect(state.repo.getOwnerRows).not.toHaveBeenCalled();
+    const ok = await ownersGetRoute(
+      new Request("http://localhost/api/v3/transactions/owners?from=2026-02-01&to=2026-02-28"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.getOwnerRows).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
+  });
+
+  it("rejects prototype keys as pending import actions", async () => {
+    state.repo.getPendingFile.mockResolvedValue({ id: 5 });
+    state.repo.setPendingStatus.mockResolvedValue(true);
+    const request = (action: string) =>
+      pendingActionRoute(
+        new Request("http://localhost/api/v3/import/pending/5", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action }),
+        }),
+        ctx("5"),
+      );
+    const badPath = await pendingActionRoute(
+      new Request("http://localhost/api/v3/import/pending/0x5", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "ignore" }),
+      }),
+      ctx("0x5"),
+    );
+    expect(badPath.status).toBe(400);
+    for (const action of ["__proto__", "toString", "constructor"]) {
+      expect((await request(action)).status).toBe(400);
+    }
+    expect(state.repo.setPendingStatus).not.toHaveBeenCalled();
+    const ok = await request("ignore");
+    expect(ok.status).toBe(200);
+    expect(state.repo.setPendingStatus).toHaveBeenCalledWith(expect.anything(), "1", 5, "ignored");
+  });
+
+  it("requires a safe positive before id in audit pagination", async () => {
+    state.repo.listWorkspaceAudit.mockResolvedValue({ rows: [], nextBefore: null });
+    for (const before of ["0", "-2", "1.5", "true", "999999999999999999999"]) {
+      const response = await auditGetRoute(
+        new Request(`http://localhost/api/v3/audit?before=${before}`),
+      );
+      expect(response.status).toBe(400);
+    }
+    for (const limit of ["0x10", "1e1", "1.5", ""]) {
+      const response = await auditGetRoute(
+        new Request(`http://localhost/api/v3/audit?limit=${limit}`),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.listWorkspaceAudit).not.toHaveBeenCalled();
+    const ok = await auditGetRoute(new Request("http://localhost/api/v3/audit?before=5"));
+    expect(ok.status).toBe(200);
+    expect(state.repo.listWorkspaceAudit).toHaveBeenCalledWith(expect.anything(), "1", {
+      limit: 50,
+      before: 5,
+      actionPrefix: undefined,
+    });
+  });
+
+  it("rejects non-decimal ids on inbox document routes", async () => {
+    for (const id of ["0x5", "1e1", "01", "0", "-1", "1.5", "abc"]) {
+      const response = await inboxDocumentRoute(
+        new Request("http://localhost/api/v3/inbox/x"),
+        ctx(id),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.getInboxDocument).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-decimal transaction ids in v3 paths", async () => {
+    for (const id of ["0x5", "1e1", "01", "-1", "abc"]) {
+      const response = await setApproved(post({ approved: true }), ctx(id));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.setTransactionReviewed).not.toHaveBeenCalled();
+  });
+
+  it("validates payee report dates and default category ids", async () => {
+    state.repo.listPayees.mockResolvedValue([]);
+    state.repo.payeeReport.mockResolvedValue([]);
+    state.repo.createPayee.mockResolvedValue({ id: 1, name: "Wolt" });
+    for (const query of ["from=2026-02-30&to=2026-03-01", "from=2026-02-01&to=2026-13-01"]) {
+      const response = await payeesGetRoute(new Request(`http://localhost/api/v3/payees?${query}`));
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.payeeReport).not.toHaveBeenCalled();
+    const ok = await payeesGetRoute(
+      new Request("http://localhost/api/v3/payees?from=2026-02-01&to=2026-02-28"),
+    );
+    expect(ok.status).toBe(200);
+    expect(state.repo.payeeReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
+
+    const post = (defaultCategoryId: unknown) =>
+      payeesPostRoute(
+        new Request("http://localhost/api/v3/payees", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "create", name: "Wolt", defaultCategoryId }),
+        }),
+      );
+    expect((await post(-3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: null,
+    });
+    expect((await post(3)).status).toBe(200);
+    expect(state.repo.createPayee).toHaveBeenLastCalledWith(expect.anything(), "1", "Wolt", {
+      defaultCategoryId: 3,
+    });
+  });
+
+  it("rejects invalid ids when restoring a trashed transaction", async () => {
+    state.repo.restoreTransaction.mockResolvedValue({ id: 7 });
+    for (const id of [-1, 0, 1.5, true, "7x"]) {
+      const response = await trashPostRoute(
+        new Request("http://localhost/api/v3/trash", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "restore", id }),
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(state.repo.restoreTransaction).not.toHaveBeenCalled();
+    const response = await trashPostRoute(
+      new Request("http://localhost/api/v3/trash", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "restore", id: 7 }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(state.repo.restoreTransaction).toHaveBeenCalledWith(expect.anything(), "1", 7);
+  });
+
+  it("validates tags and owner on transaction metadata patch", async () => {
+    state.repo.getAppSettings.mockResolvedValue({ household: { members: [{ id: "m1" }] } });
+    state.repo.updateTransactionMetadata.mockResolvedValue(true);
+    state.repo.setTransactionNeedsReview.mockResolvedValue(true);
+    const patch = (body: unknown) =>
+      transactionPatchRoute(
+        new Request("http://localhost/api/v3/transactions/5", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        ctx(),
+      );
+
+    expect((await patch({ tags: "abc" })).status).toBe(400);
+    expect((await patch({ tags: ["trip", ""] })).status).toBe(400);
+    expect((await patch({ owner: "stranger" })).status).toBe(400);
+    expect((await patch({ owner: true })).status).toBe(400);
+    expect(state.repo.updateTransactionMetadata).not.toHaveBeenCalled();
+
+    expect((await patch({ tags: [" trip ", "trip"], owner: "m1" })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { tags: ["trip"], owner: "m1" },
+    );
+    expect((await patch({ owner: null })).status).toBe(200);
+    expect(state.repo.updateTransactionMetadata).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "1",
+      5,
+      { owner: null },
+    );
   });
 
   it("answers a repository error on a mutation without leaking the message", async () => {

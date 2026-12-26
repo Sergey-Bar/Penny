@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Money } from "@/components/ui/money";
+import { monthLabel } from "@/components/reports/month-label";
+import { cn } from "@/lib/utils";
 import { SettingCard } from "@/components/settings/section-shell";
 import { QueryState } from "@/components/ui/data-state";
 import { fetchJSON } from "@/lib/api";
@@ -32,13 +34,14 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
     cumulativeSaved: cumulativeSaved[index],
     cumulativeMarket: cumulativeMarket[index],
   }));
+  const totals = mode === "contributions";
   const latest = q.data?.history.at(-1)?.netWorth ?? null;
   return (
     <div className="space-y-5">
-      <SettingCard title={mode === "drivers" ? t("netWorthDrivers") : t("contributions")}>
-        <p className="mb-4 text-sm text-muted-foreground">
-          {mode === "drivers" ? t("netWorthDriversDesc") : t("contributionsDesc")}
-        </p>
+      <SettingCard
+        card
+        description={mode === "drivers" ? t("netWorthDriversDesc") : t("contributionsDesc")}
+      >
         <QueryState
           loading={q.isLoading}
           error={q.isError}
@@ -46,35 +49,42 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
           onRetry={() => void q.refetch()}
         >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[540px] text-sm">
+            <table className="w-full text-sm [&_th]:hyphens-auto">
               <thead>
                 <tr className="text-xs text-muted-foreground">
                   <th className="py-2 text-start font-medium">{t("month")}</th>
-                  <th className="py-2 text-end font-medium">{t("change")}</th>
-                  <th className="py-2 text-end font-medium">{t("saved")}</th>
-                  <th className="py-2 text-end font-medium">{t("market")}</th>
-                  {mode === "contributions" && (
-                    <th className="py-2 text-end font-medium">{t("cumulative")}</th>
-                  )}
+                  <th className={cn("py-2 ps-3 text-end font-medium", totals && "max-sm:hidden")}>
+                    {t("change")}
+                  </th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("saved")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("market")}</th>
+                  {totals && <th className="py-2 ps-3 text-end font-medium">{t("cumulative")}</th>}
                 </tr>
               </thead>
               <tbody>
                 {withCumulative.map((row) => (
                   <tr key={row.month} className="border-t border-border">
-                    <td className="py-2 tabular-nums">{row.month}</td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 tabular-nums">{monthLabel(row.month, locale)}</td>
+                    <td
+                      className={cn("py-2 ps-3 text-end tabular-nums", totals && "max-sm:hidden")}
+                    >
                       <Money value={row.change} locale={locale} />
                     </td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 ps-3 text-end tabular-nums">
                       <Money value={row.saved} locale={locale} />
                     </td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 ps-3 text-end tabular-nums">
                       <Money value={row.market} locale={locale} />
                     </td>
-                    {mode === "contributions" && (
-                      <td className="py-2 text-end tabular-nums">
-                        <Money value={row.cumulativeSaved} locale={locale} /> /{" "}
-                        <Money value={row.cumulativeMarket} locale={locale} />
+                    {totals && (
+                      <td className="py-2 ps-3 text-end tabular-nums">
+                        <span className="max-sm:block">
+                          <Money value={row.cumulativeSaved} locale={locale} />
+                        </span>
+                        <span className="max-sm:hidden"> / </span>
+                        <span className="max-sm:block max-sm:text-muted-foreground">
+                          <Money value={row.cumulativeMarket} locale={locale} />
+                        </span>
                       </td>
                     )}
                   </tr>

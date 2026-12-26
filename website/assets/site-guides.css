@@ -55,8 +55,8 @@
 .gx-step::before { content: ""; position: absolute; inset-inline-start: 19px; top: 48px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--line); }
 .gx-step:last-child { padding-bottom: 0; }
 .gx-step:last-child::before { display: none; }
-.gx-n { position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-fg); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gx-step h2 { margin: 4px 0 10px; font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.gx-n { position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-fg); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gx-step h2 { margin: 4px 0 10px; font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
 .gx-step > p { max-width: min(68ch, 36em); margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.65; }
 .gx-step > p a, .gx-callout a, .gx-faq .faq a { color: var(--brand-fg); }
 .gx-step b { color: var(--ink); font-weight: 600; }
@@ -71,8 +71,10 @@
 
 /* a command: selectable without JS; the copy button appears with it */
 .gx-cmd { max-width: 420px; margin: 18px 0 0; }
-.gx-cmd pre { padding-block: 14px; font-size: 15px; }
-.gx-cmd .copy-btn { top: 50%; translate: 0 -50%; }
+.gx-cmd pre { margin: 0; padding: 14px 96px 14px 18px; background: light-dark(#191c1f, #0b0e13); color: #eef1f6; font: 15px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; }
+.gx-cmd .copy-btn { position: absolute; top: 50%; right: 8px; min-height: 36px; padding: 0 14px; border: 0; background: rgb(255 255 255 / 14%); color: #fff; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; translate: 0 -50%; }
+.gx-cmd .copy-btn:hover { background: rgb(255 255 255 / 24%); }
+.gx-cmd .copy-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* a screenshot: the whole frame, at the article's width; a link opens the full size */
 .gx-shot { margin: 24px 0 0; }
@@ -84,7 +86,7 @@
 
 /* ---------- callouts: note, tip and warning share one shape; only the accent and the label change ---------- */
 .gx-know, .gx-faq { margin-top: clamp(40px, 4vw, 56px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line); }
-.gx-know h2, .gx-faq h2 { margin: 0 0 20px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.025em; }
+.gx-know h2, .gx-faq h2 { margin: 0 0 20px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; letter-spacing: -0.025em; }
 .gx-know { display: grid; gap: 12px; }
 .gx-know h2 { margin-bottom: 8px; }
 /* A callout is a tinted panel; its kind is the coloured label at its start, never a bar down one side. */
@@ -99,7 +101,7 @@
 .gx-next-band { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 2.5%, var(--canvas)); }
 .gx-kicker { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .gx-next { max-width: 760px; }
-.gx-next .gx-card h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
+.gx-next .gx-card h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.02em; }
 .gx-all { margin: 20px 0 0; }
 .gx-all .more { color: var(--brand-fg); font-size: 15px; font-weight: 600; }
 .gx-next-band + #related { padding-block: clamp(48px, 6vw, 88px); }
@@ -120,7 +122,7 @@ html[dir="ltr"] :is(.gx-card, .gx-all) svg.arw { scale: -1 1; }
 
 .gx-group { padding-block: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + 56px); }
 .gx-group-head { max-width: 68ch; margin-bottom: 24px; }
-.gx-group-head h2 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+.gx-group-head h2 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
 .gx-group-head p { margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
 .gx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .gx-cards:has(> .gx-card) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }

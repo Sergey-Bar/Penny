@@ -226,6 +226,9 @@ describe("parseSplitRule(s)", () => {
       p: { myShare: 40, support: null },
     });
     expect(parseSplitRules(null, ["p"])).toEqual({});
+    const proto = parseSplitRules(JSON.parse('{"__proto__":{"myShare":50}}'), ["__proto__"]);
+    expect(Object.hasOwn(proto, "__proto__")).toBe(true);
+    expect(proto["__proto__"]).toEqual({ myShare: 50, support: null });
   });
 });
 

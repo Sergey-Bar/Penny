@@ -8,6 +8,7 @@ import { israelToday } from "@/server/lib/date-utils";
 import { addDaysISO } from "@/lib/insight-lifecycle";
 import { recordDecision } from "@/server/coach/decisions";
 import { buildSuggestionFeed } from "@/server/insights/suggestion-feed";
+import { finiteNumber } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
@@ -34,16 +35,16 @@ export const POST = handle("suggestions", async (request: Request) => {
     await dismissSuggestionKey(db, String(ws), key);
   }
   if (action === "snoozed") {
-    const days = Math.min(90, Math.max(1, Math.trunc(Number(body?.days ?? 7)) || 7));
+    const days = Math.min(90, Math.max(1, Math.trunc(finiteNumber(body?.days) ?? 7) || 7));
     await setInsightStateRow(db, String(ws), key, "snoozed", addDaysISO(israelToday(), days));
   } else {
     await setInsightStateRow(db, String(ws), key, action);
   }
-  const impact = Number(body?.expectedImpact);
+  const impact = finiteNumber(body?.expectedImpact);
   await recordDecision(ws, {
     insightKey: key,
     action,
-    expectedImpact: Number.isFinite(impact) ? impact : null,
+    expectedImpact: impact,
     note: typeof body?.note === "string" ? body.note.slice(0, 500) : null,
   });
   return NextResponse.json({ success: true, status: action });

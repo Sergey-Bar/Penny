@@ -1,5 +1,6 @@
 /** Private loans with family and friends: pure balance and validation, no money movement. */
 
+import { isCalendarDate } from "./dates";
 import { shekels } from "./money";
 
 export const PERSON_LOAN_DIRECTIONS = ["lent", "borrowed"] as const;
@@ -38,11 +39,15 @@ export interface PersonLoanBalance {
   overpaid: number;
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_AMOUNT = 1e12;
 
 function amount(value: unknown): number | null {
-  const n = Number(value);
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   return Number.isFinite(n) && n >= 0 && n <= MAX_AMOUNT ? Math.round(n * 100) / 100 : null;
 }
 
@@ -73,8 +78,7 @@ export function parsePersonLoanInput(raw: unknown): PersonLoanInput | string {
   if (principal == null || principal <= 0) return "principal must be positive";
   const currency =
     typeof row.currency === "string" && /^[A-Z]{3}$/.test(row.currency) ? row.currency : "ILS";
-  if (typeof row.startDate !== "string" || !DATE_RE.test(row.startDate))
-    return "startDate must be YYYY-MM-DD";
+  if (!isCalendarDate(row.startDate)) return "startDate must be YYYY-MM-DD";
   return {
     person,
     direction: row.direction as PersonLoanDirection,
@@ -98,7 +102,7 @@ export interface PersonLoanEventInput {
 export function parsePersonLoanEventInput(raw: unknown): PersonLoanEventInput | string {
   const row = (raw ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(row.loanId) || Number(row.loanId) <= 0) return "loanId is required";
-  if (typeof row.date !== "string" || !DATE_RE.test(row.date)) return "date must be YYYY-MM-DD";
+  if (!isCalendarDate(row.date)) return "date must be YYYY-MM-DD";
   const value = amount(row.amount);
   if (value == null || value <= 0) return "amount must be positive";
   if (!(PERSON_LOAN_EVENT_KINDS as readonly string[]).includes(String(row.kind)))

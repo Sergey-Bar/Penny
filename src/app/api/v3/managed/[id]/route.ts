@@ -1,13 +1,21 @@
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import { getManagedPerson, managedPersonReminder, updateManagedPerson } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
+function dateField(value: unknown, field: string): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value === "string" && isISODate(value)) return value;
+  throw new ApiError(`${field} must be YYYY-MM-DD`, 400, "bad_request");
+}
+
 async function idOf(params: Record<string, string>): Promise<number> {
-  const id = Number(params.id);
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError("bad id", 400, "bad_request");
+  const id = positiveIdString(params.id);
+  if (id == null) throw new ApiError("bad id", 400, "bad_request");
   return id;
 }
 
@@ -36,12 +44,12 @@ export const PATCH = defineRoute({
     const person = await updateManagedPerson(client, workspace.workspaceId, id, {
       guardianRole:
         role === "viewer" || role === "editor" || role === "guardian" ? role : undefined,
-      poaDate: typeof raw.poaDate === "string" ? raw.poaDate : undefined,
+      poaDate: dateField(raw.poaDate, "poaDate"),
       poaStatus:
         status === "none" || status === "active" || status === "expired" || status === "pending"
           ? status
           : undefined,
-      reviewDate: typeof raw.reviewDate === "string" ? raw.reviewDate : undefined,
+      reviewDate: dateField(raw.reviewDate, "reviewDate"),
       notes: typeof raw.notes === "string" ? raw.notes : undefined,
     });
     if (!person) throw new ApiError("not found", 404, "not_found");

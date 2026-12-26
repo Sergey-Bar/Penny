@@ -165,6 +165,17 @@ const EXTRA_NAV_PAGES = [
   item("/more", "more", Grid2X2),
 ];
 
+/** Pages that open as a tab of another page's address, by the address they have in the menu. */
+const TAB_PAGES: Record<string, string> = {
+  "/planned?tab=calendar": "/calendar",
+  "/reports?tab=pivot": "/pivot",
+  "/overview?tab=recap": "/recap",
+};
+
+/** The menu's address for what is on screen. */
+export const navPath = (path: string, tab: string | null) =>
+  TAB_PAGES[`${path}?tab=${tab}`] ?? path;
+
 /** The area a page belongs to and its own row there. The longest address wins: /accounts/portfolios is not /accounts. */
 export function areaOf(path: string) {
   return NAVIGATION_GROUPS.flatMap((group) =>

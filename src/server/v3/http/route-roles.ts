@@ -6,6 +6,18 @@ import type { WorkspaceRole } from "@penny/contracts";
  * means a legacy-migrated handler cannot silently accept a viewer for a write.
  */
 const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
+  "/api/v3/audit": {
+    GET: ["admin"],
+  },
+  "/api/v3/shared-config": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/shared-config/preview": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/shared-config/apply": {
+    POST: ["admin", "editor"],
+  },
   "/api/v3/push/config": {
     GET: ["admin", "editor", "viewer"],
   },
@@ -62,6 +74,19 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/data/export": {
     GET: ["admin"],
   },
+  "/api/v3/data/export/preview": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs": {
+    GET: ["admin"],
+    POST: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]/download": {
+    GET: ["admin"],
+  },
   "/api/v3/data/wipe": {
     POST: ["admin"],
   },
@@ -80,6 +105,18 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     DELETE: ["admin"],
   },
   "/api/v3/companion/challenges": {
+    POST: ["admin"],
+  },
+  // Native companion routes authenticate by Ed25519 device signature and bind the workspace from
+  // the device token, never from the workspace header. The role entries keep the shared policy
+  // registry complete; nativeCompanion mode does not use them for cookie sessions.
+  "/api/v3/companion/pair": {
+    POST: ["admin"],
+  },
+  "/api/v3/companion/snapshot": {
+    GET: ["admin"],
+  },
+  "/api/v3/companion/token": {
     POST: ["admin"],
   },
   "/api/v3/transactions": {

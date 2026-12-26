@@ -18,6 +18,7 @@ import { MonthCelebration } from "./month-celebration";
 import { PersonalGrid } from "./personal-grid";
 import { ScenarioCard } from "./scenario-card";
 import { GoalFocus } from "./goal-focus";
+import { BenefitsReminderCard } from "@/components/benefits/benefits-reminder-card";
 import { WelcomePrompt } from "./home-teasers";
 import { SetupChecklist, type OnboardingData } from "./setup-checklist";
 import { CategoryScroll } from "./category-scroll";
@@ -108,7 +109,7 @@ export function HomePage({
   // Focus (/focus) is the one-page home; it is reached only from its own menu item.
   const simple = focus;
   const companion = plan.homeStyle === "companion";
-  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of â‚ª0 tiles.
+  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of ₪0 tiles.
   const noFinancialData =
     !!data &&
     !isLoading &&
@@ -183,6 +184,9 @@ export function HomePage({
                 extra={nextStep}
                 initialFresh={initialFresh}
               />
+              <div className="mt-4 empty:hidden">
+                <BenefitsReminderCard />
+              </div>
               <HomeLinks />
             </>
           ) : (
@@ -238,6 +242,9 @@ export function HomePage({
       {simple ? (
         <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
+          <div className="mt-4 empty:hidden">
+            <BenefitsReminderCard />
+          </div>
           <HomeLinks />
         </div>
       ) : (

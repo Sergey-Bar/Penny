@@ -255,4 +255,14 @@ describe("per-workspace onboarding progress", () => {
     await setOnboardingStep(ws2, "connect", "active");
     expect(await onboardingStep(ws2)).toBe("connect");
   });
+
+  it("ignores prototype keys in the legacy onboarding setting", async () => {
+    const { setGlobalSetting } = await import("@/server/db/queries/settings");
+    const { createWorkspace } = await import("@/server/db/queries/workspaces");
+    const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
+    const ws3 = createWorkspace("Prototype legacy").id;
+    setGlobalSetting("onboarding_step", "__proto__");
+    expect(getOnboardingProgress(ws3)).toMatchObject({ currentStep: "welcome" });
+    setGlobalSetting("onboarding_step", "");
+  });
 });

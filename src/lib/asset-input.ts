@@ -1,8 +1,14 @@
 import { ASSET_TYPES, LIABILITY_TYPES, type AssetInput } from "./types";
 import { assertCanonicalAmount } from "./money-contract";
+import { isISODate } from "./finance-period";
 
 const TYPES: readonly string[] = [...ASSET_TYPES, ...LIABILITY_TYPES];
-const num = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
+const num = (v: unknown) => {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return v;
+  if (typeof v !== "string" || v.trim() === "") return v === "" ? null : NaN;
+  return Number(v);
+};
 
 /** Validate an asset from a request body or CSV row. Returns the clean input, or an error message. */
 export function parseAssetInput(raw: unknown): AssetInput | string {
@@ -21,7 +27,7 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
   const costBasis = num(r.costBasis);
   const costFx = currency === "ILS" ? null : num(r.costFx);
   const rawExpiry = typeof r.expiresOn === "string" ? r.expiresOn.trim() : "";
-  if (rawExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(rawExpiry)) {
+  if (rawExpiry && !isISODate(rawExpiry)) {
     return `expiresOn must be YYYY-MM-DD for ${name}`;
   }
   const expiresOn = rawExpiry || null;
@@ -94,6 +100,12 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
     return `fee or rate out of range for ${name}`;
   if (symbol && quantity === null) return `quantity is required with a symbol for ${name}`;
   if (!symbol && manualValue === null) return `a value or a symbol is required for ${name}`;
+  const fundIdValue =
+    typeof r.fundId === "number"
+      ? r.fundId
+      : typeof r.fundId === "string" && r.fundId.trim() !== ""
+        ? Number(r.fundId)
+        : Number.NaN;
   return {
     name,
     type: r.type as AssetInput["type"],
@@ -106,7 +118,7 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
     liquid: r.liquid !== false,
     note: typeof r.note === "string" && r.note.trim() ? r.note.trim().slice(0, 200) : null,
     ...extra,
-    fundId: Number.isInteger(Number(r.fundId)) && Number(r.fundId) > 0 ? Number(r.fundId) : null,
+    fundId: Number.isInteger(fundIdValue) && fundIdValue > 0 ? fundIdValue : null,
     fundSource: r.fundSource === "gemel" || r.fundSource === "pension" ? r.fundSource : null,
     expiresOn,
     ...home,

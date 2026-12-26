@@ -36,8 +36,9 @@ export const totalSetAside = (items: PeriodicExpense[], today: string) =>
 
 /** First due month on or after `today`, stepping by `every` from the last time it was paid. */
 export function nextDueFrom(lastPaid: string, every: number, today: string) {
-  let due = shiftMonth(lastPaid.slice(0, 7), every);
-  while (due < today.slice(0, 7)) due = shiftMonth(due, every);
+  const step = Number.isFinite(every) ? Math.max(1, Math.round(every)) : 1;
+  let due = shiftMonth(lastPaid.slice(0, 7), step);
+  while (due < today.slice(0, 7)) due = shiftMonth(due, step);
   return due;
 }
 
@@ -117,6 +118,7 @@ export function detectPeriodic(
     const dates = charges
       .filter(
         (c) =>
+          c.date <= today &&
           c.description.trim().toLocaleLowerCase() === s.merchant.trim().toLocaleLowerCase() &&
           c.amount > 0,
       )
@@ -176,7 +178,9 @@ export function detectPeriodic(
   }
   for (const h of HOLIDAYS) {
     const mm = String(h.month).padStart(2, "0");
-    const peak = [...holidaySpend].find(([m]) => m.endsWith(`-${mm}`));
+    const peak = [...holidaySpend]
+      .filter(([m]) => m.endsWith(`-${mm}`))
+      .sort((a, b) => b[0].localeCompare(a[0]))[0];
     const others = [...holidaySpend]
       .filter(([m]) => !m.endsWith("-09") && !m.endsWith("-04"))
       .map(([, v]) => v)

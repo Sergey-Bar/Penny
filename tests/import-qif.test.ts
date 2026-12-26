@@ -68,5 +68,7 @@ PShop
 
   it("skips incomplete records", () => {
     expect(parseQif("D05/02/2026\nT-1\n^\nT5\nPNo date\n^")).toEqual([]);
+    expect(parseQif("D05/02/2026\nT\nPBlank amount\n^")).toEqual([]);
+    expect(parseQif("D05/02/2026\nT  \nPBlank amount\n^")).toEqual([]);
   });
 });

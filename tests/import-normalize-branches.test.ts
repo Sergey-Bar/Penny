@@ -52,6 +52,20 @@ const normalize = (overrides: Partial<ImportDraftRow> = {}, extras: NormalizeExt
   normalizeImportRow(draft(overrides), context(), extras);
 
 describe("normalizeImportRow amount branches", () => {
+  it("rejects relative dates without throwing when today is invalid", () => {
+    const result = normalizeImportRow(draft({ date: "yesterday" }), context({ today: "bad" }));
+    expect(result.row).toBeNull();
+    expect(result.reasons.map((reason) => reason.code)).toContain("dateInvalid");
+    for (const date of ["__proto__", "constructor", "toString"]) {
+      const proto = normalize({ date });
+      expect(proto.row).toBeNull();
+      expect(proto.reasons.map((reason) => reason.code)).toContain("dateInvalid");
+    }
+    const short = normalizeImportRow(draft({ date: "01/02" }), context({ today: "bad" }));
+    expect(short.row).toBeNull();
+    expect(short.reasons.map((reason) => reason.code)).toContain("dateInvalid");
+  });
+
   it("rejects a blank amount without debit/credit columns and an unparsable amount", () => {
     expect(normalize({ amount: "" }).row).toBeNull();
     expect(normalize({ amount: "" }).reasons.map((r) => r.code)).toContain("amountMissing");

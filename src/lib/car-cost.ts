@@ -135,7 +135,7 @@ export function monthlyPayment(principal: number, annualRate: number, years: num
 
 export function carCost(car: CarInputs, s: SharedInputs): CarCost {
   const leased = car.mode === "lease";
-  const leaseYears = Math.min(car.leaseYears ?? 3, s.years);
+  const leaseYears = Math.max(0, Math.min(car.leaseYears ?? 3, s.years));
   const resaleValue = leased ? 0 : car.price * Math.pow(car.resaleAfter5, s.years / 5);
   const depreciation = leased ? 0 : car.price - resaleValue;
 
@@ -146,7 +146,11 @@ export function carCost(car: CarInputs, s: SharedInputs): CarCost {
     : monthlyPayment(loan, car.loanRate, car.loanYears);
   const lease = leased ? down + (car.leaseMonthly ?? 0) * 12 * leaseYears : 0;
   // Interest paid within the ownership period; a longer loan is assumed paid off on sale.
-  const months = leased ? 0 : Math.min(Math.round(car.loanYears * 12), Math.round(s.years * 12));
+  const months = leased
+    ? 0
+    : Number.isFinite(car.loanYears) && Number.isFinite(s.years)
+      ? Math.max(0, Math.min(1200, Math.round(car.loanYears * 12), Math.round(s.years * 12)))
+      : 0;
   let balance = loan;
   let interest = 0;
   for (let m = 0; m < months; m++) {
@@ -185,7 +189,7 @@ export function carCost(car: CarInputs, s: SharedInputs): CarCost {
     license,
     missedReturn,
     total,
-    perMonth: total / (s.years * 12),
+    perMonth: s.years > 0 ? total / (s.years * 12) : 0,
     perKm: km > 0 ? total / km : 0,
     monthlyLoanPayment: payment,
     resaleValue,

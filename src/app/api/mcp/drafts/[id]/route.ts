@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { decideDraft, applyDraft, getDraft } from "@/server/mcp/drafts";
@@ -10,8 +11,7 @@ export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
   const { id } = await params;
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
+  return positiveIdString(id);
 };
 
 function workspaceOf(request: Request): number {

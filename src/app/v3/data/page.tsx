@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
+import { previewExitBundle, previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
 import { Button } from "@/components/ui/button";
 import { V3DataBackupCard } from "@/components/v3/data-backup-card";
+import { V3ExitBundleCard } from "@/components/v3/exit-bundle-card";
+import { V3AdminForbidden, V3PageHeading, V3SetupNote } from "@/components/v3/page-parts";
 import { pageAccess } from "@/server/v3/page-workspace";
 import { requireV3Database, v3Database } from "@/server/v3/db";
 import { dumpPostgres } from "@/server/v3/pg-dump";
@@ -48,39 +50,25 @@ export default async function V3DataPage({
   const t = await getTranslations("v3Data");
   const db = v3Database();
   const params = await searchParams;
-  if (!db) {
-    return (
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          {t("setup")}
-        </p>
-      </div>
-    );
-  }
+  if (!db) return <V3SetupNote title={t("title")} text={t("setup")} />;
   const access = await pageAccess();
   if (access.role !== "admin") {
     return (
-      <div
-        className="mx-auto max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-6"
-        role="alert"
-      >
-        <p className="text-xs font-semibold text-primary">{t("title")}</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("forbiddenTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("forbiddenHint")}</p>
-      </div>
+      <V3AdminForbidden
+        eyebrow={t("title")}
+        title={t("forbiddenTitle")}
+        hint={t("forbiddenHint")}
+      />
     );
   }
   const workspaceId = access.workspaceId;
   const preview = await previewWorkspaceWipe(db, workspaceId);
+  const exitPreview = await previewExitBundle(db, workspaceId);
   const lockEnabled = isLockEnabled();
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{t("subtitle")}</p>
-      </div>
+      <V3PageHeading title={t("title")} subtitle={t("subtitle")} />
 
       {params.error ? (
         <p
@@ -112,6 +100,8 @@ export default async function V3DataPage({
           {t("export")}
         </a>
       </section>
+
+      <V3ExitBundleCard workspaceId={workspaceId} preview={exitPreview} />
 
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-lg font-semibold">{t("diagnosticsTitle")}</h2>

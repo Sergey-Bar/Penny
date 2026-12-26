@@ -285,7 +285,7 @@ function ReviewPanel({ id }: { id: number }) {
         ) : (
           <>
             {extraction.warnings.length > 0 && (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-caption text-amber-900 dark:text-amber-200">
+              <div className="rounded-xl bg-status-heads-up/10 p-3 text-caption text-status-heads-up">
                 <div className="flex items-center gap-2 font-medium">
                   <ShieldAlert className="size-4" aria-hidden />
                   {t("warnings")}
@@ -349,7 +349,7 @@ function ReviewPanel({ id }: { id: number }) {
                           <td className="max-w-48 truncate px-2 py-1.5">{row.description}</td>
                           <td
                             className={`px-2 py-1.5 text-end tabular-nums ${
-                              row.kind === "income" ? "text-emerald-600" : ""
+                              row.kind === "income" ? "text-status-on-track" : ""
                             }`}
                           >
                             {shekels(
@@ -476,7 +476,7 @@ function ReviewPanel({ id }: { id: number }) {
             </div>
 
             {detail.result && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-caption">
+              <div className="rounded-xl bg-status-on-track/10 p-3 text-caption">
                 <p className="font-medium">{t("applied")}</p>
                 <pre className="mt-1 overflow-auto whitespace-pre-wrap text-muted-foreground">
                   {JSON.stringify(detail.result, null, 2)}

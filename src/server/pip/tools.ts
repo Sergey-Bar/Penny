@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { periodLabel } from "@/lib/ask";
 import { addDays } from "@/lib/balance-forecast";
 import type { PipEvidence, PipLocale, PipRiskTier, PipToolResult } from "@/lib/pip";
 import {
@@ -26,6 +27,7 @@ import {
   transactionSearchFact,
 } from "./facts";
 import { calculatorInputSchema, runCalculator, type CalculatorOutput } from "./calculators";
+import { dayLabel, spendingSentence } from "./labels";
 import { KNOWLEDGE_VERSION, knowledgeCitation, searchKnowledge } from "./knowledge";
 import { addMemory, deleteMemory, readMemory } from "./repository";
 import { getAssetsPayload } from "@/server/markets/portfolio";
@@ -170,7 +172,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const to =
         end > context.today && (input.from ?? base.from) <= context.today ? context.today : end;
       const from = input.from ?? (input.days ? addDays(to, -input.days + 1) : base.from);
-      const label = from === base.from && end === base.to ? base.label : `${from}..${to}`;
+      const label = periodLabel({ from, to }, context.locale);
       const span = Math.round(
         (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000,
       );
@@ -204,21 +206,13 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
             input.merchant,
           )
         : null;
-      const summary = data.scope
-        ? context.locale === "he"
-          ? `על ${data.scope} בתקופה ${label} יצאו ${data.spent.formatted}`
-          : context.locale === "fr"
-            ? `${data.scope} (${label}) : ${data.spent.formatted} de dépenses`
-            : context.locale === "ru"
-              ? `${data.scope} (${label}): потрачено ${data.spent.formatted}`
-              : `On ${data.scope} in ${label}, spending was ${data.spent.formatted}`
-        : context.locale === "he"
-          ? `בתקופה ${label} יצאו ${data.spent.formatted} ונכנסו ${data.income.formatted}`
-          : context.locale === "fr"
-            ? `Période (${label}) : dépenses ${data.spent.formatted}, revenus ${data.income.formatted}`
-            : context.locale === "ru"
-              ? `За период (${label}): расходы ${data.spent.formatted}, доходы ${data.income.formatted}`
-              : `In ${label}, spending was ${data.spent.formatted} and income was ${data.income.formatted}`;
+      const summary = spendingSentence(
+        context.locale,
+        label,
+        data.spent.formatted,
+        data.income.formatted,
+        data.scope,
+      );
       return { data: { ...data, previous }, summary };
     },
   },
@@ -279,12 +273,12 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
                 ? "Нет синхронизированного баланса банка"
                 : "No synced bank balance"
           : context.locale === "he"
-            ? `${data.safeToSpend.formatted} פנויים עד ${data.until}, עוד ${data.daysLeft} ימים`
+            ? `${data.safeToSpend.formatted} פנויים עד ${dayLabel(data.until, context.locale)}, עוד ${data.daysLeft} ימים`
             : context.locale === "fr"
-              ? `${data.safeToSpend.formatted} disponibles jusqu’au ${data.until}, dans ${data.daysLeft} j`
+              ? `${data.safeToSpend.formatted} disponibles jusqu’au ${dayLabel(data.until, context.locale)}, dans ${data.daysLeft} j`
               : context.locale === "ru"
-                ? `Можно потратить ${data.safeToSpend.formatted} до ${data.until}, осталось ${data.daysLeft} дн.`
-                : `${data.safeToSpend.formatted} available until ${data.until}, ${data.daysLeft} days away`;
+                ? `Можно потратить ${data.safeToSpend.formatted} до ${dayLabel(data.until, context.locale)}, осталось ${data.daysLeft} дн.`
+                : `${data.safeToSpend.formatted} available until ${dayLabel(data.until, context.locale)}, ${data.daysLeft} days away`;
       return { data, summary };
     },
   },
@@ -306,12 +300,12 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
                 ? "Недостаточно данных для прогноза"
                 : "Not enough data for a forecast"
           : context.locale === "he"
-            ? `הנקודה הנמוכה ${data.low.amount.formatted} ב-${data.low.date}`
+            ? `הנקודה הנמוכה ${data.low.amount.formatted} ב-${dayLabel(data.low.date, context.locale)}`
             : context.locale === "fr"
-              ? `Point bas ${data.low.amount.formatted} le ${data.low.date}`
+              ? `Point bas ${data.low.amount.formatted} le ${dayLabel(data.low.date, context.locale)}`
               : context.locale === "ru"
-                ? `Минимум ${data.low.amount.formatted}, дата: ${data.low.date}`
-                : `Low point ${data.low.amount.formatted} on ${data.low.date}`;
+                ? `Минимум ${data.low.amount.formatted}, дата: ${dayLabel(data.low.date, context.locale)}`
+                : `Low point ${data.low.amount.formatted} on ${dayLabel(data.low.date, context.locale)}`;
       return { data, summary };
     },
   },

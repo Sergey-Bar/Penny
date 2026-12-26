@@ -34,7 +34,13 @@ const COMPANION_NATIVE = new Set([
   "/api/v3/companion/token",
   "/api/v3/companion/snapshot",
 ]);
-const NON_WORKSPACE = new Set(["/api/v3/metrics", "/api/v3/push/config"]);
+const NON_WORKSPACE = new Set([
+  "/api/v3/metrics",
+  "/api/v3/push/config",
+  "/api/v3/companion/pair",
+  "/api/v3/companion/snapshot",
+  "/api/v3/companion/token",
+]);
 for (const [route, entry] of Object.entries(policy)) {
   if (!route.startsWith("/api/v3/")) continue;
   if (COMPANION_NATIVE.has(route)) continue;

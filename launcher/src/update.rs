@@ -153,7 +153,7 @@ mod tests {
             id: id.into(),
             platform: platform.into(),
             version: "4.1.0".into(),
-            file: format!("Penny-4.1.0-{id}-{platform}.zip"),
+            file: format!("Penny-4.1.0-{id}-{platform}.tar.zst"),
             sha256: sha.to_string().repeat(64),
             size: 10,
         }

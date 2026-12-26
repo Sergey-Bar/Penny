@@ -1,4 +1,4 @@
-import { utcDay } from "@/lib/dates";
+import { israelToday, utcDay } from "@/lib/dates";
 import { parseAmount, parseCsv, toCsv } from "@/lib/csv";
 import { markDuplicates, parseHtmlTable, parseImportDate, type DateOrder } from "@/lib/file-import";
 import { roundCents } from "@/lib/money";
@@ -156,7 +156,7 @@ const isoOf = (ms: number) => utcDay(new Date(ms));
 export function parseSheetDate(
   raw: string | undefined,
   order: DateOrder = "dmy",
-  today = isoOf(Date.now()),
+  today = israelToday(),
 ): string | null {
   const t = (raw ?? "").trim();
   if (!t) return null;
@@ -292,7 +292,7 @@ export interface NormalizeOptions {
 export function normalizeSheetRow(draft: SheetDraft, opts: NormalizeOptions = {}): ParsedSheetRow {
   const errors: SheetError[] = [];
   const dateOrder = opts.dateOrder ?? "dmy";
-  const today = opts.today ?? isoOf(Date.now());
+  const today = opts.today ?? israelToday();
 
   const date = parseSheetDate(draft.date, dateOrder, today);
   if (!draft.date.trim()) errors.push({ field: "date", code: "dateRequired" });

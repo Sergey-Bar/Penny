@@ -1,5 +1,5 @@
 import { parseAmount } from "@/lib/csv";
-import { utcDay } from "@/lib/dates";
+import { israelToday, utcDay } from "@/lib/dates";
 import { roundCents } from "@/lib/money";
 import { classifyKind } from "@/lib/import/classify";
 import { parseImportDate } from "@/lib/file-import";
@@ -151,9 +151,13 @@ function isoOf(y: number, m: number, d: number): string | null {
 }
 
 function parseRelative(text: string, today: string): string | undefined {
-  const relative = relativeMap()[text.toLowerCase()];
+  const map = relativeMap();
+  const key = text.toLowerCase();
+  const relative = Object.hasOwn(map, key) ? map[key] : undefined;
   if (relative === undefined) return undefined;
-  return utcDay(new Date(Date.parse(`${today}T00:00:00Z`) + relative * DAY_MS));
+  const base = Date.parse(`${today}T00:00:00Z`);
+  if (!Number.isFinite(base)) return undefined;
+  return utcDay(new Date(base + relative * DAY_MS));
 }
 
 /** Excel serial: the 1900 system expects five integer digits, the 1904 system any count. */
@@ -281,8 +285,9 @@ function parseShortParts(text: string, order: DateOrder, today: string): string 
   const month = order === "mdy" ? first.value : second.value;
   const year = Number(today.slice(0, 4));
   const thisYear = isoOf(year, month, day);
-  if (thisYear && thisYear <= utcDay(new Date(Date.parse(`${today}T00:00:00Z`) + 14 * DAY_MS)))
-    return thisYear;
+  const base = Date.parse(`${today}T00:00:00Z`);
+  const cutoff = Number.isFinite(base) ? utcDay(new Date(base + 14 * DAY_MS)) : null;
+  if (thisYear && cutoff && thisYear <= cutoff) return thisYear;
   return isoOf(year - 1, month, day);
 }
 
@@ -305,7 +310,7 @@ export function parseImportDateRobust(
   const text = (raw ?? "").trim();
   if (!text) return null;
   const order = options.order ?? "dmy";
-  const today = options.today ?? utcDay(new Date());
+  const today = options.today ?? israelToday();
 
   const relative = parseRelative(text, today);
   if (relative !== undefined) return relative;

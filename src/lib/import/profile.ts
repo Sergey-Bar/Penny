@@ -124,11 +124,24 @@ function isImportProfileV2(value: unknown): value is ImportProfileV2 {
   ];
   const orders: readonly string[] = ["dmy", "mdy", "ymd"];
   const validIndex = (v: unknown) =>
-    v === null || (typeof v === "number" && Number.isInteger(v) && v >= 0);
-  const validMapping =
-    p.mapping != null &&
-    typeof p.mapping === "object" &&
-    Object.values(p.mapping as unknown as Record<string, unknown>).every(validIndex);
+    v === null || (typeof v === "number" && Number.isSafeInteger(v) && v >= 0);
+  const validMapping = (value: unknown) =>
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value as Record<string, unknown>).every(validIndex);
+  const validSectionMap = (value: unknown) =>
+    value == null ||
+    (typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.values(value as Record<string, unknown>).every(
+        (entry) => typeof entry === "number" && Number.isSafeInteger(entry) && entry >= 0,
+      ));
+  const validSheetMappings = (value: unknown) =>
+    value == null ||
+    (typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.values(value as Record<string, unknown>).every(validMapping));
   return (
     p.version === 2 &&
     typeof p.headerFingerprint === "string" &&
@@ -139,13 +152,13 @@ function isImportProfileV2(value: unknown): value is ImportProfileV2 {
     typeof p.headerRow === "number" &&
     Number.isInteger(p.headerRow) &&
     p.headerRow >= 0 &&
-    validMapping &&
-    (p.accountId === null || (typeof p.accountId === "number" && p.accountId > 0)) &&
+    validMapping(p.mapping) &&
+    (p.accountId === null ||
+      (typeof p.accountId === "number" && Number.isSafeInteger(p.accountId) && p.accountId > 0)) &&
     (p.presetId === null || typeof p.presetId === "string") &&
     (p.sheetName === null || typeof p.sheetName === "string") &&
-    (p.sheetMappings === null ||
-      (typeof p.sheetMappings === "object" && !Array.isArray(p.sheetMappings))) &&
-    (p.sectionMap === null || (typeof p.sectionMap === "object" && !Array.isArray(p.sectionMap))) &&
+    validSheetMappings(p.sheetMappings) &&
+    validSectionMap(p.sectionMap) &&
     Array.isArray(p.skipPatterns) &&
     p.skipPatterns.every((pattern) => typeof pattern === "string") &&
     (p.extractPattern === null || typeof p.extractPattern === "string")

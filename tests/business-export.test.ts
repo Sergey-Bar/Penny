@@ -33,6 +33,18 @@ describe("business export helpers", () => {
     expect(explicit).toEqual({ from: "2026-01-01", to: "2026-03-31" });
     const defaults = businessRange(new URL("https://example.test/export?from=bad"), "2026-12-20");
     expect(defaults).toEqual({ from: "2026-01-01", to: "2026-12-20" });
+    expect(
+      businessRange(
+        new URL("https://example.test/export?from=2026-02-30&to=2026-03-31"),
+        "2026-12-20",
+      ),
+    ).toEqual({ from: "2026-01-01", to: "2026-03-31" });
+    expect(
+      businessRange(
+        new URL("https://example.test/export?from=2026-04-01&to=2026-01-01"),
+        "2026-12-20",
+      ),
+    ).toEqual({ from: "2026-01-01", to: "2026-04-01" });
   });
 
   it("serializes business rows and totals as CSV", () => {

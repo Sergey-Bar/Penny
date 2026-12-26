@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePipStatus } from "@/hooks/use-pip-status";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -23,20 +24,6 @@ interface MemoryRow {
   updatedAt: string;
 }
 
-interface Consent {
-  provider: string;
-  scopes: string[];
-  granted: boolean;
-  updatedAt: string;
-}
-
-interface PipStatus {
-  enabled: boolean;
-  provider: string | null;
-  scopes: string[];
-  consent: Consent[];
-}
-
 const KINDS = ["goal", "preference", "constraint", "decision", "life-event"] as const;
 
 function describeValue(value: unknown): string {
@@ -52,16 +39,6 @@ function describeValue(value: unknown): string {
   return "";
 }
 
-async function loadStatus(): Promise<PipStatus> {
-  const data = await fetchJSON<Partial<PipStatus>>("/api/pip/status");
-  return {
-    enabled: data.enabled === true,
-    provider: data.provider ?? null,
-    scopes: data.scopes ?? [],
-    consent: data.consent ?? [],
-  };
-}
-
 async function loadMemory(): Promise<MemoryRow[]> {
   const data = await fetchJSON<{ memory?: MemoryRow[] }>("/api/pip/memory");
   return data.memory ?? [];
@@ -70,7 +47,7 @@ async function loadMemory(): Promise<MemoryRow[]> {
 export function PipMemorySection() {
   const t = useTranslations("settings.pip");
   const qc = useQueryClient();
-  const status = useQuery({ queryKey: ["pip-status"], queryFn: loadStatus });
+  const status = usePipStatus();
   const memory = useQuery({
     queryKey: ["pip-memory"],
     queryFn: loadMemory,
@@ -282,14 +259,14 @@ export function PipMemorySection() {
 
       <SettingCard title={t("consentTitle")}>
         {!activeProvider ? (
-          <p className="px-4 pb-4 text-sm text-muted-foreground">{t("noProvider")}</p>
+          <p className="text-sm text-muted-foreground">{t("noProvider")}</p>
         ) : activeProvider === "ollama" ? (
-          <div className="space-y-3 px-4 pb-4">
+          <div className="space-y-3">
             <p className="text-sm text-muted-foreground">{t("localNoConsent")}</p>
             <ConsentPreview />
           </div>
         ) : (
-          <div className="space-y-3 px-4 pb-4">
+          <div className="space-y-3">
             <p className="text-sm text-pretty text-muted-foreground">
               {t("activeProvider", { provider: activeProvider })}
             </p>

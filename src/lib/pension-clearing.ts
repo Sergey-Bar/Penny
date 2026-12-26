@@ -86,7 +86,13 @@ export function clearingKind(value: unknown): ClearingProductKind | null {
 
 function num(value: unknown): number | null | undefined {
   if (value === null || value === undefined || value === "") return null;
-  const cleaned = typeof value === "number" ? value : Number(String(value).replace(/[,\s₪%]/g, ""));
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value < 0 || value >= MAX_AMOUNT) return undefined;
+    return value;
+  }
+  const raw = String(value).replace(/[,\s₪%]/g, "");
+  if (raw === "") return null;
+  const cleaned = Number(raw);
   if (!Number.isFinite(cleaned) || cleaned < 0 || cleaned >= MAX_AMOUNT) return undefined;
   return cleaned;
 }
@@ -172,10 +178,16 @@ function fail(errors: string[]): string {
 /** Parse the clearing-house JSON: either an array of rows or `{ products: [...] }`. */
 export function parseClearingHouseJson(input: unknown): PensionReport | string {
   if (!input || typeof input !== "object") return "clearing house report: expected a JSON object";
-  if (Array.isArray(input)) return buildReport(input as Record<string, unknown>[], {});
+  if (Array.isArray(input)) {
+    if (input.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+      return "clearing house report: every product must be an object";
+    return buildReport(input as Record<string, unknown>[], {});
+  }
   const body = input as Record<string, unknown>;
   const rows = body.products ?? body.rows ?? body.policies;
   if (!Array.isArray(rows)) return "clearing house report: missing products";
+  if (rows.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+    return "clearing house report: every product must be an object";
   return buildReport(rows as Record<string, unknown>[], body);
 }
 
@@ -215,8 +227,12 @@ export function splitCsvLine(line: string): string[] {
         i++;
       } else if (ch === '"') quoted = false;
       else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ",") {
+    } else if (ch === '"') {
+      if (cell.trim() === "") {
+        cell = "";
+        quoted = true;
+      } else cell += ch;
+    } else if (ch === ",") {
       cells.push(cell);
       cell = "";
     } else cell += ch;

@@ -138,6 +138,37 @@ describe("synced row metadata lock (P-24)", () => {
     expect(await auditCount("transaction.metadata.update")).toBeGreaterThan(0);
   });
 
+  it("validates the transaction id and reports a missing row on edits", async () => {
+    const category = (await testDb.owner.get<{ id: number }>(
+      "SELECT id FROM categories WHERE workspace_id = $1 AND kind = 'expense' LIMIT 1",
+      [await workspaceId()],
+    ))!;
+    const { PUT, PATCH } = await import("@/app/api/transactions/[id]/route");
+    const request = (method: string, body: unknown) =>
+      new Request("http://localhost/api/transactions/x", {
+        method,
+        headers: { "content-type": "application/json", "x-workspace-id": String(workspaceId()) },
+        body: JSON.stringify(body),
+      });
+
+    const badPut = await PUT(request("PUT", { categoryId: category.id }), {
+      params: Promise.resolve({ id: "abc" }),
+    });
+    expect(badPut.status).toBe(400);
+    const missingPut = await PUT(request("PUT", { categoryId: category.id }), {
+      params: Promise.resolve({ id: "999999999" }),
+    });
+    expect(missingPut.status).toBe(404);
+    const badPatch = await PATCH(request("PATCH", { tags: ["trip"] }), {
+      params: Promise.resolve({ id: "1.5" }),
+    });
+    expect(badPatch.status).toBe(400);
+    const missingKind = await PATCH(request("PATCH", { kind: "transfer" }), {
+      params: Promise.resolve({ id: "999999999" }),
+    });
+    expect(missingKind.status).toBe(404);
+  });
+
   it("edits the category while the amount stays locked, with an audit row", async () => {
     const id = await seedSyncedTransaction();
     const before = await row(id);

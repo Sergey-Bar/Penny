@@ -63,11 +63,144 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
       expect(res.status).toBe(400);
     }
   });
+  it("legacy rule, merchant and vault routes reject non-decimal ids", async () => {
+    const rules = await import("@/app/api/rules/[id]/route");
+    const merchants = await import("@/app/api/excluded-merchants/[id]/route");
+    const vault = await import("@/app/api/vault/[id]/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await rules.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await merchants.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect((await vault.GET(req("GET"), params)).status).toBe(400);
+      expect((await vault.DELETE(req("DELETE"), params)).status).toBe(400);
+    }
+  });
+
+  it("more legacy resource routes reject non-decimal ids", async () => {
+    const care = await import("@/app/api/household/care-costs/[id]/route");
+    const planned = await import("@/app/api/planned/[id]/route");
+    const shares = await import("@/app/api/shares/[id]/route");
+    const excluded = await import("@/app/api/transactions/[id]/exclude/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await care.DELETE(req("DELETE"), params)).status).toBe(400);
+      expect(
+        (await planned.PATCH(req("PATCH", JSON.stringify({ status: "paid" })), params)).status,
+      ).toBe(400);
+      expect(
+        (await shares.PATCH(req("PATCH", JSON.stringify({ settled: true })), params)).status,
+      ).toBe(400);
+      expect(
+        (await excluded.POST(req("POST", JSON.stringify({ excluded: true })), params)).status,
+      ).toBe(400);
+    }
+  });
+
+  it("query-string and pip routes reject non-decimal ids", async () => {
+    const calendar = await import("@/app/api/calendar/route");
+    const tokens = await import("@/app/api/device-tokens/route");
+    const sheet = await import("@/app/api/import/sheet/route");
+    const manual = await import("@/app/api/transactions/manual/route");
+    const payback = await import("@/app/api/transactions/[id]/payback/route");
+    const managedReport = await import("@/app/api/managed/[id]/report/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5", " 1", "1 "]) {
+      const q = encodeURIComponent(id);
+      expect(
+        (
+          await calendar.DELETE(
+            new Request(`http://127.0.0.1/api/calendar?id=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await tokens.DELETE(
+            new Request(`http://127.0.0.1/api/device-tokens?id=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await sheet.DELETE(
+            new Request(`http://127.0.0.1/api/import/sheet?import=${q}`, { method: "DELETE" }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await manual.DELETE(
+            new Request(`http://127.0.0.1/api/transactions/manual?id=${q}`, {
+              method: "DELETE",
+            }),
+          )
+        ).status,
+      ).toBe(400);
+      const params = { params: Promise.resolve({ id }) };
+      expect((await payback.GET(req("GET"), params)).status).toBe(400);
+      expect((await managedReport.GET(req("GET"), params)).status).toBe(400);
+    }
+  });
+
+  it("uses strict decimal query values for reconcile day windows", async () => {
+    const { GET } = await import("@/app/api/transactions/reconcile/route");
+    for (const days of ["0x10", "1e1"])
+      expect(
+        (
+          await (
+            await GET(new Request(`http://127.0.0.1/api/transactions/reconcile?days=${days}`))
+          ).json()
+        ).days,
+      ).toBe(14);
+  });
+
+  it("rejects non-decimal numeric query parameters", async () => {
+    const overview = await import("@/app/api/overview/route");
+    for (const offset of ["0x10", "1e1", "1.5", "-1", ""]) {
+      expect(
+        (
+          await overview.GET(
+            new Request(
+              `http://127.0.0.1/api/overview?period=month&offset=${encodeURIComponent(offset)}`,
+            ),
+          )
+        ).status,
+      ).toBe(400);
+    }
+  });
+
+  it("recurring manual and trash routes reject invalid ids", async () => {
+    const recurring = await import("@/app/api/recurring/manual/[id]/route");
+    const trash = await import("@/app/api/trash/route");
+    for (const id of ["0x1", "1e1", "01", "0", "-1", "1.5"]) {
+      const params = { params: Promise.resolve({ id }) };
+      expect((await recurring.GET(req("GET"), params)).status).toBe(400);
+      expect((await recurring.DELETE(req("DELETE"), params)).status).toBe(400);
+    }
+    for (const id of [0, -1, 1.5, "1", null])
+      expect(
+        (await trash.POST(req("POST", JSON.stringify({ action: "restore", id })))).status,
+      ).toBe(400);
+  });
+
   it("categories POST and PATCH", async () => {
     const c = await import("@/app/api/categories/route");
     await expect4xx("categories", c.POST as Handler, "POST");
     const ci = await import("@/app/api/categories/[id]/route");
     for (const id of BAD_IDS) await expect4xx("categories/[id]", ci.PATCH as Handler, "PATCH", id);
+    for (const id of ["0x1", "1e1", "01", "1.5", "0", "-1"]) {
+      const res = await ci.DELETE(req("DELETE"), { params: Promise.resolve({ id }) });
+      expect(res.status).toBe(400);
+      const patch = await ci.PATCH(req("PATCH", JSON.stringify({ name: "X" })), {
+        params: Promise.resolve({ id }),
+      });
+      expect(patch.status).toBe(400);
+    }
+    for (const parentId of [-1, 0, 1.5, 1e20]) {
+      const res = await ci.PATCH(req("PATCH", JSON.stringify({ parentId })), {
+        params: Promise.resolve({ id: "1" }),
+      });
+      expect(res.status).toBe(400);
+    }
   });
   it("transactions/manual POST, PATCH and DELETE", async () => {
     const m = await import("@/app/api/transactions/manual/route");
@@ -93,6 +226,40 @@ describe("API boundaries: invalid bodies give 4xx, not 500", () => {
   it("categorize/apply POST", async () => {
     const m = await import("@/app/api/categorize/apply/route");
     await expect4xx("categorize/apply", m.POST as Handler, "POST");
+    for (const body of [
+      {
+        assignments: [{ transactionId: 1, categoryName: "Food", isNew: true }],
+        approvedNewCategoryNames: "Food",
+      },
+      {
+        assignments: [{ transactionId: 1, categoryName: 5, isNew: true }],
+        approvedNewCategoryNames: [],
+      },
+      {
+        assignments: [{ transactionId: "x", categoryName: "Food", isNew: false }],
+        approvedNewCategoryNames: [],
+      },
+      {
+        assignments: [{ transactionId: 1, categoryName: "Food", isNew: false }],
+        approvedNewCategoryNames: [],
+        rejectionFallbacks: "x",
+      },
+    ]) {
+      const response = await m.POST(req("POST", JSON.stringify(body)));
+      expect(response.status).toBe(400);
+    }
+    const proto = await m.POST(
+      req(
+        "POST",
+        JSON.stringify({
+          assignments: [{ transactionId: 1, categoryName: "__proto__", isNew: true }],
+          approvedNewCategoryNames: [],
+          rejectionFallbacks: {},
+        }),
+      ),
+    );
+    expect(proto.status).toBe(200);
+    expect(await proto.json()).toMatchObject({ appliedCount: 0, skippedCount: 1 });
   });
   it("import POST", async () => {
     const m = await import("@/app/api/import/route");

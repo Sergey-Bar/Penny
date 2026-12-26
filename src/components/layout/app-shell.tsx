@@ -9,14 +9,14 @@ import { UsageNoticeBanner } from "./usage-notice-banner";
 import { UsagePing } from "./usage-ping";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { BottomBar } from "./bottom-bar";
-import { TopBar } from "./top-bar";
+import { AppTour } from "./app-tour";
 import { SideRail, type SideRailState } from "./side-rail";
 import { PrivacyHotkey } from "@/components/settings/privacy-mode-switch";
 import { useTranslations } from "next-intl";
-import { areaOf } from "@/lib/navigation";
+import { areaOf, navPath } from "@/lib/navigation";
 import { SETTINGS_GROUPS, SETTINGS_HELP } from "@/components/settings/settings-sidebar";
 import { InfoTip } from "@/components/ui/info-tip";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { usePlan } from "@/hooks/use-plan";
 import { wantsExplanations } from "@/lib/plan";
 import { pagePurposeKey } from "@/lib/orientation";
@@ -25,7 +25,6 @@ import { PetMini } from "@/components/home/pet-card";
 import { PipLife } from "@/components/home/pip-life";
 import { GlobalOtpDialog } from "@/components/layout/global-otp-dialog";
 import { SectionTabs } from "./section-tabs";
-import { PipDock } from "@/components/pip/pip-dock";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 /** Lives in the root layout so the collapsed state survives page changes. */
@@ -44,7 +43,7 @@ export function SidebarRoot({
 const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 
 /**
- * The app's frame (side menu, top bar, side rail, dock), mounted once in the root layout so it stays put
+ * The app's frame (side menu, quick bar, side rail, dock), mounted once in the root layout so it stays put
  * while pages change: only the content under the title and tabs fades in. Settings keep their own menu card mounted the same way.
  */
 export function PersistentShell({ children, rail }: { children: ReactNode; rail: SideRailState }) {
@@ -68,16 +67,17 @@ export function PersistentShell({ children, rail }: { children: ReactNode; rail:
         <UsagePing />
         <DemoBanner />
         <InstallPrompt />
-        <TopBar />
         <div key={key} className="page-in">
           {children}
         </div>
         <AlertNotifier />
-        <PipDock />
         <BottomBar />
         <PrivacyHotkey />
         <PipLife />
         <GlobalOtpDialog />
+        <Suspense fallback={null}>
+          <AppTour />
+        </Suspense>
       </SidebarInset>
       <SideRail initial={rail} />
       <MobileDock />
@@ -97,6 +97,7 @@ export function PageHeader({
   actions,
   largeTitle = true,
   titleSlot,
+  forceTitle = false,
 }: {
   /** Sits in the title's place where the title is hidden: the way back to Home from its two detail pages. */
   titleSlot?: ReactNode;
@@ -105,6 +106,8 @@ export function PageHeader({
   actions?: ReactNode;
   /** Off where the page opens with its own big heading (Home's greeting, a purple hero card); the title stays for screen readers. */
   largeTitle?: boolean;
+  /** Show `title` even on Home, for a Home tab with its own named screen (the Money Center tab). */
+  forceTitle?: boolean;
 }) {
   const tPurpose = useTranslations("purpose");
   const tNavGroups = useTranslations("navGroups");
@@ -116,19 +119,22 @@ export function PageHeader({
   const settingsItem = pathname.startsWith("/settings/")
     ? [...SETTINGS_GROUPS.flatMap((g) => g.items), SETTINGS_HELP].find((i) => i.match(pathname))
     : undefined;
-  const own = settingsItem ? undefined : areaOf(pathname)?.page;
-  const page = own?.href === pathname ? own : undefined;
+  const at = navPath(pathname, useSearchParams().get("tab"));
+  const own = settingsItem ? undefined : areaOf(at)?.page;
+  const page = own?.href === at ? own : undefined;
   const heading = settingsItem
     ? settingsItem.labelKey.includes(".")
       ? tRoot(settingsItem.labelKey)
       : tSettings(settingsItem.labelKey)
-    : pathname === "/" || pathname === "/focus"
-      ? tNavGroups("groups.home")
-      : page
-        ? tNavGroups(`pages.${page.key}`)
-        : title;
+    : forceTitle
+      ? title
+      : pathname === "/" || pathname === "/focus"
+        ? tNavGroups("groups.home")
+        : page
+          ? tNavGroups(`pages.${page.key}`)
+          : title;
   // The dashboard speaks for itself: its title is kept for screen readers and the tab, not shown.
-  const hideTitle = pathname === "/" || pathname === "/focus";
+  const hideTitle = !forceTitle && (pathname === "/" || pathname === "/focus");
   const { plan } = usePlan();
   // One plain line on what this page is for, only for those who asked for more explanations.
   const key = wantsExplanations(plan) ? pagePurposeKey(pathname) : null;

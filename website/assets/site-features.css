@@ -1,6 +1,8 @@
 /* Features: the hub (features.html) and every feature-*.html. Bundled after site.css by build-pages.mjs; prefix fx-. */
 
 /* ---------- feature pages ---------- */
+/* The longest Russian words do not fit the hero column at the shared size. */
+@media (min-width: 961px) { .page-hero h1:lang(ru) { font-size: clamp(34px, 3.8vw, 54px); } }
 /* The hero's visual when the page has no screenshot: the feature at a glance, as a raised card beside the H1. */
 .fx-glance { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
 .fx-glance .glyph { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-fg); }
@@ -15,25 +17,40 @@
 
 
 /* ---------- the hub ---------- */
-.fx-index { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
-.fx-index h2 { margin: 0 0 8px; padding-inline-start: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
-.fx-index h2 a { min-height: 32px; padding: 0; color: var(--ink-3); text-decoration: none; }
-.fx-index h2 a:hover { color: var(--ink); text-decoration: underline; }
-@media (max-width: 1000px) { .fx-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .fx-index { grid-template-columns: minmax(0, 1fr); } }
+.fx-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fx-jump a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 18px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+@media (hover: hover) { .fx-jump a:hover { background: var(--ink); color: var(--canvas); } }
+@media (max-width: 640px) { .fx-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .fx-jump a { justify-content: center; padding: 6px 12px; line-height: 1.25; text-align: center; } .fx-jump a:lang(ru) { font-size: 13px; } }
 
-/* One section per domain: a numbered head, its feature cards, then the domain's own detail. */
-.fx-domain { padding-block: clamp(48px, 6vw, 88px); }
-.fx-domain .head .num { margin-bottom: 14px; }
+/* One section per domain: a colour field with its name and its screen, the feature cards, then the domain's own detail. */
+.fx-domain { padding-block: clamp(28px, 3.5vw, 52px); scroll-margin-top: 24px; }
+.fx-domain:last-of-type { padding-bottom: clamp(56px, 7vw, 104px); }
+.fx-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: center; min-height: clamp(380px, 38vw, 540px); margin-bottom: 16px; overflow: clip; border-radius: var(--r-panel); background: var(--sky); }
+.fx-stage-copy { padding: clamp(28px, 4.5vw, 72px); padding-inline-end: 0; }
+.fx-stage h2 { margin: 0 0 18px; color: inherit; font-size: clamp(38px, 5vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.fx-stage h2:lang(ru) { font-size: clamp(32px, 3.9vw, 56px); hyphens: auto; }
+.fx-stage p { max-inline-size: 34em; margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
+/* The screen runs off the field's far edge: a crop from its reading start. */
+.fx-stage > img { align-self: end; width: 135%; max-width: none; height: auto; border-start-start-radius: 20px; box-shadow: 0 30px 60px -20px rgb(28 44 78 / 38%); }
+.fx-stage-plan, .fx-stage-household { background: var(--sand); }
+.fx-stage-wealth, .fx-stage-safe { background: var(--night); color: #fff; }
+.fx-stage-more { grid-template-columns: minmax(0, 1fr); min-height: clamp(280px, 27vw, 380px); background: var(--dusk); color: #fff; text-align: center; }
+.fx-stage-more .fx-stage-copy { padding-inline-end: clamp(28px, 4.5vw, 72px); }
+.fx-stage-more p { margin-inline: auto; }
+.fx-stage:is(.fx-stage-wealth, .fx-stage-safe, .fx-stage-more) p { color: rgb(255 255 255 / 82%); }
+.fx-stage > .fx-stage-art { align-self: center; justify-self: center; width: min(400px, 78%); border-radius: 0; box-shadow: none; mask-image: linear-gradient(#000 62%, transparent 96%); }
+:root.a11y-hc .fx-stage { border: 2px solid var(--ink); }
+:root.a11y-hc .fx-stage:is(.fx-stage-wealth, .fx-stage-safe, .fx-stage-more) * { color: #fff !important; }
+@media (max-width: 820px) { .fx-stage { grid-template-columns: minmax(0, 1fr); } .fx-stage-copy { padding-inline-end: clamp(28px, 4.5vw, 72px); padding-block-end: 0; } .fx-stage > img { width: 150%; margin-inline-start: 28px; } .fx-stage > .fx-stage-art { margin: 0 0 20px; } .fx-stage-more .fx-stage-copy { padding-block-end: clamp(28px, 4.5vw, 72px); } }
 .feat-grid.fx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .feat-grid.fx-grid-2 { grid-template-columns: minmax(0, 1fr); } }
 .fx-sub { margin-top: clamp(40px, 5vw, 64px); }
-.fx-sub h3, .fx-sub .copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.fx-sub h3, .fx-sub .copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
 div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
 .fx-sub .copy > p { color: var(--ink-2); font-size: 17px; line-height: 1.6; }
 
-/* The Telegram page's hero: the homepage's chat (poc-home.css .ch-3), scoped to the hero. The phone is a plain
-   token-coloured frame here, without the homepage's titanium literals. */
+/* The Telegram page's hero: a chat scoped to the hero. The phone is a plain
+   token-coloured frame here, without device chrome. */
 .page-hero .chat { display: grid; justify-items: center; gap: 14px; width: 100%; margin: 0; font-size: 13px; line-height: 1.4; }
 .page-hero .chat-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 50px; flex: none; padding: 4px 30px 0; color: var(--ink); font-size: 14px; font-weight: 600; }
 .page-hero .chat-time { font-variant-numeric: tabular-nums; }
@@ -77,13 +94,13 @@ div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--in
 .page-hero .phone-screen { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 40px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .page-hero :is(.phone-island, .phone-home) { display: none; }
 html[dir="ltr"] .page-hero .chat-back svg { scale: 1 1; } /* in English the back arrow points left */
-/* The hub's island chips: room above and below the label when a "soon" tag makes it two lines. */
-.hub-chips .chip { padding-block: 6px; }
-/* A phone shows each feature once: the board and the index repeat the cards below, and each card links to its page. */
-@media (max-width: 640px) {
-  .feat-index.fx-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
-  .fx-index ul { display: none; }
-  .fx-index h2 { margin: 0; hyphens: auto; overflow-wrap: anywhere; }
-  .fx-hub-head ~ #map { display: none; }
-  .fx-domain .feat .ticks { display: none; }
-}
+/* A phone shows each feature's own page for the details. */
+@media (max-width: 640px) { .fx-domain .feat .ticks { display: none; } }
+
+/* The domain's own detail: cards and chips on the same surfaces, no outlines. */
+.fx-domain .ways { gap: 16px; }
+.fx-domain .way { padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); }
+.fx-domain .way h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+.fx-domain .houses li { min-height: 52px; border: 0; }
+.fx-sub h3, .fx-sub .copy h3 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.fx-hub-head { padding-bottom: 0; }

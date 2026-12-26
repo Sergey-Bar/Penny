@@ -1,5 +1,6 @@
 // Assets, insurance, credit-scores, shares and pension investment repository.
 
+import { isISODate } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const toNumber = (raw: unknown): number =>
@@ -108,11 +109,24 @@ const KIND_SET = new Set([
 const strOrNull = (v: unknown): string | null =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, 500) : null;
 const dateOrNull = (v: unknown): string | null =>
-  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
-const numOrNull = (v: unknown): number | null => {
-  if (v === "" || v == null) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+  typeof v === "string" && isISODate(v) ? v : null;
+const dateField = (v: unknown): { ok: true; value: string | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  return typeof v === "string" && isISODate(v) ? { ok: true, value: v } : { ok: false };
+};
+const numberField = (v: unknown): { ok: true; value: number | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  const parsed =
+    typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : Number.NaN;
+  return Number.isFinite(parsed)
+    ? { ok: true, value: Math.round(parsed * 100) / 100 }
+    : { ok: false };
+};
+const monthField = (v: unknown): { ok: true; value: string | null } | { ok: false } => {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
+    ? { ok: true, value: v }
+    : { ok: false };
 };
 
 export async function upsertInsurancePolicy(
@@ -122,23 +136,40 @@ export async function upsertInsurancePolicy(
 ): Promise<number | null> {
   const name = typeof item.name === "string" ? item.name.trim().slice(0, 120) : "";
   const kind = typeof item.kind === "string" && KIND_SET.has(item.kind) ? item.kind : "";
-  const premium = numOrNull(item.monthlyPremium ?? item.monthly_premium);
-  if (!name || !kind || premium == null || premium < 0) return null;
+  const premium = numberField(item.monthlyPremium ?? item.monthly_premium);
+  const startDate = dateField(item.startDate ?? item.start_date);
+  const endDate = dateField(item.endDate ?? item.end_date);
+  const renewalMonth = monthField(item.renewalMonth ?? item.renewal_month);
+  const coverage = numberField(item.coverage);
+  const deductible = numberField(item.deductible);
+  if (
+    !name ||
+    !kind ||
+    !premium.ok ||
+    premium.value == null ||
+    premium.value < 0 ||
+    !startDate.ok ||
+    !endDate.ok ||
+    !renewalMonth.ok ||
+    !coverage.ok ||
+    !deductible.ok
+  )
+    return null;
   const values = [
     name,
     kind,
     strOrNull(item.provider),
-    premium,
-    strOrNull(item.renewalMonth ?? item.renewal_month),
+    premium.value,
+    renewalMonth.value,
     strOrNull(item.insured),
     strOrNull(item.beneficiary),
     strOrNull(item.policyNumber ?? item.policy_number),
     strOrNull(item.paymentAccount ?? item.payment_account),
     strOrNull(item.matchPattern ?? item.match_pattern),
-    dateOrNull(item.startDate ?? item.start_date),
-    dateOrNull(item.endDate ?? item.end_date),
-    numOrNull(item.coverage),
-    numOrNull(item.deductible),
+    startDate.value,
+    endDate.value,
+    coverage.value,
+    deductible.value,
     strOrNull(item.agentName ?? item.agent_name),
     strOrNull(item.agentPhone ?? item.agent_phone),
     strOrNull(item.notes),
@@ -220,7 +251,13 @@ export async function addCreditScore(
   input: { date?: unknown; score?: unknown; bureau?: unknown; note?: unknown },
 ): Promise<CreditScoreRow | null> {
   const date = dateOrNull(input.date);
-  const score = Number(input.score);
+  const rawScore = input.score;
+  const score =
+    typeof rawScore === "number"
+      ? rawScore
+      : typeof rawScore === "string" && rawScore.trim() !== ""
+        ? Number(rawScore)
+        : Number.NaN;
   if (!date || !Number.isInteger(score) || score < 0 || score > 1000) return null;
   const bureau = typeof input.bureau === "string" ? input.bureau.trim().slice(0, 60) : "";
   const note = typeof input.note === "string" ? input.note.trim().slice(0, 200) : "";

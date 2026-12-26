@@ -63,6 +63,7 @@ export const ERRORS = {
     backupTooLarge: "קובץ הגיבוי גדול מדי.",
     dockerPortMapping: "בהתקנת Docker הגישה נקבעת לפי מיפוי הפורט ב-compose, לא במתג הזה.",
     postgresNotConfigured: "מסד הנתונים של v3 לא מוגדר.",
+    demoReadOnly: "הפעולה הזאת כבויה בהדגמה, והנתונים כאן הם לדוגמה.",
     migrationsPending: "צריך להשלים מיגרציות של מסד הנתונים.",
     schemaMismatch: "גרסת סכימת מסד הנתונים אינה תואמת.",
     conflictMoved: "הרשומה השתנתה שוב. רעננו ובדקו מחדש.",
@@ -113,6 +114,7 @@ export const ERRORS = {
     dockerPortMapping:
       "In a Docker install, access is controlled by the compose port mapping, not this switch.",
     postgresNotConfigured: "The v3 database is not configured.",
+    demoReadOnly: "This action is off in the demo; the data here is sample data.",
     migrationsPending: "Database migrations need to be applied.",
     schemaMismatch: "The database schema version does not match this build.",
     conflictMoved: "The record changed again. Refresh and review it again.",
@@ -162,6 +164,7 @@ export const ERRORS = {
     dockerPortMapping:
       "В установке Docker доступ определяется публикацией порта в compose, а не этим переключателем.",
     postgresNotConfigured: "База данных v3 не настроена.",
+    demoReadOnly: "В демоверсии это действие отключено, данные здесь — пример.",
     migrationsPending: "Нужно применить миграции базы данных.",
     schemaMismatch: "Версия схемы базы данных не соответствует этой сборке.",
     conflictMoved: "Запись снова изменилась. Обновите и проверьте ещё раз.",
@@ -213,6 +216,7 @@ export const ERRORS = {
     dockerPortMapping:
       "Dans une installation Docker, l’accès est contrôlé par le mappage de ports compose, pas par ce commutateur.",
     postgresNotConfigured: "La base de données v3 n’est pas configurée.",
+    demoReadOnly: "Cette action est désactivée dans la démo ; les données sont des exemples.",
     migrationsPending: "Les migrations de la base de données doivent être appliquées.",
     schemaMismatch: "La version du schéma de la base de données ne correspond pas à cette version.",
     conflictMoved: "L’enregistrement a encore changé. Actualisez et vérifiez à nouveau.",
@@ -274,6 +278,7 @@ const CODE_MESSAGES: Record<string, keyof typeof ERRORS.he> &
   migrations_pending: "migrationsPending",
   schema_version_mismatch: "schemaMismatch",
   conflict_moved: "conflictMoved",
+  demo_read_only: "demoReadOnly",
 };
 
 export const uiLang = (): "he" | "en" | "ru" | "fr" => {

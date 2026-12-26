@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/server/lib/api-error";
 import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
+import { validateNormalizedRow } from "@/lib/import/validate";
 
 const access = vi.hoisted(() => ({
   enabled: false,
@@ -156,6 +157,13 @@ describe("normalized row coercion branches", () => {
         }
       })()?.code,
     ).toBe("tooManyRows");
+  });
+
+  it("keeps an over-limit tag list so validation reports it", () => {
+    const tags = Array.from({ length: IMPORT_LIMITS.maxTags + 1 }, (_, index) => `tag${index}`);
+    const [row] = coerceNormalizedRows([base({ tags })]);
+    expect(row.tags).toHaveLength(IMPORT_LIMITS.maxTags + 1);
+    expect(validateNormalizedRow(row).map((reason) => reason.code)).toContain("tagsInvalid");
   });
 
   it("rejects malformed row objects at each field", () => {
@@ -318,6 +326,67 @@ describe("normalized row coercion branches", () => {
       confidence: 0,
       reasons: [],
     });
+  });
+
+  it("rejects unsafe account ids", () => {
+    expect(() => coerceNormalizedRows([base({ accountId: 1e20 })])).toThrow(/account is required/);
+    expect(() => coerceNormalizedRows([base({ accountId: 1.5 })])).toThrow(/account is required/);
+  });
+
+  it("replaces zero, negative and fractional row indexes with the sequence", () => {
+    const rows = coerceNormalizedRows([
+      base({ rowIndex: 0 }),
+      base({ rowIndex: -2 }),
+      base({ rowIndex: 1.5 }),
+    ]);
+    expect(rows.map((row) => row.rowIndex)).toEqual([1, 2, 3]);
+  });
+
+  it("falls back to the transaction date for an impossible processed date", () => {
+    const [row] = coerceNormalizedRows([
+      { ...base({ date: "2024-03-05" }), processedDate: "2024-02-30" },
+    ]);
+    expect(row.processedDate).toBe("2024-03-05");
+    const [share] = coerceNormalizedRows([{ ...base(), businessSharePct: Number.NaN }]);
+    expect(share.businessSharePct).toBe(0);
+  });
+
+  it("drops non-finite optional amounts and invalid installment numbers", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base(),
+        originalAmount: Number.NaN,
+        balance: Number.POSITIVE_INFINITY,
+        installmentNumber: 0,
+        installmentTotal: 1.5,
+      },
+    ]);
+    expect(row.originalAmount).toBeNull();
+    expect(row.balance).toBeNull();
+    expect(row.installmentNumber).toBeNull();
+    expect(row.installmentTotal).toBeNull();
+  });
+
+  it("rejects unknown kinds", () => {
+    expect(() => coerceNormalizedRows([{ ...base(), kind: "weird", signedAmount: -50 }])).toThrow(
+      /invalid kind/,
+    );
+    const [row] = coerceNormalizedRows([{ ...base(), kindSource: "evil", categorySource: "evil" }]);
+    expect(row.kindSource).toBe("default");
+    expect(row.categorySource).toBe("none");
+  });
+
+  it("clamps confidence and rejects invalid category ids", () => {
+    const [high] = coerceNormalizedRows([
+      { ...base(), categoryId: -1, confidence: Number.POSITIVE_INFINITY },
+    ]);
+    expect(high.categoryId).toBeNull();
+    expect(high.confidence).toBe(0);
+    const [low] = coerceNormalizedRows([{ ...base(), categoryId: 1.5, confidence: -2 }]);
+    expect(low.categoryId).toBeNull();
+    expect(low.confidence).toBe(0);
+    const [missing] = coerceNormalizedRows([{ ...base(), confidence: Number.NaN }]);
+    expect(missing.confidence).toBe(0);
   });
 
   it("maps a row directly onto a NormalizedRow shape", () => {

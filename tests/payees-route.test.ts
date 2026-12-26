@@ -88,7 +88,9 @@ describe("payees route boundary and workspace policy", () => {
   it("rejects an unknown action and invalid ids with 4xx", async () => {
     for (const body of [
       { action: "alias", id: "abc", pattern: "x" },
+      { action: "alias", id: true, pattern: "x" },
       { action: "merge", id: 0 },
+      { action: "merge", id: 1, targetId: true },
       { action: "nope" },
     ]) {
       const res = await POST(post(JSON.stringify(body)));

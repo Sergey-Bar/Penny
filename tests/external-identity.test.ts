@@ -148,6 +148,8 @@ describe("migration 098", () => {
     const legacy = new Database(path.join(dir, "probe.db"));
     databases.push(legacy);
     legacy.pragma("foreign_keys = ON");
+    // A throwaway file: waiting for the disk after every statement took over 60s on Windows CI.
+    legacy.pragma("synchronous = OFF");
 
     const files = fs
       .readdirSync(MIGRATIONS)

@@ -17,7 +17,15 @@ export interface BudgetMonth {
   to: string;
 }
 
-const clampDay = (day: number) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
+const clampDay = (day: unknown) => {
+  const n =
+    typeof day === "number"
+      ? day
+      : typeof day === "string" && /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(day.trim())
+        ? Number(day.trim())
+        : Number.NaN;
+  return Number.isFinite(n) ? Math.max(1, Math.min(28, Math.trunc(n))) : 1;
+};
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -121,10 +129,10 @@ export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
         input.monthStartDay ?? 1,
       );
     if (schedule.kind === "monthly") {
-      const range = budgetPeriodRange(schedule.anchorDay, from ?? nowIso);
+      const range = budgetPeriodRange(schedule.anchorDay, from ?? to ?? nowIso);
       return { ...range, basis, label: monthName(range.from) };
     }
-    const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : nowIso, 0);
+    const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : (to ?? nowIso), 0);
     return {
       key: period.key,
       from: period.from,
@@ -366,23 +374,44 @@ function periodForDate(
     const prefix = schedule.kind === "weekly" ? "W:" : "B:";
     return { key: `${prefix}${weekKey(aligned)}`, from: aligned, to: end };
   }
-  // Semi-monthly: A is anchorDay..anchorDay+13, B is anchorDay+14..end of month.
-  const [y, m, d] = today.split("-").map(Number);
-  const split = schedule.anchorDay + 14;
-  const half = d < split ? 0 : 1;
-  const index = (y * 12 + (m - 1)) * 2 + half + offset;
+  // Semi-monthly: A starts on anchorDay and runs 14 days; B runs from day 15 of that cycle to
+  // the day before the next anchorDay. A can spill into the next calendar month when anchorDay
+  // is late, so classify by date against the neighbouring anchors instead of by day-of-month.
+  const [y, m] = today.split("-").map(Number);
+  const anchorStart = monthDay(y, m - 1, schedule.anchorDay);
+  const prevStart = monthDay(y, m - 2, schedule.anchorDay);
+  const prev = new Date(Date.UTC(y, m - 2, 1));
+  const prevYear = prev.getUTCFullYear();
+  const prevMonth0 = prev.getUTCMonth();
+  let baseYear: number;
+  let baseMonth0: number;
+  let part: number;
+  if (today >= anchorStart) {
+    baseYear = y;
+    baseMonth0 = m - 1;
+    part = today < addDays(anchorStart, 14) ? 0 : 1;
+  } else if (today < addDays(prevStart, 14)) {
+    baseYear = prevYear;
+    baseMonth0 = prevMonth0;
+    part = 0;
+  } else {
+    baseYear = prevYear;
+    baseMonth0 = prevMonth0;
+    part = 1;
+  }
+  const index = (baseYear * 12 + baseMonth0) * 2 + part + offset;
   const monthIndex = Math.floor(index / 2);
   const year = Math.floor(monthIndex / 12);
   const month0 = ((monthIndex % 12) + 12) % 12;
-  const part = ((index % 2) + 2) % 2;
-  const from =
-    part === 0 ? monthDay(year, month0, schedule.anchorDay) : monthDay(year, month0, split);
+  const periodPart = ((index % 2) + 2) % 2;
+  const anchor = monthDay(year, month0, schedule.anchorDay);
+  const from = periodPart === 0 ? anchor : addDays(anchor, 14);
   const to =
-    part === 0
-      ? addDays(monthDay(year, month0, split), -1)
+    periodPart === 0
+      ? addDays(from, 13)
       : addDays(monthDay(year, month0 + 1, schedule.anchorDay), -1);
   return {
-    key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${part === 0 ? "A" : "B"}`,
+    key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${periodPart === 0 ? "A" : "B"}`,
     from,
     to,
   };

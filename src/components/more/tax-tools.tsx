@@ -460,6 +460,10 @@ export function DepositOptimizer() {
   const studyYtd =
     ytd.study ?? String(reportedYearToDateDeposit(studyFund?.regularDeposit ?? null, today));
   const yearEnd = `${IL.depositCeilings.year}-12-31`;
+  const fmtDate = (iso: string) =>
+    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(
+      new Date(`${iso}T12:00:00`),
+    );
   const ceilingRows = [
     {
       key: "invest" as const,
@@ -533,7 +537,7 @@ export function DepositOptimizer() {
                 [t("dp_ceiling"), m(row.progress.ceiling)],
                 [t("dp_remaining"), m(row.progress.remaining)],
                 [t("dp_over"), m(row.progress.over)],
-                [t("dp_yearEnd"), row.progress.yearEnd],
+                [t("dp_yearEnd"), fmtDate(row.progress.yearEnd)],
               ]}
             />
             <p className="text-caption text-pretty text-muted-foreground">

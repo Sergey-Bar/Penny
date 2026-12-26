@@ -33,7 +33,7 @@ export function dueReminders(
   for (const b of [...bills].sort((a, c) => a.date.localeCompare(c.date))) {
     const daysLeft = Math.round(dayNum(b.date) - dayNum(today));
     if (daysLeft < 0 || daysLeft > daysBefore) continue;
-    const dup = `${b.date}|${b.name.trim().toLowerCase()}|${Math.round(b.amount)}`;
+    const dup = `${b.date}|${b.name.trim().replace(/\s+/g, " ").toLowerCase()}|${Math.round(b.amount)}`;
     if (seen.has(dup)) continue;
     seen.add(dup);
     out.push({ ...b, key: `bill-${b.source}-${b.date}`, daysLeft });

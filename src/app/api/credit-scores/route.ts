@@ -4,6 +4,7 @@ import { withWorkspace } from "@penny/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { requireV3Database } from "@/server/v3/db";
 import type { CreditScore } from "@/lib/credit-score";
+import { isCalendarDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +31,13 @@ export const GET = handle("credit-scores", async (request: Request) => {
 /** Body: { date: YYYY-MM-DD, score: 0-1000, bureau?, note? }. */
 export const POST = handle("credit-scores", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  const date =
-    typeof body?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : null;
-  const score = Number(body?.score);
+  const date = isCalendarDate(body?.date) ? body.date : null;
+  const score =
+    typeof body?.score === "number"
+      ? body.score
+      : typeof body?.score === "string" && /^\d+$/.test(body.score.trim())
+        ? Number(body.score.trim())
+        : Number.NaN;
   if (!date || !Number.isInteger(score) || score < 0 || score > 1000)
     return NextResponse.json(
       { error: "a date and a whole score from 0 to 1000 are required" },

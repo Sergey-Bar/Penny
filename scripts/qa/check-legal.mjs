@@ -2,8 +2,8 @@
 /**
  * Legal/trust page contract.
  *
- * Every Tier-1 page exists in Hebrew, English, Russian and French. Each one is indexable, self-canonical,
- * declares he/en/ru/fr and x-default, carries JSON-LD with a dateModified, shows a visible update date
+ * Every Tier-1 page exists in Hebrew, English and Russian. Each one is indexable, self-canonical,
+ * declares he/en/ru and x-default, carries JSON-LD with a dateModified, shows a visible update date
  * and version, links the trust center, and appears in the sitemap. The main site footer links the
  * trust center on every top-level page.
  *
@@ -64,9 +64,7 @@ for (const slug of REQUIRED) {
       problems.push(`${rel}: no WebPage JSON-LD`);
     if (!html.includes('"dateModified"')) problems.push(`${rel}: no dateModified`);
     if (!/<time datetime="\d{4}-\d{2}-\d{2}">/.test(html)) problems.push(`${rel}: no visible date`);
-    if (
-      !/Version\s*:\s*[\d.]+|גרסה\s*:\s*[\d.]+|Версия\s*:\s*[\d.]+|Version\s*:\s*[\d.]+/.test(html)
-    )
+    if (!/(?:Version|גרסה|Версия)\s*:\s*(?:<bdi[^>]*>)?\s*[\d.]+/.test(html))
       problems.push(`${rel}: no visible version`);
     if (!html.includes('href="trust.html"')) problems.push(`${rel}: no trust-center link`);
     const sitemap = read("sitemap.xml");
@@ -76,16 +74,7 @@ for (const slug of REQUIRED) {
 
 // The main footer links the trust center on every top-level page except the 404 and the token file,
 // and the calculator pages link it one level up.
-for (const dir of [
-  "",
-  "en/",
-  "ru/",
-  "fr/",
-  "calculators/",
-  "en/calculators/",
-  "ru/calculators/",
-  "fr/calculators/",
-]) {
+for (const dir of ["", "en/", "calculators/", "en/calculators/"]) {
   const trustHref = dir.includes("calculators") ? 'href="../trust.html"' : 'href="trust.html"';
   for (const file of fs.readdirSync(path.join(SITE, dir))) {
     if (

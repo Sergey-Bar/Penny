@@ -1,6 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { safePositiveInt } from "@/server/lib/api-input";
 import {
   parsePersonLoanEventInput,
   parsePersonLoanInput,
@@ -51,8 +52,8 @@ export const PATCH = handle("person-loans", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = await request.json().catch(() => null);
   const raw = (body as { loan?: unknown } | null)?.loan;
-  const id = Number((raw as { id?: unknown } | null)?.id);
-  if (!Number.isInteger(id) || id <= 0) return bad("loan id is required");
+  const id = safePositiveInt((raw as { id?: unknown } | null)?.id);
+  if (id == null) return bad("loan id is required");
   const parsed = parsePersonLoanInput(raw);
   if (typeof parsed === "string") return bad(parsed);
   if (!updatePersonLoan(workspaceId, id, parsed))
@@ -64,14 +65,14 @@ export const PATCH = handle("person-loans", async (request: Request) => {
 export const DELETE = handle("person-loans", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const q = new URL(request.url).searchParams;
-  const eventId = Number(q.get("eventId"));
-  if (Number.isInteger(eventId) && eventId > 0) {
+  const eventId = safePositiveInt(q.get("eventId"));
+  if (eventId != null) {
     if (!deletePersonLoanEvent(workspaceId, eventId))
       return NextResponse.json({ error: "event not found" }, { status: 404 });
     return NextResponse.json(payload(workspaceId));
   }
-  const id = Number(q.get("id"));
-  if (!Number.isInteger(id) || id <= 0) return bad("id or eventId is required");
+  const id = safePositiveInt(q.get("id"));
+  if (id == null) return bad("id or eventId is required");
   if (!deletePersonLoan(workspaceId, id))
     return NextResponse.json({ error: "loan not found" }, { status: 404 });
   return NextResponse.json(payload(workspaceId));

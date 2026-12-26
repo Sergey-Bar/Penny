@@ -364,6 +364,9 @@ function pageHtml(c, locale, defined) {
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
+<link rel="icon" href="${prefix}/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${prefix}/assets/favicon.png" sizes="96x96">
+<link rel="apple-touch-icon" href="${prefix}/assets/apple-touch-icon.png">
 <script src="${prefix}/lang.js?v=3"></script>
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="he" href="${SITE}/calculators/${c.slug}.html">
@@ -376,11 +379,11 @@ function pageHtml(c, locale, defined) {
 <meta property="og:site_name" content="Penny">
 <meta property="og:locale" content="${he ? "he_IL" : "en_US"}">
 <meta property="og:locale:alternate" content="${he ? "en_US" : "he_IL"}">
-<meta property="og:image" content="${SITE}/assets/og-${lang}.png">
+<meta property="og:image" content="${SITE}/assets/og-${lang}.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${SITE}/assets/og-${lang}.png">
+<meta name="twitter:image" content="${SITE}/assets/og-${lang}.png?v=2">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <link rel="stylesheet" href="${chrome.bundleHref}">
 <style>

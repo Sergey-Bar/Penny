@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Privacy and security — Reference · Penny</title>
+<title>Privacy and security — Explanations · Penny</title>
 <meta name="description" content="Password and database encryption, the 0600 key file, listening on 127.0.0.1, CSRF and CSP, the app lock and passkeys, privacy mode and the threat model.">
-<meta property="og:title" content="Privacy and security — Reference · Penny">
+<meta property="og:title" content="Privacy and security — Explanations · Penny">
 <meta property="og:description" content="Password and database encryption, the 0600 key file, listening on 127.0.0.1, CSRF and CSP, the app lock and passkeys, privacy mode and the threat model.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.png" sizes="96x96">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=e69a661c">
-<link rel="stylesheet" href="../assets/site.docs.css?v=7fd690aa">
-<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=02b81a33">
+<link rel="stylesheet" href="../assets/site.docs.css?v=fe540134">
+<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html">
@@ -27,10 +29,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Privacy and security — Reference · Penny">
+    <meta name="twitter:title" content="Privacy and security — Explanations · Penny">
     <meta name="twitter:description" content="Password and database encryption, the 0600 key file, listening on 127.0.0.1, CSRF and CSP, the app lock and passkeys, privacy mode and the threat model.">
-    <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
-    <meta name="twitter:image:alt" content="Privacy and security — Reference">
+    <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
+    <meta name="twitter:image:alt" content="Privacy and security — Explanations">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Privacy and security","description":"Password and database encryption, the 0600 key file, listening on 127.0.0.1, CSRF and CSP, the app lock and passkeys, privacy mode and the threat model.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Privacy and security","item":"https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html","mainEntity":[{"@type":"Question","name":"Does Penny send data to its server?","acceptedAnswer":{"@type":"Answer","text":"There is no server that collects your financial data. There are calls you initiate to a bank, an AI provider or Telegram, and only if you turn them on. There is also a pseudonymous usage count: one daily heartbeat with five fields, after a one-time notice, and it can be turned off."}},{"@type":"Question","name":"Does the lock encrypt the database?","acceptedAnswer":{"@type":"Answer","text":"The database is encrypted separately. The lock wraps the data key; physical protection needs disk encryption."}},{"@type":"Question","name":"What if I forget the passphrase?","acceptedAnswer":{"@type":"Answer","text":"The recovery code or a backup. There is no way around the lock."}},{"@type":"Question","name":"Does privacy mode hide data?","acceptedAnswer":{"@type":"Answer","text":"It hides amounts on screen only; the data remains."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-privacy-and-security.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html">
@@ -98,7 +100,7 @@
 <a href="docs.html">Knowledge center</a>
 <a href="docs.html#quick">Quick start</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Reference</a>
+<a href="docs.html#reference" aria-current="page">Explanations</a>
 <a href="docs.html#answers">Answers</a>
 <a href="docs.html#learn">Learn</a>
 <a href="docs.html#glossary">Glossary</a>
@@ -200,9 +202,9 @@
         <h2>Related features</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data stays in one file on your computer.</p></a>
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Desktop, Docker and phone</h3><p>On your computer, your home server, and your phone at home.</p></a>
-        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>AI and MCP</h3><p>Choose your AI provider and how it connects.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data is stored on your computer.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Computer, home server and phone</h3><p>Choose where the app runs.</p></a>
+        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>AI assistant</h3><p>Ask about your money and get an answer.</p></a>
       </div>
     </div>
   </section>
@@ -238,7 +240,7 @@
 
 <script type="module" src="../assets/site-chrome.js?v=4"></script>
 <script type="module" src="../theme.js?v=0.5.0-29"></script>
-<script type="module" src="../site.js?v=1.2.0-2"></script>
+<script type="module" src="../site.js?v=1.3.0"></script>
 <script type="module" src="../assets/site-docs-nav.js?v=1"></script>
 <script type="module" src="../os-lead.js"></script>
 </body>

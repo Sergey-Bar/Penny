@@ -1,6 +1,7 @@
 import { decodeStatementText, parseCsv, sniffFileKind } from "@/lib/csv";
 import { IMPORT_LIMITS, IMPORT_WARN_ROWS, type ImportReason } from "@/lib/import/types";
 import { elements, readXlsxWorkbook } from "@/lib/xlsx";
+import { decodeNumericEntity } from "./entities";
 import { parseOfx } from "./ofx";
 import { parseQif } from "./qif";
 
@@ -52,12 +53,12 @@ export function parseHtmlTableAdvanced(html: string): string[][] {
     s
       .replace(/<br\s*\/?>/gi, " ")
       .replace(/<[^>]*>/g, " ")
-      .replace(/&(nbsp|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi, (_, e: string) => {
+      .replace(/&(nbsp|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi, (whole, e: string) => {
         const key = e.toLowerCase();
-        if (key[0] === "#")
-          return String.fromCodePoint(
-            key[1] === "x" ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1)),
-          );
+        if (key[0] === "#") {
+          const code = key[1] === "x" ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1));
+          return decodeNumericEntity(whole, code);
+        }
         return ({ nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"' } as Record<string, string>)[
           key
         ];
@@ -155,18 +156,30 @@ export function jsonRecordsToRows(value: unknown): string[][] | null {
   };
   const cells: Record<string, string>[] = [];
   for (const record of records as Record<string, unknown>[]) {
-    const out: Record<string, string> = {};
+    const out: Record<string, string> = Object.create(null);
     for (const [key, raw] of Object.entries(record)) {
       if (key === "installments" && raw && typeof raw === "object" && !Array.isArray(raw)) {
         const installment = raw as { number?: unknown; total?: unknown };
+        const part = (value: unknown) =>
+          typeof value === "number"
+            ? value
+            : typeof value === "string" && value.trim() !== ""
+              ? Number(value)
+              : Number.NaN;
+        const number = part(installment.number);
+        const total = part(installment.total);
         if (
-          Number.isFinite(Number(installment.number)) &&
-          Number.isFinite(Number(installment.total))
+          Number.isFinite(number) &&
+          Number.isFinite(total) &&
+          number >= 1 &&
+          total >= 1 &&
+          Number.isInteger(number) &&
+          Number.isInteger(total)
         ) {
           addHeader("Installment Number");
           addHeader("Installments");
-          out["Installment Number"] = String(installment.number);
-          out["Installments"] = String(installment.total);
+          out["Installment Number"] = String(number);
+          out["Installments"] = String(total);
           continue;
         }
       }

@@ -118,7 +118,7 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
 
 function Nudge({ text, link }: { text: string; link: string }) {
   return (
-    <div className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-pretty">
+    <div className="mt-5 rounded-xl bg-status-on-track/10 p-4 text-sm text-pretty">
       <p>{text}</p>
       <Link
         href="/investments"

@@ -5,16 +5,19 @@
  */
 
 // shortcut: regex XML extraction instead of DOMParser so it also runs in node tests; fine for sheet/sharedStrings XML.
+import { decodeNumericEntity } from "./import/entities";
+
 const decodeXml = (s: string) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) =>
-    e[0] === "#"
-      ? String.fromCodePoint(
-          e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1)),
-        )
-      : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[
-          e.toLowerCase()
-        ],
-  );
+  s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, e: string) => {
+    if (e[0] === "#") {
+      const code =
+        e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return decodeNumericEntity(whole, code);
+    }
+    return ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[
+      e.toLowerCase()
+    ];
+  });
 
 /** 200MB uncompressed or a 100:1 ratio means a zip bomb, not a statement. */
 const MAX_UNCOMPRESSED = 200 * 1024 * 1024;
@@ -141,11 +144,25 @@ export interface XlsxWorkbook {
   date1904: boolean;
 }
 
+// Some XLSX writers qualify spreadsheet tags (e.g. <x:row>). Normalize only the
+// element names the reader uses, leaving text and attributes such as r:id intact.
+// Comments are dropped so markup inside them is never read as cells. An unclosed
+// comment or CDATA runs to the end of the text, which keeps the scan linear.
+const SPREADSHEET_XML =
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<(\/?)[A-Za-z_][\w.-]*:(workbookPr|sheet|Relationship|si|rPh|t|row|c|v)(?=[\s/>])/g;
+
+function spreadsheetXml(xml: string | undefined): string {
+  return (xml ?? "").replace(SPREADSHEET_XML, (match, slash: string, name?: string) => {
+    if (name) return `<${slash}${name}`;
+    return match.startsWith("<!--") ? "" : match;
+  });
+}
+
 async function sheetIndex(
   files: Map<string, ZipEntry>,
+  workbook: string,
 ): Promise<{ name: string; file: string; hidden: boolean }[]> {
-  const workbook = await files.get("xl/workbook.xml")?.load();
-  const rels = await files.get("xl/_rels/workbook.xml.rels")?.load();
+  const rels = spreadsheetXml(await files.get("xl/_rels/workbook.xml.rels")?.load());
   const targets = new Map<string, string>();
   for (const rel of rels?.matchAll(/<Relationship\b[^>]*>/g) ?? []) {
     const id = /\bId="([^"]+)"/.exec(rel[0])?.[1];
@@ -247,22 +264,22 @@ export async function readXlsxWorkbook(
   limits: XlsxLimits = {},
 ): Promise<XlsxWorkbook> {
   const files = await unzip(input instanceof Uint8Array ? input : new Uint8Array(input), limits);
-  const workbookXml = await files.get("xl/workbook.xml")?.load();
+  const workbookXml = spreadsheetXml(await files.get("xl/workbook.xml")?.load());
   const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/i.test(workbookXml ?? "");
   const shared: string[] = [];
-  const ss = await files.get("xl/sharedStrings.xml")?.load();
+  const ss = spreadsheetXml(await files.get("xl/sharedStrings.xml")?.load());
   for (const si of elements(ss ?? "", "si")) {
     // Phonetic runs (<rPh>) are hints, not cell text; the schema puts them after every <t>/<r>.
     const body = si.inner ?? "";
     const ph = body.search(/<rPh\b/);
     shared.push(decodeXml(textRuns(ph === -1 ? body : body.slice(0, ph))));
   }
-  const entries = await sheetIndex(files);
+  const entries = await sheetIndex(files, workbookXml);
   const maxRows = limits.maxRows ?? MAX_ROWS;
   const sheets: WorkbookSheet[] = [];
   let remaining = maxRows;
   for (const entry of entries) {
-    const xml = await files.get(entry.file)!.load();
+    const xml = spreadsheetXml(await files.get(entry.file)!.load());
     const rows = await readSheet(xml, shared, remaining);
     remaining -= rows.length;
     if (remaining < 0) throw new Error("tooManyRows");

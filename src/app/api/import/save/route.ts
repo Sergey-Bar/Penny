@@ -1,4 +1,6 @@
 import { ApiError, handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
+import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { findBatchBySha, getBatchByClientToken } from "@/server/db/queries/imports";
@@ -45,13 +47,13 @@ export const POST = handle("import/save", async (request: Request) => {
   return withIdempotency(request, workspaceId, async () => {
     assertBodySize(request);
     const body = await readBody<SaveBody>(request);
-    if (typeof body.accountId !== "number" || !Number.isInteger(body.accountId))
-      throw new ApiError("account is required", 400, "accountMissing");
+    const accountId = safePositiveInt(body.accountId);
+    if (accountId == null) throw new ApiError("account is required", 400, "accountMissing");
     const origin: ImportOrigin = body.origin && ORIGINS.has(body.origin) ? body.origin : "upload";
     const tokenBatch =
       body.clientToken != null ? await getBatchByClientToken(workspaceId, body.clientToken) : null;
     if (body.fileSha256 && body.force !== true && !tokenBatch) {
-      const existing = await findBatchBySha(workspaceId, body.fileSha256, body.accountId);
+      const existing = await findBatchBySha(workspaceId, body.fileSha256, accountId);
       // An unfinished post-commit pass is resumed by saveImport, not reported as imported.
       if (existing && existing.postCommitStatus === "completed")
         return NextResponse.json(
@@ -63,27 +65,66 @@ export const POST = handle("import/save", async (request: Request) => {
           { status: 409 },
         );
     }
-    const rows = coerceNormalizedRows(body.rows, { accountId: body.accountId });
+    const pendingId = body.pendingId == null ? null : safePositiveInt(body.pendingId);
+    if (body.pendingId != null && pendingId == null)
+      throw new ApiError("pendingId must be a positive integer", 400, "bad_json");
+    let balance: { value: number; asOf: string } | null = null;
+    if (body.balance != null) {
+      const raw = body.balance as { value?: unknown; asOf?: unknown };
+      if (
+        typeof raw !== "object" ||
+        typeof raw.value !== "number" ||
+        !Number.isFinite(raw.value) ||
+        !isISODate(raw.asOf)
+      )
+        throw new ApiError(
+          "balance must include a finite value and YYYY-MM-DD asOf",
+          400,
+          "bad_json",
+        );
+      balance = { value: raw.value, asOf: raw.asOf };
+    }
+    let chunkIndex: number | null = null;
+    if (body.chunkIndex != null) {
+      if (
+        typeof body.chunkIndex !== "number" ||
+        !Number.isSafeInteger(body.chunkIndex) ||
+        body.chunkIndex < 0
+      )
+        throw new ApiError("chunkIndex must be a non-negative integer", 400, "bad_json");
+      chunkIndex = body.chunkIndex;
+    }
+    let fileSize: number | null = null;
+    if (body.fileSize != null) {
+      if (
+        typeof body.fileSize !== "number" ||
+        !Number.isSafeInteger(body.fileSize) ||
+        body.fileSize < 0
+      )
+        throw new ApiError("fileSize must be a non-negative integer", 400, "bad_json");
+      fileSize = body.fileSize;
+    }
+    const rows = coerceNormalizedRows(body.rows, { accountId });
     const result = await saveImport({
       workspaceId,
-      accountId: body.accountId,
+      accountId,
       origin,
       rows,
       fileName: body.fileName ?? null,
       fileSha256: body.fileSha256 ?? null,
-      fileSize: body.fileSize ?? null,
+      fileSize,
       sourceFormat: body.sourceFormat ?? null,
       groupId: body.groupId ?? null,
-      chunkIndex: body.chunkIndex ?? null,
+      chunkIndex,
       clientToken: body.clientToken ?? null,
       mappingJson: body.mapping == null ? null : JSON.stringify(body.mapping),
       headerJson: body.header == null ? null : JSON.stringify(body.header),
       profileFingerprint: body.profileFingerprint ?? null,
-      balance: body.balance ?? null,
+      balance,
       force: body.force === true,
       includePossible: body.includePossible === true,
     });
-    if (body.pendingId != null) await finishPending(workspaceId, body.pendingId);
+    if (pendingId != null) await finishPending(workspaceId, pendingId);
     if (body.parseId) deleteParse(body.parseId);
     await recordImportAudit(workspaceId, "import.commit", "import_batches", result.batchId, {
       added: result.added,

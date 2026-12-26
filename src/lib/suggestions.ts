@@ -3,6 +3,8 @@
  * Pure so it can be tested; the server feeds it rows and drops dismissed keys.
  */
 
+import { addMonths } from "./dates";
+
 export interface SuggestionTxn {
   date: string;
   description: string;
@@ -108,12 +110,23 @@ function recurringBy(txns: SuggestionTxn[], match: RegExp, minMonths = 2) {
 
 /** Sum of matching money-out over the last 12 months, scaled to a year from the months seen. */
 function yearlySum(txns: SuggestionTxn[], match: RegExp, today: string, exclude?: RegExp) {
-  const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
-  const rows = txns.filter(
-    (t) =>
-      t.amount < 0 && t.date > since && match.test(t.description) && !exclude?.test(t.description),
-  );
-  return { total: rows.reduce((s, t) => s - t.amount, 0), count: rows.length };
+  const todayDay = today.slice(0, 10);
+  const since = addMonths(todayDay, -12);
+  let total = 0;
+  let count = 0;
+  for (const t of txns) {
+    const day = t.date.slice(0, 10);
+    if (t.amount === 0 || day <= since || day > todayDay) continue;
+    if (!match.test(t.description) || exclude?.test(t.description)) continue;
+    if (t.amount < 0) {
+      total += -t.amount;
+      count += 1;
+    } else {
+      // A refund of a fee reverses part of the yearly cost instead of being ignored.
+      total -= t.amount;
+    }
+  }
+  return { total: Math.max(0, total), count };
 }
 
 export interface SuggestionContext {
@@ -414,5 +427,8 @@ function rawSuggestions(txns: SuggestionTxn[], ctx: SuggestionContext): Suggesti
 }
 
 function daysBetween(a: string, b: string) {
-  return Math.abs((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 86_400_000);
+  return Math.abs(
+    (Date.parse(`${b.slice(0, 10)}T12:00:00Z`) - Date.parse(`${a.slice(0, 10)}T12:00:00Z`)) /
+      86_400_000,
+  );
 }

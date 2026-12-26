@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/server/lib/user-access";
 import { requestAccessEnabled } from "@/server/lib/auth-headers";
@@ -11,6 +12,11 @@ import {
 import { israelToday } from "@/server/lib/date-utils";
 
 export const dynamic = "force-dynamic";
+
+function dateError(value: unknown, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" && isISODate(value) ? null : `${field} must be YYYY-MM-DD`;
+}
 
 export const GET = handle("managed", async (request: Request) => {
   const user = currentUser(request);
@@ -32,6 +38,9 @@ export const POST = handle("managed", async (request: Request) => {
   const personName = typeof body?.personName === "string" ? body.personName : "";
   if (!personName.trim())
     return NextResponse.json({ error: "personName is required" }, { status: 400 });
+  const invalidDate =
+    dateError(body?.poaDate, "poaDate") ?? dateError(body?.reviewDate, "reviewDate");
+  if (invalidDate) return NextResponse.json({ error: invalidDate }, { status: 400 });
   const role = body?.guardianRole;
   const poaStatus = body?.poaStatus;
   const person = await createManagedPerson({

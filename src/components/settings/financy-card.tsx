@@ -33,7 +33,7 @@ export function FinancyCard({
           </span>
         }
       >
-        <div className="flex flex-wrap items-center gap-3 px-4 pb-4">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary/12 text-primary">
             <Landmark className="size-4" aria-hidden />
           </span>
@@ -51,7 +51,7 @@ export function FinancyCard({
 
   return (
     <SettingCard title={t("title")} aside={<BetaBadge label={tBank("beta")} />}>
-      <div className="space-y-4 px-4 pb-4">
+      <div className="space-y-4">
         <p className="text-footnote text-pretty text-muted-foreground">{t("description")}</p>
         <ul className="space-y-2 text-footnote text-muted-foreground">
           {[t("point1"), t("point2"), t("point3")].map((point) => (

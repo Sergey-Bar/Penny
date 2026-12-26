@@ -17,11 +17,10 @@ import {
 } from "@/server/lib/credential-access";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { writeAudit } from "@/server/audit/audit";
+import { safePositiveInt } from "@/server/lib/api-input";
 
 function parseCredentialId(id: string): number | null {
-  const credentialId = Number(id);
-  if (!Number.isFinite(credentialId) || credentialId <= 0) return null;
-  return credentialId;
+  return safePositiveInt(id);
 }
 
 export const GET = handle(

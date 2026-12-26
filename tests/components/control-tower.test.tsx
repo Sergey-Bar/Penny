@@ -91,14 +91,19 @@ describe("ControlTower", () => {
     await expectNoSeriousA11yViolations(view.container);
   });
 
-  it("applies a search filter through the API", async () => {
+  it("searches and filters transfers without an apply button", async () => {
     const fetchMock = stubTower();
     renderWithQuery(<ControlTower />);
     const search = await screen.findByPlaceholderText("controlTower.searchPlaceholder");
     await userEvent.type(search, "market");
-    await userEvent.click(screen.getByRole("button", { name: "controlTower.apply" }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([input]) => String(input).includes("search=market"))).toBe(
+        true,
+      ),
+    );
+    await userEvent.click(screen.getByText("controlTower.transfer"));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([input]) => String(input).includes("kind=transfer"))).toBe(
         true,
       ),
     );

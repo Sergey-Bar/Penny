@@ -13,6 +13,7 @@ import { accountLabel, translateCategoryName } from "@/lib/i18n-data";
 import { ACCOUNT_GROUPS, accountGroupOf, type AccountGroupKey } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
 import { formatMoney, shekels } from "@/lib/money";
+import { localCalendarDate } from "@/lib/formatters";
 import { useAccountGroupsPref } from "@/lib/use-account-groups-pref";
 import { AssetDialog } from "@/components/investments/asset-dialog";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
@@ -339,7 +340,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
                 </bdi>
                 <span className="block text-caption text-muted-foreground">
                   {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
-                    new Date(r.date),
+                    localCalendarDate(r.date),
                   )}
                 </span>
               </span>

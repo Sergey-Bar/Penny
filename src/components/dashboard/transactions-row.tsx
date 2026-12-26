@@ -141,7 +141,7 @@ export function TransactionsRow({
           : undefined
       }
     >
-      <TableCell className="rounded-s-2xl px-2 py-2.5 whitespace-normal [overflow-wrap:anywhere]">
+      <TableCell className="w-full max-w-0 rounded-s-2xl px-2 py-2.5 whitespace-normal [overflow-wrap:anywhere]">
         <div className="flex min-w-0 items-center gap-3.5">
           {/* The logo is also the row's checkbox: it shows on hover, on focus, and on every row once one is picked.
               On touch, a tap on the logo picks the row. */}

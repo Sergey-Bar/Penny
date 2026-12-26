@@ -8,10 +8,6 @@ import type {
 import { CATEGORY_ORDER, CONFIDENCE_ORDER, MIN_SAVING, STALE_DAYS } from "./types";
 import { sortBenefitMatches } from "./display";
 
-function daysBetween(a: string, b: string): number {
-  return Math.abs((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
-}
-
 export function isExpired(offer: Pick<BenefitOffer, "validUntil">, today: string): boolean {
   return offer.validUntil != null && offer.validUntil < today;
 }
@@ -28,7 +24,11 @@ export function isStale(
   today: string,
   maxDays = STALE_DAYS,
 ): boolean {
-  return daysBetween(offer.lastVerified, today) > maxDays;
+  const ageDays =
+    (Date.parse(`${today.slice(0, 10)}T12:00:00Z`) -
+      Date.parse(`${offer.lastVerified.slice(0, 10)}T12:00:00Z`)) /
+    86_400_000;
+  return !Number.isFinite(ageDays) || ageDays < 0 || ageDays > maxDays;
 }
 
 function categoryRank(category: BenefitCategory): number {
@@ -54,16 +54,13 @@ function eligibilityFor(
   ) {
     return "unlikely";
   }
-  if (
-    offer.eligibility.minMonthlyTransfer != null &&
-    input.monthlyIncome != null &&
-    input.monthlyIncome > 0 &&
-    input.monthlyIncome < offer.eligibility.minMonthlyTransfer
-  ) {
-    return "unlikely";
+  if (offer.eligibility.minMonthlyTransfer != null) {
+    if (input.monthlyIncome == null) return "checkTerms";
+    if (input.monthlyIncome < offer.eligibility.minMonthlyTransfer) return "unlikely";
   }
-  // Never infer "new customer"; and thin data always asks the reader to check the terms.
-  if (offer.eligibility.newCustomerOnly || input.months < 3) return "checkTerms";
+  // Never infer "new customer"; thin data or a minimum activity history asks for a terms check.
+  const minDays = offer.eligibility.minActivityDays ?? 90;
+  if (offer.eligibility.newCustomerOnly || input.months * 30 < minDays) return "checkTerms";
   return "likely";
 }
 

@@ -476,7 +476,7 @@ export const PAGES = [
     },
     en: {
       title: "Where Penny runs",
-      desc: "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker while the thin installer is unsigned until the thin installer is signed/notarized, an auto-start service, Docker, and a phone on the home network as a PWA.",
+      desc: "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker until the installer is signed and notarized, an auto-start service, Docker, and a phone on the home network as a PWA.",
       h1: "Where Penny runs: Desktop, service, Docker and phone.",
       lead: "The same app runs in several packages. The choice depends on the operating system, whether the computer is always on, and how much isolation you want.",
       sections: [
@@ -491,8 +491,8 @@ export const PAGES = [
             caption: "Service commands",
             head: ["Command", "Action"],
             rows: [
-              ["npm run service:start", "Start"],
-              ["npm run service:stop", "Stop"],
+              ["npm run service:start", "Start the service"],
+              ["npm run service:stop", "Stop the service"],
               ["npm run service:status", "Status"],
               ["npm run service:logs", "Logs"],
             ],

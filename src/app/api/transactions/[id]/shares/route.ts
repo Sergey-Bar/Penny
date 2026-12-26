@@ -1,13 +1,14 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { addShare, listShares } from "@/server/db/queries/expense-shares";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { finiteNumber } from "@/server/lib/api-input";
 
 export const dynamic = "force-dynamic";
 
 const idOf = async (params: Promise<{ id: string }>) => {
-  const n = Number((await params).id);
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+  return positiveIdString((await params).id);
 };
 
 export const GET = handle(
@@ -30,8 +31,8 @@ export const POST = handle(
       amount?: unknown;
     } | null;
     const person = typeof body?.person === "string" ? body.person.trim().slice(0, 80) : "";
-    const amount = Number(body?.amount);
-    if (!person || !Number.isFinite(amount) || amount <= 0 || amount > 1e9)
+    const amount = finiteNumber(body?.amount);
+    if (!person || amount == null || amount <= 0 || amount > 1e9)
       return NextResponse.json(
         { error: "person and a positive amount are required" },
         { status: 400 },

@@ -31,7 +31,7 @@ independently versioned components per platform and architecture:
   extraction, extracts into staging, and atomically swaps `state.json` (current + previous). It runs
   Electron with explicit `PENNY_*` paths and owns background update checks through a loopback control
   endpoint authenticated with a per-launch random token.
-- Components are ZIP on Windows and `tar.zst` on macOS/Linux (preserving modes and symlinks).
+- Components are `tar.zst` on every platform (preserving modes and symlinks). The launcher links no ZIP parser.
 - `update-manifest.json` and `update-manifest.json.sig` are published with the existing Ed25519
   release key (`PENNY_UPDATE_SIGNING_KEY`); `SHA256SUMS.txt` and its `.sig` stay for the old updater
   and Docker source archives. Download URLs are derived by the launcher from `tag` + a validated

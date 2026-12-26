@@ -303,6 +303,12 @@ describe("parseHtmlTable edges", () => {
     ]);
   });
 
+  it("keeps out-of-range numeric entities instead of throwing", () => {
+    expect(parseHtmlTable("<tr><td>&#99999999; &#xD800; &#65;</td></tr>")).toEqual([
+      ["&#99999999; &#xD800; A"],
+    ]);
+  });
+
   it("treats a non-numeric colspan as one and caps a huge one", () => {
     const rows = parseHtmlTable(
       '<table><tr><td colspan="x">A</td><td colspan="99999999">B</td></tr></table>',

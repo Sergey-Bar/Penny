@@ -77,6 +77,7 @@ describe("payslip decoder", () => {
     expect(explained.explanation).toContain("Income tax");
     expect(explained.source).toMatch(/^https:\/\//);
     expect(explained.year).toBe(2026);
+    expect(explainLine(line("tax", "tax", -3_000)).explanationHe).toContain("מס הכנסה");
   });
 
   it("flags a significant month-to-month change", () => {
@@ -152,6 +153,25 @@ describe("equity grants", () => {
     expect(optionPosition.intrinsicValue).toBe(1_700);
   });
 
+  it("applies the FX rate to both sides of an option and an ESPP purchase", () => {
+    const option: EquityGrant = {
+      ...grant,
+      kind: "option",
+      strike: 40,
+    };
+    const optionPosition = grantPosition(option, "2026-06-15", 3.5);
+    expect(optionPosition.value).toBe(29_750);
+    expect(optionPosition.exerciseCost).toBe(23_800);
+    expect(optionPosition.intrinsicValue).toBe(5_950);
+    expect(optionPosition.totalValue).toBe(5_950);
+    expect(esppValue({ units: 100, marketPrice: 50, discountPct: 15, fxRate: 3.5 })).toEqual({
+      purchasePrice: 42.5,
+      cost: 14_875,
+      value: 17_500,
+      discountValue: 2_625,
+    });
+  });
+
   it("prices an ESPP purchase with its discount", () => {
     expect(esppValue({ units: 100, marketPrice: 50, discountPct: 15 })).toEqual({
       purchasePrice: 42.5,
@@ -159,12 +179,21 @@ describe("equity grants", () => {
       value: 5_000,
       discountValue: 750,
     });
+    expect(
+      esppValue({
+        units: -10,
+        marketPrice: Number.NaN,
+        discountPct: Number.NaN,
+      }),
+    ).toEqual({ purchasePrice: 0, cost: 0, value: 0, discountValue: 0 });
   });
 
   it("measures employer-stock concentration", () => {
     expect(concentration(40_000, 100_000)).toEqual({ share: 40, level: "high" });
     expect(concentration(20_000, 100_000)).toEqual({ share: 20, level: "moderate" });
     expect(concentration(5_000, 100_000)).toEqual({ share: 5, level: "low" });
+    expect(concentration(Number.NaN, 100_000)).toEqual({ share: 0, level: "low" });
+    expect(concentration(5_000, Number.NaN)).toEqual({ share: 0, level: "low" });
   });
 
   it("adds months without drifting and validates a grant", () => {

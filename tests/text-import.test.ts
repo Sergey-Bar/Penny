@@ -15,6 +15,16 @@ describe("text import", () => {
     expect(parseExtractedRows("I could not find any transactions.")).toEqual([]);
     expect(parseExtractedRows("[not json")).toEqual([]);
   });
+  it("accepts common currency symbols in string amounts", () => {
+    expect(
+      parseExtractedRows(
+        '[{"date":"2026-11-07","description":"Foreign","amount":"$1,234.50","kind":"expense"},{"date":"2026-11-08","description":"Euro","amount":"€20","kind":"expense"}]',
+      ),
+    ).toEqual([
+      { date: "2026-11-07", description: "Foreign", amount: 1234.5, kind: "expense" },
+      { date: "2026-11-08", description: "Euro", amount: 20, kind: "expense" },
+    ]);
+  });
   it("builds a table the sheet import recognises", () => {
     const table = extractedToTable([
       { date: "2026-11-03", description: "שופרסל", amount: 214.5, kind: "expense" },

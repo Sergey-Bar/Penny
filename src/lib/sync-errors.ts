@@ -19,6 +19,8 @@ export const SYNC_ERRORS = {
     "This account is asking for 2FA. For most banks, turn on 'This account requires 2FA' in the bank's settings so Penny shows the browser and you can solve it manually. For One Zero, make sure the phone number is set on the account.",
   unexpected:
     "The scraper failed unexpectedly. Run with 'Show browser during sync' enabled to see what's happening.",
+  maxLoginFailed:
+    "Max did not finish the sign-in step. This can be a temporary bot check or a change on Max's side. Try again later; if it keeps failing, update the app.",
   // Docker and other headless hosts have no screen, so showing the browser is not an option there.
   unexpectedHeadless:
     "The scraper failed unexpectedly. The bank may have changed its login page. Try again later; if it keeps failing, update Penny.",

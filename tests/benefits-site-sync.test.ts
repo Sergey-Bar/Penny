@@ -17,6 +17,21 @@ const builder = readFileSync(
 );
 
 describe("website catalog sync", () => {
+  it("keeps the partner names and the referral code untranslated on the French page", () => {
+    const fr = readFileSync(path.join(process.cwd(), "website", "fr", "benefits.html"), "utf8");
+    for (const name of [
+      "ONE ZERO",
+      "Psagot Trade",
+      "IBI Trade",
+      "Meitav Trade",
+      "RiseUp",
+      "COVER",
+      "Wise",
+    ])
+      expect(fr, name).toContain(`<span>${name}</span>`);
+    expect(fr).toContain('class="ox-code">SBRARZA3<');
+  });
+
   it("reads the shared catalog and does not sort by compensation", () => {
     expect(builder).toContain("data', 'benefits.json");
     expect(builder).toContain("apply_catalog");
@@ -27,6 +42,9 @@ describe("website catalog sync", () => {
     for (const offer of catalog)
       for (const [lang, html] of Object.entries(pages)) {
         expect(html, `${lang} ${offer.id}`).toContain(offer.ctaUrl);
+        // The Russian translator once spelled the referral code in Cyrillic.
+        const code = offer.eligibility.requiresCode;
+        if (code) expect(html, `${lang} ${offer.id} code`).toContain(`class="ox-code">${code}<`);
       }
   });
 
@@ -42,9 +60,10 @@ describe("website catalog sync", () => {
           );
         } else {
           // The ru pages are machine translated from English; the digits and currency still have to be there.
-          expect(normalise(html), `${lang} ${offer.id} value`).toContain(
-            normalise(text.valueLabel).replace(/[^\d]/g, ""),
-          );
+          expect(
+            normalise(html).replace(/(\d)\s(?=\d{3})/g, "$1"),
+            `${lang} ${offer.id} value`,
+          ).toContain(normalise(text.valueLabel).replace(/[^\d]/g, ""));
         }
         if (offer.id === "cover-referral") {
           expect(html, `${lang} ${offer.id} checked`).toContain(offer.lastVerified);
@@ -63,12 +82,9 @@ describe("website catalog sync", () => {
     for (const html of Object.values(pages)) expect(html).toContain(checked);
   });
 
-  it("renders the featured COVER referral above the tabs in he, en and ru", () => {
+  it("lists COVER with the other offers and renders its card in the pension tab in he, en and ru", () => {
     const cover = catalog.find((offer) => offer.id === "cover-referral");
-    expect(cover?.featured).toBe(true);
     if (!cover) throw new Error("cover-referral missing");
-    expect(builder).toContain("FEATURED_ID = 'cover-referral'");
-    expect(builder).toContain("def featured_offer(lang)");
     const normalise = (text: string) =>
       text
         .replace(/&(amp|#x27|#39);/g, (_match, entity: string) => (entity === "amp" ? "&" : "'"))
@@ -84,25 +100,24 @@ describe("website catalog sync", () => {
       expect(page, `${lang} disclosure`).toContain(
         normalise(cover!.disclosure[lang as "he" | "en" | "ru"]),
       );
-      expect(html, `${lang} personal link`).toContain(
-        `<bdi dir="ltr" class="ox-referral-url">${cover!.ctaUrl}</bdi>`,
-      );
-      expect(html, `${lang} copy`).toContain(`data-copy="${cover!.ctaUrl}"`);
       expect(html, `${lang} checked`).toContain(cover!.lastVerified);
-      expect(html, `${lang} featured before tabs`).toMatch(
-        /class="ox-featured"[\s\S]*class="ox-tabs"/,
+      expect(html, `${lang} no separate section`).not.toContain("ox-featured");
+      const tiles = html.slice(html.indexOf('class="ox-tiles"'), html.indexOf('class="ox-band"'));
+      expect(tiles.match(/data-tab-target=/g), `${lang} tiles`).toHaveLength(catalog.length);
+      expect(tiles, `${lang} tile opens the pension tab`).toMatch(
+        /data-tab-target="ot-3"[\s\S]*?assets\/logos\/cover\.co\.il\.png[\s\S]*?COVER/,
       );
-      expect(html, `${lang} one featured card`).toContain(
-        '<section class="ox-featured" aria-labelledby="cover-featured-h">',
+      expect(tiles, `${lang} Wise tile opens the transfers tab`).toMatch(
+        /data-tab-target="ot-4"[\s\S]*?Wise/,
       );
-      expect(html.match(/id="cover-featured-h"/g)).toHaveLength(1);
-      const featuredOnly = html.slice(
-        html.indexOf('class="ox-featured"'),
-        html.indexOf('class="ox-band"'),
+      expect(html, `${lang} transfers tab`).toContain('data-tab-hash="transfers"');
+      expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
+      const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
+      expect(panel, `${lang} card in the pension tab`).toContain(`href="${cover!.ctaUrl}"`);
+      expect(html, `${lang} our link is not offered for copying`).not.toContain(
+        `data-copy="${cover!.ctaUrl}"`,
       );
-      expect(featuredOnly, `${lang} sponsored`).toContain(
-        'rel="sponsored noopener" target="_blank"',
-      );
+      expect(panel, `${lang} sponsored`).toContain('rel="sponsored noopener" target="_blank"');
     }
   });
 });

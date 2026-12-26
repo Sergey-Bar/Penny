@@ -1,4 +1,4 @@
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import { netSalary } from "@penny/core/tax";
 import { withWorkspace, type SqlClient } from "../client";
 
@@ -110,19 +110,21 @@ export function parsePlanningOverrides(raw: string | null): {
       return { overrides: {}, asOf: null };
     return {
       overrides: sanitizeOverrides(parsed.values as Record<string, unknown>),
-      asOf:
-        typeof parsed.asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.asOf)
-          ? parsed.asOf
-          : null,
+      asOf: typeof parsed.asOf === "string" && isISODate(parsed.asOf) ? parsed.asOf : null,
     };
   } catch {
     return { overrides: {}, asOf: null };
   }
 }
 
-const num = (value: unknown, min = 0, max = 1_000_000_000): number | undefined => {
-  if (value === null || value === undefined || value === "") return undefined;
-  const parsed = toNumber(value);
+const num = (raw: unknown, min = 0, max = 1_000_000_000): number | undefined => {
+  if (raw === null || raw === undefined || raw === "") return undefined;
+  const parsed =
+    typeof raw === "number"
+      ? raw
+      : typeof raw === "string" && raw.trim() !== ""
+        ? Number(raw)
+        : Number.NaN;
   if (!Number.isFinite(parsed)) return undefined;
   return Math.max(min, Math.min(max, parsed));
 };

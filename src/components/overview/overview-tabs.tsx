@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -8,8 +8,9 @@ import { getTagReport } from "@/lib/api";
 import { OverviewView } from "./overview-view";
 import { InsightsView } from "@/components/insights/insights-view";
 import { TagReport } from "@/components/insights/tag-report";
+import { RecapStory } from "@/components/recap/recap-story";
 
-const TABS = ["period", "ahead", "recurring", "tags"] as const;
+const TABS = ["period", "ahead", "recurring", "tags", "recap"] as const;
 type Tab = (typeof TABS)[number];
 const KEY = "overview-tab";
 
@@ -28,7 +29,14 @@ export function OverviewTabs() {
 
   // No ?tab: come back to the tab you last looked at.
   useEffect(() => {
-    if (fromUrl) return;
+    if (fromUrl) {
+      try {
+        localStorage.setItem(KEY, fromUrl);
+      } catch {
+        // Storage is blocked or full: only a remembered preference is lost.
+      }
+      return;
+    }
     let saved: string | null = null;
     try {
       saved = localStorage.getItem(KEY);
@@ -46,6 +54,11 @@ export function OverviewTabs() {
         {tab === "ahead" && <InsightsView part="ahead" />}
         {tab === "recurring" && <InsightsView part="recurring" />}
         {tab === "tags" && <TagReport />}
+        {tab === "recap" && (
+          <Suspense>
+            <RecapStory />
+          </Suspense>
+        )}
       </div>
     </div>
   );

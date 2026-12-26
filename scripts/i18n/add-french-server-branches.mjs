@@ -45,11 +45,6 @@ function isStrLike(node) {
 function templateParts(node) {
   if (ts.isStringLiteral(node)) return { kind: "string", text: node.text };
   if (ts.isNoSubstitutionTemplateLiteral(node)) return { kind: "template", text: node.text };
-  const pieces = [];
-  pieces.push(node.head.text);
-  for (const span of node.templateSpans) {
-    pieces.push(span.literal.text);
-  }
   // We need a marker for each expression separately. Rebuild as head + marker + literal...
   let combined = node.head.text;
   node.templateSpans.forEach((span, index) => {

@@ -181,7 +181,7 @@ export function BudgetTable({
                           </div>
                           <div className="relative mt-1.5 h-2 rounded-full bg-muted" aria-hidden>
                             <div
-                              className={`bar-in h-full rounded-full transition-[width] duration-500 ease-[var(--ease-soft)] motion-reduce:transition-none ${over ? "bg-expense" : ahead ? "bg-[var(--status-heads-up)]" : "bg-[var(--accent-color)]"}`}
+                              className={`bar-in h-full rounded-full transition-[width] duration-500 ease-[var(--ease-soft)] motion-reduce:transition-none ${over ? "bg-[var(--flow-expense)]" : ahead ? "bg-[var(--fill-warn)]" : "bg-[var(--accent-color)]"}`}
                               style={{ width: `${Math.min(100, pct)}%` }}
                             />
                             {c.budget > 0 && elapsed > 0 && elapsed < 100 && (

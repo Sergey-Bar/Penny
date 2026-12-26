@@ -33,7 +33,7 @@ export function feeCost(
   peers?: { deposit: number; balance: number },
 ): { yours: number; benchmark: number; cost: number } | null {
   const bench = peers ?? BENCHMARK_FEES[type];
-  if (!bench || years <= 0) return null;
+  if (!bench || !Number.isFinite(years) || years <= 0) return null;
   const yours = projectBalance(
     balance,
     monthlyDeposit,
@@ -60,6 +60,8 @@ export function debtPayoff(
   payment: number,
 ): { months: number; interest: number } | null {
   const r = ratePct / 100 / 12;
+  if (!Number.isFinite(balance) || !Number.isFinite(ratePct) || !Number.isFinite(payment))
+    return null;
   if (balance <= 0) return { months: 0, interest: 0 };
   if (payment <= balance * r) return null;
   let b = balance;
@@ -239,13 +241,22 @@ export const DEFAULT_PLAN: FinancialPlan = {
   pet: parsePet(undefined),
 };
 
+const numeric = (v: unknown) => {
+  if (typeof v === "number") return v;
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return Number(trimmed);
+  }
+  return Number.NaN;
+};
+
 const finite = (v: unknown, limit: number) => {
-  const n = Number(v);
+  const n = numeric(v);
   return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
 };
 
 const int = (v: unknown, min: number, max: number, fallback: number) => {
-  const n = Number(v);
+  const n = numeric(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 };
 
@@ -278,7 +289,9 @@ export function parsePlan(raw: unknown): FinancialPlan {
     wheelPaging: r.wheelPaging === true,
     checkin: {
       lastWeek:
-        typeof c.lastWeek === "string" && /^\d{4}-W\d{2}$/.test(c.lastWeek) ? c.lastWeek : null,
+        typeof c.lastWeek === "string" && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(c.lastWeek)
+          ? c.lastWeek
+          : null,
       streak: int(c.streak, 0, 1000, 0),
     },
     events: (Array.isArray(r.events) ? r.events : [])

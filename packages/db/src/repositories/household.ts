@@ -1,14 +1,18 @@
-import { israelToday } from "@penny/core/dates";
+import { isISODate, israelToday } from "@penny/core/dates";
 import { withWorkspace, type SqlClient } from "../client";
 
 const round = (value: number) => Math.round(value * 100) / 100;
 const toNumber = (raw: unknown): number =>
   typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
-const strictNumber = (raw: unknown): number =>
-  raw === undefined ? Number.NaN : toNumber(raw);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" && DATE_RE.test(value) && !Number.isNaN(Date.parse(value));
+const strictNumber = (raw: unknown): number | null => {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+  if (typeof raw === "string" && raw.trim() !== "") {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+const isDate = isISODate;
 const sqlTime = (column: string) =>
   `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')`;
 
@@ -1741,13 +1745,13 @@ export async function createCareCost(
 ): Promise<CareCost | null> {
   const person = typeof input.person === "string" ? input.person.trim().slice(0, 120) : "";
   const amount = strictNumber(input.amount);
-  const benefit = input.benefit == null ? 0 : Number(input.benefit);
+  const benefit = input.benefit == null ? 0 : strictNumber(input.benefit);
   if (
     !person ||
     !isDate(input.date) ||
-    !Number.isFinite(amount) ||
+    amount == null ||
     amount < 0 ||
-    !Number.isFinite(benefit) ||
+    benefit == null ||
     benefit < 0
   )
     return null;
@@ -2003,15 +2007,15 @@ export async function createChildSupport(
 ): Promise<ChildSupportArrangement | null> {
   const payer = typeof input.payer === "string" ? input.payer.trim().slice(0, 120) : "";
   const recipient = typeof input.recipient === "string" ? input.recipient.trim().slice(0, 120) : "";
-  const baseMonthly = Number(input.baseMonthly);
-  const annualIndexPct = input.annualIndexPct == null ? 0 : Number(input.annualIndexPct);
+  const baseMonthly = strictNumber(input.baseMonthly);
+  const annualIndexPct = input.annualIndexPct == null ? 0 : strictNumber(input.annualIndexPct);
   if (
     !payer ||
     !recipient ||
     !isDate(input.startDate) ||
-    !Number.isFinite(baseMonthly) ||
+    baseMonthly == null ||
     baseMonthly < 0 ||
-    !Number.isFinite(annualIndexPct) ||
+    annualIndexPct == null ||
     annualIndexPct < 0
   )
     return null;
@@ -2085,7 +2089,7 @@ export async function addChildSupportPayment(
   input: ChildSupportPaymentInput,
 ): Promise<boolean> {
   const amount = strictNumber(input.amount);
-  if (!isDate(input.paidAt) || !Number.isFinite(amount) || amount < 0) return false;
+  if (!isDate(input.paidAt) || amount == null || amount < 0) return false;
   return withWorkspace(client, workspaceId, async (tx) => {
     const owned = await tx.get<{ id: string }>(
       "SELECT id::text AS id FROM child_support WHERE workspace_id = $1 AND id = $2",
@@ -2199,14 +2203,14 @@ export async function createExternalPayment(
       ? input.category.trim().slice(0, 60)
       : "other";
   const amount = strictNumber(input.amount);
-  const share = input.householdSharePct == null ? 50 : Number(input.householdSharePct);
+  const share = input.householdSharePct == null ? 50 : strictNumber(input.householdSharePct);
   if (
     !description ||
     !paidBy ||
     !isDate(input.date) ||
-    !Number.isFinite(amount) ||
+    amount == null ||
     amount < 0 ||
-    !Number.isFinite(share) ||
+    share == null ||
     share < 0 ||
     share > 100
   )

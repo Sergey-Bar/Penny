@@ -132,7 +132,7 @@ export function creditCheck(a: CreditAnswers) {
   const income = a.monthlyGross * 12;
   const d = IL.donationCredit;
   const donation =
-    a.donations > d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
+    a.donations >= d.min ? d.rate * Math.min(a.donations, d.maxShareOfIncome * income) : 0;
   const life = IL.lifeInsuranceCreditRate * a.lifeInsurance;
   const se = IL.selfEmployedDeposits;
   // shortcut: treats all salary as eligible for the 5.5% credit part, ignores the 11% deduction; fine for a "worth checking" flag.
@@ -208,8 +208,9 @@ export function depositPlan({
   pensionMonthly,
   studyMonthly,
 }: DepositInput) {
-  const annual = monthlyIncome * 12;
-  const m = marginalRate(monthlyIncome);
+  const income = Number.isFinite(monthlyIncome) ? Math.max(0, monthlyIncome) : 0;
+  const annual = income * 12;
+  const m = marginalRate(income);
   const se = IL.selfEmployedDeposits;
   const credit = IL.pensionCredit.rate;
   let pension: { max: number; value: (d: number) => number };
@@ -229,18 +230,17 @@ export function depositPlan({
       value: (d) => deductionSaving(annual, Math.min(d, sMax)),
     };
   } else {
-    const pMax =
-      IL.pensionCredit.ofSalary * Math.min(monthlyIncome, IL.pensionCredit.salaryCeiling) * 12;
+    const pMax = IL.pensionCredit.ofSalary * Math.min(income, IL.pensionCredit.salaryCeiling) * 12;
     pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
     // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
-    const sMax = 0.1 * Math.min(monthlyIncome, IL.studyFundSalaryCeiling) * 12;
+    const sMax = 0.1 * Math.min(income, IL.studyFundSalaryCeiling) * 12;
     study = {
       max: sMax,
       value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
     };
   }
   const row = (p: typeof pension, monthly: number) => {
-    const now = monthly * 12;
+    const now = (Number.isFinite(monthly) ? Math.max(0, monthly) : 0) * 12;
     return {
       max: p.max,
       now,
@@ -261,11 +261,13 @@ export function depositPlan({
 /** Tax saved by selling at a loss in the same year as a gain (Form 867 / annual report). Real gains, 25%. */
 export function lossOffset(gains: number, losses: number) {
   const r = IL.capitalGainsTax;
+  const g = Number.isFinite(gains) ? Math.max(0, gains) : 0;
+  const l = Number.isFinite(losses) ? Math.max(0, losses) : 0;
   return {
-    taxBefore: r * gains,
-    taxAfter: r * Math.max(0, gains - losses),
-    saved: r * Math.min(gains, losses),
-    carryForward: Math.max(0, losses - gains),
+    taxBefore: r * g,
+    taxAfter: r * Math.max(0, g - l),
+    saved: r * Math.min(g, l),
+    carryForward: Math.max(0, l - g),
   };
 }
 

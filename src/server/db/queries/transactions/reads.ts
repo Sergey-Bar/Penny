@@ -11,7 +11,6 @@ import {
   mapTransactionRow,
   resolveSortSql,
   type QueryParams,
-  type TransactionKindFilter,
 } from "./shared";
 
 export function queryTransactions(
@@ -58,13 +57,11 @@ export function queryTransactions(
     );
     values.push(params.category);
   }
-  const kind: TransactionKindFilter = params.kind ?? "all";
   // Group by kind, not by sign: a refund is a positive amount with kind='expense' and
   // would otherwise show up under the income filter.
-  if (kind === "income") {
-    conditions.push("t.kind = 'income'");
-  } else if (kind === "expense") {
-    conditions.push("t.kind = 'expense'");
+  if (params.kind && params.kind !== "all") {
+    conditions.push("t.kind = ?");
+    values.push(params.kind);
   }
   if (params.provider) {
     conditions.push("t.provider = ?");

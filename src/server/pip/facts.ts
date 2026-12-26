@@ -29,6 +29,7 @@ import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
 import type { AssetsPayload } from "@/lib/types";
+import { categoryLabel } from "./labels";
 
 export interface PipFactPeriod {
   from: string;
@@ -160,7 +161,7 @@ export async function spendingFact(
     category,
     merchant,
   });
-  const scope = category ?? merchant ?? null;
+  const scope = category ? categoryLabel(category, locale) : (merchant ?? null);
   const total = Math.max(0, data.spendTotal);
   return {
     asOf: new Date().toISOString(),
@@ -171,7 +172,7 @@ export async function spendingFact(
     net: money((scope ? 0 : data.income) - total, locale),
     transactionCount: data.count,
     categories: data.categories.map((r) => ({
-      name: r.name,
+      name: categoryLabel(r.name, locale),
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
     })),
@@ -213,7 +214,7 @@ export async function incomeFact(workspaceId: number, locale: PipLocale): Promis
     stability: Math.max(0, Math.min(1, 1 - cv)),
     largestSourceShare: total > 0 ? Math.max(...sourceRows.map((r) => r.amount / total)) : 0,
     sources: sourceRows.map((r) => ({
-      name: r.name,
+      name: categoryLabel(r.name, locale),
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
       count: r.count,
@@ -267,7 +268,7 @@ export async function budgetFact(workspaceId: number, locale: PipLocale): Promis
         const used = spentBy.get(b.categoryId) ?? 0;
         return {
           categoryId: b.categoryId,
-          name: categories.get(b.categoryId) ?? `#${b.categoryId}`,
+          name: categoryLabel(categories.get(b.categoryId) ?? `#${b.categoryId}`, locale),
           budget: money(b.monthlyAmount, locale),
           spent: money(used, locale),
           remaining: money(b.monthlyAmount - used, locale),
@@ -511,7 +512,7 @@ export async function feesFact(
     last12Months: money(total, locale),
     monthlyAverage: money(total / 12, locale),
     feeTransactions: rows.map((r) => ({
-      name: r.name,
+      name: categoryLabel(r.name, locale),
       amount: money(r.amount, locale),
       count: r.count,
     })),
@@ -871,7 +872,7 @@ export async function transactionSearchFact(
       description: r.description,
       amount: money(Math.abs(r.amount), locale),
       kind: r.kind,
-      category: r.category,
+      category: categoryLabel(r.category, locale),
       account: `••${r.account.slice(-4)}`,
     })),
   };

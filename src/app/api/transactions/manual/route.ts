@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getAppSettings, type SqlClient } from "@penny/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -20,10 +21,8 @@ const manualBodySchema = z.object({ amount: z.number().optional() }).passthrough
 const memberIds = async (client: SqlClient, ws: number) =>
   (await getAppSettings(client, String(ws))).household.members.map((m) => m.id);
 const idParam = (request: Request) => {
-  const raw = new URL(request.url).searchParams.get("id") ?? "";
-  const id = Number(raw);
-  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(id) || id <= 0)
-    throw new EditError("id is required");
+  const id = positiveIdString(new URL(request.url).searchParams.get("id"));
+  if (id == null) throw new EditError("id is required");
   return id;
 };
 async function run(fn: () => unknown | Promise<unknown>) {

@@ -178,4 +178,16 @@ describe("overview route privacy", () => {
     expect(payload.totals.expenses).toBe(185);
     expect(payload.categories.find((row) => row.name === "Secret")?.spent).toBe(100);
   });
+
+  it("rejects prototype keys as period kinds", async () => {
+    const { GET } = await import("@/app/api/overview/route");
+    for (const period of ["__proto__", "constructor", "toString"]) {
+      const response = await GET(
+        new Request(`http://localhost/api/overview?period=${period}`, {
+          headers: { cookie: adminCookie, "x-workspace-id": String(ws) },
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+  });
 });

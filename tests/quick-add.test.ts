@@ -99,5 +99,9 @@ describe("parseBankSms", () => {
     expect(parseBankSms("מה המצב החודש?", TODAY)).toBeNull();
     expect(parseBankSms("/month", TODAY)).toBeNull();
     expect(parseBankSms('אושרה עסקה בסך 20 ש"ח', TODAY)).toBeNull();
+    expect(parseBankSms('אושרה עסקה ב-דולר סטור בסך 50 ש"ח', TODAY)).toMatchObject({
+      amount: 50,
+      description: "דולר סטור",
+    });
   });
 });

@@ -111,7 +111,7 @@ export function DiscountedHomeCalculator() {
           />
           <PathCard title={t("marketTitle")} p={r.market} best={better === "market"} extra={[]} />
         </div>
-        <div className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-pretty">
+        <div className="mt-5 rounded-xl bg-status-on-track/10 p-4 text-sm text-pretty">
           <p>{t("tip")}</p>
           <Link
             href="/investments"
@@ -148,12 +148,12 @@ export function DiscountedHomeCalculator() {
     ];
     return (
       <div
-        className={`rounded-xl border p-4 ${best ? "border-emerald-500/60 bg-emerald-500/5" : "border-border/60"}`}
+        className={`rounded-xl border p-4 ${best ? "border-status-on-track/40 bg-status-on-track/10" : "border-border/60"}`}
       >
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h3 className="font-semibold">{title}</h3>
           {best && (
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-footnote font-medium text-emerald-700 dark:text-emerald-300">
+            <span className="rounded-full bg-status-on-track/10 px-2 py-0.5 text-footnote font-medium text-status-on-track">
               {t("better")}
             </span>
           )}

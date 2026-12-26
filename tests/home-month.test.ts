@@ -7,5 +7,7 @@ it("uses the last day of a past month, and today for this month, a future month 
   expect(homeMonthDate("2026-11", today)).toBe(today);
   expect(homeMonthDate("2027-01", today)).toBe(today);
   expect(homeMonthDate("2026-13", today)).toBe(today);
+  expect(homeMonthDate("0000-01", today)).toBe(today);
+  expect(homeMonthDate("0099-12", today)).toBe(today);
   expect(homeMonthDate(null, today)).toBe(today);
 });

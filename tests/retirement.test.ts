@@ -28,6 +28,18 @@ describe("annuityVsLump", () => {
     expect(a.lumpNet).toBe(900_000);
     expect(a.lumpMonthly).toBeGreaterThan(900_000 / 240);
   });
+  it("clamps negative, over-limit and non-finite lump tax rates", () => {
+    const base = {
+      balance: 1_000_000,
+      factor: 200,
+      age: 67,
+      untilAge: 87,
+      returnPct: 0,
+    };
+    expect(annuityVsLump({ ...base, lumpTaxPct: -15 }).lumpNet).toBe(1_000_000);
+    expect(annuityVsLump({ ...base, lumpTaxPct: Number.NaN }).lumpNet).toBe(1_000_000);
+    expect(annuityVsLump({ ...base, lumpTaxPct: 150 }).lumpNet).toBe(0);
+  });
 });
 
 describe("severanceChoice", () => {
@@ -57,6 +69,21 @@ describe("severanceChoice", () => {
     });
     expect(r.exempt).toBe(24_000);
     expect(r.keep).toBeGreaterThan(r.withdrawInvested);
+  });
+  it("charges no capital-gains tax credit when the taxable account loses money", () => {
+    const r = severanceChoice({
+      amount: 100_000,
+      serviceYears: 10,
+      salary: 20_000,
+      yearsToRetire: 1,
+      returnPct: -10,
+      taxPct: 35,
+      exemptPerYear: 13_750,
+    });
+    expect(r.net).toBe(100_000);
+    expect(r.keep).toBeCloseTo(90_000);
+    expect(r.withdrawInvested).toBeCloseTo(90_000);
+    expect(r.lost).toBeCloseTo(0);
   });
 });
 
@@ -125,5 +152,19 @@ describe("FI bridge", () => {
     expect(coastCheck(100_000, 0.05, 10, 400_000).canStop).toBe(false);
     const t = yearsBySavingsRate(10_000, 0, 0.05, 0.04);
     expect(t[5].years!).toBeLessThan(t[0].years!);
+  });
+  it("clamps extreme negative returns in bridge and coast calculations", () => {
+    const bridge = fiBridge({
+      fiAge: 52,
+      pensionAge: 67,
+      monthlySpend: 10_000,
+      monthlyPension: 6_000,
+      withdrawalRate: 0.04,
+      realReturn: -1.5,
+    });
+    expect(Number.isFinite(bridge.total)).toBe(true);
+    const coast = coastCheck(100_000, -1.5, 0.5, 400_000);
+    expect(Number.isFinite(coast.atTarget)).toBe(true);
+    expect(coast.canStop).toBe(false);
   });
 });

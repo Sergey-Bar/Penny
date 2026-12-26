@@ -159,6 +159,12 @@ describe("evidence contract", () => {
     expect(validateInsightEvidence(draft)).toContainEqual(
       expect.objectContaining({ code: "bad_as_of", evidenceIndex: 0 }),
     );
+    for (const impossible of ["2026-13", "2026-00", "2026-02-30", "2026-04-31"]) {
+      draft.evidence[0].asOf = impossible;
+      expect(validateInsightEvidence(draft)).toContainEqual(
+        expect.objectContaining({ code: "bad_as_of", evidenceIndex: 0 }),
+      );
+    }
   });
 
   it("rejects a draft-level confidence outside the 0..1 contract", () => {
@@ -204,6 +210,12 @@ describe("evidence contract", () => {
     expect(validateInsightEvidence(draft)).toContainEqual(
       expect.objectContaining({ code: "bad_href" }),
     );
+    for (const external of ["//evil.example", "/\\evil.example"]) {
+      draft.evidence[0].href = external;
+      expect(validateInsightEvidence(draft)).toContainEqual(
+        expect.objectContaining({ code: "bad_href" }),
+      );
+    }
   });
 
   it("keeps an invalid draft out of the feed", () => {

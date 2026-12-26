@@ -34,6 +34,9 @@ import {
   type SqlClient,
 } from "@penny/db";
 import { getTaxPack } from "@/lib/tax-pack";
+import { isISODate } from "@penny/core/dates";
+import { parsePolicyInput } from "@/server/lib/insurance-input";
+import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { ApiError } from "@/server/lib/api-error";
 import { dataDir } from "@/server/lib/data-dir";
 import { computeDedupHash } from "@/server/lib/dedup";
@@ -501,25 +504,15 @@ async function applyInsurance(
   const proposal = { ...extraction.insurancePolicy, ...edits.insurancePolicy };
   if (!proposal.name || proposal.monthlyPremium == null)
     throw new ApiError("a policy needs a name and a premium", 422, "badPolicy");
-  const policyId = await upsertInsurancePolicy(client, String(workspaceId), {
-    name: proposal.name,
+  const clean = parsePolicyInput({
+    ...proposal,
     kind: proposal.kind ?? "other",
-    provider: proposal.provider ?? null,
-    monthlyPremium: Math.max(0, proposal.monthlyPremium),
-    renewalMonth: proposal.renewalMonth ?? null,
-    insured: proposal.insured ?? null,
-    policyNumber: proposal.policyNumber ?? null,
     paymentAccount: null,
     matchPattern: null,
-    startDate: proposal.startDate ?? null,
-    endDate: proposal.endDate ?? null,
-    coverage: proposal.coverage ?? null,
-    deductible: proposal.deductible ?? null,
-    agentName: proposal.agentName ?? null,
-    agentPhone: proposal.agentPhone ?? null,
-    notes: proposal.notes ?? null,
     archived: false,
   });
+  if (typeof clean === "string") throw new ApiError(clean, 422, "badPolicy");
+  const policyId = await upsertInsurancePolicy(client, String(workspaceId), clean);
   if (policyId == null) throw new ApiError("could not save the policy", 500, "policyFailed");
   let documentId: number | null = null;
   const file = readInboxFile(workspaceId, detail);
@@ -547,12 +540,17 @@ async function applyReceipt(
   edits: ApproveEdits,
 ): Promise<Record<string, unknown>> {
   const receipt = { ...extraction.receipt, ...edits.receipt };
-  if (!receipt.merchant || !receipt.date || receipt.amount == null || receipt.amount <= 0)
+  const merchant =
+    typeof receipt.merchant === "string" ? receipt.merchant.trim().slice(0, 120) : "";
+  const date = isISODate(receipt.date) ? receipt.date : null;
+  const amount = finiteNumber(receipt.amount);
+  if (!merchant || !date || amount == null || amount <= 0)
     throw new ApiError("a receipt needs a merchant, date and amount", 422, "badReceipt");
-  let transactionId = receipt.transactionId ?? null;
-  if (transactionId != null) {
-    const exists = await transactionExists(client, String(workspaceId), transactionId);
-    if (!exists) transactionId = null;
+  let transactionId: number | null = null;
+  if (receipt.transactionId != null) {
+    const requested = safePositiveInt(receipt.transactionId);
+    if (requested == null) throw new ApiError("invalid receipt transaction", 422, "badReceipt");
+    if (await transactionExists(client, String(workspaceId), requested)) transactionId = requested;
   }
   let created = false;
   if (transactionId == null) {
@@ -561,9 +559,9 @@ async function applyReceipt(
       String(workspaceId),
       {
         kind: "expense",
-        amount: receipt.amount,
-        date: receipt.date,
-        description: receipt.merchant,
+        amount,
+        date,
+        description: merchant,
         account: "cash",
       },
       [],

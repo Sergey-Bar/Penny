@@ -8,6 +8,7 @@ import {
   type UpdateCategoryInput,
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
+import { positiveIdString } from "@/server/lib/api-input";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { isNamedDomainError, type NamedDomainError } from "@/server/v3/http/errors";
 
@@ -30,8 +31,8 @@ export const PATCH = defineRoute({
   route: "v3/categories/[id]",
   method: "PATCH",
   handler: async ({ client, workspace, params, body }) => {
-    const id = Number(params.id);
-    if (!Number.isInteger(id)) return bad("invalid id");
+    const id = positiveIdString(params.id);
+    if (id == null) return bad("invalid id");
     const raw = body as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return bad("invalid body");
     const input: UpdateCategoryInput = {};
@@ -72,9 +73,11 @@ export const PATCH = defineRoute({
     if (raw.parentId !== undefined) {
       if (
         raw.parentId !== null &&
-        (typeof raw.parentId !== "number" || !Number.isInteger(raw.parentId))
+        (typeof raw.parentId !== "number" ||
+          !Number.isSafeInteger(raw.parentId) ||
+          raw.parentId <= 0)
       )
-        return bad("parentId must be a number or null");
+        return bad("parentId must be a positive number or null");
       input.parentId = raw.parentId as number | null;
     }
     try {
@@ -90,8 +93,8 @@ export const DELETE = defineRoute({
   route: "v3/categories/[id]",
   method: "DELETE",
   handler: async ({ client, workspace, params }) => {
-    const id = Number(params.id);
-    if (!Number.isInteger(id)) return bad("invalid id");
+    const id = positiveIdString(params.id);
+    if (id == null) return bad("invalid id");
     try {
       const result = await deleteCategory(client, workspace.workspaceId, id);
       if (result.ok)

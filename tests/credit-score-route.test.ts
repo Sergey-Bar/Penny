@@ -36,6 +36,8 @@ describe("credit scores API", () => {
     const one = await import("@/app/api/credit-scores/[id]/route");
     expect((await all.POST(req("POST", { date: "2026-11-01", score: 1001 }))).status).toBe(400);
     expect((await all.POST(req("POST", { date: "nope", score: 700 }))).status).toBe(400);
+    for (const score of ["0x10", "1e2", "700.0", " 0x10 "])
+      expect((await all.POST(req("POST", { date: "2026-11-01", score }))).status).toBe(400);
     const saved = await (
       await all.POST(req("POST", { date: "2026-11-01", score: 742, bureau: "BDI" }))
     ).json();

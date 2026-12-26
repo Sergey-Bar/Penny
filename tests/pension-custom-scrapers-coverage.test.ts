@@ -760,11 +760,11 @@ describe("custom pension scrapers coverage", () => {
 
     const boxesEnv = altshulerEnv();
     boxesEnv.document.body.append(
-      input({ attrs: { maxlength: "1" } }, { rect: { width: 0 } }),
-      input({ attrs: { maxlength: "1" } }),
-      input({ attrs: { maxlength: "1" } }),
-      input({ attrs: { maxlength: "1" } }),
-      input({ attrs: { maxlength: "1" } }),
+      input({ maxlength: "1" }, { rect: { width: 0 } }),
+      input({ maxlength: "1" }),
+      input({ maxlength: "1" }),
+      input({ maxlength: "1" }),
+      input({ maxlength: "1" }),
     );
     const { outcome: digitOutcome } = await runFund(
       "altshuler",

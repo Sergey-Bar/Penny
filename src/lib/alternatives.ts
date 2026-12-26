@@ -1,3 +1,5 @@
+import { isISODate } from "@penny/core/dates";
+
 /**
  * Alternative assets: a taxonomy with a valuation method, liquidity, currency and the data the
  * screen asks for. Crypto and metals already exist as currencies; this module covers the rest of
@@ -161,6 +163,8 @@ export function alternativeShare(
   };
 }
 
+const DATE_FIELDS = new Set(["asOf", "purchaseDate", "lastRoundDate", "appraisalDate"]);
+
 /** The required fields for one alternative type, checked before it is saved. */
 export function validateAlternative(
   kind: string,
@@ -170,7 +174,13 @@ export function validateAlternative(
   if (!type) return { ok: false, missing: ["kind"] };
   const missing = type.fields.filter((field) => {
     const value = values[field];
-    return value == null || value === "" || (typeof value === "number" && !Number.isFinite(value));
+    if (DATE_FIELDS.has(field)) return !isISODate(value);
+    return (
+      value == null ||
+      value === "" ||
+      typeof value === "boolean" ||
+      (typeof value === "number" && !Number.isFinite(value))
+    );
   });
   return missing.length === 0 ? { ok: true, missing: [] } : { ok: false, missing };
 }
@@ -186,10 +196,14 @@ export function staleAlternatives(
       (holding) =>
         alternativeType(holding.kind) && alternativeType(holding.kind)?.autoPrice === false,
     )
-    .map((holding) => ({
-      ...holding,
-      daysOld: holding.asOf ? dayDiff(holding.asOf, today) : null,
-    }))
+    .map((holding) => {
+      const asOf = isISODate(holding.asOf) ? holding.asOf : null;
+      return {
+        ...holding,
+        asOf,
+        daysOld: asOf ? dayDiff(asOf, today) : null,
+      };
+    })
     .filter((holding) => holding.daysOld == null || holding.daysOld >= days)
     .sort((a, b) => (b.daysOld ?? Infinity) - (a.daysOld ?? Infinity));
 }

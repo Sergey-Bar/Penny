@@ -1,11 +1,13 @@
 "use client";
 
+import { formatDate } from "@/lib/formatters";
 import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarClock, Download, Percent, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
+import { QueryState } from "@/components/ui/data-state";
 import { CardShell } from "@/components/home/card-shell";
 import { getBusinessProfile, getBusinessVat, saveBusinessProfile } from "@/lib/api";
 import { shekels } from "@/lib/money";
@@ -50,10 +52,14 @@ export function BusinessAutopilot() {
   const estimate = vatQuery.data?.estimate;
   const money = (n: number) => shekels(Math.round(n), locale);
 
-  if (profileQuery.isPending || !draft)
+  if (!draft)
     return (
       <CardShell label={t("profileTitle")} className="h-auto">
-        <LoadingRows label={t("loading")} />
+        {profileQuery.isError ? (
+          <QueryState error bare onRetry={() => void profileQuery.refetch()} />
+        ) : (
+          <LoadingRows label={t("loading")} />
+        )}
       </CardShell>
     );
 
@@ -178,13 +184,13 @@ export function BusinessAutopilot() {
                   {t("rate", { rate: Math.round(estimate.rate * 100) })} · {estimate.source.year}
                 </span>
                 {estimate.source.status === "stale" && (
-                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                  <span className="rounded-full bg-status-heads-up/10 px-2 py-0.5 font-medium text-status-heads-up">
                     {t("stale")}
                   </span>
                 )}
               </div>
               <p className="text-caption text-muted-foreground">
-                {t("checkedAt", { date: estimate.source.checkedAt })}
+                {t("checkedAt", { date: formatDate(estimate.source.checkedAt) })}
               </p>
               <p className="flex items-center justify-between gap-2">
                 <span>{t("outputVat")}</span>
@@ -203,7 +209,15 @@ export function BusinessAutopilot() {
                   {t("carryForward", { amount: money(estimate.carryForward) })}
                 </p>
               )}
-              <p className="text-caption text-muted-foreground">{estimate.note}</p>
+              <p className="text-caption text-muted-foreground">
+                {t(
+                  profileQuery.data?.profile.vatRegistered
+                    ? "vatNoteEstimate"
+                    : estimate.patur?.overCeiling
+                      ? "vatNoteOver"
+                      : "vatNotePatur",
+                )}
+              </p>
             </div>
           ) : (
             <LoadingRows label={t("loading")} />
@@ -225,7 +239,7 @@ export function BusinessAutopilot() {
                       {deadline.date} · {deadline.year} · {deadline.source}
                     </span>
                     {deadline.status === "stale" && (
-                      <span className="mt-1 inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
+                      <span className="mt-1 inline-block rounded-full bg-status-heads-up/10 px-2 py-0.5 text-caption font-medium text-status-heads-up">
                         {t("stale")}
                       </span>
                     )}

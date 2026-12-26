@@ -117,9 +117,23 @@ describe("bank scraper export preset (CSV and JSON)", () => {
       ["date", "chargedAmount"],
       ["2026-06-15", "-5"],
     ]);
+    const proto = jsonRecordsToRows(
+      JSON.parse('[{"__proto__":"x","date":"2026-06-15"}]') as unknown,
+    );
+    expect(proto).toEqual([
+      ["__proto__", "date"],
+      ["x", "2026-06-15"],
+    ]);
     expect(jsonRecordsToRows([])).toBeNull();
     expect(jsonRecordsToRows([1, 2, 3])).toBeNull();
     expect(jsonRecordsToRows("not json")).toBeNull();
+    const invalid = jsonRecordsToRows([
+      { date: "2026-06-15", installments: { number: true, total: null } },
+    ]);
+    expect(invalid).toEqual([
+      ["date", "installments"],
+      ["2026-06-15", '{"number":true,"total":null}'],
+    ]);
   });
 });
 

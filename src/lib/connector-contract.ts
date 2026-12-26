@@ -6,6 +6,8 @@
  * has no write capability: it can only report accounts and transactions.
  */
 
+import { isCalendarDate } from "./dates";
+
 export const CONNECTOR_CONTRACT_VERSION = 1;
 
 type ConnectorAuth = "none" | "api_key" | "oauth" | "file";
@@ -51,10 +53,17 @@ export interface ConnectorOutput {
 
 const ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 const CURRENCY = /^[A-Z0-9]{2,8}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ACCOUNTS = 200;
 const MAX_TRANSACTIONS = 50_000;
 const round2 = (value: number) => Math.round(value * 100) / 100;
+const numeric = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
 
 /** Validate a connector output; a bad row names the row and the field, never silently drops it. */
 export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {
@@ -78,9 +87,10 @@ export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {
     accountIds.add(externalId);
     const currency = typeof row.currency === "string" ? row.currency.toUpperCase() : "";
     if (!CURRENCY.test(currency)) return `account ${index + 1}: currency is invalid`;
-    if (row.balance != null && (!Number.isFinite(Number(row.balance)) || Number(row.balance) < 0))
+    const balance = row.balance == null ? null : numeric(row.balance);
+    if (row.balance != null && (balance == null || balance < 0))
       return `account ${index + 1}: balance must be zero or more`;
-    if (row.asOf != null && (typeof row.asOf !== "string" || !DATE.test(row.asOf)))
+    if (row.asOf != null && !isCalendarDate(row.asOf))
       return `account ${index + 1}: asOf must be YYYY-MM-DD`;
     const kind = row.kind;
     if (
@@ -99,7 +109,7 @@ export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {
           : externalId,
       kind,
       currency,
-      balance: row.balance == null ? null : round2(Number(row.balance)),
+      balance: balance == null ? null : round2(balance),
       asOf: (row.asOf as string | null) ?? null,
     });
   }
@@ -114,10 +124,9 @@ export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {
     seen.add(externalId);
     if (typeof row.accountExternalId !== "string" || !accountIds.has(row.accountExternalId))
       return `transaction ${index + 1}: unknown accountExternalId`;
-    if (typeof row.date !== "string" || !DATE.test(row.date) || Number.isNaN(Date.parse(row.date)))
-      return `transaction ${index + 1}: date must be YYYY-MM-DD`;
-    if (!Number.isFinite(Number(row.amount)) || Number(row.amount) === 0)
-      return `transaction ${index + 1}: amount must be non-zero`;
+    if (!isCalendarDate(row.date)) return `transaction ${index + 1}: date must be YYYY-MM-DD`;
+    const amount = numeric(row.amount);
+    if (amount == null || amount === 0) return `transaction ${index + 1}: amount must be non-zero`;
     const currency = typeof row.currency === "string" ? row.currency.toUpperCase() : "";
     if (!CURRENCY.test(currency)) return `transaction ${index + 1}: currency is invalid`;
     if (typeof row.description !== "string" || !row.description.trim())
@@ -126,14 +135,13 @@ export function parseConnectorOutput(raw: unknown): ConnectorOutput | string {
       externalId,
       accountExternalId: row.accountExternalId,
       date: row.date,
-      amount: round2(Number(row.amount)),
+      amount: round2(amount),
       currency,
       description: row.description.trim().slice(0, 200),
       pending: row.pending === true,
     });
   }
-  if (typeof body.asOf !== "string" || !DATE.test(body.asOf))
-    return "connector output: asOf must be YYYY-MM-DD";
+  if (!isCalendarDate(body.asOf)) return "connector output: asOf must be YYYY-MM-DD";
   return { connector: descriptor, accounts, transactions, asOf: body.asOf };
 }
 

@@ -1,3 +1,5 @@
+import { isCalendarDate } from "./dates";
+
 /** "import from any text": what the AI hands back, checked, and turned into a table the sheet import reads. */
 export interface ExtractedRow {
   /** YYYY-MM-DD */
@@ -34,13 +36,8 @@ export function parseExtractedRows(raw: string): ExtractedRow[] {
     if (!r || typeof r !== "object") continue;
     const { date, description, amount, kind } = r as Record<string, unknown>;
     const n =
-      typeof amount === "number" ? amount : Number(String(amount ?? "").replace(/[,₪\s]/g, ""));
-    if (
-      typeof date !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      Number.isNaN(Date.parse(date))
-    )
-      continue;
+      typeof amount === "number" ? amount : Number(String(amount ?? "").replace(/[,₪$€£¥\s]/g, ""));
+    if (!isCalendarDate(date)) continue;
     if (typeof description !== "string" || !description.trim() || !Number.isFinite(n) || n === 0)
       continue;
     const k =

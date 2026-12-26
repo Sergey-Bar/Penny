@@ -46,6 +46,57 @@ describe("child support", () => {
     });
   });
 
+  it("counts zero months when the through date is before the start date in the same month", () => {
+    const schedule = supportSchedule({
+      baseMonthly: 1_000,
+      annualIndexPct: 10,
+      startDate: "2026-01-20",
+      throughDate: "2026-01-10",
+      payments: [],
+    });
+    expect(schedule).toMatchObject({ months: 0, expected: 0, paid: 0, arrears: 0 });
+  });
+
+  it("keeps schedule arithmetic finite for non-finite amounts", () => {
+    const schedule = supportSchedule({
+      baseMonthly: Number.NaN,
+      annualIndexPct: Number.NaN,
+      startDate: "2026-01-01",
+      throughDate: "2026-02-28",
+      payments: [{ paidAt: "2026-01-05", amount: Number.NaN }],
+    });
+    expect(schedule).toEqual({ months: 2, currentMonthly: 0, expected: 0, paid: 0, arrears: 0 });
+  });
+
+  it("indexes after full years from the start month, not at the calendar year change", () => {
+    const schedule = supportSchedule({
+      baseMonthly: 1000,
+      annualIndexPct: 10,
+      startDate: "2025-07-01",
+      throughDate: "2026-06-30",
+      payments: [],
+    });
+    expect(schedule).toEqual({
+      months: 12,
+      currentMonthly: 1000,
+      expected: 12000,
+      paid: 0,
+      arrears: 12000,
+    });
+    const afterYear = supportSchedule({
+      baseMonthly: 1000,
+      annualIndexPct: 10,
+      startDate: "2025-07-01",
+      throughDate: "2026-07-31",
+      payments: [],
+    });
+    expect(afterYear).toMatchObject({
+      months: 13,
+      currentMonthly: 1100,
+      expected: 13100,
+    });
+  });
+
   it("stores an arrangement and its payments, and computes the schedule", async () => {
     const arrangement = (await support.createChildSupport(ws, {
       payer: "Dana",
@@ -85,6 +136,34 @@ describe("child support", () => {
     }))!;
     expect(
       await support.addChildSupportPayment(ws, arrangement.id, { paidAt: "xx", amount: 10 }),
+    ).toBe(false);
+    expect(
+      await support.addChildSupportPayment(ws, arrangement.id, {
+        paidAt: "2026-02-30",
+        amount: 10,
+      }),
+    ).toBe(false);
+    expect(
+      await support.createChildSupport(ws, {
+        payer: "Dana",
+        recipient: "Noa",
+        startDate: "2026-02-30",
+        baseMonthly: 1000,
+      }),
+    ).toBeNull();
+    expect(
+      await support.createChildSupport(ws, {
+        payer: "Dana",
+        recipient: "Noa",
+        startDate: "2026-01-01",
+        baseMonthly: true as unknown as number,
+      }),
+    ).toBeNull();
+    expect(
+      await support.addChildSupportPayment(ws, arrangement.id, {
+        paidAt: "2026-01-01",
+        amount: true as unknown as number,
+      }),
     ).toBe(false);
     expect(
       await support.addChildSupportPayment(ws, 99999, { paidAt: "2026-01-01", amount: 10 }),

@@ -37,13 +37,26 @@ describe("child plan and teen mode", () => {
     expect(plan.age).toBe(2);
     expect(plan.stage).toBe("baby");
     expect(plan.monthlyTotal).toBe(116);
-    expect(plan.stateAccountAt18).toBe(58 * 12 * 16);
+    expect(plan.stateAccountAt18).toBe(116 * 12 * 16);
+    expect(plan.stateAccountAt21).toBe(116 * 12 * 19);
     expect(plan.allowanceCoversPct).toBe(13.33);
     expect(plan.teenMode).toBeNull();
+    const broken = childPlan({
+      memberId: "c2",
+      name: "Bad",
+      birthYear: Number.NaN,
+      monthlyAllowance: 0,
+      monthlyBudget: 100,
+      parentMatch: false,
+    });
+    expect(broken).toMatchObject({ age: 0, stage: "baby" });
+    expect(broken.stateAccountAt18).toBeGreaterThan(0);
+    expect(Number.isFinite(broken.stateAccountAt21)).toBe(true);
   });
 
   it("turns on teen mode only for 13-17 and keeps family totals private", () => {
     expect(teenMode(12, 500)).toBeNull();
+    expect(teenMode(Number.NaN, 500)).toBeNull();
     const mode = teenMode(15, 600)!;
     expect(mode).toMatchObject({
       age: 15,
@@ -64,7 +77,22 @@ describe("service, career and couple", () => {
       amount: 3_200,
     });
     expect(serviceGrantStatus(grant, "2027-06-01")).toMatchObject({ eligible: false });
+    expect(serviceGrantStatus(grant, "2027-03-01")).toMatchObject({ eligible: true });
+    expect(serviceGrantStatus(grant, "2027-03-02")).toMatchObject({ eligible: false });
+    expect(serviceGrantStatus(grant, "2026-02-28")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus({ ...grant, claimed: true }, "2026-12-08").eligible).toBe(false);
+    expect(
+      serviceGrantStatus(
+        { ...grant, serviceMonths: Number.NaN, monthlyGrant: Number.NaN },
+        "2026-12-08",
+      ).amount,
+    ).toBe(0);
+  });
+
+  it("uses the calendar day, not the whole month, for the 12-month deadline", () => {
+    const grant = { releaseDate: "2026-01-15", serviceMonths: 12, monthlyGrant: 100 };
+    expect(serviceGrantStatus(grant, "2027-01-15").eligible).toBe(true);
+    expect(serviceGrantStatus(grant, "2027-01-20").eligible).toBe(false);
   });
 
   it("prices a wedding and a birth leave, with checklists", () => {
@@ -158,15 +186,35 @@ describe("alternative assets", () => {
       }),
     ).toEqual({ ok: true, missing: [] });
     expect(
+      validateAlternative("real_estate", {
+        address: "Herzl 1",
+        purchasePrice: 1,
+        purchaseDate: "2020-02-30",
+        rentMonthly: 1,
+        mortgageBalance: 0,
+      }),
+    ).toMatchObject({ ok: false, missing: ["purchaseDate"] });
+    expect(
+      validateAlternative("private_equity", {
+        fund: "Fund",
+        commitment: 1,
+        paidIn: 1,
+        nav: 1,
+        asOf: "not-a-date",
+        lockup: "3y",
+      }),
+    ).toMatchObject({ ok: false, missing: ["asOf"] });
+    expect(
       staleAlternatives(
         [
           { name: "Flat", kind: "real_estate", asOf: "2026-01-01" },
           { name: "REIT", kind: "reit", asOf: "2026-12-01" },
           { name: "Fund", kind: "private_equity", asOf: null },
+          { name: "Broken", kind: "private_equity", asOf: "not-a-date" },
         ],
         "2026-12-08",
       ).map((row) => row.name),
-    ).toEqual(["Fund", "Flat"]);
+    ).toEqual(["Fund", "Broken", "Flat"]);
   });
 });
 

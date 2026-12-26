@@ -16,16 +16,25 @@ import { authenticateLocally, canAuthenticateLocally } from "./security/app-lock
 import { base64urlDecode } from "./security/encoding";
 import {
   clearAccessTokenInMemory,
+  createNonce,
   generateDeviceKeyPair,
   getAccessTokenInMemory,
   setAccessTokenInMemory,
 } from "./security/keys";
 import {
   clearStoredPairing,
+  getOrCreateCacheKey,
   loadStoredPairing,
   saveStoredPairing,
   updateStoredRefreshToken,
 } from "./security/secure-store";
+import {
+  clearCachedSnapshot,
+  closeEncryptedCache,
+  openEncryptedCache,
+  readCachedSnapshot,
+  writeCachedSnapshot,
+} from "./security/sqlcipher";
 import {
   INITIAL_SNAPSHOT_STATE,
   shouldPoll,
@@ -72,13 +81,7 @@ export function useSession(): SessionContextValue {
 
 const CLOCK = {
   now: () => Date.now(),
-  nonce: () => {
-    const bytes = new Uint8Array(18);
-    for (let index = 0; index < bytes.length; index += 1) {
-      bytes[index] = Math.floor(Math.random() * 256);
-    }
-    return base64urlEncodeBytes(bytes);
-  },
+  nonce: () => createNonce(),
 };
 
 function base64urlEncodeBytes(bytes: Uint8Array): string {
@@ -144,6 +147,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             refreshToken: stored.refreshToken,
           };
           setPaired(true);
+          const cacheKey = await getOrCreateCacheKey();
+          const db = openEncryptedCache(cacheKey);
+          void db;
+          const cached = readCachedSnapshot();
+          if (cached) {
+            setSnapshotState((state) =>
+              snapshotReducer(state, {
+                type: "success",
+                at: cached.savedAt,
+                snapshot: cached.snapshot,
+                etag: cached.etag,
+              }),
+            );
+          }
           const canLock = await canAuthenticateLocally();
           if (canLock) setLocked(true);
         }
@@ -239,6 +256,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             etag: result.etag,
           }),
         );
+        const cacheKey = await getOrCreateCacheKey();
+        openEncryptedCache(cacheKey);
+        writeCachedSnapshot(result.snapshot, result.etag, now);
       }
       setRevokeNotice(false);
     } catch (error) {
@@ -249,6 +269,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           activeRef.current = null;
           setPaired(false);
           clearAccessTokenInMemory();
+          clearCachedSnapshot();
+          closeEncryptedCache();
           setRevokeNotice(true);
           setSnapshotState(INITIAL_SNAPSHOT_STATE);
           return;
@@ -405,6 +427,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     await clearStoredPairing();
     activeRef.current = null;
     clearSensitive();
+    clearCachedSnapshot();
+    closeEncryptedCache();
     setPaired(false);
     setLocked(false);
     setRevokeNotice(false);

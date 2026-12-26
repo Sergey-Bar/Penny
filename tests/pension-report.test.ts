@@ -150,6 +150,20 @@ describe("pension report parsing", () => {
         }),
       ),
     ).toContain("feeBalance");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.products[0].balance = true as unknown as number;
+        }),
+      ),
+    ).toContain("balance");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.products[0].feeDeposit = " " as unknown as number;
+        }),
+      ),
+    ).toContain("feeDeposit");
     expect(parsePensionReport([])).toContain("JSON object");
   });
 

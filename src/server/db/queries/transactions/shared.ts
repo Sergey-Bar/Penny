@@ -15,7 +15,7 @@ import {
   type ResolvedAccount,
 } from "../accounts";
 
-export type TransactionKindFilter = "expense" | "income" | "all";
+export type TransactionKindFilter = "expense" | "income" | "transfer" | "all";
 
 /** A viewer's private accounts are removed from every aggregate, not just the row list. */
 export function excludeAccounts(

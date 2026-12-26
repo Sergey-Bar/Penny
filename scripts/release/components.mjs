@@ -1,6 +1,6 @@
 // Component packaging for the thin installer (ADR 0010): stage the four components, archive each
 // with the platform extension and write the signed update manifest.
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -133,29 +133,22 @@ export function archiveComponent({ sourceDir, archiveFile, platform }) {
   fs.mkdirSync(path.dirname(archiveFile), { recursive: true });
   fs.rmSync(archiveFile, { force: true });
   const ext = archiveForPlatform(platform);
-  if (ext === "zip") {
-    const result = spawnSync("tar", ["-a", "-cf", archiveFile, "-C", sourceDir, "."], {
-      encoding: "utf8",
-    });
-    if (result.status !== 0) {
-      throw new Error(`zip failed for ${archiveFile}: ${result.stderr || result.stdout}`);
-    }
-    return archiveFile;
-  }
+  if (ext !== "tar.zst") throw new Error(`unsupported archive format: ${ext}`);
   try {
     execFileSync("tar", ["--zstd", "-cf", archiveFile, "-C", sourceDir, "."], {
       stdio: "pipe",
     });
   } catch (first) {
+    const tempTar = `${archiveFile}.tmp.tar`;
     try {
-      const result = spawnSync(
-        "sh",
-        ["-c", 'tar -cf - -C "$1" . | zstd -q -o "$2"', "sh", sourceDir, archiveFile],
-        { encoding: "utf8" },
-      );
-      if (result.status !== 0) throw new Error(result.stderr || String(first));
+      execFileSync("tar", ["-cf", tempTar, "-C", sourceDir, "."], { stdio: "pipe" });
+      execFileSync("zstd", ["-q", "-f", tempTar, "-o", archiveFile], { stdio: "pipe" });
     } catch (second) {
-      throw new Error(`tar.zst failed for ${archiveFile}: ${String(second)}`);
+      throw new Error(
+        `tar.zst failed for ${archiveFile}: ${second instanceof Error ? second.message : String(first)}`,
+      );
+    } finally {
+      fs.rmSync(tempTar, { force: true });
     }
   }
   return archiveFile;

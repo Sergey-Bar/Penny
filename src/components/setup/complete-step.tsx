@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
@@ -33,12 +34,12 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
 
   const householdValue =
     members > 0
-      ? t("completeHouseholdValue", {
-          count: members,
-          status: household?.relationshipStatus
-            ? t(`relationship_${household.relationshipStatus}`)
-            : t("completeNotSet"),
-        })
+      ? household?.relationshipStatus
+        ? t("completeHouseholdValue", {
+            count: members,
+            status: t(`relationship_${household.relationshipStatus}`),
+          })
+        : t("completeMembers", { count: members })
       : t("completeNotSet");
 
   const rows = [
@@ -77,18 +78,17 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.05 }}
-        className="mx-auto flex size-24 items-center justify-center rounded-full bg-primary/15 ring-1 ring-primary/20 ring-inset"
+        className="mx-auto flex size-24 items-center justify-center rounded-full bg-selection"
       >
-        <ShieldCheck className="size-10 text-primary" aria-hidden />
+        <ShieldCheck className="size-10 text-accent-c" aria-hidden />
       </motion.div>
 
       <div>
-        <div className="text-xs font-semibold text-muted-foreground">{t("completeStep")}</div>
         <motion.h1
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.12 }}
-          className="mt-2 text-4xl leading-tight font-semibold tracking-tight"
+          className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
         >
           {t("completeTitle")}
         </motion.h1>
@@ -96,7 +96,7 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.18 }}
-          className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground"
+          className="mx-auto mt-2 max-w-md text-pretty text-muted-foreground"
         >
           {t("completeDescription")}
         </motion.p>
@@ -106,11 +106,8 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.24 }}
-        className="overflow-hidden rounded-2xl border border-border bg-card text-start"
+        className="overflow-hidden rounded-3xl bg-card text-start"
       >
-        <div className="border-b border-border px-5 py-3 text-xs font-semibold text-muted-foreground">
-          {t("completeSummary")}
-        </div>
         {rows.map((row) => (
           <div
             key={row.id}
@@ -119,14 +116,25 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
             <span
               aria-hidden
               className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${
-                row.done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                row.done ? "bg-selection text-accent-c" : "bg-muted text-muted-foreground"
               }`}
             >
               {row.done ? <Check className="size-3.5" /> : <span className="text-xs">–</span>}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">{row.label}</span>
-              <span className="mt-0.5 block text-footnote text-muted-foreground">{row.value}</span>
+              {row.id === "protection" && !row.done && !lock.isPending && !backup.isPending ? (
+                <Link
+                  href="/settings/privacy"
+                  className="mt-0.5 inline-block text-footnote font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {t("completeProtect")}
+                </Link>
+              ) : (
+                <span className="mt-0.5 block text-footnote text-muted-foreground">
+                  {row.value}
+                </span>
+              )}
             </span>
           </div>
         ))}

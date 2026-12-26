@@ -70,6 +70,7 @@ vi.mock("@/server/pip/repository", () => ({
 }));
 
 import { availableToolNames, runTool } from "@/server/pip/tools";
+import { expectTranslated } from "./locale-text";
 
 const AS_OF = "2026-11-27T00:00:00.000Z";
 const context = (locale: PipLocale) => ({
@@ -242,30 +243,30 @@ describe("Pip read tools", () => {
 describe("spending.summary", () => {
   it("uses the current budget period and both locale summaries", async () => {
     const english = await call("spending.summary", "en");
-    expect(english.summary).toBe("In 2026-11, spending was ₪100 and income was ₪250");
+    expect(english.summary).toBe("Spending was ₪100 and income was ₪250 between Nov 1 and Nov 27");
     const hebrew = await call("spending.summary", "he");
-    expect(hebrew.summary).toBe("בתקופה 2026-11 יצאו ₪100 ונכנסו ₪250");
+    expect(hebrew.summary).toBe("בין 1 ל-27 בנובמבר יצאו ₪100 ונכנסו ₪250");
   });
 
   it("drops the period name for a category scope in both locales", async () => {
     const english = await call("spending.summary", "en", { category: "Food" });
-    expect(english.summary).toBe("On Food in 2026-11, spending was ₪100");
+    expect(english.summary).toBe("Spending on Food was ₪100 between Nov 1 and Nov 27");
     const hebrew = await call("spending.summary", "he", { category: "Food" });
-    expect(hebrew.summary).toBe("על Food בתקופה 2026-11 יצאו ₪100");
+    expect(hebrew.summary).toBe("על Food בין 1 ל-27 בנובמבר יצאו ₪100");
     expect(english.data).toMatchObject({ scope: "Food", previous: null });
   });
 
   it("derives the period from a day count and compares to the previous period", async () => {
     const days = await call("spending.summary", "en", { days: 10 });
     // The last 10 days up to today, never a window that ends in the future.
-    expect(days.summary).toContain("2026-11-18..2026-11-27");
+    expect(days.summary).toContain("between Nov 18 and Nov 27");
 
     const explicit = await call("spending.summary", "en", {
       from: "2026-10-01",
       to: "2026-10-31",
       compareToPrevious: true,
     });
-    expect(explicit.summary).toContain("2026-10-01..2026-10-31");
+    expect(explicit.summary).toContain("between Oct 1 and Oct 31");
     expect(explicit.data).toMatchObject({ previous: { asOf: AS_OF } });
     expect(mocks.spendingFact).toHaveBeenCalledTimes(3);
   });
@@ -280,10 +281,10 @@ describe("cash and forecast tools", () => {
 
   it("explains available cash in both locales", async () => {
     expect((await call("cash.toPayday", "en")).summary).toBe(
-      "₪400 available until 2026-11-28, 3 days away",
+      "₪400 available until November 28, 3 days away",
     );
     expect((await call("cash.toPayday", "he")).summary).toBe(
-      "₪400 פנויים עד 2026-11-28, עוד 3 ימים",
+      "₪400 פנויים עד 28 בנובמבר, עוד 3 ימים",
     );
   });
 
@@ -294,8 +295,8 @@ describe("cash and forecast tools", () => {
   });
 
   it("explains the low point in both locales", async () => {
-    expect((await call("forecast.balance", "en")).summary).toBe("Low point ₪100 on 2026-11-20");
-    expect((await call("forecast.balance", "he")).summary).toBe("הנקודה הנמוכה ₪100 ב-2026-11-20");
+    expect((await call("forecast.balance", "en")).summary).toBe("Low point ₪100 on November 20");
+    expect((await call("forecast.balance", "he")).summary).toBe("הנקודה הנמוכה ₪100 ב-20 בנובמבר");
   });
 });
 
@@ -387,6 +388,38 @@ describe("tool validation", () => {
     mocks.state.accountsMissingAsOf = true;
     await expect(call("accounts.list", "en")).rejects.toMatchObject({
       code: "bad_tool_output",
+    });
+  });
+});
+
+describe("tool summaries in French and Russian", () => {
+  const inputs: [string, unknown][] = [
+    ...simpleTools.map((name): [string, unknown] => [name, {}]),
+    ["spending.summary", {}],
+    ["spending.summary", { category: "Food" }],
+    ["cash.toPayday", {}],
+    ["forecast.balance", {}],
+    ["knowledge.search", { query: "emergency fund" }],
+    ["calculator.run", { name: "emergency_fund", monthlyExpenses: 10_000 }],
+    ["memory.read", {}],
+    ["memory.write", { kind: "preference", key: "currency", value: "ILS" }],
+    ["memory.delete", { id: 3 }],
+  ];
+  describe.each(["fr", "ru"] as const)("%s", (locale) => {
+    it.each(inputs)("%s %j", async (name, input) => {
+      const english = await call(name, "en", input);
+      expectTranslated((await call(name, locale, input)).summary, english.summary, locale);
+    });
+
+    it("explains missing cash and a missing forecast", async () => {
+      mocks.state.cashMissing = true;
+      mocks.state.forecastMissing = true;
+      for (const name of ["cash.toPayday", "forecast.balance"])
+        expectTranslated(
+          (await call(name, locale)).summary,
+          (await call(name, "en")).summary,
+          locale,
+        );
     });
   });
 });

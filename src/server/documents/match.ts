@@ -3,6 +3,7 @@ import "server-only";
 import { findReceiptCandidates } from "@penny/db";
 import { utcDay } from "@/lib/dates";
 import { requireV3Database } from "@/server/v3/db";
+import { isISODate } from "@penny/core/dates";
 
 export interface ReceiptCandidate {
   transactionId: number;
@@ -42,8 +43,16 @@ export async function matchReceipt(
   workspaceId: number,
   receipt: { merchant: string; date: string; amount: number },
 ): Promise<ReceiptCandidate | null> {
+  if (
+    !isISODate(receipt.date) ||
+    typeof receipt.amount !== "number" ||
+    !Number.isFinite(receipt.amount) ||
+    receipt.amount <= 0 ||
+    typeof receipt.merchant !== "string"
+  )
+    return null;
   const target = dayValue(receipt.date);
-  if (!Number.isFinite(target) || receipt.amount <= 0) return null;
+  if (!Number.isFinite(target)) return null;
   const rows = await findReceiptCandidates(requireV3Database(), String(workspaceId), {
     minAmount: receipt.amount * 0.98,
     maxAmount: receipt.amount * 1.02,

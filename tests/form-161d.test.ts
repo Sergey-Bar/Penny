@@ -65,6 +65,18 @@ describe("Form 161d exemption estimate", () => {
     expect(without.monthlyExemption).toBeGreaterThan(withSeverance.monthlyExemption);
   });
 
+  it("caps the monthly exemption at the 57.5% rate on the actual pension", () => {
+    const result = estimate161d({
+      monthlyPension: 1_000,
+      serviceYears: 20,
+      pastExemptSeverance: 0,
+      pastExemptConversion: 0,
+    });
+    expect(result.monthlyExemption).toBe(575);
+    expect(result.monthlyTaxable).toBe(425);
+    expect(result.effectiveRate).toBeCloseTo(0.575, 5);
+  });
+
   it("reduces the basket one for one for an earlier exempt conversion", () => {
     const result = estimate161d({
       monthlyPension: 8_000,

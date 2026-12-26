@@ -51,10 +51,10 @@ export default function ReserveDutyPage() {
     <AppShell>
       <PageHeader title={t("title")} meta={t("hint")} />
       <div className="mx-auto w-full max-w-5xl space-y-5 px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <section className="rounded-3xl bg-card p-4">
+        <section className="rounded-3xl bg-card p-5 sm:p-6">
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map(([key, step]) => (
-              <div key={key}>
+              <div key={key} className="space-y-1.5">
                 <Label htmlFor={`reserve-${key}`}>{t(key)}</Label>
                 <Input
                   id={`reserve-${key}`}
@@ -69,7 +69,7 @@ export default function ReserveDutyPage() {
             ))}
           </div>
         </section>
-        <section className="rounded-3xl bg-card p-4">
+        <section className="rounded-3xl bg-card p-5 sm:p-6">
           <h2 className="font-semibold text-strong">{t("result")}</h2>
           <dl className="mt-3 divide-y divide-border/60 text-sm tabular-nums">
             {[

@@ -75,6 +75,15 @@ describe("carCost", () => {
     expect(c.monthlyLoanPayment).toBe(3_000);
     expect(c.total).toBeGreaterThan(c.lease);
   });
+
+  it("does not divide by zero or subtract payments for a negative lease term", () => {
+    const c = carCost(
+      car("gas", { mode: "lease", leaseMonthly: 3_000, leaseDown: 1_000, leaseYears: -2 }),
+      { ...SHARED_DEFAULTS, years: 0 },
+    );
+    expect(c.lease).toBe(1_000);
+    expect(c.perMonth).toBe(0);
+  });
 });
 
 describe("monthlyPayment", () => {

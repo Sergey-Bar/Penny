@@ -45,8 +45,19 @@ describe("relevantStages", () => {
     );
     expect(ids).toEqual(["divorce", "freelance", "home"]);
   });
+  it("compares event dates by calendar day and clamps the 24-month cutoff", () => {
+    const at = new Date(2026, 10, 6, 15, 30);
+    const events = (date: string): Household =>
+      h({ events: [{ id: "1", type: "homePurchase", date }] });
+    expect(relevantStages(events("2024-11-06"), at)).toContain("home");
+    expect(relevantStages(events("2024-11-05"), at)).not.toContain("home");
+    const leapDay = new Date(2028, 1, 29, 12);
+    expect(relevantStages(events("2026-02-28"), leapDay)).toContain("home");
+    expect(relevantStages(events("2026-02-27"), leapDay)).not.toContain("home");
+    expect(relevantStages(events("2026-02-30"), at)).toEqual([]);
+  });
   it("every stage has 4–8 items and https links", () => {
-    expect(LIFE_STAGES).toHaveLength(18);
+    expect(LIFE_STAGES).toHaveLength(19);
     for (const s of LIFE_STAGES) {
       expect(s.items.length).toBeGreaterThanOrEqual(4);
       expect(s.items.length).toBeLessThanOrEqual(8);

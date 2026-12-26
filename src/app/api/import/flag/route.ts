@@ -1,4 +1,4 @@
-import { handle } from "@/server/lib/api-error";
+import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { importV2Enabled, setImportV2 } from "@/server/lib/import/flag";
@@ -14,7 +14,8 @@ export const GET = handle("import/flag", async (request: Request) => {
 export const PUT = handle("import/flag", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   requireImportEditor(request, workspaceId);
-  const body = await readBody<{ enabled?: boolean }>(request);
-  await setImportV2(workspaceId, body.enabled === true);
-  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });
-});
+  const body = await readBody<{ enabled?: unknown }>(request);
+  if (typeof body.enabled !== "boolean")
+    throw new ApiError("enabled must be a boolean", 400, "bad_json");
+  await setImportV2(workspaceId, body.enabled);
+  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });});

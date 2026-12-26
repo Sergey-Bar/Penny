@@ -73,8 +73,10 @@ export async function listInbox(
   workspaceId: string,
   options: { limit?: number; offset?: number; status?: string } = {},
 ): Promise<InboxDocumentRow[]> {
-  const limit = Math.min(500, Math.max(1, options.limit ?? 100));
-  const offset = Math.max(0, Math.trunc(options.offset ?? 0));
+  const rawLimit = options.limit ?? 100;
+  const limit = Math.min(500, Math.max(1, Number.isFinite(rawLimit) ? Math.trunc(rawLimit) : 100));
+  const rawOffset = options.offset ?? 0;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.trunc(rawOffset)) : 0;
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = options.status
       ? await tx.all<Row>(

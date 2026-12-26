@@ -1,4 +1,5 @@
 import { handle } from "@/server/lib/api-error";
+import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { getBudgetMoves, setBudgetMoves } from "@/server/db/queries/budgets";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -7,7 +8,7 @@ import { roundCents } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
-const MONTH = /^\d{4}-\d{2}$/;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const GET = handle("budgets/moves", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
@@ -43,8 +44,8 @@ export const DELETE = handle("budgets/moves", async (request: Request) => {
   const all = getBudgetMoves(ws);
   const current = all[month] ?? [];
   const rawIndex = params.get("index");
-  const index = rawIndex == null ? current.length - 1 : Number(rawIndex);
-  if (!Number.isInteger(index))
+  const index = rawIndex == null ? current.length - 1 : finiteNumber(rawIndex);
+  if (index == null || !Number.isInteger(index))
     return NextResponse.json({ error: "invalid index" }, { status: 400 });
   const list = current.filter((_, i) => i !== index);
   if (list.length) all[month] = list;
