@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-26",
-  "baselineFiles": 167,
+  "baselineFiles": 161,
   "domains": {
     "recap": {
       "order": 1,
@@ -53,14 +53,7 @@
         "src/app/v3/rules/page.tsx",
         "packages/db/src/repositories/rules.ts"
       ],
-      "files": [
-        "src/app/api/excluded-merchants/[id]/route.ts",
-        "src/app/api/excluded-merchants/route.ts",
-        "src/app/api/rules/[id]/route.ts",
-        "src/app/api/rules/preview/route.ts",
-        "src/app/api/rules/route.ts",
-        "src/app/api/rules/undo/route.ts"
-      ]
+      "files": []
     },
     "categories": {
       "order": 4,

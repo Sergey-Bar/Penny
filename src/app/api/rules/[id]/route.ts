@@ -1,29 +1,34 @@
-import { handle, domainMessage } from "@/server/lib/api-error";
+import { deleteRule, updateRule } from "@penny/db";
+import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { deleteRule, updateRule } from "@/server/db/queries/rules";
 import { parseRuleBody } from "@/server/rules/parse";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
+import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
 
 export const PATCH = handle(
   "rules/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const client = requireV3Database();
+    const workspaceId = String(getWorkspaceIdFromRequest(request));
     const { id } = await params;
     const n = Number(id);
-    if (!Number.isInteger(n) || n < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    if (!Number.isInteger(n) || n < 1) {
+      throw new ApiError("Invalid id", 400, "bad_request");
+    }
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const rule = parseRuleBody(body);
-    if (!rule) return NextResponse.json({ error: "Invalid rule" }, { status: 400 });
+    if (!rule) throw new ApiError("Invalid rule", 400, "bad_request");
     try {
-      const updated = updateRule(getWorkspaceIdFromRequest(request), n, rule);
+      const updated = await updateRule(client, workspaceId, n, rule);
       if (!updated) return NextResponse.json({ error: "not found" }, { status: 404 });
       return NextResponse.json({ ok: true });
-    } catch (err) {
-      const error = domainMessage(err);
-      if (error == null) throw err;
-      return NextResponse.json({ error }, { status: 400 });
+    } catch (error) {
+      if (isNamedDomainError(error, "RuleError"))
+        throw new ApiError(error.message, 400, error.code);
+      throw error;
     }
   },
 );
@@ -31,11 +36,20 @@ export const PATCH = handle(
 export const DELETE = handle(
   "rules/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const client = requireV3Database();
+    const workspaceId = String(getWorkspaceIdFromRequest(request));
     const { id } = await params;
     const n = Number(id);
-    if (!Number.isInteger(n) || n < 1)
-      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
-    deleteRule(getWorkspaceIdFromRequest(request), n);
+    if (!Number.isInteger(n) || n < 1) {
+      throw new ApiError("Invalid id", 400, "bad_request");
+    }
+    try {
+      await deleteRule(client, workspaceId, n);
+    } catch (error) {
+      if (isNamedDomainError(error, "RuleError"))
+        throw new ApiError(error.message, 400, error.code);
+      throw error;
+    }
     return new NextResponse(null, { status: 204 });
   },
 );
