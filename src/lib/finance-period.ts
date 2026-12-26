@@ -17,7 +17,15 @@ export interface BudgetMonth {
   to: string;
 }
 
-const clampDay = (day: number) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
+const clampDay = (day: unknown) => {
+  const n =
+    typeof day === "number"
+      ? day
+      : typeof day === "string" && /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(day.trim())
+        ? Number(day.trim())
+        : Number.NaN;
+  return Number.isFinite(n) ? Math.max(1, Math.min(28, Math.trunc(n))) : 1;
+};
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
