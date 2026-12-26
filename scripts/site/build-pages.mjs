@@ -279,7 +279,7 @@ const LANGS = {
       flowTitle: "איך זה זורם",
       flow: [
         ["מקורות", "בנק, כרטיס, קובץ, דוח פנסיה או תנועה ידנית."],
-        ["מסד מקומי", "SQLite מוצפן בתיקיית הנתונים, עם גיבוי לפני שינוי."],
+        ["אחסון PostgreSQL", "מסד PostgreSQL 17 אחד (מוטמע או מופע עצמאי), עם גיבוי מוצפן לפני שינוי."],
         ["מנוע", "נרמול, סיווג, תקציב, תחזית, שווי נקי ו-FI."],
         ["תמונה ופעולה", "מסך אחד, חיפוש, התראות וסוכן בקריאה בלבד."],
       ],
@@ -610,7 +610,7 @@ const LANGS = {
       flowTitle: "How it flows",
       flow: [
         ["Sources", "Bank, card, file, pension report or a manual transaction."],
-        ["Local database", "Encrypted SQLite in the data folder, with a backup before a change."],
+        ["PostgreSQL storage", "One PostgreSQL 17 database (embedded or self-hosted), with encrypted backups before a change."],
         ["Engine", "Normalize, categorize, budget, forecast, net worth and FI."],
         ["Picture and action", "One screen, search, alerts and a read-only agent."],
       ],

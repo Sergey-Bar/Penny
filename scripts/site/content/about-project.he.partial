@@ -191,7 +191,7 @@ xmlns="http://www.w3.org/2000/svg"
 <desc id="arch-wide-d">
 הממשק בדפדפן או ב-Electron שולח בקשות HTTP אל src/proxy.ts, שבודק מארח, מקור
 ונעילה. משם הבקשה עוברת ל-route.ts של Next.js על 127.0.0.1, ללוגיקה ב-src/server
-ובשאילתות SQL אל penny.db. הגיבוי נכתב מוצפן לתיקייה שבחרתם. סוכן AI מתחבר דרך
+ובשאילתות SQL אל PostgreSQL. הגיבוי נכתב מוצפן לתיקייה שבחרתם. סוכן AI מתחבר דרך
 שרת MCP מקומי ב-stdio, שקורא בלבד. גם Ollama ובוט הטלגרם רצים על המחשב, אם
 הפעלתם אותם. מחוץ למחשב: הבנקים, לסנכרון; ספק AI בענן ושרתי טלגרם, רק אם בחרתם.
 </desc>
@@ -309,9 +309,9 @@ route.ts על 127.0.0.1
 </g>
 <g class="arch-node is-data">
 <rect x="40" y="330" width="190" height="68" rx="12" />
-<text x="135" y="360" text-anchor="middle">penny.db</text>
+<text x="135" y="360" text-anchor="middle">PostgreSQL</text>
 <text class="arch-sub" x="135" y="379" text-anchor="middle">
-SQLite, סודות ב-AES-256-GCM
+PostgreSQL, סודות ב-AES-256-GCM
 </text>
 </g>
 <g class="arch-node">
@@ -380,7 +380,7 @@ xmlns="http://www.w3.org/2000/svg"
 <desc id="arch-narrow-d">
 הממשק בדפדפן או ב-Electron שולח בקשות HTTP אל src/proxy.ts, שבודק מארח, מקור
 ונעילה. משם הבקשה עוברת ל-route.ts של Next.js על 127.0.0.1, ללוגיקה ב-src/server
-ובשאילתות SQL אל penny.db. הגיבוי נכתב מוצפן לתיקייה שבחרתם. סוכן AI מתחבר דרך
+ובשאילתות SQL אל PostgreSQL. הגיבוי נכתב מוצפן לתיקייה שבחרתם. סוכן AI מתחבר דרך
 שרת MCP מקומי ב-stdio, שקורא בלבד. גם Ollama ובוט הטלגרם רצים על המחשב, אם
 הפעלתם אותם. מחוץ למחשב: הבנקים, לסנכרון; ספק AI בענן ושרתי טלגרם, רק אם בחרתם.
 </desc>
@@ -493,9 +493,9 @@ route.ts על 127.0.0.1
 </g>
 <g class="arch-node is-data">
 <rect x="218" y="520" width="140" height="60" rx="12" />
-<text x="288" y="546" text-anchor="middle">penny.db</text>
+<text x="288" y="546" text-anchor="middle">PostgreSQL</text>
 <text class="arch-sub" x="288" y="565" text-anchor="middle">
-SQLite, סודות מוצפנים
+PostgreSQL, סודות מוצפנים
 </text>
 </g>
 <g class="arch-node">
@@ -573,8 +573,8 @@ Claude, OpenAI ועוד
 ><span>SQL</span>
 </li>
 <li>
-<b><code dir="ltr">penny.db</code></b
-><span>SQLite</span>
+<b><code dir="ltr">PostgreSQL</code></b
+><span>DB</span>
 </li>
 </ol>
 <h3 class="tech-h">ארבע שכבות</h3>
@@ -640,10 +640,10 @@ AI מאחורי ממשק אחד, <code dir="ltr">AIProvider</code>, עם מימ�
 <li>
 <div class="arch-head">
 <h4>נתונים</h4>
-<p><code dir="ltr">src/server/db/</code></p>
+<p><code dir="ltr">packages/db/</code></p>
 </div>
 <ul>
-<li>קובץ SQLite אחד דרך better-sqlite3, במצב WAL ועם מפתחות זרים פעילים.</li>
+<li>מסד PostgreSQL 17 אחד (מוטמע או מופע עצמאי), עם הפרדת workspace בשורות (RLS).</li>
 <li>
 מיגרציות ממוספרות שמוחלות לפי הסדר. מיגרציה שהוחלה לא נערכת לעולם, מוסיפים
 חדשה.
@@ -747,8 +747,8 @@ Ollama זה נשאר על המחשב.
 <h3 class="tech-h">מה עדיין פתוח</h3>
 <ul class="tech-open">
 <li>
-התנועות והיתרות עצמן שמורות ב-SQLite בלי הצפנה, כדי שחיפוש וסיכומים ב-SQL ימשיכו
-לעבוד. מומלץ להפעיל BitLocker או FileVault.
+התנועות והיתרות שמורות ב-PostgreSQL תחת הפרדת workspace בשורות (RLS), כדי שחיפוש וסיכומים
+ב-SQL ימשיכו לעבוד. מומלץ עדיין להפעיל BitLocker או FileVault.
 </li>
 <li>
 בלי נעילת האפליקציה, מפתח ההצפנה שמור ליד מסד הנתונים. מי שמעתיק את התיקייה כולה
@@ -787,7 +787,7 @@ seed קבוע.
 <span class="tier">L3</span>
 <h4>חוזה ואינטגרציה</h4>
 <p>
-ה-handlers האמיתיים מול SQLite אמיתי, התאמה ל-OpenAPI, וכל המיגרציות על מסד
+ה-handlers האמיתיים מול PostgreSQL אמיתי, התאמה ל-OpenAPI, וכל המיגרציות על מסד
 נתונים אמיתי.
 </p>
 </li>

@@ -294,7 +294,7 @@ xmlns="http://www.w3.org/2000/svg"
 Carte du système : ce qui s'exécute sur votre ordinateur et ce qui en sort
 </title>
 <desc id="arch-wide-d">
-L'interface, dans un navigateur ou Electron, envoie des requêtes HTTP à src/proxy.ts, qui vérifie l'hôte, l'origine et le verrouillage. De là, une requête est envoyée à un Next.js route.ts sur 127.0.0.1, à la logique dans src/server et en tant que requêtes SQL vers penny.db. Les sauvegardes sont écrites cryptées dans un dossier de votre choix. Un agent IA se connecte via un serveur MCP local en lecture seule via stdio. Ollama et le Le bot Telegram fonctionne également sur votre ordinateur, si vous les activez. En dehors du ordinateur : les banques, pour la synchronisation ; un fournisseur d'IA cloud et les serveurs de Telegram, uniquement si vous les choisissez.
+L'interface, dans un navigateur ou Electron, envoie des requêtes HTTP à src/proxy.ts, qui vérifie l'hôte, l'origine et le verrou. De là, une requête va à un route.ts Next.js sur 127.0.0.1, à la logique dans src/server, et sous forme de requêtes SQL vers PostgreSQL. Les sauvegardes sont écrites chiffrées dans un dossier de votre choix. Un agent IA se connecte via un serveur MCP local en lecture seule sur stdio. Ollama et le bot Telegram tournent aussi sur votre ordinateur, si vous les activez. Hors de l'ordinateur : les banques, pour la synchronisation ; un fournisseur d'IA cloud et les serveurs Telegram, uniquement si vous les choisissez.
 </desc>
 <defs>
 <marker
@@ -412,9 +412,9 @@ Synchronisation, règles, informations
 </g>
 <g class="arch-node is-data">
 <rect x="40" y="330" width="190" height="68" rx="12" />
-<text x="135" y="360" text-anchor="middle">penny.db</text>
+<text x="135" y="360" text-anchor="middle">PostgreSQL</text>
 <text class="arch-sub" x="135" y="379" text-anchor="middle">
-SQLite, secrets AES-256-GCM
+PostgreSQL, secrets AES-256-GCM
 </text>
 </g>
 <g class="arch-node">
@@ -483,7 +483,7 @@ xmlns="http://www.w3.org/2000/svg"
 Carte du système : ce qui s'exécute sur votre ordinateur et ce qui en sort
 </title>
 <desc id="arch-narrow-d">
-L'interface, dans un navigateur ou Electron, envoie des requêtes HTTP à src/proxy.ts, qui vérifie l'hôte, l'origine et le verrouillage. De là, une requête est envoyée à un Next.js route.ts sur 127.0.0.1, à la logique dans src/server et en tant que requêtes SQL vers penny.db. Les sauvegardes sont écrites cryptées dans un dossier de votre choix. Un agent IA se connecte via un serveur MCP local en lecture seule via stdio. Ollama et le Le bot Telegram fonctionne également sur votre ordinateur, si vous les activez. En dehors du ordinateur : les banques, pour la synchronisation ; un fournisseur d'IA cloud et les serveurs de Telegram, uniquement si vous les choisissez.
+L'interface, dans un navigateur ou Electron, envoie des requêtes HTTP à src/proxy.ts, qui vérifie l'hôte, l'origine et le verrou. De là, une requête va à un route.ts Next.js sur 127.0.0.1, à la logique dans src/server, et sous forme de requêtes SQL vers PostgreSQL. Les sauvegardes sont écrites chiffrées dans un dossier de votre choix. Un agent IA se connecte via un serveur MCP local en lecture seule sur stdio. Ollama et le bot Telegram tournent aussi sur votre ordinateur, si vous les activez. Hors de l'ordinateur : les banques, pour la synchronisation ; un fournisseur d'IA cloud et les serveurs Telegram, uniquement si vous les choisissez.
 </desc>
 <defs>
 <marker
@@ -598,9 +598,9 @@ Synchronisation, règles, informations
 </g>
 <g class="arch-node is-data">
 <rect x="218" y="520" width="140" height="60" rx="12" />
-<text x="288" y="546" text-anchor="middle">penny.db</text>
+<text x="288" y="546" text-anchor="middle">PostgreSQL</text>
 <text class="arch-sub" x="288" y="565" text-anchor="middle">
-SQLite, secrets chiffrés
+PostgreSQL, secrets chiffrés
 </text>
 </g>
 <g class="arch-node">
@@ -686,8 +686,8 @@ Claude, OpenAI et plus
 ><span>SQL</span>
 </li>
 <li>
-<b><code dir="ltr">penny.db</code></b
-><span>SQLite</span>
+<b><code dir="ltr">PostgreSQL</code></b
+><span>BD</span>
 </li>
 </ol>
 <h3 class="tech-h">Quatre couches</h3>
@@ -750,11 +750,11 @@ L'IA se trouve derrière une seule interface, <code dir="ltr">AIProvider</code>,
 <li>
 <div class="arch-head">
 <h4>Données</h4>
-<p><code dir="ltr">src/server/db/</code></p>
+<p><code dir="ltr">packages/db/</code></p>
 </div>
 <ul>
 <li>
-Un fichier SQLite via better-sqlite3, en mode WAL avec les clés étrangères activées.
+Une base PostgreSQL 17 unique (intégrée ou auto-hébergée), avec une sécurité au niveau des lignes par espace de travail.
 </li>
 <li>
 migrations numérotées appliquées dans l’ordre. Une migration appliquée n'est jamais modifiée ; un un nouveau est ajouté.
@@ -848,7 +848,7 @@ Les mots de passe bancaires, la clé AI et le jeton Telegram sont cryptés avec 
 <h3 class="tech-h">Ce qui est encore ouvert</h3>
 <ul class="tech-open">
 <li>
-Les transactions et les soldes eux-mêmes sont stockés dans SQLite sans cryptage, pour que la recherche et l'agrégation dans SQL continuent de fonctionner. Activer BitLocker ou FileVault est recommandé.
+Les transactions et les soldes sont stockés dans PostgreSQL sous sécurité au niveau des lignes par espace de travail, afin que la recherche et l'agrégation en SQL continuent de fonctionner. Activer BitLocker ou FileVault reste recommandé.
 </li>
 <li>
 Sans le verrouillage de l'application, la clé de cryptage se trouve à côté de la base de données. Toute personne qui copie le dossier entier et peut le décrypter.
@@ -888,7 +888,7 @@ Logique pure : argent, dates, analyseurs, déduplication, crypto. Vitestez et v�
 <span class="tier">L3</span>
 <h4>Contrat et intégration</h4>
 <p>
-Les vrais gestionnaires contre une vraie conformité SQLite, OpenAPI et tous migration sur une vraie base de données.
+Les vrais gestionnaires contre un vrai PostgreSQL, la conformité OpenAPI et toutes les migrations sur une vraie base de données.
 </p>
 </li>
 <li>
