@@ -1,5 +1,5 @@
 import "server-only";
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../types";
 
 /**
  * Charges captured from a bank text message wait, as pending manual rows, for the bank sync to bring

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { addDays, israelToday } from "@/server/lib/date-utils";
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../db/types";
 import type { Cadence, Series } from "./recurring";
 
 export interface ManualItem {

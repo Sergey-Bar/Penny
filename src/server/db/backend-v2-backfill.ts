@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "./types";
 import { normalizeMerchantV1, normalizeMerchantV2 } from "@/lib/merchant-normalize";
 import { roundCents } from "@/lib/money";
 

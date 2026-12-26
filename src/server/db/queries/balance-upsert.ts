@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../types";
 
 /** The one balance-write rule for every source. */
 export type BalanceSource = "sync" | "file" | "manual" | "calculated";

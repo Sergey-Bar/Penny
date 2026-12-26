@@ -1,4 +1,4 @@
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "./types";
 
 /** Migration that runs applyCategoryHierarchy on existing installs. */
 export const CATEGORY_HIERARCHY_MIGRATION = "048_category_hierarchy.sql";

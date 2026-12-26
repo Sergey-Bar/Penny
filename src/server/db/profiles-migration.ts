@@ -1,4 +1,4 @@
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "./types";
 import fs from "fs";
 import path from "path";
 import { AVATAR_ART } from "@/lib/profile-avatar";

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../db/types";
 import { randomUUID } from "node:crypto";
 import { addDays, daysBetween, israelToday } from "../lib/date-utils";
 import { amountTolerance, merchantScore } from "./pairing";

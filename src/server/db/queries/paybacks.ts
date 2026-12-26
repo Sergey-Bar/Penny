@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../types";
 import { roundSums } from "@/lib/money";
 import { getDb } from "../index";
 import { coversExpense, paybackPair, type PaybackError, type PaybackKind } from "@/lib/payback";

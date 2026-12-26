@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "../../types";
 import { roundCents } from "@/lib/money";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { israelDay } from "@/server/lib/date-utils";

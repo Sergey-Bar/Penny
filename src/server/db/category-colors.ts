@@ -1,4 +1,4 @@
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "./types";
 import { childColor } from "@/lib/category-colors";
 import { CATEGORY_PARENTS, NEW_LEAVES } from "./category-hierarchy";
 import { SEED_CATEGORIES } from "./seed-categories";

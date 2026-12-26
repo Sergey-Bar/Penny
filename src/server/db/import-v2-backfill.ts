@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { LegacyDatabase } from "@/server/db/types";
+import type { LegacyDatabase } from "./types";
 import { categoryKeyForName } from "@/lib/category-keys";
 
 /**
