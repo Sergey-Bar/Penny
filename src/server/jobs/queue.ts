@@ -345,7 +345,7 @@ export interface FailJobInput {
   owner: string;
   errorCode: string;
   error: string;
-  retryDelms: number[];
+  retryDelaysMs: number[];
   maxAttempts: number;
 }
 

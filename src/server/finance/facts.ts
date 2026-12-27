@@ -1,7 +1,7 @@
 import "server-only";
 
 import { ownerClause } from "@/server/lib/owner-scope";
-import type { SqlClient, SqlValue } from "@penny/db";
+import { getDb } from "../db";
 import type { FlowType } from "@/lib/flows";
 
 /**
@@ -10,12 +10,6 @@ import type { FlowType } from "@/lib/flows";
  * counted as negative spending, internal transfers neutral. Change a rule here, once.
  */
 
-/** Convert SQLite `?` placeholders to PostgreSQL `$n`, numbering from `start`. */
-function pgPlaceholders(sql: string, start: number): string {
-  let i = start;
-  return sql.replace(/\?/g, () => `$${i++}`);
-}
-
 export interface CashTotals {
   income: number;
   /** Spending net of refunds. Positive means money went out. */
@@ -23,70 +17,63 @@ export interface CashTotals {
   net: number;
 }
 
-export async function cashBetween(
-  client: SqlClient,
+export function cashBetween(
   workspaceId: number,
   from: string,
   to: string,
   excludeAccountNumbers: string[] = [],
-): Promise<CashTotals> {
+): CashTotals {
   const o = ownerClause("", { viaTransaction: true });
   const excluded = excludeAccountNumbers.length
-    ? ` AND account_number NOT IN (${excludeAccountNumbers.map((_, i) => `$${i + 4}`).join(",")})`
+    ? ` AND account_number NOT IN (${excludeAccountNumbers.map(() => "?").join(",")})`
     : "";
-  const ownerStart = 4 + excludeAccountNumbers.length;
-  const ownerSql = o.sql ? pgPlaceholders(o.sql, ownerStart) : "";
-  const row = await client.get<{ income: number; spend: number }>(
-    `SELECT COALESCE(SUM(CASE WHEN flow_type = 'income' THEN cash_amount END), 0) AS income,
-               COALESCE(SUM(CASE WHEN flow_type <> 'income' THEN -cash_amount END), 0) AS spend
-        FROM v_cash_rows
-        WHERE workspace_id = $1 AND date >= $2 AND date <= $3${excluded}${ownerSql}`,
-    [workspaceId, from, to, ...excludeAccountNumbers, ...o.params],
-  );
+  const row = getDb()
+    .prepare(
+      `SELECT COALESCE(SUM(CASE WHEN flow_type = 'income' THEN cash_amount END), 0) AS income,
+              COALESCE(SUM(CASE WHEN flow_type <> 'income' THEN -cash_amount END), 0) AS spend
+       FROM v_cash_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${excluded}${o.sql}`,
+    )
+    .get(workspaceId, from, to, ...excludeAccountNumbers, ...o.params) as {
+    income: number;
+    spend: number;
+  };
   return { income: row.income, spend: row.spend, net: row.income - row.spend };
 }
 
-export async function spendBetween(
-  client: SqlClient,
-  workspaceId: number,
-  from: string,
-  to: string,
-): Promise<number> {
-  const row = await client.get<{ total: number }>(
-    `SELECT COALESCE(SUM(spend), 0) AS total FROM v_spend_rows
-     WHERE workspace_id = $1 AND date >= $2 AND date <= $3`,
-    [workspaceId, from, to],
-  );
+export function spendBetween(workspaceId: number, from: string, to: string): number {
+  const row = getDb()
+    .prepare(
+      `SELECT COALESCE(SUM(spend), 0) AS total FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?`,
+    )
+    .get(workspaceId, from, to) as { total: number };
   return row.total;
 }
 
-export async function incomeBetween(
-  client: SqlClient,
-  workspaceId: number,
-  from: string,
-  to: string,
-): Promise<number> {
-  const row = await client.get<{ total: number }>(
-    `SELECT COALESCE(SUM(cash_amount), 0) AS total FROM v_cash_rows
-     WHERE workspace_id = $1 AND flow_type = 'income' AND date >= $2 AND date <= $3`,
-    [workspaceId, from, to],
-  );
+export function incomeBetween(workspaceId: number, from: string, to: string): number {
+  const row = getDb()
+    .prepare(
+      `SELECT COALESCE(SUM(cash_amount), 0) AS total FROM v_cash_rows
+       WHERE workspace_id = ? AND flow_type = 'income' AND date >= ? AND date <= ?`,
+    )
+    .get(workspaceId, from, to) as { total: number };
   return row.total;
 }
 
-export async function spendByCategory(
-  client: SqlClient,
+export function spendByCategory(
   workspaceId: number,
   from: string,
   to: string,
-): Promise<{ categoryId: number; amount: number }[]> {
-  return client.all<{ categoryId: number; amount: number }>(
-    `SELECT category_id AS categoryId, SUM(spend) AS amount
-     FROM v_spend_rows
-     WHERE workspace_id = $1 AND date >= $2 AND date <= $3 AND category_id IS NOT NULL
-     GROUP BY category_id`,
-    [workspaceId, from, to],
-  );
+): { categoryId: number; amount: number }[] {
+  return getDb()
+    .prepare(
+      `SELECT category_id AS categoryId, SUM(spend) AS amount
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL
+       GROUP BY category_id`,
+    )
+    .all(workspaceId, from, to) as { categoryId: number; amount: number }[];
 }
 
 export interface FlowTotal {
@@ -96,19 +83,21 @@ export interface FlowTotal {
 }
 
 /** Every row grouped by what it does. The parts must add up to the whole; the tests enforce it. */
-export async function flowTotals(client: SqlClient, workspaceId: number): Promise<FlowTotal[]> {
-  return client.all<FlowTotal>(
-    `SELECT flow_type AS flowType, COUNT(*) AS count, COALESCE(SUM(charged_amount), 0) AS total
-     FROM transactions WHERE workspace_id = $1 GROUP BY flow_type ORDER BY flow_type`,
-    [workspaceId],
-  );
+export function flowTotals(workspaceId: number): FlowTotal[] {
+  return getDb()
+    .prepare(
+      `SELECT flow_type AS flowType, COUNT(*) AS count, COALESCE(SUM(charged_amount), 0) AS total
+       FROM transactions WHERE workspace_id = ? GROUP BY flow_type ORDER BY flow_type`,
+    )
+    .all(workspaceId) as FlowTotal[];
 }
 
 /** Sum of every stored amount, the other side of the flowTotals invariant. */
-export async function transactionsTotal(client: SqlClient, workspaceId: number): Promise<number> {
-  const row = await client.get<{ total: number }>(
-    `SELECT COALESCE(SUM(charged_amount), 0) AS total FROM transactions WHERE workspace_id = $1`,
-    [workspaceId],
-  );
+export function transactionsTotal(workspaceId: number): number {
+  const row = getDb()
+    .prepare(
+      `SELECT COALESCE(SUM(charged_amount), 0) AS total FROM transactions WHERE workspace_id = ?`,
+    )
+    .get(workspaceId) as { total: number };
   return row.total;
 }

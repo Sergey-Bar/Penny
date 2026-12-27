@@ -28,6 +28,15 @@ vi.mock("@/server/db/index", () => ({
 }));
 
 import { loadFunds } from "@/server/markets/funds";
+import type { SqlClient } from "@penny/db";
+
+const client = {
+  get: async () => mocks.db.cached,
+  query: async (_sql: string, params: unknown[]) => {
+    mocks.db.writes.push(params);
+    return { rows: [], rowCount: 1 };
+  },
+} as unknown as SqlClient;
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 const latest = { success: true, result: { records: [{ REPORT_PERIOD: 202609 }] } };
@@ -67,25 +76,25 @@ beforeEach(() => {
 describe("server fund catalog", () => {
   it("returns a cache younger than a day without asking the network", async () => {
     mocks.db.cached = { payload: JSON.stringify([{ id: 1 }]), fetchedAt: Date.now() };
-    expect(await loadFunds("gemel")).toEqual([{ id: 1 }]);
+    expect(await loadFunds(client, "gemel")).toEqual([{ id: 1 }]);
     expect(mocks.fetchExternal).not.toHaveBeenCalled();
   });
 
   it("uses the stale cache while the source is backing off", async () => {
     mocks.recentlyFailed.mockReturnValue(true);
     mocks.db.cached = { payload: JSON.stringify([{ id: 2 }]), fetchedAt: 0 };
-    expect(await loadFunds("pension")).toEqual([{ id: 2 }]);
+    expect(await loadFunds(client, "pension")).toEqual([{ id: 2 }]);
     expect(mocks.fetchExternal).not.toHaveBeenCalled();
   });
 
   it("returns an empty list while backing off with no cache", async () => {
     mocks.recentlyFailed.mockReturnValue(true);
-    expect(await loadFunds("gemel")).toEqual([]);
+    expect(await loadFunds(client, "gemel")).toEqual([]);
   });
 
   it("fetches the latest period, maps rows, filters invalid ones and caches the result", async () => {
     mocks.fetchExternal.mockResolvedValueOnce(json(latest)).mockResolvedValueOnce(json(rows));
-    const funds = await loadFunds("gemel");
+    const funds = await loadFunds(client, "gemel");
     expect(funds).toEqual([
       {
         id: 7,
@@ -115,7 +124,7 @@ describe("server fund catalog", () => {
       .mockResolvedValueOnce(json(latest))
       .mockResolvedValueOnce(json({ success: true, result: { total: 2, records: [fund(1)] } }))
       .mockResolvedValueOnce(json({ success: true, result: { total: 2, records: [fund(2)] } }));
-    const funds = await loadFunds("gemel");
+    const funds = await loadFunds(client, "gemel");
     expect(funds.map((f) => f.id)).toEqual([1, 2]);
     expect(mocks.fetchExternal).toHaveBeenCalledTimes(3);
     expect(String(mocks.fetchExternal.mock.calls[2][0])).toContain("offset=1");
@@ -124,19 +133,19 @@ describe("server fund catalog", () => {
   it("marks a failed HTTP response and falls back to the cache", async () => {
     mocks.db.cached = { payload: JSON.stringify([{ id: 3 }]), fetchedAt: 0 };
     mocks.fetchExternal.mockResolvedValueOnce(new Response("no", { status: 503 }));
-    expect(await loadFunds("gemel")).toEqual([{ id: 3 }]);
+    expect(await loadFunds(client, "gemel")).toEqual([{ id: 3 }]);
     expect(mocks.markFailed).toHaveBeenCalledWith("funds:gemel");
   });
 
   it("marks a rejected success flag and returns an empty list without a cache", async () => {
     mocks.fetchExternal.mockResolvedValueOnce(json({ success: false, result: { records: [] } }));
-    expect(await loadFunds("pension")).toEqual([]);
+    expect(await loadFunds(client, "pension")).toEqual([]);
     expect(mocks.markFailed).toHaveBeenCalledWith("funds:pension");
   });
 
   it("marks a network rejection", async () => {
     mocks.fetchExternal.mockRejectedValueOnce(new Error("offline"));
-    expect(await loadFunds("gemel")).toEqual([]);
+    expect(await loadFunds(client, "gemel")).toEqual([]);
     expect(mocks.markFailed).toHaveBeenCalledWith("funds:gemel");
   });
 });

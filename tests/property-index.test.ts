@@ -39,6 +39,15 @@ vi.mock("@/server/db/index", () => ({
 }));
 
 import { loadDwellingIndex } from "@/server/markets/property";
+import type { SqlClient } from "@penny/db";
+
+const client = {
+  get: async () => mocks.state.cached,
+  query: async (_sql: string, params: unknown[]) => {
+    mocks.state.inserts.push(params);
+    return { rows: [], rowCount: 1 };
+  },
+} as unknown as SqlClient;
 
 const points = [
   { month: "2026-01", value: 110 },
@@ -57,23 +66,23 @@ beforeEach(() => {
 describe("loadDwellingIndex", () => {
   it("returns an empty series in demo mode without touching the cache", async () => {
     mocks.state.demo = true;
-    expect(await loadDwellingIndex()).toEqual([]);
+    expect(await loadDwellingIndex(client)).toEqual([]);
   });
 
   it("returns a fresh cached series without a request", async () => {
     mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: Date.now() };
-    expect(await loadDwellingIndex()).toEqual(points);
+    expect(await loadDwellingIndex(client)).toEqual(points);
   });
 
   it("falls back to a stale cache while the source is backed off", async () => {
     mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: 0 };
     mocks.state.failed = true;
-    expect(await loadDwellingIndex()).toEqual(points);
+    expect(await loadDwellingIndex(client)).toEqual(points);
   });
 
   it("returns empty when backed off and nothing is cached", async () => {
     mocks.state.failed = true;
-    expect(await loadDwellingIndex()).toEqual([]);
+    expect(await loadDwellingIndex(client)).toEqual([]);
   });
 
   it("parses a successful response, drops zero values and caches the series", async () => {
@@ -92,7 +101,7 @@ describe("loadDwellingIndex", () => {
         ],
       }),
     };
-    expect(await loadDwellingIndex()).toEqual([
+    expect(await loadDwellingIndex(client)).toEqual([
       { month: "2026-01", value: 110 },
       { month: "2026-03", value: 112 },
     ]);
@@ -102,13 +111,13 @@ describe("loadDwellingIndex", () => {
   it("marks a non-OK response failed and returns a stale cache", async () => {
     mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: 0 };
     mocks.state.response = { ok: false, status: 503, json: async () => ({}) };
-    expect(await loadDwellingIndex()).toEqual(points);
+    expect(await loadDwellingIndex(client)).toEqual(points);
     expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
   });
 
   it("marks an empty series failed and returns empty without a cache", async () => {
     mocks.state.response = { ok: true, status: 200, json: async () => ({ month: [] }) };
-    expect(await loadDwellingIndex()).toEqual([]);
+    expect(await loadDwellingIndex(client)).toEqual([]);
     expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
   });
 
@@ -121,7 +130,7 @@ describe("loadDwellingIndex", () => {
         throw new Error("bad json");
       },
     };
-    expect(await loadDwellingIndex()).toEqual(points);
+    expect(await loadDwellingIndex(client)).toEqual(points);
     expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
   });
 });

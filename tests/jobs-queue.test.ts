@@ -89,7 +89,7 @@ describe("job queue", () => {
       idempotencyKey: "retry",
       maxAttempts: 2,
     });
-    const first = await claimNextJob(client, "critical", "owner")!;
+    const first = (await claimNextJob(client, "critical", "owner"))!;
     expect(first.id).toBe(id);
     expect(await heartbeatJob(client, id, "owner", 150)).toBe(true);
     expect(
@@ -102,7 +102,7 @@ describe("job queue", () => {
         maxAttempts: 2,
       }),
     ).toBe("queued");
-    const queued = await getJob(client, id)!;
+    const queued = (await getJob(client, id))!;
     expect(queued.attempts).toBe(1);
     expect(queued.last_error_code).toBe("network");
 

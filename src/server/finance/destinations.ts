@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import { randomUUID } from "node:crypto";
 import type { SqlClient } from "@penny/db";
@@ -28,11 +28,15 @@ interface DestinationRow {
   createdAt: string;
 }
 
-const SELECT = `"id", "workspace_id" AS "workspaceId", "name", "kind", "tracked", "asset_id" AS "assetId",
-  "archived", "created_at" AS "createdAt"`;
+const SELECT = `"id"::int AS "id", "workspace_id"::int AS "workspaceId", "name", "kind", "tracked",
+  "asset_id"::int AS "assetId", "archived",
+  to_char("created_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"`;
 
 const toDestination = (row: DestinationRow): TransferDestination => ({
   ...row,
+  id: Number(row.id),
+  workspaceId: Number(row.workspaceId),
+  assetId: row.assetId == null ? null : Number(row.assetId),
   tracked: row.tracked === true,
   archived: row.archived === true,
 });
@@ -72,10 +76,10 @@ export async function createTransferDestination(
   const { rows } = await client.query<{ id: number }>(
     `INSERT INTO transfer_destinations (workspace_id, name, kind, tracked, asset_id)
      VALUES ($1, $2, $3, $4, $5)
-     RETURNING id`,
+     RETURNING id::int AS id`,
     [workspaceId, name, kind, tracked, assetId],
   );
-  const id = rows[0].id;
+  const id = Number(rows[0].id);
   await writeAudit({
     workspaceId,
     actor: "user",
@@ -120,7 +124,7 @@ export async function updateTransferDestination(
       workspaceId,
     ],
   );
-  if (rowCount > 0)
+  if ((rowCount ?? 0) > 0)
     await writeAudit({
       workspaceId,
       actor: "user",
@@ -130,7 +134,7 @@ export async function updateTransferDestination(
       before: current,
       after: { ...current, name, tracked, assetId, archived: input.archived ?? current.archived },
     });
-  return rowCount > 0;
+  return (rowCount ?? 0) > 0;
 }
 
 export async function deleteTransferDestination(
@@ -152,7 +156,7 @@ export async function deleteTransferDestination(
     "DELETE FROM transfer_destinations WHERE id = $1 AND workspace_id = $2",
     [id, workspaceId],
   );
-  if (rowCount > 0)
+  if ((rowCount ?? 0) > 0)
     await writeAudit({
       workspaceId,
       actor: "user",
@@ -161,7 +165,7 @@ export async function deleteTransferDestination(
       entityId: String(id),
       before: current,
     });
-  return rowCount > 0;
+  return (rowCount ?? 0) > 0;
 }
 
 interface TxnRow {
@@ -177,17 +181,17 @@ interface TxnRow {
 
 async function loadTxn(client: SqlClient, workspaceId: number, id: number): Promise<TxnRow | null> {
   const row = (await client.get(
-    `SELECT id, charged_amount AS chargedAmount, kind, flow_type AS flowType,
-            destination_id AS destinationId, category_id AS categoryId, description
+    `SELECT id::int AS id, charged_amount::float8 AS "chargedAmount", kind, flow_type AS "flowType",
+            destination_id::int AS "destinationId", category_id::int AS "categoryId", description
        FROM transactions WHERE id = $1 AND workspace_id = $2`,
     [id, workspaceId],
   )) as Omit<TxnRow, "tags"> | undefined;
   if (!row) return null;
-  const tags = (await client.all(
+  const tags = (await client.all<{ tag: string }>(
     "SELECT tag FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2 ORDER BY tag",
     [workspaceId, id],
   )).map((t) => t.tag);
-  return { ...row, tags };
+  return { ...row, id: Number(row.id), chargedAmount: Number(row.chargedAmount), tags };
 }
 
 function planMark(
@@ -284,7 +288,7 @@ export async function markTransactionDestination(
   let assetEffect: { assetId: number; before: number; after: number } | null = null;
   if (destination?.tracked && destination.assetId != null) {
     const asset = await client.get<{ value: number }>(
-      "SELECT manual_value AS value FROM assets WHERE id = $1 AND workspace_id = $2",
+      "SELECT manual_value::float8 AS value FROM assets WHERE id = $1 AND workspace_id = $2",
       [destination.assetId, workspaceId],
     );
     if (asset) {
@@ -356,13 +360,15 @@ export async function undoTransactionDestination(
   token: string,
 ): Promise<void> {
   await client.transaction(async (tx) => {
-    const entry = await tx.get<{ before_json: string }>(
+    const entry = await tx.get<{ before_json: string | Record<string, unknown> }>(
       `SELECT before_json FROM reconcile_undo WHERE token = $1 AND workspace_id = $2
          AND created_at >= now() - interval '1 day'`,
       [token, workspaceId],
     );
     if (!entry) throw new Error("Undo expired or already used");
-    const parsed = JSON.parse(entry.before_json) as {
+    const parsed = (typeof entry.before_json === "string"
+      ? JSON.parse(entry.before_json)
+      : entry.before_json) as {
       kind?: string;
       rows?: UndoRow[];
       assetEffect?: { assetId: number; before: number; after: number } | null;

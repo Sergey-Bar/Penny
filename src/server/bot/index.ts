@@ -83,7 +83,7 @@ const ignoreUnchanged = (err: unknown) => {
 async function reply(text: string, fromChatId: number, chatId: number): Promise<string | null> {
   const cfg: BotConfig = {
     chatId,
-    billingDay: 10,
+    billingDay: Number(process.env.CARD_BILLING_DAY) || 10,
     hideAmounts: getHideAmounts(),
   };
   return handleCommand(text, fromChatId, cfg, {
@@ -262,8 +262,7 @@ export function startBot(): void {
     if (data.startsWith(SMS_PREFIX)) {
       const ws = (await listAllWorkspaceIds())[0];
       await ctx.answerCallbackQuery();
-      if (ws !== undefined)
-        await ctx.editMessageText(await smsAction(ws, data)).catch(ignoreUnchanged);
+      if (ws !== undefined) await ctx.editMessageText(await smsAction(ws, data)).catch(ignoreUnchanged);
       return;
     }
     if (!data.startsWith(MENU_PREFIX)) return ctx.answerCallbackQuery();
@@ -330,19 +329,16 @@ export function startBot(): void {
   if (!globalThis.__pennyDigest) {
     globalThis.__pennyDigest = true;
     trackTimer(
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the tick promise is awaited by tests and ignored by the timer
-      setInterval(() => {
-        return (async () => {
-          const { chatId } = getBotConfig();
-          const ws = (await listAllWorkspaceIds())[0];
-          const current = globalThis.__pennyBot;
-          if (current && chatId && ws !== undefined)
-            void sendScheduledDigest(current, chatId, ws).catch((err) =>
-              /* v8 ignore next -- a failed scheduled send is retried by the next tick */
-              console.error("[digest]", redactError(err)),
-            );
-          void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
-        })();
+      setInterval(async () => {
+        const { chatId } = getBotConfig();
+        const ws = (await listAllWorkspaceIds())[0];
+        const current = globalThis.__pennyBot;
+        if (current && chatId && ws !== undefined)
+          void sendScheduledDigest(current, chatId, ws).catch((err) =>
+            /* v8 ignore next -- a failed scheduled send is retried by the next tick */
+            console.error("[digest]", redactError(err)),
+          );
+        void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
       }, 15 * 60_000),
     ).unref();
   }

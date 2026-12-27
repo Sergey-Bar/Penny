@@ -220,12 +220,12 @@ export async function handleCommand(
       return findForTelegram(workspaceId, query, hide);
     }
     case "/vat":
-      return await vatMessage(workspaceId, hide);
+      return vatMessage(workspaceId, hide);
     case "/deadlines":
-      return await deadlinesMessage(workspaceId);
+      return deadlinesMessage(workspaceId);
     case "/business":
       return isBusinessModeOn(workspaceId)
-        ? await businessMonthMessage(workspaceId, hide)
+        ? businessMonthMessage(workspaceId, hide)
         : txt(
             botLocale(),
             "מצב עסקי כבוי. הפעילו אותו באפליקציה.",

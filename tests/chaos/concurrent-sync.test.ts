@@ -6,10 +6,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 describe("concurrent sync and job claims", () => {
   let queue: typeof import("@/server/jobs/queue");
   let client: import("@penny/db").SqlClient;
-  let testDb: import("./v3/helpers/postgres").TestDatabase;
+  let testDb: import("../v3/helpers/postgres").TestDatabase;
 
   beforeAll(async () => {
-    const { createTestDatabase } = await import("./v3/helpers/postgres");
+    const { createTestDatabase } = await import("../v3/helpers/postgres");
     testDb = await createTestDatabase("penny_chaos_sync");
     process.env.PENNY_DATABASE_URL = testDb.url;
     delete process.env.PENNY_DATABASE_APP_URL;
@@ -23,7 +23,7 @@ describe("concurrent sync and job claims", () => {
     await closeV3Databases();
     delete process.env.PENNY_DATABASE_URL;
     await testDb?.close();
-    const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+    const { stopSharedPostgres } = await import("../v3/helpers/postgres");
     await stopSharedPostgres();
   });
 

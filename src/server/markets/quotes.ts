@@ -5,6 +5,9 @@ import { utcDay } from "@/lib/dates";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
 import type { SqlClient } from "@penny/db";
+
+const parseCache = <T>(payload: string | T): T =>
+  typeof payload === "string" ? (JSON.parse(payload) as T) : payload;
 import type { Quote } from "@/lib/types";
 import { isDemoMode } from "@/server/demo/mode";
 
@@ -100,9 +103,9 @@ export async function getQuotes(
       const cached = await client.get(
         "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = $1",
         [symbol],
-      ) as { payload: string; fetchedAt: number } | undefined;
+      ) as { payload: string | Quote; fetchedAt: number } | undefined;
       if (cached && Date.now() - cached.fetchedAt < TTL_MS)
-        return [symbol, JSON.parse(cached.payload)];
+        return [symbol, parseCache(cached.payload)];
       const fresh = recentlyFailed(`quote:${symbol}`)
         ? null
         : await fetchQuote(symbol).catch(() => null);
@@ -114,7 +117,7 @@ export async function getQuotes(
         );
         return [symbol, fresh];
       }
-      return [symbol, cached ? { ...JSON.parse(cached.payload), stale: true } : null];
+      return [symbol, cached ? { ...parseCache(cached.payload), stale: true } : null];
     }),
   );
   return new Map(entries);

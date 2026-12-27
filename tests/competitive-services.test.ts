@@ -1,129 +1,111 @@
 ﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { closeV3Databases, requireV3Database } from "@/server/v3/db";
+import { closeV3Databases } from "@/server/v3/db";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import type { SqlClient } from "@penny/db";
 
-let db: ReturnType<typeof import("@/server/db/index").getDb>;
+let client: SqlClient;
 let destinations: typeof import("@/server/finance/destinations");
 let tokens: typeof import("@/server/auth/api-tokens");
 let webhooks: typeof import("@/server/webhooks/service");
 let watchOnly: typeof import("@/server/crypto/watch-only");
-let ws: number;
+let ws = 1;
 let testDb: TestDatabase;
-const envBackup = {
-  url: process.env.PENNY_DATABASE_URL,
-  appUrl: process.env.PENNY_DATABASE_APP_URL,
-};
 
-function addTxn(description: string, amount: number): number {
-  return db
-    .prepare(
-      `INSERT INTO transactions (workspace_id, account_number, date, processed_date, original_amount,
-         original_currency, charged_amount, charged_currency, description, type, status, provider,
-         sync_run_id, dedup_hash, kind, flow_type, is_excluded)
-       VALUES (?, 'live', '2026-11-10', '2026-11-10', ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'visa', 1, ?, 'expense', ?, 0)`,
-    )
-    .run(
-      ws,
-      amount,
-      amount,
-      description,
-      `${description}-${amount}`,
-      amount > 0 ? "refund" : "expense",
-    ).lastInsertRowid as number;
+async function addTxn(description: string, amount: number): Promise<number> {
+  const row = await client.get<{ id: number }>(
+    `INSERT INTO transactions (workspace_id, account_number, date, processed_date, original_amount,
+       original_currency, charged_amount, charged_currency, description, type, status, provider,
+       sync_run_id, dedup_hash, kind, flow_type, is_excluded)
+     VALUES ($1, 'live', '2026-11-10', '2026-11-10', $2, 'ILS', $2, 'ILS', $3, 'normal', 'completed', 'visa', 1, $4, 'expense', $5, false)
+     RETURNING id::int AS id`,
+    [ws, amount, description, `${description}-${amount}`, amount > 0 ? "refund" : "expense"],
+  );
+  return Number(row!.id);
 }
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-comp-services-"));
-  db = (await import("@/server/db/index")).getDb();
-  const client = requireV3Database();
+  testDb = await createTestDatabase("penny_competitive_services");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  client = testDb.owner;
+  await client.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Home', 'home')", [ws]);
+  await client.query(
+    "INSERT INTO sync_runs (id, workspace_id, provider, started_at, completed_at, status, scrape_from_date) VALUES (1, $1, 'visa', now(), now(), 'completed', '1970-01-01')",
+    [ws],
+  );
   destinations = await import("@/server/finance/destinations");
   tokens = await import("@/server/auth/api-tokens");
   webhooks = await import("@/server/webhooks/service");
   watchOnly = await import("@/server/crypto/watch-only");
-  ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  testDb = await createTestDatabase("penny_competitive_services");
-  await testDb.owner.query(
-    "INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Competitive services', 'competitive-services')",
-    [ws],
-  );
-  process.env.PENNY_DATABASE_URL = testDb.url;
-  delete process.env.PENNY_DATABASE_APP_URL;
-  db.prepare(
-    "INSERT OR IGNORE INTO sync_runs (id, workspace_id, provider, started_at, completed_at, status, scrape_from_date) VALUES (1, ?, 'visa', '1970-01-01', '1970-01-01', 'completed', '1970-01-01')",
-  ).run(ws);
 });
 
 afterAll(async () => {
   await closeV3Databases();
-  for (const [name, value] of [
-    ["PENNY_DATABASE_URL", envBackup.url],
-    ["PENNY_DATABASE_APP_URL", envBackup.appUrl],
-  ] as const) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
+  delete process.env.PENNY_DATABASE_URL;
   await testDb?.close();
   await stopSharedPostgres();
 });
 
 describe("external destinations", () => {
   it("marks a payment to a tracked child wallet as transfer_external and moves the asset, with undo", async () => {
-    const assetId = db
-      .prepare(
-        "INSERT INTO assets (workspace_id, name, type, currency, manual_value) VALUES (?, 'Child wallet', 'cash', 'ILS', 1000)",
-      )
-      .run(ws).lastInsertRowid as number;
+    const assetRow = await client.get<{ id: number }>(
+      "INSERT INTO assets (workspace_id, name, type, currency, manual_value) VALUES ($1, 'Child wallet', 'cash', 'ILS', 1000) RETURNING id::int AS id",
+      [ws],
+    );
+    const assetId = Number(assetRow!.id);
     const destId = await destinations.createTransferDestination(client, ws, {
       name: "Child",
       kind: "person",
       tracked: true,
       assetId,
     });
-    const txnId = addTxn("Pocket money", -300);
+    const txnId = await addTxn("Pocket money", -300);
     const preview = await destinations.previewTransactionDestination(client, ws, txnId, destId);
     expect(preview.after).toMatchObject({ flowType: "transfer_external", kind: "transfer" });
     const { undoToken } = await destinations.markTransactionDestination(client, ws, txnId, destId);
-    const row = db
-      .prepare(
-        "SELECT flow_type AS flowType, kind, destination_id AS destinationId FROM transactions WHERE id = ?",
-      )
-      .get(txnId) as { flowType: string; kind: string; destinationId: number };
+    const row = await client.get<{ flowType: string; kind: string; destinationId: number }>(
+      "SELECT flow_type AS \"flowType\", kind, destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+      [txnId],
+    );
     expect(row).toMatchObject({
       flowType: "transfer_external",
       kind: "transfer",
       destinationId: destId,
     });
     expect(
-      (
-        db.prepare("SELECT manual_value AS v FROM assets WHERE id = ?").get(assetId) as {
-          v: number;
-        }
-      ).v,
+      Number(
+        (
+          await client.get<{ v: number }>(
+            "SELECT manual_value::float8 AS v FROM assets WHERE id = $1",
+            [assetId],
+          )
+        )?.v,
+      ),
     ).toBe(1300);
-    // Excluded from spending report view.
     expect(
-      db.prepare("SELECT COUNT(*) AS n FROM v_spend_rows WHERE transaction_id = ?").get(txnId),
+      await client.get("SELECT COUNT(*)::int AS n FROM v_spend_rows WHERE transaction_id = $1", [
+        txnId,
+      ]),
     ).toEqual({ n: 0 });
     await destinations.undoTransactionDestination(client, ws, undoToken);
     expect(
-      db
-        .prepare(
-          "SELECT flow_type AS flowType, destination_id AS destinationId FROM transactions WHERE id = ?",
-        )
-        .get(txnId),
+      await client.get(
+        "SELECT flow_type AS \"flowType\", destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+        [txnId],
+      ),
     ).toEqual({
       flowType: "expense",
       destinationId: null,
     });
     expect(
-      (
-        db.prepare("SELECT manual_value AS v FROM assets WHERE id = ?").get(assetId) as {
-          v: number;
-        }
-      ).v,
+      Number(
+        (
+          await client.get<{ v: number }>(
+            "SELECT manual_value::float8 AS v FROM assets WHERE id = $1",
+            [assetId],
+          )
+        )?.v,
+      ),
     ).toBe(1000);
   });
 
@@ -132,16 +114,15 @@ describe("external destinations", () => {
       name: "Contractor",
       tracked: false,
     });
-    const txnId = addTxn("Contractor work", -200);
+    const txnId = await addTxn("Contractor work", -200);
     await destinations.markTransactionDestination(client, ws, txnId, destId);
-    const row = db
-      .prepare(
-        "SELECT flow_type AS flowType, kind, destination_id AS destinationId FROM transactions WHERE id = ?",
-      )
-      .get(txnId) as { flowType: string; kind: string; destinationId: number };
+    const row = await client.get<{ flowType: string; kind: string; destinationId: number }>(
+      "SELECT flow_type AS \"flowType\", kind, destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+      [txnId],
+    );
     expect(row).toMatchObject({ flowType: "expense", kind: "expense", destinationId: destId });
     expect(
-      db.prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?").all(txnId),
+      await client.all("SELECT tag FROM transaction_tags WHERE transaction_id = $1", [txnId]),
     ).toContainEqual({ tag: "dest:Contractor" });
   });
 });
@@ -156,7 +137,7 @@ describe("api tokens and webhooks service", () => {
       prefix: created.prefix,
       name: "Report bot",
     });
-    const stored = await testDb.owner.get<{ token_hash: string }>(
+    const stored = await client.get<{ token_hash: string }>(
       "SELECT token_hash FROM api_tokens WHERE id = $1",
       [String(created.id)],
     );

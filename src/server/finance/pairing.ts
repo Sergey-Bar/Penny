@@ -1,11 +1,12 @@
 import "server-only";
 
-import type { SqlClient, SqlValue } from "@penny/db";
+import type { SqlClient } from "@penny/db";
 import { addDays, daysBetween } from "../lib/date-utils";
 import { isBankProvider } from "../lib/transfers";
 import { normalizeMerchant } from "../rules/normalize";
 import type { FlowSnapshot } from "@/lib/flow-matches";
 import type { FlowType } from "@/lib/flows";
+import { reconcileFlowsSqlite } from "./pairing-sqlite";
 
 /**
  * Finds the rows that only make sense together: the two halves of a transfer between our own
@@ -58,83 +59,89 @@ function merchantScore(a: string, b: string): number {
   return 0;
 }
 
-function loadRows(client: SqlClient, workspaceId: number): Row[] {
-  return client.all<Row>(
-    `SELECT id, account_number AS account, provider, date, charged_amount AS amount, kind,
-             description, flow_type AS flowType, category_id AS categoryId,
-             linked_txn_id AS linkedTxnId, transfer_pair_id AS transferPairId
-      FROM transactions
-      WHERE workspace_id = $1 AND status = 'completed' AND charged_amount <> 0 AND pairing_locked = 0
-      ORDER BY date, id`,
-    [workspaceId],
-  ) as Row[];
+const SELECT_ROWS = `SELECT id::int AS id, account_number AS account, provider, date, charged_amount::float8 AS amount, kind,
+        description, flow_type AS "flowType", category_id::int AS "categoryId",
+        linked_txn_id::int AS "linkedTxnId", transfer_pair_id::int AS "transferPairId"
+  FROM transactions
+  WHERE workspace_id = $1 AND status = 'completed' AND charged_amount <> 0 AND pairing_locked = false
+  ORDER BY date, id`;
+
+function snapshot(row: Row): FlowSnapshot {
+  return {
+    id: row.id,
+    kind: row.kind,
+    flow_type: row.flowType,
+    linked_txn_id: row.linkedTxnId,
+    transfer_pair_id: row.transferPairId,
+    category_id: row.categoryId,
+  };
 }
 
-/** Runs the three passes in one transaction. Safe to call after every sync: only unlinked,
+/**
+ * Runs the three passes in one transaction. Safe to call after every sync: only unlinked,
  * unlocked rows are considered, so it pairs what is new and leaves earlier decisions alone.
+ * The numeric signature remains the legacy SQLite path until the sync pipeline is ported.
  */
-export async function reconcileFlows(
+export function reconcileFlows(workspaceId: number): FlowReconcileResult;
+export function reconcileFlows(
+  client: SqlClient,
+  workspaceId: number,
+): Promise<FlowReconcileResult>;
+export function reconcileFlows(
+  first: SqlClient | number,
+  maybeWorkspaceId?: number,
+): FlowReconcileResult | Promise<FlowReconcileResult> {
+  if (typeof first === "number") return reconcileFlowsSqlite(first);
+  return reconcileFlowsPg(first, maybeWorkspaceId ?? 1);
+}
+
+async function reconcileFlowsPg(
   client: SqlClient,
   workspaceId: number,
 ): Promise<FlowReconcileResult> {
-  const rows = loadRows(client, workspaceId);
-
-  const setFlow = async (id: number, flowType: string, linkedTxnId: number | null, workspaceId: number): Promise<void> => {
-    await client.query(
-      `UPDATE transactions SET flow_type = $1, linked_txn_id = $2, updated_at = now()
-       WHERE id = $3 AND workspace_id = $4`,
-      [flowType, linkedTxnId, id, workspaceId],
-    );
-  };
-  const linkTransfer = async (
-    id: number,
-    workspaceId: number,
-  ): Promise<void> => {
-    await client.query(
-      `UPDATE transactions SET flow_type = 'transfer_internal', kind = 'transfer',
-        transfer_pair_id = $1, updated_at = now()
-      WHERE id = $2 AND workspace_id = $3`,
-      [id, id, workspaceId],
-    );
-  };
-  const categoryOfSplit = async (
-    transactionId: number,
-  ): Promise<number | null> => {
-    const { rows } = await client.query<{ id: number }>(
-      `SELECT category_id AS id FROM transaction_allocations
-       WHERE transaction_id = $1 ORDER BY amount_cents DESC LIMIT 1`,
-      [transactionId],
-    );
-    return rows.length > 0 ? rows[0].id : null;
-  };
-  const linkRefund = async (
-    id: number,
-    categoryId: number | null,
-    workspaceId: number,
-  ): Promise<void> => {
-    await client.query(
-      `UPDATE transactions SET linked_txn_id = $2, category_id = COALESCE(category_id, $1),
-         updated_at = now()
-       WHERE id = $3 AND workspace_id = $4`,
-      [categoryId, id, workspaceId],
-    );
-  };
-  const recordMatch = async (
-    workspaceId: number,
-    kind: string,
-    primaryTxnId: number,
-    otherTxnId: number | null,
-    beforeJson: string,
-  ): Promise<void> => {
-    await client.query(
-      `INSERT INTO flow_matches (workspace_id, kind, primary_txn_id, other_txn_id, before_json)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [workspaceId, kind, primaryTxnId, otherTxnId, beforeJson],
-    );
-  };
-
   return client.transaction(async (tx): Promise<FlowReconcileResult> => {
+    const rows = await tx.all<Row>(SELECT_ROWS, [workspaceId]);
     const result: FlowReconcileResult = { transfersPaired: 0, refundsLinked: 0, loansLinked: 0 };
+
+    const setFlow = (
+      flowType: string,
+      linkedTxnId: number | null,
+      id: number,
+    ): Promise<unknown> =>
+      tx.query(
+        `UPDATE transactions SET flow_type = $1, linked_txn_id = $2, updated_at = now()
+         WHERE id = $3 AND workspace_id = $4`,
+        [flowType, linkedTxnId, id, workspaceId],
+      );
+    const linkTransfer = (pairId: number, id: number): Promise<unknown> =>
+      tx.query(
+        `UPDATE transactions SET flow_type = 'transfer_internal', kind = 'transfer',
+           transfer_pair_id = $1, updated_at = now()
+         WHERE id = $2 AND workspace_id = $3`,
+        [pairId, id, workspaceId],
+      );
+    const linkRefund = (
+      otherTxnId: number,
+      categoryId: number | null,
+      id: number,
+    ): Promise<unknown> =>
+      tx.query(
+        `UPDATE transactions SET linked_txn_id = $1, category_id = COALESCE(category_id, $2),
+           updated_at = now()
+         WHERE id = $3 AND workspace_id = $4`,
+        [otherTxnId, categoryId, id, workspaceId],
+      );
+    const recordMatch = (
+      kind: string,
+      primaryTxnId: number,
+      otherTxnId: number | null,
+      beforeJson: string,
+    ): Promise<unknown> =>
+      tx.query(
+        `INSERT INTO flow_matches (workspace_id, kind, primary_txn_id, other_txn_id, before_json)
+         VALUES ($1, $2, $3, $4, $5::jsonb)`,
+        [workspaceId, kind, primaryTxnId, otherTxnId, beforeJson],
+      );
 
     // 1. Loans first: a drawdown is not income, and a repayment is not a subscription.
     // detectKind already files a loan deposit as a transfer, so accept both transfer_internal and income here.
@@ -142,16 +149,20 @@ export async function reconcileFlows(
       (r) =>
         r.amount > 0 &&
         isBankProvider(r.provider) &&
-        /הלוואה|הלוואת|\bloan\b/i.test(r.description) &&
+        LOAN_TEXT.test(r.description) &&
         r.flowType !== "refund" &&
         r.flowType !== "loan_drawdown",
     );
     for (const drawdown of drawdowns) {
-      const before: any = { id: drawdown.id, kind: drawdown.kind, flowType: drawdown.flowType };
-      await setFlow(drawdown.id, "loan_drawdown", null, workspaceId);
+      const before = snapshot(drawdown);
+      await tx.query(
+        `UPDATE transactions SET flow_type = 'loan_drawdown', kind = 'transfer', updated_at = now()
+         WHERE id = $1 AND workspace_id = $2`,
+        [drawdown.id, workspaceId],
+      );
       drawdown.flowType = "loan_drawdown";
       drawdown.kind = "transfer";
-      await recordMatch(workspaceId, "loan_drawdown", drawdown.id, null, JSON.stringify([before]));
+      await recordMatch("loan_drawdown", drawdown.id, null, JSON.stringify([before]));
     }
     // A drawdown may have been labelled in an earlier pass (another sync), so look at every
     // drawdown in this workspace's rows, not only the ones detected in this pass.
@@ -160,17 +171,16 @@ export async function reconcileFlows(
       (r) =>
         r.amount < 0 &&
         isBankProvider(r.provider) &&
-        /הלוואה|הלוואת|\bloan\b/i.test(r.description) &&
+        LOAN_TEXT.test(r.description) &&
         r.flowType === "expense",
     );
     for (const repayment of repayments) {
       const loan = [...drawdownPool].reverse().find((d) => d.date <= repayment.date) ?? null;
-      const before: any = { id: repayment.id, kind: repayment.kind, flowType: repayment.flowType };
-      await setFlow(repayment.id, "loan_repayment", loan?.id ?? null, workspaceId);
+      const before = snapshot(repayment);
+      await setFlow("loan_repayment", loan?.id ?? null, repayment.id);
       repayment.flowType = "loan_repayment";
       repayment.linkedTxnId = loan?.id ?? null;
       await recordMatch(
-        workspaceId,
         "loan_repayment",
         repayment.id,
         loan?.id ?? null,
@@ -197,62 +207,68 @@ export async function reconcileFlows(
         r.transferPairId == null,
     );
     const used = new Set<number>();
-    const markReview = async (id: number, workspaceId: number): Promise<void> => {
-      await client.query(
-        `UPDATE transactions SET needs_review = 1, updated_at = now()
+    const markReview = (id: number): Promise<unknown> =>
+      tx.query(
+        `UPDATE transactions SET needs_review = true, updated_at = now()
          WHERE id = $1 AND workspace_id = $2`,
         [id, workspaceId],
       );
-    };
     for (const positive of positives) {
-      if (/משכורת|שכר\s*עבודה|שכר\s*חודש|שכר\s*דירה|שכירות|rent|salary|payroll|wage|קצבת\s*פנסיה|קצבת\s*זקנה|קצבת\s*ילדים|pension|allowance/i.test(positive.description)) continue;
-      const tolerance = Math.max(0.05, Math.abs(positive.amount) * 0.005);
+      if (SALARY_RENT_TEXT.test(positive.description)) continue;
+      const tolerance = amountTolerance(positive.amount);
       const nearby = negatives.filter(
         (n) =>
           !used.has(n.id) &&
-          !/משכורת|שכר\s*עבודה|שכר\s*חודש|שכר\s*דירה|שכירות|rent|salary|payroll|wage|קצבת\s*פנסיה|קצבת\s*זקנה|קצבת\s*ילדים|pension|allowance/i.test(n.description) &&
+          !SALARY_RENT_TEXT.test(n.description) &&
           n.account !== positive.account &&
           Math.abs(Math.abs(n.amount) - positive.amount) <= tolerance &&
-          Math.abs(daysBetween(n.date, positive.date)) <= 3,
+          Math.abs(daysBetween(n.date, positive.date)) <= TRANSFER_WINDOW_DAYS,
       );
       if (nearby.length === 0) continue;
-      const positiveTransfer = /העבר[הת]?|בין\s*חשבונות|מעבר\s*כספים|transfer|internal\s*transfer|הפקדה|משיכה|bit\b|paybox/i.test(positive.description);
+      const positiveTransfer = TRANSFER_TEXT.test(positive.description);
       const ranked = nearby
         .map((row) => {
           const merchant = merchantScore(row.description, positive.description);
-          const transfer = positiveTransfer || /העבר[הת]?|בין\s*חשבונות|מעבר\s*כספים|transfer|internal\s*transfer|הפקדה|משיכה|bit\b|paybox/i.test(row.description);
+          const transfer = positiveTransfer || TRANSFER_TEXT.test(row.description);
           const gap = Math.abs(daysBetween(row.date, positive.date));
           const evidence = merchant > 0 && transfer ? 3 : transfer ? 2 : merchant > 0 ? 1 : 0;
           return { row, merchant, transfer, gap, evidence };
         })
+        // A merchant match on the same/next day is enough; an explicit transfer word buys the
+        // full three-day window. No wording and no merchant match is not a transfer.
         .filter((r) => r.evidence > 0 && (r.transfer || r.gap <= 1))
         .sort((a, b) => b.evidence - a.evidence || a.gap - b.gap)[0];
       if (!ranked) {
-        await markReview(nearby[0].id, workspaceId);
-        await markReview(positive.id, workspaceId);
+        // The amounts and dates line up but nothing says these are the same movement. Keep both
+        // rows visible for a person instead of silently removing a real expense from spending.
+        await markReview(nearby[0].id);
+        await markReview(positive.id);
         continue;
       }
       const candidate = ranked.row;
       const before = [snapshot(candidate), snapshot(positive)];
       used.add(candidate.id);
-      await linkTransfer(candidate.id, candidate.id, workspaceId);
-      await linkTransfer(candidate.id, positive.id, workspaceId);
+      await linkTransfer(candidate.id, candidate.id);
+      await linkTransfer(candidate.id, positive.id);
       candidate.flowType = "transfer_internal";
       candidate.kind = "transfer";
       candidate.transferPairId = candidate.id;
       positive.flowType = "transfer_internal";
       positive.kind = "transfer";
       positive.transferPairId = candidate.id;
-      await recordMatch(workspaceId, "transfer", candidate.id, positive.id, JSON.stringify(before));
+      await recordMatch("transfer", candidate.id, positive.id, JSON.stringify(before));
       result.transfersPaired++;
     }
 
     // 3. Refunds: same account, same amount, up to two months after the purchase.
     const alreadyLinked = new Set(
-      (await client.all<number>(
-        `SELECT linked_txn_id AS id FROM transactions WHERE workspace_id = $1 AND linked_txn_id IS NOT NULL`,
-        [workspaceId],
-      )).map((r) => r.id),
+      (
+        await tx.all<{ id: number }>(
+          `SELECT linked_txn_id::int AS id FROM transactions
+           WHERE workspace_id = $1 AND linked_txn_id IS NOT NULL`,
+          [workspaceId],
+        )
+      ).map((r) => r.id),
     );
     const purchases = rows.filter((r) => r.amount < 0 && r.flowType === "expense");
     // A refund that is already linked is done; re-recording it would collide with its own match.
@@ -265,8 +281,8 @@ export async function reconcileFlows(
           !alreadyLinked.has(p.id) &&
           p.account === refund.account &&
           p.date <= refund.date &&
-          refund.date <= addDays(p.date, 60) &&
-          Math.abs(Math.abs(p.amount) - refund.amount) <= Math.max(0.05, Math.abs(refund.amount) * 0.005),
+          refund.date <= addDays(p.date, REFUND_WINDOW_DAYS) &&
+          Math.abs(Math.abs(p.amount) - refund.amount) <= amountTolerance(refund.amount),
       );
       if (pool.length === 0) continue;
       const best = pool
@@ -279,30 +295,24 @@ export async function reconcileFlows(
         )[0];
       // A lone exact match on the same account is safe; otherwise require the merchant to match.
       if (best.score === 0 && pool.length > 1) continue;
-      const splitCategory = (await categoryOfSplit(best.row.id)) as { id: number | null } | undefined;
+      const splitRow = await tx.get<{ id: number | null }>(
+        `SELECT category_id::int AS id FROM transaction_allocations
+         WHERE transaction_id = $1 ORDER BY amount_cents DESC LIMIT 1`,
+        [best.row.id],
+      );
+      const splitCategory = splitRow?.id ?? null;
       const before = snapshot(refund);
-      await linkRefund(splitCategory ?? best.row.categoryId ?? null, refund.id, workspaceId);
+      await linkRefund(best.row.id, splitCategory ?? best.row.categoryId, refund.id);
       alreadyLinked.add(best.row.id);
       refund.linkedTxnId = best.row.id;
       refund.categoryId = refund.categoryId ?? splitCategory ?? best.row.categoryId;
-      await recordMatch(workspaceId, "refund", refund.id, best.row.id, JSON.stringify([before]));
+      await recordMatch("refund", refund.id, best.row.id, JSON.stringify([before]));
       result.refundsLinked++;
     }
 
     return result;
-  })();
-}
-
-function snapshot(row: Row): any {
-  return {
-    id: row.id,
-    kind: row.kind,
-    flow_type: row.flowType,
-    linked_txn_id: row.linkedTxnId,
-    transfer_pair_id: row.transferPairId,
-    category_id: row.categoryId,
-  };
+  });
 }
 
 /** Exported for the tests and for callers that already hold a row. */
-export { merchantScore };
+export { merchantScore, amountTolerance };

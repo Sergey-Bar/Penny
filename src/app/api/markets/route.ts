@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { MARKETS } from "@/lib/markets";
 import { getQuotes } from "@/server/markets/quotes";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { listWatchedSymbols } from "@/server/db/queries/market-watchlist";
 import { listPriceAlerts } from "@/server/db/queries/price-alerts";
 import type { MarketsPayload } from "@/lib/types";
@@ -13,7 +14,7 @@ export const GET = handle("markets", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const watched = listWatchedSymbols(workspaceId);
   const alerts = await listPriceAlerts(workspaceId);
-  const quotes = await getQuotes([
+  const quotes = await getQuotes(requireV3Database(), [
     ...MARKETS.map((m) => m.symbol),
     ...watched,
     ...alerts.map((alert) => alert.symbol),

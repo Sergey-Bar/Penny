@@ -3,6 +3,9 @@ import { fetchExternal } from "@/server/lib/fetch-external";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
 import type { SqlClient } from "@penny/db";
+
+const parseCache = <T>(payload: string | T): T =>
+  typeof payload === "string" ? (JSON.parse(payload) as T) : payload;
 import type { IndexPoint } from "@/lib/property";
 import { isDemoMode } from "@/server/demo/mode";
 
@@ -17,9 +20,9 @@ export async function loadDwellingIndex(client: SqlClient): Promise<IndexPoint[]
   const cached = await client.get(
     "SELECT payload, fetched_at as fetchedAt FROM property_index_cache WHERE series = $1",
     [SERIES],
-  ) as { payload: string; fetchedAt: number } | undefined;
-  if (cached && Date.now() - cached.fetchedAt < TTL_MS) return JSON.parse(cached.payload);
-  if (recentlyFailed("cbs-dwelling")) return cached ? JSON.parse(cached.payload) : [];
+  ) as { payload: string | IndexPoint[]; fetchedAt: number } | undefined;
+  if (cached && Date.now() - cached.fetchedAt < TTL_MS) return parseCache(cached.payload);
+  if (recentlyFailed("cbs-dwelling")) return cached ? parseCache(cached.payload) : [];
   try {
     const url = `https://api.cbs.gov.il/index/data/price?id=${SERIES}&format=json&download=false&startPeriod=01-1994&endPeriod=12-2100&PageSize=1000`;
     const res = await fetchExternal(url, { cache: "no-store" }, 20_000);
@@ -41,6 +44,6 @@ export async function loadDwellingIndex(client: SqlClient): Promise<IndexPoint[]
     return points;
   } catch {
     markFailed("cbs-dwelling");
-    return cached ? JSON.parse(cached.payload) : [];
+    return cached ? parseCache(cached.payload) : [];
   }
 }

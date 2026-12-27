@@ -3,6 +3,9 @@ import { fetchExternal } from "@/server/lib/fetch-external";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
 import type { SqlClient } from "@penny/db";
+
+const parseCache = <T>(payload: string | T): T =>
+  typeof payload === "string" ? (JSON.parse(payload) as T) : payload;
 import type { Fund, FundSource } from "@/lib/types";
 
 /** data.gov.il datastore resources, "2024 to today" files. */
@@ -74,9 +77,9 @@ export async function loadFunds(client: SqlClient, source: FundSource): Promise<
   const cached = await client.get(
     "SELECT payload, fetched_at as fetchedAt FROM funds_cache WHERE source = $1",
     [source],
-  ) as { payload: string; fetchedAt: number } | undefined;
-  if (cached && Date.now() - cached.fetchedAt < TTL_MS) return JSON.parse(cached.payload);
-  if (recentlyFailed(`funds:${source}`)) return cached ? JSON.parse(cached.payload) : [];
+  ) as { payload: string | Fund[]; fetchedAt: number } | undefined;
+  if (cached && Date.now() - cached.fetchedAt < TTL_MS) return parseCache(cached.payload);
+  if (recentlyFailed(`funds:${source}`)) return cached ? parseCache(cached.payload) : [];
   try {
     const resource = RESOURCES[source];
     const latest = (
@@ -99,6 +102,6 @@ export async function loadFunds(client: SqlClient, source: FundSource): Promise<
     return funds;
   } catch {
     markFailed(`funds:${source}`);
-    return cached ? JSON.parse(cached.payload) : [];
+    return cached ? parseCache(cached.payload) : [];
   }
 }

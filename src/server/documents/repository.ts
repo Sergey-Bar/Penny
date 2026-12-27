@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { SqlClient } from "@penny/db";
+import { getDb } from "../db/index";
 import { dataDir } from "../lib/data-dir";
 import type {
   DocumentExtraction,
@@ -47,39 +47,41 @@ const rowOf = (row: Row): InboxDocument => ({
   usedAi: !!row.used_ai,
 });
 
-export async function listInbox(
-  client: SqlClient,
+export function listInbox(
   workspaceId: number,
   options: { limit?: number; offset?: number; status?: DocumentStatus } = {},
-): Promise<InboxDocument[]> {
+): InboxDocument[] {
   const limit = Math.min(500, Math.max(1, options.limit ?? 100));
   const offset = Math.max(0, Math.trunc(options.offset ?? 0));
+  const db = getDb();
   if (options.status) {
-    const rows = await client.all<Row>(
-      `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = $1 AND status = $2
-       ORDER BY created_at DESC, id DESC LIMIT $3 OFFSET $4`,
-      [workspaceId, options.status, limit, offset],
-    );
-    return rows.map(rowOf);
+    return (
+      db
+        .prepare(
+          `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND status = ?
+           ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+        )
+        .all(workspaceId, options.status, limit, offset) as Row[]
+    ).map(rowOf);
   }
-  const rows = await client.all<Row>(
-    `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = $1
-     ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
-    [workspaceId, limit, offset],
-  );
-  return rows.map(rowOf);
+  return (
+    db
+      .prepare(
+        `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ?
+         ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+      )
+      .all(workspaceId, limit, offset) as Row[]
+  ).map(rowOf);
 }
 
-export async function countPendingInbox(
-  client: SqlClient,
-  workspaceId: number,
-): Promise<number> {
-  const row = await client.get<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM document_inbox
-     WHERE workspace_id = $1 AND status IN ('pending', 'extracting', 'needs_review')`,
-    [workspaceId],
-  );
-  return row?.n ?? 0;
+export function countPendingInbox(workspaceId: number): number {
+  const row = getDb()
+    .prepare(
+      `SELECT COUNT(*) AS n FROM document_inbox
+       WHERE workspace_id = ? AND status IN ('pending', 'extracting', 'needs_review')`,
+    )
+    .get(workspaceId) as { n: number };
+  return row.n;
 }
 
 export function inboxFilePath(workspaceId: number, fileName: string): string {
@@ -89,15 +91,10 @@ export function inboxFilePath(workspaceId: number, fileName: string): string {
   return file;
 }
 
-export async function findInboxBySha(
-  client: SqlClient,
-  workspaceId: number,
-  sha256: string,
-): Promise<InboxDocument | null> {
-  const row = await client.get<Row>(
-    `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = $1 AND sha256 = $2`,
-    [workspaceId, sha256],
-  );
+export function findInboxBySha(workspaceId: number, sha256: string): InboxDocument | null {
+  const row = getDb()
+    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND sha256 = ?`)
+    .get(workspaceId, sha256) as Row | undefined;
   return row ? rowOf(row) : null;
 }
 
@@ -121,16 +118,12 @@ const safeName = (name: string): string => {
   return base || "document";
 };
 
-export async function createInbox(
-  client: SqlClient,
-  workspaceId: number,
-  input: CreateInboxInput,
-): Promise<CreateInboxResult> {
+export function createInbox(workspaceId: number, input: CreateInboxInput): CreateInboxResult {
+  const db = getDb();
   const sha256 = createHash("sha256").update(input.buffer).digest("hex");
-  const existing = await client.get<Row>(
-    `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = $1 AND sha256 = $2`,
-    [workspaceId, sha256],
-  );
+  const existing = db
+    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND sha256 = ?`)
+    .get(workspaceId, sha256) as Row | undefined;
   if (existing) return { document: rowOf(existing), duplicate: true };
 
   const fileName = `${sha256.slice(0, 16)}-${safeName(input.originalName)}`;
@@ -138,12 +131,13 @@ export async function createInbox(
   mkdirSync(path.dirname(fullPath), { recursive: true });
   if (!existsSync(fullPath)) writeFileSync(fullPath, input.buffer, { flag: "wx" });
 
-  const { rows } = await client.query<{ id: number }>(
-    `INSERT INTO document_inbox
-       (workspace_id, file_name, original_name, mime, size, sha256, kind, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')
-     RETURNING id`,
-    [
+  const result = db
+    .prepare(
+      `INSERT INTO document_inbox
+         (workspace_id, file_name, original_name, mime, size, sha256, kind, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
+    )
+    .run(
       workspaceId,
       fileName,
       input.originalName.slice(0, 240),
@@ -151,26 +145,21 @@ export async function createInbox(
       input.buffer.length,
       sha256,
       input.kind,
-    ],
-  );
-  const doc = await client.get<Row>(`SELECT ${COLUMNS} FROM document_inbox WHERE id = $1`, [
-    rows[0].id,
-  ]);
-  return { document: rowOf(doc!), duplicate: false };
+    );
+  const doc = db
+    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE id = ?`)
+    .get(Number(result.lastInsertRowid)) as Row;
+  return { document: rowOf(doc), duplicate: false };
 }
 
-export async function getInboxDetail(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-): Promise<InboxDetail | null> {
-  const row = await client.get<
-    Row & { extraction_json: string | null; result_json: string | null }
-  >(
-    `SELECT ${COLUMNS}, extraction_json, result_json FROM document_inbox
-     WHERE workspace_id = $1 AND id = $2`,
-    [workspaceId, id],
-  );
+export function getInboxDetail(workspaceId: number, id: number): InboxDetail | null {
+  const row = getDb()
+    .prepare(
+      `SELECT ${COLUMNS}, extraction_json, result_json FROM document_inbox
+       WHERE workspace_id = ? AND id = ?`,
+    )
+    .get(workspaceId, id) as
+    (Row & { extraction_json: string | null; result_json: string | null }) | undefined;
   if (!row) return null;
   return {
     ...rowOf(row),
@@ -207,116 +196,97 @@ export interface ExtractionUpdate {
   usedAi?: boolean;
 }
 
-export async function saveExtraction(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-  update: ExtractionUpdate,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    `UPDATE document_inbox SET status = $1, kind = COALESCE($2, kind), confidence = $3,
-       extraction_json = $4, error = $5, consent = COALESCE($6, consent),
-       used_ai = COALESCE($7, used_ai), reviewed_at = CASE WHEN $8 = 'needs_review' THEN now() ELSE reviewed_at END
-     WHERE workspace_id = $9 AND id = $10`,
-    [
-      update.status,
-      update.kind ?? null,
-      update.confidence ?? null,
-      update.extraction ? JSON.stringify(update.extraction) : null,
-      update.error ?? null,
-      update.consent == null ? null : update.consent ? 1 : 0,
-      update.usedAi == null ? null : update.usedAi ? 1 : 0,
-      update.status,
-      workspaceId,
-      id,
-    ],
+export function saveExtraction(workspaceId: number, id: number, update: ExtractionUpdate): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE document_inbox SET status = ?, kind = COALESCE(?, kind), confidence = ?,
+           extraction_json = ?, error = ?, consent = COALESCE(?, consent),
+           used_ai = COALESCE(?, used_ai), reviewed_at = CASE WHEN ? = 'needs_review' THEN datetime('now') ELSE reviewed_at END
+         WHERE workspace_id = ? AND id = ?`,
+      )
+      .run(
+        update.status,
+        update.kind ?? null,
+        update.confidence ?? null,
+        update.extraction ? JSON.stringify(update.extraction) : null,
+        update.error ?? null,
+        update.consent == null ? null : update.consent ? 1 : 0,
+        update.usedAi == null ? null : update.usedAi ? 1 : 0,
+        update.status,
+        workspaceId,
+        id,
+      ).changes > 0
   );
-  return rowCount > 0;
 }
 
-export async function setInboxKind(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-  kind: DocumentKind,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    "UPDATE document_inbox SET kind = $1 WHERE workspace_id = $2 AND id = $3",
-    [kind, workspaceId, id],
+export function setInboxKind(workspaceId: number, id: number, kind: DocumentKind): boolean {
+  return (
+    getDb()
+      .prepare("UPDATE document_inbox SET kind = ? WHERE workspace_id = ? AND id = ?")
+      .run(kind, workspaceId, id).changes > 0
   );
-  return rowCount > 0;
 }
 
-export async function markInboxApplied(
-  client: SqlClient,
+export function markInboxApplied(
   workspaceId: number,
   id: number,
   result: Record<string, unknown>,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    `UPDATE document_inbox SET status = 'approved', result_json = $1, applied_at = now(),
-       reviewed_at = COALESCE(reviewed_at, now()), error = NULL
-     WHERE workspace_id = $2 AND id = $3 AND status != 'approved'`,
-    [JSON.stringify(result), workspaceId, id],
+): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE document_inbox SET status = 'approved', result_json = ?, applied_at = datetime('now'),
+           reviewed_at = COALESCE(reviewed_at, datetime('now')), error = NULL
+         WHERE workspace_id = ? AND id = ? AND status != 'approved'`,
+      )
+      .run(JSON.stringify(result), workspaceId, id).changes > 0
   );
-  return rowCount > 0;
 }
 
 /** Return an approved proposal to review after its records were undone. */
-export async function reopenInbox(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    `UPDATE document_inbox SET status = 'needs_review', result_json = NULL, applied_at = NULL
-     WHERE workspace_id = $1 AND id = $2 AND status = 'approved'`,
-    [workspaceId, id],
+export function reopenInbox(workspaceId: number, id: number): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE document_inbox SET status = 'needs_review', result_json = NULL, applied_at = NULL
+         WHERE workspace_id = ? AND id = ? AND status = 'approved'`,
+      )
+      .run(workspaceId, id).changes > 0
   );
-  return rowCount > 0;
 }
 
-export async function markInboxRejected(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    `UPDATE document_inbox SET status = 'rejected', reviewed_at = now()
-     WHERE workspace_id = $1 AND id = $2 AND status IN ('pending', 'extracting', 'needs_review', 'failed')`,
-    [workspaceId, id],
+export function markInboxRejected(workspaceId: number, id: number): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE document_inbox SET status = 'rejected', reviewed_at = datetime('now')
+         WHERE workspace_id = ? AND id = ? AND status IN ('pending', 'extracting', 'needs_review', 'failed')`,
+      )
+      .run(workspaceId, id).changes > 0
   );
-  return rowCount > 0;
 }
 
-export async function markInboxFailed(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-  error: string,
-): Promise<boolean> {
-  const { rowCount } = await client.query(
-    `UPDATE document_inbox SET status = 'failed', error = $1, reviewed_at = now()
-     WHERE workspace_id = $2 AND id = $3`,
-    [error.slice(0, 300), workspaceId, id],
+export function markInboxFailed(workspaceId: number, id: number, error: string): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE document_inbox SET status = 'failed', error = ?, reviewed_at = datetime('now')
+         WHERE workspace_id = ? AND id = ?`,
+      )
+      .run(error.slice(0, 300), workspaceId, id).changes > 0
   );
-  return rowCount > 0;
 }
 
-export async function deleteInbox(
-  client: SqlClient,
-  workspaceId: number,
-  id: number,
-): Promise<boolean> {
-  const row = await client.get<{ file_name: string; status: DocumentStatus }>(
-    "SELECT file_name, status FROM document_inbox WHERE workspace_id = $1 AND id = $2",
-    [workspaceId, id],
-  );
+export function deleteInbox(workspaceId: number, id: number): boolean {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT file_name, status FROM document_inbox WHERE workspace_id = ? AND id = ?")
+    .get(workspaceId, id) as { file_name: string; status: DocumentStatus } | undefined;
   if (!row || row.status === "approved") return false;
   rmSync(inboxFilePath(workspaceId, row.file_name), { force: true });
-  const { rowCount } = await client.query(
-    "DELETE FROM document_inbox WHERE workspace_id = $1 AND id = $2",
-    [workspaceId, id],
+  return (
+    db.prepare("DELETE FROM document_inbox WHERE workspace_id = ? AND id = ?").run(workspaceId, id)
+      .changes > 0
   );
-  return rowCount > 0;
 }
