@@ -1,66 +1,184 @@
 <div align="center">
 
-# Penny
+<a href="https://sergey-bar.github.io/Penny/en/"><img src="website/assets/og-en.png" width="100%" alt="Penny: your household's financial vault"></a>
 
-**All of your household's money in one place, on your own computer.**
+[![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
+[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
-[![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=flat-square&color=5541cc)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=flat-square&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
-[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC%20dependency-yellow.svg?style=flat-square)](NOTICE.md)
+### All of your household's money in one place, on your own computer
 
-[**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-demo-wdzc.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
+[**⬇️ Free download**](https://github.com/Sergey-Bar/Penny/releases/latest) &nbsp;·&nbsp; [**▶️ Browser demo**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 Website**](https://sergey-bar.github.io/Penny/en/) &nbsp;·&nbsp; [**עברית**](README.md)
 
-**Community:** [Telegram](https://t.me/+BVmk9Ai6pwUxNGRk) · [Discord](https://discord.gg/uazs6VBD8)
-
-![Penny's home screen with a sample household](website/demo/en/home.webp)
+[What you get](#what-you-get) · [Look inside](#look-inside) · [Install](#install) · [Privacy](#privacy) · [FAQ](#faq) · [Docs](#documentation) · [Contributing](#contributing)
 
 </div>
 
-Penny is a personal finance app for Israeli households. It connects to your bank and credit cards, pulls your transactions every day and sorts them for you. Open it and you see what came in, what went out, what will be left at the end of the month, and how your pension is doing.
+Every month ends with the same question: **where did the money go, and what is left?** The answer is spread across the bank's site, three card apps, a pension fund and a spreadsheet nobody has touched since March.
 
-It installs like any other program: no sign-up, no subscription, and no server your data is sent to. Free and open source (MIT), Hebrew first and right-to-left, with a full English interface. One card-scraping dependency is under the PolyForm Noncommercial license — see [NOTICE.md](NOTICE.md).
+Penny puts it on one screen. It connects to your bank and credit cards, pulls transactions every day and sorts them into categories. Open it and you see what came in, what went out, what should be left at the end of the month and how your pension is doing.
 
-[Local roadmap board](docs/roadmap/board.html) · [Roadmap](ROADMAP.md) · [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
-
-**Jump to:** [What it does](#what-it-does) · [Install](#install) · [Privacy](#privacy) · [FAQ](#faq) · [Docs](#documentation) · [Contributing](#contributing)
-
-## What it does
-
-| | |
-|---|---|
-| **Pulls transactions for you** | 18 Israeli banks and card companies, synced daily. Anything else comes in from an Excel or CSV file. |
-| **Sorts them** | Recognizes Israeli merchants and remembers your rules. Works without AI too. |
-| **Budget and forecast** | What is left in each category, which charges are still coming, and the balance after them. |
-| **Pension and investments** | Balances from 8 pension funds and investment houses, your fees against the market, and net worth over time. |
-| **Finds money you are losing** | High management fees, duplicate insurance, bank fees and a tax refund you may be owed, as one yearly figure. |
-| **Benefits** | A small approved catalogue of partner offers, with local data-backed matches, visible terms, affiliate disclosure and an off switch. |
-| **Keeps you posted on Telegram** | A summary three times a week, new spending, and a reminder before charges. |
-
-Also: 36 calculators (mortgage, tax credit points, rent vs. buy), household profiles, phone access on your home network, and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
+It installs like any other program: **no sign-up, no subscription, and no server of ours that receives your data.** Hebrew first and right-to-left, with a full English interface. Penny's own code is MIT; one scraping component is under PolyForm Noncommercial (see [NOTICE.md](NOTICE.md)).
 
 <div align="center">
 
-| Budget | Transactions |
-|:---:|:---:|
-| ![Budget by category](website/demo/en/budget.webp) | ![Transactions from every account](website/demo/en/transactions.webp) |
+<img src="website/assets/shots/en/home.webp" width="100%" alt="Home screen: expected balance at month end, spending so far and recent activity">
+
+<br><br>
+
+**Works with 18 Israeli banks and card companies**
+
+<img src="website/assets/logos/hapoalim.png" height="36" alt="Hapoalim" title="Hapoalim">
+&nbsp;&nbsp;
+<img src="website/assets/logos/leumi.png" height="36" alt="Leumi" title="Leumi">
+&nbsp;&nbsp;
+<img src="website/assets/logos/discount.png" height="36" alt="Discount" title="Discount">
+&nbsp;&nbsp;
+<img src="website/assets/logos/mizrahi.png" height="36" alt="Mizrahi Tefahot" title="Mizrahi Tefahot">
+&nbsp;&nbsp;
+<img src="website/assets/logos/mercantile.png" height="36" alt="Mercantile" title="Mercantile">
+&nbsp;&nbsp;
+<img src="website/assets/logos/fibi.png" height="36" alt="FIBI" title="FIBI">
+&nbsp;&nbsp;
+<img src="website/assets/logos/otsar.png" height="36" alt="Otsar Hahayal" title="Otsar Hahayal">
+&nbsp;&nbsp;
+<img src="website/assets/logos/pagi.png" height="36" alt="Pagi" title="Pagi">
+&nbsp;&nbsp;
+<img src="website/assets/logos/yahav.png" height="36" alt="Yahav" title="Yahav">
+&nbsp;&nbsp;
+<img src="website/assets/logos/massad.png" height="36" alt="Massad" title="Massad">
+&nbsp;&nbsp;
+<img src="website/assets/logos/union.png" height="36" alt="Union" title="Union">
+&nbsp;&nbsp;
+<img src="website/assets/logos/onezero.png" height="36" alt="ONE ZERO" title="ONE ZERO">
+&nbsp;&nbsp;
+<img src="website/assets/logos/max.png" height="36" alt="max" title="max">
+&nbsp;&nbsp;
+<img src="website/assets/logos/cal.png" height="36" alt="Cal" title="Cal">
+&nbsp;&nbsp;
+<img src="website/assets/logos/isracard.png" height="36" alt="Isracard" title="Isracard">
+&nbsp;&nbsp;
+<img src="website/assets/logos/amex.png" height="36" alt="American Express" title="American Express">
+&nbsp;&nbsp;
+<img src="website/assets/logos/behatsdaa.png" height="36" alt="Behatsdaa" title="Behatsdaa">
+&nbsp;&nbsp;
+<img src="website/assets/logos/beyahad.png" height="36" alt="Beyahad Bishvilha" title="Beyahad Bishvilha">
+
+</div>
+
+## What you get
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-bank-sync.svg" width="44" alt="">
+<br><br>
+<b>Transactions arrive on their own</b>
+<br>
+Daily sync from banks and card companies. Anything else comes in from Excel or CSV.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-transactions-rules.svg" width="44" alt="">
+<br><br>
+<b>Everything sorted</b>
+<br>
+Knows Israeli merchants and remembers your rules. Works without AI.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-forecasts-insights.svg" width="44" alt="">
+<br><br>
+<b>See ahead</b>
+<br>
+What is left in each category, which charges are coming and the balance after them.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-pension-savings.svg" width="44" alt="">
+<br><br>
+<b>Pension and investments</b>
+<br>
+Balances from 8 pension funds and investment houses, fees against the market, net worth over time.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-money-on-the-table.svg" width="44" alt="">
+<br><br>
+<b>Money on the table</b>
+<br>
+High fees, duplicate insurance, bank charges and a possible tax refund, as one yearly figure.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-telegram-bot.svg" width="44" alt="">
+<br><br>
+<b>Telegram updates</b>
+<br>
+A daily nudge when something needs attention, and a weekly review.
+</td>
+</tr>
+</table>
+
+Also: **36 calculators** (mortgage, tax credit points, rent vs. buy), a Benefits card with local matching and affiliate disclosure, household profiles, phone access on your home network and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
+
+> [!NOTE]
+> Penny is not a licensed financial service. Every forecast and calculator is an estimate, not advice.
+
+## Look inside
+
+<div align="center">
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/en/transactions.webp" alt="Every transaction, every account"><br><sub>Every transaction, every account</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/en/budget.webp" alt="Budget by category"><br><sub>Budget by category</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/en/ahead.webp" alt="What is still coming"><br><sub>What is still coming</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/en/investments.webp" alt="Investments and savings"><br><sub>Investments and savings</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/en/fi.webp" alt="The road to financial independence"><br><sub>The road to financial independence</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/en/calculators.webp" alt="Calculators for Israeli money"><br><sub>Calculators for Israeli money</sub></td>
+</tr>
+</table>
+
+**And on your phone**
+
+<img src="website/assets/shots/en/m-home.webp" width="23%" alt="Home on a phone">
+<img src="website/assets/shots/en/m-transactions.webp" width="23%" alt="Transactions on a phone">
+<img src="website/assets/shots/en/m-budget.webp" width="23%" alt="Budget on a phone">
+<img src="website/assets/shots/en/m-future.webp" width="23%" alt="Forecast on a phone">
+
+<sub>Every screenshot shows a made-up household.</sub>
 
 </div>
 
 ## Install
 
-**Easiest, the desktop app:**
+> [!IMPORTANT]
+> **Which install?** Bank sync, Telegram, automatic backup and Excel import currently work with **Docker and source installs**. The desktop app (v3) does not sync banks yet and imports CSV files only. The features and screenshots on this page describe the full version.
 
-1. Download the thin installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it (Windows `.exe`; Linux/macOS `.tar.gz`). On macOS, use source or Docker until the unsigned thin installer is signed/notarized and passes a real-Mac smoke.
-2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
-3. That's it. From here your transactions update every day.
+| Option             | Best for                                | You need            |
+| ------------------ | --------------------------------------- | ------------------- |
+| 🐳 **Docker**      | Most people: every feature              | Docker Desktop      |
+| 🖥️ **Desktop app** | CSV import, no terminal                 | Windows or Linux    |
+| 🏠 **Home server** | Phone access while your computer is off | Linux and Tailscale |
+| 🛠️ **Source**      | Developers                              | Node.js 22 or newer |
 
-The desktop app updates itself on Windows, Linux and macOS. The Windows and Linux installers are unsigned, so the system may warn you on first launch; the steps and how to check `SHA256SUMS.txt` are in [docs/install.md](docs/install.md).
+**Three steps with Docker:**
 
-**Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
+1. Install Docker Desktop and run the install command below.
+2. Connect a bank or credit card, or upload a file you downloaded from the bank. Automatic sync needs an account without two-factor sign-in (ONE ZERO is the exception).
+3. Done. Transactions now update every day.
+
+**Desktop app:** download the installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) (Windows `.exe`, Linux `.tar.gz`) and import a CSV file.
+
+The installers are unsigned, so your system may warn you on first launch. On macOS use source or Docker until the installer is signed and tested on real hardware. The app updates itself. To check a download against `SHA256SUMS.txt`, see the [install guide](docs/install.md).
+
+**Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) needs no install. The same demo on your machine: `npm run demo`.
 
 <details>
-<summary><b>Install with Docker (Windows, Mac, Linux)</b></summary>
+<summary><b>🐳 Install with Docker (Windows, Mac, Linux)</b></summary>
 <br>
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), then run:
@@ -75,17 +193,15 @@ curl -fsSL https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docke
 irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 | iex
 ```
 
-It downloads the newest release into `~/Penny`, builds it, and opens `http://127.0.0.1:41234`. Your data lives in the `penny-data` Docker volume.
-
-To update, run the same command again. It backs up your data first and rolls back if the update fails.
+It downloads the newest release into `~/Penny`, builds it and opens `http://127.0.0.1:41234`. Data lives in the `penny-data` volume. To update, run the same command again: it backs up first and rolls back if the update fails.
 
 </details>
 
 <details>
-<summary><b>Always-on home server with private phone access (Linux + Tailscale)</b></summary>
+<summary><b>🏠 Always-on home server with private phone access (Linux + Tailscale)</b></summary>
 <br>
 
-Run Penny on a Linux machine that stays on, encrypt the disk with LUKS, and reach it from a phone in your Tailscale tailnet. No domain, no public port, no cloud database.
+A Linux machine that stays on, a LUKS-encrypted disk, and access from your phone only inside your tailnet. No domain, no public port, no cloud database.
 
 ```bash
 git clone --branch vX.Y.Z https://github.com/Sergey-Bar/Penny.git Penny
@@ -94,15 +210,13 @@ sudo bash scripts/self-host/install.sh --version vX.Y.Z \
   --host penny.tailnet-name.ts.net --users you@example.com,partner@example.com
 ```
 
-The script refuses an unencrypted disk, writes `.env` with mode `600`, publishes only `127.0.0.1:41234`, configures `tailscale serve` (never Funnel), and installs daily backup and verify timers. See [docs/self-host-remote.md](docs/self-host-remote.md) for LUKS/TPM, the Tailscale ACL, migration, backups and rollback.
+The script refuses an unencrypted disk, writes `.env` with mode `600`, publishes only `127.0.0.1:41234`, configures `tailscale serve` (never Funnel) and installs daily backup and verify timers. More (LUKS/TPM, ACL, migration, restore): [docs/self-host-remote.md](docs/self-host-remote.md).
 
 </details>
 
 <details>
-<summary><b>Run from source (developers)</b></summary>
+<summary><b>🛠️ Run from source (developers)</b></summary>
 <br>
-
-Requires Node.js 22 or newer.
 
 ```bash
 git clone https://github.com/Sergey-Bar/Penny.git
@@ -111,79 +225,141 @@ npm install
 npm run dev      # http://127.0.0.1:3000
 ```
 
-Always-on service, backups, troubleshooting and uninstalling: [docs/install.md](docs/install.md).
+Background service, backups, troubleshooting and uninstalling: [install guide](docs/install.md). File import and the pension report: [import guide](docs/importing.md).
 
 </details>
 
-Importing bank files and the pension report: [docs/importing.md](docs/importing.md).
-
 ## Privacy
 
-- **Your data stays with you.** Transactions, balances and budgets are kept in one file on your computer.
-- **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
-- **Outside connections only if you choose them.** Cloud AI, Telegram and cloud backup are off until you turn them on. With a local Ollama model or no AI, no transaction leaves your computer. By default the app only makes an update check against GitHub and reads public market data (exchange rates from Yahoo, market data from data.gov.il and the CBS) for conversion and return calculations. The update check can be switched off.
-- **It listens only on `127.0.0.1`**, so only the computer it runs on can reach it, unless you turn on phone access. That binds it to the home network too and requires the app lock.
-- **You can check.** All the code is here, and thousands of automated tests run on every change. The exact count comes from CI (the badge at the top), not from a hand-maintained line.
+<div align="center">
 
-The details: [docs/security.md](docs/security.md).
+```mermaid
+flowchart LR
+    B["🏦 Banks and cards"] -->|sync| P
+    F["📄 Excel and CSV files"] -->|import| P
+    subgraph PC["🔒 Your computer"]
+        P["Penny"] <--> D[("Database")]
+    end
+    P -.->|only if you turn it on| O["Cloud AI · Telegram · Backup"]
+```
+
+</div>
+
+- **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs use a SQLite file.
+- **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
+- **Cloud AI, Telegram and cloud backup are off** until you turn them on. With a local Ollama model, or no AI, no transaction is sent to an AI provider.
+- **By default the app** checks GitHub for updates and reads public market data (exchange rates from Yahoo, data from data.gov.il and the CBS). The update check can be switched off. Official builds also send a pseudonymous usage count once a day. To switch it off, see [docs/security.md](docs/security.md).
+- **It listens only on `127.0.0.1`** unless you turn on phone access, which binds it to the home network too and requires the app lock.
+- **You can check.** All the code is here, and thousands of automated tests run on every change.
+
+> [!TIP]
+> Turn on disk encryption (BitLocker, FileVault or LUKS). If the computer is stolen, it is the last line of defense.
 
 > [!WARNING]
 > Pulling data automatically from a bank's site may violate its terms of service. Penny is for personal use, on your own accounts and your own computer. **Do not run it as a hosted service.**
 
 ## FAQ
 
-**Does it work with my bank?** The full list is on the [website](https://sergey-bar.github.io/Penny/en/#coverage). If yours is missing, you can import files.
+<details>
+<summary><b>Does it work with my bank?</b></summary>
+<br>
 
-**Is there a phone app?** Not in the stores. You can open Penny from your phone on your home network, and the Telegram bot keeps you posted when you are out.
+The logos above and the list on the [website](https://sergey-bar.github.io/Penny/en/#coverage) show what is supported. Sync is in beta: a bank that changes its site can break the connection until it is fixed. Statement files always work.
 
-**What if my computer dies?** Set up an encrypted backup to a Google Drive, OneDrive, Dropbox or iCloud folder and restore from it.
+</details>
 
-**Do I need AI?** No. Sorting, budgets and forecasts work without it. AI (Claude, or a local Ollama model) only improves sorting and answers free-form questions.
+<details>
+<summary><b>Do I need AI?</b></summary>
+<br>
 
-**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; the current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The thin desktop installer ships an embedded PostgreSQL cluster per platform; macOS stays source/Docker until its binaries are verified and signed/notarized. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
+<details>
+<summary><b>Do I need AI?</b></summary>
+<br>
+
+No. Sorting, budgets and forecasts work without it. AI (for example Claude, or a local Ollama model) improves sorting and answers free-form questions.
+
+</details>
+
+<details>
+<summary><b>Is there a phone app?</b></summary>
+<br>
+
+Not in the stores. Open Penny from your phone on your home network, and the Telegram bot keeps you posted when you are out.
+
+</details>
+
+<details>
+<summary><b>What if my computer dies?</b></summary>
+<br>
+
+Set up an encrypted backup to a Google Drive, OneDrive, Dropbox or iCloud folder and restore from it.
+
+</details>
+
+<details>
+<summary><b>How mature is it?</b></summary>
+<br>
+
+The current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [release notes](docs/v3/final-release.md).
+
+</details>
 
 More answers in the [FAQ](https://sergey-bar.github.io/Penny/en/faq.html) and the [guides](https://sergey-bar.github.io/Penny/en/guides.html).
 
 ## Documentation
 
-All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/README.he.md)). The common ones:
-
-| | |
-|---|---|
-| [Install and run](docs/install.md) | Every install option, backups, moving machines, troubleshooting |
-| [Importing files](docs/importing.md) | Excel and CSV from your bank, and the pension report |
-| [Features](docs/features.md) | The full list |
-| [Security and privacy](docs/security.md) | What is stored, what leaves the machine, and how it is protected |
-| [v3 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
-| [Connect an AI agent](docs/mcp.md) | An MCP server that reads by default and allows approved drafts |
-| [Testing](docs/testing.md) | How the project is tested |
+|     | Guide                                    | What is in it                                  |
+| --- | ---------------------------------------- | ---------------------------------------------- |
+| 🚀  | [Install and run](docs/install.md)       | Every install option, backups, troubleshooting |
+| 📥  | [Importing files](docs/importing.md)     | Excel, CSV, smart sheet and the pension report |
+| 🔒  | [Security and privacy](docs/security.md) | What is stored, what leaves the machine        |
+| 🧩  | [Features](docs/features.md)             | The full list                                  |
+| 🤖  | [Connect an AI agent](docs/mcp.md)       | MCP server, read-only by default               |
+| 📚  | [Documentation index](docs/README.md)    | Everything else                                |
 
 ## Contributing
 
-Penny is a solo open source project, and anyone is welcome to improve it and add features. No permission needed: open a Pull Request.
+Penny is a solo open source project, and anyone is welcome to improve it. No permission needed: open a Pull Request.
 
 **What a PR needs to be merged:**
 
-1. **Green CI.** Tests, type check, lint, formatting and coverage run on every PR, on Windows as well.
+1. **Green CI.** Tests, types, lint, formatting and coverage run on every PR, on Windows too.
 2. **New logic comes with a test** (Vitest), and new UI text goes in both `he.json` and `en.json`.
 3. **No real data**: no bank data, passwords or screenshots that show them.
 
-To run it locally before you push:
+Run this before you push:
 
 ```bash
 npx tsc --noEmit && npm run lint && npm run format:check && npm test
 ```
 
-Most wanted: more banks, AI providers, and tax and pension data with an official source. Details, the code map and every rule: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) (Hebrew: [CONTRIBUTING.md](CONTRIBUTING.md)). Bugs and ideas: [Issues](https://github.com/Sergey-Bar/Penny/issues). Report security problems privately, per [SECURITY.md](SECURITY.md).
+### Working with Claude Code or another agent?
 
-What changed in each release: [CHANGELOG.md](CHANGELOG.md).
+Great, that is how most improvements here get built. Fork, open the folder in your agent and paste:
+
+```text
+Read CLAUDE.md, AGENTS.md and CONTRIBUTING.md first.
+I want to: <describe the change>.
+Keep it to one topic, add a test, and run the checks before opening a PR to main.
+In the PR, say what you changed, how you checked it, and what you did not check.
+```
+
+Before you send it, read the diff and try the change on demo data (`npm run demo`). Never give the agent real bank data.
+
+Most wanted: more banks, AI providers, and tax and pension data with an official source.
+
+[CONTRIBUTING.en.md](CONTRIBUTING.en.md) · [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) · [Roadmap](ROADMAP.md) · [Local roadmap board](docs/roadmap/board.html) · [Issues](https://github.com/Sergey-Bar/Penny/issues) · [CHANGELOG.md](CHANGELOG.md)
+
+**Community:** [Telegram](https://t.me/+BVmk9Ai6pwUxNGRk) · [Discord](https://discord.gg/uazs6VBD8). Report security problems privately, per [SECURITY.md](SECURITY.md).
 
 ## Trust and legal
 
-The full policies live on the site: [trust center](https://sergey-bar.github.io/Penny/en/trust.html), [privacy](https://sergey-bar.github.io/Penny/en/privacy.html), [terms](https://sergey-bar.github.io/Penny/en/terms.html), [security](https://sergey-bar.github.io/Penny/en/security.html), [accessibility](https://sergey-bar.github.io/Penny/en/accessibility.html), [what's new](https://sergey-bar.github.io/Penny/en/whats-new.html) and [roadmap](https://sergey-bar.github.io/Penny/en/roadmap.html). Hebrew: [trust center](https://sergey-bar.github.io/Penny/trust.html). Penny is not a licensed financial service; the approved claims wording is in [docs/legal/claims.md](docs/legal/claims.md).
+[Trust center](https://sergey-bar.github.io/Penny/en/trust.html) · [Privacy](https://sergey-bar.github.io/Penny/en/privacy.html) · [Terms](https://sergey-bar.github.io/Penny/en/terms.html) · [Security](https://sergey-bar.github.io/Penny/en/security.html) · [Accessibility](https://sergey-bar.github.io/Penny/en/accessibility.html) · [What's new](https://sergey-bar.github.io/Penny/en/whats-new.html) · [מרכז האמון](https://sergey-bar.github.io/Penny/trust.html)
+
+Penny is not a licensed financial service. Approved claims wording: [docs/legal/claims.md](docs/legal/claims.md).
 
 ## License and thanks
 
-Penny's own code is MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The `@sergienko4/israeli-bank-scrapers` package (used for Isracard and Max scraping) is under the PolyForm Noncommercial 1.0.0 license: it is source-available, not open source, and commercial use or redistribution may be restricted. The full text and required notice are in [licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
+Penny's own code is MIT, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The `@sergienko4/israeli-bank-scrapers` package (Isracard and Max scraping) is under PolyForm Noncommercial 1.0.0: source-available, not an open source license, and commercial use or redistribution may be restricted. Full text: [licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
 
-Penny stands on [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), without which there would be no bank sync, and on [Next.js](https://nextjs.org/), [`shadcn/ui`](https://ui.shadcn.com/), [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3), [`next-intl`](https://next-intl.dev/) and [BoopFace](https://github.com/CX-ArtLab/BoopFace) by CX ArtLab.
+Thanks to [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), without which there would be no bank sync, and to [Next.js](https://nextjs.org/), [`shadcn/ui`](https://ui.shadcn.com/), [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3), [`next-intl`](https://next-intl.dev/) and [BoopFace](https://github.com/CX-ArtLab/BoopFace) by CX ArtLab.

@@ -38,13 +38,13 @@ It is a poor fit if you want a fully hosted multi-tenant service, or bookkeeping
 
 36 calculators and guided tools, ordered by life stage, each marked with the year its figures are valid for:
 
-| Area | Tools |
-|---|---|
-| Tax | Credit points and tax-refund check (with a Form 135 checklist), tax-benefit deposits to pension and study fund, loss offset (Form 867), net from gross |
+| Area                   | Tools                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tax                    | Credit points and tax-refund check (with a Form 135 checklist), tax-benefit deposits to pension and study fund, loss offset (Form 867), net from gross                                                             |
 | Pension and retirement | Your fees against the market (links to Gemel-Net, Pensia-Net, Bituach-Net), clearing-house report guide, investment track choice, annuity vs lump sum, severance when changing jobs, early-retirement bridge to 67 |
-| Safety net | Emergency fund, insurance list with double-insurance check, forgotten money (Har HaKesef) checklist, benefits check (work grant, reserve duty, child savings, arnona discounts) |
-| Big decisions | Mortgage with 5-year variable tracks and Bank of Israel rules, prepay vs invest, rent vs buy, discounted-home lottery, car cost, lease vs buy |
-| Everyday | Bank fee audit against the basic track, debt payoff, loan cost, savings goals, vacation budget, kids' investing |
+| Safety net             | Emergency fund, insurance list with double-insurance check, forgotten money (Har HaKesef) checklist, benefits check (work grant, reserve duty, child savings, arnona discounts)                                    |
+| Big decisions          | Mortgage with 5-year variable tracks and Bank of Israel rules, prepay vs invest, rent vs buy, discounted-home lottery, car cost, lease vs buy                                                                      |
+| Everyday               | Bank fee audit against the basic track, debt payoff, loan cost, savings goals, vacation budget, kids' investing                                                                                                    |
 
 Plus a **knowledge center** of short original guides in Hebrew and English, and daily tips.
 
@@ -73,7 +73,7 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 - **Profiles that share one household,** in a "who's using?" screen. Each person keeps their own home layout and accessibility choices.
 - **Pip,** a small companion whose mood follows the household's finances. Pip is also the household's coach: alerts, insights and advice in a side rail, with one count on every screen. Each profile has its own picture (or its initial on a colour).
 - **Every account in one place:** an accounts tree with group totals, a page per account, loans with progress, holdings with buys and sells, and your credit score over time.
-- **Goals,** net worth, investments and pension balances (synced from Clal, Harel, Meitav, Menora and Migdal, or imported from your agent's report), and a "family document" for the day someone else needs to find everything.
+- **Goals,** net worth, investments and pension balances (synced from Clal, Harel, Meitav, Menora, Migdal, Altshuler, Phoenix and Excellence, or imported from your agent's report), and a "family document" for the day someone else needs to find everything.
 - **Insurance** in one place: policies, what they cover and the excess, the renewal date, the agent, the documents, and the payments that match from the bank to the policy.
 - **A lifetime money model** to age 90, and a coach that turns the month's numbers into ranked advice.
 - **Demo mode** with a complete made-up household (see [install.md](install.md#demo-mode)).
@@ -115,11 +115,11 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 
 ## Supported institutions
 
-| Type | Institutions |
-|---|---|
-| Banks | Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, First International (FIBI), Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa |
-| Credit cards | Isracard, Visa Cal, Max, American Express |
-| Pension and savings | Clal, Harel, Meitav, Menora, Migdal (balances, via `israeli-pension-scrapers`) |
+| Type                | Institutions                                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banks               | Hapoalim, Leumi, Discount, Mizrahi Tefahot, Mercantile, First International (FIBI), Otsar Hahayal, Pagi, Yahav, Massad, Union, One Zero, Beyahad Bishvilha, Behatsdaa |
+| Credit cards        | Isracard, Visa Cal, Max, American Express                                                                                                                             |
+| Pension and savings | Clal, Harel, Meitav, Menora, Migdal, Altshuler, Phoenix, Excellence (balances, via `israeli-pension-scrapers`)                                                        |
 
 Not listed? Import its statement files, or add a scraper (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
@@ -127,11 +127,11 @@ Not listed? Import its statement files, or add a scraper (see [CONTRIBUTING.md](
 
 AI is optional. It categorizes new transactions and answers "ask your money" questions.
 
-| | Claude API | Ollama | Coding-agent CLI | None |
-|---|---|---|---|---|
-| Runs | Anthropic cloud | Your machine | Vendor cloud, via the CLI you already use | Nowhere |
-| Cost | A fraction of a shekel per sync | Free | Your existing plan | Free |
-| Setup | API key | Install Ollama and pull a model | Claude Code, Codex, Gemini CLI, OpenCode or Kilo, in read-only mode | Nothing |
+|       | Claude API                      | Ollama                          | Coding-agent CLI                                                    | None    |
+| ----- | ------------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------- |
+| Runs  | Anthropic cloud                 | Your machine                    | Vendor cloud, via the CLI you already use                           | Nowhere |
+| Cost  | A fraction of a shekel per sync | Free                            | Your existing plan                                                  | Free    |
+| Setup | API key                         | Install Ollama and pull a model | Claude Code, Codex, Gemini CLI, OpenCode or Kilo, in read-only mode | Nothing |
 
 Change provider any time in **Settings → AI**. Even with no AI, new transactions get a category: first from what you corrected before for that merchant, then from a built-in dictionary of about 200 Israeli merchants (supermarkets, fuel, utilities, municipalities, health funds, telecom and more). AI, if you chose one, only sees what is left.
 
@@ -162,17 +162,17 @@ flowchart LR
 
 ## Security at a glance
 
-| Concern | Defense |
-|---|---|
-| Credentials at rest | AES-256-GCM; the key file must be mode `0600` or the server refuses to start |
-| Network exposure | Bound to `127.0.0.1` only. Phone access on your Wi-Fi is opt-in and protected by an access code |
-| Remote access | Off by default; Tailscale Serve identity + allowlist (always-on home host) or named Cloudflare Access JWT, always with the app lock; quick tunnel only with explicit development acknowledgement |
-| Browser CSRF | Origin / Referer checks on every request; destructive endpoints need an explicit confirmation |
-| App lock | Optional passcode lock with automatic timeout |
-| Bot detection | Chromium sandbox on by default (`PENNY_DISABLE_CHROMIUM_SANDBOX=1` to opt out) |
-| Supply chain | `israeli-bank-scrapers`, `better-sqlite3` and `@anthropic-ai/sdk` pinned to exact versions |
-| Browser hardening | Strict CSP, `X-Frame-Options: DENY`, a locked-down `Permissions-Policy` |
-| Schema changes | The database is backed up automatically before any migration that rewrites data |
+| Concern             | Defense                                                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Credentials at rest | AES-256-GCM; the key file must be mode `0600` or the server refuses to start                                                                                                                     |
+| Network exposure    | Bound to `127.0.0.1` only. Phone access on your Wi-Fi is opt-in and protected by an access code                                                                                                  |
+| Remote access       | Off by default; Tailscale Serve identity + allowlist (always-on home host) or named Cloudflare Access JWT, always with the app lock; quick tunnel only with explicit development acknowledgement |
+| Browser CSRF        | Origin / Referer checks on every request; destructive endpoints need an explicit confirmation                                                                                                    |
+| App lock            | Optional passcode lock with automatic timeout                                                                                                                                                    |
+| Bot detection       | Chromium sandbox on by default (`PENNY_DISABLE_CHROMIUM_SANDBOX=1` to opt out)                                                                                                                   |
+| Supply chain        | `israeli-bank-scrapers`, `better-sqlite3` and `@anthropic-ai/sdk` pinned to exact versions                                                                                                       |
+| Browser hardening   | Strict CSP, `X-Frame-Options: DENY`, a locked-down `Permissions-Policy`                                                                                                                          |
+| Schema changes      | The database is backed up automatically before any migration that rewrites data                                                                                                                  |
 
 **Turn on full-disk encryption** (BitLocker, FileVault or LUKS). The key file sits next to the database, so disk encryption is your last line of defense if the laptop is lost. Full threat model and disclosure policy: [SECURITY.md](../SECURITY.md); the detailed review is in [security.md](security.md).
 

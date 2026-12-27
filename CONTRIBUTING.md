@@ -2,7 +2,7 @@
 
 # תרומה ל-Penny
 
-[English](CONTRIBUTING.en.md) · [README](README.md)
+‏[English](CONTRIBUTING.en.md) · [README](README.md)
 
 תודה שאתם רוצים לעזור. Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה ולהוסיף יכולות, בלי לבקש רשות. היא מטפלת בנתוני בנק של אנשים, ולכן הרף הוא: **נכון, פרטי ונבדק.**
 
@@ -110,7 +110,7 @@ Penny/
 
 ## כללים
 
-- TypeScript במצב strict. בלי `any` בלי הערה שמסבירה למה.
+- ‏TypeScript במצב strict. בלי `any` בלי הערה שמסבירה למה.
 - כל פונקציה טהורה חדשה מקבלת בדיקת Vitest.
 - טקסט בממשק נכנס גם ל-`he.json` וגם ל-`en.json`. בטקסט העברי לא משתמשים בשם המוצר.
 - הודעות commit לפי Conventional Commits: `feat:`,‏ `fix:`,‏ `docs:`,‏ `refactor:`,‏ `test:`,‏ `chore:`.
