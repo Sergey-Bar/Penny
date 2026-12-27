@@ -2,66 +2,180 @@
 
 <div align="center">
 
-# Penny
+<a href="https://sergey-bar.github.io/Penny/"><img src="website/assets/og-he.png" width="100%" alt="Penny: הכספת הפיננסית של הבית"></a>
 
-**כל הכסף של הבית במקום אחד, על המחשב שלכם.**
+[![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
+[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
-[![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=flat-square&color=5541cc)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=flat-square&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
-[![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC%20dependency-yellow.svg?style=flat-square)](NOTICE.md)
+### כל הכסף של הבית במקום אחד, על המחשב שלכם
 
-[**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-demo-wdzc.onrender.com) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
+[**⬇️ הורדה בחינם**](https://github.com/Sergey-Bar/Penny/releases/latest) &nbsp;·&nbsp; [**▶️ דמו בדפדפן**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 לאתר**](https://sergey-bar.github.io/Penny/) &nbsp;·&nbsp; [**English**](README.en.md)
 
-**קהילה:** [טלגרם](https://t.me/+BVmk9Ai6pwUxNGRk) · [דיסקורד](https://discord.gg/uazs6VBD8)
-
-![מסך הבית של Penny עם משק בית לדוגמה](website/demo/he/home.webp)
+[מה מקבלים](#מה-מקבלים) · [הצצה פנימה](#הצצה-פנימה) · [התקנה](#התקנה) · [פרטיות](#פרטיות) · [שאלות נפוצות](#שאלות-נפוצות) · [תיעוד](#תיעוד) · [תרומה](#תרומה-לפרויקט)
 
 </div>
 
-Penny היא אפליקציית ניהול כספים למשקי בית בישראל. היא מתחברת לבנק ולכרטיסי האשראי, מושכת את התנועות כל יום ומסדרת אותן לבד. פותחים אותה ורואים כמה נכנס, כמה יצא, כמה יישאר בסוף החודש ומה מצב הפנסיה.
+בסוף החודש השאלה היא תמיד אותה שאלה: **לאן הלך הכסף, וכמה נשאר?** התשובה מפוזרת בין אתר הבנק, שלוש אפליקציות אשראי, קרן פנסיה ואקסל שאף אחד לא עדכן מאז מרץ.
 
-היא מותקנת על המחשב כמו כל תוכנה: בלי הרשמה, בלי מנוי, ובלי שרת שהנתונים שלכם נשלחים אליו. חינם, קוד פתוח (MIT), בעברית מלאה מימין לשמאל, עם ממשק באנגלית. רכיב סקרייפינג אחד מופץ ברישיון PolyForm Noncommercial — ראו [NOTICE.md](NOTICE.md).
+Penny אוספת את הכול למסך אחד. היא מתחברת לבנק ולכרטיסי האשראי, מושכת את התנועות כל יום ומסדרת אותן לפי קטגוריות. פותחים ורואים כמה נכנס, כמה יצא, כמה צפוי להישאר בסוף החודש ומה מצב הפנסיה.
 
-[לוח מפה מקומי](docs/roadmap/board.html) · [מפת דרכים](ROADMAP.he.md) · [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
-
-**ניווט מהיר:** [מה היא עושה](#מה-היא-עושה) · [התקנה](#התקנה) · [פרטיות](#פרטיות) · [שאלות נפוצות](#שאלות-נפוצות) · [תיעוד](#תיעוד) · [תרומה לפרויקט](#תרומה-לפרויקט)
-
-## מה היא עושה
-
-| | |
-|---|---|
-| **מושכת תנועות לבד** | 18 בנקים וחברות אשראי בישראל, בסנכרון יומי. מה שלא נתמך נכנס מקובץ Excel או CSV. |
-| **מסווגת** | מזהה בתי עסק ישראליים וזוכרת את הכללים שלכם. עובד גם בלי AI. |
-| **תקציב ותחזית** | כמה נשאר בכל קטגוריה, אילו חיובים עוד בדרך, ומה תהיה היתרה אחריהם. |
-| **פנסיה והשקעות** | יתרות מ-8 גופי פנסיה ובתי השקעות, דמי הניהול שלכם מול השוק, ושווי נקי לאורך זמן. |
-| **מוצאת כסף שהולך לאיבוד** | דמי ניהול גבוהים, ביטוח כפול, עמלות בנק והחזר מס שאולי מגיע לכם, בסכום שנתי אחד. |
-| **מעדכנת בטלגרם** | סיכום שלוש פעמים בשבוע, הוצאות חדשות ותזכורת לפני חיובים. |
-
-בנוסף: 36 מחשבונים (משכנתא, נקודות זיכוי, שכירות מול קנייה), כרטיס הטבות עם התאמות מקומיות ושקיפות מלאה, פרופילים לבני הבית, גישה מהטלפון ברשת הביתית וחיבור לסוכני AI. הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/features.html) וב-[docs/features.md](docs/features.md).
+היא מותקנת על המחשב כמו כל תוכנה: **בלי הרשמה, בלי מנוי ובלי שרת שלנו שמקבל את הנתונים.** בעברית מלאה מימין לשמאל, עם ממשק באנגלית. הקוד של Penny ברישיון MIT, ורכיב סקרייפינג אחד מופץ ברישיון PolyForm Noncommercial (ראו [NOTICE.md](NOTICE.md)).
 
 <div align="center">
 
-| תקציב | תנועות |
-|:---:|:---:|
-| ![תקציב לפי קטגוריה](website/demo/he/budget.webp) | ![תנועות מכל החשבונות](website/demo/he/transactions.webp) |
+<img src="website/assets/shots/he/home.webp" width="100%" alt="מסך הבית: כמה צפוי להישאר בסוף החודש, כמה יצא עד עכשיו והפעילות האחרונה">
+
+<br><br>
+
+**עובדת עם 18 בנקים וחברות אשראי**
+
+<img src="website/assets/logos/hapoalim.png" height="36" alt="הפועלים" title="הפועלים">
+&nbsp;&nbsp;
+<img src="website/assets/logos/leumi.png" height="36" alt="לאומי" title="לאומי">
+&nbsp;&nbsp;
+<img src="website/assets/logos/discount.png" height="36" alt="דיסקונט" title="דיסקונט">
+&nbsp;&nbsp;
+<img src="website/assets/logos/mizrahi.png" height="36" alt="מזרחי טפחות" title="מזרחי טפחות">
+&nbsp;&nbsp;
+<img src="website/assets/logos/mercantile.png" height="36" alt="מרכנתיל" title="מרכנתיל">
+&nbsp;&nbsp;
+<img src="website/assets/logos/fibi.png" height="36" alt="הבינלאומי" title="הבינלאומי">
+&nbsp;&nbsp;
+<img src="website/assets/logos/otsar.png" height="36" alt="אוצר החייל" title="אוצר החייל">
+&nbsp;&nbsp;
+<img src="website/assets/logos/pagi.png" height="36" alt="פאגי" title="פאגי">
+&nbsp;&nbsp;
+<img src="website/assets/logos/yahav.png" height="36" alt="יהב" title="יהב">
+&nbsp;&nbsp;
+<img src="website/assets/logos/massad.png" height="36" alt="מסד" title="מסד">
+&nbsp;&nbsp;
+<img src="website/assets/logos/union.png" height="36" alt="אגוד" title="אגוד">
+&nbsp;&nbsp;
+<img src="website/assets/logos/onezero.png" height="36" alt="ONE ZERO" title="ONE ZERO">
+&nbsp;&nbsp;
+<img src="website/assets/logos/max.png" height="36" alt="max" title="max">
+&nbsp;&nbsp;
+<img src="website/assets/logos/cal.png" height="36" alt="Cal" title="Cal">
+&nbsp;&nbsp;
+<img src="website/assets/logos/isracard.png" height="36" alt="ישראכרט" title="ישראכרט">
+&nbsp;&nbsp;
+<img src="website/assets/logos/amex.png" height="36" alt="אמריקן אקספרס" title="אמריקן אקספרס">
+&nbsp;&nbsp;
+<img src="website/assets/logos/behatsdaa.png" height="36" alt="בהצדעה" title="בהצדעה">
+&nbsp;&nbsp;
+<img src="website/assets/logos/beyahad.png" height="36" alt="ביחד בשבילך" title="ביחד בשבילך">
+
+</div>
+
+## מה מקבלים
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-bank-sync.svg" width="44" alt="">
+<br><br>
+<b>התנועות מגיעות לבד</b>
+<br>
+סנכרון יומי מהבנקים ומחברות האשראי. מה שלא נתמך נכנס מקובץ Excel או CSV.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-transactions-rules.svg" width="44" alt="">
+<br><br>
+<b>הכול מסווג</b>
+<br>
+זיהוי בתי עסק ישראליים, וכללים משלכם שנזכרים. עובד גם בלי AI.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-forecasts-insights.svg" width="44" alt="">
+<br><br>
+<b>רואים קדימה</b>
+<br>
+כמה נשאר בכל קטגוריה, אילו חיובים בדרך ומה תהיה היתרה אחריהם.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-pension-savings.svg" width="44" alt="">
+<br><br>
+<b>פנסיה והשקעות</b>
+<br>
+יתרות מ-8 גופי פנסיה ובתי השקעות, דמי הניהול מול השוק ושווי נקי לאורך זמן.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-money-on-the-table.svg" width="44" alt="">
+<br><br>
+<b>כסף על השולחן</b>
+<br>
+דמי ניהול גבוהים, ביטוח כפול, עמלות בנק והחזר מס אפשרי, בסכום שנתי אחד.
+</td>
+<td width="33%" valign="top">
+<img src="docs/assets/icon-telegram-bot.svg" width="44" alt="">
+<br><br>
+<b>עדכונים בטלגרם</b>
+<br>
+סיכום שלוש פעמים בשבוע, הוצאות חדשות ותזכורת לפני חיוב.
+</td>
+</tr>
+</table>
+
+ועוד: **36 מחשבונים** (משכנתא, נקודות זיכוי, שכירות מול קנייה), כרטיס הטבות עם התאמות מקומיות וגילוי שותפים, פרופילים לבני הבית, גישה מהטלפון ברשת הביתית וחיבור לסוכני AI. הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/features.html) וב-[docs/features.md](docs/features.md).
+
+> [!NOTE]
+> Penny אינה שירות פיננסי מורשה. כל תחזית וכל מחשבון הם הערכה ולא ייעוץ.
+
+## הצצה פנימה
+
+<div align="center">
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/he/transactions.webp" alt="כל התנועות, מכל החשבונות"><br><sub>כל התנועות, מכל החשבונות</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/he/budget.webp" alt="תקציב לפי קטגוריה"><br><sub>תקציב לפי קטגוריה</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/he/ahead.webp" alt="מה עוד עומד לרדת"><br><sub>מה עוד עומד לרדת</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/he/investments.webp" alt="השקעות וחסכונות"><br><sub>השקעות וחסכונות</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="website/assets/shots/he/fi.webp" alt="הדרך לעצמאות כלכלית"><br><sub>הדרך לעצמאות כלכלית</sub></td>
+<td width="50%" align="center"><img src="website/assets/shots/he/calculators.webp" alt="מחשבונים לכסף הישראלי"><br><sub>מחשבונים לכסף הישראלי</sub></td>
+</tr>
+</table>
+
+**וגם מהטלפון**
+
+<img src="website/assets/shots/he/m-home.webp" width="23%" alt="בית בטלפון">
+<img src="website/assets/shots/he/m-transactions.webp" width="23%" alt="תנועות בטלפון">
+<img src="website/assets/shots/he/m-budget.webp" width="23%" alt="תקציב בטלפון">
+<img src="website/assets/shots/he/m-future.webp" width="23%" alt="תחזית בטלפון">
+
+<sub>כל הצילומים מציגים משק בית בדוי.</sub>
 
 </div>
 
 ## התקנה
 
-**הכי פשוט, אפליקציית שולחן עבודה:**
+| הדרך                         | למי היא מתאימה            | מה צריך            |
+| ---------------------------- | ------------------------- | ------------------ |
+| 🖥️ **אפליקציית שולחן עבודה** | רוב המשתמשים              | Windows או לינוקס  |
+| 🐳 **Docker**                | Mac, או מי שרוצה בידוד    | Docker Desktop     |
+| 🏠 **שרת ביתי**              | גישה מהטלפון כשהמחשב כבוי | לינוקס ו-Tailscale |
+| 🛠️ **קוד מקור**              | מפתחים                    | Node.js 22 ומעלה   |
 
-1. מורידים את ה-thin installer מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) ומריצים אותו (Windows קובץ `.exe`; Linux/macOS קובץ `.tar.gz`). ב-macOS משתמשים ב-source או ב-Docker עד שהמתקין הדק הלא חתום יעבור חתימה/notarization ובדיקת חומרה אמיתית.
+**שלושה צעדים, בלי טרמינל:**
+
+1. מורידים את המתקין מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) ומריצים אותו (ב-Windows קובץ `.exe`, בלינוקס קובץ `.tar.gz`).
 2. מחברים בנק או כרטיס אשראי, או גוררים קובץ שהורדתם מהבנק.
 3. זהו. מכאן התנועות מתעדכנות כל יום.
 
-ב-Windows האפליקציה מתעדכנת לבד. מתקין ה-Windows אינו חתום, ולכן Windows עשוי להזהיר בהפעלה הראשונה. ההוראות ואיך בודקים את `SHA256SUMS.txt` ב-[docs/install.md](docs/install.md).
+המתקינים אינם חתומים, ולכן ייתכן שהמערכת תזהיר בהפעלה הראשונה. ב-macOS משתמשים בקוד המקור או ב-Docker עד שהמתקין ייחתם וייבדק על חומרה אמיתית. האפליקציה מתעדכנת לבד. איך בודקים את הקובץ מול `SHA256SUMS.txt`: [מדריך ההתקנה](docs/he/install.md).
 
-**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-demo-wdzc.onrender.com) מראה משק בית בדוי, בלי להתקין כלום. אותו דבר על המחשב שלכם: `npm run demo`.
+**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-demo-wdzc.onrender.com) לא דורש התקנה. אותו דמו על המחשב שלכם: `npm run demo`.
 
 <details>
-<summary><b>התקנה עם Docker (Windows, Mac, לינוקס)</b></summary>
+<summary><b>🐳 התקנה עם Docker (Windows, Mac, לינוקס)</b></summary>
 <br>
 
 מתקינים [Docker Desktop](https://www.docker.com/products/docker-desktop/) ומריצים:
@@ -80,17 +194,17 @@ irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 |
 
 </div>
 
-הפקודה מורידה את הגרסה האחרונה לתיקייה `~/Penny`, בונה אותה ופותחת את `http://127.0.0.1:41234`. הנתונים נשמרים ב-volume בשם `penny-data`.
-
-כדי לעדכן מריצים את אותה פקודה שוב. היא מגבה את הנתונים לפני העדכון, וחוזרת לגרסה הקודמת אם הוא נכשל.
+הפקודה מורידה את הגרסה האחרונה לתיקייה `~/Penny`, בונה אותה ופותחת את `http://127.0.0.1:41234`. הנתונים נשמרים ב-volume בשם `penny-data`. לעדכון מריצים את אותה פקודה שוב: היא מגבה לפני העדכון, וחוזרת לגרסה הקודמת אם הוא נכשל.
 
 </details>
 
 <details>
-<summary><b>שרת ביתי תמיד-דלוק וגישה פרטית מהטלפון (לינוקס + Tailscale)</b></summary>
+<summary><b>🏠 שרת ביתי תמיד דלוק וגישה פרטית מהטלפון (לינוקס + Tailscale)</b></summary>
 <br>
 
-מריצים את Penny על מחשב לינוקס שנשאר דלוק, מצפינים את הדיסק עם LUKS, ומגיעים אליו מהטלפון בתוך ה-tailnet של Tailscale. בלי דומיין, בלי פורט ציבורי ובלי מסד נתונים בענן.
+מחשב לינוקס שנשאר דלוק, דיסק מוצפן ב-LUKS, וגישה מהטלפון רק מתוך ה-tailnet שלכם. בלי דומיין, בלי פורט ציבורי ובלי מסד נתונים בענן.
+
+<div dir="ltr">
 
 ```bash
 git clone --branch vX.Y.Z https://github.com/Sergey-Bar/Penny.git Penny
@@ -99,15 +213,15 @@ sudo bash scripts/self-host/install.sh --version vX.Y.Z \
   --host penny.tailnet-name.ts.net --users you@example.com,partner@example.com
 ```
 
-הסקריפט מסרב לדיסק לא מוצפן, כותב `.env` בהרשאות `600`, מפרסם רק `127.0.0.1:41234`, מגדיר `tailscale serve` (ולא Funnel), ומתקין טיימרים יומיים לגיבוי ולבדיקה. ראו [docs/self-host-remote.md](docs/self-host-remote.md) ל-LUKS/TPM, ל-ACL של Tailscale, להעברת נתונים, לגיבויים ולשחזור.
+</div>
+
+הסקריפט מסרב לדיסק לא מוצפן, כותב `.env` בהרשאות `600`, מפרסם רק `127.0.0.1:41234`, מגדיר `tailscale serve` (ולא Funnel) ומתקין טיימרים יומיים לגיבוי ולבדיקה. ההמשך (LUKS/TPM, ACL, העברת נתונים ושחזור): [docs/self-host-remote.md](docs/self-host-remote.md).
 
 </details>
 
 <details>
-<summary><b>הרצה מקוד המקור (למפתחים)</b></summary>
+<summary><b>🛠️ הרצה מקוד המקור (למפתחים)</b></summary>
 <br>
-
-צריך Node.js 22 ומעלה.
 
 <div dir="ltr">
 
@@ -120,64 +234,105 @@ npm run dev      # http://127.0.0.1:3000
 
 </div>
 
-שירות שרץ ברקע, גיבוי, פתרון בעיות והסרה: [docs/install.md](docs/install.md).
+שירות רקע, גיבוי, פתרון תקלות והסרה: [מדריך ההתקנה](docs/he/install.md). ייבוא קבצים ודוח פנסיה: [מדריך הייבוא](docs/he/importing.md).
 
 </details>
 
-ייבוא קבצים מהבנק ודוח פנסיה: [docs/importing.md](docs/importing.md).
-
 ## פרטיות
 
-- **הנתונים אצלכם.** תנועות, יתרות ותקציבים נשמרים בקובץ אחד על המחשב.
-- **הסיסמה לבנק מוצפנת** (AES-256-GCM) ונשלחת רק לאתר הבנק עצמו, בזמן הסנכרון.
-- **חיבורים החוצה רק אם בחרתם.** AI בענן, טלגרם וגיבוי לענן כבויים עד שמפעילים אותם. עם Ollama מקומי או בלי AI, שום תנועה לא עוזבת את המחשב. כברירת מחדל נשלחות רק בדיקת עדכונים מול GitHub וקריאות לנתוני שוק ציבוריים (שערי מטבע מ-Yahoo, נתוני שוק מ-data.gov.il ומהלמ"ס) לצורכי המרה ותשואות, ואפשר לכבות את בדיקת העדכונים.
-- **האפליקציה מאזינה רק ל-`127.0.0.1`**, כלומר רק למחשב שהיא רצה עליו, אלא אם מפעילים גישה מהטלפון; אז היא מאזינה גם ברשת הביתית ודורשת נעילה.
-- **אפשר לבדוק.** הקוד כולו כאן, ואלפי בדיקות אוטומטיות רצות על כל שינוי. המספר המדויק מגיע מה־CI (התג בראש העמוד), לא מכותרת ידנית.
+<div align="center">
 
-הפירוט המלא: [docs/security.md](docs/security.md).
+```mermaid
+flowchart LR
+    B["🏦 הבנק וכרטיסי האשראי"] -->|סנכרון| P
+    F["📄 קובצי Excel ו-CSV"] -->|ייבוא| P
+    subgraph PC["🔒 המחשב שלכם"]
+        P["Penny"] <--> D[("מסד הנתונים")]
+    end
+    P -.->|רק אם הפעלתם| O["AI בענן · טלגרם · גיבוי"]
+```
+
+</div>
+
+- **הנתונים אצלכם.** אפליקציית שולחן העבודה שומרת אותם במסד PostgreSQL מקומי שמגיע איתה. ב-Docker ובקוד המקור הם נשמרים בקובץ SQLite.
+- **הסיסמה לבנק מוצפנת** (AES-256-GCM) ונשלחת רק לאתר הבנק עצמו, בזמן הסנכרון.
+- **AI בענן, טלגרם וגיבוי לענן כבויים** עד שמפעילים אותם. עם Ollama מקומי, או בלי AI, שום תנועה לא נשלחת לספק AI.
+- **כברירת מחדל יוצאות** רק בדיקת עדכונים מול GitHub וקריאות לנתוני שוק ציבוריים (שערי מטבע מ-Yahoo, נתונים מ-data.gov.il ומהלמ"ס). את בדיקת העדכונים אפשר לכבות. על ספירת השימוש הפסאודונימית ואיך מכבים אותה: [docs/security.md](docs/security.md).
+- **האפליקציה מאזינה רק ל-`127.0.0.1`**, אלא אם מפעילים גישה מהטלפון; אז היא מאזינה גם ברשת הביתית ודורשת נעילה.
+- **אפשר לבדוק.** כל הקוד כאן, ואלפי בדיקות אוטומטיות רצות על כל שינוי.
+
+> [!TIP]
+> הפעילו הצפנת דיסק (BitLocker, FileVault או LUKS). אם המחשב ייגנב, זו ההגנה האחרונה על הנתונים.
 
 > [!WARNING]
 > משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. Penny נועדה לשימוש אישי, בחשבונות שלכם ועל המחשב שלכם. **אל תפעילו אותה כשירות באינטרנט.**
 
 ## שאלות נפוצות
 
-**זה עובד עם הבנק שלי?** הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/#coverage). אם הבנק לא שם, אפשר לייבא קבצים.
+<details>
+<summary><b>זה עובד עם הבנק שלי?</b></summary>
+<br>
 
-**יש אפליקציה לטלפון?** לא בחנות. אפשר לפתוח את Penny מהטלפון ברשת הביתית, ובוט הטלגרם מעדכן כשאתם בחוץ.
+הלוגואים למעלה והרשימה ב[אתר](https://sergey-bar.github.io/Penny/#coverage) מראים את כל הנתמכים. הסנכרון בבטא: בנק שמשנה את האתר שלו יכול לשבור את החיבור עד לתיקון. קובץ מהבנק עובד תמיד.
 
-**מה קורה אם המחשב מתקלקל?** מגדירים גיבוי מוצפן לתיקייה של Google Drive,‏ OneDrive,‏ Dropbox או iCloud, ומשחזרים ממנו.
+</details>
 
-**האם חייבים AI?** לא. הסיווג, התקציב והתחזיות עובדים גם בלי. AI (Claude, או Ollama מקומי) רק משפר את הסיווג ועונה על שאלות בשפה חופשית.
+<details>
+<summary><b>חייבים AI?</b></summary>
+<br>
 
-**האם v3 זמינה?** v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA; גרסת ה-release candidate הנוכחית היא `4.0.0-rc.2`. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. מתקין Windows כולל cluster מוטמע; macOS נשאר source/Docker עד שהבינריים יאומתו. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
+לא. הסיווג, התקציב והתחזיות עובדים בלי. AI (למשל Claude, או Ollama מקומי) משפר את הסיווג ועונה על שאלות בשפה חופשית.
+
+</details>
+
+<details>
+<summary><b>יש אפליקציה לטלפון?</b></summary>
+<br>
+
+לא בחנויות. אפשר לפתוח את Penny מהטלפון ברשת הביתית, ובוט הטלגרם מעדכן כשאתם בחוץ.
+
+</details>
+
+<details>
+<summary><b>מה קורה אם המחשב מתקלקל?</b></summary>
+<br>
+
+מגדירים גיבוי מוצפן לתיקייה של Google Drive,‏ OneDrive,‏ Dropbox או iCloud, ומשחזרים ממנו.
+
+</details>
+
+<details>
+<summary><b>באיזה מצב הגרסה?</b></summary>
+<br>
+
+v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA; גרסת ה-release candidate הנוכחית היא `4.0.0-rc.2`. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
+
+</details>
 
 עוד תשובות ב[דף השאלות](https://sergey-bar.github.io/Penny/faq.html) וב[מדריכים](https://sergey-bar.github.io/Penny/guides.html).
 
 ## תיעוד
 
-התיעוד המלא נמצא בתיקיית [docs](docs/README.md) (באנגלית, עם [מפתח בעברית](docs/README.he.md)). הנפוצים:
-
-| | |
-|---|---|
-| [התקנה והפעלה](docs/install.md) | כל דרכי ההתקנה, גיבוי, העברה למחשב אחר ופתרון בעיות |
-| [ייבוא קבצים](docs/importing.md) | קבצי Excel ו-CSV מהבנק, ודוח פנסיה |
-| [כל היכולות](docs/features.md) | הרשימה המלאה |
-| [אבטחה ופרטיות](docs/security.md) | מה נשמר, מה יוצא החוצה ואיך זה מוגן |
-| [גרסת v3 ושחזור](docs/v3/final-release.md) | היקף PostgreSQL/PWA, שערים, שדרוג, rollback ופריטים חיצוניים פתוחים |
-| [חיבור סוכן AI](docs/mcp.md) | שרת MCP שקורא כברירת מחדל ומאפשר טיוטות באישור |
-| [בדיקות](docs/testing.md) | איך הפרויקט נבדק |
+|     | מדריך                                     | מה יש בו                           |
+| --- | ----------------------------------------- | ---------------------------------- |
+| 🚀  | [התקנה והפעלה](docs/he/install.md)        | כל דרכי ההתקנה, גיבוי ופתרון תקלות |
+| 📥  | [ייבוא קבצים](docs/he/importing.md)       | Excel, ‏CSV, גיליון חכם ודוח פנסיה |
+| 🔒  | [פרטיות בעברית פשוטה](docs/he/privacy.md) | מה נשמר, מה יוצא ואיך מכבים        |
+| 🧩  | [כל היכולות](docs/features.md)            | הרשימה המלאה (אנגלית)              |
+| 🤖  | [חיבור סוכן AI](docs/mcp.md)              | שרת MCP, קריאה בלבד כברירת מחדל    |
+| 📚  | [מפתח התיעוד](docs/README.he.md)          | כל שאר המסמכים                     |
 
 ## תרומה לפרויקט
 
-Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה ולהוסיף יכולות. אין צורך באישור מראש: פותחים Pull Request.
+Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה. אין צורך באישור מראש: פותחים Pull Request.
 
-**מה שהכרחי כדי שה-PR יתקבל:**
+**כדי שה-PR יתקבל:**
 
-1. **ה-CI ירוק.** הבדיקות, בדיקת הטיפוסים, ה-lint, הפורמט והכיסוי רצים אוטומטית על כל PR, גם ב-Windows.
+1. **ה-CI ירוק.** בדיקות, טיפוסים, lint, פורמט וכיסוי רצים על כל PR, גם ב-Windows.
 2. **לוגיקה חדשה מגיעה עם בדיקה** (Vitest), וטקסט חדש בממשק מופיע גם ב-`he.json` וגם ב-`en.json`.
 3. **שום מידע אמיתי** מהבנק, סיסמאות או צילומי מסך שמראים אותם.
 
-להרצה מקומית לפני שליחה:
+להרצה לפני שליחה:
 
 <div dir="ltr">
 
@@ -187,18 +342,22 @@ npx tsc --noEmit && npm run lint && npm run format:check && npm test
 
 </div>
 
-מה חסר הכי הרבה: בנקים נוספים, ספקי AI, ונתוני מס ופנסיה עם מקור רשמי. הפירוט, מפת הקוד וכל הכללים: [CONTRIBUTING.md](CONTRIBUTING.md). רעיון או תקלה: [Issues](https://github.com/Sergey-Bar/Penny/issues). על פרצת אבטחה מדווחים בפרטיות, לפי [SECURITY.md](SECURITY.md).
+מה חסר הכי הרבה: בנקים נוספים, ספקי AI, ונתוני מס ופנסיה עם מקור רשמי.
 
-מה השתנה בכל גרסה: [CHANGELOG.md](CHANGELOG.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) · [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) · [מפת דרכים](ROADMAP.he.md) · [לוח מפה מקומי](docs/roadmap/board.html) · [Issues](https://github.com/Sergey-Bar/Penny/issues) · [CHANGELOG.md](CHANGELOG.md)
+
+**קהילה:** [טלגרם](https://t.me/+BVmk9Ai6pwUxNGRk) · [דיסקורד](https://discord.gg/uazs6VBD8). פרצת אבטחה מדווחים בפרטיות, לפי [SECURITY.md](SECURITY.md).
 
 ## אמון ומשפט
 
-המדיניות המלאה באתר: [מרכז האמון](https://sergey-bar.github.io/Penny/trust.html), [פרטיות](https://sergey-bar.github.io/Penny/privacy.html), [תנאים](https://sergey-bar.github.io/Penny/terms.html), [אבטחה](https://sergey-bar.github.io/Penny/security.html), [נגישות](https://sergey-bar.github.io/Penny/accessibility.html), [מה חדש](https://sergey-bar.github.io/Penny/whats-new.html) ו[מפת דרכים](https://sergey-bar.github.io/Penny/roadmap.html). English: [trust center](https://sergey-bar.github.io/Penny/en/trust.html). Penny אינה שירות פיננסי מורשה; נוסח הטענות המאושר: [docs/legal/claims.md](docs/legal/claims.md).
+[מרכז האמון](https://sergey-bar.github.io/Penny/trust.html) · [פרטיות](https://sergey-bar.github.io/Penny/privacy.html) · [תנאים](https://sergey-bar.github.io/Penny/terms.html) · [אבטחה](https://sergey-bar.github.io/Penny/security.html) · [נגישות](https://sergey-bar.github.io/Penny/accessibility.html) · [מה חדש](https://sergey-bar.github.io/Penny/whats-new.html) · [Trust center](https://sergey-bar.github.io/Penny/en/trust.html)
+
+Penny אינה שירות פיננסי מורשה. נוסח הטענות המאושר: [docs/legal/claims.md](docs/legal/claims.md).
 
 ## רישיון ותודות
 
-הקוד של Penny עצמו ברישיון MIT. ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md). החבילה `@sergienko4/israeli-bank-scrapers` (לסקרייפינג Isracard ו-Max) מופצת ברישיון PolyForm Noncommercial 1.0.0 — קוד זמין (source-available), לא רישיון קוד פתוח, ושימוש או הפצה מסחריים עשויים להיות מוגבלים. הנוסח המלא והודעת הזכויות ב-[licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
+הקוד של Penny ברישיון MIT, ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md). החבילה `@sergienko4/israeli-bank-scrapers` (לסקרייפינג Isracard ו-Max) מופצת ברישיון PolyForm Noncommercial 1.0.0: קוד זמין (source-available), לא רישיון קוד פתוח, ושימוש או הפצה מסחריים עשויים להיות מוגבלים. הנוסח המלא: [licenses/PolyForm-Noncommercial-1.0.0.txt](licenses/PolyForm-Noncommercial-1.0.0.txt).
 
-Penny נשענת על [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), שבלעדיו לא היה סנכרון בנקים, ועל [Next.js](https://nextjs.org/),‏ [`shadcn/ui`](https://ui.shadcn.com/),‏ [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3),‏ [`next-intl`](https://next-intl.dev/) ו-[BoopFace](https://github.com/CX-ArtLab/BoopFace) של CX ArtLab.
+תודה ל-[`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), שבלעדיו לא היה סנכרון בנקים, ול-[Next.js](https://nextjs.org/),‏ [`shadcn/ui`](https://ui.shadcn.com/),‏ [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3),‏ [`next-intl`](https://next-intl.dev/) ו-[BoopFace](https://github.com/CX-ArtLab/BoopFace) של CX ArtLab.
 
 </div>

@@ -1,12 +1,20 @@
 <div dir="rtl">
 
+<div align="center">
+
+<img src="../website/assets/og-he.png" width="70%" alt="Penny">
+
+</div>
+
 # תיעוד Penny
 
 חזרה ל-[README](../README.md) ([English](../README.en.md)) · [English](README.md)
 
-התיעוד המלא באנגלית. המפתח הזה, ה-README, ‏CONTRIBUTING, ‏ROADMAP ותחזית האפיקים קיימים גם בעברית.
+התיעוד הטכני באנגלית. מדריכי ההתקנה, הייבוא והפרטיות, המפתח הזה, ה-README, ‏CONTRIBUTING, ‏ROADMAP ותחזית האפיקים קיימים גם בעברית.
 
 ## שימוש ב-Penny
+
+**מדריכים בעברית:** [🚀 התקנה](he/install.md) · [📥 ייבוא](he/importing.md) · [🔒 פרטיות](he/privacy.md)
 
 | עמוד                                       | מה יש בו                                                             |
 | ------------------------------------------ | -------------------------------------------------------------------- |
@@ -37,23 +45,23 @@
 
 ## תוכנית v3.0
 
-| עמוד                                             | מה יש בו                                               |
-| ------------------------------------------------ | ------------------------------------------------------ |
-| [v3/status.md](v3/status.md)                     | מצב המימוש, שערים ירוקים, שערים פתוחים וחסמים חיצוניים |
-| [v3/fresh-install.md](v3/fresh-install.md)       | התקנה חדשה על PostgreSQL, לקוח PWA והחלטת אי-שדרוג     |
-| [v3/phase-0.md](v3/phase-0.md)                   | שער שלב 0: החלטות, מלאי, מודל איומים, אשף שדרוג ובעלות |
-| [v3/phase-1.md](v3/phase-1.md)                   | מצב שלב 1 והעבודה שנותרה לפני השער                     |
-| [v3/inventory.md](v3/inventory.md)               | משטח v2.2 הקפוא: 130 מיגרציות, כל טבלה, API ומסך       |
-| [v3/threat-model.md](v3/threat-model.md)         | נכסים, גבולות אמון, STRIDE ואיומי מיגרציה וסנכרון      |
-| [v3/upgrade-wizard.md](v3/upgrade-wizard.md)     | מצבי שדרוג, מסכים, נוסח, נגישות וקריטריוני קבלה        |
-| [v3/reference-review.md](v3/reference-review.md) | רישום clean-room של דפוסים שאומצו, נשקלו או נדחו       |
-| [v3/team-plan.md](v3/team-plan.md)               | תפקידים, בעלי שלבים, RACI והרשאות החלטה                |
-| [v3/packages.md](v3/packages.md)                 | חבילות משותפות לכסף, תאריכים, FX וחוזי API וסנכרון     |
-| [v3/control-tower.md](v3/control-tower.md)       | מגדל השליטה, תצוגות שמורות, פעולות מרובות וטוקנים      |
-| [v3/postgres.md](v3/postgres.md)                 | בסיס PostgreSQL, RLS, ETL, אימות ופקודות               |
-| [v3/core-server.md](v3/core-server.md)           | Core Server, סודות, גיבויים וגבולות                    |
-| [v3/upgrade-service.md](v3/upgrade-service.md)   | שירות השדרוג, התקדמות, טוקן וחזרה                      |
-| [v3/sync.md](v3/sync.md)                         | טוקני מכשיר, סנכרון בסמכות השרת ומדיניות קונפליקט      |
+| עמוד                                             | מה יש בו                                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| [v3/status.md](v3/status.md)                     | מצב המימוש, שערים ירוקים, שערים פתוחים וחסמים חיצוניים                     |
+| [v3/fresh-install.md](v3/fresh-install.md)       | התקנה חדשה על PostgreSQL, לקוח PWA והחלטת אי-שדרוג                         |
+| [v3/phase-0.md](v3/phase-0.md)                   | שער שלב 0: החלטות, מלאי, מודל איומים, אשף שדרוג ובעלות                     |
+| [v3/phase-1.md](v3/phase-1.md)                   | מצב שלב 1 והעבודה שנותרה לפני השער                                         |
+| [v3/inventory.md](v3/inventory.md)               | משטח v2.2 הקפוא: 130 מיגרציות, כל טבלה, API ומסך                           |
+| [v3/threat-model.md](v3/threat-model.md)         | נכסים, גבולות אמון, STRIDE ואיומי מיגרציה וסנכרון                          |
+| [v3/upgrade-wizard.md](v3/upgrade-wizard.md)     | מצבי שדרוג, מסכים, נוסח, נגישות וקריטריוני קבלה                            |
+| [v3/reference-review.md](v3/reference-review.md) | רישום clean-room של דפוסים שאומצו, נשקלו או נדחו                           |
+| [v3/team-plan.md](v3/team-plan.md)               | תפקידים, בעלי שלבים, RACI והרשאות החלטה                                    |
+| [v3/packages.md](v3/packages.md)                 | חבילות משותפות לכסף, תאריכים, FX וחוזי API וסנכרון                         |
+| [v3/control-tower.md](v3/control-tower.md)       | מגדל השליטה, תצוגות שמורות, פעולות מרובות וטוקנים                          |
+| [v3/postgres.md](v3/postgres.md)                 | בסיס PostgreSQL, RLS, ETL, אימות ופקודות                                   |
+| [v3/core-server.md](v3/core-server.md)           | Core Server, סודות, גיבויים וגבולות                                        |
+| [v3/upgrade-service.md](v3/upgrade-service.md)   | שירות השדרוג, התקדמות, טוקן וחזרה                                          |
+| [v3/sync.md](v3/sync.md)                         | טוקני מכשיר, סנכרון בסמכות השרת ומדיניות קונפליקט                          |
 | [v3/final-release.md](v3/final-release.md)       | היקף v3.0.0-v3.0.5, שערים, שדרוג, rollback, מדיניות patch ופריטים חיצוניים |
 
 ## עיצוב ומחקר
