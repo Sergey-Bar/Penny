@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { SqlClient } from "@penny/db";
 import { dataDir } from "@/server/lib/data-dir";
+import { V3BackupError } from "./backup-error";
 import {
   DEFAULT_BACKUP_KEEP,
   DEFAULT_BACKUP_MAX_AGE_DAYS,
@@ -23,16 +24,7 @@ const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 const KDF_N = 2 ** 15;
 
-export class V3BackupError extends Error {
-  constructor(
-    message: string,
-    readonly code: string,
-    readonly status = 400,
-  ) {
-    super(message);
-    this.name = "V3BackupError";
-  }
-}
+export { V3BackupError };
 
 interface V3BackupManifest {
   format: typeof V3_BACKUP_FORMAT;

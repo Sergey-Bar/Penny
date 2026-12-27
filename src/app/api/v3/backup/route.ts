@@ -5,15 +5,7 @@ import { NextResponse } from "next/server";
 import { dataDir } from "@/server/lib/data-dir";
 import { ApiError } from "@/server/lib/api-error";
 import { lockReauth } from "@/server/lib/lock-reauth";
-import {
-  V3_BACKUP_FORMAT,
-  V3_BACKUP_VERSION,
-  V3BackupError,
-  createV3Backup,
-  listV3Backups,
-  resolveV3BackupPath,
-  validatePassphrase,
-} from "@/server/v3/backup";
+import { V3BackupError } from "@/server/v3/backup-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { cloudGuard } from "@/server/runtime/cloud-guard";
 
@@ -61,20 +53,22 @@ export const GET = defineRoute({
   handler: async ({ request }) => {
     const blocked = cloudGuard("pg_dump_backup");
     if (blocked) return blocked;
+    // Load the pg_dump-backed module only on local profiles so cloud bundles stay clean.
+    const backup = await import("@/server/v3/backup");
     const dir = v3BackupDir();
     const requested = new URL(request.url).searchParams.get("file");
     if (requested) {
-      const full = resolveV3BackupPath(dir, requested);
+      const full = backup.resolveV3BackupPath(dir, requested);
       if (!full) throw new ApiError("Backup not found", 404, "not_found");
       return backupFileResponse(full, requested, {
-        "x-penny-backup-format": V3_BACKUP_FORMAT,
-        "x-penny-backup-version": String(V3_BACKUP_VERSION),
+        "x-penny-backup-format": backup.V3_BACKUP_FORMAT,
+        "x-penny-backup-version": String(backup.V3_BACKUP_VERSION),
       });
     }
     return NextResponse.json({
-      format: V3_BACKUP_FORMAT,
-      version: V3_BACKUP_VERSION,
-      backups: listV3Backups(dir),
+      format: backup.V3_BACKUP_FORMAT,
+      version: backup.V3_BACKUP_VERSION,
+      backups: backup.listV3Backups(dir),
     });
   },
 });
@@ -88,13 +82,14 @@ export const POST = defineRoute({
   handler: async ({ request, client }) => {
     const blocked = cloudGuard("pg_dump_backup");
     if (blocked) return blocked;
+    const backup = await import("@/server/v3/backup");
     const body = ((await request.json().catch(() => null)) ?? {}) as {
       passphrase?: unknown;
       secret?: unknown;
     };
     let passphrase: string;
     try {
-      passphrase = validatePassphrase(body.passphrase);
+      passphrase = backup.validatePassphrase(body.passphrase);
     } catch (error) {
       if (error instanceof V3BackupError) {
         return NextResponse.json(
@@ -108,7 +103,7 @@ export const POST = defineRoute({
     if (refused) return refused;
     const connectionString = ownerConnectionString();
     try {
-      const result = await createV3Backup({
+      const result = await backup.createV3Backup({
         connectionString,
         passphrase,
         backupDir: v3BackupDir(),
@@ -116,8 +111,8 @@ export const POST = defineRoute({
         reason: "manual",
       });
       return backupFileResponse(result.filePath, result.manifest.fileName, {
-        "x-penny-backup-format": V3_BACKUP_FORMAT,
-        "x-penny-backup-version": String(V3_BACKUP_VERSION),
+        "x-penny-backup-format": backup.V3_BACKUP_FORMAT,
+        "x-penny-backup-version": String(backup.V3_BACKUP_VERSION),
         "x-penny-backup-sha256": result.manifest.sha256,
         "x-penny-backup-created-at": result.manifest.createdAt,
       });

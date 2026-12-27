@@ -95,11 +95,12 @@ describe("v3 server database helper", () => {
 
   it("requires a numeric workspace header and never falls back to the env or 1", () => {
     expect(v3WorkspaceId(request({ "x-workspace-id": "42" }))).toBe("42");
-    for (const headers of [
+    const missingHeaders: Array<Record<string, string>> = [
       { "x-workspace-id": "nope" },
       { "x-workspace-id": "" },
       {},
-    ]) {
+    ];
+    for (const headers of missingHeaders) {
       expect(() => v3WorkspaceId(request(headers))).toThrow(/Workspace access denied/);
     }
     process.env.PENNY_WORKSPACE_ID = "7";

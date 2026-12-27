@@ -130,10 +130,18 @@ for (const file of cloudRoutes) {
   if (rel.endsWith("finance360/engine-preferences/route.ts")) continue;
   if (rel.endsWith("finance360/connections/[id]/preview/route.ts")) continue;
   const text = fs.readFileSync(file, "utf8");
-  if (forbidden.test(text) && !/cloudGuard\(|inCloudProfile\(/.test(text)) {
-    fail(`${rel} imports local-only code without a cloud guard`);
+  if (forbidden.test(text)) {
+    fail(`${rel} statically imports local-only code; exclude it from cloud route bundles`);
   }
 }
+if (/from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(requireFile("src/app/api/v3/backup/route.ts")))
+  fail("backup route must load pg_dump code only through a dynamic import");
+if (/from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(requireFile("src/app/api/v3/backup/restore/route.ts")))
+  fail("backup restore route must load pg_dump code only through a dynamic import");
+if (
+  !requireFile("src/server/v3/multipart-upload.ts").includes("@/server/v3/backup-error")
+)
+  fail("multipart upload must not pull the pg_dump backup module into routes");
 if (!/cloudGuard\("pg_dump_backup"\)/.test(requireFile("src/app/api/v3/backup/route.ts")))
   fail("backup route must return cloud_unsupported_pg_dump in cloud");
 if (!/cloudGuard\("pg_dump_backup"\)/.test(requireFile("src/app/api/v3/backup/restore/route.ts")))
