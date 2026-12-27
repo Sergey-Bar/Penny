@@ -54,9 +54,7 @@ function readMigrations() {
 
 function readSchema() {
   const migrations = readMigrations();
-  const manifestName = fs
-    .readdirSync(MANIFEST_DIR)
-    .find((file) => file.endsWith("-manifest.json"));
+  const manifestName = fs.readdirSync(MANIFEST_DIR).find((file) => file.endsWith("-manifest.json"));
   if (!manifestName) throw new Error("frozen schema manifest not found");
   const manifest = JSON.parse(fs.readFileSync(path.join(MANIFEST_DIR, manifestName), "utf8"));
 
@@ -143,8 +141,7 @@ function buildReport() {
   }, {});
   return {
     asOf: AS_OF,
-    source:
-      "reviews frozen schema manifest; src/app routes; src/lib/navigation.ts",
+    source: "reviews frozen schema manifest; src/app routes; src/lib/navigation.ts",
     migrations: schema.migrations.length,
     migrationNames: schema.migrations,
     schema: {

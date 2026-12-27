@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { closeV3Databases } from "@/server/v3/db";
+import { closeV3Databases, requireV3Database } from "@/server/v3/db";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 let db: ReturnType<typeof import("@/server/db/index").getDb>;
@@ -38,6 +38,7 @@ function addTxn(description: string, amount: number): number {
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-comp-services-"));
   db = (await import("@/server/db/index")).getDb();
+  const client = requireV3Database();
   destinations = await import("@/server/finance/destinations");
   tokens = await import("@/server/auth/api-tokens");
   webhooks = await import("@/server/webhooks/service");
@@ -75,16 +76,16 @@ describe("external destinations", () => {
         "INSERT INTO assets (workspace_id, name, type, currency, manual_value) VALUES (?, 'Child wallet', 'cash', 'ILS', 1000)",
       )
       .run(ws).lastInsertRowid as number;
-    const destId = await destinations.createTransferDestination(ws, {
+    const destId = await destinations.createTransferDestination(client, ws, {
       name: "Child",
       kind: "person",
       tracked: true,
       assetId,
     });
     const txnId = addTxn("Pocket money", -300);
-    const preview = await destinations.previewTransactionDestination(ws, txnId, destId);
+    const preview = await destinations.previewTransactionDestination(client, ws, txnId, destId);
     expect(preview.after).toMatchObject({ flowType: "transfer_external", kind: "transfer" });
-    const { undoToken } = await destinations.markTransactionDestination(ws, txnId, destId);
+    const { undoToken } = await destinations.markTransactionDestination(client, ws, txnId, destId);
     const row = db
       .prepare(
         "SELECT flow_type AS flowType, kind, destination_id AS destinationId FROM transactions WHERE id = ?",
@@ -106,7 +107,7 @@ describe("external destinations", () => {
     expect(
       db.prepare("SELECT COUNT(*) AS n FROM v_spend_rows WHERE transaction_id = ?").get(txnId),
     ).toEqual({ n: 0 });
-    await destinations.undoTransactionDestination(ws, undoToken);
+    await destinations.undoTransactionDestination(client, ws, undoToken);
     expect(
       db
         .prepare(
@@ -127,12 +128,12 @@ describe("external destinations", () => {
   });
 
   it("keeps an untracked recipient as a single tagged expense", async () => {
-    const destId = await destinations.createTransferDestination(ws, {
+    const destId = await destinations.createTransferDestination(client, ws, {
       name: "Contractor",
       tracked: false,
     });
     const txnId = addTxn("Contractor work", -200);
-    await destinations.markTransactionDestination(ws, txnId, destId);
+    await destinations.markTransactionDestination(client, ws, txnId, destId);
     const row = db
       .prepare(
         "SELECT flow_type AS flowType, kind, destination_id AS destinationId FROM transactions WHERE id = ?",

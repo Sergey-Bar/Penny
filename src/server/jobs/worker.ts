@@ -5,7 +5,7 @@ import { logEvent, logError } from "@/server/lib/log";
 import { redactError } from "@/server/lib/redact";
 import { isBackendActive } from "@/server/lib/backend-mode";
 import { recordJobMetric } from "@/server/observability/metrics";
-import { getDb } from "@/server/db";
+import { requireV3Database } from "@/server/v3/db";
 import {
   claimNextJob,
   claimSpecificJob,
@@ -81,9 +81,10 @@ async function runJob(
   owner: string,
   emit: (event: string, data: Record<string, unknown>) => void = () => {},
 ): Promise<void> {
+  const client = requireV3Database();
   const handler = getJobHandler(job.type);
   if (!handler) {
-    failJob({
+    await failJob(client, {
       id: job.id,
       owner,
       errorCode: "unknown_type",
@@ -98,7 +99,7 @@ async function runJob(
   if (handler.payloadSchema) {
     const parsed = handler.payloadSchema.safeParse(payload);
     if (!parsed.success) {
-      failJob({
+      await failJob(client, {
         id: job.id,
         owner,
         errorCode: "bad_payload",
@@ -115,9 +116,9 @@ async function runJob(
   const controller = new AbortController();
   const startedAt = Date.now();
   state().activeJobs.set(job.id, owner);
-  const heartbeat = setInterval(() => {
+  const heartbeat = setInterval(async () => {
     try {
-      if (!heartbeatJob(job.id, owner, LEASE_SECONDS))
+      if (!(await heartbeatJob(client, job.id, owner, LEASE_SECONDS)))
         console.warn(`[jobs] lease lost for job ${job.id}`);
     } catch (error) {
       logError("jobs/heartbeat", error, { jobId: job.id });
@@ -134,11 +135,11 @@ async function runJob(
       signal: controller.signal,
       saveState: (patch) => {
         Object.assign(mutableState, patch);
-        saveJobState(job.id, mutableState);
+        void saveJobState(client, job.id, mutableState);
       },
       emit,
     });
-    completeJob(job.id, owner);
+    await completeJob(client, job.id, owner);
     recordJobMetric(job.type, "succeeded", Date.now() - startedAt);
     logEvent("job.succeeded", {
       jobId: job.id,
@@ -149,7 +150,7 @@ async function runJob(
     const code = (error as { code?: unknown } | null)?.code;
     const errorCode = typeof code === "string" ? code : "exception";
     const noRetry = Boolean((error as { noRetry?: unknown } | null)?.noRetry);
-    const result = failJob({
+    const result = await failJob(client, {
       id: job.id,
       owner,
       errorCode,
@@ -167,17 +168,12 @@ async function runJob(
     });
     if (result === "dead") {
       try {
-        getDb()
-          .prepare(
-            `INSERT INTO audit_log
-               (workspace_id, actor, action, entity_type, entity_id, before_json)
-             VALUES (?, 'worker', 'job.dead', 'jobs', ?, ?)`,
-          )
-          .run(
-            job.workspace_id,
-            String(job.id),
-            JSON.stringify({ type: job.type, code: errorCode }),
-          );
+        await client.query(
+          `INSERT INTO audit_log
+             (workspace_id, actor, action, entity_type, entity_id, before_json)
+           VALUES ($1::int, 'worker', 'job.dead', 'jobs', $2::text, $3)`,
+          [job.workspace_id, String(job.id), JSON.stringify({ type: job.type, code: errorCode })],
+        );
       } catch (auditError) {
         logError("jobs/audit", auditError, { jobId: job.id });
       }
@@ -195,7 +191,8 @@ async function pump(lane: JobLane): Promise<void> {
   try {
     // Each lane runs one job at a time; the two lanes are independent.
     while (worker.active && isBackendActive()) {
-      const job = claimNextJob(lane, BOOT_ID, LEASE_SECONDS);
+      const client = requireV3Database();
+      const job = await claimNextJob(client, lane, BOOT_ID, LEASE_SECONDS);
       if (!job) break;
       await runJob(job, BOOT_ID);
     }
@@ -222,10 +219,10 @@ function stopPumps(): void {
   worker.pumpTimer = null;
 }
 
-function releaseActiveJobs(): void {
+async function releaseActiveJobs(): Promise<void> {
   for (const [jobId, owner] of state().activeJobs) {
     try {
-      releaseJobLease(jobId, owner);
+      await releaseJobLease(requireV3Database(), jobId, owner);
     } catch {
       // The process is exiting; an expired lease will be requeued on the next start.
     }
@@ -277,7 +274,7 @@ function startWorkerLoops(): void {
  * Starts the two-lane worker. One process holds `runtime_locks.worker`; any other becomes
  * standby and takes over only after the lease expires.
  */
-export function initJobWorker(): void {
+export async function initJobWorker(): Promise<void> {
   const worker = state();
   if (worker.initialized) {
     if (worker.active) {
@@ -293,8 +290,9 @@ export function initJobWorker(): void {
   }
   worker.initialized = true;
   try {
-    const requeued = requeueExpiredLeases();
-    const attempts = reconcileOrphanAttempts();
+    const client = requireV3Database();
+    const requeued = await requeueExpiredLeases(client);
+    const attempts = await reconcileOrphanAttempts(client);
     if (requeued || attempts) logEvent("jobs.recovered", { requeued, orphanAttempts: attempts });
   } catch (error) {
     logError("jobs/recover", error);
@@ -327,13 +325,14 @@ export async function executeLeasedJob(
   owner: string,
   emit?: (event: string, data: Record<string, unknown>) => void,
 ): Promise<JobRow | null> {
-  const before = getJob(jobId);
+  const client = requireV3Database();
+  const before = await getJob(client, jobId);
   if (!before) return null;
-  const job = claimSpecificJob(jobId, owner, 300);
+  const job = await claimSpecificJob(client, jobId, owner, 300);
   if (!job) {
     // The worker may already be running this job. Wait for it rather than running a second pass.
     for (let i = 0; i < 600; i++) {
-      const current = getJob(jobId);
+      const current = await getJob(client, jobId);
       if (!current) return null;
       if (
         current.status === "succeeded" ||
@@ -343,10 +342,10 @@ export async function executeLeasedJob(
         return current;
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
-    return getJob(jobId);
+    return await getJob(client, jobId);
   }
   await runJob(job, owner, emit);
-  return getJob(jobId);
+  return await getJob(client, jobId);
 }
 
 export function workerStatus(): {

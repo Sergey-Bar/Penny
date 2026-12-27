@@ -17,7 +17,8 @@ export const GET = handle("business/vat", async (request: Request) => {
   const [estimate, deadlines] = await Promise.all([
     estimateVat(workspaceId, { from, to }),
     businessDeadlines(workspaceId),
-  ]);  return NextResponse.json({
+  ]);
+  return NextResponse.json({
     estimate,
     deadlines,
   });

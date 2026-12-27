@@ -9,8 +9,7 @@ import { resolveAccount } from "../accounts";
 import { CAPTURED_PREFIX, matchCapturedCharges } from "../captured-charges";
 import { cleanDependencies } from "../imports";
 import { processFileCleanup } from "../receipts";
-import { v3Database } from "@/server/v3/db";
-import {
+import { requireV3Database, v3Database } from "@/server/v3/db";import {
   dedupHashFor,
   hasCardCredential,
   legacyGetAccountByNumber,
@@ -89,7 +88,7 @@ export async function saveSyncTransactions(
   if (v3Database()) {
     preResolved = await resolveAccountsForProvider(workspaceId, transactions, provider);
   }
-  return db.transaction(() => {
+  const { result, prunedPending } = db.transaction(() => {
     const result = insertTransactionsSync(
       workspaceId,
       transactions,
@@ -135,17 +134,21 @@ export async function saveSyncTransactions(
         )
         .run(workspaceId, credentialId, ...accounts, ...keepList).changes;
     }
+    return { result, prunedPending };
+  })();
 
-    let postProcessJobId: number | null = null;
-    if (postProcess?.enabled && result.added + result.updated + prunedPending > 0) {
-      const shadow = postProcess.shadow;
-      const manual = postProcess.manualOwner;
-      const key = shadow
-        ? `sync.post_process:${syncRunId}:v2:shadow`
-        : manual
-          ? `sync.post_process:${syncRunId}:manual`
-          : `sync.post_process:${syncRunId}:v2`;
-      postProcessJobId = enqueueJob({
+  // The job lives in the PostgreSQL queue, so it is enqueued once the rows are committed.
+  let postProcessJobId: number | null = null;
+  if (postProcess?.enabled && result.added + result.updated + prunedPending > 0) {
+    const shadow = postProcess.shadow;
+    const manual = postProcess.manualOwner;
+    const key = shadow
+      ? `sync.post_process:${syncRunId}:v2:shadow`
+      : manual
+        ? `sync.post_process:${syncRunId}:manual`
+        : `sync.post_process:${syncRunId}:v2`;
+    postProcessJobId = (
+      await enqueueJob(requireV3Database(), {
         workspaceId,
         type: "sync.post_process",
         payload: { workspaceId, syncRunId },
@@ -153,10 +156,10 @@ export async function saveSyncTransactions(
         shadow,
         leaseOwner: manual ?? null,
         leaseSeconds: 300,
-      }).id;
-    }
-    return { ...result, prunedPending, postProcessJobId };
-  })();
+      })
+    ).id;
+  }
+  return { ...result, prunedPending, postProcessJobId };
 }
 
 function resolveStatementAccountLegacy(

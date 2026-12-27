@@ -63,7 +63,12 @@ export const POST = handle("payees", async (request: Request) => {
     if (body.payeeId != null && payeeId == null)
       return NextResponse.json({ error: "bad payeeId" }, { status: 400 });
     return NextResponse.json({
-      assigned: await assignPayee(workspaceId, safePositiveInt(body.transactionId)!, payeeId, client),
+      assigned: await assignPayee(
+        workspaceId,
+        safePositiveInt(body.transactionId)!,
+        payeeId,
+        client,
+      ),
     });
   }
   if (action === "merge-preview" && id != null) {

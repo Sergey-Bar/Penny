@@ -740,10 +740,10 @@ export async function deleteLegacyIdempotencyRow(
 ): Promise<void> {
   const workspace = String(workspaceId);
   await withWorkspace(client, workspace, async (tx) => {
-    await tx.query(
-      `DELETE FROM idempotency_keys WHERE ${LEGACY_IDEMPOTENCY_SCOPE} AND key = $2`,
-      [workspace, key],
-    );
+    await tx.query(`DELETE FROM idempotency_keys WHERE ${LEGACY_IDEMPOTENCY_SCOPE} AND key = $2`, [
+      workspace,
+      key,
+    ]);
   });
 }
 

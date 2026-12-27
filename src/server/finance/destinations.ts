@@ -1,7 +1,7 @@
 ﻿import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { getDb } from "@/server/db";
+import type { SqlClient } from "@penny/db";
 import { writeAudit } from "@/server/audit/audit";
 import { classifyFlow, type FlowType } from "@/lib/flows";
 import { normalizeTag } from "@/lib/tags";
@@ -22,42 +22,44 @@ interface DestinationRow {
   workspaceId: number;
   name: string;
   kind: string;
-  tracked: number;
+  tracked: boolean;
   assetId: number | null;
-  archived: number;
+  archived: boolean;
   createdAt: string;
 }
 
-const SELECT = `id, workspace_id AS workspaceId, name, kind, tracked, asset_id AS assetId,
-  archived, created_at AS createdAt`;
+const SELECT = `"id", "workspace_id" AS "workspaceId", "name", "kind", "tracked", "asset_id" AS "assetId",
+  "archived", "created_at" AS "createdAt"`;
 
 const toDestination = (row: DestinationRow): TransferDestination => ({
   ...row,
-  tracked: row.tracked === 1,
-  archived: row.archived === 1,
+  tracked: row.tracked === true,
+  archived: row.archived === true,
 });
 
-function assertAsset(workspaceId: number, assetId: number | null): void {
+async function assertAsset(client: SqlClient, workspaceId: number, assetId: number | null): Promise<void> {
   if (assetId == null) return;
-  const found = getDb()
-    .prepare("SELECT 1 FROM assets WHERE id = ? AND workspace_id = ?")
-    .get(assetId, workspaceId);
+  const found = await client.get(
+    "SELECT 1 FROM assets WHERE id = $1 AND workspace_id = $2",
+    [assetId, workspaceId],
+  );
   if (!found) throw new Error("Unknown asset");
 }
 
 export async function listTransferDestinations(
+  client: SqlClient,
   workspaceId: number,
 ): Promise<TransferDestination[]> {
-  return (
-    getDb()
-      .prepare(
-        `SELECT ${SELECT} FROM transfer_destinations WHERE workspace_id = ? ORDER BY archived, name COLLATE NOCASE, id`,
-      )
-      .all(workspaceId) as DestinationRow[]
-  ).map(toDestination);
+  const rows = (await client.all(
+    `SELECT ${SELECT} FROM transfer_destinations WHERE "workspace_id" = $1
+       ORDER BY "archived", lower("name"), "id"`,
+    [workspaceId],
+  )) as DestinationRow[];
+  return rows.map(toDestination);
 }
 
 export async function createTransferDestination(
+  client: SqlClient,
   workspaceId: number,
   input: { name: string; kind?: string; tracked?: boolean; assetId?: number | null },
 ): Promise<number> {
@@ -66,13 +68,14 @@ export async function createTransferDestination(
   const kind = (input.kind ?? "person").trim().slice(0, 30) || "person";
   const tracked = input.tracked === true;
   const assetId = tracked ? (input.assetId ?? null) : null;
-  assertAsset(workspaceId, assetId);
-  const id = getDb()
-    .prepare(
-      `INSERT INTO transfer_destinations (workspace_id, name, kind, tracked, asset_id)
-       VALUES (?, ?, ?, ?, ?)`,
-    )
-    .run(workspaceId, name, kind, tracked ? 1 : 0, assetId).lastInsertRowid as number;
+  await assertAsset(client, workspaceId, assetId);
+  const { rows } = await client.query<{ id: number }>(
+    `INSERT INTO transfer_destinations (workspace_id, name, kind, tracked, asset_id)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id`,
+    [workspaceId, name, kind, tracked, assetId],
+  );
+  const id = rows[0].id;
   await writeAudit({
     workspaceId,
     actor: "user",
@@ -85,6 +88,7 @@ export async function createTransferDestination(
 }
 
 export async function updateTransferDestination(
+  client: SqlClient,
   workspaceId: number,
   id: number,
   input: {
@@ -95,29 +99,28 @@ export async function updateTransferDestination(
     archived?: boolean;
   },
 ): Promise<boolean> {
-  const current = (await listTransferDestinations(workspaceId)).find((d) => d.id === id);
+  const current = (await listTransferDestinations(client, workspaceId)).find((d) => d.id === id);
   if (!current) return false;
   const name = input.name !== undefined ? input.name.trim() : current.name;
   if (!name || name.length > 80) throw new Error("Destination name is required");
   const tracked = input.tracked ?? current.tracked;
   const assetId = tracked ? (input.assetId !== undefined ? input.assetId : current.assetId) : null;
-  assertAsset(workspaceId, assetId);
-  const changed = getDb()
-    .prepare(
-      `UPDATE transfer_destinations
-          SET name = ?, kind = ?, tracked = ?, asset_id = ?, archived = ?, updated_at = datetime('now')
-        WHERE id = ? AND workspace_id = ?`,
-    )
-    .run(
+  await assertAsset(client, workspaceId, assetId);
+  const { rowCount } = await client.query(
+    `UPDATE transfer_destinations
+        SET name = $1, kind = $2, tracked = $3, asset_id = $4, archived = $5, updated_at = now()
+      WHERE id = $6 AND workspace_id = $7`,
+    [
       name,
       input.kind ?? current.kind,
-      tracked ? 1 : 0,
+      tracked,
       assetId,
-      (input.archived ?? current.archived) ? 1 : 0,
+      input.archived ?? current.archived,
       id,
       workspaceId,
-    ).changes;
-  if (changed > 0)
+    ],
+  );
+  if (rowCount > 0)
     await writeAudit({
       workspaceId,
       actor: "user",
@@ -127,23 +130,29 @@ export async function updateTransferDestination(
       before: current,
       after: { ...current, name, tracked, assetId, archived: input.archived ?? current.archived },
     });
-  return changed > 0;
+  return rowCount > 0;
 }
 
-export async function deleteTransferDestination(workspaceId: number, id: number): Promise<boolean> {
-  const current = (await listTransferDestinations(workspaceId)).find((d) => d.id === id);
+export async function deleteTransferDestination(
+  client: SqlClient,
+  workspaceId: number,
+  id: number,
+): Promise<boolean> {
+  const current = (await listTransferDestinations(client, workspaceId)).find((d) => d.id === id);
   if (!current) return false;
-  const used = getDb()
-    .prepare("SELECT 1 FROM transactions WHERE workspace_id = ? AND destination_id = ? LIMIT 1")
-    .get(workspaceId, id);
+  const used = await client.get(
+    "SELECT 1 FROM transactions WHERE workspace_id = $1 AND destination_id = $2 LIMIT 1",
+    [workspaceId, id],
+  );
   if (used) {
     // Never orphan a marked row; archive instead.
-    return updateTransferDestination(workspaceId, id, { archived: true });
+    return updateTransferDestination(client, workspaceId, id, { archived: true });
   }
-  const changed = getDb()
-    .prepare("DELETE FROM transfer_destinations WHERE id = ? AND workspace_id = ?")
-    .run(id, workspaceId).changes;
-  if (changed > 0)
+  const { rowCount } = await client.query(
+    "DELETE FROM transfer_destinations WHERE id = $1 AND workspace_id = $2",
+    [id, workspaceId],
+  );
+  if (rowCount > 0)
     await writeAudit({
       workspaceId,
       actor: "user",
@@ -152,7 +161,7 @@ export async function deleteTransferDestination(workspaceId: number, id: number)
       entityId: String(id),
       before: current,
     });
-  return changed > 0;
+  return rowCount > 0;
 }
 
 interface TxnRow {
@@ -166,23 +175,18 @@ interface TxnRow {
   tags: string[];
 }
 
-function loadTxn(workspaceId: number, id: number): TxnRow | null {
-  const db = getDb();
-  const row = db
-    .prepare(
-      `SELECT id, charged_amount AS chargedAmount, kind, flow_type AS flowType,
-              destination_id AS destinationId, category_id AS categoryId, description
-         FROM transactions WHERE id = ? AND workspace_id = ?`,
-    )
-    .get(id, workspaceId) as Omit<TxnRow, "tags"> | undefined;
+async function loadTxn(client: SqlClient, workspaceId: number, id: number): Promise<TxnRow | null> {
+  const row = (await client.get(
+    `SELECT id, charged_amount AS chargedAmount, kind, flow_type AS flowType,
+            destination_id AS destinationId, category_id AS categoryId, description
+       FROM transactions WHERE id = $1 AND workspace_id = $2`,
+    [id, workspaceId],
+  )) as Omit<TxnRow, "tags"> | undefined;
   if (!row) return null;
-  const tags = (
-    db
-      .prepare(
-        "SELECT tag FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? ORDER BY tag",
-      )
-      .all(workspaceId, id) as { tag: string }[]
-  ).map((t) => t.tag);
+  const tags = (await client.all(
+    "SELECT tag FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2 ORDER BY tag",
+    [workspaceId, id],
+  )).map((t) => t.tag);
   return { ...row, tags };
 }
 
@@ -213,16 +217,17 @@ function planMark(
 
 /** Preview before/after without writing; used by the confirmation sheet. */
 export async function previewTransactionDestination(
+  client: SqlClient,
   workspaceId: number,
   transactionId: number,
   destinationId: number | null,
 ) {
-  const txn = loadTxn(workspaceId, transactionId);
+  const txn = await loadTxn(client, workspaceId, transactionId);
   if (!txn) throw new Error("Unknown transaction");
   const destination =
     destinationId == null
       ? null
-      : ((await listTransferDestinations(workspaceId)).find((d) => d.id === destinationId) ?? null);
+      : ((await listTransferDestinations(client, workspaceId)).find((d) => d.id === destinationId) ?? null);
   if (destinationId != null && !destination) throw new Error("Unknown destination");
   const planned = planMark(txn, destination);
   return {
@@ -260,6 +265,7 @@ interface UndoRow {
 
 /** Marks or unmarks a recipient explicitly (never automatic) and records an undo token. */
 export async function markTransactionDestination(
+  client: SqlClient,
   workspaceId: number,
   transactionId: number,
   destinationId: number | null,
@@ -267,66 +273,70 @@ export async function markTransactionDestination(
   undoToken: string;
   preview: Awaited<ReturnType<typeof previewTransactionDestination>>;
 }> {
-  const preview = await previewTransactionDestination(workspaceId, transactionId, destinationId);
-  const txn = loadTxn(workspaceId, transactionId)!;
+  const preview = await previewTransactionDestination(client, workspaceId, transactionId, destinationId);
+  const txn = (await loadTxn(client, workspaceId, transactionId))!;
   const destination =
     destinationId == null
       ? null
-      : ((await listTransferDestinations(workspaceId)).find((d) => d.id === destinationId) ?? null);
+      : ((await listTransferDestinations(client, workspaceId)).find((d) => d.id === destinationId) ?? null);
   const planned = planMark(txn, destination);
-  const db = getDb();
   const undoToken = randomUUID();
-  const assetEffect: { assetId: number; before: number; after: number } | null = (() => {
-    if (!destination?.tracked || destination.assetId == null) return null;
-    const asset = db
-      .prepare("SELECT manual_value AS value FROM assets WHERE id = ? AND workspace_id = ?")
-      .get(destination.assetId, workspaceId) as { value: number } | undefined;
-    if (!asset) return null;
-    const before = Number(asset.value) || 0;
-    const delta = -txn.chargedAmount;
-    return { assetId: destination.assetId, before, after: Math.max(0, before + delta) };
-  })();
-  db.transaction(() => {
-    db.prepare(
-      `INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES (?, ?, ?)`,
-    ).run(
-      undoToken,
-      workspaceId,
-      JSON.stringify({
-        kind: "destination",
-        rows: [
-          {
-            id: txn.id,
-            flowType: txn.flowType,
-            kind: txn.kind,
-            destinationId: txn.destinationId,
-            tags: txn.tags,
-          } satisfies UndoRow,
-        ],
-        assetEffect,
-      }),
+  let assetEffect: { assetId: number; before: number; after: number } | null = null;
+  if (destination?.tracked && destination.assetId != null) {
+    const asset = await client.get<{ value: number }>(
+      "SELECT manual_value AS value FROM assets WHERE id = $1 AND workspace_id = $2",
+      [destination.assetId, workspaceId],
     );
-    db.prepare(
+    if (asset) {
+      const before = Number(asset.value) || 0;
+      const delta = -txn.chargedAmount;
+      assetEffect = { assetId: destination.assetId, before, after: Math.max(0, before + delta) };
+    }
+  }
+  await client.transaction(async (tx) => {
+    await tx.query(
+      "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES ($1, $2, $3)",
+      [
+        undoToken,
+        workspaceId,
+        JSON.stringify({
+          kind: "destination",
+          rows: [
+            {
+              id: txn.id,
+              flowType: txn.flowType,
+              kind: txn.kind,
+              destinationId: txn.destinationId,
+              tags: txn.tags,
+            } satisfies UndoRow,
+          ],
+          assetEffect,
+        }),
+      ],
+    );
+    await tx.query(
       `UPDATE transactions
-          SET destination_id = ?, flow_type = ?, kind = ?, updated_at = datetime('now')
-        WHERE id = ? AND workspace_id = ?`,
-    ).run(destinationId, planned.flowType, planned.kind, transactionId, workspaceId);
+          SET destination_id = $1, flow_type = $2, kind = $3, updated_at = now()
+        WHERE id = $4 AND workspace_id = $5`,
+      [destinationId, planned.flowType, planned.kind, transactionId, workspaceId],
+    );
     if (!destination?.tracked) {
-      db.prepare(
-        "DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? AND tag LIKE 'dest:%'",
-      ).run(workspaceId, transactionId);
+      await tx.query(
+        "DELETE FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2 AND tag LIKE $3",
+        [workspaceId, transactionId, "dest:%"],
+      );
       if (planned.addTag)
-        db.prepare(
-          "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
-        ).run(workspaceId, transactionId, planned.addTag);
+        await tx.query(
+          "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+          [workspaceId, transactionId, planned.addTag],
+        );
     }
     if (assetEffect)
-      db.prepare("UPDATE assets SET manual_value = ? WHERE id = ? AND workspace_id = ?").run(
-        assetEffect.after,
-        assetEffect.assetId,
-        workspaceId,
+      await tx.query(
+        "UPDATE assets SET manual_value = $1 WHERE id = $2 AND workspace_id = $3",
+        [assetEffect.after, assetEffect.assetId, workspaceId],
       );
-  })();
+  });
   await writeAudit({
     workspaceId,
     actor: "user",
@@ -341,17 +351,16 @@ export async function markTransactionDestination(
 
 /** Restores the transaction and tracked asset to their exact state before the manual mark. */
 export async function undoTransactionDestination(
+  client: SqlClient,
   workspaceId: number,
   token: string,
 ): Promise<void> {
-  const db = getDb();
-  db.transaction(() => {
-    const entry = db
-      .prepare(
-        `SELECT before_json FROM reconcile_undo WHERE token = ? AND workspace_id = ?
-           AND created_at >= datetime('now', '-1 day')`,
-      )
-      .get(token, workspaceId) as { before_json: string } | undefined;
+  await client.transaction(async (tx) => {
+    const entry = await tx.get<{ before_json: string }>(
+      `SELECT before_json FROM reconcile_undo WHERE token = $1 AND workspace_id = $2
+         AND created_at >= now() - interval '1 day'`,
+      [token, workspaceId],
+    );
     if (!entry) throw new Error("Undo expired or already used");
     const parsed = JSON.parse(entry.before_json) as {
       kind?: string;
@@ -360,26 +369,30 @@ export async function undoTransactionDestination(
     };
     if (parsed.kind !== "destination" || !parsed.rows?.[0]) throw new Error("Unknown undo token");
     const row = parsed.rows[0];
-    db.prepare(
-      `UPDATE transactions SET flow_type = ?, kind = ?, destination_id = ?, updated_at = datetime('now')
-        WHERE id = ? AND workspace_id = ?`,
-    ).run(row.flowType, row.kind, row.destinationId, row.id, workspaceId);
-    db.prepare("DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ?").run(
-      workspaceId,
-      row.id,
+    await tx.query(
+      `UPDATE transactions SET flow_type = $1, kind = $2, destination_id = $3, updated_at = now()
+        WHERE id = $4 AND workspace_id = $5`,
+      [row.flowType, row.kind, row.destinationId, row.id, workspaceId],
+    );
+    await tx.query(
+      "DELETE FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2",
+      [workspaceId, row.id],
     );
     for (const tag of row.tags)
-      db.prepare(
-        "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
-      ).run(workspaceId, row.id, tag);
-    if (parsed.assetEffect)
-      db.prepare("UPDATE assets SET manual_value = ? WHERE id = ? AND workspace_id = ?").run(
-        parsed.assetEffect.before,
-        parsed.assetEffect.assetId,
-        workspaceId,
+      await tx.query(
+        "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+        [workspaceId, row.id, tag],
       );
-    db.prepare("DELETE FROM reconcile_undo WHERE token = ?").run(token);
-  })();
+    if (parsed.assetEffect)
+      await tx.query(
+        "UPDATE assets SET manual_value = $1 WHERE id = $2 AND workspace_id = $3",
+        [parsed.assetEffect.before, parsed.assetEffect.assetId, workspaceId],
+      );
+    await tx.query(
+      "DELETE FROM reconcile_undo WHERE token = $1",
+      [token],
+    );
+  });
   await writeAudit({
     workspaceId,
     actor: "user",

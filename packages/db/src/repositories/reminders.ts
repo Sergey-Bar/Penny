@@ -29,14 +29,7 @@ export async function addCalendarReminder(
       `INSERT INTO calendar_reminders (workspace_id, title, date, end_date, kind, notes)
        VALUES ($1, $2, $3::date, $4::date, $5, $6)
        RETURNING id::text AS id`,
-      [
-        workspaceId,
-        input.title,
-        input.date,
-        input.endDate,
-        input.kind,
-        input.notes,
-      ],
+      [workspaceId, input.title, input.date, input.endDate, input.kind, input.notes],
     );
     if (!row) throw new Error("[reminders] insert returned no id");
     return Number(row.id);

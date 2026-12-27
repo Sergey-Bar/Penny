@@ -41,6 +41,7 @@ export const DELETE = handle("alerts", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   const id = safePositiveInt(body?.id);
   if (id == null) return NextResponse.json({ error: "id is required" }, { status: 400 });
-  return (await deletePriceAlert(workspaceId, id))    ? NextResponse.json({ deleted: true })
+  return (await deletePriceAlert(workspaceId, id))
+    ? NextResponse.json({ deleted: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

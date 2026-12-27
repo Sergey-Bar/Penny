@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
     "*": ["data/**", "reports/**", "research_notes/**", "docs/**", "tests/**", "e2e/**", "scripts/**", "desktop/**", "dist-desktop/**", ".claude/**", "*.md", "Dockerfile", "docker-compose.yml", "*.bat", "*.ps1", "*.tsbuildinfo"],
   },
   transpilePackages: ["@penny/core", "@penny/db", "@penny/contracts", "@penny/design"],
-  serverExternalPackages: ["better-sqlite3", "pg", "pg-boss", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
+  serverExternalPackages: ["pg", "pg-boss", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
   devIndicators: false,
   experimental: {
     // The proxy buffers each request body. Share one limit with src/proxy.ts and both restore

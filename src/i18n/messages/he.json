@@ -306,7 +306,9 @@
     "calculators": "מחשבונים",
     "learn": "מרכז ידע",
     "benefits": "הטבות",
-    "monthSpike": "חריגה בהוצאות"
+    "monthSpike": "חריגה בהוצאות",
+    "search": "חיפוש",
+    "askBar": "שאל את הבוט"
   },
   "home": {
     "pageTitle": "בית",
@@ -3550,7 +3552,8 @@
     "saveFailed": "ההעדפה לא נשמרה. נסו שוב.",
     "count": "{n, plural, one {תוצאה אחת} other {# תוצאות}}",
     "help": "איך זה עובד",
-    "welcome": "בואו נכיר"
+    "welcome": "בואו נכיר",
+    "footer": "פוטר"
   },
   "errors": {
     "title": "המסך הזה לא נטען",
@@ -9363,7 +9366,10 @@
     "kind_deduction": "ניכוי אחר",
     "kind_benefit": "תוספת או הטבה",
     "kind_net": "נטו",
-    "sampleHint": "המספרים כאן לדוגמה. החליפו אותם במספרים מהתלוש שלכם."
+    "sampleHint": "המספרים כאן לדוגמה. החליפו אותם במספרים מהתלוש שלכם.",
+    "useAsPrevious": "השתמש כקודם",
+    "restorePrevious": "שחזר קודם",
+    "linesHint": "רמז שורות"
   },
   "budgetInsights": {
     "title": "בטוח להוצאה ותקציבי תגיות",
@@ -9664,7 +9670,10 @@
     "reviewFlag": "לבדיקה",
     "sharedFlag": "משותף",
     "all": "הכול",
-    "selectAll": "בחירת כל השורות"
+    "selectAll": "בחירת כל השורות",
+    "allKinds": "כל הסוגים",
+    "apply": "החל",
+    "noViews": "אין תצוגות"
   },
   "pwa": {
     "title": "להוסיף למסך הבית?",
@@ -9679,7 +9688,8 @@
     "installed": "Penny מותקנת",
     "desktopTitle": "התקנת Penny במחשב",
     "desktopBody": "השתמשו באפשרות ההתקנה של הדפדפן לחלון אפליקציה, או הורידו את אפליקציית השולחן למערכת שלכם.",
-    "desktopAction": "להורדת אפליקציית השולחן"
+    "desktopAction": "להורדת אפליקציית השולחן",
+    "dismiss": "סגור"
   },
   "planningLab": {
     "saved": "הדריסות התכנון נשמרו",

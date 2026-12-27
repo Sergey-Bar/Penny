@@ -1,12 +1,12 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
 import { getBackendMode, isBackendActive } from "@/server/lib/backend-mode";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { israelToday } from "@/server/lib/date-utils";
 import { enqueueJob } from "./queue";
 import { logError, logEvent } from "@/server/lib/log";
 import { isDemoWorkspace } from "@/server/demo/workspace";
+import { requireV3Database } from "@/server/v3/db";
 
 const MINUTE_MS = 60_000;
 const BRIEFING_HOUR = 8;
@@ -30,78 +30,84 @@ function state(): ScheduleState {
   return globalThis.__pennyBackendSchedule;
 }
 
+/** Queues one job and returns 1 when it was newly created. */
+async function enqueueOne(
+  client: import("@penny/db").SqlClient,
+  input: Parameters<typeof enqueueJob>[1],
+): Promise<number> {
+  const result = await enqueueJob(client, input);
+  return result.created ? 1 : 0;
+}
+
 /** Queue the recurring maintenance jobs, one idempotency key per bucket. */
-export function enqueueScheduledJobs(now = Date.now()): number {
+export async function enqueueScheduledJobs(now = Date.now()): Promise<number> {
   if (!isBackendActive()) return 0;
   const day = israelToday();
   const hourBucket = new Date(now).toISOString().slice(0, 13);
-  const workspaces = getDb()
-    .prepare("SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id")
-    .all() as { id: number }[];
+  const client = requireV3Database();
+  const workspaces = (await client.all<{ id: number }>(
+    "SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id",
+  )) as { id: number }[];
   let enqueued = 0;
-  enqueued += enqueueJob({
-    type: "backup.check",
-    idempotencyKey: `backup.check:${hourBucket}`,
-    payload: {},
-  }).created
-    ? 1
-    : 0;
-  enqueued += enqueueJob({
-    type: "maintenance.cleanup",
-    idempotencyKey: `maintenance.cleanup:${day}`,
-    payload: {},
-  }).created
-    ? 1
-    : 0;
+  enqueued +=
+    (await enqueueOne(client, {
+      type: "backup.check",
+      idempotencyKey: `backup.check:${hourBucket}`,
+      payload: {},
+    }));
+  enqueued +=
+    (await enqueueOne(client, {
+      type: "maintenance.cleanup",
+      idempotencyKey: `maintenance.cleanup:${day}`,
+      payload: {},
+    }));
   for (const workspace of workspaces) {
     if (getBackendMode(workspace.id) === "off") continue;
-    enqueued += enqueueJob({
-      workspaceId: workspace.id,
-      type: "integrity.check",
-      idempotencyKey: `integrity.check:${workspace.id}:${day}`,
-      payload: { workspaceId: workspace.id },
-    }).created
-      ? 1
-      : 0;
-    enqueued += enqueueJob({
-      workspaceId: workspace.id,
-      type: "intelligence.refresh",
-      idempotencyKey: `intelligence.refresh:${workspace.id}:${day}`,
-      payload: { workspaceId: workspace.id, asOf: day },
-    }).created
-      ? 1
-      : 0;
-    if (isPipEnabled(workspace.id) && israelHour(now) >= BRIEFING_HOUR) {
-      enqueued += enqueueJob({
+    enqueued +=
+      (await enqueueOne(client, {
         workspaceId: workspace.id,
-        type: "pip.briefing",
-        idempotencyKey: `pip.briefing:${workspace.id}:${day}`,
+        type: "integrity.check",
+        idempotencyKey: `integrity.check:${workspace.id}:${day}`,
+        payload: { workspaceId: workspace.id },
+      }));
+    enqueued +=
+      (await enqueueOne(client, {
+        workspaceId: workspace.id,
+        type: "intelligence.refresh",
+        idempotencyKey: `intelligence.refresh:${workspace.id}:${day}`,
         payload: { workspaceId: workspace.id, asOf: day },
-      }).created
-        ? 1
-        : 0;
+      }));
+    if (isPipEnabled(workspace.id) && israelHour(now) >= BRIEFING_HOUR) {
+      enqueued +=
+        (await enqueueOne(client, {
+          workspaceId: workspace.id,
+          type: "pip.briefing",
+          idempotencyKey: `pip.briefing:${workspace.id}:${day}`,
+          payload: { workspaceId: workspace.id, asOf: day },
+        }));
     }
   }
   return enqueued;
 }
 
 /** Per-workspace one-offs enqueued when durable mode is switched on. */
-export function enqueueWorkspaceEnablement(workspaceId: number): void {
+export async function enqueueWorkspaceEnablement(workspaceId: number): Promise<void> {
   if (isDemoWorkspace(workspaceId)) return;
   const day = israelToday();
-  enqueueJob({
+  const client = requireV3Database();
+  await enqueueJob(client, {
     workspaceId,
     type: "reclassify.workspace",
     idempotencyKey: `reclassify.workspace:${workspaceId}:enable`,
     payload: { workspaceId },
   });
-  enqueueJob({
+  await enqueueJob(client, {
     workspaceId,
     type: "integrity.check",
     idempotencyKey: `integrity.check:${workspaceId}:${day}`,
     payload: { workspaceId },
   });
-  enqueueJob({
+  await enqueueJob(client, {
     workspaceId,
     type: "intelligence.refresh",
     idempotencyKey: `intelligence.refresh:${workspaceId}:${day}`,
@@ -112,9 +118,9 @@ export function enqueueWorkspaceEnablement(workspaceId: number): void {
 export function initBackendSchedules(): void {
   const worker = state();
   if (worker.timer) return;
-  const tick = () => {
+  const tick = async () => {
     try {
-      const count = enqueueScheduledJobs();
+      const count = await enqueueScheduledJobs();
       if (count > 0) logEvent("jobs.scheduled", { enqueued: count });
     } catch (error) {
       logError("jobs/schedule", error);

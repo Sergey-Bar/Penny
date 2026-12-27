@@ -141,10 +141,7 @@ async function tripActual(
   return Math.max(0, roundCents(toNumber(row?.total ?? 0)));
 }
 
-export async function listPlanGoals(
-  client: SqlClient,
-  workspaceId: string,
-): Promise<PlanGoal[]> {
+export async function listPlanGoals(client: SqlClient, workspaceId: string): Promise<PlanGoal[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
       id: string;
@@ -243,15 +240,7 @@ export async function upsertPlanGoal(
     await tx.query(
       `INSERT INTO goals (workspace_id, name, target_amount, target_date, saved_amount, kind, details)
        VALUES ($1, $2, $3, $4::date, $5, $6, $7)`,
-      [
-        workspaceId,
-        goal.name,
-        goal.targetAmount,
-        targetDate,
-        goal.savedAmount,
-        kind,
-        details,
-      ],
+      [workspaceId, goal.name, goal.targetAmount, targetDate, goal.savedAmount, kind, details],
     );
     return true;
   });
@@ -504,10 +493,10 @@ export async function setGoalAccountShares(
   shares: { accountId: number; sharePct: number }[],
 ): Promise<boolean> {
   return withWorkspace(client, workspaceId, async (tx) => {
-    const goal = await tx.get(
-      "SELECT 1 FROM goals WHERE workspace_id = $1 AND id = $2",
-      [workspaceId, goalId],
-    );
+    const goal = await tx.get("SELECT 1 FROM goals WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      goalId,
+    ]);
     if (!goal) return false;
     const clean = shares
       .map((share) => ({
@@ -524,10 +513,10 @@ export async function setGoalAccountShares(
       );
     if (clean.length !== shares.length) return false;
     for (const share of clean) {
-      const account = await tx.get(
-        "SELECT 1 FROM accounts WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, share.accountId],
-      );
+      const account = await tx.get("SELECT 1 FROM accounts WHERE workspace_id = $1 AND id = $2", [
+        workspaceId,
+        share.accountId,
+      ]);
       if (!account) return false;
     }
     const accountIds = [...new Set(clean.map((share) => share.accountId))];
@@ -562,8 +551,7 @@ export async function goalProgress(
   const accounts = await listGoalAccountShares(client, workspaceId, goal.id);
   const savedByShares =
     Math.round(
-      accounts.reduce((sum, account) => sum + account.balance * (account.sharePct / 100), 0) *
-        100,
+      accounts.reduce((sum, account) => sum + account.balance * (account.sharePct / 100), 0) * 100,
     ) / 100;
   return {
     targetAmount: goal.targetAmount,

@@ -1474,7 +1474,9 @@ function managedInputOf(input: ManagedPersonInput) {
   return {
     name,
     guardianUserId: input.guardianUserId,
-    role: (GUARDIAN_ROLES.includes(input.guardianRole) ? input.guardianRole : "guardian") as GuardianRole,
+    role: (GUARDIAN_ROLES.includes(input.guardianRole)
+      ? input.guardianRole
+      : "guardian") as GuardianRole,
     poaStatus: (POA_STATUSES.includes(input.poaStatus ?? "pending")
       ? (input.poaStatus ?? "pending")
       : "pending") as PoaStatus,
@@ -1529,11 +1531,7 @@ async function updateManagedPersonIn(
   const poaStatus =
     patch.poaStatus && POA_STATUSES.includes(patch.poaStatus) ? patch.poaStatus : current.poaStatus;
   const poaDate =
-    patch.poaDate !== undefined
-      ? isDate(patch.poaDate)
-        ? patch.poaDate
-        : null
-      : current.poaDate;
+    patch.poaDate !== undefined ? (isDate(patch.poaDate) ? patch.poaDate : null) : current.poaDate;
   const reviewDate =
     patch.reviewDate !== undefined
       ? isDate(patch.reviewDate)
@@ -1559,15 +1557,7 @@ async function updateManagedPersonIn(
   );
   if (!updatedRow) return null;
   const updated = managedOf(updatedRow);
-  await audit(
-    tx,
-    workspaceId,
-    "managed.update",
-    "managed_persons",
-    id,
-    current,
-    updated,
-  );
+  await audit(tx, workspaceId, "managed.update", "managed_persons", id, current, updated);
   return updated;
 }
 

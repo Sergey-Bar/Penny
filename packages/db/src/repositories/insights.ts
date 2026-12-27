@@ -3,8 +3,7 @@ import { withWorkspace, type SqlClient } from "../client";
 
 const num = (raw: unknown): number => Number(raw ?? 0);
 const intOrNull = (raw: unknown): number | null => (raw == null ? null : Number(raw));
-const textOrNull = (value: unknown): string | null =>
-  value == null ? null : String(value);
+const textOrNull = (value: unknown): string | null => (value == null ? null : String(value));
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 export interface InsightTxnRow {
@@ -896,7 +895,13 @@ export async function listRuleCorrectionCandidates(
   client: SqlClient,
   workspaceId: string,
 ): Promise<
-  { merchant: string; description: string; categoryId: number; categoryName: string; count: number }[]
+  {
+    merchant: string;
+    description: string;
+    categoryId: number;
+    categoryName: string;
+    count: number;
+  }[]
 > {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
@@ -1056,10 +1061,7 @@ export async function insertDecision(
   });
 }
 
-export async function hasAnyTransaction(
-  client: SqlClient,
-  workspaceId: string,
-): Promise<boolean> {
+export async function hasAnyTransaction(client: SqlClient, workspaceId: string): Promise<boolean> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const row = await tx.get<{ one: number }>(
       "SELECT 1 AS one FROM transactions WHERE workspace_id = $1 LIMIT 1",
@@ -1069,10 +1071,7 @@ export async function hasAnyTransaction(
   });
 }
 
-export async function getMutationCounter(
-  client: SqlClient,
-  workspaceId = 0,
-): Promise<number> {
+export async function getMutationCounter(client: SqlClient, workspaceId = 0): Promise<number> {
   const wsTables = [
     "account_balances",
     "account_shares",
@@ -1109,8 +1108,7 @@ export async function getMutationCounter(
         `(SELECT COUNT(*) + COALESCE(MAX(xmin::text::bigint), 0) FROM ${table} WHERE workspace_id = $1)`,
     ),
     ...globalTables.map(
-      (table) =>
-        `(SELECT COUNT(*) + COALESCE(MAX(xmin::text::bigint), 0) FROM ${table})`,
+      (table) => `(SELECT COUNT(*) + COALESCE(MAX(xmin::text::bigint), 0) FROM ${table})`,
     ),
     `COALESCE((SELECT SUM(v) FROM (
        SELECT (xpath('/row/v/text()', query_to_xml(
@@ -1121,10 +1119,10 @@ export async function getMutationCounter(
          AND table_name <> ALL($2::text[])
      ) extra_tables), 0)`,
   ];
-  const row = await client.get<{ n: string }>(
-    `SELECT (${parts.join(" + ")})::text AS n`,
-    [workspaceId, [...wsTables, ...extra]],
-  );
+  const row = await client.get<{ n: string }>(`SELECT (${parts.join(" + ")})::text AS n`, [
+    workspaceId,
+    [...wsTables, ...extra],
+  ]);
   return num(row?.n);
 }
 

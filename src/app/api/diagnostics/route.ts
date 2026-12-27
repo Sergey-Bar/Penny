@@ -21,6 +21,7 @@ import { getAutoBackupConfig } from "@/server/lib/auto-backup";
 import { getNextRunAt } from "@/server/sync/scheduler";
 import { getPipMode, isPipKillSwitch } from "@/server/lib/pip-mode";
 import { remoteAccessStatus } from "@/server/remote-access/config";
+import { requireV3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export const GET = handle("diagnostics", async () => {
     },
     operations: {
       worker: workerStatus(),
-      queue: queueStats(),
+      queue: await queueStats(requireV3Database()),
       scheduler: { nextRunAt: getNextRunAt() },
       pip: {
         threads: one<{ n: number }>("SELECT COUNT(*) n FROM pip_threads").n,

@@ -88,7 +88,6 @@ describe("care costs", () => {
         amount: 10,
         benefit: true as unknown as number,
       }),
-
     ).toBeNull();
   });
 

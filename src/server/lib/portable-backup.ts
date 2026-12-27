@@ -334,7 +334,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     cleanupRestoreDirs();
   }
   requireRelink();
-  resetFolderImportDir();
+  void resetFolderImportDir();
   return { counts: countsOf(fresh), preRestoreBackup, createdAt: payload.createdAt };
 }
 

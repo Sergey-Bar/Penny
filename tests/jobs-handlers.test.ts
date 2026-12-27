@@ -73,9 +73,9 @@ function context(type: string, payload: Record<string, unknown> = {}, shadow = f
 }
 
 describe("scheduler", () => {
-  it("enqueues the enablement jobs once per workspace", () => {
-    schedule.enqueueWorkspaceEnablement(ws);
-    schedule.enqueueWorkspaceEnablement(ws);
+  it("enqueues the enablement jobs once per workspace", async () => {
+    await schedule.enqueueWorkspaceEnablement(ws);
+    await schedule.enqueueWorkspaceEnablement(ws);
     const types = (
       db.prepare("SELECT type FROM jobs WHERE workspace_id = ? ORDER BY type").all(ws) as {
         type: string;

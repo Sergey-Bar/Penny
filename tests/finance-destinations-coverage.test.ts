@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { requireV3Database } from "@/server/v3/db";
 
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-destinations-cov-"));
 delete process.env.PENNY_DATABASE_URL;
@@ -73,6 +74,7 @@ function addAsset(value: number | null, symbol: string | null = null): number {
 
 beforeAll(async () => {
   db = (await import("@/server/db/index")).getDb();
+  const client = requireV3Database();
   destinations = await import("@/server/finance/destinations");
   ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
   syncRunId = addSyncRun();
@@ -80,31 +82,31 @@ beforeAll(async () => {
 
 describe("transfer destinations coverage", () => {
   it("validates names, kinds and tracked assets on create", async () => {
-    await expect(destinations.createTransferDestination(ws, { name: "  " })).rejects.toThrow(
+    await expect(destinations.createTransferDestination(client, ws, { name: "  " })).rejects.toThrow(
       /name/,
     );
     await expect(
-      destinations.createTransferDestination(ws, { name: "x".repeat(81) }),
+      destinations.createTransferDestination(client, ws, { name: "x".repeat(81) }),
     ).rejects.toThrow(/name/);
 
-    const fallbackKind = await destinations.createTransferDestination(ws, {
+    const fallbackKind = await destinations.createTransferDestination(client, ws, {
       name: "Blank kind",
       kind: "   ",
       tracked: true,
     });
-    const created = (await destinations.listTransferDestinations(ws)).find(
+    const created = (await destinations.listTransferDestinations(client, ws)).find(
       (d) => d.id === fallbackKind,
     );
     expect(created).toMatchObject({ kind: "person", tracked: true, assetId: null });
 
-    const trimmed = await destinations.createTransferDestination(ws, {
+    const trimmed = await destinations.createTransferDestination(client, ws, {
       name: "Long kind",
       kind: ` ${"k".repeat(40)} `,
       tracked: false,
       assetId: 123456,
     });
     expect(
-      (await destinations.listTransferDestinations(ws)).find((d) => d.id === trimmed),
+      (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === trimmed),
     ).toMatchObject({
       kind: "k".repeat(30),
       tracked: false,
@@ -112,7 +114,7 @@ describe("transfer destinations coverage", () => {
     });
 
     await expect(
-      destinations.createTransferDestination(ws, {
+      destinations.createTransferDestination(client, ws, {
         name: "Missing asset",
         tracked: true,
         assetId: 999999,
@@ -120,13 +122,13 @@ describe("transfer destinations coverage", () => {
     ).rejects.toThrow(/Unknown asset/);
 
     const assetId = addAsset(100);
-    const tracked = await destinations.createTransferDestination(ws, {
+    const tracked = await destinations.createTransferDestination(client, ws, {
       name: "Tracked",
       tracked: true,
       assetId,
     });
     expect(
-      (await destinations.listTransferDestinations(ws)).find((d) => d.id === tracked),
+      (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === tracked),
     ).toMatchObject({
       tracked: true,
       assetId,
@@ -135,49 +137,49 @@ describe("transfer destinations coverage", () => {
 
   it("updates every field, handles missing rows and rejects blank names", async () => {
     const assetId = addAsset(250);
-    const id = await destinations.createTransferDestination(ws, {
+    const id = await destinations.createTransferDestination(client, ws, {
       name: "Update me",
       kind: "person",
     });
 
-    expect(await destinations.updateTransferDestination(ws, 999999, { name: "Nope" })).toBe(false);
-    await expect(destinations.updateTransferDestination(ws, id, { name: "" })).rejects.toThrow(
+    expect(await destinations.updateTransferDestination(client, ws, 999999, { name: "Nope" })).toBe(false);
+    await expect(destinations.updateTransferDestination(client, ws, id, { name: "" })).rejects.toThrow(
       /name/,
     );
     await expect(
-      destinations.updateTransferDestination(ws, id, { name: "y".repeat(81) }),
+      destinations.updateTransferDestination(client, ws, id, { name: "y".repeat(81) }),
     ).rejects.toThrow(/name/);
     await expect(
-      destinations.updateTransferDestination(ws, id, { tracked: true, assetId: 999999 }),
+      destinations.updateTransferDestination(client, ws, id, { tracked: true, assetId: 999999 }),
     ).rejects.toThrow(/Unknown asset/);
 
-    expect(await destinations.updateTransferDestination(ws, id, { name: "Renamed" })).toBe(true);
-    let row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
+    expect(await destinations.updateTransferDestination(client, ws, id, { name: "Renamed" })).toBe(true);
+    let row = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ name: "Renamed", kind: "person", tracked: false, assetId: null });
 
-    expect(await destinations.updateTransferDestination(ws, id, { tracked: true, assetId })).toBe(
+    expect(await destinations.updateTransferDestination(client, ws, id, { tracked: true, assetId })).toBe(
       true,
     );
-    row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
+    row = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ tracked: true, assetId });
 
-    expect(await destinations.updateTransferDestination(ws, id, { kind: "company" })).toBe(true);
-    row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
+    expect(await destinations.updateTransferDestination(client, ws, id, { kind: "company" })).toBe(true);
+    row = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ kind: "company", tracked: true, assetId });
 
     expect(
-      await destinations.updateTransferDestination(ws, id, { tracked: false, archived: true }),
+      await destinations.updateTransferDestination(client, ws, id, { tracked: false, archived: true }),
     ).toBe(true);
-    row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
+    row = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ tracked: false, assetId: null, archived: true });
 
-    expect(await destinations.updateTransferDestination(ws, id, { archived: false })).toBe(true);
-    row = (await destinations.listTransferDestinations(ws)).find((d) => d.id === id);
+    expect(await destinations.updateTransferDestination(client, ws, id, { archived: false })).toBe(true);
+    row = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === id);
     expect(row).toMatchObject({ archived: false, tracked: false, assetId: null });
   });
 
   it("archives a used destination and deletes an unused one", async () => {
-    const usedId = await destinations.createTransferDestination(ws, {
+    const usedId = await destinations.createTransferDestination(client, ws, {
       name: "Used destination",
       tracked: false,
     });
@@ -185,36 +187,36 @@ describe("transfer destinations coverage", () => {
       destinationId: usedId,
       tags: ["dest:Used destination"],
     });
-    expect(await destinations.deleteTransferDestination(ws, 999999)).toBe(false);
-    expect(await destinations.deleteTransferDestination(ws, usedId)).toBe(true);
-    const archived = (await destinations.listTransferDestinations(ws)).find((d) => d.id === usedId);
+    expect(await destinations.deleteTransferDestination(client, ws, 999999)).toBe(false);
+    expect(await destinations.deleteTransferDestination(client, ws, usedId)).toBe(true);
+    const archived = (await destinations.listTransferDestinations(client, ws)).find((d) => d.id === usedId);
     expect(archived?.archived).toBe(true);
 
-    const unusedId = await destinations.createTransferDestination(ws, {
+    const unusedId = await destinations.createTransferDestination(client, ws, {
       name: "Unused destination",
       tracked: false,
     });
-    expect(await destinations.deleteTransferDestination(ws, unusedId)).toBe(true);
-    expect((await destinations.listTransferDestinations(ws)).some((d) => d.id === unusedId)).toBe(
+    expect(await destinations.deleteTransferDestination(client, ws, unusedId)).toBe(true);
+    expect((await destinations.listTransferDestinations(client, ws)).some((d) => d.id === unusedId)).toBe(
       false,
     );
     expect(txnId).toBeGreaterThan(0);
   });
 
   it("previews null, untracked and tracked destinations", async () => {
-    const untrackedId = await destinations.createTransferDestination(ws, {
+    const untrackedId = await destinations.createTransferDestination(client, ws, {
       name: "Contractor",
       tracked: false,
     });
     const assetId = addAsset(1000);
-    const trackedId = await destinations.createTransferDestination(ws, {
+    const trackedId = await destinations.createTransferDestination(client, ws, {
       name: "Child wallet",
       tracked: true,
       assetId,
     });
 
     const regular = addTxn({ tags: ["dest:Old", "keep"] });
-    const previewNull = await destinations.previewTransactionDestination(ws, regular, null);
+    const previewNull = await destinations.previewTransactionDestination(client, ws, regular, null);
     expect(previewNull.after).toMatchObject({
       flowType: "expense",
       kind: "expense",
@@ -225,6 +227,7 @@ describe("transfer destinations coverage", () => {
 
     const transfer = addTxn({ kind: "transfer", tags: ["dest:Old"] });
     const previewTransfer = await destinations.previewTransactionDestination(
+      client,
       ws,
       transfer,
       untrackedId,
@@ -240,13 +243,14 @@ describe("transfer destinations coverage", () => {
       kind: "transfer",
     });
     const previewExternal = await destinations.previewTransactionDestination(
+      client,
       ws,
       external,
       untrackedId,
     );
     expect(previewExternal.after).toMatchObject({ flowType: "expense", kind: "expense" });
 
-    const trackedPreview = await destinations.previewTransactionDestination(ws, regular, trackedId);
+    const trackedPreview = await destinations.previewTransactionDestination(client, ws, regular, trackedId);
     expect(trackedPreview.after).toMatchObject({
       flowType: "transfer_external",
       kind: "transfer",
@@ -255,10 +259,10 @@ describe("transfer destinations coverage", () => {
     });
     expect(trackedPreview.after.tags).toEqual(["dest:Old", "keep"]);
 
-    await expect(destinations.previewTransactionDestination(ws, regular, 999999)).rejects.toThrow(
+    await expect(destinations.previewTransactionDestination(client, ws, regular, 999999)).rejects.toThrow(
       /Unknown destination/,
     );
-    await expect(destinations.previewTransactionDestination(ws, 999999, null)).rejects.toThrow(
+    await expect(destinations.previewTransactionDestination(client, ws, 999999, null)).rejects.toThrow(
       /Unknown transaction/,
     );
   });
@@ -267,28 +271,28 @@ describe("transfer destinations coverage", () => {
     const assetId = addAsset(1000);
     const nullAssetId = addAsset(null, "ABC");
     const assetIdForMissing = addAsset(500);
-    const trackedId = await destinations.createTransferDestination(ws, {
+    const trackedId = await destinations.createTransferDestination(client, ws, {
       name: "Tracked mark",
       tracked: true,
       assetId,
     });
-    const zeroAssetDestId = await destinations.createTransferDestination(ws, {
+    const zeroAssetDestId = await destinations.createTransferDestination(client, ws, {
       name: "Zero value mark",
       tracked: true,
       assetId: nullAssetId,
     });
-    const missingAssetDestId = await destinations.createTransferDestination(ws, {
+    const missingAssetDestId = await destinations.createTransferDestination(client, ws, {
       name: "Deleted asset mark",
       tracked: true,
       assetId: assetIdForMissing,
     });
-    const untrackedId = await destinations.createTransferDestination(ws, {
+    const untrackedId = await destinations.createTransferDestination(client, ws, {
       name: "Untracked mark",
       tracked: false,
     });
 
     const txnId = addTxn({ amount: -300, tags: ["dest:Old"] });
-    const marked = await destinations.markTransactionDestination(ws, txnId, trackedId);
+    const marked = await destinations.markTransactionDestination(client, ws, txnId, trackedId);
     expect(marked.preview.after).toMatchObject({
       flowType: "transfer_external",
       kind: "transfer",
@@ -308,7 +312,7 @@ describe("transfer destinations coverage", () => {
       after: 1300,
     });
 
-    await destinations.undoTransactionDestination(ws, marked.undoToken);
+    await destinations.undoTransactionDestination(client, ws, marked.undoToken);
     expect(
       (
         db.prepare("SELECT manual_value AS value FROM assets WHERE id = ?").get(assetId) as {
@@ -317,7 +321,7 @@ describe("transfer destinations coverage", () => {
       ).value,
     ).toBe(1000);
 
-    const clearToken = (await destinations.markTransactionDestination(ws, txnId, null)).undoToken;
+    const clearToken = (await destinations.markTransactionDestination(client, ws, txnId, null)).undoToken;
     expect(
       (
         db
@@ -325,20 +329,21 @@ describe("transfer destinations coverage", () => {
           .get(txnId) as { destinationId: number | null; kind: string }
       ).destinationId,
     ).toBeNull();
-    await destinations.undoTransactionDestination(ws, clearToken);
+    await destinations.undoTransactionDestination(client, ws, clearToken);
 
-    const untrackedMark = await destinations.markTransactionDestination(ws, txnId, untrackedId);
+    const untrackedMark = await destinations.markTransactionDestination(client, ws, txnId, untrackedId);
     expect(
       db.prepare("SELECT tag FROM transaction_tags WHERE transaction_id = ?").all(txnId),
     ).toContainEqual({ tag: "dest:Untracked mark" });
-    await destinations.undoTransactionDestination(ws, untrackedMark.undoToken);
+    await destinations.undoTransactionDestination(client, ws, untrackedMark.undoToken);
 
-    const zeroMark = await destinations.markTransactionDestination(ws, txnId, zeroAssetDestId);
+    const zeroMark = await destinations.markTransactionDestination(client, ws, txnId, zeroAssetDestId);
     expect(zeroMark.undoToken).toBeTruthy();
-    await destinations.undoTransactionDestination(ws, zeroMark.undoToken);
+    await destinations.undoTransactionDestination(client, ws, zeroMark.undoToken);
 
     db.prepare("DELETE FROM assets WHERE id = ?").run(assetIdForMissing);
     const missingAssetMark = await destinations.markTransactionDestination(
+      client,
       ws,
       txnId,
       missingAssetDestId,
@@ -347,25 +352,25 @@ describe("transfer destinations coverage", () => {
       .prepare("SELECT before_json AS json FROM reconcile_undo WHERE token = ?")
       .get(missingAssetMark.undoToken) as { json: string };
     expect(JSON.parse(missingJson.json).assetEffect).toBeNull();
-    await destinations.undoTransactionDestination(ws, missingAssetMark.undoToken);
+    await destinations.undoTransactionDestination(client, ws, missingAssetMark.undoToken);
   });
 
   it("rejects expired or malformed undo tokens", async () => {
-    await expect(destinations.undoTransactionDestination(ws, "missing-token")).rejects.toThrow(
+    await expect(destinations.undoTransactionDestination(client, ws, "missing-token")).rejects.toThrow(
       /Undo expired/,
     );
 
     db.prepare(
       "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES (?, ?, ?)",
     ).run("wrong-kind", ws, JSON.stringify({ kind: "other", rows: [] }));
-    await expect(destinations.undoTransactionDestination(ws, "wrong-kind")).rejects.toThrow(
+    await expect(destinations.undoTransactionDestination(client, ws, "wrong-kind")).rejects.toThrow(
       /Unknown undo token/,
     );
 
     db.prepare(
       "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES (?, ?, ?)",
     ).run("empty-rows", ws, JSON.stringify({ kind: "destination", rows: [] }));
-    await expect(destinations.undoTransactionDestination(ws, "empty-rows")).rejects.toThrow(
+    await expect(destinations.undoTransactionDestination(client, ws, "empty-rows")).rejects.toThrow(
       /Unknown undo token/,
     );
   });

@@ -126,7 +126,6 @@ export function listRules(workspaceId: number): Rule[] {
           typeof condition.value === "string" &&
           condition.value.trim() === ""),
     ),
-
   );
   if (invalid.length > 0) {
     const remove = getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?");

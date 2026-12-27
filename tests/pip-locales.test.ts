@@ -118,7 +118,9 @@ describe("Pip Hebrew category questions", () => {
 
   it("matches translated names as whole words, with a Hebrew prefix", async () => {
     expect(await spendingArgs("כמה הוצאתי על מסעדות")).toMatchObject({ category: "Restaurants" });
-    expect(await spendingArgs("כמה הוצאתי על משלוחי אוכל")).toMatchObject({ category: "Food Delivery" });
+    expect(await spendingArgs("כמה הוצאתי על משלוחי אוכל")).toMatchObject({
+      category: "Food Delivery",
+    });
     const electricity = await spendingArgs("כמה שילמתי לחשמל");
     expect(electricity).toMatchObject({ category: "Electricity" });
     expect(electricity).not.toHaveProperty("merchant");

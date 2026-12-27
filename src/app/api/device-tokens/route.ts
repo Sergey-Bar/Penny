@@ -31,4 +31,5 @@ export const DELETE = handle("device-tokens", async (request: Request) => {
   if (id == null) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   return NextResponse.json({
     revoked: await revokeDeviceToken(requireV3Database(), ws, id),
-  });});
+  });
+});

@@ -91,17 +91,12 @@
     "release:notes": "node scripts/release/check.mjs --notes",
     "v3:inventory": "node scripts/v3/inventory.mjs",
     "check:v3:inventory": "node scripts/v3/inventory.mjs --check",
-    "v3:baseline": "node tools/legacy-sqlite-import/generate-baseline.mjs",
-    "check:v3:baseline": "node tools/legacy-sqlite-import/generate-baseline.mjs --check",
     "check:v3:phase0": "node scripts/v3/check-phase0.mjs",
     "check:legacy-port": "node scripts/v3/check-legacy-port.mjs",
     "test:v3": "vitest run --project v3",
     "v3:db:migrate": "tsx packages/db/src/cli/migrate.ts",
     "v3:db:bootstrap": "tsx packages/db/src/cli/bootstrap.ts",
     "v3:db:seed": "tsx packages/db/src/cli/seed.ts",
-    "v3:db:etl": "tsx tools/legacy-sqlite-import/cli-etl.ts",
-    "v3:db:verify": "tsx tools/legacy-sqlite-import/cli-verify.ts",
-    "v3:upgrade": "tsx tools/legacy-sqlite-import/cli-upgrade.ts",
     "v3:sync": "tsx packages/db/src/cli/sync-server.ts",
     "sync:tokens": "node scripts/sync-tokens.mjs",
     "check:test-focus": "node scripts/check-test-focus.mjs",
@@ -204,7 +199,6 @@
     "test:finance360": "vitest run tests/finance360 tests/riseup-contract.test.ts tests/engine-diff.test.ts",
     "test:integrations": "vitest run tests/integrations.test.ts tests/byop.test.ts tests/connector-sdk.test.ts tests/export-destinations.test.ts tests/legacy-import-tool.test.ts tests/riseup-contract.test.ts tests/engine-diff.test.ts",
     "check:site-sync": "node scripts/qa/check-site-sync.mjs",
-    "legacy:import": "tsx tools/legacy-sqlite-import/index.ts",
     "v3:port-status": "node scripts/v3/legacy-port-status.mjs",
     "e2e:finance360": "playwright test --config playwright.v3.config.ts e2e-v3/finance360.spec.ts"
   },
@@ -214,7 +208,6 @@
     "@sergienko4/israeli-bank-scrapers": "10.1.1",
     "@simplewebauthn/server": "14.1.0",
     "@tanstack/react-query": "5.108.4",
-    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
     "boopface": "0.8.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -299,7 +292,5 @@
   "main": "desktop/main.cjs",
   "description": "Penny: private, local-first personal finance for Israel",
   "author": "Penny",
-  "allowScripts": {
-    "better-sqlite3": false
-  }
+  "allowScripts": {}
 }

@@ -1,61 +1,76 @@
-import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 // L1: the durable job queue. Idempotency, lease expiry, retry backoff, dead letters and cancel are
 // the difference between a sync that resumes and a sync that runs twice or vanishes.
-process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-jobs-"));
+process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-jobs-extra-"));
 
 let queue: typeof import("@/server/jobs/queue");
-let db: Database.Database;
+let client: import("@penny/db").SqlClient;
+let testDb: import("./v3/helpers/postgres").TestDatabase;
 
 beforeAll(async () => {
-  db = (await import("@/server/db")).getDb();
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_jobs_queue_extra");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const { requireV3Database } = await import("@/server/v3/db");
+  client = requireV3Database();
   queue = await import("@/server/jobs/queue");
 });
 
-beforeEach(() => {
-  db.exec("DELETE FROM job_attempts; DELETE FROM jobs;");
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await client.query("DELETE FROM job_attempts");
+  await client.query("DELETE FROM jobs");
 });
 
 describe("job queue", () => {
-  it("enqueues once per idempotency key and reads it back", () => {
-    const first = queue.enqueueJob({
+  it("enqueues once per idempotency key and reads it back", async () => {
+    const first = await queue.enqueueJob(client, {
       type: "repair.data",
       idempotencyKey: "repair-1",
       payload: { scope: "x" },
     });
-    const second = queue.enqueueJob({ type: "repair.data", idempotencyKey: "repair-1" });
+    const second = await queue.enqueueJob(client, { type: "repair.data", idempotencyKey: "repair-1" });
     expect(first.created).toBe(true);
     expect(second).toEqual({ id: first.id, created: false });
 
-    const job = queue.getJob(first.id);
+    const job = await queue.getJob(client, first.id);
     expect(job).toMatchObject({ type: "repair.data", lane: "critical", status: "queued" });
   });
 
-  it("claims the next critical job, heartbeats, saves state and completes", () => {
-    const { id } = queue.enqueueJob({ type: "integrity.check", payload: {} });
-    const claimed = queue.claimNextJob("critical", "worker-a");
+  it("claims the next critical job, heartbeats, saves state and completes", async () => {
+    const { id } = await queue.enqueueJob(client, { type: "integrity.check", payload: {} });
+    const claimed = await queue.claimNextJob(client, "critical", "worker-a");
     expect(claimed?.id).toBe(id);
     expect(claimed?.attempts).toBe(1);
 
-    expect(queue.heartbeatJob(id, "worker-a")).toBe(true);
-    expect(queue.heartbeatJob(id, "wrong-owner")).toBe(false);
-    queue.saveJobState(id, { step: 2 });
-    expect(queue.getJob(id)?.state_json).toContain('"step":2');
+    expect(await queue.heartbeatJob(client, id, "worker-a")).toBe(true);
+    expect(await queue.heartbeatJob(client, id, "wrong-owner")).toBe(false);
+    await queue.saveJobState(client, id, { step: 2 });
+    expect((await queue.getJob(client, id))?.state_json).toContain('"step":2');
 
-    queue.completeJob(id, "worker-a");
-    expect(queue.getJob(id)?.status).toBe("succeeded");
+    await queue.completeJob(client, id, "worker-a");
+    expect((await queue.getJob(client, id))?.status).toBe("succeeded");
   });
 
-  it("returns a dead letter after the attempt cap, then retries or cancels it", () => {
-    const { id } = queue.enqueueJob({ type: "repair.data", maxAttempts: 1 });
-    queue.claimNextJob("critical", "worker-b");
+  it("returns a dead letter after the attempt cap, then retries or cancels it", async () => {
+    const { id } = await queue.enqueueJob(client, { type: "repair.data", maxAttempts: 1 });
+    await queue.claimNextJob(client, "critical", "worker-b");
 
     expect(
-      queue.failJob({
+      await queue.failJob(client, {
         id,
         owner: "worker-b",
         errorCode: "boom",
@@ -64,45 +79,45 @@ describe("job queue", () => {
         maxAttempts: 1,
       }),
     ).toBe("dead");
-    expect(queue.getJob(id)?.status).toBe("dead");
-    expect(queue.listDeadLetters().some((job) => job.id === id)).toBe(true);
-    expect(queue.queueStats().deadLetters).toBeGreaterThan(0);
+    expect((await queue.getJob(client, id))?.status).toBe("dead");
+    expect((await queue.listDeadLetters(client)).some((job) => job.id === id)).toBe(true);
+    expect((await queue.queueStats(client)).deadLetters).toBeGreaterThan(0);
 
-    expect(queue.retryDeadJob(id)).toBe(true);
-    expect(queue.getJob(id)?.status).toBe("queued");
-    expect(queue.cancelJob(id)).toBe(true);
-    expect(queue.getJob(id)?.status).toBe("cancelled");
+    expect(await queue.retryDeadJob(client, id)).toBe(true);
+    expect((await queue.getJob(client, id))?.status).toBe("queued");
+    expect(await queue.cancelJob(client, id)).toBe(true);
+    expect((await queue.getJob(client, id))?.status).toBe("cancelled");
   });
 
-  it("requeues a job with an expired lease and releases a held one", () => {
-    const { id } = queue.enqueueJob({ type: "repair.data" });
-    queue.claimNextJob("critical", "worker-c");
-    db.prepare("UPDATE jobs SET lease_expires_at = '2000-01-01 00:00:00' WHERE id = ?").run(id);
-    expect(queue.requeueExpiredLeases()).toBeGreaterThanOrEqual(1);
-    expect(queue.getJob(id)?.status).toBe("queued");
+  it("requeues a job with an expired lease and releases a held one", async () => {
+    const { id } = await queue.enqueueJob(client, { type: "repair.data" });
+    await queue.claimNextJob(client, "critical", "worker-c");
+    await client.query("UPDATE jobs SET lease_expires_at = '2000-01-01 00:00:00' WHERE id = $1", [id]);
+    expect(await queue.requeueExpiredLeases(client)).toBeGreaterThanOrEqual(1);
+    expect((await queue.getJob(client, id))?.status).toBe("queued");
 
-    const claimed = queue.claimSpecificJob(id, "inline");
+    const claimed = await queue.claimSpecificJob(client, id, "inline");
     expect(claimed?.lease_owner).toBe("inline");
-    queue.releaseJobLease(id, "inline");
-    expect(queue.getJob(id)?.status).toBe("queued");
+    await queue.releaseJobLease(client, id, "inline");
+    expect((await queue.getJob(client, id))?.status).toBe("queued");
   });
 
-  it("claims a specific job only while it is queued and reports queue stats", () => {
-    const { id } = queue.enqueueJob({ type: "folder.scan", lane: "maintenance" });
-    const claimed = queue.claimSpecificJob(id, "inline");
+  it("claims a specific job only while it is queued and reports queue stats", async () => {
+    const { id } = await queue.enqueueJob(client, { type: "folder.scan", lane: "maintenance" });
+    const claimed = await queue.claimSpecificJob(client, id, "inline");
     expect(claimed?.id).toBe(id);
-    expect(queue.claimSpecificJob(id, "other")).toBeNull();
+    expect(await queue.claimSpecificJob(client, id, "other")).toBeNull();
 
-    const stats = queue.queueStats();
+    const stats = await queue.queueStats(client);
     expect(stats.byLane.maintenance).toBe(1);
     expect(stats.byStatus.leased).toBe(1);
     expect(stats.deadLetters).toBe(0);
   });
 
-  it("reconciles orphaned attempts left by a restart", () => {
-    const { id } = queue.enqueueJob({ type: "repair.data" });
-    queue.claimNextJob("critical", "worker-d");
-    expect(queue.reconcileOrphanAttempts()).toBeGreaterThanOrEqual(1);
-    expect(queue.getJob(id)).not.toBeNull();
+  it("reconciles orphaned attempts left by a restart", async () => {
+    const { id } = await queue.enqueueJob(client, { type: "repair.data" });
+    await queue.claimNextJob(client, "critical", "worker-d");
+    expect(await queue.reconcileOrphanAttempts(client)).toBeGreaterThanOrEqual(1);
+    expect(await queue.getJob(client, id)).not.toBeNull();
   });
 });

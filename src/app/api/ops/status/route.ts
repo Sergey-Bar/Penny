@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { handle } from "@/server/lib/api-error";
 import { requireOpsAdmin } from "@/server/lib/ops-auth";
 import { getDb } from "@/server/db";
+import { requireV3Database } from "@/server/v3/db";
 import { dbPath, dataDir } from "@/server/lib/data-dir";
 import { getGlobalSetting } from "@/server/db/queries/settings";
 import { latestSyncStartMs } from "@/server/db/queries/sync-runs";
@@ -31,7 +32,7 @@ export const GET = handle("ops/status", async (request: Request) => {
   const quickCheck = db.pragma("quick_check", { simple: true });
   const foreignKeys = (db.pragma("foreign_key_check") as unknown[]).length;
   const wal = fs.existsSync(`${dbPath()}-wal`) ? fs.statSync(`${dbPath()}-wal`).size : 0;
-  const queue = queueStats();
+  const queue = await queueStats(requireV3Database());
   const local = hourlyBackupStatus();
   const portable = getAutoBackupConfig();
   const worker = workerStatus();
@@ -108,7 +109,7 @@ export const GET = handle("ops/status", async (request: Request) => {
       byStatus: queue.byStatus,
       byLane: queue.byLane,
       deadLetters: queue.deadLetters,
-      dead: listDeadLetters(10).map((job) => ({
+      dead: (await listDeadLetters(requireV3Database(), 10)).map((job) => ({
         id: job.id,
         type: job.type,
         workspaceId: job.workspace_id,

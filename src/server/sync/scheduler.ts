@@ -14,6 +14,7 @@ import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
 import { dueRun, type ScheduleState } from "@/lib/sync-schedule";
 import { readSettings } from "./next-run";
+import { requireV3Database } from "@/server/v3/db";
 
 export { getNextRunAt } from "./next-run";
 
@@ -116,8 +117,9 @@ async function tick(): Promise<void> {
       const mode = getBackendMode(workspaceId);
       if (mode === "on") {
         // Durable mode: one job per credential; the jobs own their retries and post-processing.
+        const client = requireV3Database();
         for (const credential of listBankCredentials(workspaceId)) {
-          enqueueJob({
+          await enqueueJob(client, {
             workspaceId,
             type: "sync.run",
             payload: { workspaceId, credentialId: credential.id },

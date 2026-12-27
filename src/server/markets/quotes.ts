@@ -4,7 +4,7 @@ import { israelNoon } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
-import { getDb } from "../db/index";
+import type { SqlClient } from "@penny/db";
 import type { Quote } from "@/lib/types";
 import { isDemoMode } from "@/server/demo/mode";
 
@@ -88,20 +88,19 @@ async function fetchQuote(symbol: string): Promise<Quote | null> {
 }
 
 /** Cached quotes; on a failed fetch the last known quote is returned with stale = true, or null if there is none. */
-export async function getQuotes(symbols: string[]): Promise<Map<string, Quote | null>> {
-  const db = getDb();
-  const read = db.prepare(
-    "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = ?",
-  );
-  const write = db.prepare(
-    "INSERT INTO quotes_cache (symbol, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(symbol) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
-  );
+export async function getQuotes(
+  client: SqlClient,
+  symbols: string[],
+): Promise<Map<string, Quote | null>> {
   const unique = [...new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean))];
   // The demo is offline: no quotes are fetched and every tile reads "unavailable".
   if (isDemoMode()) return new Map<string, Quote | null>();
   const entries = await Promise.all(
     unique.map(async (symbol): Promise<[string, Quote | null]> => {
-      const cached = read.get(symbol) as { payload: string; fetchedAt: number } | undefined;
+      const cached = await client.get(
+        "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = $1",
+        [symbol],
+      ) as { payload: string; fetchedAt: number } | undefined;
       if (cached && Date.now() - cached.fetchedAt < TTL_MS)
         return [symbol, JSON.parse(cached.payload)];
       const fresh = recentlyFailed(`quote:${symbol}`)
@@ -109,7 +108,10 @@ export async function getQuotes(symbols: string[]): Promise<Map<string, Quote | 
         : await fetchQuote(symbol).catch(() => null);
       if (!fresh) markFailed(`quote:${symbol}`);
       if (fresh) {
-        write.run(symbol, JSON.stringify(fresh), Date.now());
+        await client.query(
+          "INSERT INTO quotes_cache (symbol, payload, fetched_at) VALUES ($1, $2, $3) ON CONFLICT(symbol) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
+          [symbol, JSON.stringify(fresh), Date.now()],
+        );
         return [symbol, fresh];
       }
       return [symbol, cached ? { ...JSON.parse(cached.payload), stale: true } : null];

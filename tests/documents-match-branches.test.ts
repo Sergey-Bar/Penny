@@ -56,7 +56,9 @@ describe("matchReceipt guards", () => {
   it("rejects a zero and a negative amount", async () => {
     expect(await match.matchReceipt(1, { ...receipt, amount: 0 })).toBeNull();
     expect(await match.matchReceipt(1, { ...receipt, amount: -5 })).toBeNull();
-    expect(await match.matchReceipt(1, { ...receipt, amount: true as unknown as number })).toBeNull();
+    expect(
+      await match.matchReceipt(1, { ...receipt, amount: true as unknown as number }),
+    ).toBeNull();
     expect(
       await match.matchReceipt(1, { ...receipt, merchant: undefined as unknown as string }),
     ).toBeNull();

@@ -2590,7 +2590,10 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
             pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
             // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
             const sMax = 0.1 * Math.min(income, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
-
+            study = {
+                max: sMax,
+                value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
+            };
         }
         const row = (p, monthly) => {
             const now = (Number.isFinite(monthly) ? Math.max(0, monthly) : 0) * 12;

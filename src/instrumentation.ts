@@ -18,7 +18,7 @@ export async function register() {
       const { registerAllJobHandlers } = await import("@/server/jobs/handlers");
       registerAllJobHandlers();
       const { initJobWorker } = await import("@/server/jobs/worker");
-      initJobWorker();
+      await initJobWorker();
       const { initBackendSchedules } = await import("@/server/jobs/schedule");
       initBackendSchedules();
     },

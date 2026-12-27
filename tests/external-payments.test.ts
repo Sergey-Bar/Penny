@@ -76,9 +76,7 @@ describe("external payments ledger", () => {
     expect(
       await ledger.createExternalPayment(ws, { ...base, amount: true as unknown as number }),
     ).toBeNull();
-    expect(
-      await ledger.createExternalPayment(ws, { ...base, householdSharePct: 101 }),
-    ).toBeNull();
+    expect(await ledger.createExternalPayment(ws, { ...base, householdSharePct: 101 })).toBeNull();
     expect(
       await ledger.createExternalPayment(ws, {
         ...base,

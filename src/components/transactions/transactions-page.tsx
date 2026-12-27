@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/app-shell";
-import { SectionTabs } from "@/components/layout/section-tabs";
 import { TransactionsTable } from "@/components/dashboard/transactions-table";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
 import { signedShekels } from "@/lib/money";

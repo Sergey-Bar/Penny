@@ -234,8 +234,7 @@ export async function getOverdraft(
     );
     return {
       ...overdraftCost(txns, today),
-      balance:
-        toNumber(balance?.count ?? 0) > 0 ? toNumber(balance?.total ?? 0) : null,
+      balance: toNumber(balance?.count ?? 0) > 0 ? toNumber(balance?.total ?? 0) : null,
     };
   });
 }

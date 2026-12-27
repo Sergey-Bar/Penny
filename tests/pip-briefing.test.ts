@@ -280,21 +280,24 @@ describe("briefing in French and Russian", () => {
     },
   );
 
-  it.each(["fr", "ru"] as const)("counts uncategorized rows and missing cover in %s", async (locale) => {
-    mocks.attention.uncategorized = 3;
-    expectTranslated(
-      (await item("uncategorized", locale)).title,
-      (await item("uncategorized", "en")).title,
-      locale,
-    );
-    mocks.attention.uncategorized = 0;
-    mocks.facts = facts({ insurance: { ...insurance, missingKinds: ["car", "home"] } });
-    expectTranslated(
-      (await item("insurance", locale)).title,
-      (await item("insurance", "en")).title,
-      locale,
-    );
-    const briefing = await buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" });
-    expectTranslated(briefingText(briefing, locale), briefingText(briefing, "en"), locale);
-  });
+  it.each(["fr", "ru"] as const)(
+    "counts uncategorized rows and missing cover in %s",
+    async (locale) => {
+      mocks.attention.uncategorized = 3;
+      expectTranslated(
+        (await item("uncategorized", locale)).title,
+        (await item("uncategorized", "en")).title,
+        locale,
+      );
+      mocks.attention.uncategorized = 0;
+      mocks.facts = facts({ insurance: { ...insurance, missingKinds: ["car", "home"] } });
+      expectTranslated(
+        (await item("insurance", locale)).title,
+        (await item("insurance", "en")).title,
+        locale,
+      );
+      const briefing = await buildBriefing({ workspaceId: 1, locale, today: "2026-12-02" });
+      expectTranslated(briefingText(briefing, locale), briefingText(briefing, "en"), locale);
+    },
+  );
 });

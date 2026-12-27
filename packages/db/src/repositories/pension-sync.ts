@@ -5,8 +5,7 @@ import { withWorkspace, type SqlClient } from "../client";
 const toNumber = (raw: unknown): number =>
   typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
 
-const wall = (column: string) =>
-  `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')`;
+const wall = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')`;
 
 const pensionKey = (fundOrConnectionId: string | number, accountNumber: string) =>
   `pension:${fundOrConnectionId}:${accountNumber}`;
@@ -86,14 +85,7 @@ export async function savePensionConnectionData(
                 last_error = NULL, session_encrypted = NULL, session_iv = NULL,
                 session_auth_tag = NULL
           WHERE id = $6 AND workspace_id = $1`,
-        [
-          workspaceId,
-          input.label,
-          input.encrypted,
-          input.iv,
-          input.authTag,
-          input.id,
-        ],
+        [workspaceId, input.label, input.encrypted, input.iv, input.authTag, input.id],
       );
       if ((result.rowCount ?? 0) > 0) return { id: input.id };
     }
@@ -102,14 +94,7 @@ export async function savePensionConnectionData(
          (workspace_id, fund_id, label, credentials_encrypted, iv, auth_tag)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id::text AS id`,
-      [
-        workspaceId,
-        input.fundId,
-        input.label,
-        input.encrypted,
-        input.iv,
-        input.authTag,
-      ],
+      [workspaceId, input.fundId, input.label, input.encrypted, input.iv, input.authTag],
     );
     if (!row) throw new Error("Unable to save pension connection");
     return { id: toNumber(row.id) };
@@ -459,12 +444,7 @@ export async function replacePensionAssetsData(
     const siblingOwns = async (account: string): Promise<boolean> => {
       if (!conn?.fund_id) return false;
       for (const siblingId of siblingIds) {
-        if (
-          await findAssetId(
-            pensionKey(`${conn.fund_id}:${siblingId}`, account),
-          )
-        )
-          return true;
+        if (await findAssetId(pensionKey(`${conn.fund_id}:${siblingId}`, account))) return true;
       }
       return false;
     };
@@ -561,10 +541,10 @@ export async function replacePensionAssetsData(
     for (const o of old) {
       if (keep.has(o.note)) continue;
       if (o.hasHistory) {
-        await tx.query(
-          "UPDATE assets SET manual_value = 0 WHERE workspace_id = $1 AND id = $2",
-          [workspaceId, o.id],
-        );
+        await tx.query("UPDATE assets SET manual_value = 0 WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          o.id,
+        ]);
       } else {
         await tx.query("DELETE FROM assets WHERE workspace_id = $1 AND id = $2", [
           workspaceId,
@@ -662,10 +642,9 @@ export async function clearAllSyncLogsData(
   workspaceId: string,
 ): Promise<number> {
   return withWorkspace(client, workspaceId, async (tx) => {
-    const pension = await tx.query(
-      "DELETE FROM pension_sync_logs WHERE workspace_id = $1",
-      [workspaceId],
-    );
+    const pension = await tx.query("DELETE FROM pension_sync_logs WHERE workspace_id = $1", [
+      workspaceId,
+    ]);
     const bank = await tx.query(
       `DELETE FROM sync_runs
         WHERE workspace_id = $1

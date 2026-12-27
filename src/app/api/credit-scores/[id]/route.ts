@@ -20,7 +20,8 @@ export const DELETE = handle(
         [workspaceId, id],
       );
       return Number(result.rowCount ?? 0) > 0;
-    });    return gone
+    });
+    return gone
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
   },

@@ -43,7 +43,6 @@ import {
   storedImportCandidates,
 } from "@/server/db/queries/imports";
 import { requireV3Database } from "@/server/v3/db";
-
 export interface SaveImportInput {
   workspaceId: number;
   accountId: number;
@@ -574,7 +573,7 @@ async function finishPostCommit(
     );
     const mode = await workspaceBackendMode(workspaceId, client);
     if (mode === "on" && added > 0) {
-      enqueueJob({
+      await enqueueJob(client, {
         workspaceId,
         type: "import.finalize",
         payload: { workspaceId, batchId },
@@ -584,7 +583,7 @@ async function finishPostCommit(
       if (learned > 0) await categorizeWorkspaceLocally(workspaceId, client);
       await reconcileImportFlows(client, String(workspaceId));
       if (mode === "shadow" && added > 0) {
-        enqueueJob({
+        await enqueueJob(client, {
           workspaceId,
           type: "import.finalize",
           payload: { workspaceId, batchId },

@@ -306,7 +306,9 @@
     "calculators": "Calculators",
     "learn": "Learn",
     "benefits": "Benefits",
-    "monthSpike": "Unusually high spend"
+    "monthSpike": "Unusually high spend",
+    "search": "Search",
+    "askBar": "Ask Bar"
   },
   "home": {
     "pageTitle": "Home",
@@ -2136,7 +2138,35 @@
       "profile_divorced": "Divorced",
       "profile_student": "Student",
       "profile_retired": "Retired",
-      "selfEmployed": "I run a business or work for myself"
+      "selfEmployed": "I run a business or work for myself",
+      "statusTitle": "Marital Status",
+      "status_married": "Married",
+      "status_commonLaw": "Common Law",
+      "status_single": "Single",
+      "status_divorced": "Divorced",
+      "status_widowed": "Widowed",
+      "status_preferNotToSay": "Prefer not to say",
+      "membersTitle": "Who lives with you",
+      "membersHint": "Select all that are relevant. Children are counted separately.",
+      "memberRoommate": "Roommate",
+      "memberParents": "Parents",
+      "memberSiblings": "Siblings",
+      "singleParent": "Single parent with children. A valid choice, not a separate category.",
+      "incomeTitle": "Income type",
+      "income_salaried": "Salaried",
+      "income_freelancer": "Freelancer",
+      "income_mixed": "Mixed",
+      "income_pension": "Pension",
+      "income_allowance": "Allowance",
+      "income_irregular": "Irregular",
+      "income_none": "None",
+      "moneyTitle": "How money is managed at home",
+      "money_joint": "Joint",
+      "money_mixed": "Mixed",
+      "money_separate": "Separate",
+      "memberRoommateName": "Roommate",
+      "memberParentName": "Parent",
+      "memberSiblingName": "Sibling"
     },
     "essentials": {
       "title": "Set everything up in one tap",
@@ -3522,7 +3552,8 @@
     "saveFailed": "Preference was not saved. Try again.",
     "count": "{n, plural, one {1 result} other {# results}}",
     "help": "How it works",
-    "welcome": "Let's get to know you"
+    "welcome": "Let's get to know you",
+    "footer": "Footer Palette"
   },
   "errors": {
     "title": "This screen didn't load",
@@ -9335,7 +9366,10 @@
     "kind_deduction": "Other deduction",
     "kind_benefit": "Addition or benefit",
     "kind_net": "Net",
-    "sampleHint": "These figures are an example. Replace them with the ones on your payslip."
+    "sampleHint": "These figures are an example. Replace them with the ones on your payslip.",
+    "useAsPrevious": "Use as Previous",
+    "restorePrevious": "Restore Previous",
+    "linesHint": "Lines Hint"
   },
   "budgetInsights": {
     "title": "Safe to spend and tag budgets",
@@ -9636,7 +9670,10 @@
     "reviewFlag": "Review",
     "sharedFlag": "Shared",
     "all": "All",
-    "selectAll": "Select every row"
+    "selectAll": "Select every row",
+    "allKinds": "All Kinds",
+    "apply": "Apply",
+    "noViews": "No Views"
   },
   "pwa": {
     "title": "Add Penny to your home screen?",
@@ -9651,7 +9688,8 @@
     "installed": "Penny is installed",
     "desktopTitle": "Install Penny on your computer",
     "desktopBody": "Use your browser's install option for an app window, or download the desktop app for your system.",
-    "desktopAction": "Get the desktop app"
+    "desktopAction": "Get the desktop app",
+    "dismiss": "Dismiss"
   },
   "planningLab": {
     "saved": "Planning overrides saved",

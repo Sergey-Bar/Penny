@@ -18,4 +18,5 @@ export const PUT = handle("import/flag", async (request: Request) => {
   if (typeof body.enabled !== "boolean")
     throw new ApiError("enabled must be a boolean", 400, "bad_json");
   await setImportV2(workspaceId, body.enabled);
-  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });});
+  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });
+});

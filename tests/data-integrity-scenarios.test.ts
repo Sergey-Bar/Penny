@@ -20,6 +20,7 @@ import { ensureCategory } from "@/server/db/queries/categories";
 import { getAccountBalance, upsertAccountBalance } from "@/server/db/queries/accounts";
 import { cashBetween, spendBetween } from "@/server/finance/facts";
 import { checkIntegrity, repairIntegrity } from "@/server/finance/integrity";
+import { requireV3Database } from "@/server/v3/db";
 
 let workspaceId = 1;
 let expenseCategory = 0;
@@ -27,6 +28,7 @@ let incomeCategory = 0;
 let syncRunId = 0;
 let bankAccountId = 0;
 let testDb: TestDatabase;
+let client: import("@penny/db").SqlClient;
 
 async function createPgBalanceAccount(): Promise<{ workspaceId: number; accountId: number }> {
   const ws = await testDb.owner.get<{ id: string }>(
@@ -42,11 +44,12 @@ async function createPgBalanceAccount(): Promise<{ workspaceId: number; accountI
   return { workspaceId, accountId: Number(account!.id) };
 }
 
-beforeAll(async () => {
-  testDb = await createTestDatabase("penny_data_integrity");
-  process.env.PENNY_DATABASE_URL = testDb.url;
-  delete process.env.PENNY_DATABASE_APP_URL;
-});
+  beforeAll(async () => {
+    testDb = await createTestDatabase("penny_data_integrity");
+    process.env.PENNY_DATABASE_URL = testDb.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
+    client = requireV3Database();
+  });
 
 afterAll(async () => {
   await closeV3Databases();
@@ -176,18 +179,18 @@ beforeEach(() => {
 });
 
 describe("DI-01 data-integrity scenario matrix", () => {
-  it("detects a duplicate dedup_hash group", () => {
+  it("detects a duplicate dedup_hash group", async () => {
     insertTxn({ dedupHash: "duplicate-hash", dedupSequence: 0 });
     insertTxn({ dedupHash: "duplicate-hash", dedupSequence: 1 });
 
-    expect(checkIntegrity(workspaceId).duplicateGroups).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).duplicateGroups).toBe(1);
   });
 
-  it("keeps duplicate rows for human review instead of silently merging them", () => {
+  it("keeps duplicate rows for human review instead of silently merging them", async () => {
     insertTxn({ dedupHash: "duplicate-hash", dedupSequence: 0 });
     insertTxn({ dedupHash: "duplicate-hash", dedupSequence: 1 });
 
-    repairIntegrity(workspaceId);
+    await repairIntegrity(client, workspaceId);
 
     const remaining = holder.db
       .prepare("SELECT COUNT(*) AS n FROM transactions WHERE dedup_hash = 'duplicate-hash'")
@@ -195,33 +198,33 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(remaining.n).toBe(2);
   });
 
-  it("flags a split whose parts do not add up to the charged amount", () => {
+  it("flags a split whose parts do not add up to the charged amount", async () => {
     const id = insertTxn({ charged: -10 });
     split(id, [{ categoryId: expenseCategory, cents: 500 }]);
 
-    expect(checkIntegrity(workspaceId).splitSumMismatches).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).splitSumMismatches).toBe(1);
   });
 
-  it("accepts a split whose absolute parts add up to the charged amount", () => {
+  it("accepts a split whose absolute parts add up to the charged amount", async () => {
     const id = insertTxn({ charged: -300 });
     split(id, [
       { categoryId: expenseCategory, cents: 10_000 },
       { categoryId: expenseCategory, cents: 20_000 },
     ]);
 
-    const report = checkIntegrity(workspaceId);
+    const report = await checkIntegrity(client, workspaceId);
     expect(report.splitSumMismatches).toBe(0);
     expect(report.splitOnNonExpense).toBe(0);
   });
 
-  it("flags a split attached to a non-expense row", () => {
+  it("flags a split attached to a non-expense row", async () => {
     const id = insertTxn({ charged: 100, kind: "income", flowType: "income" });
     split(id, [{ categoryId: incomeCategory, cents: 10_000 }]);
 
-    expect(checkIntegrity(workspaceId).splitOnNonExpense).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).splitOnNonExpense).toBe(1);
   });
 
-  it("flags an automatic category whose kind contradicts the transaction", () => {
+  it("flags an automatic category whose kind contradicts the transaction", async () => {
     const id = insertTxn({
       charged: 100,
       kind: "income",
@@ -230,10 +233,10 @@ describe("DI-01 data-integrity scenario matrix", () => {
     });
     holder.db.prepare("UPDATE transactions SET category_origin = 'memory' WHERE id = ?").run(id);
 
-    expect(checkIntegrity(workspaceId).categoryKindMismatches).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).categoryKindMismatches).toBe(1);
   });
 
-  it("clears a wrong automatic category and sends the row to review", () => {
+  it("clears a wrong automatic category and sends the row to review", async () => {
     const id = insertTxn({
       charged: 100,
       kind: "income",
@@ -242,7 +245,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     });
     holder.db.prepare("UPDATE transactions SET category_origin = 'memory' WHERE id = ?").run(id);
 
-    const fixed = repairIntegrity(workspaceId);
+    const fixed = await repairIntegrity(client, workspaceId);
     const row = holder.db
       .prepare("SELECT category_id, needs_review FROM transactions WHERE id = ?")
       .get(id) as { category_id: number | null; needs_review: number };
@@ -252,7 +255,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(row.needs_review).toBe(1);
   });
 
-  it("never clears a category the household chose itself", () => {
+  it("never clears a category the household chose itself", async () => {
     const id = insertTxn({
       charged: 100,
       kind: "income",
@@ -261,7 +264,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     });
     holder.db.prepare("UPDATE transactions SET category_origin = 'user' WHERE id = ?").run(id);
 
-    const fixed = repairIntegrity(workspaceId);
+    const fixed = await repairIntegrity(client, workspaceId);
     const row = holder.db.prepare("SELECT category_id FROM transactions WHERE id = ?").get(id) as {
       category_id: number | null;
     };
@@ -270,16 +273,16 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(row.category_id).toBe(expenseCategory);
   });
 
-  it("flags an account id that points at a different account number", () => {
+  it("flags an account id that points at a different account number", async () => {
     insertTxn({ accountNumber: "A2", accountId: bankAccountId });
 
-    expect(checkIntegrity(workspaceId).accountMismatches).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).accountMismatches).toBe(1);
   });
 
-  it("repairs a missing account id when exactly one account matches the number", () => {
+  it("repairs a missing account id when exactly one account matches the number", async () => {
     const id = insertTxn({ accountNumber: "A1", accountId: null });
 
-    const fixed = repairIntegrity(workspaceId);
+    const fixed = await repairIntegrity(client, workspaceId);
     const row = holder.db.prepare("SELECT account_id FROM transactions WHERE id = ?").get(id) as {
       account_id: number | null;
     };
@@ -288,7 +291,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(row.account_id).toBe(bankAccountId);
   });
 
-  it("does not guess an account id when two providers share the number", () => {
+  it("does not guess an account id when two providers share the number", async () => {
     holder.db
       .prepare(
         "INSERT INTO accounts (workspace_id, provider, kind, number, label) VALUES (?, 'hapoalim', 'bank', 'A1', 'Second')",
@@ -296,7 +299,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
       .run(workspaceId);
     const id = insertTxn({ accountNumber: "A1", accountId: null });
 
-    repairIntegrity(workspaceId);
+    await repairIntegrity(client, workspaceId);
     const row = holder.db.prepare("SELECT account_id FROM transactions WHERE id = ?").get(id) as {
       account_id: number | null;
     };
@@ -304,7 +307,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(row.account_id).toBeNull();
   });
 
-  it("reports a foreign-key violation instead of trusting the app layer", () => {
+  it("reports a foreign-key violation instead of trusting the app layer", async () => {
     withForeignKeysOff(() => {
       holder.db
         .prepare(
@@ -318,10 +321,10 @@ describe("DI-01 data-integrity scenario matrix", () => {
         .run(workspaceId);
     });
 
-    expect(checkIntegrity(workspaceId).foreignKeyViolations).toBeGreaterThan(0);
+    expect((await checkIntegrity(client, workspaceId)).foreignKeyViolations).toBeGreaterThan(0);
   });
 
-  it("reports an import row whose transaction no longer exists", () => {
+  it("reports an import row whose transaction no longer exists", async () => {
     const batchId = Number(
       holder.db
         .prepare(
@@ -337,10 +340,10 @@ describe("DI-01 data-integrity scenario matrix", () => {
         .run(batchId);
     });
 
-    expect(checkIntegrity(workspaceId).orphanImportRows).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).orphanImportRows).toBe(1);
   });
 
-  it("reports an orphan job and removes it with its attempts on repair", () => {
+  it("reports an orphan job and removes it with its attempts on repair", async () => {
     withForeignKeysOff(() => {
       holder.db
         .prepare(
@@ -359,24 +362,24 @@ describe("DI-01 data-integrity scenario matrix", () => {
         .run();
     });
 
-    expect(checkIntegrity(workspaceId).orphanJobs).toBe(1);
-    const fixed = repairIntegrity(workspaceId);
+    expect((await checkIntegrity(client, workspaceId)).orphanJobs).toBe(1);
+    const fixed = await repairIntegrity(client, workspaceId);
     expect(fixed.orphanJobs).toBe(1);
     expect(fixed.orphanAttempts).toBe(1);
   });
 
-  it("reports a pending row older than the 14-day review window", () => {
+  it("reports a pending row older than the 14-day review window", async () => {
     insertTxn({ status: "pending", date: "2026-01-01" });
 
-    expect(checkIntegrity(workspaceId).stalePending).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).stalePending).toBe(1);
   });
 
-  it("marks only the stale pending row for review", () => {
+  it("marks only the stale pending row for review", async () => {
     const stale = insertTxn({ status: "pending", date: daysAgo(15) });
     const fresh = insertTxn({ status: "pending", date: daysAgo(1) });
     holder.db.prepare("UPDATE transactions SET needs_review = 0").run();
 
-    repairIntegrity(workspaceId);
+    await repairIntegrity(client, workspaceId);
     const rows = holder.db
       .prepare("SELECT id, needs_review FROM transactions WHERE id IN (?, ?)")
       .all(stale, fresh) as { id: number; needs_review: number }[];
@@ -385,14 +388,14 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(rows.find((row) => row.id === fresh)?.needs_review).toBe(0);
   });
 
-  it("reports balance drift", () => {
+  it("reports balance drift", async () => {
     holder.db
       .prepare(
         "INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source, as_of, drift) VALUES (?, 'leumi', 'A1', 100, ?, 'sync', '2026-12-01', 5)",
       )
       .run(workspaceId, bankAccountId);
 
-    expect(checkIntegrity(workspaceId).balanceDrift).toBe(1);
+    expect((await checkIntegrity(client, workspaceId)).balanceDrift).toBe(1);
   });
 
   it("keeps a newer balance when an older sync arrives", async () => {
@@ -502,14 +505,14 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(spendBetween(workspaceId, "2026-12-01", "2026-12-31")).toBe(0);
   });
 
-  it("keeps the split total equal to the stored transaction total", () => {
+  it("keeps the split total equal to the stored transaction total", async () => {
     const id = insertTxn({ charged: -300 });
     split(id, [
       { categoryId: expenseCategory, cents: 10_000 },
       { categoryId: expenseCategory, cents: 20_000 },
     ]);
 
-    const report = checkIntegrity(workspaceId);
+    const report = await checkIntegrity(client, workspaceId);
     expect(spendBetween(workspaceId, "2026-12-01", "2026-12-31")).toBe(300);
     expect(report.transactionTotal).toBe(-300);
     expect(report.viewTotal).toBe(-300);
@@ -523,7 +526,7 @@ describe("DI-01 data-integrity scenario matrix", () => {
     expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31").income).toBe(100);
   });
 
-  it("keeps flow totals equal after refunds, transfers, pending, excluded and deleted rows", () => {
+  it("keeps flow totals equal after refunds, transfers, pending, excluded and deleted rows", async () => {
     const purchase = insertTxn({ charged: -100 });
     insertTxn({
       charged: 30,
@@ -538,17 +541,17 @@ describe("DI-01 data-integrity scenario matrix", () => {
     insertTxn({ charged: -70, isExcluded: 1 });
     insertTxn({ charged: -10, deletedAt: "2026-12-02 10:00:00" });
 
-    expect(checkIntegrity(workspaceId).flowTotalsMatch).toBe(true);
+    expect((await checkIntegrity(client, workspaceId)).flowTotalsMatch).toBe(true);
   });
 
-  it("detects a split that makes the expanded view disagree with the stored total", () => {
+  it("detects a split that makes the expanded view disagree with the stored total", async () => {
     const id = insertTxn({ charged: -300 });
     split(id, [
       { categoryId: expenseCategory, cents: 10_000 },
       { categoryId: expenseCategory, cents: 10_000 },
     ]);
 
-    const report = checkIntegrity(workspaceId);
+    const report = await checkIntegrity(client, workspaceId);
     expect(report.splitSumMismatches).toBe(1);
     expect(report.viewDifference).toBe(100);
     expect(report.ok).toBe(false);

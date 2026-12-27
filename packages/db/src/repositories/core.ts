@@ -1107,7 +1107,10 @@ export async function findRegistryLabelCandidates(
 ): Promise<RegistryAccount[]> {
   return inWorkspace(client, workspaceId, async (tx) => {
     const params: SqlValue[] = [workspaceId, label, normalizedAlias];
-    const conditions = ["a.workspace_id = $1", "(lower(a.label) = lower($2) OR al.normalized_alias = $3)"];
+    const conditions = [
+      "a.workspace_id = $1",
+      "(lower(a.label) = lower($2) OR al.normalized_alias = $3)",
+    ];
     if (filters.provider) {
       params.push(filters.provider);
       conditions.push(`a.provider = $${params.length}`);

@@ -2,7 +2,7 @@ import "server-only";
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
-import { getDb } from "../db/index";
+import type { SqlClient } from "@penny/db";
 import type { Fund, FundSource } from "@/lib/types";
 
 /** data.gov.il datastore resources, "2024 to today" files. */
@@ -70,11 +70,11 @@ function toFund(source: FundSource, r: Row): Fund {
 }
 
 /** Every fund in the latest monthly report, cached a day; on failure the last cached copy is used. */
-export async function loadFunds(source: FundSource): Promise<Fund[]> {
-  const db = getDb();
-  const cached = db
-    .prepare("SELECT payload, fetched_at as fetchedAt FROM funds_cache WHERE source = ?")
-    .get(source) as { payload: string; fetchedAt: number } | undefined;
+export async function loadFunds(client: SqlClient, source: FundSource): Promise<Fund[]> {
+  const cached = await client.get(
+    "SELECT payload, fetched_at as fetchedAt FROM funds_cache WHERE source = $1",
+    [source],
+  ) as { payload: string; fetchedAt: number } | undefined;
   if (cached && Date.now() - cached.fetchedAt < TTL_MS) return JSON.parse(cached.payload);
   if (recentlyFailed(`funds:${source}`)) return cached ? JSON.parse(cached.payload) : [];
   try {
@@ -92,9 +92,10 @@ export async function loadFunds(source: FundSource): Promise<Fund[]> {
       filters: JSON.stringify({ REPORT_PERIOD: latest.REPORT_PERIOD }),
     });
     const funds = rows.map((r) => toFund(source, r)).filter((f) => f.id && f.name);
-    db.prepare(
-      "INSERT INTO funds_cache (source, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(source) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
-    ).run(source, JSON.stringify(funds), Date.now());
+    await client.query(
+      "INSERT INTO funds_cache (source, payload, fetched_at) VALUES ($1, $2, $3) ON CONFLICT(source) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
+      [source, JSON.stringify(funds), Date.now()],
+    );
     return funds;
   } catch {
     markFailed(`funds:${source}`);

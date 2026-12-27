@@ -418,15 +418,7 @@ export async function applyAutomaticGoalRules(
             AND NOT EXISTS (SELECT 1 FROM goal_links l WHERE l.transaction_id = t.id)
           ORDER BY t.date DESC
           LIMIT 201`,
-        [
-          workspaceId,
-          rule.direction,
-          goalId,
-          rule.account,
-          rule.description,
-          rule.fromDate,
-          sign,
-        ],
+        [workspaceId, rule.direction, goalId, rule.account, rule.description, rule.fromDate, sign],
       );
       if (matches.length === 0 || matches.length > 200) continue;
       for (const match of matches) {

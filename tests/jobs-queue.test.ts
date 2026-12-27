@@ -1,5 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { getDb } from "@/server/db";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-jobs-"));
+
 import {
   cancelJob,
   claimNextJob,
@@ -12,23 +17,43 @@ import {
   retryDeadJob,
 } from "@/server/jobs/queue";
 import { acquireLock, releaseLock } from "@/server/jobs/locks";
+import { getDb } from "@/server/db";
 
-beforeEach(() => {
-  const db = getDb();
-  db.prepare("DELETE FROM job_attempts").run();
-  db.prepare("DELETE FROM jobs").run();
-  db.prepare("DELETE FROM runtime_locks").run();
+let client: import("@penny/db").SqlClient;
+let testDb: import("./v3/helpers/postgres").TestDatabase;
+
+beforeAll(async () => {
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_jobs_queue");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const { requireV3Database } = await import("@/server/v3/db");
+  client = requireV3Database();
+});
+
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await client.query("DELETE FROM job_attempts");
+  await client.query("DELETE FROM jobs");
 });
 
 describe("job queue", () => {
-  it("is idempotent by (workspace, type, key)", () => {
-    const first = enqueueJob({
+  it("is idempotent by (workspace, type, key)", async () => {
+    const first = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.post_process",
       idempotencyKey: "k1",
       payload: { syncRunId: 1 },
     });
-    const second = enqueueJob({
+    const second = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.post_process",
       idempotencyKey: "k1",
@@ -37,38 +62,38 @@ describe("job queue", () => {
     expect(first.created).toBe(true);
     expect(second.created).toBe(false);
     expect(second.id).toBe(first.id);
-    expect(queueStats().byStatus.queued).toBe(1);
+    expect((await queueStats(client)).byStatus.queued).toBe(1);
   });
 
-  it("claims by priority inside a lane and leaves the other lane alone", () => {
-    enqueueJob({ workspaceId: 1, type: "sync.run", idempotencyKey: "sync", priority: 30 });
-    enqueueJob({
+  it("claims by priority inside a lane and leaves the other lane alone", async () => {
+    await enqueueJob(client, { workspaceId: 1, type: "sync.run", idempotencyKey: "sync", priority: 30 });
+    await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.post_process",
       idempotencyKey: "post",
       priority: 20,
     });
-    enqueueJob({ workspaceId: 1, type: "backup.check", idempotencyKey: "backup" });
-    const first = claimNextJob("critical", "owner-a");
+    await enqueueJob(client, { workspaceId: 1, type: "backup.check", idempotencyKey: "backup" });
+    const first = await claimNextJob(client, "critical", "owner-a");
     expect(first?.type).toBe("sync.post_process");
-    const second = claimNextJob("critical", "owner-a");
+    const second = await claimNextJob(client, "critical", "owner-a");
     expect(second?.type).toBe("sync.run");
-    expect(claimNextJob("critical", "owner-a")).toBeNull();
-    expect(claimNextJob("maintenance", "owner-a")?.type).toBe("backup.check");
+    expect(await claimNextJob(client, "critical", "owner-a")).toBeNull();
+    expect((await claimNextJob(client, "maintenance", "owner-a"))?.type).toBe("backup.check");
   });
 
-  it("heartbeats, backs off and dead-letters at the attempt cap", () => {
-    const { id } = enqueueJob({
+  it("heartbeats, backs off and dead-letters at the attempt cap", async () => {
+    const { id } = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.run",
       idempotencyKey: "retry",
       maxAttempts: 2,
     });
-    const first = claimNextJob("critical", "owner")!;
+    const first = await claimNextJob(client, "critical", "owner")!;
     expect(first.id).toBe(id);
-    expect(heartbeatJob(id, "owner", 150)).toBe(true);
+    expect(await heartbeatJob(client, id, "owner", 150)).toBe(true);
     expect(
-      failJob({
+      await failJob(client, {
         id,
         owner: "owner",
         errorCode: "network",
@@ -77,14 +102,14 @@ describe("job queue", () => {
         maxAttempts: 2,
       }),
     ).toBe("queued");
-    const queued = getJob(id)!;
+    const queued = await getJob(client, id)!;
     expect(queued.attempts).toBe(1);
     expect(queued.last_error_code).toBe("network");
 
-    const second = claimNextJob("critical", "owner");
+    const second = await claimNextJob(client, "critical", "owner");
     expect(second?.id).toBe(id);
     expect(
-      failJob({
+      await failJob(client, {
         id,
         owner: "owner",
         errorCode: "network",
@@ -93,59 +118,61 @@ describe("job queue", () => {
         maxAttempts: 2,
       }),
     ).toBe("dead");
-    expect(getJob(id)?.status).toBe("dead");
-    expect(retryDeadJob(id)).toBe(true);
-    expect(getJob(id)?.status).toBe("queued");
+    expect((await getJob(client, id))?.status).toBe("dead");
+    expect(await retryDeadJob(client, id)).toBe(true);
+    expect((await getJob(client, id))?.status).toBe("queued");
   });
 
-  it("dead-letters an expired lease once the attempt cap is reached", () => {
-    const { id } = enqueueJob({
+  it("dead-letters an expired lease once the attempt cap is reached", async () => {
+    const { id } = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.run",
       idempotencyKey: "expired",
       maxAttempts: 1,
     });
-    expect(claimNextJob("critical", "owner")?.id).toBe(id);
-    getDb()
-      .prepare("UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = ?")
-      .run(id);
+    expect((await claimNextJob(client, "critical", "owner"))?.id).toBe(id);
+    await client.query(
+      "UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = $1",
+      [id],
+    );
 
-    expect(requeueExpiredLeases()).toBe(1);
-    expect(getJob(id)?.status).toBe("dead");
+    expect(await requeueExpiredLeases(client)).toBe(1);
+    expect((await getJob(client, id))?.status).toBe("dead");
   });
 
-  it("requeues an expired lease while attempts remain", () => {
-    const { id } = enqueueJob({
+  it("requeues an expired lease while attempts remain", async () => {
+    const { id } = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.run",
       idempotencyKey: "expired-retry",
       maxAttempts: 2,
     });
-    expect(claimNextJob("critical", "owner")?.id).toBe(id);
-    getDb()
-      .prepare("UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = ?")
-      .run(id);
+    expect((await claimNextJob(client, "critical", "owner"))?.id).toBe(id);
+    await client.query(
+      "UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = $1",
+      [id],
+    );
 
-    expect(requeueExpiredLeases()).toBe(1);
-    expect(getJob(id)?.status).toBe("queued");
+    expect(await requeueExpiredLeases(client)).toBe(1);
+    expect((await getJob(client, id))?.status).toBe("queued");
   });
 
-  it("can cancel a queued job and never claims it", () => {
-    const { id } = enqueueJob({ workspaceId: 1, type: "sync.run", idempotencyKey: "cancel" });
-    expect(cancelJob(id)).toBe(true);
-    expect(claimNextJob("critical", "owner")).toBeNull();
-    expect(cancelJob(id)).toBe(false);
+  it("can cancel a queued job and never claims it", async () => {
+    const { id } = await enqueueJob(client, { workspaceId: 1, type: "sync.run", idempotencyKey: "cancel" });
+    expect(await cancelJob(client, id)).toBe(true);
+    expect(await claimNextJob(client, "critical", "owner")).toBeNull();
+    expect(await cancelJob(client, id)).toBe(false);
   });
 
-  it("creates a job already leased to a manual owner", () => {
-    const { id } = enqueueJob({
+  it("creates a job already leased to a manual owner", async () => {
+    const { id } = await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.post_process",
       idempotencyKey: "manual",
       leaseOwner: "manual:7",
     });
-    expect(getJob(id)?.status).toBe("leased");
-    expect(claimNextJob("critical", "worker")).toBeNull();
+    expect((await getJob(client, id))?.status).toBe("leased");
+    expect(await claimNextJob(client, "critical", "worker")).toBeNull();
   });
 });
 

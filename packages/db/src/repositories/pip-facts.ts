@@ -79,9 +79,7 @@ export async function getPipSpendingData(
       filterConds.push(` AND lower(t.description) LIKE $${idx}`);
       filterParams.push(`%${query.merchant.toLowerCase()}%`);
     }
-    const categoryOnly = query.category
-      ? ` AND (c.name ILIKE $4 OR p.name ILIKE $4)`
-      : "";
+    const categoryOnly = query.category ? ` AND (c.name ILIKE $4 OR p.name ILIKE $4)` : "";
     const categoryOnlyParams = query.category
       ? [workspaceId, query.from, query.to, `%${query.category}%`]
       : [workspaceId, query.from, query.to];
@@ -229,10 +227,7 @@ export interface PipGoalRow {
   savedAmount: number;
 }
 
-export async function listPipGoals(
-  client: SqlClient,
-  workspaceId: string,
-): Promise<PipGoalRow[]> {
+export async function listPipGoals(client: SqlClient, workspaceId: string): Promise<PipGoalRow[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
       id: number;
@@ -269,10 +264,7 @@ export interface PipFeeRow {
   count: number;
 }
 
-export async function listPipFeeRows(
-  client: SqlClient,
-  workspaceId: string,
-): Promise<PipFeeRow[]> {
+export async function listPipFeeRows(client: SqlClient, workspaceId: string): Promise<PipFeeRow[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{ category_name: string; amount: number; count: number }>(
       `SELECT COALESCE(c.name, 'Uncategorized') AS category_name,
@@ -698,10 +690,7 @@ export async function askMonthlyAggregates(
   });
 }
 
-export async function askDescriptions(
-  client: SqlClient,
-  workspaceId: string,
-): Promise<string[]> {
+export async function askDescriptions(client: SqlClient, workspaceId: string): Promise<string[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{ description: string }>(
       `SELECT DISTINCT description FROM transactions
@@ -737,11 +726,9 @@ export async function prunePipEvaluationsGlobal(client: SqlClient): Promise<numb
   return result.rowCount ?? 0;
 }
 
-
 export async function listPipWorkspaceIds(client: SqlClient): Promise<string[]> {
   const rows = await client.all<{ id: string }>(
     "SELECT id::text AS id FROM workspaces ORDER BY id",
   );
   return rows.map((row) => row.id);
 }
-

@@ -1,8 +1,8 @@
 # Penny v3.0 implementation status
 
-**Branch:** `main` · **Date:** 2026-12-26 · **Current release candidate:** `4.0.0-rc.2` · **Version:** `4.0.0-rc.2`.
+**Branch:** `main` · **Date:** 2026-12-26 · **Current release candidate:** `5.0.0` · **Version:** `5.0.0`.
 **Not a market GA:** v3.0.0 is the final self-hosted/PWA engineering release, and
-3.0.1-3.0.5 are published bug-fix patches; `4.0.0-rc.2` is the current release candidate (see
+3.0.1-3.0.5 are published bug-fix patches; `5.0.0` is the current release candidate (see
 `CHANGELOG.md`). The tags are SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
 open in `docs/qa/v3.0-release.md`.
@@ -11,11 +11,11 @@ open in `docs/qa/v3.0-release.md`.
 
 | Gate                                       | Result                                                                                                                     |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run qa:all`                           | pass on the `4.0.0-rc.2` candidate                                                                                         |
+| `npm run qa:all`                           | pass on the `5.0.0` candidate                                                                                         |
 | `npm run test:v3`                          | PostgreSQL 17: schema, RLS incl. push, ETL v2.0/v2.1, 100k/1M, crash/resume, repositories, sync, upgrade, pg restore drill |
 | `npm run restore:v3`                       | real `pg_dump -Fc` / `pg_restore` into a fresh database with counts, checksums and RLS                                     |
 | `npm run build`                            | Next production build includes `/v3`, `/v3/money`, `/v3/planning` and `/share`                                             |
-| `npm run check:release`                    | `4.0.0-rc.2` contract: package, lock, sonar, ROADMAP, CHANGELOG and website agree                                          |
+| `npm run check:release`                    | `5.0.0` contract: package, lock, sonar, ROADMAP, CHANGELOG and website agree                                          |
 | `npm run check:docs` / `check:docs-parity` | every link and bilingual heading pair resolves                                                                             |
 | `npm run check:architecture`               | 0 cycles and 0 layer violations                                                                                            |
 
@@ -43,7 +43,7 @@ open in `docs/qa/v3.0-release.md`.
   account names in the payload. The queue client, conflict-resolution endpoint, owner `/v3/sync`
   page, a durable HTTP queue for the v3 forms and [device pairing/list](../../src/app/api/v3/devices/route.ts)
   are in ([API tests](../../tests/v3/devices-api.test.ts)); mobile packaging remains open.
-- **Release contract:** the app package is at `4.0.0-rc.2` (shared workspace packages remain at
+- **Release contract:** the app package is at `5.0.0` (shared workspace packages remain at
   `3.0.5`); `docs/qa/v3.0-release.md` is the single skip register and explicitly withholds the GA tag.
 - **Desktop Embedded Postgres:** the Windows installer bundles PostgreSQL 17.12, owns the cluster
   under the per-user data folder, starts it on loopback, applies the v3 schema before serving and

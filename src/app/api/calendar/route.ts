@@ -42,6 +42,7 @@ export const DELETE = handle("calendar", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const id = positiveIdString(new URL(request.url).searchParams.get("id"));
   if (id == null) return NextResponse.json({ error: "bad id" }, { status: 400 });
-  return (await deleteReminder(workspaceId, id))    ? NextResponse.json({ success: true })
+  return (await deleteReminder(workspaceId, id))
+    ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

@@ -71,10 +71,10 @@ export function EssentialsStep({
   );
   const [paydayTouched, setPaydayTouched] = useState(false);
   const [targetTouched, setTargetTouched] = useState(false);
-  const [scheduleKind, setScheduleKind] = useState<
+  const [scheduleKind, _setScheduleKind] = useState<
     "monthly" | "weekly" | "biweekly" | "semimonthly"
   >("monthly");
-  const [scheduleTouched, setScheduleTouched] = useState(false);
+  const [scheduleTouched, _setScheduleTouched] = useState(false);
   // Settings can finish after this step mounts; untouched fields follow the stored value without
   // being reset by a second render (and without an effect that cascades state updates).
   const effectivePayday = paydayTouched ? payday : clampPayday(settings.data?.paydayDay ?? payday);

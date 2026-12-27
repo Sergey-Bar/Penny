@@ -1,4 +1,4 @@
-import { deleteRule, updateRule } from "@penny/db";
+import { updateRule } from "@penny/db";
 import { ApiError, handle } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
@@ -37,8 +37,8 @@ export const PATCH = handle(
 export const DELETE = handle(
   "rules/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const client = requireV3Database();
-    const workspaceId = String(getWorkspaceIdFromRequest(request));
+    const _client = requireV3Database();
+    const _workspaceId = String(getWorkspaceIdFromRequest(request));
     const { id } = await params;
     const n = positiveIdString(id);
     if (n == null) {

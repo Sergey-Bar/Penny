@@ -3257,8 +3257,8 @@ export async function listImportWorkspaces(
   return inWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{ id: string; name: string; isDemo: boolean }>(
       options.includeDemo === false
-        ? "SELECT id::text AS id, name, is_demo AS \"isDemo\" FROM workspaces WHERE is_demo = false ORDER BY id"
-        : "SELECT id::text AS id, name, is_demo AS \"isDemo\" FROM workspaces ORDER BY id",
+        ? 'SELECT id::text AS id, name, is_demo AS "isDemo" FROM workspaces WHERE is_demo = false ORDER BY id'
+        : 'SELECT id::text AS id, name, is_demo AS "isDemo" FROM workspaces ORDER BY id',
     );
     return rows.map((row) => ({
       id: toNumber(row.id),
@@ -3289,9 +3289,7 @@ function fileDedupHash(fields: {
   if (fields.accountIdentity != null) parts.push(fields.accountIdentity);
   return crypto
     .createHash("sha256")
-    .update(
-      parts.map((part) => part.replace(/[\\|]/g, "\\$&")).join("|"),
-    )
+    .update(parts.map((part) => part.replace(/[\\|]/g, "\\$&")).join("|"))
     .digest("hex");
 }
 
@@ -3321,7 +3319,14 @@ export async function storedForImport(
       if (resolved?.ambiguous) return [];
       if (resolved) {
         const { id, number } = resolved.account;
-        const candidates = await storedImportCandidates(tx, workspaceId, id, number, input.from, input.to);
+        const candidates = await storedImportCandidates(
+          tx,
+          workspaceId,
+          id,
+          number,
+          input.from,
+          input.to,
+        );
         return candidates.map(({ date, signedAmount: amount, description }) => ({
           date,
           amount,
@@ -3437,14 +3442,7 @@ export async function insertFileImport(
             `SELECT COUNT(*)::text AS count FROM transactions
               WHERE workspace_id = $1 AND dedup_hash IN ($2, $3)
                 AND (account_id = $4 OR (account_id IS NULL AND account_number = $5 AND provider = $6))`,
-            [
-              workspaceId,
-              legacyHash,
-              hash,
-              accountId,
-              resolvedAccount.number,
-              unlinkedProvider,
-            ],
+            [workspaceId, legacyHash, hash, accountId, resolvedAccount.number, unlinkedProvider],
           );
           count = toNumber(found?.count ?? 0);
           existingByHash.set(hash, count);
@@ -3736,7 +3734,8 @@ export async function applyRulesToSyncRun(
 
 const REFUND_WINDOW_DAYS = 60;
 const TRANSFER_WINDOW_DAYS = 3;
-const LOAN_TEXT = /\u05d4\u05dc\u05d5\u05d5\u05d0\u05d4|\u05d4\u05dc\u05d5\u05d5\u05d0\u05ea|\bloan\b/i;
+const LOAN_TEXT =
+  /\u05d4\u05dc\u05d5\u05d5\u05d0\u05d4|\u05d4\u05dc\u05d5\u05d5\u05d0\u05ea|\bloan\b/i;
 const SALARY_RENT_TEXT =
   /\u05de\u05e9\u05db\u05d5\u05e8\u05ea|\u05e9\u05db\u05e8\s*\u05e2\u05d1\u05d5\u05d3\u05d4|\u05e9\u05db\u05e8\s*\u05d7\u05d5\u05d3\u05e9|\u05e9\u05db\u05e8\s*\u05d3\u05d9\u05e8\u05d4|\u05e9\u05db\u05d9\u05e8\u05d5\u05ea|rent|salary|payroll|wage|\u05e7\u05e6\u05d1\u05ea\s*\u05e4\u05e0\u05e1\u05d9\u05d4|\u05e7\u05e6\u05d1\u05ea\s*\u05d6\u05e7\u05e0\u05d4|\u05e7\u05e6\u05d1\u05ea\s*\u05d9\u05dc\u05d3\u05d9\u05dd|pension|allowance/i;
 const TRANSFER_TEXT =
