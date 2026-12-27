@@ -82,7 +82,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = accountsFact(context.workspaceId, context.locale);
+      const data = await accountsFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `יתרת בנק ${data.totalBank.formatted}`
@@ -124,7 +124,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         limit: number;
       },
     ) {
-      const data = transactionSearchFact(context.workspaceId, context.locale, input);
+      const data = await transactionSearchFact(context.workspaceId, context.locale, input);
       const summary =
         context.locale === "he"
           ? `${data.total} תנועות מתאימות, מוצגות ${data.transactions.length}`
@@ -166,7 +166,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         compareToPrevious: boolean;
       },
     ) {
-      const base = currentBudgetPeriod(context.workspaceId, context.today);
+      const base = await currentBudgetPeriod(context.workspaceId, context.today);
       const end = input.to ?? base.to;
       // A period still running counts only up to today, so it compares like for like.
       const to =
@@ -179,12 +179,14 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       // The budget month compares with the same days of the previous budget month; any other
       // range with the same number of days right before it.
       const prior =
-        from === base.from ? currentBudgetPeriod(context.workspaceId, addDays(from, -1)) : null;
+        from === base.from
+          ? await currentBudgetPeriod(context.workspaceId, addDays(from, -1))
+          : null;
       const previousFrom = prior ? prior.from : addDays(from, -1 - span);
       const previousTo = prior
         ? [prior.to, addDays(prior.from, span)].sort()[0]
         : addDays(from, -1);
-      const data = spendingFact(
+      const data = await spendingFact(
         context.workspaceId,
         context.locale,
         from,
@@ -194,7 +196,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         input.merchant,
       );
       const previous = input.compareToPrevious
-        ? spendingFact(
+        ? await spendingFact(
             context.workspaceId,
             context.locale,
             previousFrom,
@@ -221,7 +223,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = incomeFact(context.workspaceId, context.locale);
+      const data = await incomeFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `הכנסה חודשית ממוצעת ${data.averageMonthly.formatted}, יציבות ${Math.round(data.stability * 100)}%`
@@ -241,7 +243,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = budgetFact(context.workspaceId, context.locale);
+      const data = await budgetFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `תקציב ${data.planned.formatted}, הוצאות ${data.spent.formatted}, נותר ${data.remaining.formatted}`
@@ -260,7 +262,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = cashFact(context.workspaceId, context.locale);
+      const data = await cashFact(context.workspaceId, context.locale);
       const summary =
         data.safeToSpend == null
           ? context.locale === "he"
@@ -287,7 +289,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = forecastFact(context.workspaceId, context.locale);
+      const data = await forecastFact(context.workspaceId, context.locale);
       const summary =
         data.low == null
           ? context.locale === "he"
@@ -314,7 +316,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = goalsFact(context.workspaceId, context.locale);
+      const data = await goalsFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `${data.goals.length} יעדים, ${data.totalSaved.formatted} מתוך ${data.totalTarget.formatted}`
@@ -333,7 +335,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = recurringFact(context.workspaceId, context.locale);
+      const data = await recurringFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `${data.items.length} תשלומים קבועים, ${data.monthlyTotal.formatted} בחודש`
@@ -352,7 +354,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = feesFact(
+      const data = await feesFact(
         context.workspaceId,
         context.locale,
         await getAssetsPayload(context.workspaceId),
@@ -375,7 +377,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = netWorthFact(
+      const data = await netWorthFact(
         context.workspaceId,
         context.locale,
         await getAssetsPayload(context.workspaceId),
@@ -398,7 +400,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = pensionFact(
+      const data = await pensionFact(
         context.workspaceId,
         context.locale,
         await getAssetsPayload(context.workspaceId),
@@ -421,7 +423,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = insuranceFact(context.workspaceId, context.locale);
+      const data = await insuranceFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `${data.policies.length} פוליסות, ${data.monthlyPremium.formatted} בחודש`
@@ -440,7 +442,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = plannedFact(context.workspaceId, context.locale);
+      const data = await plannedFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `${data.plannedCount} הוצאות מתוכננות, ${data.upcoming.formatted} קרובות`
@@ -459,7 +461,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = insightsFact(context.workspaceId, context.locale);
+      const data = await insightsFact(context.workspaceId, context.locale);
       const summary =
         context.locale === "he"
           ? `החודש יצאו ${data.monthTotal.formatted}, ${data.anomalies.length} חריגות`
@@ -478,7 +480,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = syncFact(context.workspaceId);
+      const data = await syncFact(context.workspaceId);
       const summary =
         context.locale === "he"
           ? `${data.credentials.length} חיבורים, ${data.credentials.filter((c) => c.status === "error").length} שגיאות`
@@ -497,7 +499,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = categoriesFact(context.workspaceId);
+      const data = await categoriesFact(context.workspaceId);
       return {
         data,
         summary:
@@ -518,7 +520,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = rulesFact(context.workspaceId);
+      const data = await rulesFact(context.workspaceId);
       return {
         data,
         summary:
@@ -633,7 +635,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       context,
       input: { kind?: "goal" | "preference" | "constraint" | "decision" | "life-event" },
     ) {
-      const memories = readMemory(context.workspaceId, context.profileId, input.kind);
+      const memories = await readMemory(context.workspaceId, context.profileId, input.kind);
       const data = { asOf: new Date().toISOString(), memories };
       return {
         data,
@@ -670,7 +672,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         expiresAt?: string | null;
       },
     ) {
-      const memory = addMemory({
+      const memory = await addMemory({
         workspaceId: context.workspaceId,
         profileId: context.profileId,
         kind: input.kind,
@@ -701,7 +703,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
     input: z.object({ id: z.number().int().positive() }),
     output: z.object({ asOf: z.string(), deleted: z.boolean() }),
     async run(context, input: { id: number }) {
-      const deleted = deleteMemory(context.workspaceId, context.profileId, input.id);
+      const deleted = await deleteMemory(context.workspaceId, context.profileId, input.id);
       return {
         data: { asOf: new Date().toISOString(), deleted },
         summary:

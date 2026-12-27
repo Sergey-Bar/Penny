@@ -14,9 +14,9 @@ process.env.PENNY_PIP_V2 = "on";
 const { GET } = await import("@/app/api/pip/briefing/route");
 
 const today = israelToday();
-const names = () => categoriesFact(1).categories.map((category) => category.name);
+const names = async () => (await categoriesFact(1)).categories.map((category) => category.name);
 
-beforeAll(() => {
+beforeAll(async () => {
   const db = getDb();
   const categoryId = (name: string) =>
     (
@@ -36,7 +36,7 @@ beforeAll(() => {
        VALUES (1, 'isracard', datetime('now'), datetime('now'), 'completed', '2026-01-01')`,
     )
     .run().lastInsertRowid;
-  const lastMonth = previousBudgetPeriod(1, today).from;
+  const lastMonth = (await previousBudgetPeriod(1, today)).from;
   for (const [name, amount] of [
     ["Groceries", -300],
     ["Pet Food", -70],
@@ -51,19 +51,19 @@ afterAll(() => {
   closeDb();
 });
 
-function spendingArgs(question: string, history: { role: "user"; content: string }[] = []) {
+async function spendingArgs(question: string, history: { role: "user"; content: string }[] = []) {
   return planTools({
     workspaceId: 1,
     question,
     locale: "he",
     today,
     history,
-    categoryNames: names(),
+    categoryNames: await names(),
   }).find((tool) => tool.name === "spending.summary")?.args;
 }
 
 async function ask(question: string, locale: PipLocale) {
-  const thread = createThread({ workspaceId: 1, profileId: null, locale });
+  const thread = await createThread({ workspaceId: 1, profileId: null, locale });
   return runPipAgent({
     workspaceId: 1,
     profileId: null,
@@ -91,7 +91,7 @@ describe("Pip in every app language", () => {
     ["ru", "Жильё и счета"],
     ["fr", "Logement et factures"],
   ] as const)("names categories and dates for a %s reader", async (locale, bills) => {
-    const { from, to } = previousBudgetPeriod(1, today);
+    const { from, to } = await previousBudgetPeriod(1, today);
     const result = await runTool(
       "spending.summary",
       { workspaceId: 1, profileId: null, locale, today },
@@ -116,24 +116,24 @@ describe("Pip Hebrew category questions", () => {
     expect(await answerForTelegram(1, "כמה הוצאתי על אוכל בחודש שעבר?", false)).toContain("300");
   });
 
-  it("matches translated names as whole words, with a Hebrew prefix", () => {
-    expect(spendingArgs("כמה הוצאתי על מסעדות")).toMatchObject({ category: "Restaurants" });
-    expect(spendingArgs("כמה הוצאתי על משלוחי אוכל")).toMatchObject({ category: "Food Delivery" });
-    const electricity = spendingArgs("כמה שילמתי לחשמל");
+  it("matches translated names as whole words, with a Hebrew prefix", async () => {
+    expect(await spendingArgs("כמה הוצאתי על מסעדות")).toMatchObject({ category: "Restaurants" });
+    expect(await spendingArgs("כמה הוצאתי על משלוחי אוכל")).toMatchObject({ category: "Food Delivery" });
+    const electricity = await spendingArgs("כמה שילמתי לחשמל");
     expect(electricity).toMatchObject({ category: "Electricity" });
     expect(electricity).not.toHaveProperty("merchant");
     // "מים" is Water, but not inside these words; "משכורת" is income, not spending.
-    expect(spendingArgs("הוצאות על תשלומים ב-30 ימים")).not.toHaveProperty("category");
-    expect(spendingArgs("כמה הוצאתי מאז המשכורת")).not.toHaveProperty("category");
+    expect(await spendingArgs("הוצאות על תשלומים ב-30 ימים")).not.toHaveProperty("category");
+    expect(await spendingArgs("כמה הוצאתי מאז המשכורת")).not.toHaveProperty("category");
   });
 
-  it("lets a follow-up change the category", () => {
+  it("lets a follow-up change the category", async () => {
     const history = [{ role: "user" as const, content: "כמה הוצאתי על משלוחי אוכל?" }];
-    expect(spendingArgs("ומה עם חשמל?", history)).toMatchObject({ category: "Electricity" });
+    expect(await spendingArgs("ומה עם חשמל?", history)).toMatchObject({ category: "Electricity" });
   });
 
   it("labels the running month up to today", async () => {
-    const { from } = currentBudgetPeriod(1, today);
+    const { from } = await currentBudgetPeriod(1, today);
     const result = await runTool(
       "spending.summary",
       { workspaceId: 1, profileId: null, locale: "en", today },

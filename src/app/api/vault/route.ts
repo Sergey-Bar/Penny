@@ -17,10 +17,11 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("vault", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json({
-    documents: listVaultDocuments(workspaceId),
-    expiring: expiringVaultDocuments(workspaceId),
-  });
+  const [documents, expiring] = await Promise.all([
+    listVaultDocuments(workspaceId),
+    expiringVaultDocuments(workspaceId),
+  ]);
+  return NextResponse.json({ documents, expiring });
 });
 
 /** Multipart: file, an optional category and an optional display name. */
@@ -56,7 +57,7 @@ export const POST = handle("vault", async (request: Request) => {
   const linkedId = linkedIdRaw === "" ? null : positiveIdString(linkedIdRaw);
   if (linkedIdRaw !== "" && linkedId == null)
     return NextResponse.json({ error: "invalid linkedId" }, { status: 400 });
-  const document = addVaultDocument(
+  const document = await addVaultDocument(
     workspaceId,
     {
       name,

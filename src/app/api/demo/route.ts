@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isDemoWorkspace, startDemoWorkspace } from "@/server/demo/workspace";
 import { isDemoMode, isReadOnlyDemo } from "@/server/demo/mode";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { currentUser } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
 import { listProfiles } from "@/server/db/queries/profiles";
 
 export const dynamic = "force-dynamic";
@@ -45,8 +46,9 @@ export const POST = handle("demo", async (request: Request) => {
   if (!available()) {
     return NextResponse.json({ error: "The demo is not available here" }, { status: 403 });
   }
-  const user = accessEnabled() ? currentUser(request) : null;
-  if (accessEnabled() && !user) {
+  const access = requestAccessEnabled(request);
+  const user = access ? currentUser(request) : null;
+  if (access && !user) {
     return NextResponse.json({ error: "Sign in to open the demo" }, { status: 403 });
   }
   const result = startDemoWorkspace(user);

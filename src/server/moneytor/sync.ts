@@ -61,7 +61,7 @@ export async function connectMoneytor(
     const accounts = new Map<string, { number: string; transactions: ScrapedTransaction[] }>();
     const heldForReview: string[] = [];
     for (const asset of assets) {
-      const linked = linkExternalAccount({
+      const linked = await linkExternalAccount({
         workspaceId,
         source: "moneytor",
         externalAccountId: asset.id,

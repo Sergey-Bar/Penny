@@ -7,5 +7,7 @@ import { computeCashAhead } from "@/server/insights/cash-ahead";
 export const dynamic = "force-dynamic";
 
 export const GET = handle("cash-ahead", async (request: Request) => {
-  return NextResponse.json(computeCashAhead(getWorkspaceIdFromRequest(request), israelToday()));
+  return NextResponse.json(
+    await computeCashAhead(getWorkspaceIdFromRequest(request), israelToday()),
+  );
 });

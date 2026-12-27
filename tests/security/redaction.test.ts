@@ -1,10 +1,10 @@
-import type Database from "better-sqlite3";
 import fc from "fast-check";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fuzzOptions } from "../fuzz/support";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "../v3/helpers/postgres";
 
 // L6 security: secrets must not survive a log line, an audit row or a cloud prompt. The pattern
 // rules are the last line of defence, so they get a property test as well as examples.
@@ -12,6 +12,7 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-redact
 
 const { redact, redactKnownSecrets, redactError } = await import("@/server/lib/redact");
 const { writeAudit } = await import("@/server/audit/audit");
+const { closeV3Databases } = await import("@/server/v3/db");
 
 const SECRET = fc.string({ minLength: 12, maxLength: 40 }).filter((s) => /^[A-Za-z0-9]+$/.test(s));
 
@@ -71,14 +72,36 @@ describe("redact", () => {
 });
 
 describe("audit rows", () => {
-  let db: Database.Database;
+  let testDb: TestDatabase;
+  const envBackup = {
+    url: process.env.PENNY_DATABASE_URL,
+    appUrl: process.env.PENNY_DATABASE_APP_URL,
+  };
 
   beforeAll(async () => {
-    db = (await import("@/server/db")).getDb();
+    testDb = await createTestDatabase("penny_redaction");
+    await testDb.owner.query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Redaction', 'redaction')",
+    );
+    process.env.PENNY_DATABASE_URL = testDb.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
   });
 
-  it("records an actor, action and redacted payload", () => {
-    writeAudit({
+  afterAll(async () => {
+    await closeV3Databases();
+    for (const [name, value] of [
+      ["PENNY_DATABASE_URL", envBackup.url],
+      ["PENNY_DATABASE_APP_URL", envBackup.appUrl],
+    ] as const) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    await testDb?.close();
+    await stopSharedPostgres();
+  });
+
+  it("records an actor, action and redacted payload", async () => {
+    await writeAudit({
       workspaceId: 1,
       actor: "owner",
       action: "settings.update",
@@ -88,39 +111,39 @@ describe("audit rows", () => {
       after: { token: "abc123abc123", theme: "light" },
     });
 
-    const row = db
-      .prepare(
-        "SELECT actor, action, entity_type, before_json, after_json FROM audit_log ORDER BY id DESC LIMIT 1",
-      )
-      .get() as {
+    const row = await testDb.owner.get<{
       actor: string;
       action: string;
       entity_type: string;
       before_json: string;
       after_json: string;
-    };
+    }>(
+      `SELECT actor, action, entity_type, before_json::text AS before_json,
+              after_json::text AS after_json
+         FROM audit_log ORDER BY id DESC LIMIT 1`,
+    );
 
     expect(row).toMatchObject({
       actor: "owner",
       action: "settings.update",
       entity_type: "settings",
     });
-    expect(row.before_json).not.toContain("hunter2hunter2");
-    expect(row.before_json).not.toContain("123456");
-    expect(row.after_json).not.toContain("abc123abc123");
-    expect(row.before_json).toContain("dark");
+    expect(row!.before_json).not.toContain("hunter2hunter2");
+    expect(row!.before_json).not.toContain("123456");
+    expect(row!.after_json).not.toContain("abc123abc123");
+    expect(row!.before_json).toContain("dark");
   });
 
-  it("never throws for an unserialisable payload", () => {
+  it("never throws for an unserialisable payload", async () => {
     const circular: Record<string, unknown> = {};
     circular.self = circular;
-    expect(() =>
+    await expect(
       writeAudit({
         actor: "owner",
         action: "audit.test",
         entityType: "test",
         before: circular,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
   });
 });

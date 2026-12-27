@@ -42,6 +42,16 @@ const INTERNATIONAL = new Set<BankProvider>([
   "paypal",
   "ibkr",
   "crypto",
+  "lunchflow",
+  "simplefin",
+  "monobank",
+  "enablebanking",
+  "akahu",
+  "walutomat",
+  "plaid",
+  "synci",
+  "moneymatter",
+  "payoneer",
 ]);
 
 const API_MODES = INTERNATIONAL;

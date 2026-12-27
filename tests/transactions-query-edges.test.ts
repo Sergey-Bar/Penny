@@ -497,8 +497,8 @@ describe("ingestion identity and file imports", () => {
     status: "completed" as const,
   };
 
-  it("inserts a pending row and completes it in place", () => {
-    const pending = t.insertTransactions(
+  it("inserts a pending row and completes it in place", async () => {
+    const pending = await t.insertTransactions(
       ingest,
       [{ ...raw, status: "pending" }],
       "leumi",
@@ -507,7 +507,7 @@ describe("ingestion identity and file imports", () => {
     );
     expect(pending).toEqual({ added: 1, updated: 0 });
 
-    const completed = t.insertTransactions(
+    const completed = await t.insertTransactions(
       ingest,
       [{ ...raw, status: "completed" }],
       "leumi",
@@ -520,8 +520,8 @@ describe("ingestion identity and file imports", () => {
     expect(rows.transactions[0].status).toBe("completed");
   });
 
-  it("reuses a cached account and falls back to a legacy hash when accounts are ambiguous", () => {
-    const first = t.insertTransactions(
+  it("reuses a cached account and falls back to a legacy hash when accounts are ambiguous", async () => {
+    const first = await t.insertTransactions(
       ingest,
       [
         { ...raw, accountNumber: "6000", description: "One" },
@@ -539,7 +539,7 @@ describe("ingestion identity and file imports", () => {
          VALUES (?, 'leumi', 'bank', '7000', ?, ?)`,
       ).run(ingest, `Ambiguous ${currency}`, currency);
     }
-    const ambiguous = t.insertTransactions(
+    const ambiguous = await t.insertTransactions(
       ingest,
       [{ ...raw, accountNumber: "7000", description: "Ambiguous" }],
       "leumi",
@@ -556,11 +556,11 @@ describe("ingestion identity and file imports", () => {
     ).toMatchObject({ accountId: null });
   });
 
-  it("keeps only copies whose identifier does not already exist under another hash", () => {
+  it("keeps only copies whose identifier does not already exist under another hash", async () => {
     expect(t.withoutKnownIdentifiers(ingest, credentialId, "leumi", [raw])).toEqual([raw]);
 
     const known = { ...raw, accountNumber: "8000", identifier: "abc" };
-    t.insertTransactions(ingest, [known], "leumi", credentialId, ingestRun);
+    await t.insertTransactions(ingest, [known], "leumi", credentialId, ingestRun);
     expect(t.withoutKnownIdentifiers(ingest, credentialId, "leumi", [raw, known])).toHaveLength(2);
     expect(t.withoutKnownIdentifiers(ingest, credentialId, "leumi", [known])).toHaveLength(1);
     expect(
@@ -570,35 +570,37 @@ describe("ingestion identity and file imports", () => {
     ).toHaveLength(0);
   });
 
-  it("imports, lists, flags and undoes a statement batch", () => {
+  it("imports, lists, flags and undoes a statement batch", async () => {
     const rows = [
       { date: "2026-03-01", description: "Shop", amount: -50, seq: 0 },
       { date: "2026-03-02", description: "Refund", amount: 20, seq: 1 },
     ];
-    const first = t.insertFileImport(ws, "9000", rows, "card", "march.csv");
+    const first = await t.insertFileImport(ws, "9000", rows, "card", "march.csv");
     expect(first.added).toBe(2);
 
-    const again = t.insertFileImport(ws, "9000", rows, "card");
+    const again = await t.insertFileImport(ws, "9000", rows, "card");
     expect(again.added).toBe(0);
 
     const listed = t.listFileImports(ws);
     expect(listed.some((file) => file.id === first.batchId)).toBe(true);
     expect(t.countBatchCategories(ws, first.batchId)).toEqual({ total: 2, categorized: 0 });
     expect(t.flagBatchForReview(ws, first.batchId)).toBe(2);
-    expect(t.storedForImport(ws, "9000", "2026-03-01", "2026-03-02").length).toBeGreaterThan(0);
+    expect(
+      (await t.storedForImport(ws, "9000", "2026-03-01", "2026-03-02")).length,
+    ).toBeGreaterThan(0);
 
     expect(t.deleteFileImport(ws, first.batchId)).toBe(2);
     expect(t.countBatchCategories(ws, first.batchId).total).toBe(0);
   });
 
-  it("returns no stored rows for a matched statement account with no history", () => {
+  it("returns no stored rows for a matched statement account with no history", async () => {
     for (const currency of ["ILS", "USD"]) {
       db.prepare(
         `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
          VALUES (?, 'file', 'bank', '9100', ?, ?)`,
       ).run(ws, `File ${currency}`, currency);
     }
-    expect(t.storedForImport(ws, "9100", "2026-03-01", "2026-03-31", "bank")).toEqual([]);
+    expect(await t.storedForImport(ws, "9100", "2026-03-01", "2026-03-31", "bank")).toEqual([]);
   });
 });
 

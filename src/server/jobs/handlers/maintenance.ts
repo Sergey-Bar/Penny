@@ -79,7 +79,7 @@ export function registerMaintenanceJobHandlers(): void {
     retryDelaysMs: [15_000, 60_000, 300_000],
     payloadSchema: z.object({}),
     async run(context) {
-      pruneTwoFactorChallenges();
+      await pruneTwoFactorChallenges();
       const local = runHourlySnapshot();
       const config = getAutoBackupConfig();
       let portable: "ok" | "due" | "locked" | "disabled" | "error" = "disabled";
@@ -152,9 +152,9 @@ export function registerMaintenanceJobHandlers(): void {
     payloadSchema: z.object({}),
     async run(context) {
       const db = getDb();
-      const pip = prunePipRetention();
+      const pip = await prunePipRetention();
       const pruned = {
-        idempotency: pruneIdempotencyKeys(),
+        idempotency: await pruneIdempotencyKeys(),
         locks: pruneExpiredLocks(),
         pipMessages: pip.messages,
         pipMemory: pip.memory,

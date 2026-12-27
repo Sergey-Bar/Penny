@@ -12,7 +12,7 @@ export const GET = handle("import/pending", async (request: Request) => {
   const allowed =
     status === "all" || status === "ignored" || status === "imported" || status === "failed";
   return NextResponse.json({
-    files: listPendingFiles(
+    files: await listPendingFiles(
       workspaceId,
       allowed ? (status as "all" | "ignored" | "imported" | "failed") : "pending",
     ),

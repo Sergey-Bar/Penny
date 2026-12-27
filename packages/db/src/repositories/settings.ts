@@ -201,6 +201,33 @@ async function localSetting(
   );
 }
 
+/** Reads one workspace setting, or null when it has never been written. */
+export async function getWorkspaceSetting(
+  client: SqlClient,
+  workspaceId: string,
+  key: string,
+): Promise<string | null> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ value: string }>(
+      "SELECT value FROM workspace_settings WHERE workspace_id = $1 AND key = $2",
+      [workspaceId, key],
+    );
+    return row?.value ?? null;
+  });
+}
+
+/** Upserts one workspace setting without touching the rest of the settings map. */
+export async function setWorkspaceSetting(
+  client: SqlClient,
+  workspaceId: string,
+  key: string,
+  value: string,
+): Promise<void> {
+  await withWorkspace(client, workspaceId, async (tx) => {
+    await localSetting(tx, workspaceId, key, value);
+  });
+}
+
 export interface SettingsPatch {
   [key: string]: unknown;
 }

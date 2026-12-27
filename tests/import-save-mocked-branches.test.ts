@@ -1,8 +1,8 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import type { NormalizedRow } from "@/lib/import/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
+import type { SqlValue } from "@penny/db";
 
 const state = vi.hoisted(() => ({
   decisions: null as null | Map<number, unknown>,
@@ -33,8 +33,11 @@ vi.mock("@/server/db/queries/imports", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/server/db/queries/imports")>();
   return {
     ...actual,
-    getImportBatch: (workspaceId: number, id: number) =>
-      state.getBatchNull ? null : actual.getImportBatch(workspaceId, id),
+    getImportBatch: (
+      workspaceId: number,
+      id: number,
+      client?: Parameters<typeof actual.getImportBatch>[2],
+    ) => (state.getBatchNull ? null : actual.getImportBatch(workspaceId, id, client)),
     learnMerchantMemoryForBatch: (
       ...args: Parameters<typeof actual.learnMerchantMemoryForBatch>
     ) => {
@@ -44,17 +47,30 @@ vi.mock("@/server/db/queries/imports", async (importOriginal) => {
   };
 });
 
-let getDb: typeof import("@/server/db/index").getDb;
-let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
+let pg: TestDatabase;
 let saveImport: typeof import("@/server/lib/import/save").saveImport;
-let getAllCategories: typeof import("@/server/db/queries/categories").getAllCategories;
+let categoryId = 0;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-save-mock-"));
-  getDb = (await import("@/server/db/index")).getDb;
-  ({ resolveAccount } = await import("@/server/db/queries/accounts"));
+  pg = await createTestDatabase("penny_save_mock");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Save', 'save') ON CONFLICT DO NOTHING",
+  );
+  const category = await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES (1, 'Groceries', '#000000', 'expense') RETURNING id::text AS id`,
+  );
+  categoryId = Number(category.rows[0].id);
   ({ saveImport } = await import("@/server/lib/import/save"));
-  ({ getAllCategories } = await import("@/server/db/queries/categories"));
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 afterEach(() => {
@@ -65,15 +81,14 @@ afterEach(() => {
 });
 
 let counter = 0;
-function account() {
+async function account() {
   counter += 1;
-  return resolveAccount(1, {
-    provider: "leumi",
-    kind: "bank",
-    number: `mock-${counter}`,
-    label: `Mock ${counter}`,
-    create: true,
-  })!.account;
+  const result = await pg.owner.query(
+    `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+     VALUES (1, 'leumi', 'bank', $1, $2, 'ILS') RETURNING id::text AS id, provider`,
+    [`mock-${counter}`, `Mock ${counter}`],
+  );
+  return { id: Number(result.rows[0].id), provider: result.rows[0].provider as string };
 }
 
 const row = (accountId: number, overrides: Record<string, unknown> = {}): NormalizedRow => ({
@@ -104,69 +119,70 @@ const row = (accountId: number, overrides: Record<string, unknown> = {}): Normal
   ...overrides,
 });
 
-const errorOf = (fn: () => unknown) => {
+async function errorOf(fn: () => Promise<unknown>) {
   try {
-    fn();
+    await fn();
   } catch (error) {
     return error as { status?: number; code?: string };
   }
   throw new Error("expected the call to throw");
-};
+}
+
+const first = async (sql: string, params: SqlValue[] = []) =>
+  (await pg.owner.query(sql, params)).rows[0];
 
 describe("saveImport mocked decision and failure branches", () => {
-  it("writes a decision whose source is ai", () => {
-    const acc = account();
-    const category = getAllCategories(1, "expense")[0];
+  it("writes a decision whose source is ai", async () => {
+    const acc = await account();
     state.decisions = new Map([
       [
         0,
         {
           rowIndex: 0,
-          categoryId: category.id,
+          categoryId,
           source: "ai",
           confidence: 0.6,
           alternatives: [],
         },
       ],
     ]);
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
       rows: [row(acc.id, { description: "AI source row" })],
     });
-    expect(
-      getDb()
-        .prepare(
-          "SELECT category_id AS categoryId, category_source AS source, category_origin AS origin FROM transactions WHERE import_batch_id = ?",
-        )
-        .get(saved.batchId),
-    ).toEqual({ categoryId: category.id, source: "ai", origin: "ai" });
+    const stored = await first(
+      `SELECT category_id::text AS "categoryId", category_source AS source, category_origin AS origin
+         FROM transactions WHERE import_batch_id = $1`,
+      [saved.batchId],
+    );
+    expect(Number(stored.categoryId)).toBe(categoryId);
+    expect(stored).toMatchObject({ source: "ai", origin: "ai" });
   });
 
-  it("falls back to no category origin when a decision has no source", () => {
-    const acc = account();
-    const category = getAllCategories(1, "expense")[0];
-    state.decisions = new Map([[0, { rowIndex: 0, categoryId: category.id, alternatives: [] }]]);
-    const saved = saveImport({
+  it("falls back to no category origin when a decision has no source", async () => {
+    const acc = await account();
+    state.decisions = new Map([[0, { rowIndex: 0, categoryId, alternatives: [] }]]);
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
       rows: [row(acc.id, { description: "No source row" })],
     });
-    expect(
-      getDb()
-        .prepare(
-          "SELECT category_id AS categoryId, category_source AS source, category_origin AS origin FROM transactions WHERE import_batch_id = ?",
-        )
-        .get(saved.batchId),
-    ).toEqual({ categoryId: category.id, source: null, origin: "none" });
+    const stored = await first(
+      `SELECT category_id::text AS "categoryId", category_source AS source, category_origin AS origin
+         FROM transactions WHERE import_batch_id = $1`,
+      [saved.batchId],
+    );
+    expect(Number(stored.categoryId)).toBe(categoryId);
+    expect(stored).toMatchObject({ source: null, origin: "none" });
   });
 
-  it("records a duplicate match without a matched id", () => {
-    const acc = account();
+  it("records a duplicate match without a matched id", async () => {
+    const acc = await account();
     state.match = [{ status: "duplicate", matchedId: null, score: 80 }];
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
@@ -174,18 +190,17 @@ describe("saveImport mocked decision and failure branches", () => {
     });
     expect(saved).toMatchObject({ added: 0, duplicates: 1 });
     expect(
-      getDb()
-        .prepare(
-          "SELECT status, reason_code AS code, reason_detail AS detail FROM import_batch_rows WHERE batch_id = ?",
-        )
-        .get(saved.batchId),
+      await first(
+        "SELECT status, reason_code AS code, reason_detail AS detail FROM import_batch_rows WHERE batch_id = $1",
+        [saved.batchId],
+      ),
     ).toEqual({ status: "duplicate", code: "duplicate", detail: null });
   });
 
-  it("reports a non-Error post-commit failure", () => {
-    const acc = account();
+  it("reports a non-Error post-commit failure", async () => {
+    const acc = await account();
     state.learnThrows = "boom";
-    const error = errorOf(() =>
+    const error = await errorOf(() =>
       saveImport({
         workspaceId: 1,
         accountId: acc.id,
@@ -195,18 +210,17 @@ describe("saveImport mocked decision and failure branches", () => {
       }),
     );
     expect(error.status).toBe(503);
-    const batch = getDb()
-      .prepare(
-        "SELECT post_commit_status AS status, post_commit_error AS error FROM import_batches WHERE client_token = ?",
-      )
-      .get("mock-non-error-post-commit") as { status: string; error: string };
+    const batch = await first(
+      "SELECT post_commit_status AS status, post_commit_error AS error FROM import_batches WHERE client_token = $1",
+      ["mock-non-error-post-commit"],
+    );
     expect(batch).toEqual({ status: "failed", error: "post-commit failed" });
   });
 
-  it("falls back to counts when the committed batch read returns null", () => {
-    const acc = account();
+  it("falls back to counts when the committed batch read returns null", async () => {
+    const acc = await account();
     state.getBatchNull = true;
-    const saved = saveImport({
+    const saved = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
@@ -215,24 +229,24 @@ describe("saveImport mocked decision and failure branches", () => {
     expect(saved).toMatchObject({ added: 1, duplicates: 0, skipped: 0, errors: 0 });
   });
 
-  it("falls back to the existing batch in a replay when the batch read returns null", () => {
-    const acc = account();
+  it("falls back to the existing batch in a replay when the batch read returns null", async () => {
+    const acc = await account();
     state.getBatchNull = true;
-    const first = saveImport({
+    const firstRun = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
       rows: [row(acc.id, { description: "Null replay row" })],
       clientToken: "mock-null-replay",
     });
-    const replay = saveImport({
+    const replay = await saveImport({
       workspaceId: 1,
       accountId: acc.id,
       origin: "upload",
       rows: [],
       clientToken: "mock-null-replay",
     });
-    expect(replay.batchId).toBe(first.batchId);
-    expect(replay.added).toBe(first.added);
+    expect(replay.batchId).toBe(firstRun.batchId);
+    expect(replay.added).toBe(firstRun.added);
   });
 });

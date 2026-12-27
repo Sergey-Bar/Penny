@@ -1,18 +1,23 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
-import { getAppSettings } from "@/server/db/queries/settings";
-import { getUncategorizedIdsByKind } from "@/server/db/queries/transactions";
-import { applyMerchantRulesToSyncRun } from "@/server/db/queries/excluded-merchants";
-import { applyRulesToSyncRun } from "@/server/db/queries/rules";
-import { applyAutomaticGoalRules } from "@/server/db/queries/financial-control";
-import { markSyncPostProcessing } from "@/server/db/queries/sync-runs";
-import { reconcileFlows } from "@/server/finance/pairing";
-import { createAIProvider } from "@/server/ai/factory";
+import {
+  applyAutomaticGoalRules,
+  applyMerchantRulesToSyncRun,
+  applyRulesToSyncRun,
+  countExcludedMerchantMatches,
+  enqueueChildJob,
+  getAppSettings,
+  getUncategorizedIdsByKind,
+  insertShadowAudit,
+  isAiProviderConfigured,
+  markImportSyncPostProcessing,
+  reconcileImportFlows,
+  type SqlClient,
+} from "@penny/db";
+import { v3Database } from "@/server/v3/db";
 import { logError } from "@/server/lib/log";
 import { israelToday } from "@/server/lib/date-utils";
-import { categorizeLocally } from "./categorize-local";
-import { enqueueJob } from "@/server/jobs/queue";
+import { categorizeWorkspaceLocally } from "@/server/lib/import/save";
 
 type PostProcessStep =
   "merchant-rules" | "rules" | "flow-pairing" | "local-categorization" | "goal-rules";
@@ -31,33 +36,22 @@ export interface PostProcessContext {
   emit: (event: string, data: Record<string, unknown>) => void;
 }
 
-function excludedMatches(workspaceId: number, syncRunId: number): number {
-  const row = getDb()
-    .prepare(
-      `SELECT COUNT(*) AS n FROM transactions t
-       WHERE t.workspace_id = ? AND t.sync_run_id = ? AND t.is_excluded = 0
-         AND EXISTS (
-           SELECT 1 FROM excluded_merchants em
-           WHERE em.workspace_id = t.workspace_id AND em.provider = t.provider
-             AND em.merchant_key = COALESCE(t.merchant_key, t.description)
-         )`,
-    )
-    .get(workspaceId, syncRunId) as { n: number };
-  return row.n;
-}
-
 /**
  * Durable post-processing shared by the sync job and the manual SSE route. Steps checkpoint in
  * `state.stepsDone`, so an interrupted job resumes where it stopped.
  */
-export function runPostProcess(context: PostProcessContext): PostProcessResult {
+export async function runPostProcess(context: PostProcessContext): Promise<PostProcessResult> {
   const { workspaceId, syncRunId, shadow, state, saveState, emit } = context;
+  const db = v3Database();
   const done = new Set<string>(Array.isArray(state.stepsDone) ? (state.stepsDone as string[]) : []);
   const counts: Record<string, number> = {
     ...((state.counts as Record<string, number> | undefined) ?? {}),
   };
+  if (!db) return { stepsDone: [...done] as PostProcessStep[], counts };
+  const workspace = String(workspaceId);
 
-  if (syncRunId != null && !shadow) markSyncPostProcessing(syncRunId, "running");
+  if (syncRunId != null && !shadow)
+    await markImportSyncPostProcessing(db, workspace, syncRunId, "running");
 
   const finish = (step: PostProcessStep, value: number) => {
     done.add(step);
@@ -78,13 +72,14 @@ export function runPostProcess(context: PostProcessContext): PostProcessResult {
         shadow || syncRunId == null
           ? syncRunId == null
             ? 0
-            : excludedMatches(workspaceId, syncRunId)
-          : applyMerchantRulesToSyncRun(workspaceId, syncRunId);
+            : await countExcludedMerchantMatches(db, workspace, syncRunId)
+          : await applyMerchantRulesToSyncRun(db, workspace, syncRunId);
       finish("merchant-rules", value);
     }
 
     if (begin("rules")) {
-      const value = shadow || syncRunId == null ? 0 : applyRulesToSyncRun(workspaceId, syncRunId);
+      const value =
+        shadow || syncRunId == null ? 0 : await applyRulesToSyncRun(db, workspace, syncRunId);
       finish("rules", value);
     }
 
@@ -94,7 +89,7 @@ export function runPostProcess(context: PostProcessContext): PostProcessResult {
         // that the pass is deferred instead.
         finish("flow-pairing", 0);
       } else {
-        const result = reconcileFlows(workspaceId);
+        const result = await reconcileImportFlows(db, workspace);
         finish("flow-pairing", result.transfersPaired + result.refundsLinked + result.loansLinked);
       }
     }
@@ -103,84 +98,88 @@ export function runPostProcess(context: PostProcessContext): PostProcessResult {
       // In shadow, computing without writing would require a dry-run engine; the count of
       // unresolved rows is the useful observable instead.
       const value = shadow
-        ? getUncategorizedIdsByKind(workspaceId, "expense").length +
-          getUncategorizedIdsByKind(workspaceId, "income").length
-        : categorizeLocally(workspaceId);
+        ? (await getUncategorizedIdsByKind(db, workspace, "expense")).length +
+          (await getUncategorizedIdsByKind(db, workspace, "income")).length
+        : await categorizeWorkspaceLocally(workspaceId, db);
       finish("local-categorization", value);
     }
 
     if (begin("goal-rules")) {
-      if (!shadow) applyAutomaticGoalRules(workspaceId);
+      if (!shadow) await applyAutomaticGoalRules(db, workspace);
       finish("goal-rules", 0);
     }
 
     if (!shadow) {
-      if (syncRunId != null) markSyncPostProcessing(syncRunId, "completed");
-      auditShadow(workspaceId, syncRunId, counts, false);
-      enqueueChildren(workspaceId);
+      if (syncRunId != null)
+        await markImportSyncPostProcessing(db, workspace, syncRunId, "completed");
+      await auditShadow(db, workspace, syncRunId, counts, false);
+      await enqueueChildren(db, workspaceId, workspace);
     } else {
-      auditShadow(workspaceId, syncRunId, counts, true);
+      await auditShadow(db, workspace, syncRunId, counts, true);
     }
 
     return { stepsDone: [...done] as PostProcessStep[], counts };
   } catch (error) {
     if (!shadow && syncRunId != null) {
       const code = (error as { code?: unknown } | null)?.code;
-      markSyncPostProcessing(syncRunId, "failed", typeof code === "string" ? code : "failed");
+      await markImportSyncPostProcessing(
+        db,
+        workspace,
+        syncRunId,
+        "failed",
+        typeof code === "string" ? code : "failed",
+      );
     }
     throw error;
   }
 }
 
-function auditShadow(
-  workspaceId: number,
+async function auditShadow(
+  db: SqlClient,
+  workspace: string,
   syncRunId: number | null | undefined,
   counts: Record<string, number>,
   shadow: boolean,
-): void {
+): Promise<void> {
   if (!shadow) return;
   try {
-    getDb()
-      .prepare(
-        `INSERT INTO audit_log
-           (workspace_id, actor, action, entity_type, entity_id, after_json)
-         VALUES (?, 'worker', 'sync.post_process.shadow', 'sync_runs', ?, ?)`,
-      )
-      .run(workspaceId, syncRunId == null ? null : String(syncRunId), JSON.stringify(counts));
+    await insertShadowAudit(db, workspace, syncRunId, counts);
   } catch (error) {
     logError("sync/post-process-audit", error);
   }
 }
 
-function enqueueChildren(workspaceId: number): void {
+async function enqueueChildren(
+  db: SqlClient,
+  workspaceId: number,
+  workspace: string,
+): Promise<void> {
   try {
     const unresolved =
-      getUncategorizedIdsByKind(workspaceId, "expense").length +
-      getUncategorizedIdsByKind(workspaceId, "income").length;
+      (await getUncategorizedIdsByKind(db, workspace, "expense")).length +
+      (await getUncategorizedIdsByKind(db, workspace, "income")).length;
     if (unresolved > 0) {
-      const settings = getAppSettings(workspaceId);
-      let configured = false;
-      try {
-        configured = createAIProvider() != null;
-      } catch {
-        configured = false;
-      }
-      if (configured && settings.aiProvider) {
+      const settings = await getAppSettings(db, workspace);
+      if (settings.aiProvider && (await isAiProviderConfigured(db, workspace))) {
         const bucket = new Date().toISOString().slice(0, 13);
-        enqueueJob({
-          workspaceId,
+        await enqueueChildJob(db, workspace, {
           type: "ai.categorize",
           idempotencyKey: `ai.categorize:${workspaceId}:${bucket}`,
           payload: { workspaceId },
+          lane: "maintenance",
+          priority: 50,
+          maxAttempts: 5,
         });
       }
     }
     const asOf = israelToday();
-    enqueueJob({
-      workspaceId,
+    await enqueueChildJob(db, workspace, {
       type: "intelligence.refresh",
       idempotencyKey: `intelligence.refresh:${workspaceId}:${asOf}`,
       payload: { workspaceId, asOf },
+      lane: "maintenance",
+      priority: 60,
+      maxAttempts: 3,
     });
   } catch (error) {
     // A child job is an optimization; post-processing itself already succeeded.

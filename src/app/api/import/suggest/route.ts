@@ -2,8 +2,8 @@ import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
-import { getAppSettings } from "@/server/db/queries/settings";
-import { getAllCategories } from "@/server/db/queries/categories";
+import { getAppSettings, listImportCategories } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { createAIProvider } from "@/server/ai/factory";
 import { categorizeImportRows } from "@/server/lib/import/categorize";
 import { requireImportEditor, readBody } from "@/server/lib/import/request";
@@ -56,8 +56,10 @@ export const POST = handle("import/suggest", async (request: Request) => {
   if (new Set(rows.map((row) => row.rowIndex)).size !== rows.length)
     throw new ApiError("duplicate rowIndex", 400, "duplicateRowIndex");
 
+  const workspace = String(workspaceId);
+  const client = requireV3Database();
   if ((body.mode ?? "memory") === "memory") {
-    const decisions = categorizeImportRows(
+    const decisions = await categorizeImportRows(
       workspaceId,
       rows.map((row) => ({
         rowIndex: row.rowIndex,
@@ -68,6 +70,8 @@ export const POST = handle("import/suggest", async (request: Request) => {
         signedAmount: row.signedAmount ?? (row.kind === "expense" ? -1 : 1),
         categoryId: row.categoryId ?? null,
       })),
+      {},
+      client,
     );
     return NextResponse.json({
       mode: "memory",
@@ -81,12 +85,12 @@ export const POST = handle("import/suggest", async (request: Request) => {
     });
   }
 
-  const settings = getAppSettings(workspaceId);
+  const settings = await getAppSettings(client, workspace);
   const provider = createAIProvider();
   if (!provider || settings.aiProvider === "none")
     throw new ApiError("AI is not configured", 400, "aiNotConfigured");
 
-  const categories = getAllCategories(workspaceId, undefined, { leavesOnly: true });
+  const categories = await listImportCategories(client, workspace, { leavesOnly: true });
   const byName = new Map(categories.map((c) => [c.name.toLowerCase(), c]));
   const results: { rowIndex: number; categoryId: number | null; categoryName: string }[] = [];
   const errors: string[] = [];
@@ -95,7 +99,7 @@ export const POST = handle("import/suggest", async (request: Request) => {
     if (mine.length === 0) continue;
     const categoryInput = categories
       .filter((c) => c.kind === (kind as CategoryKind))
-      .map((c) => ({ name: c.name, description: c.description, parentName: null }));
+      .map((c) => ({ name: c.name, description: c.description ?? null, parentName: null }));
     if (categoryInput.length === 0) continue;
     for (let i = 0; i < mine.length; i += 50) {
       const batch = mine.slice(i, i + 50);

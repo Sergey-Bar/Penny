@@ -8,5 +8,5 @@ import { requireImportEditor } from "@/server/lib/import/request";
 export const GET = handle("import/batches", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   requireImportEditor(request, workspaceId);
-  return NextResponse.json({ batches: listImportBatches(workspaceId) });
+  return NextResponse.json({ batches: await listImportBatches(workspaceId) });
 });

@@ -10,12 +10,13 @@ import type { MarketsPayload } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const GET = handle("markets", async (request: Request) => {
-  const watched = listWatchedSymbols(getWorkspaceIdFromRequest(request));
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const watched = listWatchedSymbols(workspaceId);
+  const alerts = await listPriceAlerts(workspaceId);
   const quotes = await getQuotes([
     ...MARKETS.map((m) => m.symbol),
     ...watched,
-    ...listPriceAlerts(workspaceId).map((alert) => alert.symbol),
+    ...alerts.map((alert) => alert.symbol),
   ]);
   const payload: MarketsPayload = {
     items: [

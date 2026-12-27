@@ -143,16 +143,16 @@ export async function handleCommand(
     case "/start":
     case "/menu":
     case "/short":
-      return formatShort(buildSnapshot(workspaceId, deps.today), hide);
+      return formatShort(await buildSnapshot(workspaceId, deps.today), hide);
     case "/full":
-      return formatFull(buildSnapshot(workspaceId, deps.today), hide);
+      return formatFull(await buildSnapshot(workspaceId, deps.today), hide);
     case "/month": {
-      const i = loadInsights(workspaceId, deps.today);
+      const i = await loadInsights(workspaceId, deps.today);
       const lines = i.topCategories.map((c) => `${c.name}: ${money(c.total)}`);
       return [`הוצאות החודש: ${money(i.monthTotal)}`, ...lines].join("\n");
     }
     case "/subs": {
-      const i = loadInsights(workspaceId, deps.today);
+      const i = await loadInsights(workspaceId, deps.today);
       if (i.series.length === 0) return "עוד לא זוהו מנויים.";
       return i.series
         .map((s) => {
@@ -164,7 +164,7 @@ export async function handleCommand(
         .join("\n");
     }
     case "/forecast": {
-      const i = loadInsights(workspaceId, deps.today, cfg.billingDay);
+      const i = await loadInsights(workspaceId, deps.today, cfg.billingDay);
       const forecast = forecastCards({
         today: deps.today,
         cards: i.cards,
@@ -220,12 +220,12 @@ export async function handleCommand(
       return findForTelegram(workspaceId, query, hide);
     }
     case "/vat":
-      return vatMessage(workspaceId, hide);
+      return await vatMessage(workspaceId, hide);
     case "/deadlines":
-      return deadlinesMessage(workspaceId);
+      return await deadlinesMessage(workspaceId);
     case "/business":
       return isBusinessModeOn(workspaceId)
-        ? businessMonthMessage(workspaceId, hide)
+        ? await businessMonthMessage(workspaceId, hide)
         : txt(
             botLocale(),
             "מצב עסקי כבוי. הפעילו אותו באפליקציה.",

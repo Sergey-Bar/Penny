@@ -34,6 +34,21 @@ pass before closing.
 | BUG-22 stale RiseUp status | P0 | fixed | `src/server/riseup/` (PAT bearer client, `budget:read`, 30-day, 60/min + 1000/day, month backfill capped at 12, mapping by `isIncome`, deny list for context/feedback), registry and bank-providers updated, docs/connections/compare re-dated 22 Dec 2026, synthetic fixtures in `tests/riseup.test.ts` | `check:provider-contracts` |
 | BUG-23 SQLite in MCP drafts | P0 | fixed | `/api/v3/mcp/drafts` and `[id]` routes (roles admin/editor, viewer reads) over the PostgreSQL `mcp_drafts` table with RLS; the legacy `/api/mcp/drafts` paths delegate to PostgreSQL when `PENNY_V3=1`; `tests/v3/mcp-drafts.test.ts` proves approval-once, audit and zero SQLite writes | `check:mcp-parity`, `test:v3` |
 
+The verified gap map and 4.1 closure status live in
+[COMPETITIVE-GAP-MAP.md](COMPETITIVE-GAP-MAP.md). Rows G0-G4 are verified in code with tests on
+2026-12-23; later waves stay `verify` until evidence exists.
+
+| ID | Priority | Verified status | Evidence in code / tests | Gate |
+|---|---|---|---|---|
+| G-C1 goal simulation | P1 | fixed | `src/lib/goal-feasibility.ts` monthly pool simulation; `tests/goal-feasibility.test.ts` | unit |
+| G-C2 recurring income | P1 | fixed | `src/lib/simple-cashflow.ts` monthly recurrence from history (not category); `src/server/insights/recurring.ts` price change tolerance; `tests/simple-cashflow.test.ts` | unit |
+| G-C3 progressive tax benefit | P1 | fixed | `src/lib/tax-benefits.ts` annual bracket tax instead of one marginal rate | unit |
+| G-C4 life events change FI target | P1 | fixed | `src/lib/fi.ts` events resize the target with ongoing spending or explicit targetChange | unit |
+| G-C5 day totals across pages | P1 | fixed | `src/server/db/queries/transactions/reads.ts` server day totals; `tests/qa-regressions.test.ts` | unit |
+| G-C6 dependent scrape cancel | P1 | fixed | `src/server/sync/orchestrator.ts` AbortSignal; `src/server/scrapers/isolate.ts` kill worker/browser; `tests/scraper-isolation.test.ts` | unit |
+| G-C7 restart keeps proposal/status | P1 | fixed | `src/server/bot/sms.ts` persisted `sms_proposals`; `src/server/pension/sync.ts` recovers status from logs; tests | unit |
+| G-C8 holiday table bounds | P1 | fixed | `src/lib/holidays.ts` table through 2050 and null beyond; `src/lib/periodic.ts` documents the spike heuristic | unit |
+
 ## P0 closure order
 
 1. BUG-21 — one truthful MCP story on every surface (default read-only, drafts opt-in, approval, no

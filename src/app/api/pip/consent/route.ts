@@ -17,18 +17,18 @@ const schema = z.object({
 export const GET = handle("pip/consent", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
-  return NextResponse.json({ consent: listConsent(workspaceId) });
+  return NextResponse.json({ consent: await listConsent(workspaceId) });
 });
 
 export const PUT = handle("pip/consent", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const body = await readValidatedJson(request, schema);
-  setConsent({
+  await setConsent({
     workspaceId,
     provider: body.provider,
     scopes: body.scopes,
     granted: body.granted,
   });
-  return NextResponse.json({ consent: listConsent(workspaceId) });
+  return NextResponse.json({ consent: await listConsent(workspaceId) });
 });

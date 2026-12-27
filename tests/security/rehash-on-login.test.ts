@@ -1,24 +1,22 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes, scryptSync } from "node:crypto";
-import Database from "better-sqlite3";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "../v3/helpers/postgres";
 
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
-import { createUser, loginUser } from "@/server/lib/user-access";
+let testDb: TestDatabase;
+let createUser: typeof import("@/server/lib/user-access").createUser;
+let loginUser: typeof import("@/server/lib/user-access").loginUser;
 
 function legacyHash(password: string): string {
   const salt = randomBytes(16).toString("hex");
   return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
-function storedHash(id: number): string {
-  return (
-    holder.db.prepare("SELECT password_hash FROM app_users WHERE id=?").get(id) as {
-      password_hash: string;
-    }
-  ).password_hash;
+async function storedHash(id: number): Promise<string> {
+  return (await testDb.owner.get<{ password_hash: string }>(
+    "SELECT password_hash FROM app_users WHERE id = $1",
+    [id],
+  ))!.password_hash;
 }
 
 function hashFormat(stored: string) {
@@ -26,69 +24,91 @@ function hashFormat(stored: string) {
   return { scheme, cost, salt, hash };
 }
 
-function statusOf(fn: () => unknown): number | undefined {
+async function statusOf(fn: () => Promise<unknown>): Promise<number | undefined> {
   try {
-    fn();
+    await fn();
     return undefined;
   } catch (error) {
     return (error as { status?: number }).status;
   }
 }
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys=ON");
-  holder.db.prepare("DELETE FROM access_attempts").run();
-  holder.db.prepare("DELETE FROM user_sessions").run();
-  holder.db.prepare("DELETE FROM app_users").run();
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_rehash_login");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const access = await import("@/server/lib/user-access");
+  createUser = access.createUser;
+  loginUser = access.loginUser;
 });
-afterEach(() => holder.db.close());
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await testDb.owner.query("DELETE FROM rate_limit_buckets");
+  await testDb.owner.query("DELETE FROM access_attempts");
+  await testDb.owner.query("DELETE FROM access_ip_attempts");
+  await testDb.owner.query("DELETE FROM user_sessions");
+  await testDb.owner.query("DELETE FROM access_audit");
+  await testDb.owner.query("DELETE FROM app_users");
+});
 
 describe("rehash on login", () => {
-  it("writes new passwords at the new scrypt cost with a versioned format", () => {
-    const id = createUser("Owner", "hash-owner", "a-long-owner-password", true);
-    const stored = hashFormat(storedHash(id));
+  it("writes new passwords at the new scrypt cost with a versioned format", async () => {
+    const id = await createUser("Owner", "hash-owner", "a-long-owner-password", true);
+    const stored = hashFormat(await storedHash(id));
     expect(stored.scheme).toBe("scrypt");
     expect(stored.cost).toBe("17");
     expect(stored.salt).toMatch(/^[0-9a-f]{32}$/);
     expect(stored.hash).toMatch(/^[0-9a-f]{128}$/);
   });
 
-  it("upgrades a legacy hash only after a successful login", () => {
-    const id = createUser("Owner", "legacy-owner", "a-long-owner-password", true);
+  it("upgrades a legacy hash only after a successful login", async () => {
+    const id = await createUser("Owner", "legacy-owner", "a-long-owner-password", true);
     const legacy = legacyHash("a-long-owner-password");
-    holder.db.prepare("UPDATE app_users SET password_hash=? WHERE id=?").run(legacy, id);
+    await testDb.owner.query("UPDATE app_users SET password_hash = $1 WHERE id = $2", [legacy, id]);
 
-    expect(() => loginUser("legacy-owner", "wrong-password-1", "10.0.0.1")).toThrow();
-    expect(storedHash(id)).toBe(legacy);
+    await expect(loginUser("legacy-owner", "wrong-password-1", "10.0.0.1")).rejects.toThrow();
+    expect(await storedHash(id)).toBe(legacy);
 
-    loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1");
-    expect(hashFormat(storedHash(id))).toMatchObject({ scheme: "scrypt", cost: "17" });
-    expect(() => loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1")).not.toThrow();
+    await loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1");
+    expect(hashFormat(await storedHash(id))).toMatchObject({ scheme: "scrypt", cost: "17" });
+    await expect(
+      loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1"),
+    ).resolves.toBeTruthy();
   });
 });
 
 describe("per-IP login limit", () => {
-  it("locks the user and the address after repeated failures", () => {
-    createUser("Owner", "ip-owner", "a-long-owner-password", true);
+  it("locks the user and the address after repeated failures", async () => {
+    await createUser("Owner", "ip-owner", "a-long-owner-password", true);
     for (let i = 0; i < 5; i++) {
-      expect(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7")).toThrow();
+      await expect(loginUser("ip-owner", "wrong-password-1", "203.0.113.7")).rejects.toThrow();
     }
-    expect(statusOf(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7"))).toBe(429);
-    expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "203.0.113.7"))).toBe(429);
-    expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9"))).toBe(
+    expect(await statusOf(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7"))).toBe(
       429,
     );
+    expect(
+      await statusOf(() => loginUser("ip-owner", "a-long-owner-password", "203.0.113.7")),
+    ).toBe(429);
+    expect(
+      await statusOf(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9")),
+    ).toBe(429);
   });
 
-  it("keeps the legacy username bucket when no address is supplied", () => {
-    createUser("Owner", "no-ip-owner", "a-long-owner-password", true);
-    holder.db
-      .prepare("INSERT INTO access_attempts(username,failures,blocked_until) VALUES (?,?,?)")
-      .run("no-ip-owner", 5, Date.now() + 60_000);
-    expect(statusOf(() => loginUser("no-ip-owner", "a-long-owner-password"))).toBe(429);
-    holder.db.prepare("DELETE FROM access_attempts WHERE username=?").run("no-ip-owner");
-    expect(() => loginUser("no-ip-owner", "a-long-owner-password")).not.toThrow();
+  it("keeps the legacy username bucket when no address is supplied", async () => {
+    await createUser("Owner", "no-ip-owner", "a-long-owner-password", true);
+    await testDb.owner.query(
+      "INSERT INTO access_attempts (username, failures, blocked_until) VALUES ($1, 5, $2)",
+      ["no-ip-owner", Math.floor(Date.now() / 1000) + 60],
+    );
+    expect(await statusOf(() => loginUser("no-ip-owner", "a-long-owner-password"))).toBe(429);
+    await testDb.owner.query("DELETE FROM access_attempts WHERE username = $1", ["no-ip-owner"]);
+    await expect(loginUser("no-ip-owner", "a-long-owner-password")).resolves.toBeTruthy();
   });
 });

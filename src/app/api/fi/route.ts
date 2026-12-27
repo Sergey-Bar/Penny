@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("fi", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
+  const hidden = (await viewerExcludedAccounts(request, workspaceId)).hidden;
   const assets = await getAssetsPayload(workspaceId);
   const payload: FiPayload = {
     ...getMonthlyAverages(workspaceId, undefined, hidden),

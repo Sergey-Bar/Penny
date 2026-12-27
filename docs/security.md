@@ -389,6 +389,9 @@ never installed silently. The release workflow fails when the secret is missing.
   descriptions or categories). Refresh tokens rotate; device revocation immediately invalidates
   access and refresh tokens. Phone cache deletion after offline revocation is best-effort until the
   phone reconnects; on-device SecureStore/secured SQLCipher protects the local cache.
+- Household 360 facts never accept national ID numbers, medical records or bank credentials. Sensitive
+  fact categories are encrypted with the v3 data key, hidden from logs, push notifications, partner
+  views and exports, and versioned in `member_facts` with workspace RLS.
 - The website and app French locale are machine-translated drafts with review records checked by
   `npm run check:fr`; a native French speaker should still review legal, tax and benefits wording
   before treating the translation as a professional review.

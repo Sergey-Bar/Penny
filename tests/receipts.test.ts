@@ -1,10 +1,26 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-beforeAll(() => {
+let pg: TestDatabase;
+beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-receipts-"));
+  pg = await createTestDatabase("penny_receipts");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Receipts', 'receipts') ON CONFLICT DO NOTHING",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 const ctx = (id: string | number) => ({ params: Promise.resolve({ id: String(id) }) });
@@ -75,15 +91,12 @@ describe("transaction receipts", () => {
 });
 describe("receipt cleanup on batch undo", () => {
   it("removes receipt records in the undo transaction and deletes files after commit", async () => {
-    const { getDb } = await import("@/server/db");
-    const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
     const { createImportBatch, createLegacySyncRun, deleteImportBatch } =
       await import("@/server/db/queries/imports");
-    const { addReceipt, receiptFile } = await import("@/server/db/queries/receipts");
-    const db = getDb();
-    const ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
-    const sync = createLegacySyncRun(ws, "undo.csv");
-    const batchId = createImportBatch({
+    const { createReceipt, receiptPathFor } = await import("@penny/db");
+    const ws = 1;
+    const sync = await createLegacySyncRun(ws, "undo.csv");
+    const batchId = await createImportBatch({
       workspaceId: ws,
       accountId: null,
       syncRunId: sync,
@@ -91,142 +104,162 @@ describe("receipt cleanup on batch undo", () => {
       fileName: "undo.csv",
     });
     const txn = Number(
-      db
-        .prepare(
-          "INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,origin,import_batch_id) VALUES (?,'123','2026-11-01','2026-11-01',-100,'ILS',-100,'Shop','normal','completed','file',?,'undo-r1','expense','file',?)",
+      (
+        await pg.owner.query(
+          `INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,origin,import_batch_id)
+           VALUES ($1,'123','2026-11-01','2026-11-01',-100,'ILS',-100,'Shop','normal','completed','file',$2,'undo-r1','expense','file',$3)
+           RETURNING id::text AS id`,
+          [ws, sync, batchId],
         )
-        .run(ws, sync, batchId).lastInsertRowid,
+      ).rows[0].id,
     );
-    const receipt = addReceipt(ws, txn, {
+    const receipt = await createReceipt(pg.owner, String(ws), txn, {
       name: "receipt.pdf",
       mime: "application/pdf",
-      data: Buffer.from("%PDF-1.4"),
-    })!;
-    const file = receiptFile(ws, receipt);
-    expect(file && fs.existsSync(file)).toBe(true);
+      size: 8,
+    });
+    const file = receiptPathFor(ws, receipt!)!;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "%PDF-1.4");
+    expect(fs.existsSync(file)).toBe(true);
 
-    const undone = deleteImportBatch(ws, batchId);
+    const undone = await deleteImportBatch(ws, batchId);
     expect(undone.removed).toBe(1);
-    expect(
-      db
-        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
-        .get(txn),
-    ).toEqual({ n: 0 });
-    expect(file && fs.existsSync(file)).toBe(false);
-    expect(db.prepare("SELECT COUNT(*) AS n FROM pending_file_cleanup").get()).toEqual({ n: 0 });
+    const receipts = await pg.owner.query(
+      "SELECT COUNT(*)::text AS n FROM transaction_receipts WHERE transaction_id = $1",
+      [txn],
+    );
+    expect(Number(receipts.rows[0].n)).toBe(0);
+    expect(fs.existsSync(file)).toBe(false);
+    const queued = await pg.owner.query("SELECT COUNT(*)::text AS n FROM pending_file_cleanup");
+    expect(Number(queued.rows[0].n)).toBe(0);
   });
 });
 
 describe("receipt cleanup on legacy and sheet undo", () => {
   it("removes receipt files when a legacy file import or a sheet save is undone", async () => {
-    const { getDb } = await import("@/server/db");
-    const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
-    const { addReceipt, receiptFile } = await import("@/server/db/queries/receipts");
-    const { createLegacySyncRun } = await import("@/server/db/queries/imports");
-    const { deleteFileImport } = await import("@/server/db/queries/transactions");
-    const { createManualTransaction } = await import("@/server/db/queries/manual-transactions");
-    const { deleteSheetImport, recordSheetImport } =
-      await import("@/server/db/queries/sheet-imports");
-    const db = getDb();
-    const ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
+    const { createLegacySyncRun, deleteFileImport, deleteSheetImport } =
+      await import("@/server/db/queries/imports");
+    const { createReceipt, receiptPathFor, createSheetManualTransaction, recordSheetImport } =
+      await import("@penny/db");
+    const ws = 1;
 
-    const run = createLegacySyncRun(ws, "legacy.csv");
+    const run = await createLegacySyncRun(ws, "legacy.csv");
     const legacy = Number(
-      db
-        .prepare(
-          "INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,origin) VALUES (?,'legacy','2026-11-01','2026-11-01',-10,'ILS',-10,'Legacy','normal','completed','file',?,'legacy-r1','expense','file')",
+      (
+        await pg.owner.query(
+          `INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,origin)
+           VALUES ($1,'legacy','2026-11-01','2026-11-01',-10,'ILS',-10,'Legacy','normal','completed','file',$2,'legacy-r1','expense','file')
+           RETURNING id::text AS id`,
+          [ws, run],
         )
-        .run(ws, run).lastInsertRowid,
+      ).rows[0].id,
     );
-    const legacyReceipt = addReceipt(ws, legacy, {
+    const legacyReceipt = await createReceipt(pg.owner, String(ws), legacy, {
       name: "legacy.pdf",
       mime: "application/pdf",
-      data: Buffer.from("%PDF-1.4 legacy"),
-    })!;
-    const legacyFile = receiptFile(ws, legacyReceipt);
-    expect(deleteFileImport(ws, run)).toBe(1);
-    expect(
-      db
-        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
-        .get(legacy),
-    ).toEqual({ n: 0 });
-    expect(legacyFile && fs.existsSync(legacyFile)).toBe(false);
-
-    const manual = createManualTransaction(
-      db,
-      ws,
-      { kind: "expense", amount: 10, date: "2026-11-02", description: "Sheet row" },
-      [],
+      size: 13,
+    });
+    const legacyFile = receiptPathFor(ws, legacyReceipt!)!;
+    fs.mkdirSync(path.dirname(legacyFile), { recursive: true });
+    fs.writeFileSync(legacyFile, "%PDF-1.4 legacy");
+    expect(await deleteFileImport(ws, run)).toBe(1);
+    const legacyReceipts = await pg.owner.query(
+      "SELECT COUNT(*)::text AS n FROM transaction_receipts WHERE transaction_id = $1",
+      [legacy],
     );
-    const sheetReceipt = addReceipt(ws, manual, {
+    expect(Number(legacyReceipts.rows[0].n)).toBe(0);
+    expect(fs.existsSync(legacyFile)).toBe(false);
+
+    const manual = await createSheetManualTransaction(pg.owner, String(ws), {
+      kind: "expense",
+      amount: 10,
+      date: "2026-11-02",
+      description: "Sheet row",
+      account: "cash",
+      categoryId: null,
+      tags: [],
+      owner: null,
+      businessSharePct: 0,
+      memo: null,
+    });
+    const sheetReceipt = await createReceipt(pg.owner, String(ws), manual, {
       name: "sheet.pdf",
       mime: "application/pdf",
-      data: Buffer.from("%PDF-1.4 sheet"),
-    })!;
-    const sheetFile = receiptFile(ws, sheetReceipt);
-    const importId = recordSheetImport(ws, [manual], 0);
-    expect(deleteSheetImport(ws, importId)).toBe(1);
-    expect(
-      db
-        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
-        .get(manual),
-    ).toEqual({ n: 0 });
-    expect(sheetFile && fs.existsSync(sheetFile)).toBe(false);
+      size: 13,
+    });
+    const sheetFile = receiptPathFor(ws, sheetReceipt!)!;
+    fs.mkdirSync(path.dirname(sheetFile), { recursive: true });
+    fs.writeFileSync(sheetFile, "%PDF-1.4 sheet");
+    const importId = await recordSheetImport(pg.owner, String(ws), [manual], 0);
+    expect(await deleteSheetImport(ws, importId)).toBe(1);
+    const sheetReceipts = await pg.owner.query(
+      "SELECT COUNT(*)::text AS n FROM transaction_receipts WHERE transaction_id = $1",
+      [manual],
+    );
+    expect(Number(sheetReceipts.rows[0].n)).toBe(0);
+    expect(fs.existsSync(sheetFile)).toBe(false);
   });
 });
 
 describe("receipt cleanup on manual trash and purge", () => {
   it("removes receipt records and files when a manual row is trashed or purged", async () => {
-    const { getDb } = await import("@/server/db");
-    const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
-    const { addReceipt, receiptFile } = await import("@/server/db/queries/receipts");
     const { createManualTransaction, deleteManualTransaction } =
       await import("@/server/db/queries/manual-transactions");
-    const { softDeleteTransaction, purgeDeletedTransactions } =
-      await import("@/server/db/queries/transactions");
-    const db = getDb();
-    const ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
+    const {
+      createReceipt,
+      receiptPathFor,
+      softDeleteTransaction,
+      purgeDeletedTransactions,
+      processPendingFileCleanup,
+    } = await import("@penny/db");
+    const ws = 1;
+    const writeReceipt = async (transactionId: number, name: string, body: string) => {
+      const receipt = await createReceipt(pg.owner, String(ws), transactionId, {
+        name,
+        mime: "application/pdf",
+        size: Buffer.byteLength(body),
+      });
+      const file = receiptPathFor(ws, receipt!)!;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, body);
+      return file;
+    };
     const make = () =>
       createManualTransaction(
-        db,
         ws,
         { kind: "expense", amount: 10, date: "2026-11-01", description: "Manual receipt" },
         [],
+        pg.owner,
       );
 
-    const trashed = make();
-    const trashedReceipt = addReceipt(ws, trashed, {
-      name: "trash.pdf",
-      mime: "application/pdf",
-      data: Buffer.from("%PDF-1.4 trash"),
-    })!;
-    const trashedFile = receiptFile(ws, trashedReceipt);
-    deleteManualTransaction(db, ws, trashed);
+    const trashed = await make();
+    const trashedFile = await writeReceipt(trashed, "trash.pdf", "%PDF-1.4 trash");
+    await deleteManualTransaction(ws, trashed, pg.owner);
     expect(
-      db
-        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
-        .get(trashed),
-    ).toEqual({ n: 0 });
-    expect(trashedFile && fs.existsSync(trashedFile)).toBe(false);
+      await pg.owner.get<{ n: string }>(
+        "SELECT COUNT(*)::text AS n FROM transaction_receipts WHERE transaction_id = $1",
+        [trashed],
+      ),
+    ).toEqual({ n: "0" });
+    expect(fs.existsSync(trashedFile)).toBe(false);
 
-    const purged = make();
-    const purgedReceipt = addReceipt(ws, purged, {
-      name: "purge.pdf",
-      mime: "application/pdf",
-      data: Buffer.from("%PDF-1.4 purge"),
-    })!;
-    const purgedFile = receiptFile(ws, purgedReceipt);
-    softDeleteTransaction(ws, purged);
-    db.prepare("UPDATE transactions SET deleted_at = datetime('now', '-40 days') WHERE id = ?").run(
-      purged,
+    const purged = await make();
+    const purgedFile = await writeReceipt(purged, "purge.pdf", "%PDF-1.4 purge");
+    await softDeleteTransaction(pg.owner, String(ws), purged);
+    await pg.owner.query(
+      "UPDATE transactions SET deleted_at = now() - interval '40 days' WHERE workspace_id = $1 AND id = $2",
+      [ws, purged],
     );
-    expect(purgeDeletedTransactions(ws, 30)).toBe(1);
+    expect(await purgeDeletedTransactions(pg.owner, String(ws), 30)).toBe(1);
+    await processPendingFileCleanup(pg.owner, String(ws));
     expect(
-      db
-        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
-        .get(purged),
-    ).toEqual({ n: 0 });
-    expect(purgedFile && fs.existsSync(purgedFile)).toBe(false);
+      await pg.owner.get<{ n: string }>(
+        "SELECT COUNT(*)::text AS n FROM transaction_receipts WHERE transaction_id = $1",
+        [purged],
+      ),
+    ).toEqual({ n: "0" });
+    expect(fs.existsSync(purgedFile)).toBe(false);
   });
 });
 

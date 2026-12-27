@@ -24,12 +24,12 @@ export const GET = handle("pension", async (request: Request) => {
   if (credId != null) {
     const id = safePositiveInt(credId);
     if (id == null) return bad("invalid connection id");
-    const item = getPensionCredentials(ws, id);
+    const item = await getPensionCredentials(ws, id);
     if (!item) return NextResponse.json({ error: "not found" }, { status: 404 });
     return NextResponse.json({ connection: item });
   }
   return NextResponse.json({
-    connections: listPensionConnections(ws),
+    connections: await listPensionConnections(ws),
   });
 });
 
@@ -60,7 +60,7 @@ export const POST = handle("pension", async (request: Request) => {
   if (body.sync != null) {
     const id = safePositiveInt(body.sync);
     if (id == null) return bad("invalid connection id");
-    return NextResponse.json({ started: startPensionSync(ws, id) });
+    return NextResponse.json({ started: await startPensionSync(ws, id) });
   }
 
   const fundId = String(body.fundId ?? "");
@@ -83,13 +83,13 @@ export const POST = handle("pension", async (request: Request) => {
   const label = typeof body.label === "string" ? body.label.trim() : "";
   // Only what this fund asks for is stored.
   const given = { id: id.padStart(9, "0"), phone, username, password };
-  const { id: connectionId } = savePensionConnection(
+  const { id: connectionId } = await savePensionConnection(
     ws,
     fundId,
     Object.fromEntries(fields.map((f) => [f, given[f]])),
     { id: connectionIdParam, label },
   );
-  startPensionSync(ws, connectionId);
+  await startPensionSync(ws, connectionId);
   return NextResponse.json({ id: connectionId });
 });
 
@@ -98,6 +98,6 @@ export const DELETE = handle("pension", async (request: Request) => {
   const id = safePositiveInt(url.searchParams.get("id"));
   if (id == null) return bad("invalid connection id");
   const deleteAssets = url.searchParams.get("deleteAssets") === "1";
-  deletePensionConnection(getWorkspaceIdFromRequest(request), id, { deleteAssets });
+  await deletePensionConnection(getWorkspaceIdFromRequest(request), id, { deleteAssets });
   return NextResponse.json({ success: true });
 });

@@ -44,8 +44,8 @@ afterAll(() => {
 });
 
 describe("external account identity", () => {
-  it("keeps the same external id on one account and one link", () => {
-    const first = identity.linkExternalAccount({
+  it("keeps the same external id on one account and one link", async () => {
+    const first = await identity.linkExternalAccount({
       workspaceId,
       source: "financy",
       externalAccountId: "ext-1",
@@ -54,7 +54,7 @@ describe("external account identity", () => {
       institution: "Hapoalim",
       label: "Checking",
     });
-    const second = identity.linkExternalAccount({
+    const second = await identity.linkExternalAccount({
       workspaceId,
       source: "financy",
       externalAccountId: "ext-1",
@@ -72,15 +72,15 @@ describe("external account identity", () => {
     ).toEqual({ count: 1 });
   });
 
-  it("keeps two providers with the same masked number as two accounts", () => {
-    const financy = identity.linkExternalAccount({
+  it("keeps two providers with the same masked number as two accounts", async () => {
+    const financy = await identity.linkExternalAccount({
       workspaceId,
       source: "financy",
       externalAccountId: "ext-2",
       maskedNumber: "9999",
       currency: "ILS",
     });
-    const moneytor = identity.linkExternalAccount({
+    const moneytor = await identity.linkExternalAccount({
       workspaceId,
       source: "moneytor",
       externalAccountId: "ext-2",
@@ -93,15 +93,15 @@ describe("external account identity", () => {
     expect(moneytor.account.provider).toBe("moneytor");
   });
 
-  it("records a changed currency on the link and leaves the account alone", () => {
-    const { account, link } = identity.linkExternalAccount({
+  it("records a changed currency on the link and leaves the account alone", async () => {
+    const { account, link } = await identity.linkExternalAccount({
       workspaceId,
       source: "financy",
       externalAccountId: "ext-3",
       maskedNumber: "7777",
       currency: "ILS",
     });
-    const changed = identity.linkExternalAccount({
+    const changed = await identity.linkExternalAccount({
       workspaceId,
       source: "financy",
       externalAccountId: "ext-3",

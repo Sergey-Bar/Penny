@@ -24,7 +24,7 @@ export default async function V3PlannedPage() {
   const [payload, categories, members] = await Promise.all([
     getPlannedPayload(db, workspaceId, {
       today: israelToday(),
-      billingDay: Number(process.env.CARD_BILLING_DAY) || 10,
+      billingDay: 10,
     }),
     listCategories(db, workspaceId),
     listHouseholdMembers(db, workspaceId),

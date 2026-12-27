@@ -1,34 +1,48 @@
 import "server-only";
 
 import { randomUUID } from "crypto";
-import { ApiError } from "@/server/lib/api-error";
-import { getDb } from "@/server/db";
-import { getAllCategories } from "@/server/db/queries/categories";
-import { getAccount, upsertAccountBalance } from "@/server/db/queries/accounts";
 import {
-  createImportBatch,
-  createLegacySyncRun,
-  finalizeBatch,
-  findBatchBySha,
-  getBatchByClientToken,
-  getImportBatch,
-  insertBatchRow,
-  learnMerchantMemoryForBatch,
-  setBatchPostCommitStatus,
-  storedImportCandidates,
-} from "@/server/db/queries/imports";
-import { getAppSettings } from "@/server/db/queries/settings";
+  applyImportCategorization,
+  createImportBatch as createImportBatchInDb,
+  createLegacySyncRun as createLegacySyncRunInDb,
+  finalizeBatch as finalizeBatchInDb,
+  getImportAccount,
+  getImportAccountBalance,
+  getImportGlobalSetting,
+  getUncategorizedIdsByKind,
+  getTransactionsForCategorization,
+  getWorkspaceSetting,
+  insertBatchRow as insertBatchRowInDb,
+  insertImportTransaction,
+  listImportCategories,
+  listImportHouseholdMembers,
+  lookupMerchantCategoriesBulk,
+  reconcileImportFlows,
+  upsertImportAccountBalance,
+  withWorkspaceTransaction,
+  type SqlClient,
+} from "@penny/db";
+import { ApiError } from "@/server/lib/api-error";
 import { computeDedupHash } from "@/server/lib/dedup";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
-import { categorizeLocally } from "@/server/sync/categorize-local";
-import { reconcileFlows } from "@/server/finance/pairing";
 import { matchStored, type DedupeRow, type StoredCandidate } from "@/lib/import/dedupe";
 import { isFatal, validateNormalizedRow } from "@/lib/import/validate";
 import { ruleKindSigned } from "@/lib/import/rule-kind";
 import type { ImportOrigin, NormalizedRow, SaveImportResult } from "@/lib/import/types";
 import { categorizeImportRows, importRuleMatches } from "@/server/lib/import/categorize";
-import { getBackendMode } from "@/server/lib/backend-mode";
 import { enqueueJob } from "@/server/jobs/queue";
+import { parseBackendMode, type BackendMode } from "@/lib/backend-v2";
+import { categorizeRow } from "@/lib/import/categorize";
+import { parseCategorizationMode, planCategorization } from "@/lib/import/categorize-policy";
+import {
+  findBatchBySha,
+  getBatchByClientToken,
+  getImportBatch,
+  learnMerchantMemoryForBatch,
+  setBatchPostCommitStatus,
+  storedImportCandidates,
+} from "@/server/db/queries/imports";
+import { requireV3Database } from "@/server/v3/db";
 
 export interface SaveImportInput {
   workspaceId: number;
@@ -65,17 +79,117 @@ const REVIEW_CODES = new Set([
   "possibleDuplicate",
 ]);
 
+async function workspaceBackendMode(workspaceId: number, client: SqlClient): Promise<BackendMode> {
+  const env = parseBackendMode(process.env.PENNY_BACKEND_V2);
+  if (env) return env;
+  const workspace = parseBackendMode(
+    await getWorkspaceSetting(client, String(workspaceId), "backend_v2"),
+  );
+  if (workspace) return workspace;
+  return (
+    parseBackendMode(await getImportGlobalSetting(client, String(workspaceId), "backend_v2")) ??
+    "off"
+  );
+}
+
+export async function categorizeWorkspaceLocally(
+  workspaceId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<number> {
+  const workspace = String(workspaceId);
+  const mode = parseCategorizationMode(
+    await getWorkspaceSetting(client, workspace, "categorization_mode"),
+  );
+  let done = 0;
+  for (const kind of ["expense", "income"] as const) {
+    const ids = await getUncategorizedIdsByKind(client, workspace, kind);
+    if (ids.length === 0) continue;
+    const categories = (
+      await listImportCategories(client, workspace, { kind, leavesOnly: true })
+    ).map((category) => ({
+      id: category.id,
+      name: category.name,
+      kind: category.kind,
+      key: category.key,
+    }));
+    const txns = await getTransactionsForCategorization(client, workspace, ids, []);
+    const memory = await lookupMerchantCategoriesBulk(
+      client,
+      workspace,
+      txns.map((t) => t.description),
+    );
+    const allCategories = await listImportCategories(client, workspace);
+    const memoryCategories = [...categories];
+    const known = new Set(categories.map((category) => category.id));
+    for (const remembered of memory.values()) {
+      if (known.has(remembered.categoryId)) continue;
+      const parent = allCategories.find((category) => category.id === remembered.categoryId);
+      if (!parent || parent.kind !== kind) continue;
+      memoryCategories.push({
+        id: parent.id,
+        name: parent.name,
+        kind: parent.kind,
+        key: parent.key,
+      });
+      known.add(parent.id);
+    }
+    const updates: {
+      id: number;
+      categoryId: number;
+      origin: string;
+      confidence: number;
+      reasons: unknown;
+      needsReview: boolean;
+    }[] = [];
+    const learned: string[] = [];
+    for (const txn of txns) {
+      const remembered = memory.get(txn.description);
+      const decision = categorizeRow(
+        {
+          description: txn.description,
+          kind,
+          refund: false,
+          memory: remembered && remembered.kind === kind ? remembered : null,
+        },
+        { categories, memoryCategories },
+      );
+      const plan = planCategorization(decision, mode);
+      if (plan.categoryId == null) continue;
+      const reasons = plan.needsReview
+        ? [...decision.reasons, { code: "suggestedForReview" as const }]
+        : decision.reasons;
+      updates.push({
+        id: txn.id,
+        categoryId: plan.categoryId,
+        origin: decision.source,
+        confidence: decision.confidence,
+        reasons,
+        needsReview: plan.needsReview,
+      });
+      if (decision.source === "memory") learned.push(normalizeMerchant(txn.description));
+    }
+    if (updates.length === 0) continue;
+    await applyImportCategorization(client, workspace, updates, learned);
+    done += updates.length;
+  }
+  return done;
+}
+
 /**
  * Writes one batch: a legacy sync_run for compatibility, the batch and its rows, the
  * transactions, tags/owner/business share, the balance, and the merchant memory learned from
  * the decisions. Every row ends as added, duplicate, skipped or error with a reason.
  */
-export function saveImport(input: SaveImportInput): SaveImportResult {
-  const account = getAccount(input.workspaceId, input.accountId);
+export async function saveImport(
+  input: SaveImportInput,
+  client: SqlClient = requireV3Database(),
+): Promise<SaveImportResult> {
+  const workspace = String(input.workspaceId);
+  const account = await getImportAccount(client, workspace, input.accountId);
   if (!account) throw new ApiError("account is required", 400, "accountMissing");
 
   if (input.resumeBatchId != null) {
-    const existing = getImportBatch(input.workspaceId, input.resumeBatchId);
+    const existing = await getImportBatch(input.workspaceId, input.resumeBatchId, client);
     if (!existing) throw new ApiError("Import batch not found", 404, "batchNotFound");
     if (existing.status === "undone")
       throw new ApiError("This import was undone", 409, "importUndone");
@@ -85,46 +199,69 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
         400,
         "batchAccountMismatch",
       );
-    return finishExistingBatch(existing, input.workspaceId);
+    return finishExistingBatch(existing, input.workspaceId, client);
   }
 
   // A token replay must return the batch it already committed before the file-hash gate sees
   // the same file again and answers 409.
   if (input.clientToken) {
-    const existing = getBatchByClientToken(input.workspaceId, input.clientToken);
+    const existing = await getBatchByClientToken(input.workspaceId, input.clientToken, client);
     if (existing) {
       if (existing.status === "undone")
         throw new ApiError("This import was undone", 409, "importUndone");
-      return finishExistingBatch(existing, input.workspaceId);
+      return finishExistingBatch(existing, input.workspaceId, client);
     }
   }
 
   if (input.fileSha256 && input.force !== true && input.allowAlreadyImported !== true) {
-    const existing = findBatchBySha(input.workspaceId, input.fileSha256, input.accountId);
+    const existing = await findBatchBySha(
+      input.workspaceId,
+      input.fileSha256,
+      input.accountId,
+      client,
+    );
     if (existing) {
       // The batch already committed its rows; only its post-commit pass is unfinished. A
       // tokenless retry resumes that pass instead of being told the file was already imported.
       if (existing.postCommitStatus !== "completed")
-        return finishExistingBatch(existing, input.workspaceId);
+        return finishExistingBatch(existing, input.workspaceId, client);
       throw new ApiError("This file was already imported", 409, "alreadyImported", {
         batchId: existing.id,
       });
     }
   }
 
-  const members = getAppSettings(input.workspaceId).household.members.map((m) => m.id);
+  const members = (await listImportHouseholdMembers(client, workspace)).map((m) => m.id);
   const rows = [...input.rows];
-  const ruleMatches = importRuleMatches(
+  const ruleMatches = await importRuleMatches(
     input.workspaceId,
     rows.map((row) => ({
       description: row.description,
       signedAmount: row.signedAmount,
       accountId: input.accountId,
     })),
+    client,
   );
   rows.forEach((row, index) => {
     const rule = ruleMatches.get(index);
-    if (!rule?.kind) return;
+    if (!rule) return;
+    const actions = rule.actions;
+    if (actions) {
+      if (actions.addTags?.length || actions.removeTags?.length) {
+        const removed = new Set((actions.removeTags ?? []).map((tag) => tag.trim()));
+        const tags = row.tags.filter((tag) => !removed.has(tag.trim()));
+        for (const tag of actions.addTags ?? []) {
+          const clean = tag.trim();
+          if (clean && !tags.includes(clean)) tags.push(clean);
+        }
+        row.tags = tags.slice(0, 20);
+      }
+      if (actions.owner !== undefined) row.owner = actions.owner;
+      if (actions.businessPct !== undefined) row.businessSharePct = actions.businessPct;
+      if (actions.note !== undefined) row.memo = actions.note ?? "";
+      if (actions.payeeName !== undefined) row.description = actions.payeeName ?? "";
+    }
+    if (!rule.kind) return;
     if (row.kindSource === "user") return;
     row.kind = rule.kind;
     row.kindSource = "rule";
@@ -132,15 +269,21 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
   });
 
   const categoryKinds = new Map(
-    (getAllCategories(input.workspaceId) as { id: number; kind: "expense" | "income" }[]).map(
-      (c) => [c.id, c.kind],
+    (await listImportCategories(client, workspace)).map(
+      (category) => [category.id, category.kind] as const,
     ),
   );
+  const accountIds = new Set(rows.map((row) => row.accountId));
+  accountIds.add(input.accountId);
+  const existingAccounts = new Set<number>();
+  for (const id of accountIds) {
+    if (await getImportAccount(client, workspace, id)) existingAccounts.add(id);
+  }
   const validation = rows.map((row) =>
     validateNormalizedRow(row, {
       memberIds: members,
       categoryKind: (id) => categoryKinds.get(id) ?? null,
-      accountExists: (id) => getAccount(input.workspaceId, id) != null,
+      accountExists: (id) => existingAccounts.has(id),
     }),
   );
 
@@ -155,16 +298,17 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
   }));
   const dates = rows.map((r) => r.date).sort((a, b) => a.localeCompare(b));
   const stored: StoredCandidate[] = dates.length
-    ? (storedImportCandidates(
+    ? ((await storedImportCandidates(
         input.workspaceId,
         account.id,
         account.number,
         dates[0],
         dates[dates.length - 1],
-      ) as StoredCandidate[])
+        client,
+      )) as StoredCandidate[])
     : [];
   const matches = matchStored(dedupeRows, stored);
-  const decisions = categorizeImportRows(
+  const decisions = await categorizeImportRows(
     input.workspaceId,
     rows.map((row, index) => ({
       rowIndex: index,
@@ -176,6 +320,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       categoryId: row.categoryId,
     })),
     { ruleMatches },
+    client,
   );
 
   const groupId = input.groupId ?? `g_${randomUUID()}`;
@@ -187,7 +332,6 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       ? "cash"
       : "file";
   const origin = provider === "cash" ? "manual" : "file";
-  const db = getDb();
   const hashCounts = new Map<string, number>();
   // A stored row already holds a sequence for its hash; new rows must start past every one of
   // them. A row returned early as a duplicate still occupies its content occurrence, so the next
@@ -201,43 +345,15 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
   const outcomes: SaveImportResult["rows"] = [];
   const counts = { added: 0, duplicates: 0, skipped: 0, errors: 0, adopted: 0 };
 
-  const insert = db.prepare(
-    `INSERT INTO transactions (
-       workspace_id, account_number, account_id, date, processed_date, original_amount, original_currency,
-       charged_amount, charged_currency, description, memo, type, status, identifier, installment_number,
-       installment_total, category_id, category_source, provider, sync_run_id, dedup_hash, dedup_hash_legacy,
-       dedup_sequence, kind, needs_review, business_share_pct, owner, origin, import_batch_id, import_row_index,
-       kind_source, memo_source, category_origin, merchant_key
-     ) VALUES (
-       @workspaceId, @accountNumber, @accountId, @date, @processedDate, @originalAmount, @originalCurrency,
-       @chargedAmount, @chargedCurrency, @description, @memo, @type, 'completed', @identifier, @installmentNumber,
-       @installmentTotal, @categoryId, @categorySource, @provider, @syncRunId, @dedupHash, @dedupHashLegacy,
-       @dedupSequence, @kind, @needsReview, @businessSharePct, @owner, @origin, @importBatchId, @importRowIndex,
-       @kindSource, @memoSource, @categoryOrigin, @merchantKey
-     )
-     ON CONFLICT(workspace_id, dedup_hash, dedup_sequence) DO NOTHING`,
-  );
-  const insertTag = db.prepare(
-    "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
-  );
-
-  db.transaction(() => {
+  await withWorkspaceTransaction(client, { workspaceId: workspace }, async (tx) => {
     // The replay markers are part of the same transaction as the rows and counts: a failed
     // attempt rolls them back, so a retry is not answered from an empty batch.
-    syncRunId = createLegacySyncRun(input.workspaceId, input.fileName ?? null);
+    syncRunId = await createLegacySyncRunInDb(tx, workspace, input.fileName ?? null);
     // Keep what undo needs to put the account balance back the way it was before this file.
     const previousBalance = input.balance
-      ? (db
-          .prepare(
-            `SELECT balance, as_of AS asOf, source FROM account_balances
-             WHERE workspace_id = ? AND account_id = ?
-             ORDER BY COALESCE(as_of, updated_at) DESC LIMIT 1`,
-          )
-          .get(input.workspaceId, account.id) as
-          { balance: number; asOf: string | null; source: string } | undefined)
-      : undefined;
-    batchId = createImportBatch({
-      workspaceId: input.workspaceId,
+      ? await getImportAccountBalance(tx, workspace, account.id)
+      : null;
+    batchId = await createImportBatchInDb(tx, workspace, {
       accountId: account.id,
       syncRunId,
       origin: input.origin,
@@ -264,7 +380,9 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
         : null,
       balanceValue: previousBalance?.balance ?? null,
     });
-    rows.forEach((row, index) => {
+
+    for (let index = 0; index < rows.length; index++) {
+      const row = rows[index];
       const reasons = validation[index];
       if (isFatal(reasons)) {
         counts.errors++;
@@ -274,7 +392,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
           code: reasons.find((r) => isFatal([r]))?.code ?? "error",
           detail: reasons.map((r) => r.code).join(","),
         });
-        insertBatchRow({
+        await insertBatchRowInDb(tx, workspace, {
           batchId,
           transactionId: null,
           rowIndex: row.rowIndex,
@@ -282,25 +400,25 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
           reasonCode: reasons.find((r) => isFatal([r]))?.code ?? null,
           reasonDetail: reasons.map((r) => r.code).join(","),
         });
-        return;
+        continue;
       }
       const match = matches[index];
       if (match.status === "possibleDuplicate" && input.includePossible !== true) {
         counts.skipped++;
         outcomes.push({ rowIndex: row.rowIndex, status: "skipped", code: "possibleDuplicate" });
-        insertBatchRow({
+        await insertBatchRowInDb(tx, workspace, {
           batchId,
           transactionId: null,
           rowIndex: row.rowIndex,
           status: "skipped",
           reasonCode: "possibleDuplicate",
         });
-        return;
+        continue;
       }
       if (match.status === "duplicate") {
         counts.duplicates++;
         outcomes.push({ rowIndex: row.rowIndex, status: "duplicate", code: "duplicate" });
-        insertBatchRow({
+        await insertBatchRowInDb(tx, workspace, {
           batchId,
           transactionId: null,
           rowIndex: row.rowIndex,
@@ -308,7 +426,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
           reasonCode: "duplicate",
           reasonDetail: match.matchedId ? `matched ${match.matchedId}` : null,
         });
-        return;
+        continue;
       }
 
       const decision = decisions.get(index);
@@ -351,8 +469,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       const sequence = hashCounts.get(hash) ?? 0;
       hashCounts.set(hash, sequence + 1);
       const memoSource = row.memo ? "user" : origin === "file" ? "file" : "user";
-      const inserted = insert.run({
-        workspaceId: input.workspaceId,
+      const transactionId = await insertImportTransaction(tx, workspace, {
         accountNumber: account.number,
         accountId: account.id,
         date: row.date,
@@ -375,7 +492,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
         dedupHashLegacy: legacyHash,
         dedupSequence: sequence,
         kind: row.kind,
-        needsReview: review ? 1 : 0,
+        needsReview: review,
         businessSharePct: row.businessSharePct,
         owner: row.owner,
         origin,
@@ -385,33 +502,33 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
         memoSource,
         categoryOrigin: categoryId == null ? "none" : (decision?.source ?? "none"),
         merchantKey: normalizeMerchant(row.description),
+        tags: row.tags,
+        isExcluded: ruleMatches.get(index)?.actions?.excludeFromReports === true,
       });
-      if (inserted.changes === 0) {
+      if (transactionId == null) {
         counts.duplicates++;
         outcomes.push({ rowIndex: row.rowIndex, status: "duplicate", code: "duplicate" });
-        insertBatchRow({
+        await insertBatchRowInDb(tx, workspace, {
           batchId,
           transactionId: null,
           rowIndex: row.rowIndex,
           status: "duplicate",
           reasonCode: "duplicate",
         });
-        return;
+        continue;
       }
-      const transactionId = Number(inserted.lastInsertRowid);
-      for (const tag of row.tags) insertTag.run(input.workspaceId, transactionId, tag);
       counts.added++;
       outcomes.push({ rowIndex: row.rowIndex, status: "added", transactionId });
-      insertBatchRow({
+      await insertBatchRowInDb(tx, workspace, {
         batchId,
         transactionId,
         rowIndex: row.rowIndex,
         status: "added",
         reasonCode: match.status === "possibleDuplicate" ? "possibleDuplicate" : null,
       });
-    });
+    }
 
-    finalizeBatch(input.workspaceId, batchId, {
+    await finalizeBatchInDb(tx, workspace, batchId, {
       added: counts.added,
       duplicates: counts.duplicates,
       skipped: counts.skipped,
@@ -419,8 +536,7 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
     });
 
     if (input.balance) {
-      upsertAccountBalance({
-        workspaceId: input.workspaceId,
+      await upsertImportAccountBalance(tx, workspace, {
         accountId: account.id,
         provider: account.provider,
         accountNumber: account.number,
@@ -429,11 +545,11 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
         asOf: input.balance.asOf,
       });
     }
-  })();
+  });
 
-  finishPostCommit(input.workspaceId, batchId, counts.added + counts.adopted, true);
+  await finishPostCommit(input.workspaceId, batchId, counts.added + counts.adopted, true, client);
 
-  const batch = getImportBatch(input.workspaceId, batchId);
+  const batch = await getImportBatch(input.workspaceId, batchId, client);
   return resultFromBatch(batchId, groupId, batch, outcomes, counts);
 }
 
@@ -441,18 +557,22 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
  * Categorization, merchant memory and flow reconciliation after the rows commit. The status is
  * persisted so a token replay reruns an interrupted pass instead of reporting success early.
  */
-function finishPostCommit(
+async function finishPostCommit(
   workspaceId: number,
   batchId: number,
   added: number,
   firstRun: boolean,
-): void {
-  setBatchPostCommitStatus(workspaceId, batchId, "running");
+  client: SqlClient,
+): Promise<void> {
+  await setBatchPostCommitStatus(workspaceId, batchId, "running", null, client);
   try {
-    const learned = learnMerchantMemoryForBatch(workspaceId, batchId, {
-      incrementHits: firstRun,
-    });
-    const mode = getBackendMode(workspaceId);
+    const learned = await learnMerchantMemoryForBatch(
+      workspaceId,
+      batchId,
+      { incrementHits: firstRun },
+      client,
+    );
+    const mode = await workspaceBackendMode(workspaceId, client);
     if (mode === "on" && added > 0) {
       enqueueJob({
         workspaceId,
@@ -461,8 +581,8 @@ function finishPostCommit(
         idempotencyKey: `import.finalize:${batchId}`,
       });
     } else {
-      if (learned > 0) categorizeLocally(workspaceId);
-      reconcileFlows(workspaceId);
+      if (learned > 0) await categorizeWorkspaceLocally(workspaceId, client);
+      await reconcileImportFlows(client, String(workspaceId));
       if (mode === "shadow" && added > 0) {
         enqueueJob({
           workspaceId,
@@ -473,14 +593,15 @@ function finishPostCommit(
         });
       }
     }
-    setBatchPostCommitStatus(workspaceId, batchId, "completed");
+    await setBatchPostCommitStatus(workspaceId, batchId, "completed", null, client);
   } catch (error) {
-    setBatchPostCommitStatus(
+    await setBatchPostCommitStatus(
       workspaceId,
       batchId,
       "failed",
       error instanceof Error ? error.message.slice(0, 500) : "post-commit failed",
-    );
+      client,
+    ).catch(() => {});
     throw new ApiError(
       "The import was saved, but post-processing is incomplete; retry the same import",
       503,
@@ -490,14 +611,15 @@ function finishPostCommit(
   }
 }
 
-function finishExistingBatch(
-  existing: NonNullable<ReturnType<typeof getBatchByClientToken>>,
+async function finishExistingBatch(
+  existing: NonNullable<Awaited<ReturnType<typeof getBatchByClientToken>>>,
   workspaceId: number,
-): SaveImportResult {
+  client: SqlClient,
+): Promise<SaveImportResult> {
   if (existing.postCommitStatus !== "completed") {
-    finishPostCommit(workspaceId, existing.id, existing.added, false);
+    await finishPostCommit(workspaceId, existing.id, existing.added, false, client);
   }
-  const batch = getImportBatch(workspaceId, existing.id) ?? existing;
+  const batch = (await getImportBatch(workspaceId, existing.id, client)) ?? existing;
   return resultFromBatch(existing.id, existing.groupId, batch);
 }
 

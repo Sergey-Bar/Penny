@@ -24,7 +24,7 @@ export const GET = handle("pip/status", async (request: Request) => {
           : provider === "openai"
             ? AI_MODELS.openai
             : provider,
-    consent: listConsent(workspaceId),
+    consent: await listConsent(workspaceId),
     scopes: ["minimized_facts", "tool_results", "conversation_summary"],
   });
 });

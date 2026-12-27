@@ -11,7 +11,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const GET = handle("alerts", async (request: Request) =>
-  NextResponse.json({ alerts: listPriceAlerts(getWorkspaceIdFromRequest(request)) }),
+  NextResponse.json({
+    alerts: await listPriceAlerts(getWorkspaceIdFromRequest(request)),
+  }),
 );
 
 export const POST = handle("alerts", async (request: Request) => {
@@ -28,7 +30,7 @@ export const POST = handle("alerts", async (request: Request) => {
   const price = finiteNumber(body.price);
   if (!direction || price == null || price <= 0)
     return NextResponse.json({ error: "invalid alert" }, { status: 400 });
-  const alert = createPriceAlert(workspaceId, body.symbol, direction, price);
+  const alert = await createPriceAlert(workspaceId, body.symbol, direction, price);
   return alert
     ? NextResponse.json({ alert }, { status: 201 })
     : NextResponse.json({ error: "invalid alert" }, { status: 400 });
@@ -39,7 +41,6 @@ export const DELETE = handle("alerts", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   const id = safePositiveInt(body?.id);
   if (id == null) return NextResponse.json({ error: "id is required" }, { status: 400 });
-  return deletePriceAlert(workspaceId, id)
-    ? NextResponse.json({ deleted: true })
+  return (await deletePriceAlert(workspaceId, id))    ? NextResponse.json({ deleted: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

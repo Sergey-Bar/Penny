@@ -63,9 +63,11 @@ export function getTransactions(params: {
     }
     searchParams.set(key, String(value));
   });
-  return fetchJSON<{ transactions: TransactionWithCategory[]; total: number }>(
-    `/api/transactions?${searchParams}`,
-  );
+  return fetchJSON<{
+    transactions: TransactionWithCategory[];
+    total: number;
+    dayTotals?: Record<string, number>;
+  }>(`/api/transactions?${searchParams}`);
 }
 
 export function setTransactionKind(id: number, kind: TransactionKind) {

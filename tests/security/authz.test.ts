@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { NextRequest } from "next/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ROUTE_POLICIES, type HttpMethod, type RouteRole } from "../fixtures/route-policy";
 
 // L6 security: the generated authorization matrix. Every route and method in the manifest is
@@ -19,39 +19,59 @@ type Cookies = { anon: null; viewer: string; editor: string; admin: string; fore
 
 let cookies: Cookies;
 let foreignWorkspace = 1;
+let testDb: import("../v3/helpers/postgres").TestDatabase;
 
 beforeAll(async () => {
-  const { getDb } = await import("@/server/db");
+  const { createTestDatabase } = await import("../v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_security_authz");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  await testDb.owner.query(
+    "SELECT setval(pg_get_serial_sequence('workspaces', 'id'), (SELECT MAX(id) FROM workspaces))",
+  );
   const { createUser, newSession, USER_COOKIE } = await import("@/server/lib/user-access");
-  const db = getDb();
 
-  const adminId = createUser("Owner", "matrix-owner", "a-long-owner-password", true);
-  const viewerId = createUser("Viewer", "matrix-viewer", "a-long-viewer-password");
-  const editorId = createUser("Editor", "matrix-editor", "a-long-editor-password");
-  const foreignId = createUser("Foreign", "matrix-foreign", "a-long-foreign-password");
+  const adminId = await createUser("Owner", "matrix-owner", "a-long-owner-password", true);
+  const viewerId = await createUser("Viewer", "matrix-viewer", "a-long-viewer-password");
+  const editorId = await createUser("Editor", "matrix-editor", "a-long-editor-password");
+  const foreignId = await createUser("Foreign", "matrix-foreign", "a-long-foreign-password");
 
-  db.prepare(
-    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES (?,1,'viewer')",
-  ).run(viewerId);
-  db.prepare(
-    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES (?,1,'editor')",
-  ).run(editorId);
+  await testDb.owner.query(
+    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES ($1, 1, 'viewer')",
+    [viewerId],
+  );
+  await testDb.owner.query(
+    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES ($1, 1, 'editor')",
+    [editorId],
+  );
 
   foreignWorkspace = Number(
-    db.prepare("INSERT INTO workspaces (name, slug) VALUES ('Foreign', 'matrix-foreign')").run()
-      .lastInsertRowid,
+    (await testDb.owner.get<{ id: string }>(
+      "INSERT INTO workspaces (name, slug) VALUES ('Foreign', 'matrix-foreign') RETURNING id::text AS id",
+    ))!.id,
   );
-  db.prepare(
-    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES (?,?,'editor')",
-  ).run(foreignId, foreignWorkspace);
+  await testDb.owner.query(
+    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES ($1, $2, 'editor')",
+    [foreignId, foreignWorkspace],
+  );
 
   cookies = {
     anon: null,
-    viewer: `${USER_COOKIE}=${newSession(viewerId)}`,
-    editor: `${USER_COOKIE}=${newSession(editorId)}`,
-    admin: `${USER_COOKIE}=${newSession(adminId)}`,
-    foreign: `${USER_COOKIE}=${newSession(foreignId)}`,
+    viewer: `${USER_COOKIE}=${await newSession(viewerId)}`,
+    editor: `${USER_COOKIE}=${await newSession(editorId)}`,
+    admin: `${USER_COOKIE}=${await newSession(adminId)}`,
+    foreign: `${USER_COOKIE}=${await newSession(foreignId)}`,
   };
+});
+
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("../v3/helpers/postgres");
+  await stopSharedPostgres();
 });
 
 async function call(

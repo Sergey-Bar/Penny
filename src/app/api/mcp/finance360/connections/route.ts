@@ -1,0 +1,14 @@
+import "server-only";
+
+import { handle } from "@/server/lib/api-error";
+import { NextResponse } from "next/server";
+import { requireV3Database } from "@/server/v3/db";
+import { mcpConnections, mcpFinanceWorkspaceId } from "@/server/v3/finance360/mcp";
+
+export const dynamic = "force-dynamic";
+
+export const GET = handle("mcp/finance360/connections", async (request: Request) => {
+  const client = requireV3Database();
+  const workspaceId = mcpFinanceWorkspaceId(request);
+  return NextResponse.json(await mcpConnections(client, workspaceId));
+});

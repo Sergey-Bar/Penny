@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-13",
-  "source": "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
-  "migrations": 131,
+  "source": "reviews frozen schema manifest; src/app routes; src/lib/navigation.ts",
+  "migrations": 140,
   "migrationNames": [
     "001_initial.sql",
     "002_recommended_model.sql",
@@ -133,7 +133,16 @@
     "130_credential_consent.sql",
     "131_credential_owner.sql",
     "132_member_budgets.sql",
-    "133_pip_locales.sql"
+    "133_pip_locales.sql",
+    "133_rules_v2.sql",
+    "134_card_cycles.sql",
+    "135_sms_proposals.sql",
+    "136_transfer_destinations.sql",
+    "137_api_tokens.sql",
+    "138_webhooks.sql",
+    "139_watch_only_wallets.sql",
+    "140_transactions_external_flow.sql",
+    "141_flow_external_trigger.sql"
   ],
   "schema": {
     "tables": [
@@ -270,7 +279,9 @@
           "created_at",
           "updated_at",
           "ownership_share_pct",
-          "origin"
+          "origin",
+          "card_charge_day",
+          "card_posting_days"
         ],
         "foreignKeys": [
           {
@@ -283,6 +294,31 @@
           "idx_accounts_number",
           "idx_accounts_workspace",
           "sqlite_autoindex_accounts_1"
+        ]
+      },
+      {
+        "name": "api_tokens",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "token_hash",
+          "token_prefix",
+          "scopes_json",
+          "created_at",
+          "last_used_at",
+          "revoked_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_api_tokens_ws",
+          "sqlite_autoindex_api_tokens_1"
         ]
       },
       {
@@ -2531,6 +2567,12 @@
           "value",
           "category_id",
           "kind",
+          "conditions_json",
+          "actions_json",
+          "match_mode",
+          "stop_on_match",
+          "priority",
+          "enabled",
           "created_at"
         ],
         "foreignKeys": [
@@ -2651,6 +2693,27 @@
         ],
         "indexes": [
           "idx_sheet_imports_workspace"
+        ]
+      },
+      {
+        "name": "sms_proposals",
+        "columns": [
+          "id",
+          "key",
+          "workspace_id",
+          "payload_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_sms_proposals_created",
+          "sqlite_autoindex_sms_proposals_1"
         ]
       },
       {
@@ -3006,7 +3069,8 @@
           "external_id",
           "payee_id",
           "deleted_at",
-          "description_source"
+          "description_source",
+          "destination_id"
         ],
         "foreignKeys": [
           {
@@ -3053,6 +3117,7 @@
           "idx_transactions_dedup_hash",
           "idx_transactions_dedup_legacy",
           "idx_transactions_deleted",
+          "idx_transactions_destination",
           "idx_transactions_external_id",
           "idx_transactions_flow_type",
           "idx_transactions_home_rows",
@@ -3072,6 +3137,35 @@
           "idx_transactions_ws_flow_date",
           "idx_transactions_ws_merchant",
           "sqlite_autoindex_transactions_1"
+        ]
+      },
+      {
+        "name": "transfer_destinations",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "kind",
+          "tracked",
+          "asset_id",
+          "archived",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "asset_id",
+            "table": "assets",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_transfer_destinations_ws"
         ]
       },
       {
@@ -3147,6 +3241,85 @@
         "indexes": [
           "idx_vault_documents_expiry",
           "idx_vault_documents_workspace"
+        ]
+      },
+      {
+        "name": "watch_only_wallets",
+        "columns": [
+          "id",
+          "workspace_id",
+          "label",
+          "network",
+          "address",
+          "balance",
+          "price_usd",
+          "value_usd",
+          "cached_at",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_watch_only_wallets_ws",
+          "sqlite_autoindex_watch_only_wallets_1"
+        ]
+      },
+      {
+        "name": "webhook_deliveries",
+        "columns": [
+          "id",
+          "workspace_id",
+          "endpoint_id",
+          "event",
+          "payload_json",
+          "status",
+          "attempts",
+          "next_attempt_at",
+          "last_error",
+          "created_at",
+          "delivered_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "endpoint_id",
+            "table": "webhook_endpoints",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_webhook_deliveries_due"
+        ]
+      },
+      {
+        "name": "webhook_endpoints",
+        "columns": [
+          "id",
+          "workspace_id",
+          "url",
+          "secret",
+          "events_json",
+          "active",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_webhook_endpoints_ws"
         ]
       },
       {
@@ -3257,6 +3430,7 @@
       "idx_accounts_number",
       "idx_accounts_workspace",
       "idx_allocations_transaction_amount",
+      "idx_api_tokens_ws",
       "idx_assets_workspace",
       "idx_audit_workspace_created",
       "idx_bank_credentials_owner",
@@ -3349,6 +3523,7 @@
       "idx_rules_workspace",
       "idx_settle_entries_workspace",
       "idx_sheet_imports_workspace",
+      "idx_sms_proposals_created",
       "idx_sync_runs_credential",
       "idx_sync_runs_workspace",
       "idx_tax_dividends_workspace",
@@ -3364,6 +3539,7 @@
       "idx_transactions_dedup_hash",
       "idx_transactions_dedup_legacy",
       "idx_transactions_deleted",
+      "idx_transactions_destination",
       "idx_transactions_external_id",
       "idx_transactions_flow_type",
       "idx_transactions_home_rows",
@@ -3382,23 +3558,27 @@
       "idx_transactions_ws_date_excluded",
       "idx_transactions_ws_flow_date",
       "idx_transactions_ws_merchant",
+      "idx_transfer_destinations_ws",
       "idx_two_factor_challenges_expires",
       "idx_user_sessions_user",
       "idx_vault_documents_expiry",
       "idx_vault_documents_workspace",
+      "idx_watch_only_wallets_ws",
+      "idx_webhook_deliveries_due",
+      "idx_webhook_endpoints_ws",
       "idx_workspaces_is_demo",
       "onboarding_events_workspace_time",
       "profiles_workspace"
     ]
   },
   "api": {
-    "routeCount": 355,
+    "routeCount": 403,
     "methods": {
-      "GET": 248,
-      "POST": 178,
-      "DELETE": 73,
-      "PATCH": 37,
-      "PUT": 29
+      "GET": 287,
+      "POST": 197,
+      "DELETE": 85,
+      "PATCH": 45,
+      "PUT": 36
     },
     "routes": [
       {
@@ -3710,6 +3890,22 @@
         "file": "src/app/api/credit-scores/[id]/route.ts",
         "methods": [
           "DELETE"
+        ]
+      },
+      {
+        "route": "/api/crypto/watch-only",
+        "file": "src/app/api/crypto/watch-only/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/crypto/watch-only/sync",
+        "file": "src/app/api/crypto/watch-only/sync/route.ts",
+        "methods": [
+          "POST"
         ]
       },
       {
@@ -4279,6 +4475,41 @@
         ]
       },
       {
+        "route": "/api/mcp/finance360/connections",
+        "file": "src/app/api/mcp/finance360/connections/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/mcp/finance360/pension-fit",
+        "file": "src/app/api/mcp/finance360/pension-fit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/mcp/finance360/protection",
+        "file": "src/app/api/mcp/finance360/protection/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/mcp/finance360/rights",
+        "file": "src/app/api/mcp/finance360/rights/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/mcp/finance360/summary",
+        "file": "src/app/api/mcp/finance360/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/notifications",
         "file": "src/app/api/notifications/route.ts",
         "methods": [
@@ -4357,6 +4588,13 @@
         "methods": [
           "GET",
           "POST"
+        ]
+      },
+      {
+        "route": "/api/performance",
+        "file": "src/app/api/performance/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
@@ -4540,6 +4778,14 @@
         ]
       },
       {
+        "route": "/api/property-comparables",
+        "file": "src/app/api/property-comparables/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
         "route": "/api/quick-add",
         "file": "src/app/api/quick-add/route.ts",
         "methods": [
@@ -4603,6 +4849,29 @@
         ]
       },
       {
+        "route": "/api/reports/pack",
+        "file": "src/app/api/reports/pack/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/reports/pack/views",
+        "file": "src/app/api/reports/pack/views/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/reports/performance",
+        "file": "src/app/api/reports/performance/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/resilience",
         "file": "src/app/api/resilience/route.ts",
         "methods": [
@@ -4621,7 +4890,8 @@
         "route": "/api/rules/[id]",
         "file": "src/app/api/rules/[id]/route.ts",
         "methods": [
-          "DELETE"
+          "DELETE",
+          "PATCH"
         ]
       },
       {
@@ -4798,6 +5068,15 @@
         ]
       },
       {
+        "route": "/api/tax/withholding",
+        "file": "src/app/api/tax/withholding/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
+        ]
+      },
+      {
         "route": "/api/telegram",
         "file": "src/app/api/telegram/route.ts",
         "methods": [
@@ -4812,6 +5091,15 @@
         "file": "src/app/api/today/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/tokens",
+        "file": "src/app/api/tokens/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
         ]
       },
       {
@@ -4834,6 +5122,14 @@
         "methods": [
           "PATCH",
           "PUT"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]/destination",
+        "file": "src/app/api/transactions/[id]/destination/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {
@@ -4958,6 +5254,29 @@
         ]
       },
       {
+        "route": "/api/transfer-destinations",
+        "file": "src/app/api/transfer-destinations/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transfer-destinations/[id]",
+        "file": "src/app/api/transfer-destinations/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/transfer-destinations/undo",
+        "file": "src/app/api/transfer-destinations/undo/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/trash",
         "file": "src/app/api/trash/route.ts",
         "methods": [
@@ -4986,6 +5305,34 @@
         "file": "src/app/api/usage/ping/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v1/networth",
+        "file": "src/app/api/v1/networth/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v1/pension",
+        "file": "src/app/api/v1/pension/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v1/reports/pack",
+        "file": "src/app/api/v1/reports/pack/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v1/transactions",
+        "file": "src/app/api/v1/transactions/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
@@ -5248,6 +5595,202 @@
         "file": "src/app/api/v3/excluded-merchants/[id]/route.ts",
         "methods": [
           "DELETE"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/applications",
+        "file": "src/app/api/v3/finance360/applications/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/applications/[id]",
+        "file": "src/app/api/v3/finance360/applications/[id]/route.ts",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/claims",
+        "file": "src/app/api/v3/finance360/claims/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/connections",
+        "file": "src/app/api/v3/finance360/connections/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/connections/[id]",
+        "file": "src/app/api/v3/finance360/connections/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/connections/[id]/preview",
+        "file": "src/app/api/v3/finance360/connections/[id]/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/connections/[id]/sync",
+        "file": "src/app/api/v3/finance360/connections/[id]/sync/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/engine-preferences",
+        "file": "src/app/api/v3/finance360/engine-preferences/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/exports",
+        "file": "src/app/api/v3/finance360/exports/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/facts",
+        "file": "src/app/api/v3/finance360/facts/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/insurance",
+        "file": "src/app/api/v3/finance360/insurance/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/insurance/[policyId]/terms",
+        "file": "src/app/api/v3/finance360/insurance/[policyId]/terms/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/members",
+        "file": "src/app/api/v3/finance360/members/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/members/[id]",
+        "file": "src/app/api/v3/finance360/members/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/pension/compare",
+        "file": "src/app/api/v3/finance360/pension/compare/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/pension/fee-impact",
+        "file": "src/app/api/v3/finance360/pension/fee-impact/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/pension/fit",
+        "file": "src/app/api/v3/finance360/pension/fit/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/recommendations",
+        "file": "src/app/api/v3/finance360/recommendations/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/recommendations/[id]",
+        "file": "src/app/api/v3/finance360/recommendations/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/review",
+        "file": "src/app/api/v3/finance360/review/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/rights",
+        "file": "src/app/api/v3/finance360/rights/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/rights/[id]",
+        "file": "src/app/api/v3/finance360/rights/[id]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/source-bindings",
+        "file": "src/app/api/v3/finance360/source-bindings/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/sync-conflicts",
+        "file": "src/app/api/v3/finance360/sync-conflicts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/finance360/visibility",
+        "file": "src/app/api/v3/finance360/visibility/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
         ]
       },
       {
@@ -5715,7 +6258,8 @@
         "route": "/api/v3/rules/[id]",
         "file": "src/app/api/v3/rules/[id]/route.ts",
         "methods": [
-          "DELETE"
+          "DELETE",
+          "PATCH"
         ]
       },
       {
@@ -6066,6 +6610,15 @@
         ]
       },
       {
+        "route": "/api/webhooks",
+        "file": "src/app/api/webhooks/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
         "route": "/api/wellbeing",
         "file": "src/app/api/wellbeing/route.ts",
         "methods": [
@@ -6099,7 +6652,7 @@
     ]
   },
   "pages": {
-    "pageCount": 141,
+    "pageCount": 144,
     "redirectCount": 17,
     "pages": [
       {
@@ -6350,6 +6903,14 @@
       {
         "route": "/car",
         "file": "src/app/car/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/connections",
+        "file": "src/app/connections/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -6612,6 +7173,14 @@
         "dynamic": false
       },
       {
+        "route": "/pension/compare",
+        "file": "src/app/pension/compare/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/pivot",
         "file": "src/app/pivot/page.tsx",
         "redirect": "/reports?tab=pivot",
@@ -6698,6 +7267,14 @@
       {
         "route": "/reports/net-worth-drivers",
         "file": "src/app/reports/net-worth-drivers/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/pack",
+        "file": "src/app/reports/pack/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -7280,7 +7857,7 @@
     ]
   },
   "navigation": {
-    "hrefCount": 51,
+    "hrefCount": 52,
     "hrefs": [
       "/",
       "/accounts",
@@ -7293,6 +7870,7 @@
       "/calculators",
       "/calendar",
       "/car",
+      "/connections",
       "/control/tower",
       "/debt",
       "/fi",

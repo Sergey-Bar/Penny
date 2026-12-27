@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import { normalizeMerchant } from "@penny/core/merchant-normalize";
 import { DomainError, withWorkspace, type SqlClient, type SqlValue } from "../client";
+import { receiptPathFor, type Receipt } from "./import";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const num = (raw: unknown): number => (typeof raw === "number" ? raw : Number(raw ?? 0));
@@ -2109,11 +2110,43 @@ async function cleanDependenciesIn(
   ids: number[],
 ): Promise<void> {
   if (ids.length === 0) return;
-  await tx.query(
-    `DELETE FROM transaction_receipts
+  const receipts = await tx.all<{
+    id: string;
+    transactionId: string;
+    fileName: string;
+    originalName: string;
+    mime: string;
+    size: number;
+    uploadedAt: string;
+  }>(
+    `SELECT id::text AS id, transaction_id::text AS "transactionId", file_name AS "fileName",
+            original_name AS "originalName", mime, size,
+            to_char(uploaded_at, 'YYYY-MM-DD HH24:MI:SS') AS "uploadedAt"
+       FROM transaction_receipts
       WHERE workspace_id = $1 AND transaction_id = ANY($2::bigint[])`,
     [workspaceId, ids],
   );
+  for (const row of receipts) {
+    const receipt: Receipt = {
+      id: Number(row.id),
+      transactionId: Number(row.transactionId),
+      fileName: row.fileName,
+      originalName: row.originalName,
+      mime: row.mime,
+      size: row.size,
+      uploadedAt: row.uploadedAt,
+    };
+    await tx.query("DELETE FROM transaction_receipts WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      receipt.id,
+    ]);
+    const file = receiptPathFor(workspaceId, receipt);
+    if (file)
+      await tx.query(
+        "INSERT INTO pending_file_cleanup (path) VALUES ($1) ON CONFLICT (path) DO NOTHING",
+        [file],
+      );
+  }
   await tx.query(
     "DELETE FROM expense_shares WHERE workspace_id = $1 AND transaction_id = ANY($2::bigint[])",
     [workspaceId, ids],
@@ -2532,7 +2565,20 @@ export async function editTransactions(
         after.rows.map((item) => item.row.id),
         after.memories.map((item) => item.key),
       );
-      if (JSON.stringify(current) !== JSON.stringify(after))
+      // jsonb keeps keys in its own order, so compare snapshots by their content, not JSON order.
+      const canonical = (value: unknown): string =>
+        Array.isArray(value)
+          ? `[${value.map(canonical).join(",")}]`
+          : value && typeof value === "object"
+            ? `{${Object.keys(value)
+                .sort()
+                .map(
+                  (key) =>
+                    `${JSON.stringify(key)}:${canonical((value as Record<string, unknown>)[key])}`,
+                )
+                .join(",")}}`
+            : JSON.stringify(value);
+      if (canonical(current) !== canonical(after))
         throw new DomainError(
           "These transactions changed since the edit. Refresh before editing again.",
           "conflict",
@@ -2711,7 +2757,7 @@ export async function editTransactions(
     await tx.query(
       `INSERT INTO transaction_edit_history (token, workspace_id, before_json, after_json)
        VALUES ($1, $2, $3, $4)`,
-      [workspaceId, token, JSON.stringify(before), JSON.stringify(after)],
+      [token, workspaceId, JSON.stringify(before), JSON.stringify(after)],
     );
     await tx.query(
       "DELETE FROM transaction_edit_history WHERE created_at < now() - interval '1 day'",

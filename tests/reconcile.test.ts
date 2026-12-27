@@ -267,14 +267,17 @@ describe("manual recurring", () => {
     const sid = m.create({ name: "סטרימינג", cadence: "monthly", startDate: day(-3) });
     m.setAttached(sid, id("נטפליקס"), true);
     expect(m.candidates(sid).some((c) => c.id === id("נטפליקס"))).toBe(false);
-    const found = loadInsights(ws, day(0)).series.find((s) => s.merchant === "סטרימינג");
+    const found = (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג");
     expect(found).toMatchObject({ expectedAmount: 50, cadence: "monthly" });
     m.update(sid, { amount: 55 });
     expect(
-      loadInsights(ws, day(0)).series.find((s) => s.merchant === "סטרימינג")?.expectedAmount,
+      (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג")
+        ?.expectedAmount,
     ).toBe(55);
     m.setDeleted(sid, true);
-    expect(loadInsights(ws, day(0)).series.find((s) => s.merchant === "סטרימינג")).toBeUndefined();
+    expect(
+      (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג"),
+    ).toBeUndefined();
     m.setDeleted(sid, false);
     expect(m.list()).toHaveLength(1);
     expect(() => m.create({ name: "", cadence: "monthly", startDate: day(0) })).toThrow();

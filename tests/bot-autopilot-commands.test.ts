@@ -1,16 +1,30 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 let commands: typeof import("@/server/bot/commands");
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bot-cmd-"));
+  testDb = await createTestDatabase("penny_bot_commands");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   const db = await import("@/server/db");
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(db.getDb());
   commands = await import("@/server/bot/commands");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 const cfg = { chatId: 1, billingDay: 15, hideAmounts: true };

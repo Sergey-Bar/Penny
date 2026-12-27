@@ -3,13 +3,13 @@ import { NextResponse } from "next/server";
 import { listBankCredentials } from "@/server/db/queries/bank-credentials";
 import { getCredentialStats } from "@/server/db/queries/sync-runs";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { accessEnabled } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
 import { visibleCredentials } from "@/server/lib/credential-access";
 
 export const GET = handle("integrations", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const creds = visibleCredentials(request, workspaceId, listBankCredentials(workspaceId));
-  const ownerReview = accessEnabled();
+  const creds = await visibleCredentials(request, workspaceId, listBankCredentials(workspaceId));
+  const ownerReview = requestAccessEnabled(request);
   const items = creds.map((c) => {
     const stats = getCredentialStats(workspaceId, c.id, c.provider);
     return {

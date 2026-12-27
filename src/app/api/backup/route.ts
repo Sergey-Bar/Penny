@@ -35,7 +35,7 @@ export const POST = handle("backup", async (request: Request) => {
   if (refused) return refused;
   try {
     const { bytes, fileName } = createBackup(passphrase);
-    auditWorkspaceAction(workspaceId, "backup.create", fileName);
+    await auditWorkspaceAction(workspaceId, "backup.create", fileName);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": "application/octet-stream",
@@ -47,6 +47,6 @@ export const POST = handle("backup", async (request: Request) => {
   } catch (e) {
     const code = domainMessage(e) ?? "backupFailed";
     if (code === "backupFailed") logError("backup", e);
-    return NextResponse.json({ error: code }, { status: code === "backupTooLarge" ? 413 : 500 });
+    return NextResponse.json({ error: code }, { status: 500 });
   }
 });

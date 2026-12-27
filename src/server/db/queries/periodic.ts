@@ -55,7 +55,10 @@ export function dismissSuggestion(workspaceId: number, autoKey: string) {
     .run(workspaceId, autoKey);
 }
 
-export function periodicSuggestions(workspaceId: number, today: string): PeriodicSuggestion[] {
+export async function periodicSuggestions(
+  workspaceId: number,
+  today: string,
+): Promise<PeriodicSuggestion[]> {
   const db = getDb();
   const known = new Set([
     ...(
@@ -80,7 +83,9 @@ export function periodicSuggestions(workspaceId: number, today: string): Periodi
       )
       .all(workspaceId, today) as Charge[]
   ).map((c) => ({ ...c, date: israelDay(c.date) }));
-  const yearly = loadInsights(workspaceId, today).series.filter((s) => s.cadence === "yearly");
+  const yearly = (await loadInsights(workspaceId, today)).series.filter(
+    (s) => s.cadence === "yearly",
+  );
   // Holiday templates come first: the big seasonal months are the ones people forget to save for.
   return [...holidaySuggestions(today, known), ...detectPeriodic(charges, yearly, today, known)];
 }

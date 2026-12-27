@@ -1,10 +1,10 @@
+import { getBaseCurrency, getCurrencyUsage } from "@penny/db";
 import { handle } from "@/server/lib/api-error";
 import { addDays, israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
-import { getCurrencyUsage } from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { dailyRates } from "@/server/insights/fx-rates";
-import { getGlobalSetting } from "@/server/db/queries/settings";
+import { requireV3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +13,13 @@ export const dynamic = "force-dynamic";
  * `baseRate` is ILS per one base unit, for the display layer. A missing rate stays null.
  */
 export const GET = handle("currencies", async (request: Request) => {
-  const usage = getCurrencyUsage(getWorkspaceIdFromRequest(request));
+  const client = requireV3Database();
+  const workspaceId = String(getWorkspaceIdFromRequest(request));
+  const [usage, base] = await Promise.all([
+    getCurrencyUsage(client, workspaceId),
+    getBaseCurrency(client),
+  ]);
   const today = israelToday();
-  const base = (getGlobalSetting("base_currency") ?? "ILS").toUpperCase();
   const rates = await dailyRates([...new Set([...usage.map((u) => u.currency), base])], today);
   const baseCloses = base === "ILS" ? [] : (rates[base] ?? []);
   const baseClose = base === "ILS" ? 1 : (baseCloses.at(-1)?.close ?? null);

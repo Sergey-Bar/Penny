@@ -19,9 +19,9 @@ export const GET = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
     const threadId = idOf((await context.params).id);
-    const thread = getThread(workspaceId, threadId);
+    const thread = await getThread(workspaceId, threadId);
     if (!thread) throw new ApiError("Thread not found", 404, "thread_not_found");
-    return NextResponse.json({ thread, messages: listMessages(workspaceId, threadId) });
+    return NextResponse.json({ thread, messages: await listMessages(workspaceId, threadId) });
   },
 );
 
@@ -30,7 +30,7 @@ export const DELETE = handle(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
-    const deleted = deleteThread(workspaceId, idOf((await context.params).id));
+    const deleted = await deleteThread(workspaceId, idOf((await context.params).id));
     if (!deleted) throw new ApiError("Thread not found", 404, "thread_not_found");
     return NextResponse.json({ ok: true });
   },

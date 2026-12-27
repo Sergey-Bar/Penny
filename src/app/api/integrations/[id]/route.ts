@@ -33,7 +33,7 @@ export const GET = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -82,7 +82,7 @@ export const PATCH = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -100,7 +100,7 @@ export const PATCH = handle(
     }
 
     if (body.visibility !== undefined || body.ownerProfileId !== undefined) {
-      if (!canManageCredential(credentialViewer(request, workspaceId), meta)) {
+      if (!canManageCredential(await credentialViewer(request, workspaceId), meta)) {
         return NextResponse.json({ error: "forbidden" }, { status: 403 });
       }
       if (
@@ -130,7 +130,7 @@ export const PATCH = handle(
       updateCredentialField(workspaceId, credentialId, "otpLongTermToken", null);
     }
 
-    writeAudit({
+    await writeAudit({
       workspaceId,
       actor: "user",
       action: "credential.update",
@@ -158,12 +158,12 @@ export const DELETE = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     deleteBankCredentials(workspaceId, credentialId);
-    writeAudit({
+    await writeAudit({
       workspaceId,
       actor: "user",
       action: "credential.delete",

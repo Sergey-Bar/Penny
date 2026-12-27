@@ -8,15 +8,15 @@ export const dynamic = "force-dynamic";
 export const GET = handle("household/care-costs", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    costs: listCareCosts(workspaceId),
-    summary: careSummary(workspaceId),
+    costs: await listCareCosts(workspaceId),
+    summary: await careSummary(workspaceId),
   });
 });
 
 export const POST = handle("household/care-costs", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
-  const cost = createCareCost(getWorkspaceIdFromRequest(request), body);
+  const cost = await createCareCost(getWorkspaceIdFromRequest(request), body);
   if (!cost) return NextResponse.json({ error: "invalid care cost" }, { status: 400 });
   return NextResponse.json(cost, { status: 201 });
 });

@@ -18,7 +18,7 @@ const VIEW = { width: 1440, height: 900 };
 
 /** Tour screens, in order; `id` names the image and the step. */
 export const SCREENS = [
-  ["home", "/"],
+  ["home", "/?view=full"],
   ["savings", "/optimizations"],
   ["budget", "/budget"],
   ["transactions", "/transactions"],

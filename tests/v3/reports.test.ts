@@ -9,13 +9,13 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-rep
 import { israelToday } from "@penny/core/dates";
 import {
   createPgClient,
-  etlAll,
   getNetWorthReport,
   getOverdraft,
   getPivot,
   runPostgresMigrations,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;
@@ -133,6 +133,8 @@ describe("v3 report parity", () => {
     postgres = await startTestPostgres();
     dbName = `penny_v3_reports_${Date.now()}`;
     const url = await createDatabase(postgres.adminUrl, dbName);
+    process.env.PENNY_DATABASE_URL = url;
+    delete process.env.PENNY_DATABASE_APP_URL;
     client = createPgClient({ connectionString: url, max: 4 });
     await runPostgresMigrations(client);
     sqlite = (await import("@/server/db")).getDb();
@@ -141,6 +143,9 @@ describe("v3 report parity", () => {
   });
 
   afterAll(async () => {
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (postgres && dbName) await dropDatabase(postgres.adminUrl, dbName);
     await postgres?.stop();

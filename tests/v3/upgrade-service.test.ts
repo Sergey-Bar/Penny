@@ -2,7 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { UpgradeRunner, startUpgradeService, type UpgradeService } from "../../packages/db/src";
+import { startUpgradeService, type UpgradeService } from "../../packages/db/src";
+import { UpgradeRunner } from "../../tools/legacy-sqlite-import/runner";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 import { writeSqliteFixture } from "./fixture";
 

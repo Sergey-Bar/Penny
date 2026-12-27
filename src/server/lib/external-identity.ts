@@ -2,7 +2,13 @@ import "server-only";
 
 import type { Account } from "@/lib/types";
 import { getDb } from "../db";
-import { createAccountResult, getAccountByNumber } from "../db/queries/accounts";
+import { createAccountResult, getAccount, getAccountByNumber } from "../db/queries/accounts";
+import {
+  legacyCreateAccountResult,
+  legacyGetAccountById,
+  legacyGetAccountByNumber,
+} from "../db/queries/transactions/shared";
+import { v3Database } from "../v3/db";
 
 /**
  * An aggregator (Financy, Wise, Plaid, …) identifies an account with its own id, not with the
@@ -92,14 +98,18 @@ function touchLink(
  * sight). Order: existing link, then the masked number within this source/currency, then a new
  * account. A changed currency updates the link and leaves the account alone.
  */
-export function linkExternalAccount(input: LinkExternalAccountInput): LinkedExternalAccount {
+export async function linkExternalAccount(
+  input: LinkExternalAccountInput,
+): Promise<LinkedExternalAccount> {
   const source = input.source.trim();
   const externalAccountId = input.externalAccountId.trim();
   if (!source || !externalAccountId) throw new Error("external account id and source are required");
 
   const existing = findExternalAccountLink(input.workspaceId, source, externalAccountId);
   if (existing) {
-    const account = getAccountById(input.workspaceId, existing.accountId);
+    const account = v3Database()
+      ? await getAccount(input.workspaceId, existing.accountId)
+      : legacyGetAccountById(input.workspaceId, existing.accountId);
     if (!account) {
       // The account was deleted while its link stayed (deleting a connection does not delete data).
       // Point the link at a fresh account instead of crashing the sync.
@@ -111,12 +121,9 @@ export function linkExternalAccount(input: LinkExternalAccountInput): LinkedExte
 
   const masked = input.maskedNumber?.trim();
   if (masked) {
-    const match = getAccountByNumber(
-      input.workspaceId,
-      source,
-      masked,
-      input.currency ?? undefined,
-    );
+    const match = v3Database()
+      ? await getAccountByNumber(input.workspaceId, source, masked, input.currency ?? undefined)
+      : legacyGetAccountByNumber(input.workspaceId, source, masked, input.currency ?? undefined);
     if (match) {
       const link = insertLink(input, match.id);
       return { account: match, link };
@@ -126,15 +133,18 @@ export function linkExternalAccount(input: LinkExternalAccountInput): LinkedExte
   return createAndLink(input);
 }
 
-function createAndLink(input: LinkExternalAccountInput): LinkedExternalAccount {
+async function createAndLink(input: LinkExternalAccountInput): Promise<LinkedExternalAccount> {
   const masked = input.maskedNumber?.trim();
-  const { account } = createAccountResult(input.workspaceId, {
+  const accountInput = {
     provider: input.source,
     kind: input.kind,
     number: masked || input.externalAccountId,
     label: input.label?.trim() || input.institution?.trim() || input.externalAccountId,
     currency: input.currency ?? "ILS",
-  });
+  };
+  const { account } = v3Database()
+    ? await createAccountResult(input.workspaceId, accountInput)
+    : legacyCreateAccountResult(input.workspaceId, accountInput);
   const link = insertLink(input, account.id);
   return { account, link };
 }
@@ -158,18 +168,6 @@ function insertLink(input: LinkExternalAccountInput, accountId: number): Externa
   const link = findExternalAccountLink(input.workspaceId, input.source, input.externalAccountId);
   if (!link) throw new Error("failed to create external account link");
   return link;
-}
-
-function getAccountById(workspaceId: number, accountId: number): Account | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT id, workspace_id AS workspaceId, provider, kind, number, label, currency,
-                is_manual AS isManual, archived, created_at AS createdAt, updated_at AS updatedAt
-         FROM accounts WHERE workspace_id = ? AND id = ?`,
-      )
-      .get(workspaceId, accountId) as Account | undefined) ?? null
-  );
 }
 
 export function findTransactionByExternalId(

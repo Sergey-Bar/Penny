@@ -10,7 +10,6 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-home-b
 
 let home: typeof import("@/server/db/queries/home");
 let workspaces: typeof import("@/server/db/queries/workspaces");
-let imports: typeof import("@/server/db/queries/imports");
 let getDb: typeof import("@/server/db").getDb;
 
 let seq = 0;
@@ -109,7 +108,13 @@ function addCategory(
 
 function newWorkspace(name: string): { ws: number; runId: number } {
   const ws = workspaces.createWorkspace(name).id;
-  const runId = imports.createLegacySyncRun(ws, "statement.csv");
+  const runId = Number(
+    getDb()
+      .prepare(
+        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (?, 'file', 'completed', '1970-01-01', '2026-01-01')",
+      )
+      .run(ws).lastInsertRowid,
+  );
   return { ws, runId };
 }
 
@@ -118,7 +123,6 @@ beforeAll(async () => {
   getDb();
   home = await import("@/server/db/queries/home");
   workspaces = await import("@/server/db/queries/workspaces");
-  imports = await import("@/server/db/queries/imports");
 });
 
 describe("cash flow and trends", () => {

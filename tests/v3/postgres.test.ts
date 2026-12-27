@@ -1,4 +1,4 @@
-﻿import crypto from "node:crypto";
+import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   appliedMigrations,
@@ -24,18 +24,16 @@ import {
   listCategories,
   listPushSubscriptions,
   listTransactions,
-  etlAll,
   revokeDeviceToken,
   savePushSubscription,
   MAX_PUSH_SUBSCRIPTIONS,
-  targetTables,
   runPostgresMigrations,
   setTransactionCategory,
   setTransactionExcluded,
-  startMigrationRun,
-  verifyAll,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll, targetTables, startMigrationRun } from "../../tools/legacy-sqlite-import/etl";
+import { verifyAll } from "../../tools/legacy-sqlite-import/verify";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 import { buildSqliteFixture } from "./fixture";
 
@@ -99,11 +97,32 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0021_export_jobs.sql",
       "0022_companion_auth.sql",
       "0023_pip_locales.sql",
+      "0024_rules_v2.sql",
+      "0025_card_cycles.sql",
+      "0026_sms_proposals.sql",
+      "0027_transfer_destinations.sql",
+      "0028_api_tokens.sql",
+      "0029_webhooks.sql",
+      "0030_watch_only_wallets.sql",
+      "0031_transactions_external_flow.sql",
+      "0032_integration_registry.sql",
+      "0033_household_fact_graph.sql",
+      "0034_entitlements.sql",
+      "0035_recommendations.sql",
+      "0036_insurance_terms_claims.sql",
+      "0037_pension_fund_snapshots.sql",
+      "0038_sync_conflicts_review.sql",
+      "0039_pension_sync_last_error.sql",
+      "0040_plan_goal_details.sql",
+      "0041_provider_health_error_code.sql",
+      "0042_api_tokens_rls.sql",
+      "0043_sms_proposals_rls.sql",
+      "0044_more_rls.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(23);
+    expect(second.skipped).toHaveLength(44);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -111,7 +130,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(141);
+    expect(Number(tables?.n)).toBe(160);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -123,7 +142,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(118);
+    expect(Number(policies?.n)).toBe(137);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
@@ -573,13 +592,17 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const targetNames = new Set((await targetTables(client)).map((table) => table.name));
     const seeded = sourceTables.filter((name) => targetNames.has(name));
     expect(seeded.length).toBeGreaterThan(5);
+    const templateName = `penny_v3_every_template_${Date.now()}`;
+    const templateUrl = await createDatabase(postgres.adminUrl, templateName);
+    const templateClient = createPgClient({ connectionString: templateUrl, max: 2 });
+    await runPostgresMigrations(templateClient);
+    await templateClient.close();
     try {
       for (const [index, table] of seeded.entries()) {
         const dbName = `penny_v3_every_${index}_${Date.now()}`;
-        const url = await createDatabase(postgres.adminUrl, dbName);
+        const url = await createDatabase(postgres.adminUrl, dbName, templateName);
         const every = createPgClient({ connectionString: url, max: 4 });
         try {
-          await runPostgresMigrations(every);
           const runId = await startMigrationRun(
             every,
             "sqlite:fixture-every-checkpoint",
@@ -623,6 +646,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       }
     } finally {
       sqlite.close();
+      await dropDatabase(postgres.adminUrl, templateName);
     }
   }, 600_000);
 });

@@ -351,9 +351,11 @@ export async function setAccountShare(
     );
     const previous = previousRow ? shareOf(previousRow) : null;
     const nextOwner =
-      typeof ownerMemberId === "string" && ownerMemberId.trim()
-        ? ownerMemberId.trim().slice(0, 80)
-        : (previous?.ownerMemberId ?? null);
+      ownerMemberId === undefined
+        ? (previous?.ownerMemberId ?? null)
+        : typeof ownerMemberId === "string" && ownerMemberId.trim()
+          ? ownerMemberId.trim().slice(0, 80)
+          : null;
     await tx.query(
       `INSERT INTO account_shares (workspace_id, account_id, owner_member_id, visibility, updated_at)
        VALUES ($1, $2, $3, $4, now())
@@ -379,6 +381,71 @@ export async function setAccountShare(
       { visibility: share.visibility, ownerMemberId: share.ownerMemberId },
     );
     return share;
+  });
+}
+
+export async function accountExists(
+  client: SqlClient,
+  workspaceId: string,
+  accountId: number,
+): Promise<boolean> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ id: string }>(
+      "SELECT id::text AS id FROM accounts WHERE workspace_id = $1 AND id = $2",
+      [workspaceId, accountId],
+    );
+    return Boolean(row);
+  });
+}
+
+export async function memberIdForUser(
+  client: SqlClient,
+  userId: number,
+  workspaceId: string,
+): Promise<string | null> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ memberId: string | null }>(
+      `SELECT member_id AS "memberId"
+         FROM workspace_member_links
+        WHERE user_id = $1 AND workspace_id = $2`,
+      [userId, workspaceId],
+    );
+    const memberId = typeof row?.memberId === "string" ? row.memberId.trim() : "";
+    return memberId || null;
+  });
+}
+
+export interface AccountPrivacy {
+  hidden: string[];
+  totalsOnly: string[];
+}
+
+export async function accountPrivacy(
+  client: SqlClient,
+  workspaceId: string,
+  viewerMemberId: string | null,
+  isAdmin: boolean,
+): Promise<AccountPrivacy> {
+  if (isAdmin || !viewerMemberId) return { hidden: [], totalsOnly: [] };
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{ number: string; visibility: AccountVisibility }>(
+      `SELECT a.number, s.visibility
+         FROM account_shares s
+         JOIN accounts a
+           ON a.id = s.account_id AND a.workspace_id = s.workspace_id
+        WHERE s.workspace_id = $1
+          AND s.visibility IN ('private', 'totals')
+          AND (s.owner_member_id IS NULL OR s.owner_member_id <> $2)
+        ORDER BY s.account_id`,
+      [workspaceId, viewerMemberId],
+    );
+    const privacy: AccountPrivacy = { hidden: [], totalsOnly: [] };
+    for (const row of rows) {
+      if (!row.number) continue;
+      if (row.visibility === "private") privacy.hidden.push(row.number);
+      else privacy.totalsOnly.push(row.number);
+    }
+    return privacy;
   });
 }
 
@@ -1163,7 +1230,7 @@ export async function applySplit(
     await audit(
       tx,
       workspaceId,
-      "household.split",
+      "workspace.split",
       "workspaces",
       workspaceId,
       null,
@@ -1176,7 +1243,7 @@ export async function applySplit(
     await audit(
       tx,
       String(moved.targetId),
-      "household.split_in",
+      "workspace.split_in",
       "workspaces",
       moved.targetId,
       null,
@@ -1281,18 +1348,56 @@ function managedOf(row: ManagedRow): ManagedPerson {
   };
 }
 
+async function managedPersonsInWorkspace(
+  tx: SqlClient,
+  workspaceId: string,
+  guardianUserId: number | null,
+): Promise<ManagedPerson[]> {
+  const rows = await tx.all<ManagedRow>(
+    guardianUserId == null
+      ? `SELECT ${MANAGED_COLUMNS} FROM managed_persons
+          WHERE workspace_id = $1 ORDER BY created_at DESC, id DESC`
+      : `SELECT ${MANAGED_COLUMNS} FROM managed_persons
+          WHERE workspace_id = $1 AND guardian_user_id = $2
+          ORDER BY created_at DESC, id DESC`,
+    guardianUserId == null ? [workspaceId] : [workspaceId, guardianUserId],
+  );
+  return rows.map(managedOf);
+}
+
+async function workspaceIds(client: SqlClient): Promise<string[]> {
+  const rows = await client.all<{ id: string }>(
+    "SELECT id::text AS id FROM workspaces ORDER BY id",
+  );
+  return rows.map((row) => row.id);
+}
+
 export async function listManagedPersons(
   client: SqlClient,
   workspaceId: string,
 ): Promise<ManagedPerson[]> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    const rows = await tx.all<ManagedRow>(
-      `SELECT ${MANAGED_COLUMNS} FROM managed_persons
-        WHERE workspace_id = $1 ORDER BY created_at DESC, id DESC`,
-      [workspaceId],
+  return withWorkspace(client, workspaceId, (tx) =>
+    managedPersonsInWorkspace(tx, workspaceId, null),
+  );
+}
+
+/** Managed persons live in their own workspaces; list them the way the legacy table query did. */
+export async function listManagedPersonsForGuardian(
+  client: SqlClient,
+  guardianUserId: number | null,
+): Promise<ManagedPerson[]> {
+  const all: ManagedPerson[] = [];
+  for (const workspaceId of await workspaceIds(client)) {
+    const rows = await withWorkspace(client, workspaceId, (tx) =>
+      managedPersonsInWorkspace(tx, workspaceId, guardianUserId),
     );
-    return rows.map(managedOf);
+    all.push(...rows);
+  }
+  all.sort((a, b) => {
+    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+    return b.id - a.id;
   });
+  return all;
 }
 
 export async function getManagedPerson(
@@ -1309,45 +1414,161 @@ export async function getManagedPerson(
   });
 }
 
+export async function getManagedPersonById(
+  client: SqlClient,
+  id: number,
+): Promise<ManagedPerson | null> {
+  for (const workspaceId of await workspaceIds(client)) {
+    const person = await getManagedPerson(client, workspaceId, id);
+    if (person) return person;
+  }
+  return null;
+}
+
+async function insertManagedPerson(
+  tx: SqlClient,
+  targetId: string,
+  input: {
+    name: string;
+    guardianUserId: number | null;
+    role: GuardianRole;
+    poaDate: string | null;
+    poaStatus: PoaStatus;
+    reviewDate: string | null;
+    notes: string | null;
+  },
+): Promise<ManagedPerson> {
+  const inserted = await tx.get<{ id: string }>(
+    `INSERT INTO managed_persons
+       (workspace_id, person_name, guardian_user_id, guardian_role, poa_date, poa_status, review_date, notes)
+     VALUES ($1, $2, $3, $4, $5::date, $6, $7::date, $8) RETURNING id::text AS id`,
+    [
+      targetId,
+      input.name,
+      input.guardianUserId,
+      input.role,
+      input.poaDate,
+      input.poaStatus,
+      input.reviewDate,
+      input.notes,
+    ],
+  );
+  if (!inserted) throw new HouseholdError("invalid", "Managed person creation failed");
+  const row = await tx.get<ManagedRow>(
+    `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
+    [toNumber(inserted.id), targetId],
+  );
+  if (!row) throw new HouseholdError("not-found", "Managed person not found");
+  const person = managedOf(row);
+  await audit(tx, targetId, "managed.create", "managed_persons", person.id, null, {
+    personName: person.personName,
+    guardianRole: person.guardianRole,
+    poaStatus: person.poaStatus,
+  });
+  return person;
+}
+
+function managedInputOf(input: ManagedPersonInput) {
+  const name = typeof input.personName === "string" ? input.personName.trim().slice(0, 80) : "";
+  if (!name) throw new HouseholdError("invalid", "personName is required");
+  return {
+    name,
+    guardianUserId: input.guardianUserId,
+    role: (GUARDIAN_ROLES.includes(input.guardianRole) ? input.guardianRole : "guardian") as GuardianRole,
+    poaStatus: (POA_STATUSES.includes(input.poaStatus ?? "pending")
+      ? (input.poaStatus ?? "pending")
+      : "pending") as PoaStatus,
+    poaDate: isDate(input.poaDate) ? input.poaDate : null,
+    reviewDate: isDate(input.reviewDate) ? input.reviewDate : null,
+    notes: typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null,
+  };
+}
+
 export async function createManagedPerson(
   client: SqlClient,
   workspaceId: string,
   input: ManagedPersonInput,
 ): Promise<ManagedPerson> {
-  const name = typeof input.personName === "string" ? input.personName.trim().slice(0, 80) : "";
-  if (!name) throw new HouseholdError("invalid", "personName is required");
-  const role = GUARDIAN_ROLES.includes(input.guardianRole) ? input.guardianRole : "guardian";
-  const poaStatus = POA_STATUSES.includes(input.poaStatus ?? "pending")
-    ? (input.poaStatus ?? "pending")
-    : "pending";
-  const poaDate = isDate(input.poaDate) ? input.poaDate : null;
-  const reviewDate = isDate(input.reviewDate) ? input.reviewDate : null;
-  const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null;
+  const clean = managedInputOf(input);
   const target = await withWorkspace(client, workspaceId, (tx) =>
-    createTargetWorkspace(tx, `Managed: ${name}`.slice(0, 60)),
+    createTargetWorkspace(tx, `Managed: ${clean.name}`.slice(0, 60)),
   );
   const targetId = String(target.id);
-  return withWorkspace(client, targetId, async (tx) => {
-    const inserted = await tx.get<{ id: string }>(
-      `INSERT INTO managed_persons
-         (workspace_id, person_name, guardian_user_id, guardian_role, poa_date, poa_status, review_date, notes)
-       VALUES ($1, $2, $3, $4, $5::date, $6, $7::date, $8) RETURNING id::text AS id`,
-      [targetId, name, input.guardianUserId, role, poaDate, poaStatus, reviewDate, notes],
-    );
-    if (!inserted) throw new HouseholdError("invalid", "Managed person creation failed");
-    const row = await tx.get<ManagedRow>(
-      `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
-      [toNumber(inserted.id), targetId],
-    );
-    if (!row) throw new HouseholdError("not-found", "Managed person not found");
-    const person = managedOf(row);
-    await audit(tx, targetId, "household.managed.create", "managed_persons", person.id, null, {
-      personName: person.personName,
-      guardianRole: person.guardianRole,
-      poaStatus: person.poaStatus,
-    });
-    return person;
-  });
+  return withWorkspace(client, targetId, (tx) => insertManagedPerson(tx, targetId, clean));
+}
+
+/** Creates the managed person and its own workspace without an owning household context. */
+export async function createManagedPersonRecord(
+  client: SqlClient,
+  input: ManagedPersonInput,
+): Promise<ManagedPerson> {
+  const clean = managedInputOf(input);
+  const target = await client.transaction((tx) =>
+    createTargetWorkspace(tx, `Managed: ${clean.name}`.slice(0, 60)),
+  );
+  const targetId = String(target.id);
+  return withWorkspace(client, targetId, (tx) => insertManagedPerson(tx, targetId, clean));
+}
+
+async function updateManagedPersonIn(
+  tx: SqlClient,
+  workspaceId: string,
+  id: number,
+  patch: ManagedPersonPatch,
+): Promise<ManagedPerson | null> {
+  const currentRow = await tx.get<ManagedRow>(
+    `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
+    [id, workspaceId],
+  );
+  if (!currentRow) return null;
+  const current = managedOf(currentRow);
+  const guardianRole =
+    patch.guardianRole && GUARDIAN_ROLES.includes(patch.guardianRole)
+      ? patch.guardianRole
+      : current.guardianRole;
+  const poaStatus =
+    patch.poaStatus && POA_STATUSES.includes(patch.poaStatus) ? patch.poaStatus : current.poaStatus;
+  const poaDate =
+    patch.poaDate !== undefined
+      ? isDate(patch.poaDate)
+        ? patch.poaDate
+        : null
+      : current.poaDate;
+  const reviewDate =
+    patch.reviewDate !== undefined
+      ? isDate(patch.reviewDate)
+        ? patch.reviewDate
+        : null
+      : current.reviewDate;
+  const notes =
+    patch.notes !== undefined
+      ? typeof patch.notes === "string"
+        ? patch.notes.trim().slice(0, 500) || null
+        : null
+      : current.notes;
+  await tx.query(
+    `UPDATE managed_persons
+        SET guardian_role = $1, poa_date = $2::date, poa_status = $3,
+            review_date = $4::date, notes = $5
+      WHERE id = $6 AND workspace_id = $7`,
+    [guardianRole, poaDate, poaStatus, reviewDate, notes, id, workspaceId],
+  );
+  const updatedRow = await tx.get<ManagedRow>(
+    `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
+    [id, workspaceId],
+  );
+  if (!updatedRow) return null;
+  const updated = managedOf(updatedRow);
+  await audit(
+    tx,
+    workspaceId,
+    "managed.update",
+    "managed_persons",
+    id,
+    current,
+    updated,
+  );
+  return updated;
 }
 
 export async function updateManagedPerson(
@@ -1356,63 +1577,21 @@ export async function updateManagedPerson(
   id: number,
   patch: ManagedPersonPatch,
 ): Promise<ManagedPerson | null> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    const currentRow = await tx.get<ManagedRow>(
-      `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
-      [id, workspaceId],
-    );
-    if (!currentRow) return null;
-    const current = managedOf(currentRow);
-    const guardianRole =
-      patch.guardianRole && GUARDIAN_ROLES.includes(patch.guardianRole)
-        ? patch.guardianRole
-        : current.guardianRole;
-    const poaStatus =
-      patch.poaStatus && POA_STATUSES.includes(patch.poaStatus)
-        ? patch.poaStatus
-        : current.poaStatus;
-    const poaDate =
-      patch.poaDate !== undefined
-        ? isDate(patch.poaDate)
-          ? patch.poaDate
-          : null
-        : current.poaDate;
-    const reviewDate =
-      patch.reviewDate !== undefined
-        ? isDate(patch.reviewDate)
-          ? patch.reviewDate
-          : null
-        : current.reviewDate;
-    const notes =
-      patch.notes !== undefined
-        ? typeof patch.notes === "string"
-          ? patch.notes.trim().slice(0, 500) || null
-          : null
-        : current.notes;
-    await tx.query(
-      `UPDATE managed_persons
-          SET guardian_role = $1, poa_date = $2::date, poa_status = $3,
-              review_date = $4::date, notes = $5
-        WHERE id = $6 AND workspace_id = $7`,
-      [guardianRole, poaDate, poaStatus, reviewDate, notes, id, workspaceId],
-    );
-    const updatedRow = await tx.get<ManagedRow>(
-      `SELECT ${MANAGED_COLUMNS} FROM managed_persons WHERE id = $1 AND workspace_id = $2`,
-      [id, workspaceId],
-    );
-    if (!updatedRow) return null;
-    const updated = managedOf(updatedRow);
-    await audit(
-      tx,
-      workspaceId,
-      "household.managed.update",
-      "managed_persons",
-      id,
-      current,
-      updated,
-    );
-    return updated;
-  });
+  return withWorkspace(client, workspaceId, (tx) =>
+    updateManagedPersonIn(tx, workspaceId, id, patch),
+  );
+}
+
+export async function updateManagedPersonById(
+  client: SqlClient,
+  id: number,
+  patch: ManagedPersonPatch,
+): Promise<ManagedPerson | null> {
+  for (const workspaceId of await workspaceIds(client)) {
+    const updated = await updateManagedPerson(client, workspaceId, id, patch);
+    if (updated) return updated;
+  }
+  return null;
 }
 
 export function managedPersonReminder(person: ManagedPerson, today: string): ManagedReminder {

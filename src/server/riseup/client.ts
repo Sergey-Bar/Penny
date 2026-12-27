@@ -90,9 +90,88 @@ export const RISEUP_DENIED_TOOLS: readonly string[] = [
   "send_riseup_feedback",
 ];
 
+/** Read-only scopes Penny may request. `budget:write` is never requested by any code path. */
+export const RISEUP_READ_SCOPES = [
+  "budget:read",
+  "balances:read",
+  "mortgages:read",
+  "savings-investments:read",
+  "loans:read",
+  "benchmarks:read",
+] as const;
+
+export type RiseUpReadScope = (typeof RISEUP_READ_SCOPES)[number];
+
+/** Optional market context; off by default and only requested after explicit opt-in. */
+export const RISEUP_OPTIONAL_SCOPES: readonly RiseUpReadScope[] = ["benchmarks:read"];
+export const RISEUP_FORBIDDEN_SCOPES: readonly string[] = ["budget:write"];
+
+/** Guard for code paths that might assemble a scope list: write scopes are never accepted. */
+export function assertRiseupScopeAllowed(scope: string): void {
+  if (RISEUP_FORBIDDEN_SCOPES.includes(scope)) {
+    throw new RiseUpError("denied_tool", `RiseUp scope ${scope} is never requested by Penny`);
+  }
+  if (!(RISEUP_READ_SCOPES as readonly string[]).includes(scope)) {
+    throw new RiseUpError("denied_tool", `RiseUp scope ${scope} is not part of the read adapter`);
+  }
+}
+
+/** Documented read endpoint paths, implemented directly through the PAT client (no MCP process). */
+export const RISEUP_ENDPOINTS = {
+  transactions: "/api/external/transactions",
+  budget: "/api/external/budget",
+  cashflowSummary: "/api/external/cashflow-summary",
+  recurringCharges: "/api/external/recurring-charges",
+  balancesCurrent: "/api/external/balances/current",
+  balancesHistory: "/api/external/balances/history",
+  balancesFuture: "/api/external/balances/future",
+  mortgages: "/api/external/mortgages",
+  loans: "/api/external/loans",
+  savings: "/api/external/savings",
+  investments: "/api/external/investments",
+  benchmarks: "/api/external/benchmarks",
+  latestVersion: "/api/external/latest-version",
+} as const;
+
+export type RiseUpEndpointKey = keyof typeof RISEUP_ENDPOINTS;
+
+export const RISEUP_ENDPOINT_SCOPES: Readonly<Record<RiseUpEndpointKey, RiseUpReadScope>> = {
+  transactions: "budget:read",
+  budget: "budget:read",
+  cashflowSummary: "budget:read",
+  recurringCharges: "budget:read",
+  balancesCurrent: "balances:read",
+  balancesHistory: "balances:read",
+  balancesFuture: "balances:read",
+  mortgages: "mortgages:read",
+  loans: "loans:read",
+  savings: "savings-investments:read",
+  investments: "savings-investments:read",
+  benchmarks: "benchmarks:read",
+  latestVersion: "budget:read",
+};
+
+export const RISEUP_MAX_MONTHS_BACK = 24;
+export const RISEUP_MAX_BALANCE_HISTORY_DAYS = 90;
+
+interface RiseUpMeta {
+  source: string | null;
+  tokenRef: string | null;
+  lastUpdated?: unknown;
+  createdAt?: unknown;
+}
+
+export interface RiseUpReadResult<T> {
+  /** The endpoint payload, or null when the response had no usable object. */
+  data: T;
+  meta: RiseUpMeta;
+}
+
 const READ_TOOLS: readonly string[] = [
   "get_budget",
+  "get_cashflow_summary",
   "get_transactions",
+  "get_recurring_charges",
   "get_current_bank_balances_data",
   "get_historical_bank_balances_data",
   "get_future_bank_balances_prediction",
@@ -101,6 +180,7 @@ const READ_TOOLS: readonly string[] = [
   "get_savings_data",
   "get_investments_data",
   "get_loans_data",
+  "get_latest_version",
 ];
 
 /** Guard for future contributors who might try to wire an MCP tool directly. */
@@ -141,7 +221,12 @@ function isRealDay(value: string): boolean {
   );
 }
 
-function errorFor(response: Response, body: string, tokenRef: string | undefined): RiseUpError {
+function errorFor(
+  response: Response,
+  body: string,
+  tokenRef: string | undefined,
+  scope: string,
+): RiseUpError {
   const status = response.status;
   if (status === 401)
     return new RiseUpError(
@@ -156,7 +241,7 @@ function errorFor(response: Response, body: string, tokenRef: string | undefined
   if (status === 403)
     return new RiseUpError(
       "forbidden",
-      "RiseUp refused the request (HTTP 403). The token is missing the budget:read scope; mint a new token with that scope and revoke the old one.",
+      `RiseUp refused the request (HTTP 403). The token is missing the ${scope} scope; mint a new token with that scope and revoke the old one.`,
       status,
       false,
       undefined,
@@ -244,7 +329,7 @@ export class RiseUpClient {
     return this.lastTokenRef;
   }
 
-  private async request<T>(path: string): Promise<T> {
+  private async request<T>(path: string, scope: string = "budget:read"): Promise<T> {
     if (!this.token) throw new RiseUpError("missing_token", "RiseUp personal token is missing");
     if (!this.token.startsWith(TOKEN_PREFIX))
       throw new RiseUpError(
@@ -273,7 +358,7 @@ export class RiseUpClient {
     const ref = tokenRefOf(response);
     if (ref) this.lastTokenRef = ref;
     const text = await response.text().catch(() => "");
-    if (!response.ok) throw errorFor(response, text, ref);
+    if (!response.ok) throw errorFor(response, text, ref, scope);
     try {
       return JSON.parse(text) as T;
     } catch {
@@ -373,6 +458,175 @@ export class RiseUpClient {
         tokenRef:
           this.lastTokenRef ??
           (typeof body._meta?.tokenRef === "string" ? body._meta.tokenRef : null),
+      },
+    };
+  }
+
+  private async read<T>(
+    endpoint: RiseUpEndpointKey,
+    query?: URLSearchParams,
+  ): Promise<RiseUpReadResult<T>> {
+    const scope = RISEUP_ENDPOINT_SCOPES[endpoint];
+    assertRiseupScopeAllowed(scope);
+    const suffix = query && query.toString() ? `?${query.toString()}` : "";
+    const body = await this.request<unknown>(`${RISEUP_ENDPOINTS[endpoint]}${suffix}`, scope);
+    if (!body || typeof body !== "object") {
+      throw new RiseUpError(
+        "bad_response",
+        `RiseUp ${endpoint} response is not an object`,
+        undefined,
+        false,
+        undefined,
+        undefined,
+        this.lastTokenRef ?? undefined,
+      );
+    }
+    const metaRaw = (body as { _meta?: Record<string, unknown> })._meta;
+    return {
+      data: body as T,
+      meta: {
+        source: typeof metaRaw?.source === "string" ? metaRaw.source : null,
+        tokenRef:
+          this.lastTokenRef ?? (typeof metaRaw?.tokenRef === "string" ? metaRaw.tokenRef : null),
+        lastUpdated: metaRaw?.lastUpdated,
+        createdAt: metaRaw?.createdAt,
+      },
+    };
+  }
+
+  private boundedMonths(value: number, label: string): number {
+    if (!Number.isInteger(value) || value < 1 || value > RISEUP_MAX_MONTHS_BACK) {
+      throw new RiseUpError(
+        "bad_request",
+        `${label} must be a whole number between 1 and ${RISEUP_MAX_MONTHS_BACK}`,
+      );
+    }
+    return value;
+  }
+
+  /** GET /api/external/budget/:budgetDate — read-only budget reference (never overwrites Penny's). */
+  async budget(
+    budgetDate: string,
+    numMonthsBack?: number,
+  ): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    if (!isRealMonth(budgetDate) && !isRealDay(budgetDate)) {
+      throw new RiseUpError("bad_request", "budgetDate must be YYYY-MM or a real YYYY-MM-DD day");
+    }
+    const base = `${RISEUP_ENDPOINTS.budget}/${encodeURIComponent(budgetDate)}`;
+    const scope = RISEUP_ENDPOINT_SCOPES.budget;
+    assertRiseupScopeAllowed(scope);
+    const suffix =
+      numMonthsBack === undefined ? "" : `/${this.boundedMonths(numMonthsBack, "numMonthsBack")}`;
+    const body = await this.request<unknown>(`${base}${suffix}`, scope);
+    return this.asReadResult<Record<string, unknown>>("budget", body);
+  }
+
+  /** GET /api/external/cashflow-summary?monthsBack= — monthly income, expenses and net. */
+  async cashflowSummary(monthsBack = 12): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    const query = new URLSearchParams({
+      monthsBack: String(this.boundedMonths(monthsBack, "monthsBack")),
+    });
+    return this.read<Record<string, unknown>>("cashflowSummary", query);
+  }
+
+  /** GET /api/external/recurring-charges — current fixed expenses with amount history. */
+  async recurringCharges(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("recurringCharges");
+  }
+
+  /** GET /api/external/balances/current — current balances. */
+  async balancesCurrent(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("balancesCurrent");
+  }
+
+  /** GET /api/external/balances/history?days= — history between 1 and 90 days. */
+  async balancesHistory(days = 30): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    if (!Number.isInteger(days) || days < 1 || days > RISEUP_MAX_BALANCE_HISTORY_DAYS) {
+      throw new RiseUpError(
+        "bad_request",
+        `days must be a whole number between 1 and ${RISEUP_MAX_BALANCE_HISTORY_DAYS}`,
+      );
+    }
+    return this.read<Record<string, unknown>>(
+      "balancesHistory",
+      new URLSearchParams({ days: String(days) }),
+    );
+  }
+
+  /** GET /api/external/balances/future?monthsBack= — future balance prediction. */
+  async balancesFuture(monthsBack = 12): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    const query = new URLSearchParams({
+      monthsBack: String(this.boundedMonths(monthsBack, "monthsBack")),
+    });
+    return this.read<Record<string, unknown>>("balancesFuture", query);
+  }
+
+  /** GET /api/external/mortgages — remaining balance, tracks and payments. */
+  async mortgages(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("mortgages");
+  }
+
+  /** GET /api/external/loans — loans and overdraft frameworks, excluding mortgages. */
+  async loans(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("loans");
+  }
+
+  /** GET /api/external/savings — deposits and savings plans. */
+  async savings(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("savings");
+  }
+
+  /** GET /api/external/investments — securities accounts and holdings. */
+  async investments(): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    return this.read<Record<string, unknown>>("investments");
+  }
+
+  /** GET /api/external/benchmarks — optional market context, off unless explicitly opted in. */
+  async benchmarks(optIn: boolean): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    if (optIn !== true) {
+      throw new RiseUpError(
+        "bad_request",
+        "RiseUp benchmarks are optional market context and stay off until explicitly enabled",
+      );
+    }
+    return this.read<Record<string, unknown>>("benchmarks");
+  }
+
+  /** GET /api/external/latest-version — incremental sync and audit cursor. */
+  async latestVersion(since?: string): Promise<RiseUpReadResult<Record<string, unknown>>> {
+    if (
+      since !== undefined &&
+      (!since.trim() || since.length > 80 || !/^[A-Za-z0-9._:+-]+$/.test(since))
+    ) {
+      throw new RiseUpError("bad_request", "since must be a short version token");
+    }
+    return this.read<Record<string, unknown>>(
+      "latestVersion",
+      since ? new URLSearchParams({ since }) : undefined,
+    );
+  }
+
+  private asReadResult<T>(endpoint: string, body: unknown): RiseUpReadResult<T> {
+    if (!body || typeof body !== "object") {
+      throw new RiseUpError(
+        "bad_response",
+        `RiseUp ${endpoint} response is not an object`,
+        undefined,
+        false,
+        undefined,
+        undefined,
+        this.lastTokenRef ?? undefined,
+      );
+    }
+    const metaRaw = (body as { _meta?: Record<string, unknown> })._meta;
+    return {
+      data: body as T,
+      meta: {
+        source: typeof metaRaw?.source === "string" ? metaRaw.source : null,
+        tokenRef:
+          this.lastTokenRef ?? (typeof metaRaw?.tokenRef === "string" ? metaRaw.tokenRef : null),
+        lastUpdated: metaRaw?.lastUpdated,
+        createdAt: metaRaw?.createdAt,
       },
     };
   }

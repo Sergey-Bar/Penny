@@ -13,10 +13,44 @@ import {
   storedForImport,
 } from "@/server/db/queries/transactions";
 
-import { createAccountResult, resolveAccount } from "@/server/db/queries/accounts";
+import {
+  legacyCreateAccountResult as createAccountResult,
+  legacyResolveAccount as resolveAccount,
+} from "@/server/db/queries/transactions/shared";
 import { saveAccountBalances } from "@/server/db/queries/assets";
-import { storedImportCandidates } from "@/server/db/queries/imports";
 import { computeDedupHash } from "@/server/lib/dedup";
+
+function storedImportCandidates(
+  ws: number,
+  accountId: number,
+  accountNumber: string,
+  from: string,
+  to: string,
+) {
+  return holder.db
+    .prepare(
+      `SELECT t.id, a.id AS accountId, substr(t.date, 1, 10) AS date, t.description,
+              t.charged_amount AS signedAmount, t.identifier,
+              t.installment_number AS installmentNumber, t.installment_total AS installmentTotal,
+              t.dedup_hash AS dedupHash, t.dedup_sequence AS dedupSequence
+       FROM accounts a JOIN transactions t ON t.workspace_id = a.workspace_id
+       WHERE a.workspace_id = ? AND a.id = ?
+         AND (t.account_id = a.id OR (
+           t.account_id IS NULL AND t.account_number = ? AND t.account_number = a.number
+           AND t.provider = a.provider AND NOT EXISTS (
+             SELECT 1 FROM accounts other
+             WHERE other.workspace_id = a.workspace_id AND other.number = a.number
+               AND other.provider = a.provider AND other.id != a.id
+           )
+         ))
+         AND substr(t.date, 1, 10) BETWEEN date(?, '-1 day') AND date(?, '+1 day')`,
+    )
+    .all(ws, accountId, accountNumber, from, to) as {
+    date: string;
+    signedAmount: number;
+    description: string;
+  }[];
+}
 
 function fixture() {
   const db = new Database(":memory:");
@@ -52,8 +86,8 @@ const synced = (date: string, amount: number) => ({
   status: "completed",
 });
 
-describe("sync and imported files", () => {
-  it("a synced row takes over the matching file row and keeps its category", () => {
+describe("sync and imported files", async () => {
+  it("a synced row takes over the matching file row and keeps its category", async () => {
     const { db, ws, run, cat } = fixture();
     const { account: fileAccount } = createAccountResult(ws, {
       provider: "file",
@@ -61,7 +95,7 @@ describe("sync and imported files", () => {
       label: "File",
     });
     db.prepare("UPDATE transactions SET account_id = ?").run(fileAccount.id);
-    const r = insertTransactions(
+    const r = await insertTransactions(
       ws,
       [
         synced("2026-11-01T22:00:00.000Z", -80) as never,
@@ -85,7 +119,7 @@ describe("sync and imported files", () => {
     ]);
   });
 
-  it("does not adopt a file row linked to a different bank account", () => {
+  it("does not adopt a file row linked to a different bank account", async () => {
     const { db, ws, run } = fixture();
     const max = createAccountResult(ws, {
       provider: "max",
@@ -104,7 +138,7 @@ describe("sync and imported files", () => {
     expect(max.id).not.toBe(leumi.id);
     db.prepare("UPDATE transactions SET account_id = ? WHERE dedup_hash = 'f1'").run(leumi.id);
 
-    const result = insertTransactions(
+    const result = await insertTransactions(
       ws,
       [synced("2026-11-01T22:00:00.000Z", -80) as never],
       "max",
@@ -122,13 +156,13 @@ describe("sync and imported files", () => {
     ).toEqual({ provider: "file", accountId: leumi.id });
   });
 
-  it("reuses either hash owned by the resolved account and leaves unrelated legacy rows out", () => {
+  it("reuses either hash owned by the resolved account and leaves unrelated legacy rows out", async () => {
     const { db, ws, run } = fixture();
     const date = "2026-12-03";
     const txn = { ...synced(date, -100), type: "normal", status: "completed" } as const;
-    expect(insertTransactions(ws, [txn], "max", 1, run)).toMatchObject({ added: 1 });
+    expect(await insertTransactions(ws, [txn], "max", 1, run)).toMatchObject({ added: 1 });
     const row = { date, description: txn.description, amount: -100, seq: 1 };
-    expect(insertFileImport(ws, "1234", [row], "card").added).toBe(0);
+    expect((await insertFileImport(ws, "1234", [row], "card")).added).toBe(0);
 
     const { account } = resolveAccount(ws, { provider: "max", number: "1234" })!;
     const legacyHash = db.prepare("SELECT dedup_hash FROM transactions WHERE date = ?").pluck();
@@ -138,7 +172,7 @@ describe("sync and imported files", () => {
       number: "1234",
       label: "Separate file account",
     });
-    expect(insertFileImport(ws, "1234", [row], "bank").added).toBe(1);
+    expect((await insertFileImport(ws, "1234", [row], "bank")).added).toBe(1);
     expect(storedImportCandidates(ws, other.id, "1234", date, date)).toHaveLength(1);
 
     db.prepare("DELETE FROM transactions WHERE account_id = ?").run(other.id);
@@ -156,32 +190,34 @@ describe("sync and imported files", () => {
       identityHash,
     );
     expect(storedImportCandidates(ws, account.id, "1234", date, date)).toHaveLength(1);
-    expect(insertFileImport(ws, "1234", [row], "card").added).toBe(0);
+    expect((await insertFileImport(ws, "1234", [row], "card")).added).toBe(0);
     db.prepare("UPDATE transactions SET provider = 'visaCal' WHERE date = ?").run(date);
     expect(storedImportCandidates(ws, account.id, "1234", date, date)).toHaveLength(0);
-    expect(insertFileImport(ws, "1234", [row], "card").added).toBe(1);
+    expect((await insertFileImport(ws, "1234", [row], "card")).added).toBe(1);
   });
 
-  it("adopts an exact identity hash from a file without creating another transaction", () => {
+  it("adopts an exact identity hash from a file without creating another transaction", async () => {
     const { db, ws, run } = fixture();
     createAccountResult(ws, { provider: "max", number: "1234", label: "Card" });
     const date = "2026-12-03";
     const txn = { ...synced(date, -100), type: "normal", status: "completed" } as const;
     expect(
-      insertFileImport(
-        ws,
-        "1234",
-        [{ date, description: txn.description, amount: -100, seq: 1 }],
-        "card",
+      (
+        await insertFileImport(
+          ws,
+          "1234",
+          [{ date, description: txn.description, amount: -100, seq: 1 }],
+          "card",
+        )
       ).added,
     ).toBe(1);
-    expect(insertTransactions(ws, [txn], "max", 1, run)).toEqual({ added: 0, updated: 1 });
+    expect(await insertTransactions(ws, [txn], "max", 1, run)).toEqual({ added: 0, updated: 1 });
     expect(db.prepare("SELECT provider FROM transactions WHERE date = ?").all(date)).toEqual([
       { provider: "max" },
     ]);
   });
 
-  it("reports currency ambiguity and does not match unlinked rows without a unique owner", () => {
+  it("reports currency ambiguity and does not match unlinked rows without a unique owner", async () => {
     const { ws } = fixture();
     const base = { provider: "file", number: "1234", label: "Statement" };
     const { account: ils } = createAccountResult(ws, { ...base, currency: "ILS" });
@@ -194,7 +230,7 @@ describe("sync and imported files", () => {
     expect(storedImportCandidates(ws, ils.id, "1234", "2026-11-02", "2026-11-02")).toEqual([]);
   });
 
-  it("replaces a manual unlinked balance with the uniquely linked bank balance", () => {
+  it("replaces a manual unlinked balance with the uniquely linked bank balance", async () => {
     const { db, ws } = fixture();
     db.prepare(
       "INSERT INTO account_balances (workspace_id, provider, account_number, balance, source) VALUES (?, 'hapoalim', '1234', 50, 'manual'), (?, 'leumi', '1234', 75, 'manual')",
@@ -215,20 +251,20 @@ describe("sync and imported files", () => {
     ]);
   });
 
-  it("lists stored rows a day around the range for file dedupe", () => {
+  it("lists stored rows a day around the range for file dedupe", async () => {
     const { ws } = fixture();
-    expect(storedForImport(ws, "1234", "2026-11-03", "2026-11-10")).toEqual([
+    expect(await storedForImport(ws, "1234", "2026-11-03", "2026-11-10")).toEqual([
       { date: "2026-11-02", amount: -80, description: "SUPER PHARM" },
     ]);
-    expect(storedForImport(ws, "1234", "2026-11-04", "2026-11-10")).toEqual([]);
+    expect(await storedForImport(ws, "1234", "2026-11-04", "2026-11-10")).toEqual([]);
   });
 });
-it("keeps a person's memo when a sync adopts the file row", () => {
+it("keeps a person's memo when a sync adopts the file row", async () => {
   const { db, ws, run } = fixture();
   db.prepare(
     "UPDATE transactions SET memo = 'keep me', memo_source = 'user' WHERE dedup_hash = 'f1'",
   ).run();
-  insertTransactions(ws, [synced("2026-11-01T22:00:00.000Z", -80) as never], "max", 1, run);
+  await insertTransactions(ws, [synced("2026-11-01T22:00:00.000Z", -80) as never], "max", 1, run);
   expect(
     db
       .prepare("SELECT memo, memo_source AS source FROM transactions WHERE adopted_at IS NOT NULL")

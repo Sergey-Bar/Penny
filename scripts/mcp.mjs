@@ -345,6 +345,135 @@ export function formatSyncStatus(payload) {
 
 const NO_ARGS = { type: "object", properties: {}, additionalProperties: false };
 
+export function formatFinanceSummary(payload) {
+  if (!payload || typeof payload !== "object") return "No household summary is available yet.";
+  const counts = payload.rightsCounts ?? {};
+  const members = Array.isArray(payload.members) ? payload.members : [];
+  const lines = [`As of ${payload.asOf ?? "today"}, ${members.length} member(s) are profiled.`];
+  if (members.length)
+    lines.push(`Members: ${members.map((m) => m.name ?? `#${m.id}`).join(", ")}.`);
+  const statusParts = Object.entries(counts)
+    .filter(([, value]) => Number(value) > 0)
+    .map(([key, value]) => `${key} ${value}`);
+  if (statusParts.length) lines.push(`Rights pre-checks: ${statusParts.join(", ")}.`);
+  const protection = payload.protection ?? {};
+  lines.push(
+    `Protection after state and employer cover: ${Number(protection.likelyGaps) || 0} possible gap(s), ${Number(protection.overlaps) || 0} overlap(s), ${Number(protection.missingFacts) || 0} missing fact(s).`,
+  );
+  const actions = Array.isArray(payload.topActions) ? payload.topActions : [];
+  if (actions.length) {
+    lines.push("Needs attention now (evidence-backed, not advice):");
+    actions.slice(0, 3).forEach((action, index) => {
+      lines.push(`${index + 1}. ${action.title} — ${action.why} [${action.source}]`);
+    });
+  } else {
+    lines.push("No evidence-backed action needs attention right now.");
+  }
+  const connections = Array.isArray(payload.connections) ? payload.connections : [];
+  if (connections.length) {
+    lines.push(`Connections: ${connections.map((c) => `${c.provider} (${c.status})`).join(", ")}.`);
+  }
+  return lines.join("\n");
+}
+
+export function formatRights(payload) {
+  const members = Array.isArray(payload?.members) ? payload.members : [];
+  if (members.length === 0)
+    return "No member profiles yet. Add members and facts in Household 360 first.";
+  const lines = [payload.note ?? "Pre-checks only; not eligibility determinations."];
+  for (const member of members) {
+    lines.push(`\n${member.memberName}:`);
+    const items = Array.isArray(member.items) ? member.items : [];
+    if (items.length === 0) lines.push("- No relevant right found from the known facts.");
+    for (const item of items.slice(0, 10)) {
+      const missing =
+        Array.isArray(item.missingFacts) && item.missingFacts.length
+          ? ` · missing: ${item.missingFacts.join(", ")}`
+          : "";
+      const estimate =
+        item.estimateMin != null || item.estimateMax != null
+          ? ` · estimate ${ils(item.estimateMin ?? 0)}–${ils(item.estimateMax ?? 0)}`
+          : " · cannot estimate";
+      lines.push(`- ${item.catalogId}: ${item.status}${estimate}${missing} [${item.source}]`);
+    }
+  }
+  return lines.join("\n");
+}
+
+export function formatProtection(payload) {
+  if (!payload || typeof payload !== "object") return "No protection report is available yet.";
+  const lines = [
+    payload.note ?? "State, HMO and employer cover is counted before a gap is flagged.",
+  ];
+  const members = payload.members ?? {};
+  const entries = Object.entries(members);
+  if (entries.length === 0) lines.push("Add household members and policies to see coverage.");
+  for (const [id, rows] of entries) {
+    const list = Array.isArray(rows) ? rows : [];
+    lines.push(`\nMember ${id}:`);
+    if (list.length === 0) lines.push("- No gap or overlap flagged from the known facts.");
+    for (const row of list.slice(0, 10)) {
+      const state =
+        Array.isArray(row.stateCoverApplied) && row.stateCoverApplied.length
+          ? ` (state/employer: ${row.stateCoverApplied.join("; ")})`
+          : "";
+      lines.push(`- ${row.type}: ${row.status}${state}`);
+    }
+  }
+  const overlaps = Array.isArray(payload.overlaps) ? payload.overlaps : [];
+  if (overlaps.length)
+    lines.push(`\nPossible overlaps: ${overlaps.map((o) => o.kind).join(", ")}.`);
+  const missing = Array.isArray(payload.missingFacts) ? payload.missingFacts : [];
+  if (missing.length) lines.push(`Missing facts: ${missing.join(", ")}.`);
+  return lines.join("\n");
+}
+
+export function formatPensionFit(payload) {
+  if (!payload || typeof payload !== "object") return "No pension comparison is available yet.";
+  const lines = [payload.note ?? "Ordering follows the chosen objective only."];
+  const rows = Array.isArray(payload.rows) ? payload.rows : [];
+  if (payload.linkOnly) {
+    lines.push(
+      `No licensed fund feed is connected, so this is a link-only comparison. Open ${payload.mygemelUrl ?? "mygemel"} to review funds; Penny does not rank paid offers.`,
+    );
+  }
+  if (rows.length === 0) lines.push("No fund rows match the stated filters yet.");
+  for (const row of rows.slice(0, 8)) {
+    const fee = row.totalFeePct == null ? "fee not available" : `fee ${row.totalFeePct}%`;
+    lines.push(`- ${row.wrapper} · ${row.track}: ${fee}${row.asOf ? ` · as of ${row.asOf}` : ""}`);
+  }
+  const excluded = Array.isArray(payload.excluded) ? payload.excluded : [];
+  if (excluded.length) {
+    const reasons = [...new Set(excluded.map((row) => row.reasonKey))].join(", ");
+    lines.push(`Excluded by filters: ${reasons}.`);
+  }
+  return lines.join("\n");
+}
+
+export function formatConnections(payload) {
+  const connections = Array.isArray(payload?.connections) ? payload.connections : [];
+  const lines = [];
+  if (connections.length === 0)
+    lines.push("No connections are configured. Connections are user-owned and off by default.");
+  for (const connection of connections) {
+    const expiry = connection.tokenExpiresAt ? ` · token expires ${connection.tokenExpiresAt}` : "";
+    const last = connection.lastSuccessAt ? ` · last success ${connection.lastSuccessAt}` : "";
+    lines.push(
+      `- ${connection.provider}${connection.engine ? ` (${connection.engine})` : ""}: ${connection.status} · ${connection.authKind}/${connection.sourceTier}${expiry}${last}`,
+    );
+  }
+  const preferences = Array.isArray(payload?.preferences) ? payload.preferences : [];
+  if (preferences.length) {
+    lines.push("Engine preferences:");
+    for (const pref of preferences) {
+      lines.push(
+        `- ${pref.provider}: ${pref.chosenEngine}${pref.dryRunReference ? ` (dry-run ${pref.dryRunReference})` : ""}`,
+      );
+    }
+  }
+  return lines.join("\n");
+}
+
 export const TOOLS = [
   {
     name: "penny_overview",
@@ -474,6 +603,61 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "penny_finance_summary",
+    description:
+      "Household 360 summary: members, rights pre-check counts, protection gaps after state/employer cover, at most three evidence-backed actions and connection health.",
+    inputSchema: NO_ARGS,
+  },
+  {
+    name: "penny_rights",
+    description:
+      "Rights and National Insurance pre-checks per member: status, estimate range, missing facts, source and checked date. Never an eligibility determination.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        memberId: { type: "integer", minimum: 1, description: "Optional household member id." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "penny_protection",
+    description:
+      "Protection 360 gaps and overlaps per member after counting state, HMO and employer cover first. No insurance advice or selling.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        memberId: { type: "integer", minimum: 1, description: "Optional household member id." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "penny_pension_fit",
+    description:
+      "Pension fit and comparison: filters from stated constraints, link-only outbound comparison when no licensed feed is connected, and fee rows ordered by the chosen objective only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        horizonYears: { type: "number", minimum: 0, maximum: 80 },
+        riskCapacity: { type: "string", enum: ["low", "medium", "high"] },
+        wrapper: { type: "string", maxLength: 60 },
+        kosher: { type: "boolean" },
+        objective: {
+          type: "string",
+          enum: ["fees", "return_1m", "return_12m", "return_36m", "return_60m", "sharpe", "aum"],
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "penny_connections",
+    description:
+      "Connection health: providers, engines, auth kind, source tier, status, expiry and last success, plus per-account engine preferences. No secrets are returned.",
+    inputSchema: NO_ARGS,
+  },
 ];
 
 /** Write tool names, mirroring src/server/lib/mcp-write.ts. */
@@ -585,6 +769,49 @@ export const TOOL_HANDLERS = {
     formatPension(await callApi("/api/pension", deps), await callApi("/api/pension/report", deps)),
   penny_insurance: async (_args, deps) => formatInsurance(await callApi("/api/insurance", deps)),
   penny_sync_status: async (_args, deps) => formatSyncStatus(await callApi("/api/activity", deps)),
+  penny_finance_summary: async (_args, deps) =>
+    formatFinanceSummary(await callApi("/api/mcp/finance360/summary", deps)),
+  penny_rights: async (args, deps) => {
+    const params = new URLSearchParams();
+    const memberId = intArg(args?.memberId, 0, 1, 1_000_000);
+    if (memberId) params.set("memberId", String(memberId));
+    const query = params.toString();
+    return formatRights(
+      await callApi(`/api/mcp/finance360/rights${query ? `?${query}` : ""}`, deps),
+    );
+  },
+  penny_protection: async (args, deps) => {
+    const params = new URLSearchParams();
+    const memberId = intArg(args?.memberId, 0, 1, 1_000_000);
+    if (memberId) params.set("memberId", String(memberId));
+    const query = params.toString();
+    return formatProtection(
+      await callApi(`/api/mcp/finance360/protection${query ? `?${query}` : ""}`, deps),
+    );
+  },
+  penny_pension_fit: async (args, deps) => {
+    const params = new URLSearchParams();
+    if (typeof args?.horizonYears === "number")
+      params.set("horizonYears", String(args.horizonYears));
+    if (["low", "medium", "high"].includes(args?.riskCapacity))
+      params.set("riskCapacity", args.riskCapacity);
+    if (typeof args?.wrapper === "string" && args.wrapper.trim())
+      params.set("wrapper", args.wrapper.trim().slice(0, 60));
+    if (args?.kosher === true) params.set("kosher", "1");
+    if (
+      ["fees", "return_1m", "return_12m", "return_36m", "return_60m", "sharpe", "aum"].includes(
+        args?.objective,
+      )
+    ) {
+      params.set("objective", args.objective);
+    }
+    const query = params.toString();
+    return formatPensionFit(
+      await callApi(`/api/mcp/finance360/pension-fit${query ? `?${query}` : ""}`, deps),
+    );
+  },
+  penny_connections: async (_args, deps) =>
+    formatConnections(await callApi("/api/mcp/finance360/connections", deps)),
   penny_suggest_write: async (args, deps) => {
     const tool = args?.tool;
     if (!WRITE_TOOL_NAMES.includes(tool)) {

@@ -13,9 +13,14 @@ let schedule: typeof import("@/server/jobs/schedule");
 let registry: typeof import("@/server/jobs/registry");
 let queue: typeof import("@/server/jobs/queue");
 let db: Database.Database;
+let testDb: import("./v3/helpers/postgres").TestDatabase;
 let ws = 1;
 
 beforeAll(async () => {
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_jobs_handlers");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   db = (await import("@/server/db")).getDb();
   schedule = await import("@/server/jobs/schedule");
   registry = await import("@/server/jobs/registry");
@@ -28,11 +33,17 @@ beforeAll(async () => {
   ws = createWorkspace("Handlers").id;
 });
 
-afterAll(() => {
+afterAll(async () => {
   if (globalThis.__pennyBackendSchedule?.timer) {
     clearInterval(globalThis.__pennyBackendSchedule.timer);
     globalThis.__pennyBackendSchedule.timer = null;
   }
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
 });
 
 function context(type: string, payload: Record<string, unknown> = {}, shadow = false) {

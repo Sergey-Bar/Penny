@@ -29,7 +29,7 @@ const faq = {
         questions: [
           [
             "מה צריך לפני שמתחילים?",
-            "מחשב Windows, או macOS/לינוקס עם Docker או source, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, בנקאות פתוחה או קובץ תנועות.",
+            "מחשב Windows, או macOS/לינוקס עם Docker או source, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, RiseUp, ספק BYOP חיצוני או קובץ תנועות.",
           ],
           [
             "איך מתקינים ב-Windows?",
@@ -67,7 +67,7 @@ const faq = {
           ],
           [
             "הסנכרון עם הבנק נכשל. מה בודקים?",
-            'בודקים ש-Chrome או Edge מותקנים, שהסיסמה עדכנית ושהזנתם את הקוד החד־פעמי אם התבקש. אם הבנק שינה את מנגנון האימות, השתמשו בבנקאות פתוחה או ייבאו קובץ תנועות. <a href="guide-connect-your-first-bank.html">המדריך לחיבור בנק</a>.',
+            'בודקים ש-Chrome או Edge מותקנים, שהסיסמה עדכנית ושהזנתם את הקוד החד־פעמי אם התבקש. אם הבנק שינה את מנגנון האימות, נסו ספק BYOP חיצוני או ייבאו קובץ תנועות. <a href="guide-connect-your-first-bank.html">המדריך לחיבור בנק</a>.',
           ],
           [
             "עברתי מחשב. איך מעבירים את הנתונים?",
@@ -85,7 +85,7 @@ const faq = {
           ],
           [
             "לאן הנתונים שלי הולכים?",
-            'התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. <a href="privacy.html">מדיניות הפרטיות</a> מפרטת מה עובר בכל חיבור.',
+            'התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל RiseUp, ספק BYOP, AI בענן או טלגרם. <a href="privacy.html">מדיניות הפרטיות</a> מפרטת מה עובר בכל חיבור.',
           ],
           [
             "מה קורה אם המחשב מתקלקל?",
@@ -103,11 +103,11 @@ const faq = {
         questions: [
           [
             "זה עובד עם הבנק שלי?",
-            "סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך בנקאות פתוחה. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה.",
+            "סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך RiseUp וספקי BYOP חיצוניים. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה.",
           ],
           [
             "צריך לכבות אימות דו־שלבי כדי לחבר בנק?",
-            "לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל והשתמשו בבנקאות פתוחה כשהחשבון נתמך, או ייבאו תנועות מקובץ CSV או Excel.",
+            "לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל ונסו ספק BYOP חיצוני, או ייבאו תנועות מקובץ CSV או Excel.",
           ],
           [
             "אפשר לייבא נתונים מאקסל או מאפליקציה אחרת?",
@@ -372,7 +372,7 @@ const faq = {
         questions: [
           [
             "What do I need before I start?",
-            "A Windows computer, or macOS/Linux with Docker or source, plus Chrome or Edge installed, since bank sync uses it. You also need a way to connect an account: a supported bank, open banking or a transactions file.",
+            "A Windows computer, or macOS/Linux with Docker or source, plus Chrome or Edge installed, since bank sync uses it. You also need a way to connect an account: a supported bank, RiseUp, an external BYOP provider or a transactions file.",
           ],
           [
             "How do I install on Windows?",
@@ -410,7 +410,7 @@ const faq = {
           ],
           [
             "Bank sync failed. What should I check?",
-            'Check that Chrome or Edge is installed, your password is current and you entered the one-time code if asked. If the bank changed its sign-in flow, use open banking or import a transactions file. <a href="guide-connect-your-first-bank.html">The connect-a-bank guide</a>.',
+            'Check that Chrome or Edge is installed, your password is current and you entered the one-time code if asked. If the bank changed its sign-in flow, try an external BYOP provider or import a transactions file. <a href="guide-connect-your-first-bank.html">The connect-a-bank guide</a>.',
           ],
           [
             "I moved to a new computer. How do I bring my data?",
@@ -428,7 +428,7 @@ const faq = {
           ],
           [
             "Where does my data go?",
-            'Transactions, budgets and balances are stored in a database on your computer. Data leaves only through connections you choose to enable, such as open banking, cloud AI or Telegram. The <a href="privacy.html">privacy policy</a> lists what each connection transfers.',
+            'Transactions, budgets and balances are stored in a database on your computer. Data leaves only through connections you choose to enable, such as RiseUp, a BYOP provider, cloud AI or Telegram. The <a href="privacy.html">privacy policy</a> lists what each connection transfers.',
           ],
           [
             "What if my computer breaks?",
@@ -446,11 +446,11 @@ const faq = {
         questions: [
           [
             "Does it work with my bank?",
-            "Automatic sync is available for 18 Israeli banks and card companies, and through open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. You can also import a CSV or Excel file, or paste a table.",
+            "Automatic sync is available for 18 Israeli banks and card companies, and through RiseUp and external BYOP providers. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. You can also import a CSV or Excel file, or paste a table.",
           ],
           [
             "Do I need to turn off two-factor authentication to connect a bank?",
-            "No. Penny supports one-time codes for some connections, and the process varies by bank. If sync cannot work with your bank's authentication method, keep it enabled and use open banking if your account is supported, or import transactions from a CSV or Excel file.",
+            "No. Penny supports one-time codes for some connections, and the process varies by bank. If sync cannot work with your bank's authentication method, keep it enabled and try an external BYOP provider, or import transactions from a CSV or Excel file.",
           ],
           [
             "Can I import from Excel or another app?",

@@ -4,6 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import type { ScrapeResult, ScrapedTransaction } from "@/server/scrapers/types";
 
+vi.mock("@/server/lib/workspace-context", () => ({
+  listAllWorkspaceIds: () => Promise.resolve([1]),
+}));
+
 /**
  * A fake bank and card company behind the real sync pipeline (orchestrator → dedup → pending replacement →
  * balances and balance check → flow pairing → Telegram alerts). The fake returns exactly what the scrapers return:

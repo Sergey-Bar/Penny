@@ -22,6 +22,13 @@ import {
 } from "@/components/ui/sidebar";
 import { IconButton } from "@/components/ui/icon-button";
 import { usePlan } from "@/hooks/use-plan";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useDemoState } from "@/lib/demo";
+import { AddMenuItems } from "./add-menu-items";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
 /** One wheel notch moves one page; this is the pause before the next can. */

@@ -11,5 +11,5 @@ export const GET = handle("reports/net-worth-drivers", async (request: Request) 
   const workspaceId = getWorkspaceIdFromRequest(request);
   const asked = finiteNumber(new URL(request.url).searchParams.get("months") ?? "12");
   const months = Math.min(Math.max(Math.trunc(asked ?? 12) || 12, 1), 36);
-  return NextResponse.json(netWorthReport(workspaceId, israelToday(), months));
+  return NextResponse.json(await netWorthReport(workspaceId, israelToday(), months));
 });

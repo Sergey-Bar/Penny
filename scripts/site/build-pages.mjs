@@ -238,9 +238,9 @@ const LANGS = {
     learn: {
       nav: "למידה",
       title: "ללמוד כספים",
-      desc: "18 מאמרים קצרים ופרקטיים על כספים: קרן חירום, מינוס, השקעות, משכנתא, פנסיה, מס, ביטוח ומשפחה.",
+      desc: "27 מאמרים קצרים ופרקטיים על כספים: קרן חירום, מינוס, השקעות, משכנתא, פנסיה, מס, ביטוח ומשפחה.",
       h1: "ללמוד כספים, בלי מילים גדולות.",
-      lead: "18 מאמרים קצרים, כל אחד עם רעיון אחד, דוגמה ומה לעשות הלאה. לא ייעוץ אישי — ידע שאפשר להשתמש בו.",
+      lead: "27 מאמרים קצרים, כל אחד עם רעיון אחד, דוגמה ומה לעשות הלאה. לא ייעוץ אישי — ידע שאפשר להשתמש בו.",
       minutes: "דק׳ קריאה",
       takeaway: "בשורה התחתונה",
       calculator: "המחשבון שמתאים לזה",
@@ -275,7 +275,10 @@ const LANGS = {
       flowTitle: "איך זה עובד",
       flow: [
         ["מביאים נתונים", "מהבנק, מהכרטיס, מקובץ, מדוח פנסיה או בהקלדה."],
-        ["נשמרים במחשב", "הסיסמאות מוצפנות, ואפשר להפעיל גיבוי מוצפן אוטומטי."],
+        [
+          "אחסון PostgreSQL",
+          "מסד PostgreSQL 17 אחד (מוטמע או מופע עצמאי), עם גיבוי מוצפן לפני שינוי.",
+        ],
         ["מסתדרים לבד", "כל תנועה מקבלת קטגוריה, והתקציב והתחזית מתעדכנים."],
         ["רואים ומחליטים", "מסך אחד עם המצב היום, מה שבדרך ומה דורש טיפול."],
       ],
@@ -289,7 +292,7 @@ const LANGS = {
         ["הבית והעסק", "מסך לכל אחד, חלוקת הוצאות וחלק עסקי.", "household"],
         ["AI וטלגרם", "לשאול שאלות על הכסף ולקבל עדכונים לטלפון.", "automation"],
         ["התקנה ופרטיות", "אבטחה, גיבוי, עדכונים ונגישות.", "operations"],
-        ["מחשבונים", "36 חישובים, מהלוואה ועד פרישה.", "calculators.html"],
+        ["מחשבונים", "40 חישובים, מהלוואה ועד פרישה.", "calculators.html"],
       ],
       notTitle: "כדאי לדעת לפני שמתחילים",
       not: [
@@ -464,7 +467,7 @@ const LANGS = {
       entry: {
         kicker: "תיעוד מעמיק",
         h: "כל מספר, מונח וכלל, במקום אחד.",
-        p: "36 עמודי עומק בשמונה נושאים: איך Penny עובדת, איך מחושב כל מספר, ואיך עושים כל דבר.",
+        p: "42 עמודי עומק בשמונה נושאים: איך Penny עובדת, איך מחושב כל מספר, ואיך עושים כל דבר.",
         cta: "למרכז התיעוד",
       },
     },
@@ -563,9 +566,9 @@ const LANGS = {
     learn: {
       nav: "Learn",
       title: "Learn finance",
-      desc: "18 short, practical articles on money: emergency fund, overdraft, investing, mortgage, pension, tax, insurance and family.",
+      desc: "27 short, practical articles on money: emergency fund, overdraft, investing, mortgage, pension, tax, insurance and family.",
       h1: "Learn finance, without the big words.",
-      lead: "18 short articles, each with one idea, an example and what to do next. Not personal advice — knowledge you can use.",
+      lead: "27 short articles, each with one idea, an example and what to do next. Not personal advice — knowledge you can use.",
       minutes: "min read",
       takeaway: "The bottom line",
       calculator: "The calculator for this",
@@ -604,8 +607,8 @@ const LANGS = {
       flow: [
         ["Bring in your data", "From a bank, a card, a file, a pension report or by typing."],
         [
-          "It is stored on your computer",
-          "Passwords are encrypted, and you can turn on automatic encrypted backup.",
+          "PostgreSQL storage",
+          "One PostgreSQL 17 database (embedded or self-hosted), with encrypted backups before a change.",
         ],
         [
           "It sorts itself",
@@ -811,7 +814,7 @@ const LANGS = {
       entry: {
         kicker: "Deep documentation",
         h: "Every number, term and rule, in one place.",
-        p: "36 deep pages in eight topics: how Penny works, how every number is calculated, and how to do anything.",
+        p: "42 deep pages in eight topics: how Penny works, how every number is calculated, and how to do anything.",
         cta: "Open the docs",
       },
     },
@@ -2136,6 +2139,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
       "bank-fees": "bankFees",
       "discounted-home": "discountedHome",
       fi: "fire",
+      "pension-fees": "pensionFees",
+      "two-households": "twoHouseholds",
+      "care-cost": "careCost",
+      "pensioner-calendar": "pensionerCalendar",
     };
     const id = aliases[clean] ?? clean;
     return calcById[id] ? `calculators.html#${id}` : "calculators.html";

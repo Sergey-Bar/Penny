@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/app-shell";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { TransactionsTable } from "@/components/dashboard/transactions-table";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
 import { signedShekels } from "@/lib/money";
@@ -440,6 +441,7 @@ export function TransactionsPage() {
               accountOwners={ownersQuery.data?.accountOwners}
               transactions={transactionsQuery.data?.transactions ?? []}
               total={transactionsQuery.data?.total ?? 0}
+              dayTotals={transactionsQuery.data?.dayTotals}
               categories={categoriesQuery.data ?? []}
               integrations={integrationsQuery.data ?? []}
               loading={tableInitialLoading}

@@ -7,7 +7,7 @@ import { requireImportEditor, readBody } from "@/server/lib/import/request";
 /** GET /api/import/flag — whether the workspace sees the v2 workbench. */
 export const GET = handle("import/flag", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json({ enabled: importV2Enabled(workspaceId) });
+  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });
 });
 
 /** PUT /api/import/flag { enabled } — opt in/out of the v2 workbench. */
@@ -17,6 +17,5 @@ export const PUT = handle("import/flag", async (request: Request) => {
   const body = await readBody<{ enabled?: unknown }>(request);
   if (typeof body.enabled !== "boolean")
     throw new ApiError("enabled must be a boolean", 400, "bad_json");
-  setImportV2(workspaceId, body.enabled);
-  return NextResponse.json({ enabled: importV2Enabled(workspaceId) });
-});
+  await setImportV2(workspaceId, body.enabled);
+  return NextResponse.json({ enabled: await importV2Enabled(workspaceId) });});

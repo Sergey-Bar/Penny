@@ -61,6 +61,7 @@ export const GET = handle("transactions", async (request: Request) => {
     .map((v) => safePositiveInt(v))
     .filter((n): n is number => n !== null);
 
+  const excludeAccountNumbers = await viewerHiddenRows(request, workspaceId);
   const result = queryTransactions(workspaceId, {
     from,
     to,
@@ -79,7 +80,8 @@ export const GET = handle("transactions", async (request: Request) => {
     owner: ownerScopeFromParam(workspaceId, searchParams.get("owner")),
     hiddenOnly: searchParams.get("hidden") === "1",
     accountNumber: searchParams.get("account")?.slice(0, 40) || undefined,
-    excludeAccountNumbers: viewerHiddenRows(request, workspaceId),
+    excludeAccountNumbers,
+    withDayTotals: true,
   });
 
   return NextResponse.json(result);

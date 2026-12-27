@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const GET = handle("balance-forecast", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const today = israelToday();
-  const accounts = buildAccountsForecast(ws, today);
+  const accounts = await buildAccountsForecast(ws, today);
   if (!accounts) return NextResponse.json({ forecast: null, accounts: null, cardBanks: [] });
 
   const paydays = accounts.events
@@ -43,7 +43,7 @@ export const POST = handle("balance-forecast", async (request: Request) => {
   if (typeof body?.card !== "string" || !(body.bank === null || typeof body.bank === "string")) {
     return NextResponse.json({ error: "card and bank are required" }, { status: 400 });
   }
-  if (!saveCardBankMapping(ws, body.card, body.bank)) {
+  if (!(await saveCardBankMapping(ws, body.card, body.bank))) {
     return NextResponse.json({ error: "unknown card or bank" }, { status: 400 });
   }
   return NextResponse.json({ success: true });

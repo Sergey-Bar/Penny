@@ -8,7 +8,9 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 export const dynamic = "force-dynamic";
 
 export const GET = handle("pension/report", async (request: Request) => {
-  return NextResponse.json({ reports: listPensionReports(getWorkspaceIdFromRequest(request)) });
+  return NextResponse.json({
+    reports: await listPensionReports(getWorkspaceIdFromRequest(request)),
+  });
 });
 
 /**
@@ -40,5 +42,5 @@ export const POST = handle("pension/report", async (request: Request) => {
         ? parseClearingHouseJson(clearingJson)
         : parsePensionReport(body);
   if (typeof report === "string") return NextResponse.json({ error: report }, { status: 400 });
-  return NextResponse.json(importPensionReport(getWorkspaceIdFromRequest(request), report));
+  return NextResponse.json(await importPensionReport(getWorkspaceIdFromRequest(request), report));
 });

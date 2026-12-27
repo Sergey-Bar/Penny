@@ -1,20 +1,9 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
-import { lookupMerchantCategoriesBulk } from "@/server/lib/merchant-memory";
+import { listImportCategoryNamesByIds, lookupMerchantCategoriesBulk } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { MAX_SHEET_ROWS } from "@/lib/sheet-import";
-
-/** Category names for ids the merchant memory returned. */
-function namesByIds(workspaceId: number, ids: number[]): Map<number, string> {
-  if (ids.length === 0) return new Map();
-  const rows = getDb()
-    .prepare(
-      `SELECT id, name FROM categories WHERE workspace_id = ? AND id IN (${ids.map(() => "?").join(",")})`,
-    )
-    .all(workspaceId, ...ids) as { id: number; name: string }[];
-  return new Map(rows.map((r) => [r.id, r.name]));
-}
 
 /**
  * Suggests a category per row from merchant memory (what the user chose for this merchant before).
@@ -22,6 +11,8 @@ function namesByIds(workspaceId: number, ids: number[]): Map<number, string> {
  */
 export const POST = handle("import/sheet/suggest", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
   const body = ((await request.json().catch(() => null)) ?? {}) as { rows?: unknown };
   if (!Array.isArray(body.rows) || body.rows.length === 0)
     return NextResponse.json({ suggestions: [] });
@@ -32,8 +23,10 @@ export const POST = handle("import/sheet/suggest", async (request: Request) => {
   const descriptions = rows
     .map((r) => (typeof r?.description === "string" ? r.description : ""))
     .filter(Boolean);
-  const found = lookupMerchantCategoriesBulk(workspaceId, descriptions);
-  const names = namesByIds(workspaceId, [...new Set([...found.values()].map((m) => m.categoryId))]);
+  const found = await lookupMerchantCategoriesBulk(client, workspace, descriptions);
+  const names = await listImportCategoryNamesByIds(client, workspace, [
+    ...new Set([...found.values()].map((m) => m.categoryId)),
+  ]);
 
   const suggestions = rows.flatMap((r, index) => {
     const description = typeof r?.description === "string" ? r.description : "";

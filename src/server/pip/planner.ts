@@ -1,8 +1,9 @@
 import "server-only";
 
 import type { PipLocale } from "@/lib/pip";
-import { currentBudgetPeriod, previousBudgetPeriod } from "./facts";
 import { addDays } from "@/lib/balance-forecast";
+import { activeBudgetPeriodOf } from "@/lib/finance-period";
+import { parsePlan } from "@/lib/plan";
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
 import { categoryLabel } from "./labels";
 
@@ -18,6 +19,8 @@ interface PlanInput {
   today: string;
   history: { role: "user" | "assistant"; content: string }[];
   categoryNames: string[];
+  currentPeriod?: { from: string; to: string; label: string };
+  previousPeriod?: { from: string; to: string; label: string };
 }
 
 function has(text: string, words: string[]): boolean {
@@ -28,39 +31,86 @@ function lastUser(history: PlanInput["history"]): string {
   return [...history].reverse().find((m) => m.role === "user")?.content ?? "";
 }
 
-function spendingPeriod(input: PlanInput, question: string): { from: string; to: string } {
-  const current = currentBudgetPeriod(input.workspaceId, input.today);
-  const previous = previousBudgetPeriod(input.workspaceId, input.today);
+function spendingPeriod(
+  input: PlanInput,
+  question: string,
+): { from: string; to: string; label: string } {
+  const fallbackPlan = parsePlan({});
+  const currentActive = activeBudgetPeriodOf(fallbackPlan, input.today);
+  const previousActive = activeBudgetPeriodOf(fallbackPlan, input.today, -1);
+  const current = input.currentPeriod ?? {
+    from: currentActive.period.from,
+    to: currentActive.period.to,
+    label: currentActive.label,
+  };
+  const previous = input.previousPeriod ?? {
+    from: previousActive.period.from,
+    to: previousActive.period.to,
+    label: previousActive.label,
+  };
   if (has(question, ["last month", "previous month", "חודש שעבר", "החודש שעבר"]))
-    return { from: previous.from, to: previous.to };
+    return { from: previous.from, to: previous.to, label: previous.label };
   // The Israeli week starts on Sunday.
   const sunday = addDays(input.today, -new Date(`${input.today}T12:00:00Z`).getUTCDay());
   if (has(question, ["last week", "previous week", "שבוע שעבר"]))
     return {
       from: addDays(sunday, -7),
       to: addDays(sunday, -1),
+      label:
+        input.locale === "he"
+          ? "שבוע שעבר"
+          : input.locale === "fr"
+            ? "semaine dernière"
+            : input.locale === "ru"
+              ? "прошлая неделя"
+              : "last week",
     };
   if (has(question, ["this week", "השבוע"]))
     return {
       from: sunday,
       to: input.today,
+      label:
+        input.locale === "he"
+          ? "השבוע"
+          : input.locale === "fr"
+            ? "cette semaine"
+            : input.locale === "ru"
+              ? "эта неделя"
+              : "this week",
     };
   if (has(question, ["last 3 months", "3 months", "three months", "3 חודשים", "שלושה חודשים"]))
     return {
       from: addDays(current.to, -90),
       to: current.to,
+      label:
+        input.locale === "he"
+          ? "90 ימים"
+          : input.locale === "fr"
+            ? "90 jours"
+            : input.locale === "ru"
+              ? "90 дней"
+              : "90 days",
     };
   if (has(question, ["last 30 days", "30 days", "30 ימים", "חודש אחרון"]))
     return {
       from: addDays(input.today, -29),
       to: input.today,
+      label:
+        input.locale === "he"
+          ? "30 ימים"
+          : input.locale === "fr"
+            ? "30 jours"
+            : input.locale === "ru"
+              ? "30 дней"
+              : "30 days",
     };
   if (has(question, ["this year", "year", "השנה", "שנה"]))
     return {
       from: `${input.today.slice(0, 4)}-01-01`,
       to: input.today,
+      label: input.today.slice(0, 4),
     };
-  return { from: current.from, to: current.to };
+  return { from: current.from, to: current.to, label: current.label };
 }
 
 const INCOME_CATEGORIES = new Set([

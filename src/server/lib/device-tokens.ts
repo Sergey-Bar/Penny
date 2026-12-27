@@ -1,7 +1,7 @@
 import "server-only";
 
 import crypto from "crypto";
-import type Database from "better-sqlite3";
+import { withWorkspace, type SqlClient } from "@penny/db";
 
 /**
  * Per-device tokens for phone quick-add. A token is 32 random bytes; only its SHA-256 is kept,
@@ -17,45 +17,79 @@ export interface DeviceToken {
   lastUsedAt: string | null;
 }
 
-export function createDeviceToken(db: Database.Database, ws: number, name: string) {
+export async function createDeviceToken(
+  client: SqlClient,
+  ws: number,
+  name: string,
+): Promise<{ id: number; token: string }> {
   const clean = name.trim().slice(0, 40);
   if (!clean) throw new Error("name required");
   const token = PREFIX + crypto.randomBytes(32).toString("base64url");
-  const id = Number(
-    db
-      .prepare("INSERT INTO device_tokens (workspace_id, name, token_hash) VALUES (?, ?, ?)")
-      .run(ws, clean, hash(token)).lastInsertRowid,
+  const row = await withWorkspace(client, String(ws), (tx) =>
+    tx.get<{ id: string }>(
+      `INSERT INTO device_tokens (workspace_id, name, token_hash)
+       VALUES ($1, $2, $3) RETURNING id::text AS id`,
+      [String(ws), clean, hash(token)],
+    ),
   );
-  return { id, token };
+  if (!row) throw new Error("token creation failed");
+  return { id: Number(row.id), token };
 }
 
-export function listDeviceTokens(db: Database.Database, ws: number): DeviceToken[] {
-  return db
-    .prepare(
-      "SELECT id, name, created_at AS createdAt, last_used_at AS lastUsedAt FROM device_tokens WHERE workspace_id = ? ORDER BY id",
-    )
-    .all(ws) as DeviceToken[];
+export async function listDeviceTokens(client: SqlClient, ws: number): Promise<DeviceToken[]> {
+  return withWorkspace(client, String(ws), async (tx) => {
+    const rows = await tx.all<{
+      id: string;
+      name: string;
+      created_at: string;
+      last_used_at: string | null;
+    }>(
+      `SELECT id::text AS id, name,
+              to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS created_at,
+              to_char(last_used_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS last_used_at
+         FROM device_tokens WHERE workspace_id = $1 ORDER BY id`,
+      [String(ws)],
+    );
+    return rows.map((row) => ({
+      id: Number(row.id),
+      name: row.name,
+      createdAt: row.created_at,
+      lastUsedAt: row.last_used_at,
+    }));
+  });
 }
 
-export function revokeDeviceToken(db: Database.Database, ws: number, id: number): boolean {
-  return (
-    db.prepare("DELETE FROM device_tokens WHERE workspace_id = ? AND id = ?").run(ws, id).changes >
-    0
-  );
+export async function revokeDeviceToken(
+  client: SqlClient,
+  ws: number,
+  id: number,
+): Promise<boolean> {
+  return withWorkspace(client, String(ws), async (tx) => {
+    const result = await tx.query("DELETE FROM device_tokens WHERE workspace_id = $1 AND id = $2", [
+      String(ws),
+      id,
+    ]);
+    return (result.rowCount ?? 0) > 0;
+  });
 }
 
-/** The workspace an `Authorization: Bearer <token>` header belongs to, or null. */
-export function verifyDeviceToken(
-  db: Database.Database,
+/**
+ * The workspace an `Authorization: Bearer <token>` header belongs to, or null. The token is
+ * presented before a workspace context exists, so the caller passes a client that can look up the
+ * unique hash index (the owner client in the running app).
+ */
+export async function verifyDeviceToken(
+  client: SqlClient,
   authorization: string | null,
-): { id: number; workspaceId: number } | null {
+): Promise<{ id: number; workspaceId: number } | null> {
   const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!token || !token.startsWith(PREFIX) || token.length > 100) return null;
   // Lookup by hash of a 256-bit secret: timing of the index lookup reveals nothing usable.
-  const row = db
-    .prepare("SELECT id, workspace_id AS workspaceId FROM device_tokens WHERE token_hash = ?")
-    .get(hash(token)) as { id: number; workspaceId: number } | undefined;
-  if (!row) return null;
-  db.prepare("UPDATE device_tokens SET last_used_at = datetime('now') WHERE id = ?").run(row.id);
-  return row;
+  const row = await client.get<{ id: string; workspace_id: string }>(
+    `UPDATE device_tokens SET last_used_at = now()
+      WHERE token_hash = $1
+     RETURNING id::text AS id, workspace_id::text AS workspace_id`,
+    [hash(token)],
+  );
+  return row ? { id: Number(row.id), workspaceId: Number(row.workspace_id) } : null;
 }

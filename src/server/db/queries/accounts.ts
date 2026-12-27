@@ -1,17 +1,33 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
+import {
+  addRegistryAliases,
+  findRegistryLabelCandidates,
+  getImportAccountBalance,
+  getRegistryAccount,
+  getRegistryAccountByAliasNormalized,
+  getRegistryAccountByLabel,
+  insertRegistryAccount,
+  listCardCyclesPg,
+  listRegistryAccounts,
+  listRegistryAccountsByNumber,
+  listRegistryAccountsByNumberOrdered,
+  markRegistryAccountSynced,
+  mergeRegistryAccounts,
+  updateRegistryAccountCardCycle,
+  updateRegistryAccountOwnership,
+  upsertImportAccountBalance,
+  type RegistryAlias,
+  type SqlClient,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import type { Account, AccountBalanceRow } from "@/lib/types";
-import { upsertBalance, type BalanceSource } from "./balance-upsert";
-
-const ACCOUNT_COLUMNS =
-  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, created_at as createdAt, updated_at as updatedAt";
-
-const ACCOUNT_COLUMNS_A =
-  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.ownership_share_pct as ownershipSharePct, a.origin, a.created_at as createdAt, a.updated_at as updatedAt";
+import type { BalanceSource } from "./balance-upsert";
 
 const CARD_PROVIDERS = new Set(["isracard", "cal", "max", "amex", "beyahadBishvilha", "behatsdaa"]);
 const MANUAL_PROVIDERS = new Set(["cash", "manual"]);
+
+const workspaceKey = (workspaceId: number): string => String(workspaceId);
 
 export function accountKindForProvider(provider: string): "bank" | "card" | "other" {
   if (CARD_PROVIDERS.has(provider)) return "card";
@@ -34,88 +50,84 @@ export function slugifyAccount(value: string): string {
   return slug || "account";
 }
 
-export function listAccounts(
+function aliasPairs(aliases: string[]): RegistryAlias[] {
+  const out: RegistryAlias[] = [];
+  for (const alias of aliases) {
+    const clean = alias.trim();
+    const normalized = normalizeAccountAlias(clean);
+    if (clean && normalized) out.push({ alias: clean, normalized });
+  }
+  return out;
+}
+
+export async function listAccounts(
   workspaceId: number,
   options: { includeArchived?: boolean } = {},
-): Account[] {
-  const where = options.includeArchived ? "" : " AND archived = 0";
-  return getDb()
-    .prepare(
-      `SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = ?${where} ORDER BY kind, label`,
-    )
-    .all(workspaceId) as Account[];
+  client: SqlClient = requireV3Database(),
+): Promise<Account[]> {
+  return listRegistryAccounts(client, workspaceKey(workspaceId), options);
 }
 
-export function getAccount(workspaceId: number, id: number): Account | null {
-  return (
-    (getDb()
-      .prepare(`SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = ? AND id = ?`)
-      .get(workspaceId, id) as Account | undefined) ?? null
-  );
+export async function getAccount(
+  workspaceId: number,
+  id: number,
+  client: SqlClient = requireV3Database(),
+): Promise<Account | null> {
+  return getRegistryAccount(client, workspaceKey(workspaceId), id);
 }
 
-export function getAccountByNumber(
+export async function getAccountByNumber(
   workspaceId: number,
   provider: string,
   number: string,
   currency?: string | null,
-): Account | null {
-  const matches = accountsByNumber(workspaceId, provider, number, currency);
+  client: SqlClient = requireV3Database(),
+): Promise<Account | null> {
+  const matches = await accountsByNumber(workspaceId, provider, number, currency, client);
   return matches.length === 1 ? matches[0] : null;
 }
 
-function accountsByNumber(
+async function accountsByNumber(
   workspaceId: number,
   provider: string,
   number: string,
   currency?: string | null,
-): Account[] {
-  const normalizedCurrency = currency?.trim().toUpperCase();
-  return getDb()
-    .prepare(
-      `SELECT ${ACCOUNT_COLUMNS} FROM accounts
-       WHERE workspace_id = ? AND provider = ? AND number = ?${normalizedCurrency ? " AND currency = ?" : ""}
-       ORDER BY id`,
-    )
-    .all(
-      workspaceId,
-      provider,
-      number,
-      ...(normalizedCurrency ? [normalizedCurrency] : []),
-    ) as Account[];
+  client: SqlClient = requireV3Database(),
+): Promise<Account[]> {
+  return listRegistryAccountsByNumber(
+    client,
+    workspaceKey(workspaceId),
+    provider,
+    number,
+    currency,
+  );
 }
 
-export function getAccountByAlias(workspaceId: number, alias: string): Account | null {
+export async function getAccountByAlias(
+  workspaceId: number,
+  alias: string,
+  client: SqlClient = requireV3Database(),
+): Promise<Account | null> {
   const normalized = normalizeAccountAlias(alias);
   if (!normalized) return null;
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${ACCOUNT_COLUMNS_A} FROM accounts a
-         JOIN account_aliases al ON al.account_id = a.id AND al.workspace_id = a.workspace_id
-         WHERE a.workspace_id = ? AND al.normalized_alias = ?`,
-      )
-      .get(workspaceId, normalized) as Account | undefined) ?? null
-  );
+  return getRegistryAccountByAliasNormalized(client, workspaceKey(workspaceId), normalized);
 }
 
-export function getAccountByLabel(workspaceId: number, label: string): Account | null {
+export async function getAccountByLabel(
+  workspaceId: number,
+  label: string,
+  client: SqlClient = requireV3Database(),
+): Promise<Account | null> {
   const clean = label.trim();
   if (!clean) return null;
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = ? AND label = ? COLLATE NOCASE LIMIT 1`,
-      )
-      .get(workspaceId, clean) as Account | undefined) ?? null
-  );
+  return getRegistryAccountByLabel(client, workspaceKey(workspaceId), clean);
 }
 
 /**
  * Accounts whose label or alias matches, with the provider/currency/kind constraints applied
  * before the choice. A same-named account on another provider must not hide the eligible one.
  */
-function labelCandidates(
+async function labelCandidates(
   workspaceId: number,
   label: string,
   filters: {
@@ -123,36 +135,15 @@ function labelCandidates(
     currency: string;
     kind: "bank" | "card" | "other" | null;
   },
-): Account[] {
-  const conditions = [
-    "a.workspace_id = ?",
-    "(a.label = ? COLLATE NOCASE OR al.normalized_alias = ?)",
-  ];
-  const params: (string | number)[] = [workspaceId, label, normalizeAccountAlias(label)];
-  if (filters.provider) {
-    conditions.push("a.provider = ?");
-    params.push(filters.provider);
-  }
-  if (filters.currency) {
-    conditions.push("a.currency = ?");
-    params.push(filters.currency);
-  }
-  if (filters.kind) {
-    conditions.push("a.kind = ?");
-    params.push(filters.kind);
-  }
-  const rows = getDb()
-    .prepare(
-      `SELECT ${ACCOUNT_COLUMNS_A} FROM accounts a
-       LEFT JOIN account_aliases al
-         ON al.account_id = a.id AND al.workspace_id = a.workspace_id
-       WHERE ${conditions.join(" AND ")}
-       ORDER BY a.id`,
-    )
-    .all(...params) as Account[];
-  const matches = new Map<number, Account>();
-  for (const account of rows) matches.set(account.id, account);
-  return [...matches.values()];
+  client: SqlClient,
+): Promise<Account[]> {
+  return findRegistryLabelCandidates(
+    client,
+    workspaceKey(workspaceId),
+    label,
+    normalizeAccountAlias(label),
+    filters,
+  );
 }
 
 export interface CreateAccountInput {
@@ -166,60 +157,52 @@ export interface CreateAccountInput {
 }
 
 /** Same insert, with whether this call created the row (a repeated create reuses the account). */
-export function createAccountResult(
+export async function createAccountResult(
   workspaceId: number,
   input: CreateAccountInput,
-): { account: Account; created: boolean } {
+  client: SqlClient = requireV3Database(),
+): Promise<{ account: Account; created: boolean }> {
   const provider = (input.provider ?? "file").trim() || "file";
   const kind = input.kind ?? accountKindForProvider(provider);
   const label = input.label.trim() || input.number || "חשבון";
   const number = (input.number ?? "").trim() || slugifyAccount(label);
   const currency = (input.currency ?? "ILS").trim().toUpperCase() || "ILS";
-  const db = getDb();
-  const existing = getAccountByNumber(workspaceId, provider, number, currency);
-  if (existing) {
-    addAliases(workspaceId, existing.id, [
-      ...(input.aliases ?? []),
-      label,
-      number,
-      `${label} (${number})`,
-      `${provider} (${number})`,
-    ]);
-    return { account: existing, created: false };
-  }
-  db.prepare(
-    `INSERT OR IGNORE INTO accounts (workspace_id, provider, kind, number, label, currency, is_manual)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).run(workspaceId, provider, kind, number, label, currency, input.isManual ? 1 : 0);
-  const account =
-    getAccountByNumber(workspaceId, provider, number, currency) ??
-    (getDb()
-      .prepare(
-        `SELECT ${ACCOUNT_COLUMNS} FROM accounts
-         WHERE workspace_id = ? AND number = ? AND currency = ? ORDER BY id LIMIT 1`,
-      )
-      .get(workspaceId, number, currency) as Account | undefined);
-  if (!account) throw new Error("failed to create account");
-  addAliases(workspaceId, account.id, [
+  const existing = await getAccountByNumber(workspaceId, provider, number, currency, client);
+  const aliases = [
     ...(input.aliases ?? []),
     label,
     number,
     `${label} (${number})`,
     `${provider} (${number})`,
-  ]);
-  return { account: getAccount(workspaceId, account.id) ?? account, created: true };
+  ];
+  if (existing) {
+    await addAliases(workspaceId, existing.id, aliases, client);
+    return { account: existing, created: false };
+  }
+  const account = await insertRegistryAccount(client, workspaceKey(workspaceId), {
+    provider,
+    kind,
+    number,
+    label,
+    currency,
+    isManual: input.isManual === true,
+  });
+  await addAliases(workspaceId, account.id, aliases, client);
+  return {
+    account: (await getAccount(workspaceId, account.id, client)) ?? account,
+    created: true,
+  };
 }
 
-export function addAliases(workspaceId: number, accountId: number, aliases: string[]): void {
-  const stmt = getDb().prepare(
-    `INSERT OR IGNORE INTO account_aliases (workspace_id, account_id, alias, normalized_alias)
-     VALUES (?, ?, ?, ?)`,
-  );
-  for (const alias of aliases) {
-    const clean = alias.trim();
-    const normalized = normalizeAccountAlias(clean);
-    if (clean && normalized) stmt.run(workspaceId, accountId, clean, normalized);
-  }
+export async function addAliases(
+  workspaceId: number,
+  accountId: number,
+  aliases: string[],
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  const pairs = aliasPairs(aliases);
+  if (pairs.length === 0) return;
+  await addRegistryAliases(client, workspaceKey(workspaceId), accountId, pairs);
 }
 
 export interface ResolveAccountInput {
@@ -259,12 +242,13 @@ const similarity = (a: string, b: string): number => {
  * silently. A real provider (a bank/card sync) never falls back to another provider's account by
  * number alone: that would attach a card's transactions to a bank account with the same digits.
  */
-export function resolveAccount(
+export async function resolveAccount(
   workspaceId: number,
   input: ResolveAccountInput,
-): ResolvedAccount | null {
+  client: SqlClient = requireV3Database(),
+): Promise<ResolvedAccount | null> {
   if (input.id != null) {
-    const account = getAccount(workspaceId, input.id);
+    const account = await getAccount(workspaceId, input.id, client);
     return account ? { account, created: false, ambiguous: false, candidates: [account] } : null;
   }
   const provider = (input.provider ?? "").trim();
@@ -276,20 +260,18 @@ export function resolveAccount(
   if (provider && number) {
     // Without a currency every provider+number match is a candidate, so two currencies with the
     // same digits are reported as ambiguous instead of silently picking one.
-    const exact = accountsByNumber(workspaceId, provider, number, currency);
+    const exact = await accountsByNumber(workspaceId, provider, number, currency, client);
     if (exact.length > 0)
       return { account: exact[0], created: false, ambiguous: exact.length > 1, candidates: exact };
   }
   if (number && crossProviderLookup) {
-    const matches = getDb()
-      .prepare(
-        `SELECT ${ACCOUNT_COLUMNS} FROM accounts
-         WHERE workspace_id = ? AND number = ?${currency ? " AND currency = ?" : ""}
-         ORDER BY CASE WHEN provider = ? THEN 0 WHEN kind != 'other' THEN 1 ELSE 2 END, id`,
-      )
-      .all(
-        ...(currency ? [workspaceId, number, currency, provider] : [workspaceId, number, provider]),
-      ) as Account[];
+    const matches = await listRegistryAccountsByNumberOrdered(
+      client,
+      workspaceKey(workspaceId),
+      number,
+      currency,
+      provider,
+    );
     const hinted = matches.filter(
       (account) => (!kind || account.kind === kind) && (!provider || account.provider === provider),
     );
@@ -304,7 +286,7 @@ export function resolveAccount(
         ambiguous: true,
         candidates: hinted.length > 0 ? hinted : matches,
       };
-    const byAlias = getAccountByAlias(workspaceId, number);
+    const byAlias = await getAccountByAlias(workspaceId, number, client);
     if (byAlias && (!currency || byAlias.currency === currency))
       return { account: byAlias, created: false, ambiguous: false, candidates: [byAlias] };
   }
@@ -313,11 +295,16 @@ export function resolveAccount(
     // A real bank/card provider resolves labels within its own accounts; "file"/"cash"/no
     // provider may still match a bank account by label, as before. Filter inside the query:
     // another provider's same-named account must not hide the eligible one.
-    const candidates = labelCandidates(workspaceId, label, {
-      provider: crossProviderLookup || !provider ? null : provider,
-      currency,
-      kind,
-    });
+    const candidates = await labelCandidates(
+      workspaceId,
+      label,
+      {
+        provider: crossProviderLookup || !provider ? null : provider,
+        currency,
+        kind,
+      },
+      client,
+    );
     if (candidates.length === 1)
       return { account: candidates[0], created: false, ambiguous: false, candidates };
     if (candidates.length > 1)
@@ -325,7 +312,7 @@ export function resolveAccount(
   }
   const reference = crossProviderLookup ? label || number : "";
   if (reference) {
-    const candidates = listAccounts(workspaceId)
+    const candidates = (await listAccounts(workspaceId, {}, client))
       .map((account) => ({
         account,
         score: Math.max(
@@ -351,13 +338,17 @@ export function resolveAccount(
       };
   }
   if (input.create === false) return null;
-  const result = createAccountResult(workspaceId, {
-    provider: provider || "file",
-    kind: input.kind ?? accountKindForProvider(provider || "file"),
-    number: number || undefined,
-    label: label || number || "חשבון חדש",
-    currency: input.currency ?? "ILS",
-  });
+  const result = await createAccountResult(
+    workspaceId,
+    {
+      provider: provider || "file",
+      kind: input.kind ?? accountKindForProvider(provider || "file"),
+      number: number || undefined,
+      label: label || number || "חשבון חדש",
+      currency: input.currency ?? "ILS",
+    },
+    client,
+  );
   return { account: result.account, created: result.created, ambiguous: false, candidates: [] };
 }
 
@@ -368,49 +359,23 @@ export interface MergeResult {
 }
 
 /** Merges one account into another only when the caller explicitly asks; aliases are kept. */
-export function mergeAccounts(
+export async function mergeAccounts(
   workspaceId: number,
   sourceId: number,
   targetId: number,
-): MergeResult {
+  client: SqlClient = requireV3Database(),
+): Promise<MergeResult> {
   if (sourceId === targetId) return { ok: false, reason: "same-account" };
-  const source = getAccount(workspaceId, sourceId);
-  const target = getAccount(workspaceId, targetId);
+  const source = await getAccount(workspaceId, sourceId, client);
+  const target = await getAccount(workspaceId, targetId, client);
   if (!source || !target) return { ok: false, reason: "not-found" };
   if (source.currency !== target.currency) return { ok: false, reason: "kind-mismatch" };
-  const db = getDb();
-  return db.transaction(() => {
-    const moved = db
-      .prepare("UPDATE transactions SET account_id = ? WHERE workspace_id = ? AND account_id = ?")
-      .run(targetId, workspaceId, sourceId).changes;
-    db.prepare(
-      `UPDATE OR IGNORE account_aliases SET account_id = ? WHERE workspace_id = ? AND account_id = ?`,
-    ).run(targetId, workspaceId, sourceId);
-    // 089 allows one linked balance per account. If the target already has one, drop the source
-    // row before reassigning; otherwise the merge would violate the unique index.
-    db.prepare(
-      `DELETE FROM account_balances
-       WHERE workspace_id = ? AND account_id = ?
-         AND EXISTS (
-           SELECT 1 FROM account_balances target
-           WHERE target.workspace_id = ? AND target.account_id = ?
-         )`,
-    ).run(workspaceId, sourceId, workspaceId, targetId);
-    db.prepare(
-      "UPDATE account_balances SET account_id = ? WHERE workspace_id = ? AND account_id = ?",
-    ).run(targetId, workspaceId, sourceId);
-    db.prepare("DELETE FROM account_aliases WHERE workspace_id = ? AND account_id = ?").run(
-      workspaceId,
-      sourceId,
-    );
-    db.prepare("DELETE FROM accounts WHERE workspace_id = ? AND id = ?").run(workspaceId, sourceId);
-    addAliases(workspaceId, targetId, [
-      source.label,
-      source.number,
-      `${source.provider} (${source.number})`,
-    ]);
-    return { ok: true, moved };
-  })();
+  const aliases = aliasPairs([
+    source.label,
+    source.number,
+    `${source.provider} (${source.number})`,
+  ]);
+  return mergeRegistryAccounts(client, workspaceKey(workspaceId), sourceId, targetId, aliases);
 }
 
 export type { BalanceSource };
@@ -426,49 +391,73 @@ export interface UpsertBalanceInput {
 }
 
 /** One balance per account, through the shared balance-write rule. */
-export function upsertAccountBalance(input: UpsertBalanceInput): void {
-  upsertBalance(getDb(), input);
+export async function upsertAccountBalance(
+  input: UpsertBalanceInput,
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await upsertImportAccountBalance(client, workspaceKey(input.workspaceId), {
+    accountId: input.accountId,
+    provider: input.provider,
+    accountNumber: input.accountNumber,
+    balance: input.balance,
+    source: input.source,
+    asOf: input.asOf,
+  });
 }
 
-export function getAccountBalance(
+export async function getAccountBalance(
   workspaceId: number,
   accountId: number,
-): AccountBalanceRow | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT account_id as accountId, provider, account_number as accountNumber, balance,
-                source, as_of as asOf, updated_at as updatedAt
-         FROM account_balances WHERE workspace_id = ? AND account_id = ?
-         ORDER BY COALESCE(as_of, updated_at) DESC LIMIT 1`,
-      )
-      .get(workspaceId, accountId) as AccountBalanceRow | undefined) ?? null
-  );
+  client: SqlClient = requireV3Database(),
+): Promise<AccountBalanceRow | null> {
+  const row = await getImportAccountBalance(client, workspaceKey(workspaceId), accountId);
+  return row ? { ...row, source: row.source as BalanceSource } : null;
 }
 
 /** Set once, when a balance row is adopted by a card/bank sync. */
-export function markAccountSynced(workspaceId: number, accountId: number): void {
-  getDb()
-    .prepare(
-      "UPDATE accounts SET is_manual = 0, updated_at = datetime('now') WHERE workspace_id = ? AND id = ?",
-    )
-    .run(workspaceId, accountId);
+export async function markAccountSynced(
+  workspaceId: number,
+  accountId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<void> {
+  await markRegistryAccountSynced(client, workspaceKey(workspaceId), accountId);
 }
 
 /** Sets the household share and origin on an existing account (bank, card or manual). */
-export function updateAccountOwnership(
+/** Stored billing cycle per card account number; cards without one keep the learned/legacy fallback. */
+export async function listCardCycles(
+  workspaceId: number,
+  client: SqlClient = requireV3Database(),
+): Promise<Map<string, { chargeDay: number; postingDays: number }>> {
+  return listCardCyclesPg(client, workspaceKey(workspaceId));
+}
+
+export async function updateAccountCardCycle(
+  workspaceId: number,
+  id: number,
+  chargeDay: number | null,
+  postingDays: number,
+  client: SqlClient = requireV3Database(),
+): Promise<boolean> {
+  if (chargeDay != null && (!Number.isInteger(chargeDay) || chargeDay < 1 || chargeDay > 28))
+    return false;
+  if (!Number.isInteger(postingDays) || postingDays < 0 || postingDays > 30) return false;
+  return updateRegistryAccountCardCycle(
+    client,
+    workspaceKey(workspaceId),
+    id,
+    chargeDay,
+    postingDays,
+  );
+}
+
+export async function updateAccountOwnership(
   workspaceId: number,
   id: number,
   sharePct: number,
   origin: "self" | "joint" | "gift" | "inherited" | "other",
-): boolean {
+  client: SqlClient = requireV3Database(),
+): Promise<boolean> {
   const share = Math.min(100, Math.max(0, Number.isFinite(sharePct) ? sharePct : 100));
-  return (
-    getDb()
-      .prepare(
-        `UPDATE accounts SET ownership_share_pct = ?, origin = ?, updated_at = datetime('now')
-         WHERE workspace_id = ? AND id = ?`,
-      )
-      .run(share, origin, workspaceId, id).changes > 0
-  );
+  return updateRegistryAccountOwnership(client, workspaceKey(workspaceId), id, share, origin);
 }

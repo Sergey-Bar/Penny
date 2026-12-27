@@ -188,11 +188,11 @@ describe("spend feedback after sync", () => {
       "INSERT OR REPLACE INTO budgets (workspace_id, category_id, monthly_amount, is_auto) VALUES (?, ?, 1000, 0)",
     ).run(ws, catId);
 
-    const out = spendFeedback(ws, "2000-01-01 00:00:00", "2026-11-04")!;
+    const out = await spendFeedback(ws, "2000-01-01 00:00:00", "2026-11-04")!;
     expect(out).toContain("שופרסל");
     expect(out).toContain("נשארו ₪700");
-    expect(spendFeedback(ws, "2999-01-01 00:00:00", "2026-11-04")).toBeNull();
-    expect(spendFeedback(ws, "2000-01-01 00:00:00", "2026-11-04", true)).not.toMatch(/₪\d/);
+    expect(await spendFeedback(ws, "2999-01-01 00:00:00", "2026-11-04")).toBeNull();
+    expect(await spendFeedback(ws, "2000-01-01 00:00:00", "2026-11-04", true)).not.toMatch(/₪\d/);
   });
 });
 

@@ -10,7 +10,7 @@ import { israelToday } from "@/server/lib/date-utils";
 import { recordMetric } from "@/server/observability/metrics";
 import { hasConsent } from "./repository";
 import { pipProviderName } from "@/server/lib/pip-mode";
-import { categoriesFact, type CategoriesFact } from "./facts";
+import { categoriesFact, currentBudgetPeriod, previousBudgetPeriod } from "./facts";
 import { planTools } from "./planner";
 import { runTool } from "./tools";
 import { buildDeterministicAnswer } from "./answers";
@@ -79,11 +79,11 @@ function providerFacts(results: PipToolResult[]): string {
   ).slice(0, 12_000);
 }
 
-function canUseProvider(workspaceId: number): boolean {
+async function canUseProvider(workspaceId: number): Promise<boolean> {
   const provider = pipProviderName();
   if (!provider) return false;
   if (provider === "ollama") return true;
-  return hasConsent(workspaceId, provider, ["minimized_facts"]);
+  return await hasConsent(workspaceId, provider, ["minimized_facts"]);
 }
 
 function providerAnswer(
@@ -121,16 +121,22 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
   const started = Date.now();
   const provider = pipProviderName();
   const model = modelName(provider);
-  const categoryNames = (categoriesFact(input.workspaceId) as CategoriesFact).categories.map(
-    (category) => category.name,
-  );
+  const today = israelToday();
+  const [categories, currentPeriod, previousPeriod] = await Promise.all([
+    categoriesFact(input.workspaceId),
+    currentBudgetPeriod(input.workspaceId, today),
+    previousBudgetPeriod(input.workspaceId, today),
+  ]);
+  const categoryNames = categories.categories.map((category) => category.name);
   const plans = planTools({
     workspaceId: input.workspaceId,
     question: input.question,
     locale: input.locale,
-    today: israelToday(),
+    today,
     history: input.history,
     categoryNames,
+    currentPeriod,
+    previousPeriod,
   });
   const results: PipToolResult[] = [];
   const toolCallIds: number[] = [];
@@ -150,7 +156,7 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
         plan.args,
       );
       results.push(result);
-      const id = addToolCall({
+      const id = await addToolCall({
         workspaceId: input.workspaceId,
         threadId: input.threadId,
         tool: result.tool,
@@ -184,7 +190,7 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
         typeof (error as { code?: unknown }).code === "string"
           ? (error as { code: string }).code
           : "tool_error";
-      const id = addToolCall({
+      const id = await addToolCall({
         workspaceId: input.workspaceId,
         threadId: input.threadId,
         tool: plan.name,
@@ -212,7 +218,7 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
   let answer = deterministic;
   let usedProvider = false;
   let usage: AIUsage | null = null;
-  if (canUseProvider(input.workspaceId) && results.length > 0 && !input.signal?.aborted) {
+  if ((await canUseProvider(input.workspaceId)) && results.length > 0 && !input.signal?.aborted) {
     const candidate = await providerAnswer(input, results);
     if (candidate) {
       usage = candidate.usage;
@@ -229,7 +235,7 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
     }
   }
   const evidence: PipEvidence[] = results.map((result) => result.evidence);
-  const message = addMessage({
+  const message = await addMessage({
     workspaceId: input.workspaceId,
     threadId: input.threadId,
     role: "assistant",
@@ -244,9 +250,9 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
     completionTokens: usage?.completionTokens ?? (usedProvider ? usageOf(answer) : 0),
     costMicros: 0,
   });
-  attachToolCalls(message.id, toolCallIds);
+  await attachToolCalls(message.id, toolCallIds);
   const finalViews = toolViews.map((view) => ({ ...view }));
-  addAgentRun({
+  await addAgentRun({
     workspaceId: input.workspaceId,
     threadId: input.threadId,
     requestId: input.requestId,

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
+import { currentUser } from "@/server/lib/user-access";
 import { memberIdForUser } from "@/server/db/queries/account-shares";
 import {
   getBankCredentialMeta,
@@ -17,12 +18,15 @@ export interface CredentialViewer {
  * Mirrors account privacy: with access control off, or for an admin or unlinked viewer, nothing is
  * hidden. A linked member sees shared credentials, unowned legacy credentials, and their own.
  */
-export function credentialViewer(request: Request, workspaceId: number): CredentialViewer {
-  if (!accessEnabled()) return { memberId: null, isAdmin: true };
+export async function credentialViewer(
+  request: Request,
+  workspaceId: number,
+): Promise<CredentialViewer> {
+  if (!requestAccessEnabled(request)) return { memberId: null, isAdmin: true };
   const user = currentUser(request);
   if (!user) return { memberId: null, isAdmin: true };
   if (user.isAdmin) return { memberId: null, isAdmin: true };
-  return { memberId: memberIdForUser(user.id, workspaceId), isAdmin: false };
+  return { memberId: await memberIdForUser(user.id, workspaceId), isAdmin: false };
 }
 
 export function canSeeCredential(viewer: CredentialViewer, meta: BankCredentialMeta): boolean {
@@ -37,27 +41,30 @@ export function canManageCredential(viewer: CredentialViewer, meta: BankCredenti
   return meta.ownerProfileId === null || meta.ownerProfileId === viewer.memberId;
 }
 
-export function visibleCredentials(
+export async function visibleCredentials(
   request: Request,
   workspaceId: number,
   credentials: BankCredentialMeta[],
-): BankCredentialMeta[] {
-  const viewer = credentialViewer(request, workspaceId);
+): Promise<BankCredentialMeta[]> {
+  const viewer = await credentialViewer(request, workspaceId);
   return credentials.filter((credential) => canSeeCredential(viewer, credential));
 }
 
 /** A hidden credential is indistinguishable from a missing one, so a private id cannot be probed. */
-export function visibleCredentialMeta(
+export async function visibleCredentialMeta(
   request: Request,
   workspaceId: number,
   credentialId: number,
-): BankCredentialMeta | null {
+): Promise<BankCredentialMeta | null> {
   const meta = getBankCredentialMeta(workspaceId, credentialId);
   if (!meta) return null;
-  return canSeeCredential(credentialViewer(request, workspaceId), meta) ? meta : null;
+  return canSeeCredential(await credentialViewer(request, workspaceId), meta) ? meta : null;
 }
 
 /** The member a new credential belongs to; null keeps it workspace-owned (single-user install). */
-export function currentCredentialOwner(request: Request, workspaceId: number): string | null {
-  return credentialViewer(request, workspaceId).memberId;
+export async function currentCredentialOwner(
+  request: Request,
+  workspaceId: number,
+): Promise<string | null> {
+  return (await credentialViewer(request, workspaceId)).memberId;
 }

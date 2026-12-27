@@ -1,11 +1,8 @@
-import Database from "better-sqlite3";
 import { NextRequest } from "next/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
 import {
   createPriceAlert,
   deletePriceAlert,
@@ -13,35 +10,49 @@ import {
   listPriceAlerts,
 } from "@/server/db/queries/price-alerts";
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys=ON");
+let db: TestDatabase;
+const ws = 1;
+
+beforeAll(async () => {
+  db = await createTestDatabase("penny_price_alerts");
+  process.env.PENNY_DATABASE_URL = db.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await db.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
 });
-afterEach(() => holder.db.close());
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await db?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await db.owner.query("DELETE FROM price_alerts");
+});
 
 describe("price alerts", () => {
-  it("creates, lists and deletes one alert", () => {
-    const alert = createPriceAlert(1, "aapl", "above", 200);
+  it("creates, lists and deletes one alert", async () => {
+    const alert = await createPriceAlert(ws, "aapl", "above", 200);
     expect(alert).toMatchObject({ symbol: "AAPL", direction: "above", price: 200, active: true });
-    expect(listPriceAlerts(1)).toHaveLength(1);
-    expect(deletePriceAlert(1, alert!.id)).toBe(true);
-    expect(listPriceAlerts(1)).toEqual([]);
+    expect(await listPriceAlerts(ws)).toHaveLength(1);
+    expect(await deletePriceAlert(ws, alert!.id)).toBe(true);
+    expect(await listPriceAlerts(ws)).toEqual([]);
   });
 
-  it("triggers above and below thresholds once", () => {
-    const above = createPriceAlert(1, "AAPL", "above", 200)!;
-    const below = createPriceAlert(1, "AAPL", "below", 100)!;
+  it("triggers above and below thresholds once", async () => {
+    const above = (await createPriceAlert(ws, "AAPL", "above", 200))!;
+    const below = (await createPriceAlert(ws, "AAPL", "below", 100))!;
     const quotes = new Map([["AAPL", { price: 210 }]]);
-    expect(evaluatePriceAlerts(1, quotes).map((a) => a.id)).toEqual([above.id]);
-    expect(listPriceAlerts(1).find((a) => a.id === above.id)?.active).toBe(false);
-    expect(listPriceAlerts(1).find((a) => a.id === below.id)?.active).toBe(true);
-    expect(evaluatePriceAlerts(1, quotes)).toEqual([]);
+    expect((await evaluatePriceAlerts(ws, quotes)).map((a) => a.id)).toEqual([above.id]);
+    expect((await listPriceAlerts(ws)).find((a) => a.id === above.id)?.active).toBe(false);
+    expect((await listPriceAlerts(ws)).find((a) => a.id === below.id)?.active).toBe(true);
+    expect(await evaluatePriceAlerts(ws, quotes)).toEqual([]);
   });
 
   it("requires an Origin on the GET route that evaluates alerts", async () => {
     const { proxy } = await import("@/proxy");
-    const response = proxy(
+    const response = await proxy(
       new NextRequest("http://127.0.0.1:3000/api/markets", {
         headers: { host: "127.0.0.1:3000" },
       }),
@@ -49,15 +60,15 @@ describe("price alerts", () => {
     expect(response.status).toBe(403);
   });
 
-  it("re-arms a duplicate alert and rejects invalid input", () => {
-    createPriceAlert(1, "AAPL", "above", 200);
-    const a = createPriceAlert(1, "AAPL", "above", 200)!;
-    evaluatePriceAlerts(1, new Map([["AAPL", { price: 250 }]]));
-    expect(listPriceAlerts(1)[0].active).toBe(false);
-    const rearmed = createPriceAlert(1, "AAPL", "above", 200)!;
+  it("re-arms a duplicate alert and rejects invalid input", async () => {
+    await createPriceAlert(ws, "AAPL", "above", 200);
+    const a = (await createPriceAlert(ws, "AAPL", "above", 200))!;
+    await evaluatePriceAlerts(ws, new Map([["AAPL", { price: 250 }]]));
+    expect((await listPriceAlerts(ws))[0].active).toBe(false);
+    const rearmed = (await createPriceAlert(ws, "AAPL", "above", 200))!;
     expect(rearmed.id).toBe(a.id);
     expect(rearmed.active).toBe(true);
-    expect(createPriceAlert(1, "BAD SYMBOL", "above", 10)).toBeNull();
-    expect(createPriceAlert(1, "AAPL", "above", 0)).toBeNull();
+    expect(await createPriceAlert(ws, "BAD SYMBOL", "above", 10)).toBeNull();
+    expect(await createPriceAlert(ws, "AAPL", "above", 0)).toBeNull();
   });
 });

@@ -7,10 +7,11 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("tax/summary", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json({
-    summary: taxSummary(workspaceId),
-    lots: listTaxLots(workspaceId),
-    sales: listTaxSales(workspaceId),
-    dividends: listTaxDividends(workspaceId),
-  });
+  const [summary, lots, sales, dividends] = await Promise.all([
+    taxSummary(workspaceId),
+    listTaxLots(workspaceId),
+    listTaxSales(workspaceId),
+    listTaxDividends(workspaceId),
+  ]);
+  return NextResponse.json({ summary, lots, sales, dividends });
 });

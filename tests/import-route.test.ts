@@ -1,12 +1,14 @@
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
+let pg: TestDatabase;
 let POST: typeof import("@/app/api/import/route").POST;
 let GET: typeof import("@/app/api/import/route").GET;
 let DELETE: typeof import("@/app/api/import/route").DELETE;
-let getDb: typeof import("@/server/db/index").getDb;
 
 const req = (body: unknown) =>
   new Request("http://127.0.0.1/api/import", {
@@ -17,34 +19,64 @@ const req = (body: unknown) =>
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-"));
-  getDb = (await import("@/server/db/index")).getDb;
+  pg = await createTestDatabase("penny_import_route");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Import', 'import') ON CONFLICT DO NOTHING",
+  );
+  await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind) VALUES
+       (1, $1, '#000000', 'expense'), (1, $2, '#000000', 'income')
+     ON CONFLICT DO NOTHING`,
+    ["\u05d0\u05d5\u05db\u05dc", "\u05de\u05e9\u05db\u05d5\u05e8\u05ea"],
+  );
+  (await import("@/server/db")).getDb();
   ({ POST, GET, DELETE } = await import("@/app/api/import/route"));
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("/api/import", () => {
   it("keeps a card refund as an expense, flags it for review and skips it on re-import", async () => {
     const rows = [
-      { date: "2024-02-01", description: "קפה", amount: -12.5 },
-      { date: "2024-02-02", description: "זיכוי בית עסק", amount: 20 },
+      { date: "2024-02-01", description: "\u05e7\u05e4\u05d4", amount: -12.5 },
+      {
+        date: "2024-02-02",
+        description: "\u05d6\u05d9\u05db\u05d5\u05d9 \u05d1\u05d9\u05ea \u05e2\u05e1\u05e7",
+        amount: 20,
+      },
     ];
-    const res = await POST(req({ account: "ישראכרט 1234", rows, source: "card" }));
+    const account = "\u05d9\u05e9\u05e8\u05d0\u05db\u05e8\u05d8 1234";
+    const res = await POST(req({ account, rows, source: "card" }));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.added).toBe(2);
     expect(body.needsReview).toBe(2);
 
-    const stored = getDb()
-      .prepare(
-        "SELECT description, kind, needs_review AS review FROM transactions WHERE account_number = ? ORDER BY date",
+    const stored = (
+      await pg.owner.query(
+        `SELECT description, kind, needs_review AS review FROM transactions
+          WHERE account_number = $1 ORDER BY date`,
+        [account],
       )
-      .all("ישראכרט 1234") as { description: string; kind: string; review: number }[];
+    ).rows as { description: string; kind: string; review: boolean }[];
     // A refund on a card statement must stay a (negative) expense, never income.
     expect(stored).toEqual([
-      { description: "קפה", kind: "expense", review: 1 },
-      { description: "זיכוי בית עסק", kind: "expense", review: 1 },
+      { description: "\u05e7\u05e4\u05d4", kind: "expense", review: true },
+      {
+        description: "\u05d6\u05d9\u05db\u05d5\u05d9 \u05d1\u05d9\u05ea \u05e2\u05e1\u05e7",
+        kind: "expense",
+        review: true,
+      },
     ]);
 
-    const again = await POST(req({ account: "ישראכרט 1234", rows, source: "card" }));
+    const again = await POST(req({ account, rows, source: "card" }));
     const duplicate = await again.json();
     expect(duplicate.added).toBe(0);
     expect(duplicate.duplicates).toBe(2);
@@ -86,17 +118,24 @@ describe("/api/import", () => {
   });
 
   it("treats a positive bank row as income", async () => {
+    const account = "\u05d1\u05e0\u05e7 \u05d4\u05e4\u05d5\u05e2\u05dc\u05d9\u05dd 999";
     const res = await POST(
       req({
-        account: "בנק הפועלים 999",
-        rows: [{ date: "2024-03-01", description: "משכורת", amount: 9000 }],
+        account,
+        rows: [
+          {
+            date: "2024-03-01",
+            description: "\u05de\u05e9\u05db\u05d5\u05e8\u05ea",
+            amount: 9000,
+          },
+        ],
         source: "bank",
       }),
     );
     expect((await res.json()).added).toBe(1);
-    const row = getDb()
-      .prepare("SELECT kind FROM transactions WHERE account_number = ?")
-      .get("בנק הפועלים 999") as { kind: string };
+    const row = (
+      await pg.owner.query("SELECT kind FROM transactions WHERE account_number = $1", [account])
+    ).rows[0] as { kind: string };
     expect(row.kind).toBe("income");
   });
 
@@ -109,19 +148,20 @@ describe("/api/import", () => {
       expect(first.status).toBe(200);
       const saved = (await first.json()) as { batchId: number; added: number };
       expect(saved.added).toBe(1);
-      getDb()
-        .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
-        .run(saved.batchId);
+      await pg.owner.query(
+        "UPDATE import_batches SET post_commit_status = 'failed' WHERE id = $1",
+        [saved.batchId],
+      );
 
       const retry = await POST(req({ account, rows, source: "bank", batchId: saved.batchId }));
       expect(retry.status).toBe(200);
       const resumed = (await retry.json()) as { batchId: number; added: number };
       expect(resumed.batchId).toBe(saved.batchId);
-      expect(
-        getDb()
-          .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
-          .get(saved.batchId),
-      ).toEqual({ n: 1 });
+      const count = await pg.owner.query(
+        "SELECT COUNT(*)::text AS n FROM transactions WHERE import_batch_id = $1",
+        [saved.batchId],
+      );
+      expect(Number(count.rows[0].n)).toBe(1);
     } finally {
       vi.unstubAllEnvs();
     }
