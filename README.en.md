@@ -113,7 +113,7 @@ High fees, duplicate insurance, bank charges and a possible tax refund, as one y
 <br><br>
 <b>Telegram updates</b>
 <br>
-A summary three times a week, new spending and a reminder before charges.
+A daily nudge when something needs attention, and a weekly review.
 </td>
 </tr>
 </table>
@@ -155,18 +155,23 @@ Also: **36 calculators** (mortgage, tax credit points, rent vs. buy), a Benefits
 
 ## Install
 
+> [!IMPORTANT]
+> **Which install?** Bank sync, Telegram, automatic backup and Excel import currently work with **Docker and source installs**. The desktop app (v3) does not sync banks yet and imports CSV files only. The features and screenshots on this page describe the full version.
+
 | Option             | Best for                                | You need            |
 | ------------------ | --------------------------------------- | ------------------- |
-| 🖥️ **Desktop app** | Most people                             | Windows or Linux    |
-| 🐳 **Docker**      | Mac, or anyone who wants isolation      | Docker Desktop      |
+| 🐳 **Docker**      | Most people: every feature              | Docker Desktop      |
+| 🖥️ **Desktop app** | CSV import, no terminal                 | Windows or Linux    |
 | 🏠 **Home server** | Phone access while your computer is off | Linux and Tailscale |
 | 🛠️ **Source**      | Developers                              | Node.js 22 or newer |
 
-**Three steps, no terminal:**
+**Three steps with Docker:**
 
-1. Download the installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it (Windows `.exe`, Linux `.tar.gz`).
-2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
+1. Install Docker Desktop and run the install command below.
+2. Connect a bank or credit card, or upload a file you downloaded from the bank. Automatic sync needs an account without two-factor sign-in (ONE ZERO is the exception).
 3. Done. Transactions now update every day.
+
+**Desktop app:** download the installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) (Windows `.exe`, Linux `.tar.gz`) and import a CSV file.
 
 The installers are unsigned, so your system may warn you on first launch. On macOS use source or Docker until the installer is signed and tested on real hardware. The app updates itself. To check a download against `SHA256SUMS.txt`, see the [install guide](docs/install.md).
 
@@ -243,7 +248,7 @@ flowchart LR
 - **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs use a SQLite file.
 - **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
 - **Cloud AI, Telegram and cloud backup are off** until you turn them on. With a local Ollama model, or no AI, no transaction is sent to an AI provider.
-- **By default the app only** checks GitHub for updates and reads public market data (exchange rates from Yahoo, data from data.gov.il and the CBS). The update check can be switched off. For the pseudonymous usage count and its off switch, see [docs/security.md](docs/security.md).
+- **By default the app** checks GitHub for updates and reads public market data (exchange rates from Yahoo, data from data.gov.il and the CBS). The update check can be switched off. Official builds also send a pseudonymous usage count once a day. To switch it off, see [docs/security.md](docs/security.md).
 - **It listens only on `127.0.0.1`** unless you turn on phone access, which binds it to the home network too and requires the app lock.
 - **You can check.** All the code is here, and thousands of automated tests run on every change.
 
