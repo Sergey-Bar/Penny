@@ -1,7 +1,19 @@
 {
   "git": {
     "deploymentEnabled": {
-      "*": false
+      "*": false,
+      "main": true
     }
-  }
+  },
+  "functions": {
+    "src/app/api/v3/cron/route.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/v3/cron",
+      "schedule": "0 * * * *"
+    }
+  ]
 }

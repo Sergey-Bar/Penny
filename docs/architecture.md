@@ -17,12 +17,23 @@ Browser / PWA
   -> archive, keys and documents in data/
 ```
 
-The v3 runtime is PostgreSQL. `packages/db` owns the schema, migrations, ETL, repositories, sync and
-push tables; every v3 query runs inside a workspace transaction so RLS applies. The legacy source
-files registered in `docs/v3/legacy-port.md` (245 after the phase 1 data-safety additions; 244 at the 2026-12-17
-re-baseline) that
-still call the synchronous SQLite layer keep the v2.2 app as the rollback runtime:
-that file is read-only for v3 purposes and is copied into PostgreSQL by the ETL before the switch.
+## Profiles (v5)
+
+One typed resolver (`src/lib/runtime-profile.ts`) selects `PENNY_PROFILE=desktop|server|cloud`.
+
+- `desktop`: embedded PostgreSQL, local filesystem, local worker, full scraping/local AI.
+- `server`: external/Docker PostgreSQL, persistent worker, filesystem or PostgreSQL storage, full features.
+- `cloud`: managed PostgreSQL only through the pooled `penny_app` URL with TLS verify-full, mandatory
+  auth, PostgreSQL `StoragePort` (`workspace_files`, 3 MB chunk uploads), protected bounded
+  `/api/v3/cron` instead of a worker, and explicitly unsupported local-only features
+  (`docs/cloud.md`, `docs/adr/0012-personal-cloud-profile.md`). Cloud rejects owner credentials.
+
+The v3 runtime is PostgreSQL. `packages/db` owns the schema, migrations (with a bundled checksum
+manifest so readiness does not read files at runtime), repositories, sync and push tables; every v3
+query runs inside a workspace transaction so RLS applies. The legacy source files registered in
+`docs/v3/legacy-port.json` (154 files, 19 still referencing SQLite; full tree 94 files) that still
+call the synchronous SQLite layer are temporary Phase 2 debt on the way to the single PostgreSQL
+runtime.
 The Windows installer owns an embedded PostgreSQL 17 cluster; Docker and Core Server run PostgreSQL
 as a service or compose tier (`deploy/v3`, `docs/v3/postgres.md`, `docs/v3/core-server.md`).
 

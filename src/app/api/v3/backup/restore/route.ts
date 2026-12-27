@@ -15,6 +15,7 @@ import {
 } from "@/server/v3/backup";
 import { storeMultipartUpload } from "@/server/v3/multipart-upload";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { cloudGuard } from "@/server/runtime/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,8 @@ export const POST = defineRoute({
   // Restoring runs DDL outside the workspace transaction that RLS context would hold open.
   transaction: false,
   handler: async ({ request, client }) => {
+    const blocked = cloudGuard("pg_dump_backup");
+    if (blocked) return blocked;
     const work = secureV3TempDir("upload");
     try {
       let fields: Record<string, string>;

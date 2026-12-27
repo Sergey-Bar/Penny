@@ -38,12 +38,14 @@ export {
 } from "./client";
 export {
   appliedMigrations,
+  bundledMigrationsManifest,
   checkPostgresMigrations,
   defaultMigrationsDir,
   migrationBody,
   readMigrations,
   runPostgresMigrations,
   type AppliedMigration,
+  type MigrationDescriptor,
   type MigrationFile,
   type RunMigrationsResult,
 } from "./migrate";

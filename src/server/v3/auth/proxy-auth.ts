@@ -11,6 +11,7 @@ import {
 import { allowedMemberRoute } from "@/server/lib/member-route-policy";
 import { setAuthHeaders } from "@/server/lib/auth-headers";
 import { v3Database } from "@/server/v3/db";
+import { resolveProfileName } from "@/lib/runtime-profile";
 
 /** PostgreSQL is the only runtime whenever a database URL is configured. */
 export function isV3PostgresAuthMode(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -93,7 +94,23 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
   const requestUrl = new URL(request.url);
   const path = requestUrl.pathname;
   const enabled = await accessEnabledInPostgres(db);
+  let cloud = false;
+  try {
+    cloud = resolveProfileName(process.env) === "cloud";
+  } catch {
+    // Invalid profiles are rejected by readiness before requests are served.
+  }
   if (!enabled) {
+    // Cloud is personal infrastructure with mandatory authentication: never expose data before
+    // the first admin exists (created by `npm run cloud:setup`).
+    if (cloud) {
+      return {
+        response: ResponseClass.json(
+          { error: "auth_not_configured", code: "auth_not_configured" },
+          { status: 503 },
+        ),
+      };
+    }
     let workspaceId: string | null = null;
     if (path.startsWith("/api/")) {
       const raw = request.headers.get("x-workspace-id")?.trim();
@@ -114,7 +131,15 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
         const row = await db.get<{ id: string }>(
           "SELECT id::text AS id FROM workspaces ORDER BY id LIMIT 1",
         );
-        workspaceId = row?.id ?? process.env.PENNY_WORKSPACE_ID ?? "1";
+        workspaceId = row?.id ?? (cloud ? null : (process.env.PENNY_WORKSPACE_ID ?? "1"));
+        if (cloud && !workspaceId) {
+          return {
+            response: ResponseClass.json(
+              { error: "workspace_not_configured", code: "workspace_not_configured" },
+              { status: 503 },
+            ),
+          };
+        }
       }
     }
     return {

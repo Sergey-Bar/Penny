@@ -7,6 +7,18 @@
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
 open in `docs/qa/v3.0-release.md`.
 
+## v5.0.0 profile and cloud status (2026-12-27)
+
+- `PENNY_PROFILE=desktop|server|cloud` is the single runtime profile resolver
+  (`src/lib/runtime-profile.ts`, `src/server/runtime/profile.ts`); cloud configuration fails fast
+  with stable codes.
+- Optional personal cloud profile: `docs/cloud.md` / `docs/he/cloud.md`, `npm run cloud:setup`,
+  `npm run check:cloud`, PostgreSQL `StoragePort` and `0045_workspace_files.sql`, protected
+  `/api/v3/cron`, bundled migration manifest, readiness without filesystem migrations.
+- The root route tree is canonical in the parity map (`docs/v3/route-parity.md`); `/v3` redirects
+  and removal of the legacy SQLite runtime remain Phase 1/2 work recorded in
+  `docs/qa/final-release.md`.
+
 ## Green gates
 
 | Gate                                       | Result                                                                                                                     |

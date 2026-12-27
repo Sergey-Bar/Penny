@@ -15,6 +15,7 @@ import {
   validatePassphrase,
 } from "@/server/v3/backup";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { cloudGuard } from "@/server/runtime/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,8 @@ export const GET = defineRoute({
   method: "GET",
   roles: ["admin"],
   handler: async ({ request }) => {
+    const blocked = cloudGuard("pg_dump_backup");
+    if (blocked) return blocked;
     const dir = v3BackupDir();
     const requested = new URL(request.url).searchParams.get("file");
     if (requested) {
@@ -83,6 +86,8 @@ export const POST = defineRoute({
   idempotent: false,
   requireIdempotencyKey: false,
   handler: async ({ request, client }) => {
+    const blocked = cloudGuard("pg_dump_backup");
+    if (blocked) return blocked;
     const body = ((await request.json().catch(() => null)) ?? {}) as {
       passphrase?: unknown;
       secret?: unknown;

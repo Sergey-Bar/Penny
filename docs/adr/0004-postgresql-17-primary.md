@@ -1,8 +1,11 @@
 # ADR 0004: PostgreSQL 17 is the primary database for Penny Core
 
-- Status: Accepted
+- Status: Accepted; extended by ADR 0012 (managed PostgreSQL 15+ is supported for the optional personal cloud profile; SQLite runtime is temporary legacy debt only)
 - Date: 2026-12-13
 - Owners: Penny maintainers
+- Supersede note (2026-12-27): v5.0.0 makes PostgreSQL the only runtime. The dual-runtime and
+  SQLite rollback assumptions are removed in favour of the profile model in ADR 0012; managed
+  PostgreSQL 15+ is now supported for cloud, and owner credentials never enter the web runtime.
 - Supersedes: the SQLite-only runtime assumption in ADR 0003 and `docs/architecture.md`
 - Plan: `docs/v3/inventory.md` (frozen v2.2 surface), Penny v3.0 master plan sections 1-3
 

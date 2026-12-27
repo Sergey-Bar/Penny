@@ -1,13 +1,14 @@
 import "server-only";
 
 import {
+  bundledMigrationsManifest,
   checkPostgresMigrations,
   latestBackupAgeSeconds,
   latestWorkerHeartbeat,
   outboxStats,
-  readMigrations,
   type SqlClient,
 } from "@penny/db";
+import { cloudConfigIssues, ProfileConfigError, resolveProfileName } from "@/lib/runtime-profile";
 import { dbReady, v3Database } from "@/server/v3/db";
 
 function positiveInt(raw: string | undefined, fallback: number): number {
@@ -17,6 +18,7 @@ function positiveInt(raw: string | undefined, fallback: number): number {
 
 interface ReadinessChecks {
   database: { ok: boolean; latencyMs?: number; code?: string };
+  profile: { ok: boolean; profile: string | null; issues: string[] };
   migrations: { ok: boolean; pending: number; changed: number; unknown: number };
   schema: { ok: boolean; version: string | null; expected: string | null };
   role: { ok: boolean; limited: boolean; code?: string };
@@ -37,13 +39,24 @@ export interface ReadinessResult {
  * content. Every sub-check reports a stable code so a deploy gate can wait for the exact cause.
  */
 export async function checkV3Readiness(): Promise<ReadinessResult> {
+  let profile: "desktop" | "server" | "cloud" | null = null;
+  let profileIssues: string[] = [];
+  try {
+    profile = resolveProfileName(process.env);
+    if (profile === "cloud") profileIssues = cloudConfigIssues(process.env).map((issue) => issue.code);
+  } catch (error) {
+    if (error instanceof ProfileConfigError) profileIssues = [error.code];
+    else throw error;
+  }
+  const cloud = profile === "cloud";
   const db = v3Database();
   if (!db) {
     return {
       ok: false,
-      code: "postgres_not_configured",
+      code: profileIssues[0] ?? "postgres_not_configured",
       checks: {
         database: { ok: false, code: "postgres_not_configured" },
+        profile: { ok: profileIssues.length === 0, profile, issues: profileIssues },
         migrations: { ok: false, pending: 0, changed: 0, unknown: 0 },
         schema: { ok: false, version: null, expected: null },
         role: { ok: false, limited: false },
@@ -56,14 +69,27 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   }
   const checks: ReadinessChecks = {
     database: { ok: false },
+    profile: { ok: profileIssues.length === 0, profile, issues: profileIssues },
     migrations: { ok: false, pending: 0, changed: 0, unknown: 0 },
     schema: { ok: false, version: null, expected: null },
     role: { ok: false, limited: false },
     indexes: { ok: false, invalid: 0 },
-    worker: { ok: false, ageSeconds: null, required: process.env.PENNY_V3_REQUIRE_WORKER === "1" },
-    backup: { ok: true, ageSeconds: null, required: process.env.PENNY_V3_REQUIRE_BACKUP === "1" },
+    worker: {
+      ok: false,
+      ageSeconds: null,
+      required: !cloud && process.env.PENNY_V3_REQUIRE_WORKER === "1",
+    },
+    backup: {
+      ok: true,
+      ageSeconds: null,
+      required: !cloud && process.env.PENNY_V3_REQUIRE_BACKUP === "1",
+    },
     outbox: { pending: 0, dead: 0, oldestPendingSeconds: null },
   };
+
+  if (profileIssues.length > 0) {
+    return { ok: false, code: profileIssues[0], checks };
+  }
 
   const probe = await dbReady();
   if (!probe.ok) {
@@ -75,7 +101,7 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   const migrationsDir = process.env.PENNY_V3_MIGRATIONS_DIR;
   const migrations = await checkPostgresMigrations(
     db,
-    migrationsDir ? { dir: migrationsDir } : {},
+    migrationsDir ? { dir: migrationsDir } : { manifest: bundledMigrationsManifest() },
   ).catch(() => null);
   if (migrations) {
     checks.migrations = {
@@ -89,10 +115,8 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   }
 
   try {
-    const expected =
-      readMigrations(migrationsDir || undefined)
-        .map((file) => file.name)
-        .at(-1) ?? null;
+    const manifest = bundledMigrationsManifest();
+    const expected = manifest.at(-1)?.name ?? null;
     const row = await db.get<{ version: string | null }>(
       "SELECT max(name)::text AS version FROM _migrations",
     );
@@ -124,6 +148,19 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
     checks.role = { ok: limited, limited, ...(limited ? {} : { code: "role_unsafe" }) };
   } else {
     checks.role = { ok: false, limited: false, code: "role_unknown" };
+  }
+
+  if (cloud) {
+    const admin = await db
+      .get<{ ok: boolean }>("SELECT EXISTS (SELECT 1 FROM app_users WHERE is_admin = true) AS ok")
+      .catch(() => undefined);
+    if (admin?.ok !== true) {
+      checks.profile = {
+        ...checks.profile,
+        ok: false,
+        issues: [...checks.profile.issues, "auth_not_configured"],
+      };
+    }
   }
 
   const invalid = await db
@@ -163,7 +200,8 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   }
 
   let code = "ok";
-  if (!checks.migrations.ok) code = "migrations_pending";
+  if (!checks.profile.ok) code = checks.profile.issues[0] ?? "profile_invalid";
+  else if (!checks.migrations.ok) code = "migrations_pending";
   else if (!checks.schema.ok) code = "schema_version_mismatch";
   else if (!checks.role.ok) code = checks.role.code ?? "role_unsafe";
   else if (!checks.indexes.ok) code = "invalid_index";

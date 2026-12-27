@@ -5,6 +5,7 @@
     { "he": "ROADMAP.he.md", "en": "ROADMAP.md" },
     { "he": "docs/README.he.md", "en": "docs/README.md" },
     { "he": "docs/roadmap/FEATURES.he.md", "en": "docs/roadmap/FEATURES.en.md" },
-    { "he": "docs/usability-test.he.md", "en": "docs/usability-test.en.md" }
+    { "he": "docs/usability-test.he.md", "en": "docs/usability-test.en.md" },
+    { "he": "docs/he/cloud.md", "en": "docs/cloud.md" }
   ]
 }

@@ -1,8 +1,11 @@
 # ADR 0003: Tailscale Serve for an always-on home host
 
-- Status: Accepted
+- Status: Superseded in part by ADR 0004 and ADR 0012 (SQLite prerequisite replaced by PostgreSQL; cloud profile has no LAN/Tailscale tunnel settings)
 - Date: 2026-12-01
 - Owners: Penny maintainers
+- Supersede note (2026-12-27): Tailscale Serve remains a desktop/server remote-access mode, but the
+  SQLite-only premise and the assumption that a hosted database is out of scope are replaced by
+  ADR 0004 and the optional personal cloud profile in ADR 0012. Cloud hides LAN/Tailscale settings.
 
 ## Context
 

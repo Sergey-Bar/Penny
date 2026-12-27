@@ -3,6 +3,7 @@ import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
 import { ApiError } from "@/server/lib/api-error";
 import { encryptSecretHex } from "@/server/v3/crypto";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { cloudUnsupportedResponse, inCloudProfile } from "@/server/runtime/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -117,6 +118,8 @@ export const POST = defineRoute({
     )
       throw new ApiError("invalid provider", 400, "bad_request");
     const provider = raw.provider as Provider;
+    if (provider === "ollama" && inCloudProfile())
+      return cloudUnsupportedResponse("local_ai");
     if (raw.apiKey !== undefined && (typeof raw.apiKey !== "string" || raw.apiKey.length === 0))
       throw new ApiError("apiKey must not be empty", 400, "bad_request");
     if (

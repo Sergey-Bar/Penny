@@ -300,7 +300,7 @@ Set up an encrypted backup to a Google Drive, OneDrive, Dropbox or iCloud folder
 <summary><b>How mature is it?</b></summary>
 <br>
 
-The current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [release notes](docs/v3/final-release.md).
+the current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [release notes](docs/v3/final-release.md).
 
 </details>
 

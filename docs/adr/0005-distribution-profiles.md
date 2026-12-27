@@ -1,9 +1,14 @@
 # ADR 0005: Two distribution profiles, Embedded Postgres and Core Server
 
-- Status: Accepted
+- Status: Accepted; extended by ADR 0012 (optional third `cloud` profile with explicit capability limits)
 - Date: 2026-12-13
 - Owners: Penny maintainers
 - Depends on: ADR 0004 (PostgreSQL 17), ADR 0008 (encryption and keys)
+- Supersede note (2026-12-27): The "hosted managed database is out of scope" premise is replaced
+  by the optional personal cloud profile (`PENNY_PROFILE=cloud`) in ADR 0012. Desktop and server
+  remain full-feature; cloud supports only PostgreSQL screens, chunked PostgreSQL storage,
+  hosted AI, mandatory auth and a protected cron tick, and excludes scraping, bots, local AI,
+  `pg_dump`, tunnels and the desktop updater.
 
 ## Context
 

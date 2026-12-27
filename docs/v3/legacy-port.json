@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-26",
-  "baselineFiles": 161,
+  "updated": "2026-12-27",
+  "baselineFiles": 154,
   "domains": {
     "recap": {
       "order": 1,
@@ -468,8 +468,6 @@
         "src/app/api/demo/route.ts",
         "src/app/api/diagnostics/route.ts",
         "src/app/api/life/route.ts",
-        "src/app/api/ops/jobs/[id]/cancel/route.ts",
-        "src/app/api/ops/jobs/[id]/retry/route.ts",
         "src/app/api/ops/rotate-key/route.ts",
         "src/app/api/ops/status/route.ts",
         "src/app/api/performance/route.ts",
@@ -481,14 +479,9 @@
         "src/server/demo/workspace.ts",
         "src/server/export/workspace.ts",
         "src/server/finance/comparables.ts",
-        "src/server/finance/destinations.ts",
-        "src/server/finance/integrity.ts",
         "src/server/jobs/handlers/intelligence.ts",
         "src/server/jobs/handlers/maintenance.ts",
         "src/server/jobs/locks.ts",
-        "src/server/jobs/queue.ts",
-        "src/server/jobs/schedule.ts",
-        "src/server/jobs/worker.ts",
         "src/server/lib/active-period.ts",
         "src/server/lib/auto-backup.ts",
         "src/server/lib/backend-mode.ts",
