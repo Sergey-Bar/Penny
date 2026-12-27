@@ -12,7 +12,7 @@ English: [Cloud guide in English](../cloud.md)
 - העלאת מסמכים וקבלות נשמרת ב-PostgreSQL בחתיכות של עד 3MB (קובץ שלם עד 41MB).
 - התקנת PWA והתראות דחיפה עם מפתחות VAPID שלכם; ספקי AI מאוחסנים עם מפתח שלכם; API מכשיר לקריאה בלבד.
 - **לא נתמך בענן ומוסתר עם הסבר:** סנכרון אוטומטי של בנקים ופנסיה, בוטים של טלגרם/דוא״ל, AI מקומי (Ollama/CLI), PostgreSQL מוטמע, גיבוי ושחזור `pg_dump`, הגדרות LAN/Tailscale/Cloudflare tunnel, מעדכן הדסקטופ ו-OAuth ל-MCP מרוחק. במקום סנכרון ייבאו קובץ תנועות.
-- רכיב `@sergienko4/israeli-bank-scrapers` נשאר תחת הודעת PolyForm Noncommercial; הענן לא כולל סקרייפינג בנקים ואינו מוסיף טענת שימוש מסחרי. ראו [NOTICE.md](../NOTICE.md).
+- רכיב `@sergienko4/israeli-bank-scrapers` נשאר תחת הודעת PolyForm Noncommercial; הענן לא כולל סקרייפינג בנקים ואינו מוסיף טענת שימוש מסחרי. ראו [NOTICE.md](../../NOTICE.md).
 - הענן הוא תשתית אישית בבעלותכם: הנתונים בחשבונות שלכם ולא בשירות של Penny.
 
 ## 2. דרישות מקדימות

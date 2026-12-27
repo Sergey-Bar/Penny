@@ -66,7 +66,7 @@ export function v3Database(): SqlClient | null {
         connectionString: url,
         max: positiveInt(process.env.PENNY_DB_POOL, profile === "cloud" ? 2 : 8),
         applicationName: profile === "cloud" ? "penny-cloud-api" : "penny-v3-api",
-        ssl: tlsVerifyFull(url),
+        ...(tlsVerifyFull(url) ? { ssl: true } : {}),
       }),
     };
   }

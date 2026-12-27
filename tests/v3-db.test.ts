@@ -93,16 +93,21 @@ describe("v3 server database helper", () => {
     );
   });
 
-  it("reads a numeric workspace header, falls back to the env, then 1", () => {
+  it("requires a numeric workspace header and never falls back to the env or 1", () => {
     expect(v3WorkspaceId(request({ "x-workspace-id": "42" }))).toBe("42");
-    expect(v3WorkspaceId(request({ "x-workspace-id": "nope" }))).toBe("1");
-    expect(v3WorkspaceId(request())).toBe("1");
-
+    for (const headers of [
+      { "x-workspace-id": "nope" },
+      { "x-workspace-id": "" },
+      {},
+    ]) {
+      expect(() => v3WorkspaceId(request(headers))).toThrow(/Workspace access denied/);
+    }
     process.env.PENNY_WORKSPACE_ID = "7";
-    expect(v3WorkspaceId(request())).toBe("7");
-    expect(v3WorkspaceId(request({ "x-workspace-id": "" }))).toBe("7");
+    expect(() => v3WorkspaceId(request())).toThrow(/Workspace access denied/);
     expect(v3WorkspaceId(request({ "x-workspace-id": "9" }))).toBe("9");
-    expect(v3WorkspaceId(request({ "x-workspace-id": "abc" }))).toBe("1");
+    expect(() => v3WorkspaceId(request({ "x-workspace-id": "abc" }))).toThrow(
+      /Workspace access denied/,
+    );
   });
 
   it("falls back to default pool sizes for invalid overrides", () => {
