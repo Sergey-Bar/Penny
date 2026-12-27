@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-[🏠 README](../../README.md) · [📚 מפתח התיעוד](../README.he.md) · [🚀 התקנה](install.md) · [📥 ייבוא](importing.md) · [🔒 פרטיות](privacy.md)
+‏[🏠 README](../../README.md) · [📚 מפתח התיעוד](../README.he.md) · [🚀 התקנה](install.md) · [📥 ייבוא](importing.md) · [🔒 פרטיות](privacy.md)
 
 # 🔒 פרטיות, בעברית פשוטה
 

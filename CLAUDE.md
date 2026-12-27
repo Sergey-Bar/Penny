@@ -36,6 +36,18 @@ Node 22+. Data lives in `PENNY_DATA_DIR` or `./data` (`penny.db` + encryption ke
 - **`desktop/`** — Electron wrapper; `scripts/service/` — OS service install; `website/`, `docs/` — public site/docs.
 - Tests: Vitest aliases `server-only` to `tests/server-only-stub.ts`, so server modules are importable in tests. Migration tests run all SQL against a real DB (60s timeout).
 
+## Two runtimes (check which one you are changing)
+
+- Docker and source installs run v2.2: SQLite, `src/app/`, `src/app/api/`, `src/server/db/`.
+- The desktop app runs v3 (`PENNY_V3=1`): PostgreSQL, `src/app/v3/`, `src/app/api/v3/`, `packages/db/`.
+
+## Before opening a PR
+
+- One topic per PR, branched from the latest `main`.
+- Run `npx tsc --noEmit && npm run lint && npm run format:check && npm test`.
+- Try the change with `npm run demo`, never with real bank data.
+- Fill in the PR template honestly, including what you did not check.
+
 ## Conventions (from CONTRIBUTING.md)
 
 - TypeScript strict; no `any` without a comment explaining why.

@@ -19,7 +19,7 @@
 
 בסוף החודש השאלה היא תמיד אותה שאלה: **לאן הלך הכסף, וכמה נשאר?** התשובה מפוזרת בין אתר הבנק, שלוש אפליקציות אשראי, קרן פנסיה ואקסל שאף אחד לא עדכן מאז מרץ.
 
-Penny אוספת את הכול למסך אחד. היא מתחברת לבנק ולכרטיסי האשראי, מושכת את התנועות כל יום ומסדרת אותן לפי קטגוריות. פותחים ורואים כמה נכנס, כמה יצא, כמה צפוי להישאר בסוף החודש ומה מצב הפנסיה.
+‏Penny אוספת את הכול למסך אחד. היא מתחברת לבנק ולכרטיסי האשראי, מושכת את התנועות כל יום ומסדרת אותן לפי קטגוריות. פותחים ורואים כמה נכנס, כמה יצא, כמה צפוי להישאר בסוף החודש ומה מצב הפנסיה.
 
 היא מותקנת על המחשב כמו כל תוכנה: **בלי הרשמה, בלי מנוי ובלי שרת שלנו שמקבל את הנתונים.** בעברית מלאה מימין לשמאל, עם ממשק באנגלית. הקוד של Penny ברישיון MIT, ורכיב סקרייפינג אחד מופץ ברישיון PolyForm Noncommercial (ראו [NOTICE.md](NOTICE.md)).
 
@@ -123,7 +123,7 @@ Penny אוספת את הכול למסך אחד. היא מתחברת לבנק ו�
 ועוד: **36 מחשבונים** (משכנתא, נקודות זיכוי, שכירות מול קנייה), כרטיס הטבות עם התאמות מקומיות וגילוי נאות על קשרי שותפים, פרופילים לבני הבית, גישה מהטלפון ברשת הביתית וחיבור לסוכני AI. הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/features.html) וב-[docs/features.md](docs/features.md).
 
 > [!NOTE]
-> Penny אינה שירות פיננסי מורשה. כל תחזית וכל מחשבון הם הערכה ולא ייעוץ.
+> ‏Penny אינה שירות פיננסי מורשה. כל תחזית וכל מחשבון הם הערכה ולא ייעוץ.
 
 ## הצצה פנימה
 
@@ -261,7 +261,7 @@ flowchart LR
 
 - **הנתונים אצלכם.** אפליקציית שולחן העבודה שומרת אותם במסד PostgreSQL מקומי שמגיע איתה. ב-Docker ובקוד המקור הם נשמרים בקובץ SQLite.
 - **הסיסמה לבנק מוצפנת** (AES-256-GCM) ונשלחת רק לאתר הבנק עצמו, בזמן הסנכרון.
-- **AI בענן, טלגרם וגיבוי לענן כבויים** עד שמפעילים אותם. עם Ollama מקומי, או בלי AI, שום תנועה לא נשלחת לספק AI.
+- ‏**AI בענן, טלגרם וגיבוי לענן כבויים** עד שמפעילים אותם. עם Ollama מקומי, או בלי AI, שום תנועה לא נשלחת לספק AI.
 - **כברירת מחדל יוצאות** בדיקת עדכונים מול GitHub וקריאות לנתוני שוק ציבוריים (שערי מטבע מ-Yahoo, נתונים מ-data.gov.il ומהלמ"ס). את בדיקת העדכונים אפשר לכבות. בגרסאות הרשמיות נשלחת גם ספירת שימוש פסאודונימית פעם ביום. איך מכבים אותה: [docs/security.md](docs/security.md).
 - **האפליקציה מאזינה רק ל-`127.0.0.1`**, אלא אם מפעילים גישה מהטלפון; אז היא מאזינה גם ברשת הביתית ודורשת נעילה.
 - **אפשר לבדוק.** כל הקוד כאן, ואלפי בדיקות אוטומטיות רצות על כל שינוי.
@@ -310,7 +310,7 @@ flowchart LR
 <summary><b>באיזה מצב הגרסה?</b></summary>
 <br>
 
-v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA; גרסת ה-release candidate הנוכחית היא `4.0.0-rc.2`. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
+‏v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA; גרסת ה-release candidate הנוכחית היא `4.0.0-rc.2`. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
 
 </details>
 
@@ -329,7 +329,7 @@ v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא mark
 
 ## תרומה לפרויקט
 
-Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה. אין צורך באישור מראש: פותחים Pull Request.
+‏Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה. אין צורך באישור מראש: פותחים Pull Request.
 
 **כדי שה-PR יתקבל:**
 
@@ -347,9 +347,26 @@ npx tsc --noEmit && npm run lint && npm run format:check && npm test
 
 </div>
 
+### עובדים עם Claude Code או סוכן אחר?
+
+מצוין, כך נבנים רוב השיפורים כאן. עושים Fork, פותחים את התיקייה בסוכן ומדביקים:
+
+<div dir="ltr">
+
+```text
+Read CLAUDE.md, AGENTS.md and CONTRIBUTING.md first.
+I want to: <describe the change>.
+Keep it to one topic, add a test, and run the checks before opening a PR to main.
+In the PR, say what you changed, how you checked it, and what you did not check.
+```
+
+</div>
+
+לפני ששולחים, קוראים את ה-diff ומנסים את השינוי על נתוני הדגמה (`npm run demo`). לא נותנים לסוכן נתוני בנק אמיתיים.
+
 מה חסר הכי הרבה: בנקים נוספים, ספקי AI, ונתוני מס ופנסיה עם מקור רשמי.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) · [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) · [מפת דרכים](ROADMAP.he.md) · [לוח מפה מקומי](docs/roadmap/board.html) · [Issues](https://github.com/Sergey-Bar/Penny/issues) · [CHANGELOG.md](CHANGELOG.md)
+‏[CONTRIBUTING.md](CONTRIBUTING.md) · [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) · [מפת דרכים](ROADMAP.he.md) · [לוח מפה מקומי](docs/roadmap/board.html) · [Issues](https://github.com/Sergey-Bar/Penny/issues) · [CHANGELOG.md](CHANGELOG.md)
 
 **קהילה:** [טלגרם](https://t.me/+BVmk9Ai6pwUxNGRk) · [דיסקורד](https://discord.gg/uazs6VBD8). פרצת אבטחה מדווחים בפרטיות, לפי [SECURITY.md](SECURITY.md).
 
@@ -357,7 +374,7 @@ npx tsc --noEmit && npm run lint && npm run format:check && npm test
 
 [מרכז האמון](https://sergey-bar.github.io/Penny/trust.html) · [פרטיות](https://sergey-bar.github.io/Penny/privacy.html) · [תנאים](https://sergey-bar.github.io/Penny/terms.html) · [אבטחה](https://sergey-bar.github.io/Penny/security.html) · [נגישות](https://sergey-bar.github.io/Penny/accessibility.html) · [מה חדש](https://sergey-bar.github.io/Penny/whats-new.html) · [Trust center](https://sergey-bar.github.io/Penny/en/trust.html)
 
-Penny אינה שירות פיננסי מורשה. נוסח הטענות המאושר: [docs/legal/claims.md](docs/legal/claims.md).
+‏Penny אינה שירות פיננסי מורשה. נוסח הטענות המאושר: [docs/legal/claims.md](docs/legal/claims.md).
 
 ## רישיון ותודות
 

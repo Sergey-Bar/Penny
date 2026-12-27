@@ -329,6 +329,19 @@ Run this before you push:
 npx tsc --noEmit && npm run lint && npm run format:check && npm test
 ```
 
+### Working with Claude Code or another agent?
+
+Great, that is how most improvements here get built. Fork, open the folder in your agent and paste:
+
+```text
+Read CLAUDE.md, AGENTS.md and CONTRIBUTING.md first.
+I want to: <describe the change>.
+Keep it to one topic, add a test, and run the checks before opening a PR to main.
+In the PR, say what you changed, how you checked it, and what you did not check.
+```
+
+Before you send it, read the diff and try the change on demo data (`npm run demo`). Never give the agent real bank data.
+
 Most wanted: more banks, AI providers, and tax and pension data with an official source.
 
 [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) · [Roadmap](ROADMAP.md) · [Local roadmap board](docs/roadmap/board.html) · [Issues](https://github.com/Sergey-Bar/Penny/issues) · [CHANGELOG.md](CHANGELOG.md)

@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-[🏠 README](../../README.md) · [📚 מפתח התיעוד](../README.he.md) · [🚀 התקנה](install.md) · [📥 ייבוא](importing.md) · [🔒 פרטיות](privacy.md)
+‏[🏠 README](../../README.md) · [📚 מפתח התיעוד](../README.he.md) · [🚀 התקנה](install.md) · [📥 ייבוא](importing.md) · [🔒 פרטיות](privacy.md)
 
 # 🚀 התקנה והפעלה
 
@@ -30,7 +30,7 @@ Get-FileHash .\Penny-<version>-installer-win32-x64.exe -Algorithm SHA256
 
 משווים את התוצאה לשורה המתאימה ב-`SHA256SUMS.txt`. ב-macOS ובלינוקס משתמשים ב-`sha256sum`.
 
-## Docker
+## ‏Docker
 
 <div dir="ltr">
 
@@ -46,7 +46,7 @@ irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 |
 
 </div>
 
-Penny נפתחת ב-`http://127.0.0.1:41234`. לעדכון מריצים את אותה פקודה. קובצי ייבוא מניחים בתיקייה `imports/`.
+‏Penny נפתחת ב-`http://127.0.0.1:41234`. לעדכון מריצים את אותה פקודה. קובצי ייבוא מניחים בתיקייה `imports/`.
 
 ## קוד מקור
 
@@ -61,7 +61,7 @@ npm run setup
 
 </div>
 
-`npm run setup` בונה את האפליקציה, מתקין שירות שעולה עם המחשב ופותח את `http://penny.localhost:41234`.
+‏`npm run setup` בונה את האפליקציה, מתקין שירות שעולה עם המחשב ופותח את `http://penny.localhost:41234`.
 
 | הפקודה                   | מה היא עושה                        |
 | ------------------------ | ---------------------------------- |
@@ -73,7 +73,7 @@ npm run setup
 ## איפה הנתונים
 
 - **אפליקציית שולחן עבודה:** `%APPDATA%\Penny\data` ב-Windows, `~/Library/Application Support/Penny/data` ב-Mac, ו-`~/.local/share/Penny/data` בלינוקס.
-- **Docker:** ב-volume בשם `penny-data`.
+- ‏**Docker:** ב-volume בשם `penny-data`.
 - **קוד מקור:** `data/`, או `PENNY_DATA_DIR` אם הגדרתם.
 
 גיבוי מוצפן: ב-Docker ובקוד המקור **הגדרות ← נתונים ← גיבוי ושחזור מלא**. באפליקציית שולחן העבודה יוצרים אותו בעמוד **נתונים**, והוא נשמר על אותו דיסק, ולכן כדאי להוריד ולשמור עותק במקום אחר.
