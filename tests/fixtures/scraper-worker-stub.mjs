@@ -13,7 +13,10 @@ try {
   process.exit(0);
 }
 
-if (job.provider === "hang") {
+if (job.provider === "env") {
+  const warning = process.env.PENNY_DISABLE_CHROMIUM_SANDBOX ?? "unset";
+  reply({ ok: true, result: { success: !process.env.PRIVATE_CANARY, accounts: [], warning } });
+} else if (job.provider === "hang") {
   setTimeout(() => {}, 10_000);
 } else if (job.provider === "crash") {
   process.exit(2);
