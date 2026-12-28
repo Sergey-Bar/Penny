@@ -7,7 +7,6 @@ import { expectNoSeriousA11yViolations } from "./helpers";
 
 const baseProps = {
   open: true,
-  providers: ["openBanking"],
   stage: null,
   done: false,
   summary: null,
@@ -24,8 +23,15 @@ describe("SyncProgressDialog", () => {
     expect(screen.queryByText("syncDialog.titleSyncing")).not.toBeInTheDocument();
   });
 
-  it("lists every provider, including one with no row yet", () => {
-    renderDialog({ providers: ["openBanking", "hapoalim"], rows: [] });
+  it("lists every planned provider before sync starts", () => {
+    renderDialog({
+      rows: ["openBanking", "hapoalim"].map((provider) => ({
+        provider,
+        status: "idle" as const,
+        added: 0,
+        updated: 0,
+      })),
+    });
 
     expect(screen.getByText("syncDialog.titleSyncing")).toBeInTheDocument();
     expect(screen.getByText("syncDialog.descReaching")).toBeInTheDocument();
@@ -131,7 +137,6 @@ describe("SyncProgressDialog", () => {
 
   it("renders manual 2FA, up-to-date, added-only, updated and failed-without-message rows", () => {
     renderDialog({
-      providers: ["openBanking", "hapoalim", "leumi", "max", "unknown"],
       rows: [
         { provider: "openBanking", status: "manual-2fa", added: 0, updated: 0 },
         { provider: "hapoalim", status: "done", added: 0, updated: 0 },

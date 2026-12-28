@@ -11,7 +11,11 @@ vi.mock("@/server/scrapers/isolate", () => ({ scrapeBankIsolated: holder.scrape 
 vi.mock("@/server/sync/lock", () => ({ tryAcquireSync: () => () => undefined }));
 
 import { runMigrations } from "@/server/db/migrate";
-import { saveBankCredentials } from "@/server/db/queries/bank-credentials";
+import {
+  getBankCredentials,
+  listBankCredentials,
+  saveBankCredentials,
+} from "@/server/db/queries/bank-credentials";
 
 beforeEach(() => {
   holder.db = new Database(":memory:");
@@ -29,6 +33,24 @@ const request = (body: unknown) =>
   });
 
 describe("bank setup uses the stored provider", () => {
+  it("keeps both logins and rejects a duplicate label without overwriting either one", async () => {
+    const { POST } = await import("@/app/api/setup/bank/route");
+    const add = (label: string, username: string) =>
+      POST(request({ provider: "cal", label, credentials: { username, password: "synthetic" } }));
+    const first = await add("First", "fixture-a");
+    const second = await add("Second", "fixture-b");
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    const a = (await first.json()).credentialId;
+    const b = (await second.json()).credentialId;
+    expect(a).not.toBe(b);
+    expect((await add("First", "fixture-c")).status).toBe(409);
+    expect(listBankCredentials(1)).toHaveLength(2);
+    expect(getBankCredentials(1, a)?.username).toBe("fixture-a");
+    expect(getBankCredentials(1, b)?.username).toBe("fixture-b");
+    expect(holder.scrape).not.toHaveBeenCalled();
+  });
+
   it("rejects an unknown provider instead of passing it to a scraper", async () => {
     const { POST } = await import("@/app/api/setup/bank/route");
     expect((await POST(request({ provider: "not-a-bank", credentials: {} }))).status).toBe(400);

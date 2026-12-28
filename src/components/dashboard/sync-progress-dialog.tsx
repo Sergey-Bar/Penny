@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -16,6 +16,8 @@ type RowStatus = "idle" | "running" | "awaiting-otp" | "manual-2fa" | "done" | "
 
 export interface ProviderRow {
   provider: string;
+  credentialId?: number;
+  label?: string;
   status: RowStatus;
   added: number;
   updated: number;
@@ -25,7 +27,6 @@ export interface ProviderRow {
 
 interface SyncProgressDialogProps {
   open: boolean;
-  providers: string[];
   rows: ProviderRow[];
   stage: string | null;
   done: boolean;
@@ -43,7 +44,6 @@ const STAGE_LABEL_KEYS: Record<string, string> = {
 
 export function SyncProgressDialog({
   open,
-  providers,
   rows,
   stage,
   done,
@@ -53,18 +53,6 @@ export function SyncProgressDialog({
   onSubmitOtp,
 }: SyncProgressDialogProps) {
   const t = useTranslations("syncDialog");
-  const fullRows = useMemo(() => {
-    const map = new Map(rows.map((r) => [r.provider, r]));
-    return providers.map<ProviderRow>(
-      (p) =>
-        map.get(p) ?? {
-          provider: p,
-          status: "idle",
-          added: 0,
-          updated: 0,
-        },
-    );
-  }, [providers, rows]);
 
   return (
     <Dialog
@@ -97,8 +85,12 @@ export function SyncProgressDialog({
         </div>
 
         <div className="space-y-2 px-6 pb-2">
-          {fullRows.map((row) => (
-            <ProviderRowView key={row.provider} row={row} onSubmitOtp={onSubmitOtp} />
+          {rows.map((row, index) => (
+            <ProviderRowView
+              key={row.credentialId ?? `${row.provider}:${index}`}
+              row={row}
+              onSubmitOtp={onSubmitOtp}
+            />
           ))}
         </div>
 
@@ -189,7 +181,12 @@ function ProviderRowView({
         </div>
 
         <div className="relative min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{label}</div>
+          <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium">
+            <bdi className="min-w-0 break-words">{row.label || label}</bdi>
+            {row.label && row.label !== label && (
+              <bdi className="text-xs font-normal text-muted-foreground">{label}</bdi>
+            )}
+          </div>
           <div className="truncate text-xs text-muted-foreground">
             {row.status === "idle" && t("rowWaiting")}
             {row.status === "running" && t("rowPulling")}

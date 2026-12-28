@@ -1,12 +1,12 @@
 {
   "locale": "fr",
   "status": "approved",
-  "reviewer": "Penny release automation",
-  "scope": "site,app,desktop,mobile,server",
+  "reviewer": "Codex (automated)",
+  "scope": "app: changed French strings for connections",
   "reviewedAt": "2026-12-26",
   "method": "automated translation pipeline with structured review checks (native speaker sign-off advised before a perfect-score claim)",
   "hashes": {
-    "app": "fa346bbc96d32e6da2f87995a56fa8f830c3b424318ccb65421b96f1f8a1d9f3",
+    "app": "f17adc2b9a78ac0c7eee84f2fb7029f3204d06a898efc390d44513065c64b9df",
     "desktop": "1e7b5fc384ec43ac8b25f8a220f3f792b2bbfa8b1b94574d5b91945feb6807f7",
     "site": "d3d34de167723701aedabff0bff48c707d28faac2b8034f6b61b58a24af54859"
   }

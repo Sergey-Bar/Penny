@@ -27,7 +27,6 @@ export function SyncButton({
   const errorText = useSyncErrorText();
   const [syncing, setSyncing] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [providers, setProviders] = useState<string[]>([]);
   const [rows, setRows] = useState<ProviderRow[]>([]);
   const [stage, setStage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -38,7 +37,6 @@ export function SyncButton({
   } | null>(null);
   const [aiWarning, setAiWarning] = useState<string | null>(null);
   const cancelRef = useRef<() => void>(() => {});
-  const awaitingOtpRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!done || !dialogOpen) return;
@@ -57,41 +55,49 @@ export function SyncButton({
 
   const handleSync = () => {
     setSyncing(true);
-    setProviders([]);
     setRows([]);
     setStage(null);
     setDone(false);
     setSummary(null);
     setAiWarning(null);
     setDialogOpen(true);
-    awaitingOtpRef.current = new Set();
 
     const { cancel } = startSync(undefined, (event) => {
       if (event.type === "plan") {
         const list = (event.data.providers as string[]) ?? [];
-        setProviders(list);
         setRows(list.map((p) => ({ provider: p, status: "idle", added: 0, updated: 0 })));
       } else if (event.type === "provider-start") {
         const provider = event.data.provider as string;
+        const { index, credentialId, label } = event.data;
         setRows((prev) => {
-          const idx = prev.findIndex((r) => r.provider === provider && r.status === "idle");
-          const target = idx >= 0 ? idx : prev.findIndex((r) => r.provider === provider);
-          return prev.map((r, i) => (i === target ? { ...r, status: "running" } : r));
+          // Bank starts include the plan index. Pension and older streams may omit it.
+          const target =
+            typeof index === "number" && prev[index]?.provider === provider
+              ? index
+              : prev.findIndex((r) => r.provider === provider && r.status === "idle");
+          return prev.map((r, i) =>
+            i === target
+              ? {
+                  ...r,
+                  credentialId: typeof credentialId === "number" ? credentialId : undefined,
+                  label: typeof label === "string" ? label.trim() : undefined,
+                  status: "running",
+                }
+              : r,
+          );
         });
       } else if (event.type === "provider-2fa-needed") {
         const provider = event.data.provider as string;
         const syncRunId = event.data.syncRunId as number;
-        awaitingOtpRef.current.add(provider);
         setRows((prev) => {
-          const idx = prev.findIndex((r) => r.provider === provider && r.status === "running");
-          const target = idx >= 0 ? idx : prev.findIndex((r) => r.provider === provider);
+          // OTP events are serialized within a provider and carry no credential ID.
+          const target = prev.findIndex((r) => r.provider === provider && r.status === "running");
           return prev.map((r, i) =>
             i === target ? { ...r, status: "awaiting-otp", syncRunId } : r,
           );
         });
       } else if (event.type === "provider-2fa-submitted") {
         const provider = event.data.provider as string;
-        awaitingOtpRef.current.delete(provider);
         setRows((prev) =>
           prev.map((r) =>
             r.provider === provider && r.status === "awaiting-otp"
@@ -113,14 +119,17 @@ export function SyncButton({
         const updated = (event.data.updated as number) ?? 0;
         const errorMessage = event.data.errorMessage as string | undefined;
         const warning = event.data.warning as string | undefined;
-        awaitingOtpRef.current.delete(provider);
+        const { credentialId, label } = event.data;
         setRows((prev) => {
-          const idx = prev.findIndex(
+          const target = prev.findIndex(
             (r) =>
               r.provider === provider &&
-              (r.status === "running" || r.status === "awaiting-otp" || r.status === "manual-2fa"),
+              (typeof credentialId === "number"
+                ? r.credentialId === credentialId
+                : r.status === "running" ||
+                  r.status === "awaiting-otp" ||
+                  r.status === "manual-2fa"),
           );
-          const target = idx >= 0 ? idx : prev.findIndex((r) => r.provider === provider);
           return prev.map((r, i) =>
             i === target
               ? {
@@ -134,7 +143,8 @@ export function SyncButton({
           );
         });
         if (!ok && errorMessage) {
-          toast.error(`${provider}: ${errorText(errorMessage).message}`, {
+          const name = typeof label === "string" && label.trim() ? label.trim() : provider;
+          toast.error(`${name}: ${errorText(errorMessage).message}`, {
             duration: 8000,
             closeButton: true,
           });
@@ -205,7 +215,6 @@ export function SyncButton({
 
       <SyncProgressDialog
         open={dialogOpen}
-        providers={providers}
         rows={rows}
         stage={stage}
         done={done}
