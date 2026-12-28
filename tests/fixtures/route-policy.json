@@ -2136,6 +2136,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/accounts/[id]": {
+    "methods": ["PATCH"],
+    "roles": {
+      "PATCH": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/alerts": {
     "methods": ["GET", "POST", "DELETE"],
     "roles": {

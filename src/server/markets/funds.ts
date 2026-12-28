@@ -74,10 +74,10 @@ function toFund(source: FundSource, r: Row): Fund {
 
 /** Every fund in the latest monthly report, cached a day; on failure the last cached copy is used. */
 export async function loadFunds(client: SqlClient, source: FundSource): Promise<Fund[]> {
-  const cached = await client.get(
+  const cached = (await client.get(
     "SELECT payload, fetched_at as fetchedAt FROM funds_cache WHERE source = $1",
     [source],
-  ) as { payload: string | Fund[]; fetchedAt: number } | undefined;
+  )) as { payload: string | Fund[]; fetchedAt: number } | undefined;
   if (cached && Date.now() - cached.fetchedAt < TTL_MS) return parseCache(cached.payload);
   if (recentlyFailed(`funds:${source}`)) return cached ? parseCache(cached.payload) : [];
   try {

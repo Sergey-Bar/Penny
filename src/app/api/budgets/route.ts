@@ -6,6 +6,7 @@ import { getPlan } from "@/server/db/queries/plan";
 import { budgetScheduleOf, budgetSchedulePeriod } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { assertCanonicalAmount } from "@/lib/money-contract";
 
 export const GET = handle("budgets", async (request: Request) => {
@@ -15,6 +16,7 @@ export const GET = handle("budgets", async (request: Request) => {
 
 export const PUT = handle("budgets", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const pg = requireV3Database();
   const body = ((await request.json().catch(() => null)) ?? {}) as {
     categoryId: number;
     amount?: number | null;
@@ -29,7 +31,9 @@ export const PUT = handle("budgets", async (request: Request) => {
     const schedule = budgetScheduleOf(plan);
     const startDay = schedule.anchorDay;
     const range = budgetSchedulePeriod(schedule, israelToday());
-    if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, 0, schedule)) {
+    if (
+      !(await setBudgetForPeriod(pg, workspaceId, range, startDay, body.categoryId, 0, schedule))
+    ) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     return NextResponse.json({ success: true });
@@ -56,7 +60,9 @@ export const PUT = handle("budgets", async (request: Request) => {
   const schedule = budgetScheduleOf(plan);
   const startDay = schedule.anchorDay;
   const range = budgetSchedulePeriod(schedule, israelToday());
-  if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, amount, schedule)) {
+  if (
+    !(await setBudgetForPeriod(pg, workspaceId, range, startDay, body.categoryId, amount, schedule))
+  ) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
   return NextResponse.json({ success: true });

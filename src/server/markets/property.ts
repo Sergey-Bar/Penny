@@ -17,10 +17,10 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 export async function loadDwellingIndex(client: SqlClient): Promise<IndexPoint[]> {
   // The demo is offline: a home keeps its purchase price instead of asking CBS for the index.
   if (isDemoMode()) return [];
-  const cached = await client.get(
+  const cached = (await client.get(
     "SELECT payload, fetched_at as fetchedAt FROM property_index_cache WHERE series = $1",
     [SERIES],
-  ) as { payload: string | IndexPoint[]; fetchedAt: number } | undefined;
+  )) as { payload: string | IndexPoint[]; fetchedAt: number } | undefined;
   if (cached && Date.now() - cached.fetchedAt < TTL_MS) return parseCache(cached.payload);
   if (recentlyFailed("cbs-dwelling")) return cached ? parseCache(cached.payload) : [];
   try {

@@ -150,6 +150,9 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     GET: ["admin", "editor", "viewer"],
     POST: ["admin", "editor"],
   },
+  "/api/v3/accounts/[id]": {
+    PATCH: ["admin", "editor"],
+  },
   "/api/v3/recap": {
     GET: ["admin", "editor", "viewer"],
   },

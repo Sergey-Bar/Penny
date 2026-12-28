@@ -252,9 +252,8 @@ export async function repairIntegrity(
         )
       ).rowCount ?? 0;
     const orphanAttempts =
-      (
-        await tx.query("DELETE FROM job_attempts WHERE job_id NOT IN (SELECT id FROM jobs)")
-      ).rowCount ?? 0;
+      (await tx.query("DELETE FROM job_attempts WHERE job_id NOT IN (SELECT id FROM jobs)"))
+        .rowCount ?? 0;
 
     return { accountIds, categoryClears, stalePending, orphanJobs, orphanAttempts };
   });

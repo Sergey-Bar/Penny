@@ -242,7 +242,7 @@ export async function intakeTelegramFile(
     };
 
   const kind = classifyBytes(name, mime, bytes);
-  const created: CreateInboxResult = createInbox(workspaceId, {
+  const created: CreateInboxResult = await createInbox(workspaceId, {
     originalName: name,
     mime,
     buffer: bytes,
@@ -271,7 +271,7 @@ export async function intakeTelegramFile(
       );
 
   if (created.duplicate) {
-    const detail = getInboxDetail(workspaceId, created.document.id);
+    const detail = await getInboxDetail(workspaceId, created.document.id);
     return {
       text: `${txt(locale, "המסמך הזה כבר התקבל.", "This document was already received.", "Ce document a déjà été reçu.")}\n${warning}${
         detail ? `\n\n${inboxCard(detail, false)}` : ""
@@ -281,7 +281,7 @@ export async function intakeTelegramFile(
   }
 
   await processInboxDocument(workspaceId, created.document.id);
-  const detail = getInboxDetail(workspaceId, created.document.id);
+  const detail = await getInboxDetail(workspaceId, created.document.id);
   if (!detail) return { text: warning };
   return {
     text: `${warning}\n\n${inboxCard(detail, false)}`,
@@ -313,7 +313,7 @@ export async function inboxCallback(
         "Expiré. Ouvert aujourd'hui.",
       ),
     };
-  const detail = getInboxDetail(workspaceId, id);
+  const detail = await getInboxDetail(workspaceId, id);
   if (!detail)
     return {
       text: txt(
@@ -330,7 +330,7 @@ export async function inboxCallback(
       markup: inboxMarkup(detail, locale),
     };
   if (action === "r") {
-    markInboxRejected(workspaceId, id);
+    await markInboxRejected(workspaceId, id);
     return {
       text: txt(
         locale,
@@ -342,7 +342,7 @@ export async function inboxCallback(
   }
   if (action === "x") {
     await processInboxDocument(workspaceId, id, { consent: true, force: true });
-    const next = getInboxDetail(workspaceId, id);
+    const next = await getInboxDetail(workspaceId, id);
     return next
       ? { text: inboxCard(next, false), markup: inboxMarkup(next, locale) }
       : {
@@ -357,7 +357,7 @@ export async function inboxCallback(
   if (action === "a") {
     try {
       await approveInbox(workspaceId, id);
-      const next = getInboxDetail(workspaceId, id);
+      const next = await getInboxDetail(workspaceId, id);
       return {
         text: `${txt(locale, "אושר ונכתב.", "Approved and written.", "Approuvé et écrit.")}${
           next ? `\n\n${inboxCard(next, false)}` : ""

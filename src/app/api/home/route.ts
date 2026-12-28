@@ -41,9 +41,13 @@ const TOP_MERCHANT_LIMIT = 6;
 const CATEGORY_SNAPSHOT_LIMIT = 6;
 const CATEGORY_TREND_MONTHS = 6;
 
-function safe<T>(section: HomeSection, errors: HomeSectionError[], fn: () => T): T | null {
+async function safe<T>(
+  section: HomeSection,
+  errors: HomeSectionError[],
+  fn: () => T | Promise<T>,
+): Promise<T | null> {
   try {
-    return fn();
+    return await fn();
   } catch (err) {
     logError(`home/${section}`, err);
     errors.push({ section, message: "Unable to load this section" });
@@ -89,7 +93,7 @@ async function home(request: Request) {
 
   const errors: HomeSectionError[] = [];
 
-  const thisMonth = safe<HomeThisMonth>("thisMonth", errors, () => {
+  const thisMonth = await safe<HomeThisMonth>("thisMonth", errors, () => {
     const spent = getPeriodTotal(workspaceId, from, to);
     const monthlyTargetRaw = getWorkspaceSetting(workspaceId, "monthly_target");
     const parsed = monthlyTargetRaw != null ? Number(monthlyTargetRaw) : Number.NaN;
@@ -126,23 +130,27 @@ async function home(request: Request) {
     };
   });
 
-  const cashFlow = safe<HomeCashFlow>("cashFlow", errors, () => getCashFlow(workspaceId, from, to));
+  const cashFlow = await safe<HomeCashFlow>("cashFlow", errors, () =>
+    getCashFlow(workspaceId, from, to),
+  );
 
   // Read the full snapshot once; the six-item card is a slice of it and the category scroll reuses it.
-  const categorySnapshotAll = safe<HomeCategorySnapshotItem[]>("categorySnapshot", errors, () =>
-    getCategorySnapshot(workspaceId, from, to, Number.MAX_SAFE_INTEGER),
+  const categorySnapshotAll = await safe<HomeCategorySnapshotItem[]>(
+    "categorySnapshot",
+    errors,
+    () => getCategorySnapshot(workspaceId, from, to, Number.MAX_SAFE_INTEGER),
   );
   const categorySnapshot = categorySnapshotAll?.slice(0, CATEGORY_SNAPSHOT_LIMIT) ?? null;
 
-  const historicalTrend = safe<HomeHistoricalTrendPoint[]>("historicalTrend", errors, () =>
+  const historicalTrend = await safe<HomeHistoricalTrendPoint[]>("historicalTrend", errors, () =>
     getHistoricalTrend(workspaceId, HISTORICAL_MONTHS),
   );
 
-  const recentTransactions = safe<HomeRecentTransaction[]>("recentTransactions", errors, () =>
+  const recentTransactions = await safe<HomeRecentTransaction[]>("recentTransactions", errors, () =>
     getRecentTransactionsForHome(workspaceId, RECENT_TXN_LIMIT),
   );
 
-  const topMerchants = safe<HomeTopMerchant[]>("topMerchants", errors, () => {
+  const topMerchants = await safe<HomeTopMerchant[]>("topMerchants", errors, () => {
     const rows = getTopMerchants(workspaceId, from, to, TOP_MERCHANT_LIMIT);
     return rows.map((m) => ({
       name: m.name,
@@ -151,15 +159,15 @@ async function home(request: Request) {
     }));
   });
 
-  const needsAttention = safe<HomeNeedsAttention>("needsAttention", errors, () =>
+  const needsAttention = await safe<HomeNeedsAttention>("needsAttention", errors, () =>
     getNeedsAttentionCounts(workspaceId),
   );
 
-  const bankHealth = safe<HomeBankHealthItem[]>("bankHealth", errors, () =>
+  const bankHealth = await safe<HomeBankHealthItem[]>("bankHealth", errors, () =>
     getBankHealth(workspaceId),
   );
 
-  const categories = safe<HomeCategoryBlock[]>("categories", errors, () =>
+  const categories = await safe<HomeCategoryBlock[]>("categories", errors, () =>
     getCategoryScroll(
       workspaceId,
       from,

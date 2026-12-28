@@ -216,14 +216,14 @@ export async function insightCallback(
     getDb()
       .prepare("INSERT OR IGNORE INTO dismissed_suggestions (workspace_id, key) VALUES (?, ?)")
       .run(workspaceId, key);
-    setInsightState(workspaceId, key, "done");
+    await setInsightState(workspaceId, key, "done");
     await recordDecision(workspaceId, {
       insightKey: key,
       action: "done",
       expectedImpact: digest.nextAction.impactIls,
     });
   } else if (action === "s") {
-    setInsightState(workspaceId, key, "snoozed", addDaysISO(israelToday(), 7));
+    await setInsightState(workspaceId, key, "snoozed", addDaysISO(israelToday(), 7));
     await recordDecision(workspaceId, {
       insightKey: key,
       action: "snoozed",
@@ -233,7 +233,7 @@ export async function insightCallback(
     getDb()
       .prepare("INSERT OR IGNORE INTO dismissed_suggestions (workspace_id, key) VALUES (?, ?)")
       .run(workspaceId, key);
-    setInsightState(workspaceId, key, "dismissed");
+    await setInsightState(workspaceId, key, "dismissed");
     await recordDecision(workspaceId, {
       insightKey: key,
       action: "dismissed",

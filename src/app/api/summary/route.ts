@@ -29,6 +29,7 @@ import {
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { cashBetween } from "@/server/finance/facts";
+import { requireV3Database } from "@/server/v3/db";
 import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import type { BudgetSource, CategoryWithData } from "@/lib/types";
 
@@ -43,6 +44,7 @@ export const GET = handle("summary", async (request: Request) => {
 
 async function summary(request: Request) {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const pg = requireV3Database();
   const { searchParams } = new URL(request.url);
   const plan = getPlan(workspaceId);
   const schedule = budgetScheduleOf(plan);
@@ -107,7 +109,7 @@ async function summary(request: Request) {
     hiddenAccounts,
   );
   // Base plus carry-in plus moves for this household month, never the raw default.
-  const effectiveBudgets = getEffectiveBudgets(workspaceId, budgetRange, startDay);
+  const effectiveBudgets = await getEffectiveBudgets(pg, workspaceId, budgetRange, startDay);
   const needsReviewCounts = getNeedsReviewCountByCategory(workspaceId, from, toEnd);
   const needsReviewMap = new Map(needsReviewCounts.map((r) => [r.categoryId, r.count]));
 
@@ -341,7 +343,7 @@ async function summary(request: Request) {
     ),
     totalBudget,
     budgetedSpent,
-    income: cashBetween(workspaceId, from, toEnd, hiddenAccounts).income,
+    income: (await cashBetween(pg, workspaceId, from, toEnd, hiddenAccounts)).income,
     overallPercentSpent,
     timeElapsedPercent,
     daysUntilPayday,

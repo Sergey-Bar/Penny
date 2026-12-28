@@ -56,7 +56,11 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
     ),
   ];
   if (missing.length)
-    for (const [k, v] of await getQuotes(client, missing.map((c) => `${c}ILS=X`))) quotes.set(k, v);
+    for (const [k, v] of await getQuotes(
+      client,
+      missing.map((c) => `${c}ILS=X`),
+    ))
+      quotes.set(k, v);
 
   // Public fund data, only fetched when some asset is linked to a fund.
   const fundLists = new Map<FundSource, Fund[]>();

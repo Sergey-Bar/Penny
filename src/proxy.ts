@@ -77,7 +77,8 @@ export function proxy(request: NextRequest) {
   } catch {
     cloudProfile = false;
   }
-  const hsts = (remote.mode !== "off" && remoteHost) || cloudProfile || request.nextUrl.protocol === "https:";
+  const hsts =
+    (remote.mode !== "off" && remoteHost) || cloudProfile || request.nextUrl.protocol === "https:";
   const finish = (response: NextResponse): NextResponse => {
     response.headers.set("X-Request-Id", requestId);
     response.headers.set("Content-Security-Policy", csp);

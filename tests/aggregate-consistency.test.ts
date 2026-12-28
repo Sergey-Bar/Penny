@@ -287,10 +287,10 @@ describe("every screen total agrees with the normalized views", () => {
     expect(txns.getUncategorizedSpend(ws, FROM, TO).spent).toBe(0);
     expect(txns.getOwnerRows(ws, FROM, TO).reduce((s, r) => s + r.amount, 0)).toBe(viewSpend);
 
-    expect(facts.spendBetween(ws, FROM, TO)).toBe(viewSpend);
+    expect(await facts.spendBetween(pg.owner, ws, FROM, TO)).toBe(viewSpend);
     // Cash flow keeps the full business income that actually entered the account; the household
     // summary above uses the personal share.
-    expect(facts.incomeBetween(ws, FROM, TO)).toBe(1000);
+    expect(await facts.incomeBetween(pg.owner, ws, FROM, TO)).toBe(1000);
 
     const fact = await pip.spendingFact(ws, "en", FROM, TO, "December");
     expect(fact.spent.amount).toBe(viewSpend);

@@ -43,7 +43,8 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   let profileIssues: string[] = [];
   try {
     profile = resolveProfileName(process.env);
-    if (profile === "cloud") profileIssues = cloudConfigIssues(process.env).map((issue) => issue.code);
+    if (profile === "cloud")
+      profileIssues = cloudConfigIssues(process.env).map((issue) => issue.code);
   } catch (error) {
     if (error instanceof ProfileConfigError) profileIssues = [error.code];
     else throw error;

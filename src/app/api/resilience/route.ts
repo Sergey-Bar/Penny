@@ -20,7 +20,7 @@ export const GET = handle("resilience", async (request: Request) => {
   const today = israelToday();
   const db = getDb();
   const assets = await getAssetsPayload(ws);
-  const { monthlyIncome, monthlyExpenses } = getMonthlyAverages(ws);
+  const { monthlyIncome, monthlyExpenses } = await getMonthlyAverages(ws);
   const ahead = (await (await getCashAhead(request)).json()) as CashAhead;
 
   const thisMonth = `${today.slice(0, 7)}-01`;

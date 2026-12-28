@@ -15,16 +15,13 @@ import {
   StorageError,
   createStoragePort,
 } from "@/server/storage/port";
-import {
-  runtimeCapabilities,
-  runtimeProfile,
-  unsupportedInCloud,
-} from "@/server/runtime/profile";
+import { runtimeCapabilities, runtimeProfile, unsupportedInCloud } from "@/server/runtime/profile";
 import { GET as cronGet } from "@/app/api/v3/cron/route";
 
 const validCloudEnv = {
   PENNY_PROFILE: "cloud",
-  PENNY_DATABASE_APP_URL: "postgresql://penny_app:secret@ep-demo-pooler.region.aws.neon.tech/penny?sslmode=verify-full",
+  PENNY_DATABASE_APP_URL:
+    "postgresql://penny_app:secret@ep-demo-pooler.region.aws.neon.tech/penny?sslmode=verify-full",
   PENNY_DATA_KEY: "a".repeat(32),
   PENNY_CRON_SECRET: "cron-secret-value",
 };
@@ -130,7 +127,11 @@ describe("StoragePort", () => {
     expect(mid.receivedBytes).toBe(7);
     await store.appendChunk(1, session.id, bytes.subarray(7));
     const done = await store.completeUpload(1, session.id);
-    expect(done).toMatchObject({ size: bytes.length, encrypted: true, contentType: "application/pdf" });
+    expect(done).toMatchObject({
+      size: bytes.length,
+      encrypted: true,
+      contentType: "application/pdf",
+    });
     expect((await store.get(1, "receipts/r.pdf"))?.equals(bytes)).toBe(true);
     expect((await store.uploadStatus(1, session.id))?.status).toBe("complete");
 

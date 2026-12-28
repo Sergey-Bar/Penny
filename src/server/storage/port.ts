@@ -60,7 +60,12 @@ export interface UploadSession {
 
 export interface StoragePort {
   readonly kind: "filesystem" | "postgres";
-  put(workspaceId: number, filePath: string, bytes: Buffer, options?: PutOptions): Promise<StoredFile>;
+  put(
+    workspaceId: number,
+    filePath: string,
+    bytes: Buffer,
+    options?: PutOptions,
+  ): Promise<StoredFile>;
   get(workspaceId: number, filePath: string): Promise<Buffer | null>;
   head(workspaceId: number, filePath: string): Promise<StoredFile | null>;
   delete(workspaceId: number, filePath: string): Promise<boolean>;
@@ -80,7 +85,9 @@ export function normalizeStoragePath(filePath: string): string {
   if (
     !normalized ||
     normalized.length > 500 ||
-    normalized.split("/").some((part) => part === "" || part === "." || part === ".." || part.includes("\0"))
+    normalized
+      .split("/")
+      .some((part) => part === "" || part === "." || part === ".." || part.includes("\0"))
   ) {
     throw new StorageError("Invalid storage path", "storage_path_invalid", 400);
   }
@@ -120,7 +127,8 @@ function fileFromRow(row: FileRow): StoredFile {
     sha256: row.sha256,
     contentType: row.content_type,
     encrypted: row.encrypted === true,
-    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+    updatedAt:
+      row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };
 }
 
@@ -320,10 +328,10 @@ export class PostgresFileStore implements StoragePort {
 
   async abortUpload(workspaceId: number, uploadId: string): Promise<void> {
     await inWorkspace(this.client, workspaceId, async (tx) => {
-      await tx.query(
-        "DELETE FROM workspace_upload_sessions WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, uploadId],
-      );
+      await tx.query("DELETE FROM workspace_upload_sessions WHERE workspace_id = $1 AND id = $2", [
+        workspaceId,
+        uploadId,
+      ]);
     });
   }
 
@@ -564,16 +572,19 @@ export class LocalFileStore implements StoragePort {
  * Chooses the storage port from the runtime profile. Cloud always uses PostgreSQL; local
  * profiles default to the filesystem and may opt into PostgreSQL with PENNY_STORAGE=postgres.
  */
-export function createStoragePort(options: {
-  profile?: "desktop" | "server" | "cloud";
-  client?: SqlClient | null;
-  env?: EnvLike;
-} = {}): StoragePort {
+export function createStoragePort(
+  options: {
+    profile?: "desktop" | "server" | "cloud";
+    client?: SqlClient | null;
+    env?: EnvLike;
+  } = {},
+): StoragePort {
   const env = options.env ?? process.env;
   const rawProfile = options.profile ?? env.PENNY_PROFILE?.trim().toLowerCase();
-  const profile = rawProfile === "desktop" || rawProfile === "server" || rawProfile === "cloud"
-    ? rawProfile
-    : "server";
+  const profile =
+    rawProfile === "desktop" || rawProfile === "server" || rawProfile === "cloud"
+      ? rawProfile
+      : "server";
   if (profile === "cloud") {
     if (env.PENNY_STORAGE?.trim().toLowerCase() === "local") {
       throw new StorageError(

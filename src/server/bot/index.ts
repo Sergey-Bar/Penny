@@ -262,7 +262,8 @@ export function startBot(): void {
     if (data.startsWith(SMS_PREFIX)) {
       const ws = (await listAllWorkspaceIds())[0];
       await ctx.answerCallbackQuery();
-      if (ws !== undefined) await ctx.editMessageText(await smsAction(ws, data)).catch(ignoreUnchanged);
+      if (ws !== undefined)
+        await ctx.editMessageText(await smsAction(ws, data)).catch(ignoreUnchanged);
       return;
     }
     if (!data.startsWith(MENU_PREFIX)) return ctx.answerCallbackQuery();
@@ -290,7 +291,7 @@ export function startBot(): void {
     if (cmd === "/inbox") {
       const { listInbox } = await import("../documents/repository");
       const { inboxListText } = await import("./inbox");
-      const text = ws === undefined ? "" : inboxListText(ws, listInbox(ws, { limit: 20 }));
+      const text = ws === undefined ? "" : inboxListText(ws, await listInbox(ws, { limit: 20 }));
       await ctx
         .editMessageText(text, { parse_mode: "HTML", reply_markup: menuMarkup(cmd) })
         .catch(ignoreUnchanged);
@@ -365,7 +366,7 @@ async function sendBillReminders(): Promise<void> {
   } catch {
     // Unreadable stored value: start from the default.
   }
-  const { send, keep } = pendingToSend(billReminders(ws, israelToday()), sent);
+  const { send, keep } = pendingToSend(await billReminders(ws, israelToday()), sent);
   // Remember first: a failed send is not retried every 15 minutes into a flood.
   setGlobalSetting(BILLS_SENT, JSON.stringify(keep));
   if (!send.length) return;

@@ -112,8 +112,10 @@ describe("release diff coverage: server queries", () => {
       pg.owner,
     );
     await copyPgTransactionToSqlite(pg.owner, holder.db, workspaceId, id);
-    expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31").spend).toBe(20);
-    expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31", ["cash"]).spend).toBe(0);
+    expect((await cashBetween(pg.owner, workspaceId, "2026-12-01", "2026-12-31")).spend).toBe(20);
+    expect(
+      (await cashBetween(pg.owner, workspaceId, "2026-12-01", "2026-12-31", ["cash"])).spend,
+    ).toBe(0);
   });
 });
 

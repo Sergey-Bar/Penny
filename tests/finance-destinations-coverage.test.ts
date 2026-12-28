@@ -88,9 +88,9 @@ afterAll(async () => {
 
 describe("transfer destinations coverage", () => {
   it("validates names, kinds and tracked assets on create", async () => {
-    await expect(destinations.createTransferDestination(client, ws, { name: "  " })).rejects.toThrow(
-      /name/,
-    );
+    await expect(
+      destinations.createTransferDestination(client, ws, { name: "  " }),
+    ).rejects.toThrow(/name/);
     await expect(
       destinations.createTransferDestination(client, ws, { name: "x".repeat(81) }),
     ).rejects.toThrow(/name/);
@@ -357,7 +357,7 @@ describe("transfer destinations coverage", () => {
     expect(
       (
         await client.get<{ destinationId: number | null; kind: string }>(
-          "SELECT destination_id::int AS \"destinationId\", kind FROM transactions WHERE id = $1",
+          'SELECT destination_id::int AS "destinationId", kind FROM transactions WHERE id = $1',
           [txnId],
         )
       )?.destinationId,
@@ -410,16 +410,16 @@ describe("transfer destinations coverage", () => {
       "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES ($1, $2, $3::jsonb)",
       ["wrong-kind", ws, JSON.stringify({ kind: "other", rows: [] })],
     );
-    await expect(
-      destinations.undoTransactionDestination(client, ws, "wrong-kind"),
-    ).rejects.toThrow(/Unknown undo token/);
+    await expect(destinations.undoTransactionDestination(client, ws, "wrong-kind")).rejects.toThrow(
+      /Unknown undo token/,
+    );
 
     await client.query(
       "INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES ($1, $2, $3::jsonb)",
       ["empty-rows", ws, JSON.stringify({ kind: "destination", rows: [] })],
     );
-    await expect(
-      destinations.undoTransactionDestination(client, ws, "empty-rows"),
-    ).rejects.toThrow(/Unknown undo token/);
+    await expect(destinations.undoTransactionDestination(client, ws, "empty-rows")).rejects.toThrow(
+      /Unknown undo token/,
+    );
   });
 });

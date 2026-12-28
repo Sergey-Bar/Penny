@@ -39,9 +39,12 @@ function pooledUrl(ownerUrl: URL, appPassword: string): URL {
 
 function validateOwnerUrl(raw: string | undefined): URL {
   if (!raw) {
-    throw Object.assign(new Error("PENNY_OWNER_DATABASE_URL is required (direct owner URL, no pooler)"), {
-      code: "owner_url_missing",
-    });
+    throw Object.assign(
+      new Error("PENNY_OWNER_DATABASE_URL is required (direct owner URL, no pooler)"),
+      {
+        code: "owner_url_missing",
+      },
+    );
   }
   let url: URL;
   try {
@@ -112,10 +115,12 @@ async function main(): Promise<void> {
     "penny_app password",
     await question("penny_app password (12+ chars): ", process.env.PENNY_CLOUD_APP_PASSWORD),
   );
-  const adminName = (await question("Admin display name: ", process.env.PENNY_CLOUD_ADMIN_NAME)).trim() || "Owner";
+  const adminName =
+    (await question("Admin display name: ", process.env.PENNY_CLOUD_ADMIN_NAME)).trim() || "Owner";
   const adminUsername =
-    (await question("Admin username: ", process.env.PENNY_CLOUD_ADMIN_USERNAME)).trim().toLowerCase() ||
-    "owner";
+    (await question("Admin username: ", process.env.PENNY_CLOUD_ADMIN_USERNAME))
+      .trim()
+      .toLowerCase() || "owner";
   const adminPassword = validatePassword(
     "Admin password",
     await question("Admin password (12+ chars): ", process.env.PENNY_CLOUD_ADMIN_PASSWORD),
@@ -224,6 +229,8 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   const code = (error as { code?: string }).code;
-  console.error(`cloud:setup failed${code ? ` [${code}]` : ""}: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(
+    `cloud:setup failed${code ? ` [${code}]` : ""}: ${error instanceof Error ? error.message : String(error)}`,
+  );
   process.exitCode = 1;
 });

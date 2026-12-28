@@ -33,7 +33,17 @@ interface Transaction {
   updatedAt: string;
 }
 
+export interface TransactionCard {
+  id: number;
+  provider: string;
+  currency: string;
+  last4: string | null;
+  nickname: string;
+}
+
 export interface TransactionWithCategory extends Transaction {
+  card?: TransactionCard;
+  flowType?: string;
   allocations?: { categoryId: number; amount: number }[];
   categoryName: string | null;
   categoryColor: string | null;

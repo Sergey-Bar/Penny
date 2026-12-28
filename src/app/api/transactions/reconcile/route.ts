@@ -1,7 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
+import { requireV3Database } from "@/server/v3/db";
 import { createReconcile, ReconcileError } from "@/server/finance/reconcile";
 import { israelToday } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -17,16 +17,17 @@ const ids = (v: unknown) =>
 
 /** Likely duplicate pairs and pending rows older than ?days= (default 14). */
 export const GET = handle("transactions/reconcile", async (request: Request) => {
-  const r = createReconcile(getDb(), getWorkspaceIdFromRequest(request));
+  const r = createReconcile(requireV3Database(), getWorkspaceIdFromRequest(request));
   const n = days(new URL(request.url).searchParams.get("days"));
-  return NextResponse.json({ pairs: r.pairs(), stale: r.stale(n, israelToday()), days: n });
+  const [pairs, stale] = await Promise.all([r.pairs(), r.stale(n, israelToday())]);
+  return NextResponse.json({ pairs, stale, days: n });
 });
 
 /** { action: "merge", keepId, dropId } | { action: "dismiss", ids: [a, b] } | { action: "remove", ids } | { action: "undo", token } */
 export const POST = handle("transactions/reconcile", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return withIdempotency(request, workspaceId, async () => {
-    const r = createReconcile(getDb(), workspaceId);
+    const r = createReconcile(requireV3Database(), workspaceId);
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     try {
       const list = ids(body?.ids);
@@ -34,7 +35,7 @@ export const POST = handle("transactions/reconcile", async (request: Request) =>
         case "merge":
           if (!Number.isSafeInteger(body.keepId) || !Number.isSafeInteger(body.dropId)) break;
           {
-            const result = r.merge(body.keepId as number, body.dropId as number);
+            const result = await r.merge(body.keepId as number, body.dropId as number);
             await writeAudit({
               workspaceId,
               actor: "local",
@@ -47,11 +48,11 @@ export const POST = handle("transactions/reconcile", async (request: Request) =>
           }
         case "dismiss":
           if (list?.length !== 2) break;
-          return NextResponse.json(r.dismiss(list[0], list[1]));
+          return NextResponse.json(await r.dismiss(list[0], list[1]));
         case "remove":
           if (!list) break;
           {
-            const result = r.remove([...new Set(list)]);
+            const result = await r.remove([...new Set(list)]);
             await writeAudit({
               workspaceId,
               actor: "local",
@@ -64,7 +65,7 @@ export const POST = handle("transactions/reconcile", async (request: Request) =>
           }
         case "undo":
           if (typeof body.token !== "string") break;
-          return NextResponse.json(r.undo(body.token));
+          return NextResponse.json(await r.undo(body.token));
       }
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     } catch (e) {

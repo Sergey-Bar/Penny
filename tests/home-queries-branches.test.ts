@@ -1,18 +1,15 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { israelNoon } from "@/server/lib/date-utils";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 // L1: home payload query branches. The SQL reads the shared cash/spend views, so fixtures keep the
 // money rules (charged sign, ILS currency, completed/excluded) realistic.
-process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-home-branches-"));
 
+let pg: TestDatabase;
 let home: typeof import("@/server/db/queries/home");
-let workspaces: typeof import("@/server/db/queries/workspaces");
-let getDb: typeof import("@/server/db").getDb;
-
 let seq = 0;
+let workspaceSeq = 0;
 
 interface TxnFixture {
   account_number: string;
@@ -64,20 +61,50 @@ const txnDefaults = (): TxnFixture => ({
   dedup_sequence: 0,
 });
 
-function addTxn(ws: number, runId: number, overrides: Partial<TxnFixture> = {}): number {
-  const row = { ...txnDefaults(), ...overrides, dedup_hash: `h${++seq}` };
-  const columns = Object.keys(row) as (keyof TxnFixture)[];
-  return Number(
-    getDb()
-      .prepare(
-        `INSERT INTO transactions (workspace_id, sync_run_id, ${columns.join(", ")})
-         VALUES (?, ?, ${columns.map(() => "?").join(", ")})`,
-      )
-      .run(ws, runId, ...columns.map((column) => row[column])).lastInsertRowid,
+async function addTxn(
+  ws: number,
+  runId: number,
+  overrides: Partial<TxnFixture> = {},
+): Promise<number> {
+  const r = { ...txnDefaults(), ...overrides, dedup_hash: `h${++seq}` };
+  const row = await pg.owner.get<{ id: number }>(
+    `INSERT INTO transactions
+       (workspace_id, sync_run_id, account_number, date, processed_date, original_amount,
+        original_currency, charged_amount, charged_currency, description, type, status, provider,
+        kind, is_excluded, needs_review, ai_confidence, category_source, category_id, owner,
+        deleted_at, dedup_hash)
+     VALUES ($1, $2, $3, $4::date, $5::date, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16,
+             $17, $18, $19, $20, $21, $22)
+     RETURNING id::int AS id`,
+    [
+      ws,
+      runId,
+      r.account_number,
+      r.date,
+      r.processed_date,
+      r.original_amount,
+      r.original_currency,
+      r.charged_amount,
+      r.charged_currency,
+      r.description,
+      r.type,
+      r.status,
+      r.provider,
+      r.kind,
+      r.is_excluded !== 0,
+      r.needs_review !== 0,
+      r.ai_confidence,
+      r.category_source,
+      r.category_id,
+      r.owner,
+      r.deleted_at,
+      r.dedup_hash,
+    ],
   );
+  return row!.id;
 }
 
-function addCategory(
+async function addCategory(
   ws: number,
   name: string,
   overrides: {
@@ -87,109 +114,129 @@ function addCategory(
     needType?: string;
     color?: string;
   } = {},
-): number {
-  return Number(
-    getDb()
-      .prepare(
-        `INSERT INTO categories (workspace_id, name, color, icon, kind, parent_id, need_type)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        ws,
-        name,
-        overrides.color ?? "#123456",
-        overrides.icon ?? null,
-        overrides.kind ?? "expense",
-        overrides.parentId ?? null,
-        overrides.needType ?? "want",
-      ).lastInsertRowid,
+): Promise<number> {
+  const row = await pg.owner.get<{ id: number }>(
+    `INSERT INTO categories (workspace_id, name, color, icon, kind, parent_id, need_type)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::int AS id`,
+    [
+      ws,
+      name,
+      overrides.color ?? "#123456",
+      overrides.icon ?? null,
+      overrides.kind ?? "expense",
+      overrides.parentId ?? null,
+      overrides.needType ?? "want",
+    ],
   );
+  return row!.id;
 }
 
-function newWorkspace(name: string): { ws: number; runId: number } {
-  const ws = workspaces.createWorkspace(name).id;
-  const runId = Number(
-    getDb()
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (?, 'file', 'completed', '1970-01-01', '2026-01-01')",
-      )
-      .run(ws).lastInsertRowid,
-  );
+async function newWorkspace(name: string): Promise<{ ws: number; runId: number }> {
+  const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${++workspaceSeq}`;
+  const ws = (await pg.owner.get<{ id: number }>(
+    "INSERT INTO workspaces (name, slug) VALUES ($1, $2) RETURNING id::int AS id",
+    [name, slug],
+  ))!.id;
+  const runId = (await pg.owner.get<{ id: number }>(
+    `INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at)
+       VALUES ($1, 'file', 'completed', '1970-01-01', '2026-01-01') RETURNING id::int AS id`,
+    [ws],
+  ))!.id;
   return { ws, runId };
 }
 
 beforeAll(async () => {
-  getDb = (await import("@/server/db")).getDb;
-  getDb();
+  pg = await createTestDatabase("penny_home_branches");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   home = await import("@/server/db/queries/home");
-  workspaces = await import("@/server/db/queries/workspaces");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("cash flow and trends", () => {
-  it("computes cash flow from income and non-transfer spending", () => {
-    const { ws, runId } = newWorkspace("Home cash flow");
-    addTxn(ws, runId, {
+  it("computes cash flow from income and non-transfer spending", async () => {
+    const { ws, runId } = await newWorkspace("Home cash flow");
+    await addTxn(ws, runId, {
       date: "2026-01-05",
       kind: "income",
       flow_type: "income",
       charged_amount: 1000,
       original_amount: 1000,
     });
-    addTxn(ws, runId, { date: "2026-01-06", charged_amount: -300, original_amount: -300 });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
+      date: "2026-01-06",
+      charged_amount: -300,
+      original_amount: -300,
+    });
+    await addTxn(ws, runId, {
       date: "2026-01-07",
       kind: "transfer",
       flow_type: "transfer_internal",
       charged_amount: -500,
       original_amount: -500,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-01-08",
       charged_amount: -70,
       original_amount: -70,
       is_excluded: 1,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-01-09",
       charged_amount: -50,
       original_amount: -50,
       status: "pending",
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-01-10",
       charged_amount: -40,
       original_amount: -40,
       deleted_at: "2026-01-11 00:00:00",
     });
 
-    expect(home.getCashFlow(ws, "2026-01-01", "2026-01-31")).toEqual({
+    expect(await home.getCashFlow(ws, "2026-01-01", "2026-01-31")).toEqual({
       income: 1000,
       expenses: 300,
       net: 700,
     });
   });
 
-  it("groups historical spend by month, fills gaps with zero and marks the current month", () => {
-    const { ws, runId } = newWorkspace("Home trend");
+  it("groups historical spend by month, fills gaps with zero and marks the current month", async () => {
+    const { ws, runId } = await newWorkspace("Home trend");
     const now = israelNoon();
     const key = (offset: number) => {
       const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     };
     const monthDate = (offset: number) => `${key(offset)}-15`;
-    addTxn(ws, runId, { date: monthDate(0), charged_amount: -100, original_amount: -100 });
-    addTxn(ws, runId, { date: monthDate(1), charged_amount: -50, original_amount: -50 });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
+      date: monthDate(0),
+      charged_amount: -100,
+      original_amount: -100,
+    });
+    await addTxn(ws, runId, {
+      date: monthDate(1),
+      charged_amount: -50,
+      original_amount: -50,
+    });
+    await addTxn(ws, runId, {
       date: monthDate(1),
       charged_amount: -0.1,
       original_amount: -0.1,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: monthDate(1),
       charged_amount: -0.2,
       original_amount: -0.2,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: monthDate(2),
       kind: "income",
       flow_type: "income",
@@ -197,7 +244,7 @@ describe("cash flow and trends", () => {
       original_amount: 900,
     });
 
-    const trend = home.getHistoricalTrend(ws, 4);
+    const trend = await home.getHistoricalTrend(ws, 4);
     expect(trend).toHaveLength(4);
     const byMonth = new Map(trend.map((point) => [point.month, point]));
     expect(byMonth.get(key(0))).toMatchObject({ total: 100, isCurrent: true });
@@ -208,25 +255,25 @@ describe("cash flow and trends", () => {
 });
 
 describe("recent transactions and review counts", () => {
-  it("joins category details, filters transfers/excluded/pending and applies the limit", () => {
-    const { ws, runId } = newWorkspace("Home recent");
-    const need = addCategory(ws, "Home Need", { needType: "need", icon: "home" });
-    const incomeCat = addCategory(ws, "Home Income", { kind: "income" });
-    addTxn(ws, runId, {
+  it("joins category details, filters transfers/excluded/pending and applies the limit", async () => {
+    const { ws, runId } = await newWorkspace("Home recent");
+    const need = await addCategory(ws, "Home Need", { needType: "need", icon: "home" });
+    const incomeCat = await addCategory(ws, "Home Income", { kind: "income" });
+    await addTxn(ws, runId, {
       date: "2026-12-01",
       description: "Older",
       category_id: need,
       charged_amount: -10,
       original_amount: -10,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-02",
       description: "Newer expense",
       category_id: need,
       charged_amount: -20,
       original_amount: -20,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-03",
       description: "Newer income",
       kind: "income",
@@ -235,7 +282,7 @@ describe("recent transactions and review counts", () => {
       charged_amount: 30,
       original_amount: 30,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-04",
       description: "Transfer",
       kind: "transfer",
@@ -243,14 +290,14 @@ describe("recent transactions and review counts", () => {
       charged_amount: -40,
       original_amount: -40,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-05",
       description: "Excluded",
       is_excluded: 1,
       charged_amount: -50,
       original_amount: -50,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-06",
       description: "Pending",
       status: "pending",
@@ -258,7 +305,7 @@ describe("recent transactions and review counts", () => {
       original_amount: -60,
     });
 
-    const recent = home.getRecentTransactionsForHome(ws, 2);
+    const recent = await home.getRecentTransactionsForHome(ws, 2);
     expect(recent.map((t) => t.description)).toEqual(["Newer income", "Newer expense"]);
     expect(recent[0]).toMatchObject({
       kind: "income",
@@ -273,53 +320,53 @@ describe("recent transactions and review counts", () => {
     });
   });
 
-  it("counts uncategorized, low-confidence and flagged rows", () => {
-    const { ws, runId } = newWorkspace("Home attention");
-    const cat = addCategory(ws, "Attention category");
-    addTxn(ws, runId, { description: "Uncategorized" });
-    addTxn(ws, runId, { description: "Categorized", category_id: cat });
-    addTxn(ws, runId, {
+  it("counts uncategorized, low-confidence and flagged rows", async () => {
+    const { ws, runId } = await newWorkspace("Home attention");
+    const cat = await addCategory(ws, "Attention category");
+    await addTxn(ws, runId, { description: "Uncategorized" });
+    await addTxn(ws, runId, { description: "Categorized", category_id: cat });
+    await addTxn(ws, runId, {
       description: "Income uncategorized",
       kind: "income",
       flow_type: "income",
       charged_amount: 10,
       original_amount: 10,
     });
-    addTxn(ws, runId, { description: "Excluded uncategorized", is_excluded: 1 });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, { description: "Excluded uncategorized", is_excluded: 1 });
+    await addTxn(ws, runId, {
       description: "Low confidence",
       ai_confidence: 3,
       category_source: "ai",
       category_id: cat,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       description: "High confidence",
       ai_confidence: 5,
       category_source: "ai",
       category_id: cat,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       description: "User confidence",
       ai_confidence: 2,
       category_source: "user",
       category_id: cat,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       description: "Excluded low confidence",
       ai_confidence: 2,
       category_source: "ai",
       category_id: cat,
       is_excluded: 1,
     });
-    addTxn(ws, runId, { description: "Flagged", needs_review: 1, category_id: cat });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, { description: "Flagged", needs_review: 1, category_id: cat });
+    await addTxn(ws, runId, {
       description: "Excluded flagged",
       needs_review: 1,
       category_id: cat,
       is_excluded: 1,
     });
 
-    expect(home.getNeedsAttentionCounts(ws)).toEqual({
+    expect(await home.getNeedsAttentionCounts(ws)).toEqual({
       uncategorized: 1,
       lowConfidence: 1,
       flagged: 1,
@@ -328,65 +375,56 @@ describe("recent transactions and review counts", () => {
 });
 
 describe("bank health", () => {
-  it("reports never/error/ok/stale, latest runs, labels and drift", () => {
-    const { ws } = newWorkspace("Home bank health");
-    const db = getDb();
-    const credential = db.prepare(
-      `INSERT INTO bank_credentials
-         (workspace_id, provider, label, credentials_encrypted, iv, auth_tag)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    const credA = Number(
-      credential.run(ws, "hapoalim", "A", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
-    const credB = Number(
-      credential.run(ws, "hapoalim", "B", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
-    const credMax = Number(
-      credential.run(ws, "max", "MAX", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
-    const credUnknown = Number(
-      credential.run(ws, "weird", "Weird", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
-    const credNull = Number(
-      credential.run(ws, "hapoalim", "C", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
-    const credFailed = Number(
-      credential.run(ws, "hapoalim", "D", Buffer.from("x"), Buffer.from("i"), Buffer.from("t"))
-        .lastInsertRowid,
-    );
+  it("reports never/error/ok/stale, latest runs, labels and drift", async () => {
+    const { ws } = await newWorkspace("Home bank health");
+    const addCred = async (provider: string, label: string) =>
+      (await pg.owner.get<{ id: number }>(
+        `INSERT INTO bank_credentials
+             (workspace_id, provider, label, credentials_encrypted, iv, auth_tag)
+           VALUES ($1, $2, $3, '\\x00'::bytea, '\\x00'::bytea, '\\x00'::bytea) RETURNING id::int AS id`,
+        [ws, provider, label],
+      ))!.id;
+    const credA = await addCred("hapoalim", "A");
+    const credB = await addCred("hapoalim", "B");
+    const credMax = await addCred("max", "MAX");
+    const credUnknown = await addCred("weird", "Weird");
+    const credNull = await addCred("hapoalim", "C");
+    const credFailed = await addCred("hapoalim", "D");
 
-    const run = db.prepare(
-      `INSERT INTO sync_runs
-         (workspace_id, provider, started_at, completed_at, status, error_message, scrape_from_date, credential_id)
-       VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', ?)`,
-    );
+    const run = async (
+      provider: string,
+      startedAt: string,
+      completedAt: string | null,
+      status: string,
+      error: string | null,
+      credentialId: number,
+    ) =>
+      pg.owner.query(
+        `INSERT INTO sync_runs
+           (workspace_id, provider, started_at, completed_at, status, error_message, scrape_from_date, credential_id)
+         VALUES ($1, $2, $3::timestamp, $4::timestamp, $5, $6, '2026-01-01', $7)`,
+        [ws, provider, startedAt, completedAt, status, error, credentialId],
+      );
     const fresh = new Date().toISOString().slice(0, 19).replace("T", " ");
     const stale = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 19)
       .replace("T", " ");
-    run.run(ws, "hapoalim", "2026-12-01 00:00:00", stale, "failed", "old failure", credA);
-    run.run(ws, "hapoalim", "2026-12-02 00:00:00", fresh, "completed", null, credA);
-    run.run(ws, "hapoalim", "2026-12-02 00:00:00", fresh, "completed", null, credB);
-    run.run(ws, "max", "2026-12-01 00:00:00", stale, "completed", null, credMax);
-    run.run(ws, "hapoalim", "2026-12-03 00:00:00", null, "completed", null, credNull);
-    run.run(ws, "hapoalim", "2026-12-04 00:00:00", fresh, "failed", "boom", credFailed);
+    await run("hapoalim", "2026-12-01 00:00:00", stale, "failed", "old failure", credA);
+    await run("hapoalim", "2026-12-02 00:00:00", fresh, "completed", null, credA);
+    await run("hapoalim", "2026-12-02 00:00:00", fresh, "completed", null, credB);
+    await run("max", "2026-12-01 00:00:00", stale, "completed", null, credMax);
+    await run("hapoalim", "2026-12-03 00:00:00", null, "completed", null, credNull);
+    await run("hapoalim", "2026-12-04 00:00:00", fresh, "failed", "boom", credFailed);
 
-    const balance = db.prepare(
+    await pg.owner.query(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, drift)
-       VALUES (?, ?, ?, ?, ?)`,
+       VALUES ($1, 'hapoalim', '1111', 100, 2), ($1, 'hapoalim', '2222', 200, -5),
+              ($1, 'max', '3333', 300, 0.5)`,
+      [ws],
     );
-    balance.run(ws, "hapoalim", "1111", 100, 2);
-    balance.run(ws, "hapoalim", "2222", 200, -5);
-    balance.run(ws, "max", "3333", 300, 0.5);
 
-    const health = home.getBankHealth(ws);
+    const health = await home.getBankHealth(ws);
     const byId = new Map(health.map((item) => [item.id, item]));
     expect(byId.get(credA)).toMatchObject({
       status: "ok",
@@ -417,126 +455,120 @@ describe("bank health", () => {
 });
 
 describe("category snapshot and scroll", () => {
-  it("rolls spend and budgets to parents, preferring an explicit parent budget", () => {
-    const { ws, runId } = newWorkspace("Home snapshot");
-    const parent = addCategory(ws, "Snapshot parent");
-    const child = addCategory(ws, "Snapshot child", { parentId: parent });
-    const childTwo = addCategory(ws, "Snapshot child two", { parentId: parent });
-    const leaf = addCategory(ws, "Snapshot leaf");
-    const parentNoBudget = addCategory(ws, "Snapshot parent two");
-    const childNoParentBudget = addCategory(ws, "Snapshot child three", {
+  it("rolls spend and budgets to parents, preferring an explicit parent budget", async () => {
+    const { ws, runId } = await newWorkspace("Home snapshot");
+    const parent = await addCategory(ws, "Snapshot parent");
+    const child = await addCategory(ws, "Snapshot child", { parentId: parent });
+    const childTwo = await addCategory(ws, "Snapshot child two", { parentId: parent });
+    const leaf = await addCategory(ws, "Snapshot leaf");
+    const parentNoBudget = await addCategory(ws, "Snapshot parent two");
+    const childNoParentBudget = await addCategory(ws, "Snapshot child three", {
       parentId: parentNoBudget,
     });
-    const budget = getDb().prepare(
-      "INSERT INTO budgets (workspace_id, category_id, monthly_amount) VALUES (?, ?, ?)",
-    );
-    budget.run(ws, parent, 1000);
-    budget.run(ws, child, 300);
-    budget.run(ws, childTwo, 400);
-    budget.run(ws, leaf, 200);
-    budget.run(ws, childNoParentBudget, 100);
+    const budget = async (categoryId: number, monthlyAmount: number) =>
+      pg.owner.query(
+        "INSERT INTO budgets (workspace_id, category_id, monthly_amount) VALUES ($1, $2, $3)",
+        [ws, categoryId, monthlyAmount],
+      );
+    await budget(parent, 1000);
+    await budget(child, 300);
+    await budget(childTwo, 400);
+    await budget(leaf, 200);
+    await budget(childNoParentBudget, 100);
 
-    addTxn(ws, runId, { date: "2026-12-01", category_id: parent, charged_amount: -100 });
-    addTxn(ws, runId, { date: "2026-12-02", category_id: child, charged_amount: -300 });
-    addTxn(ws, runId, { date: "2026-12-03", category_id: childTwo, charged_amount: -200 });
-    addTxn(ws, runId, { date: "2026-12-04", category_id: leaf, charged_amount: -50 });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, { date: "2026-12-01", category_id: parent, charged_amount: -100 });
+    await addTxn(ws, runId, { date: "2026-12-02", category_id: child, charged_amount: -300 });
+    await addTxn(ws, runId, { date: "2026-12-03", category_id: childTwo, charged_amount: -200 });
+    await addTxn(ws, runId, { date: "2026-12-04", category_id: leaf, charged_amount: -50 });
+    await addTxn(ws, runId, {
       date: "2026-12-05",
       category_id: childNoParentBudget,
       charged_amount: -25,
     });
 
-    const snapshot = home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 10);
+    const snapshot = await home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 10);
     const byId = new Map(snapshot.map((item) => [item.categoryId, item]));
     expect(byId.get(parent)).toMatchObject({ spent: 600, budget: 1000, percentSpent: 60 });
     expect(byId.get(leaf)).toMatchObject({ spent: 50, budget: 200, percentSpent: 25 });
     expect(byId.get(parentNoBudget)).toMatchObject({ spent: 25, budget: 100, percentSpent: 25 });
     expect(snapshot[0].categoryId).toBe(parent);
-    expect(home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 1)).toHaveLength(1);
+    expect(await home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 1)).toHaveLength(1);
 
-    const db = getDb();
-    db.pragma("foreign_keys = OFF");
-    try {
-      addTxn(ws, runId, {
-        date: "2026-12-06",
-        category_id: 999_999,
-        charged_amount: -10,
-        description: "Orphan spend",
-      });
-      const orphanParent = Number(
-        db
-          .prepare(
-            `INSERT INTO categories (workspace_id, name, color, icon, kind, parent_id, need_type)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .run(ws, "Snapshot orphan parent", "#000000", null, "expense", 999_999, "want")
-          .lastInsertRowid,
-      );
-      addTxn(ws, runId, {
-        date: "2026-12-06",
-        category_id: orphanParent,
-        charged_amount: -11,
-        description: "Orphan parent spend",
-      });
-    } finally {
-      db.pragma("foreign_keys = ON");
-    }
+    const other = await newWorkspace("Home snapshot ghost");
+    const ghost = await addCategory(other.ws, "Ghost");
+    await addTxn(ws, runId, {
+      date: "2026-12-06",
+      category_id: ghost,
+      charged_amount: -10,
+      description: "Orphan spend",
+    });
+    const orphanParent = await addCategory(ws, "Snapshot orphan parent", {
+      parentId: ghost,
+      color: "#000000",
+      needType: "want",
+    });
+    await addTxn(ws, runId, {
+      date: "2026-12-06",
+      category_id: orphanParent,
+      charged_amount: -11,
+      description: "Orphan parent spend",
+    });
 
-    const withOrphans = home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 10);
+    const withOrphans = await home.getCategorySnapshot(ws, "2026-12-01", "2026-12-31", 10);
     expect(withOrphans.map((item) => item.categoryId).sort()).toEqual(
       snapshot.map((item) => item.categoryId).sort(),
     );
   });
 
-  it("adds icons, monthly trends and top merchants, reusing or computing the snapshot", () => {
-    const { ws, runId } = newWorkspace("Home scroll");
-    const parent = addCategory(ws, "Scroll parent", { icon: "home" });
-    const child = addCategory(ws, "Scroll child", { parentId: parent });
-    const leaf = addCategory(ws, "Scroll leaf");
-    addTxn(ws, runId, {
+  it("adds icons, monthly trends and top merchants, reusing or computing the snapshot", async () => {
+    const { ws, runId } = await newWorkspace("Home scroll");
+    const parent = await addCategory(ws, "Scroll parent", { icon: "home" });
+    const child = await addCategory(ws, "Scroll child", { parentId: parent });
+    const leaf = await addCategory(ws, "Scroll leaf");
+    await addTxn(ws, runId, {
       date: "2026-10-05",
       category_id: child,
       description: "October",
       charged_amount: -100,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-11-05",
       category_id: child,
       description: "November",
       charged_amount: -200,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-01",
       category_id: parent,
       description: "Alpha",
       charged_amount: -100,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-02",
       category_id: child,
       description: "Beta",
       charged_amount: -30,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-03",
       category_id: child,
       description: "Gamma",
       charged_amount: -20,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-04",
       category_id: child,
       description: "Delta",
       charged_amount: -10,
     });
-    addTxn(ws, runId, {
+    await addTxn(ws, runId, {
       date: "2026-12-05",
       category_id: leaf,
       description: "Leaf",
       charged_amount: -50,
     });
 
-    const explicit = home.getCategoryScroll(ws, "2026-12-01", "2026-12-31", 3, [
+    const explicit = await home.getCategoryScroll(ws, "2026-12-01", "2026-12-31", 3, [
       {
         categoryId: parent,
         name: "Scroll parent",
@@ -566,16 +598,16 @@ describe("category snapshot and scroll", () => {
     expect(leafBlock.icon).toBeNull();
     expect(leafBlock.trend).toEqual([0, 0, 50]);
 
-    const computed = home.getCategoryScroll(ws, "2026-12-01", "2026-12-31", 3);
+    const computed = await home.getCategoryScroll(ws, "2026-12-01", "2026-12-31", 3);
     expect(computed.map((item) => item.categoryId).sort()).toEqual([parent, leaf].sort());
   });
 });
 
 describe("first-paint financial data", () => {
-  it("is false for an empty workspace and true once a transaction exists", () => {
-    const { ws, runId } = newWorkspace("Home first paint");
-    expect(home.hasFinancialData(ws)).toBe(false);
-    addTxn(ws, runId, { date: "2026-12-05", description: "First" });
-    expect(home.hasFinancialData(ws)).toBe(true);
+  it("is false for an empty workspace and true once a transaction exists", async () => {
+    const { ws, runId } = await newWorkspace("Home first paint");
+    expect(await home.hasFinancialData(ws)).toBe(false);
+    await addTxn(ws, runId, { date: "2026-12-05", description: "First" });
+    expect(await home.hasFinancialData(ws)).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
+import { requireV3Database } from "@/server/v3/db";
 import { createManualRecurring, ManualRecurringError } from "@/server/insights/manual-recurring";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
@@ -11,7 +11,7 @@ type Manual = ReturnType<typeof createManualRecurring>;
 async function run(request: Request, ctx: Ctx, fn: (m: Manual, id: number) => unknown) {
   const id = positiveIdString((await ctx.params).id);
   if (id == null) return NextResponse.json({ error: "Invalid series" }, { status: 400 });
-  const m = createManualRecurring(getDb(), getWorkspaceIdFromRequest(request));
+  const m = createManualRecurring(requireV3Database(), getWorkspaceIdFromRequest(request));
   try {
     return NextResponse.json((await fn(m, id)) ?? { success: true });
   } catch (e) {
@@ -23,7 +23,7 @@ async function run(request: Request, ctx: Ctx, fn: (m: Manual, id: number) => un
 
 /** Charges that could be attached to this series. */
 export const GET = handle("recurring/manual/[id]", (request: Request, ctx: Ctx) => {
-  return run(request, ctx, (m, id) => ({ candidates: m.candidates(id) }));
+  return run(request, ctx, (m, id) => m.candidates(id));
 });
 
 /** Field overrides, or { attach: txnId } / { detach: txnId } / { restore: true }. */

@@ -28,6 +28,9 @@ beforeAll(async () => {
   delete process.env.PENNY_DATABASE_APP_URL;
   const { requireV3Database } = await import("@/server/v3/db");
   client = requireV3Database();
+  await client.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Jobs', 'jobs') ON CONFLICT DO NOTHING",
+  );
 });
 
 afterAll(async () => {
@@ -65,7 +68,12 @@ describe("job queue", () => {
   });
 
   it("claims by priority inside a lane and leaves the other lane alone", async () => {
-    await enqueueJob(client, { workspaceId: 1, type: "sync.run", idempotencyKey: "sync", priority: 30 });
+    await enqueueJob(client, {
+      workspaceId: 1,
+      type: "sync.run",
+      idempotencyKey: "sync",
+      priority: 30,
+    });
     await enqueueJob(client, {
       workspaceId: 1,
       type: "sync.post_process",
@@ -131,7 +139,7 @@ describe("job queue", () => {
     });
     expect((await claimNextJob(client, "critical", "owner"))?.id).toBe(id);
     await client.query(
-      "UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = $1",
+      "UPDATE jobs SET lease_expires_at = NOW() - interval '1 minute' WHERE id = $1",
       [id],
     );
 
@@ -148,7 +156,7 @@ describe("job queue", () => {
     });
     expect((await claimNextJob(client, "critical", "owner"))?.id).toBe(id);
     await client.query(
-      "UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = $1",
+      "UPDATE jobs SET lease_expires_at = NOW() - interval '1 minute' WHERE id = $1",
       [id],
     );
 
@@ -157,7 +165,11 @@ describe("job queue", () => {
   });
 
   it("can cancel a queued job and never claims it", async () => {
-    const { id } = await enqueueJob(client, { workspaceId: 1, type: "sync.run", idempotencyKey: "cancel" });
+    const { id } = await enqueueJob(client, {
+      workspaceId: 1,
+      type: "sync.run",
+      idempotencyKey: "cancel",
+    });
     expect(await cancelJob(client, id)).toBe(true);
     expect(await claimNextJob(client, "critical", "owner")).toBeNull();
     expect(await cancelJob(client, id)).toBe(false);

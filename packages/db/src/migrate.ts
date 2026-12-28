@@ -255,7 +255,8 @@ export async function checkPostgresMigrations(
   client: SqlClient,
   options: { dir?: string; manifest?: readonly MigrationDescriptor[] } = {},
 ): Promise<{ ok: boolean; pending: string[]; changed: string[]; unknown: string[] }> {
-  const files = options.manifest ?? (options.dir ? readMigrations(options.dir) : bundledMigrationsManifest());
+  const files =
+    options.manifest ?? (options.dir ? readMigrations(options.dir) : bundledMigrationsManifest());
   const current = new Map((await appliedMigrations(client)).map((row) => [row.name, row.checksum]));
   const pending: string[] = [];
   const changed: string[] = [];

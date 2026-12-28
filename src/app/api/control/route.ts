@@ -7,7 +7,7 @@ import { controlCommand, controlPayload } from "@/server/db/queries/financial-co
 export const GET = handle("control", async (request: Request) => {
   try {
     return NextResponse.json(
-      controlPayload(
+      await controlPayload(
         getWorkspaceIdFromRequest(request),
         new URL(request.url).searchParams.get("month") ?? undefined,
       ),
@@ -25,7 +25,11 @@ export const POST = handle("control", async (request: Request) => {
   }
   try {
     return NextResponse.json(
-      controlCommand(getWorkspaceIdFromRequest(request), body, currentUser(request)?.id ?? null),
+      await controlCommand(
+        getWorkspaceIdFromRequest(request),
+        body,
+        currentUser(request)?.id ?? null,
+      ),
     );
   } catch (error) {
     return errorResponse("control", error);

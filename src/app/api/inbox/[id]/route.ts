@@ -1,17 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
 import { handle } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
-import {
-  deleteInboxDocument,
-  getInboxDocumentDetail,
-  rejectInboxDocument,
-  setInboxDocumentKind,
-} from "@penny/db";
-import { dataDir } from "@/server/lib/data-dir";
+import { getInboxDocumentDetail, rejectInboxDocument, setInboxDocumentKind } from "@penny/db";
 import { processInboxDocument } from "@/server/documents/service";
 import { approveInbox, undoInbox, type ApproveEdits } from "@/server/documents/apply";
+import { deleteInbox } from "@/server/documents/repository";
 import { requireV3Database, v3WorkspaceId } from "@/server/v3/db";
 import type { DocumentKind } from "@/lib/documents";
 
@@ -102,24 +95,15 @@ export const PATCH = handle(
   },
 );
 
-/** DELETE /api/inbox/[id] — remove a pending/rejected proposal and its local file. */
+/** DELETE /api/inbox/[id] — remove a pending/rejected proposal and its stored file. */
 export const DELETE = handle(
   "inbox/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const workspaceKey = v3WorkspaceId(request);
-    const workspaceId = Number(workspaceKey);
+    const workspaceId = Number(v3WorkspaceId(request));
     const docId = await idOf(params);
     if (!docId) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    const client = requireV3Database();
-    const fileName = await deleteInboxDocument(client, workspaceKey, docId);
-    if (!fileName) return NextResponse.json({ error: "not found or approved" }, { status: 404 });
-    try {
-      const dir = path.resolve(dataDir(), "inbox", String(workspaceId));
-      const file = path.resolve(dir, fileName);
-      if (file.startsWith(dir + path.sep)) fs.rmSync(file, { force: true });
-    } catch {
-      // The row is gone; a leftover local file is harmless.
-    }
+    const deleted = await deleteInbox(workspaceId, docId);
+    if (!deleted) return NextResponse.json({ error: "not found or approved" }, { status: 404 });
     return NextResponse.json({ success: true });
   },
 );

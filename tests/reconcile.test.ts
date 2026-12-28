@@ -1,11 +1,13 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
 import type { DupRow } from "@/server/finance/reconcile";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let ws: number;
-let db: import("better-sqlite3").Database;
+const ws = 1;
+let pg: TestDatabase;
 let mod: typeof import("@/server/finance/reconcile");
 
 const day = (offset: number) => {
@@ -21,53 +23,83 @@ const txn = (
   status: "completed" | "pending" = "completed",
 ) => ({
   accountNumber,
-  originalCurrency: "ILS",
-  status,
-  originalAmount: chargedAmount,
-  chargedAmount,
   description,
+  chargedAmount,
   date,
-  processedDate: date,
-  type: "normal" as const,
+  status,
 });
-const id = (description: string, status = "completed") =>
-  (
-    db
-      .prepare("SELECT id FROM transactions WHERE workspace_id=? AND description=? AND status=?")
-      .get(ws, description, status) as { id: number }
-  ).id;
+const id = async (description: string, status = "completed") => {
+  const row = await pg.owner.get<{ id: number }>(
+    "SELECT id::int AS id FROM transactions WHERE workspace_id=$1 AND description=$2 AND status=$3",
+    [ws, description, status],
+  );
+  return row!.id;
+};
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-reconcile-"));
-  db = (await import("@/server/db/index")).getDb();
+  pg = await createTestDatabase("penny_reconcile");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   mod = await import("@/server/finance/reconcile");
-  const { createSyncRun } = await import("@/server/db/queries/sync-runs");
-  const { insertTransactions } = await import("@/server/db/queries/transactions");
-  ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  const cred = db
-    .prepare(
-      "INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag) VALUES (?, 'max', 'max', x'00', x'00', x'00')",
-    )
-    .run(ws).lastInsertRowid as number;
-  insertTransactions(
-    ws,
-    [
-      txn("C1", "ארומה תל אביב", -42, day(-5), "pending"),
-      txn("C1", "סופר פארם", -80, day(-40), "pending"),
-      txn("C1", "קפה", -12, day(-2)),
-      txn("C1", "קפה", -12, day(-2)),
-    ],
-    "max",
-    cred,
-    createSyncRun(ws, "max", cred, day(-5)),
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Reconcile', 'reconcile')",
   );
-  insertTransactions(
-    ws,
-    [txn("C1", "ארומה תל אביב", -45, day(-4)), txn("C1", "נטפליקס", -50, day(-3))],
-    "max",
-    cred,
-    createSyncRun(ws, "max", cred, day(-1)),
+  const category = await pg.owner.get<{ id: number }>(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES (1, 'Food', '#fff', 'expense') RETURNING id::int AS id`,
   );
+  void category;
+  const cred = (await pg.owner.get<{ id: number }>(
+    `INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag)
+       VALUES (1, 'max', 'max', '\\x00'::bytea, '\\x00'::bytea, '\\x00'::bytea) RETURNING id::int AS id`,
+  ))!.id;
+  const run = async (scrapeFrom: string) =>
+    (await pg.owner.get<{ id: number }>(
+      `INSERT INTO sync_runs (workspace_id, provider, credential_id, started_at, status, scrape_from_date)
+         VALUES (1, 'max', $1, $2::date, 'completed', $2::date) RETURNING id::int AS id`,
+      [cred, scrapeFrom],
+    ))!.id;
+  let seq = 0;
+  const insert = async (syncRunId: number, rows: ReturnType<typeof txn>[]) => {
+    for (const r of rows)
+      await pg.owner.query(
+        `INSERT INTO transactions
+           (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+            charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+            credential_id, dedup_hash, kind)
+         VALUES (1, $1, $2::date, $2::date, $3, 'ILS', $3, 'ILS', $4, 'normal', $5, 'max', $6, $7, $8, 'expense')`,
+        [
+          r.accountNumber,
+          r.date,
+          r.chargedAmount,
+          r.description,
+          r.status,
+          syncRunId,
+          cred,
+          `reconcile-${++seq}`,
+        ],
+      );
+  };
+  await insert(await run(day(-5)), [
+    txn("C1", "ארומה תל אביב", -42, day(-5), "pending"),
+    txn("C1", "סופר פארם", -80, day(-40), "pending"),
+    txn("C1", "קפה", -12, day(-2)),
+    txn("C1", "קפה", -12, day(-2)),
+  ]);
+  await insert(await run(day(-1)), [
+    txn("C1", "ארומה תל אביב", -45, day(-4)),
+    txn("C1", "נטפליקס", -50, day(-3)),
+  ]);
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+  fs.rmSync(process.env.PENNY_DATA_DIR ?? "", { recursive: true, force: true });
+  delete process.env.PENNY_DATA_DIR;
 });
 
 describe("findDuplicatePairs", () => {
@@ -131,84 +163,82 @@ describe("findDuplicatePairs", () => {
 });
 
 describe("reconcile actions", () => {
-  it("finds the pending/booked pair in the database, not the two coffees from one sync", () => {
-    const r = mod.createReconcile(db, ws);
-    const pairs = r.pairs();
+  it("finds the pending/booked pair in the database, not the two coffees from one sync", async () => {
+    const r = mod.createReconcile(pg.owner, ws);
+    const pairs = await r.pairs();
     expect(pairs).toHaveLength(1);
-    expect(pairs[0].keepId).toBe(id("ארומה תל אביב"));
+    expect(pairs[0].keepId).toBe(await id("ארומה תל אביב"));
   });
 
-  it("merges: carries the category and tags over, hides the extra row, and undo restores both", () => {
-    const r = mod.createReconcile(db, ws);
-    const keep = id("ארומה תל אביב");
-    const drop = id("ארומה תל אביב", "pending");
-    const cat = (
-      db.prepare("SELECT id FROM categories WHERE workspace_id=? LIMIT 1").get(ws) as { id: number }
-    ).id;
-    db.prepare("UPDATE transactions SET category_id=?, category_source='user' WHERE id=?").run(
-      cat,
-      drop,
+  it("merges: carries the category and tags over, hides the extra row, and undo restores both", async () => {
+    const r = mod.createReconcile(pg.owner, ws);
+    const keep = await id("ארומה תל אביב");
+    const drop = await id("ארומה תל אביב", "pending");
+    const cat = (await pg.owner.get<{ id: number }>(
+      "SELECT id::int AS id FROM categories WHERE workspace_id=$1 LIMIT 1",
+      [ws],
+    ))!.id;
+    await pg.owner.query(
+      "UPDATE transactions SET category_id=$1, category_source='user' WHERE id=$2",
+      [cat, drop],
     );
-    db.prepare(
-      "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, 'trip')",
-    ).run(ws, drop);
+    await pg.owner.query(
+      "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES ($1, $2, 'trip')",
+      [ws, drop],
+    );
 
-    const { undoToken } = r.merge(keep, drop);
-    const kept = db.prepare("SELECT category_id FROM transactions WHERE id=?").get(keep) as {
-      category_id: number;
-    };
-    expect(kept.category_id).toBe(cat);
-    expect(db.prepare("SELECT tag FROM transaction_tags WHERE transaction_id=?").all(keep)).toEqual(
-      [{ tag: "trip" }],
+    const { undoToken } = await r.merge(keep, drop);
+    const kept = await pg.owner.get<{ category_id: number | null }>(
+      "SELECT category_id::int AS category_id FROM transactions WHERE id=$1",
+      [keep],
     );
+    expect(kept!.category_id).toBe(cat);
     expect(
-      (
-        db.prepare("SELECT is_excluded FROM transactions WHERE id=?").get(drop) as {
-          is_excluded: number;
-        }
-      ).is_excluded,
-    ).toBe(1);
-    expect(r.pairs()).toHaveLength(0);
+      await pg.owner.all("SELECT tag FROM transaction_tags WHERE transaction_id=$1", [keep]),
+    ).toEqual([{ tag: "trip" }]);
+    const dropped = await pg.owner.get<{ is_excluded: boolean }>(
+      "SELECT is_excluded FROM transactions WHERE id=$1",
+      [drop],
+    );
+    expect(dropped!.is_excluded).toBe(true);
+    expect(await r.pairs()).toHaveLength(0);
 
-    r.undo(undoToken);
-    expect(
-      (
-        db.prepare("SELECT category_id FROM transactions WHERE id=?").get(keep) as {
-          category_id: number | null;
-        }
-      ).category_id,
-    ).toBeNull();
-    expect(db.prepare("SELECT tag FROM transaction_tags WHERE transaction_id=?").all(keep)).toEqual(
-      [],
+    await r.undo(undoToken);
+    const restored = await pg.owner.get<{ category_id: number | null }>(
+      "SELECT category_id::int AS category_id FROM transactions WHERE id=$1",
+      [keep],
     );
+    expect(restored!.category_id).toBeNull();
     expect(
-      (
-        db.prepare("SELECT is_excluded FROM transactions WHERE id=?").get(drop) as {
-          is_excluded: number;
-        }
-      ).is_excluded,
-    ).toBe(0);
-    expect(() => r.undo(undoToken)).toThrow(mod.ReconcileError);
+      await pg.owner.all("SELECT tag FROM transaction_tags WHERE transaction_id=$1", [keep]),
+    ).toEqual([]);
+    expect(
+      (await pg.owner.get<{ is_excluded: boolean }>(
+        "SELECT is_excluded FROM transactions WHERE id=$1",
+        [drop],
+      ))!.is_excluded,
+    ).toBe(false);
+    await expect(r.undo(undoToken)).rejects.toThrow(mod.ReconcileError);
   });
 
-  it("remembers a dismissed pair until undone", () => {
-    const r = mod.createReconcile(db, ws);
-    const [a, b] = [id("ארומה תל אביב"), id("ארומה תל אביב", "pending")];
-    const { undoToken } = r.dismiss(a, b);
-    expect(r.pairs()).toHaveLength(0);
-    r.undo(undoToken);
-    expect(r.pairs()).toHaveLength(1);
+  it("remembers a dismissed pair until undone", async () => {
+    const r = mod.createReconcile(pg.owner, ws);
+    const [a, b] = [await id("ארומה תל אביב"), await id("ארומה תל אביב", "pending")];
+    const { undoToken } = await r.dismiss(a, b);
+    expect(await r.pairs()).toHaveLength(0);
+    await r.undo(undoToken);
+    expect(await r.pairs()).toHaveLength(1);
   });
 
-  it("lists pending rows older than N days and hides them with undo", () => {
-    const r = mod.createReconcile(db, ws);
+  it("lists pending rows older than N days and hides them with undo", async () => {
+    const r = mod.createReconcile(pg.owner, ws);
     const today = day(0);
-    const stale = r.stale(14, today);
+    const stale = await r.stale(14, today);
     expect(stale.map((s) => s.description)).toEqual(["סופר פארם"]);
-    const { undoToken } = r.remove(stale.map((s) => s.id));
-    expect(r.stale(14, today)).toEqual([]);
-    r.undo(undoToken);
-    expect(r.stale(14, today)).toHaveLength(1);
+    const { undoToken } = await r.remove(stale.map((s) => s.id));
+    expect(await r.stale(14, today)).toEqual([]);
+    await r.undo(undoToken);
+    expect(await r.stale(14, today)).toHaveLength(1);
   });
 });
 
@@ -218,7 +248,23 @@ describe("generic descriptions", () => {
     const { getTransactionsForCategorization } = await import("@/server/db/queries/transactions");
     expect(g.isGeneric("העברה 1234", ["העברה"])).toBe(true);
     expect(g.isGeneric("שופרסל", ["העברה"])).toBe(false);
-    const coffee = id("נטפליקס");
+    process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-generic-"));
+    const sqlite = (await import("@/server/db/index")).getDb();
+    sqlite
+      .prepare(
+        "INSERT OR IGNORE INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 1, 'max', datetime('now'), 'completed', '2026-01-01')",
+      )
+      .run();
+    const coffee = await id("נטפליקס");
+    sqlite
+      .prepare(
+        `INSERT INTO transactions (id, workspace_id, account_number, date, processed_date, original_amount,
+           original_currency, charged_amount, charged_currency, description, type, status, provider,
+           sync_run_id, dedup_hash, kind)
+         VALUES (?, 1, 'C1', '2026-01-01', '2026-01-01', -50, 'ILS', -50, 'ILS', 'נטפליקס',
+                 'normal', 'completed', 'max', 1, 'generic-1', 'expense')`,
+      )
+      .run(coffee);
     expect(getTransactionsForCategorization(ws, [coffee])).toHaveLength(1);
     expect(g.addGenericPattern(ws, "  נטפליקס ")).toBe("נטפליקס");
     expect(getTransactionsForCategorization(ws, [coffee])).toHaveLength(0);
@@ -263,23 +309,24 @@ describe("manual recurring", () => {
   it("flows into insights, owns its attached charges, and soft-deletes", async () => {
     const { createManualRecurring } = await import("@/server/insights/manual-recurring");
     const { loadInsights } = await import("@/server/insights/data");
-    const m = createManualRecurring(db, ws);
-    const sid = m.create({ name: "סטרימינג", cadence: "monthly", startDate: day(-3) });
-    m.setAttached(sid, id("נטפליקס"), true);
-    expect(m.candidates(sid).some((c) => c.id === id("נטפליקס"))).toBe(false);
+    const m = createManualRecurring(pg.owner, ws);
+    const sid = await m.create({ name: "סטרימינג", cadence: "monthly", startDate: day(-3) });
+    const netflix = await id("נטפליקס");
+    await m.setAttached(sid, netflix, true);
+    expect((await m.candidates(sid)).some((c) => c.id === netflix)).toBe(false);
     const found = (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג");
     expect(found).toMatchObject({ expectedAmount: 50, cadence: "monthly" });
-    m.update(sid, { amount: 55 });
+    await m.update(sid, { amount: 55 });
     expect(
       (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג")
         ?.expectedAmount,
     ).toBe(55);
-    m.setDeleted(sid, true);
+    await m.setDeleted(sid, true);
     expect(
       (await loadInsights(ws, day(0))).series.find((s) => s.merchant === "סטרימינג"),
     ).toBeUndefined();
-    m.setDeleted(sid, false);
-    expect(m.list()).toHaveLength(1);
-    expect(() => m.create({ name: "", cadence: "monthly", startDate: day(0) })).toThrow();
+    await m.setDeleted(sid, false);
+    expect(await m.list()).toHaveLength(1);
+    await expect(m.create({ name: "", cadence: "monthly", startDate: day(0) })).rejects.toThrow();
   });
 });

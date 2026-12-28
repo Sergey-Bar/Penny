@@ -23,6 +23,7 @@ import {
 import { applyMerchantRulesToSyncRun } from "@/server/db/queries/excluded-merchants";
 import { applyRulesToSyncRun } from "@/server/db/queries/rules";
 import { reconcileFlows } from "@/server/finance/pairing";
+import { v3Database } from "@/server/v3/db";
 import { categorizeLocally } from "./categorize-local";
 import { categorizeWithAI } from "./ai-categorize";
 import { scrapeBankIsolated } from "@/server/scrapers/isolate";
@@ -318,7 +319,8 @@ export async function storeScrapeResult(
     applyMerchantRulesToSyncRun(workspaceId, syncRunId);
     applyRulesToSyncRun(workspaceId, syncRunId);
     // Link transfers, refunds and loan repayments before any report reads the new rows.
-    reconcileFlows(workspaceId);
+    const pg = v3Database();
+    if (pg) await reconcileFlows(pg, workspaceId);
   }
   completeSyncRun(syncRunId, added, updated, saved.postProcessJobId ? "pending" : "completed");
   return { added, updated, postProcessJobId: saved.postProcessJobId };
@@ -714,7 +716,7 @@ export async function syncWorkspace(
     }
   }
 
-  applyAutomaticGoalRules(workspaceId);
+  if (v3Database()) await applyAutomaticGoalRules(workspaceId);
   return {
     workspaceId,
     workspaceName,

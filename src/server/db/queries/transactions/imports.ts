@@ -9,7 +9,8 @@ import { resolveAccount } from "../accounts";
 import { CAPTURED_PREFIX, matchCapturedCharges } from "../captured-charges";
 import { cleanDependencies } from "../imports";
 import { processFileCleanup } from "../receipts";
-import { requireV3Database, v3Database } from "@/server/v3/db";import {
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import {
   dedupHashFor,
   hasCardCredential,
   legacyGetAccountByNumber,

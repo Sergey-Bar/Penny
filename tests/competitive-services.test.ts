@@ -64,7 +64,7 @@ describe("external destinations", () => {
     expect(preview.after).toMatchObject({ flowType: "transfer_external", kind: "transfer" });
     const { undoToken } = await destinations.markTransactionDestination(client, ws, txnId, destId);
     const row = await client.get<{ flowType: string; kind: string; destinationId: number }>(
-      "SELECT flow_type AS \"flowType\", kind, destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+      'SELECT flow_type AS "flowType", kind, destination_id::int AS "destinationId" FROM transactions WHERE id = $1',
       [txnId],
     );
     expect(row).toMatchObject({
@@ -90,7 +90,7 @@ describe("external destinations", () => {
     await destinations.undoTransactionDestination(client, ws, undoToken);
     expect(
       await client.get(
-        "SELECT flow_type AS \"flowType\", destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+        'SELECT flow_type AS "flowType", destination_id::int AS "destinationId" FROM transactions WHERE id = $1',
         [txnId],
       ),
     ).toEqual({
@@ -117,7 +117,7 @@ describe("external destinations", () => {
     const txnId = await addTxn("Contractor work", -200);
     await destinations.markTransactionDestination(client, ws, txnId, destId);
     const row = await client.get<{ flowType: string; kind: string; destinationId: number }>(
-      "SELECT flow_type AS \"flowType\", kind, destination_id::int AS \"destinationId\" FROM transactions WHERE id = $1",
+      'SELECT flow_type AS "flowType", kind, destination_id::int AS "destinationId" FROM transactions WHERE id = $1',
       [txnId],
     );
     expect(row).toMatchObject({ flowType: "expense", kind: "expense", destinationId: destId });

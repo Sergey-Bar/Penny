@@ -42,7 +42,10 @@ describe("job queue", () => {
       idempotencyKey: "repair-1",
       payload: { scope: "x" },
     });
-    const second = await queue.enqueueJob(client, { type: "repair.data", idempotencyKey: "repair-1" });
+    const second = await queue.enqueueJob(client, {
+      type: "repair.data",
+      idempotencyKey: "repair-1",
+    });
     expect(first.created).toBe(true);
     expect(second).toEqual({ id: first.id, created: false });
 
@@ -59,7 +62,7 @@ describe("job queue", () => {
     expect(await queue.heartbeatJob(client, id, "worker-a")).toBe(true);
     expect(await queue.heartbeatJob(client, id, "wrong-owner")).toBe(false);
     await queue.saveJobState(client, id, { step: 2 });
-    expect((await queue.getJob(client, id))?.state_json).toContain('"step":2');
+    expect(JSON.parse((await queue.getJob(client, id))?.state_json ?? "{}")).toEqual({ step: 2 });
 
     await queue.completeJob(client, id, "worker-a");
     expect((await queue.getJob(client, id))?.status).toBe("succeeded");
@@ -92,7 +95,9 @@ describe("job queue", () => {
   it("requeues a job with an expired lease and releases a held one", async () => {
     const { id } = await queue.enqueueJob(client, { type: "repair.data" });
     await queue.claimNextJob(client, "critical", "worker-c");
-    await client.query("UPDATE jobs SET lease_expires_at = '2000-01-01 00:00:00' WHERE id = $1", [id]);
+    await client.query("UPDATE jobs SET lease_expires_at = '2000-01-01 00:00:00' WHERE id = $1", [
+      id,
+    ]);
     expect(await queue.requeueExpiredLeases(client)).toBeGreaterThanOrEqual(1);
     expect((await queue.getJob(client, id))?.status).toBe("queued");
 

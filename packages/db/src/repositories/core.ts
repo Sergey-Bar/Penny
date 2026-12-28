@@ -288,12 +288,28 @@ export interface TransactionFilter {
   owner?: string;
   account?: string;
   hidden?: boolean;
+  cardId?: number;
+  cards?: ReadonlyMap<number, TransactionCardRecord>;
+  includeCards?: boolean;
   limit?: number;
   offset?: number;
   /** Opaque keyset cursor returned as nextCursor by a previous page. */
   cursor?: string;
   /** Account numbers the viewer may not see (private or totals-only accounts). */
   excludeAccountNumbers?: string[];
+}
+
+export interface TransactionCardRecord {
+  id: number;
+  provider: string;
+  currency: string;
+  last4: string | null;
+  nickname: string;
+}
+
+export interface TransactionCardsResult {
+  cards: TransactionCardRecord[];
+  canEditCards: boolean;
 }
 
 export interface TransactionRow {
@@ -315,6 +331,7 @@ export interface TransactionRow {
   needsReview: boolean;
   provider: string;
   businessSharePct: number;
+  card?: TransactionCardRecord;
 }
 
 /** NaN, Infinity or a missing value falls back; a fraction is truncated, so LIMIT/OFFSET stay valid. */
@@ -378,6 +395,7 @@ export async function listTransactions(
     if (filter.kind) add("t.kind = $?", filter.kind);
     if (filter.owner) add("t.owner = $?", filter.owner);
     if (filter.account) add("t.account_number = $?", filter.account);
+    if (filter.cardId) add("a.id = $?", filter.cardId);
     if (filter.hidden) where.push("t.is_excluded");
     if (filter.excludeAccountNumbers && filter.excludeAccountNumbers.length > 0) {
       params.push(filter.excludeAccountNumbers);
@@ -420,30 +438,44 @@ export async function listTransactions(
       needs_review: boolean;
       provider: string;
       business_share_pct: number;
+      account_id: string | null;
     }>(
       `SELECT t.id::text AS id, t.date, t.description, t.memo,
-              t.account_number, a.label AS account_label,
+              t.account_number, a.id::text AS account_id, a.label AS account_label,
               t.category_id::text AS category_id, c.name AS category_name, c.color AS category_color,
               t.charged_amount::text AS charged_amount, t.charged_currency,
               t.kind, t.flow_type, t.owner, t.is_excluded, t.needs_review, t.provider,
               t.business_share_pct
          FROM transactions t
          LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
+           AND a.provider = t.provider
          LEFT JOIN categories c ON c.workspace_id = t.workspace_id AND c.id = t.category_id
         WHERE ${pageWhereSql}
         ORDER BY t.date DESC, t.id DESC
         LIMIT ${limitParam}${offsetSql}`,
       pageParams,
     );
+    const totalJoin = filter.cardId
+      ? ` LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
+          AND a.provider = t.provider`
+      : "";
     const total = await tx.get<{ n: string }>(
-      `SELECT count(*)::text AS n FROM transactions t WHERE ${baseWhereSql}`,
+      `SELECT count(*)::text AS n FROM transactions t${totalJoin} WHERE ${baseWhereSql}`,
       baseParams,
     );
     const hasMore = rows.length > limit;
     const pageRows = hasMore ? rows.slice(0, limit) : rows;
     const last = pageRows[pageRows.length - 1];
-    return {
-      transactions: pageRows.map((row) => ({
+    const cards =
+      filter.cards ??
+      (filter.includeCards || filter.cardId !== undefined
+        ? new Map(
+            (await readTransactionCards(tx, workspaceId)).map((card) => [card.id, card] as const),
+          )
+        : undefined);
+    const transactions = pageRows.map((row): TransactionRow => {
+      const card = cards && row.account_id !== null ? cards.get(Number(row.account_id)) : undefined;
+      return {
         id: Number(row.id),
         date: row.date,
         description: row.description,
@@ -462,11 +494,125 @@ export async function listTransactions(
         needsReview: row.needs_review,
         provider: row.provider,
         businessSharePct: row.business_share_pct,
-      })),
+        ...(card ? { card } : {}),
+      };
+    });
+    return {
+      transactions,
       total: Number(total?.n ?? 0),
       nextCursor: hasMore && last ? encodeTransactionCursor(last.date, Number(last.id)) : null,
       hasMore,
     };
+  });
+}
+
+const TRANSACTION_CARD_PREFIX = "transaction_card_name:";
+
+async function readTransactionCards(
+  tx: SqlClient,
+  workspaceId: string,
+): Promise<TransactionCardRecord[]> {
+  const rows = await tx.all<{
+    id: string;
+    provider: string;
+    currency: string;
+    number: string;
+    nickname: string;
+  }>(
+    `SELECT a.id::text AS id, a.provider, a.currency, a.number,
+            COALESCE(n.value, '') AS nickname
+       FROM accounts a
+       LEFT JOIN workspace_settings n
+         ON n.workspace_id = a.workspace_id
+        AND n.key = $2 || a.id::text
+      WHERE a.workspace_id = $1
+        AND a.kind = 'card'
+        AND EXISTS (
+          SELECT 1 FROM transactions t
+           WHERE t.workspace_id = a.workspace_id
+             AND t.deleted_at IS NULL
+             AND (
+               t.account_id = a.id
+               OR (t.account_number = a.number AND t.provider = a.provider)
+             )
+        )
+      ORDER BY a.provider, a.id`,
+    [workspaceId, TRANSACTION_CARD_PREFIX],
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    provider: row.provider,
+    currency: row.currency,
+    last4: row.number.trim().match(/[0-9]{4}$/)?.[0] ?? null,
+    nickname: row.nickname,
+  }));
+}
+
+export async function listTransactionCards(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<TransactionCardsResult> {
+  return inWorkspace(client, workspaceId, async (tx) => ({
+    cards: await readTransactionCards(tx, workspaceId),
+    canEditCards: true,
+  }));
+}
+
+function validCardNickname(nickname: string): boolean {
+  return (
+    typeof nickname === "string" &&
+    nickname.length <= 40 &&
+    !/[\p{Cc}\p{Cf}]/u.test(nickname) &&
+    nickname.replace(/[^\p{Nd}]/gu, "").length < 12
+  );
+}
+
+export async function renameTransactionCard(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+  nickname: string,
+  previousNickname: string,
+): Promise<void> {
+  if (!validCardNickname(nickname))
+    throw new DomainError("Invalid card nickname", "validation_failed", 400, {
+      fields: { nickname: "up to 40 characters, no control characters, fewer than 12 digits" },
+    });
+  await inWorkspace(client, workspaceId, async (tx) => {
+    const locked = await tx.get<{ id: string }>(
+      `SELECT id::text AS id FROM accounts
+        WHERE workspace_id = $1 AND id = $2 AND kind = 'card'
+        FOR UPDATE`,
+      [workspaceId, id],
+    );
+    if (!locked) throw new DomainError("Card not found", "not_found", 404);
+    const card = await tx.get<{ nickname: string }>(
+      `SELECT COALESCE(n.value, '') AS nickname
+         FROM accounts a
+         LEFT JOIN workspace_settings n
+           ON n.workspace_id = a.workspace_id
+          AND n.key = $3 || a.id::text
+        WHERE a.workspace_id = $1 AND a.id = $2 AND a.kind = 'card'
+          AND EXISTS (
+            SELECT 1 FROM transactions t
+             WHERE t.workspace_id = a.workspace_id
+               AND t.deleted_at IS NULL
+               AND (
+                 t.account_id = a.id
+                 OR (t.account_number = a.number AND t.provider = a.provider)
+               )
+          )`,
+      [workspaceId, id, TRANSACTION_CARD_PREFIX],
+    );
+    if (!card) throw new DomainError("Card not found", "not_found", 404);
+    if (card.nickname !== previousNickname) throw new DomainError("Card changed", "conflict", 409);
+    await tx.query(
+      `INSERT INTO workspace_settings (workspace_id, key, value, updated_at)
+       VALUES ($1, $2, $3, now())
+       ON CONFLICT (workspace_id, key) DO UPDATE
+         SET value = excluded.value, updated_at = now()`,
+      [workspaceId, `${TRANSACTION_CARD_PREFIX}${id}`, nickname.trim()],
+    );
   });
 }
 

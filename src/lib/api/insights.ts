@@ -176,8 +176,10 @@ export function getSpendChange(compare: "month" | "year") {
   return fetchJSON<SpendChange>(`/api/spend-change?compare=${compare}`);
 }
 
-export type ManualRecurring = ReturnType<
-  ReturnType<typeof import("@/server/insights/manual-recurring").createManualRecurring>["list"]
+export type ManualRecurring = Awaited<
+  ReturnType<
+    ReturnType<typeof import("@/server/insights/manual-recurring").createManualRecurring>["list"]
+  >
 >[number];
 export type ManualRecurringInput = {
   name?: string;

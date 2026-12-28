@@ -55,7 +55,7 @@ export async function buildCoachDigest(
 ): Promise<CoachDigest> {
   const [suggestions, inboxCount, businessOn, agenda, overdueEvents] = await Promise.all([
     buildSuggestionFeed(workspaceId, today, { excludeAccounts }),
-    Promise.resolve(countPendingInbox(workspaceId)),
+    countPendingInbox(workspaceId),
     Promise.resolve(isBusinessModeOn(workspaceId)),
     getCalendar(workspaceId, today, addDays(today, horizonDays), today),
     getCalendar(workspaceId, addDays(today, -30), today, today),

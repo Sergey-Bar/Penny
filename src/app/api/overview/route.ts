@@ -54,7 +54,14 @@ export const GET = handle("overview", async (request: Request) => {
   );
   const r = shiftRange(cal, startDay);
   const hidden = (await viewerExcludedAccounts(request, workspaceId)).hidden;
-  const split = getSpendingTypeSplit(workspaceId, r, hidden);
+  const [split, totals, previous, lastYear, monthly, categories] = await Promise.all([
+    getSpendingTypeSplit(workspaceId, r, hidden),
+    getPeriodTotals(workspaceId, r, hidden),
+    getPeriodTotals(workspaceId, prev, hidden),
+    getPeriodTotals(workspaceId, ly, hidden),
+    getMonthlyFlow(workspaceId, r, startDay, hidden),
+    getCategoryRows(workspaceId, r, prev, ly, startDay, hidden),
+  ]);
   const payload: OverviewPayload = {
     period: {
       kind,
@@ -64,12 +71,12 @@ export const GET = handle("overview", async (request: Request) => {
       to: r.to,
       months: r.months,
     },
-    totals: getPeriodTotals(workspaceId, r, hidden),
-    previous: getPeriodTotals(workspaceId, prev, hidden),
-    lastYear: getPeriodTotals(workspaceId, ly, hidden),
-    monthly: getMonthlyFlow(workspaceId, r, startDay, hidden),
+    totals,
+    previous,
+    lastYear,
+    monthly,
     ...split,
-    categories: getCategoryRows(workspaceId, r, prev, ly, startDay, hidden),
+    categories,
   };
   return NextResponse.json(payload);
 });

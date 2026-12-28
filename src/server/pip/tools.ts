@@ -600,7 +600,7 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       // Retirement with no savings and no monthly saving given: use the household's, as the FI page does.
       if (input.name === "retirement_gap" && !input.currentSavings && !input.monthlySaving) {
         const wealth = await getAssetsPayload(context.workspaceId);
-        const averages = getMonthlyAverages(context.workspaceId);
+        const averages = await getMonthlyAverages(context.workspaceId);
         input = {
           ...input,
           currentSavings: Math.max(0, wealth.totals.liquidNetWorth),

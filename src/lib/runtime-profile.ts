@@ -200,14 +200,21 @@ export function cloudConfigIssues(env: EnvLike = process.env): ProfileConfigErro
     );
   }
   if (env.PENNY_STORAGE?.trim().toLowerCase() === "local") {
-    add("cloud_local_storage_forbidden", "Cloud uses PostgreSQL storage; PENNY_STORAGE=local is refused");
+    add(
+      "cloud_local_storage_forbidden",
+      "Cloud uses PostgreSQL storage; PENNY_STORAGE=local is refused",
+    );
   }
   const appUrlRaw = env.PENNY_DATABASE_APP_URL?.trim();
   if (!appUrlRaw) {
-    add("cloud_database_app_url_missing", "PENNY_DATABASE_APP_URL (pooled penny_app URL) is required");
+    add(
+      "cloud_database_app_url_missing",
+      "PENNY_DATABASE_APP_URL (pooled penny_app URL) is required",
+    );
   } else {
     const appUrl = parsePostgresUrl(appUrlRaw);
-    if (!appUrl) add("cloud_database_url_invalid", "PENNY_DATABASE_APP_URL is not a PostgreSQL URL");
+    if (!appUrl)
+      add("cloud_database_url_invalid", "PENNY_DATABASE_APP_URL is not a PostgreSQL URL");
     else {
       if (!hasVerifyFullTls(appUrl, env))
         add(
@@ -221,7 +228,10 @@ export function cloudConfigIssues(env: EnvLike = process.env): ProfileConfigErro
   if (!env.PENNY_DATA_KEY?.trim() && !env.PENNY_V3_DATA_KEY?.trim())
     add("cloud_data_key_missing", "PENNY_DATA_KEY (or PENNY_V3_DATA_KEY) is required");
   if (!env.PENNY_CRON_SECRET?.trim())
-    add("cloud_cron_secret_missing", "PENNY_CRON_SECRET is required for the protected cron endpoint");
+    add(
+      "cloud_cron_secret_missing",
+      "PENNY_CRON_SECRET is required for the protected cron endpoint",
+    );
   return issues;
 }
 

@@ -1,23 +1,31 @@
 import "server-only";
+import { getWorkspaceSetting } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { listCommitments } from "@/server/db/queries/financial-control";
-import { getBillReminderDays } from "@/server/db/queries/settings";
 import { commitmentDates } from "@/lib/financial-control";
 import { chargesBetween } from "@/lib/balance-forecast";
 import { dueReminders, type BillReminder, type ExpectedBill } from "@/lib/bill-reminders";
 import { addDays } from "../lib/date-utils";
-import { loadInsightsLegacy } from "./data-legacy";
+import { loadInsights } from "./data";
+
+async function billReminderDays(ws: number): Promise<number> {
+  const raw = await getWorkspaceSetting(requireV3Database(), String(ws), "bill_reminder_days");
+  const n = Number(raw ?? "2");
+  return Number.isInteger(n) && n >= 0 && n <= 14 ? n : 2;
+}
 
 /** Recurring charges and commitments expected within the workspace's reminder window. */
-export function billReminders(ws: number, today: string): BillReminder[] {
-  const days = getBillReminderDays(ws);
+export async function billReminders(ws: number, today: string): Promise<BillReminder[]> {
+  const days = await billReminderDays(ws);
   if (days <= 0) return [];
   const to = addDays(today, days);
-  const commitments = listCommitments(ws);
+  const commitments = await listCommitments(ws);
+  const insights = await loadInsights(ws, today);
   // A commitment that tracks a detected series replaces it.
   const tracked = new Set(commitments.map((c) => c.seriesKey).filter(Boolean));
   const bills: ExpectedBill[] = [
-    ...loadInsightsLegacy(ws, today)
-      .series.filter(
+    ...insights.series
+      .filter(
         (s) => s.status === "suggested" && !tracked.has(`${s.account}|${s.merchant}|${s.currency}`),
       )
       .flatMap((s) =>

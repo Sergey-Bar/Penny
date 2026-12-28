@@ -14,7 +14,6 @@ vi.mock("@/server/documents/extract", () => ({ extractDocument: () => extract.im
 
 let repo: typeof import("@/server/documents/repository");
 let service: typeof import("@/server/documents/service");
-let db: typeof import("@/server/db");
 let pg: typeof import("@penny/db");
 let testDb: TestDatabase;
 
@@ -24,9 +23,6 @@ beforeAll(async () => {
   process.env.PENNY_DATABASE_URL = testDb.url;
   delete process.env.PENNY_DATABASE_APP_URL;
   await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
-  db = await import("@/server/db");
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db.getDb());
   pg = await import("@penny/db");
   repo = await import("@/server/documents/repository");
   service = await import("@/server/documents/service");
@@ -44,7 +40,7 @@ describe("document service failure", () => {
     extract.impl = async () => {
       throw new Error("boom");
     };
-    const created = repo.createInbox(1, {
+    const created = await repo.createInbox(1, {
       originalName: "bad.csv",
       mime: "text/csv",
       buffer: Buffer.from(`bad-${Math.random()}`),
@@ -79,7 +75,7 @@ describe("document service failure", () => {
       usedAI: false,
       manual: false,
     });
-    const created = repo.createInbox(1, {
+    const created = await repo.createInbox(1, {
       originalName: "receipt.csv",
       mime: "text/csv",
       buffer: Buffer.from(`receipt-${Math.random()}`),

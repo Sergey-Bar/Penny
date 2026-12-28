@@ -100,10 +100,10 @@ export async function getQuotes(
   if (isDemoMode()) return new Map<string, Quote | null>();
   const entries = await Promise.all(
     unique.map(async (symbol): Promise<[string, Quote | null]> => {
-      const cached = await client.get(
+      const cached = (await client.get(
         "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = $1",
         [symbol],
-      ) as { payload: string | Quote; fetchedAt: number } | undefined;
+      )) as { payload: string | Quote; fetchedAt: number } | undefined;
       if (cached && Date.now() - cached.fetchedAt < TTL_MS)
         return [symbol, parseCache(cached.payload)];
       const fresh = recentlyFailed(`quote:${symbol}`)

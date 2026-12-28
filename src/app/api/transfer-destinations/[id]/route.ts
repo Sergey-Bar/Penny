@@ -19,7 +19,12 @@ export const PATCH = handle(
     if (!body) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
     const client = requireV3Database();
     try {
-      const ok = await updateTransferDestination(client, getWorkspaceIdFromRequest(request), id, body);
+      const ok = await updateTransferDestination(
+        client,
+        getWorkspaceIdFromRequest(request),
+        id,
+        body,
+      );
       if (!ok) return NextResponse.json({ error: "not found" }, { status: 404 });
       return NextResponse.json({ ok: true });
     } catch (error) {

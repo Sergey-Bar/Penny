@@ -7,7 +7,7 @@ import {
   listAccountBalancesPg,
   listOutgoingTransfersOn,
 } from "@penny/db";
-import { v3Database } from "@/server/v3/db";
+import { requireV3Database } from "@/server/v3/db";
 import { loadInsights } from "@/server/insights/data";
 import { forecastCards } from "@/server/insights/forecast";
 import { getPlanPg, cashReservePg } from "@/server/insights/pg";
@@ -15,11 +15,10 @@ import { cashAhead, matchPaidBills, type CashAhead } from "@/lib/cash-ahead";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { roundSums } from "@/lib/money";
 import { israelNoon, toLocalISODate } from "@/server/lib/date-utils";
-import { computeCashAheadLegacy } from "./cash-ahead-legacy";
 
 const BANKS = BANK_PROVIDERS.filter((b) => b.kind === "bank").map((b) => b.id);
 
-async function monthlyAverages(ws: number, db: NonNullable<ReturnType<typeof v3Database>>) {
+async function monthlyAverages(ws: number, db: NonNullable<ReturnType<typeof requireV3Database>>) {
   const today = israelNoon();
   const to = new Date(today.getFullYear(), today.getMonth(), 0);
   const from = new Date(today.getFullYear(), today.getMonth() - 12, 1);
@@ -40,8 +39,7 @@ async function monthlyAverages(ws: number, db: NonNullable<ReturnType<typeof v3D
 
 /** "Left to spend until payday": synced bank balance, minus card bills due first; expected salary is not spendable yet. */
 export async function computeCashAhead(ws: number, today: string): Promise<CashAhead> {
-  const db = v3Database();
-  if (!db) return computeCashAheadLegacy(ws, today);
+  const db = requireV3Database();
   const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
   const [balances, i] = await Promise.all([
     listAccountBalancesPg(db, String(ws)),

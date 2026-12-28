@@ -1,9 +1,8 @@
 import "server-only";
 
 import { insertDecision } from "@penny/db";
-import { v3Database } from "@/server/v3/db";
+import { requireV3Database } from "@/server/v3/db";
 import { addDays, israelToday } from "@/lib/dates";
-import { recordDecisionLegacy } from "./decisions-legacy";
 
 type DecisionAction = "seen" | "planned" | "done" | "dismissed" | "snoozed";
 
@@ -19,8 +18,7 @@ export interface DecisionInput {
  * A dismissal is recorded too, so the coach does not repeat it.
  */
 export async function recordDecision(workspaceId: number, input: DecisionInput): Promise<number> {
-  const db = v3Database();
-  if (!db) return recordDecisionLegacy(workspaceId, input);
+  const db = requireV3Database();
   const reviewAt =
     input.action === "done" || input.action === "planned" ? addDays(israelToday(), 30) : null;
   return insertDecision(db, String(workspaceId), {

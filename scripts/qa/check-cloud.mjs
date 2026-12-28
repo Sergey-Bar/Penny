@@ -27,11 +27,8 @@ try {
 const deployment = vercel.git?.deploymentEnabled ?? {};
 if (deployment["*"] !== false) fail('vercel.json must set git.deploymentEnabled["*"] = false');
 if (deployment.main !== true) fail('vercel.json must enable production for "main" only');
-if (
-  !Array.isArray(vercel.crons) ||
-  !vercel.crons.some((cron) => cron.path === "/api/v3/cron")
-)
-  fail('vercel.json must schedule the protected /api/v3/cron endpoint');
+if (!Array.isArray(vercel.crons) || !vercel.crons.some((cron) => cron.path === "/api/v3/cron"))
+  fail("vercel.json must schedule the protected /api/v3/cron endpoint");
 if (!vercel.functions?.["src/app/api/v3/cron/route.ts"]?.maxDuration)
   fail("vercel.json must bound the cron route duration");
 
@@ -83,9 +80,9 @@ const migration = requireFile("packages/db/migrations-postgres/0045_workspace_fi
 for (const needle of [
   'CREATE TABLE IF NOT EXISTS "workspace_files"',
   'CREATE TABLE IF NOT EXISTS "workspace_upload_sessions"',
-  'ENABLE ROW LEVEL SECURITY',
-  'FORCE ROW LEVEL SECURITY',
-  'workspace_id" = NULLIF(current_setting(\'app.current_workspace\'',
+  "ENABLE ROW LEVEL SECURITY",
+  "FORCE ROW LEVEL SECURITY",
+  "workspace_id\" = NULLIF(current_setting('app.current_workspace'",
   '"content" bytea',
 ]) {
   if (!migration.includes(needle)) fail(`0045_workspace_files.sql is missing: ${needle}`);
@@ -137,13 +134,19 @@ for (const file of cloudRoutes) {
     fail(`${rel} statically imports local-only code; exclude it from cloud route bundles`);
   }
 }
-if (/from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(requireFile("src/app/api/v3/backup/route.ts")))
-  fail("backup route must load pg_dump code only through a dynamic import");
-if (/from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(requireFile("src/app/api/v3/backup/restore/route.ts")))
-  fail("backup restore route must load pg_dump code only through a dynamic import");
 if (
-  !requireFile("src/server/v3/multipart-upload.ts").includes("@/server/v3/backup-error")
+  /from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(
+    requireFile("src/app/api/v3/backup/route.ts"),
+  )
 )
+  fail("backup route must load pg_dump code only through a dynamic import");
+if (
+  /from\s+["']@\/server\/v3\/(?:backup|pg-dump)["']/.test(
+    requireFile("src/app/api/v3/backup/restore/route.ts"),
+  )
+)
+  fail("backup restore route must load pg_dump code only through a dynamic import");
+if (!requireFile("src/server/v3/multipart-upload.ts").includes("@/server/v3/backup-error"))
   fail("multipart upload must not pull the pg_dump backup module into routes");
 if (!/cloudGuard\("pg_dump_backup"\)/.test(requireFile("src/app/api/v3/backup/route.ts")))
   fail("backup route must return cloud_unsupported_pg_dump in cloud");
@@ -153,8 +156,7 @@ if (!/cloudUnsupportedResponse\("local_ai"\)/.test(requireFile("src/app/api/v3/s
   fail("AI setup route must reject local Ollama in cloud");
 if (!/PENNY_CRON_SECRET/.test(cronRoute) || !/timingSafeEqual/.test(cronRoute))
   fail("cron route must compare PENNY_CRON_SECRET with a timing-safe comparison");
-if (!/cron_not_supported/.test(cronRoute))
-  fail("cron route must refuse non-cloud profiles");
+if (!/cron_not_supported/.test(cronRoute)) fail("cron route must refuse non-cloud profiles");
 if (!/profileCapabilities|CLOUD_UNSUPPORTED/.test(capabilitiesRoute))
   fail("capabilities route must expose profile capabilities");
 
@@ -170,8 +172,7 @@ if (!/resolveProfileName\(process\.env\) === "cloud"\) return null/.test(db))
 const readiness = requireFile("src/server/v3/ops/readiness.ts");
 if (!/bundledMigrationsManifest/.test(readiness))
   fail("readiness must use the bundled migration manifest without disk coupling");
-if (!/auth_not_configured/.test(readiness))
-  fail("readiness must report missing admin in cloud");
+if (!/auth_not_configured/.test(readiness)) fail("readiness must report missing admin in cloud");
 const accessService = requireFile("src/server/v3/auth/access-service.ts");
 if (!/bootstrap_refused_in_cloud/.test(accessService) || !/cloudProfile\(\)/.test(accessService))
   fail("cloud must refuse first-admin bootstrap over HTTP");
@@ -183,8 +184,7 @@ if (!/resolveProfileName\(process\.env\) === "cloud"/.test(proxyFile))
 const cloudDoc = requireFile("docs/cloud.md");
 const cloudDocHe = requireFile("docs/he/cloud.md");
 if (!cloudDoc.includes("he/cloud.md")) fail("docs/cloud.md must link to docs/he/cloud.md");
-if (!cloudDocHe.includes("../cloud.md"))
-  fail("docs/he/cloud.md must link back to docs/cloud.md");
+if (!cloudDocHe.includes("../cloud.md")) fail("docs/he/cloud.md must link back to docs/cloud.md");
 for (const envName of [
   "PENNY_PROFILE=cloud",
   "PENNY_DATABASE_APP_URL",
@@ -199,7 +199,12 @@ for (const envName of [
 ]) {
   if (!cloudDoc.includes(envName)) fail(`docs/cloud.md is missing ${envName}`);
 }
-for (const code of ["auth_not_configured", "migrations_pending", "role_unsafe", "cloud_owner_url_present"]) {
+for (const code of [
+  "auth_not_configured",
+  "migrations_pending",
+  "role_unsafe",
+  "cloud_owner_url_present",
+]) {
   if (!cloudDoc.includes(code)) fail(`docs/cloud.md troubleshooting is missing ${code}`);
 }
 const pairs = JSON.parse(requireFile("docs/i18n/pairs.json"));

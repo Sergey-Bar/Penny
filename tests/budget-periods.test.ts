@@ -1,71 +1,66 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import os from "os";
-import path from "path";
-import fs from "fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { setWorkspaceSetting } from "@penny/db";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let ws: number;
+let pg: TestDatabase;
+const ws = 1;
 let categoryId: number;
 let otherCategoryId: number;
-let db: import("better-sqlite3").Database;
 let q: typeof import("@/server/db/queries/budget-periods");
 const startDay = 10;
 const oct = () => q.budgetMonthByKey(startDay, "2026-10");
 const nov = () => q.budgetMonthByKey(startDay, "2026-11");
+const setMoves = (moves: Record<string, unknown[]>) =>
+  setWorkspaceSetting(pg.owner, String(ws), "budget_moves", JSON.stringify(moves));
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-budget-"));
-  db = (await import("@/server/db/index")).getDb();
+  pg = await createTestDatabase("penny_budget_periods");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   q = await import("@/server/db/queries/budget-periods");
-  const { createSyncRun } = await import("@/server/db/queries/sync-runs");
-  const { insertTransactions } = await import("@/server/db/queries/transactions");
-
-  ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  const categoryIds = (
-    db
-      .prepare(
-        "SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' ORDER BY id LIMIT 2",
-      )
-      .all(ws) as {
-      id: number;
-    }[]
-  ).map((r) => r.id);
-  categoryId = categoryIds[0];
-  otherCategoryId = categoryIds[1];
-  const cred = db
-    .prepare(
-      "INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag) VALUES (?, ?, ?, x'00', x'00', x'00')",
-    )
-    .run(ws, "hapoalim", "hapoalim").lastInsertRowid as number;
-  const run = createSyncRun(ws, "hapoalim", cred, "2026-10-01");
-  // 400 spent inside the October period (starts on the 10th).
-  insertTransactions(
+  await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Budget', 'budget')", [
     ws,
-    [
-      {
-        accountNumber: "B1",
-        originalCurrency: "ILS",
-        status: "completed" as const,
-        originalAmount: -400,
-        chargedAmount: -400,
-        description: "סופרמרקט",
-        date: "2026-10-20",
-        processedDate: "2026-10-20",
-        type: "normal" as const,
-      },
-    ],
-    "hapoalim",
-    cred,
-    run,
+  ]);
+  const cats = await pg.owner.all<{ id: number }>(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES ($1, 'Food', '#fff', 'expense'), ($1, 'Transport', '#fff', 'expense')
+     RETURNING id::int AS id`,
+    [ws],
   );
-  db.prepare("UPDATE transactions SET category_id = ? WHERE workspace_id = ?").run(categoryId, ws);
+  categoryId = cats[0].id;
+  otherCategoryId = cats[1].id;
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES (1, $1, 'hapoalim', 'completed', '2026-10-01', '2026-10-01')`,
+    [ws],
+  );
+  // 400 spent inside the October period (starts on the 10th).
+  await pg.owner.query(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, category_id, flow_type)
+     VALUES ($1, 'B1', '2026-10-20', '2026-10-20', -400, 'ILS', -400, 'ILS', 'סופרמרקט',
+             'normal', 'completed', 'hapoalim', 1, 'budget-1', 'expense', $2, 'expense')`,
+    [ws, categoryId],
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("budget periods", () => {
-  it("carries the previous period's leftover into the next one", () => {
-    expect(q.setBudgetForPeriod(ws, oct(), startDay, categoryId, 1000)).toBe(true);
-    expect(q.setRolloverRule(ws, categoryId, "positive")).toBe(true);
+  it("carries the previous period's leftover into the next one", async () => {
+    expect(await q.setBudgetForPeriod(pg.owner, ws, oct(), startDay, categoryId, 1000)).toBe(true);
+    expect(await q.setRolloverRule(pg.owner, ws, categoryId, "positive")).toBe(true);
 
-    const { lines, view } = q.getPeriodBudget(ws, nov(), startDay);
+    const { lines, view } = await q.getPeriodBudget(pg.owner, ws, nov(), startDay);
     const line = lines.find((l) => l.categoryId === categoryId);
     expect(line?.base).toBe(1000);
     expect(line?.carryIn).toBe(600);
@@ -73,16 +68,16 @@ describe("budget periods", () => {
     expect(view.planned).toBe(1600);
   });
 
-  it("edits this period without rewriting history", () => {
-    q.setBudgetForPeriod(ws, nov(), startDay, categoryId, 1200);
-    const line = q
-      .getPeriodBudget(ws, nov(), startDay)
-      .lines.find((l) => l.categoryId === categoryId);
+  it("edits this period without rewriting history", async () => {
+    await q.setBudgetForPeriod(pg.owner, ws, nov(), startDay, categoryId, 1200);
+    const line = (await q.getPeriodBudget(pg.owner, ws, nov(), startDay)).lines.find(
+      (l) => l.categoryId === categoryId,
+    );
     expect(line?.base).toBe(1200);
     expect(line?.carryIn).toBe(600);
     expect(line?.budget).toBe(1800);
 
-    const history = q.budgetHistory(ws, startDay, "2026-11-15", 3);
+    const history = await q.budgetHistory(pg.owner, ws, startDay, "2026-11-15", 3);
     expect(history.map((h) => h.period.key)).toEqual(["2026-11", "2026-10", "2026-09"]);
     const previous = history[1];
     expect(previous.planned).toBe(1000);
@@ -90,34 +85,35 @@ describe("budget periods", () => {
     expect(previous.leftover).toBe(600);
   });
 
-  it("is idempotent: reading again does not carry the same money twice", () => {
-    const first = q.getPeriodBudget(ws, nov(), startDay).view;
-    const second = q.getPeriodBudget(ws, nov(), startDay).view;
+  it("is idempotent: reading again does not carry the same money twice", async () => {
+    const first = (await q.getPeriodBudget(pg.owner, ws, nov(), startDay)).view;
+    const second = (await q.getPeriodBudget(pg.owner, ws, nov(), startDay)).view;
     expect(second).toEqual(first);
     expect(second.planned).toBe(1800);
   });
 
-  it("removing a budget clears its base and its carry-in", () => {
-    expect(q.setBudgetForPeriod(ws, nov(), startDay, categoryId, 0)).toBe(true);
-    const line = q
-      .getPeriodBudget(ws, nov(), startDay)
-      .lines.find((l) => l.categoryId === categoryId);
+  it("removing a budget clears its base and its carry-in", async () => {
+    expect(await q.setBudgetForPeriod(pg.owner, ws, nov(), startDay, categoryId, 0)).toBe(true);
+    const line = (await q.getPeriodBudget(pg.owner, ws, nov(), startDay)).lines.find(
+      (l) => l.categoryId === categoryId,
+    );
     expect(line?.base).toBe(0);
     expect(line?.carryIn).toBe(0);
     expect(line?.budget).toBe(0);
   });
 
-  it("refuses a category from another workspace", () => {
-    expect(q.setBudgetForPeriod(ws, nov(), startDay, 999_999, 100)).toBe(false);
+  it("refuses a category from another workspace", async () => {
+    expect(await q.setBudgetForPeriod(pg.owner, ws, nov(), startDay, 999_999, 100)).toBe(false);
   });
 
   it("counts one-month moves in the period's lines and planned total", async () => {
-    const { setBudgetMoves } = await import("@/server/db/queries/budgets");
-    q.setBudgetForPeriod(ws, nov(), startDay, categoryId, 500);
-    q.setBudgetForPeriod(ws, nov(), startDay, otherCategoryId, 500);
-    setBudgetMoves(ws, { "2026-11": [{ from: otherCategoryId, to: categoryId, amount: 200 }] });
+    await q.setBudgetForPeriod(pg.owner, ws, nov(), startDay, categoryId, 500);
+    await q.setBudgetForPeriod(pg.owner, ws, nov(), startDay, otherCategoryId, 500);
+    await setMoves({
+      "2026-11": [{ from: otherCategoryId, to: categoryId, amount: 200 }],
+    });
 
-    const { lines, view } = q.getPeriodBudget(ws, nov(), startDay);
+    const { lines, view } = await q.getPeriodBudget(pg.owner, ws, nov(), startDay);
     expect(lines.find((l) => l.categoryId === categoryId)).toMatchObject({
       moves: 200,
       budget: 700,
@@ -128,12 +124,12 @@ describe("budget periods", () => {
     });
     expect(view.planned).toBe(1000);
     // The move is stored on the line, not added again on each read or in the history.
-    expect(q.getPeriodBudget(ws, nov(), startDay).view.planned).toBe(1000);
-    expect(q.budgetHistory(ws, startDay, "2026-11-15", 1)[0].planned).toBe(1000);
+    expect((await q.getPeriodBudget(pg.owner, ws, nov(), startDay)).view.planned).toBe(1000);
+    expect((await q.budgetHistory(pg.owner, ws, startDay, "2026-11-15", 1))[0].planned).toBe(1000);
 
     // Undoing the move takes it off the line.
-    setBudgetMoves(ws, {});
-    const after = q.getPeriodBudget(ws, nov(), startDay);
+    await setMoves({});
+    const after = await q.getPeriodBudget(pg.owner, ws, nov(), startDay);
     expect(after.lines.find((l) => l.categoryId === categoryId)?.budget).toBe(500);
     expect(after.view.planned).toBe(1000);
   });

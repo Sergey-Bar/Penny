@@ -192,7 +192,7 @@ export async function handleCommand(
       return coverageCard(digest).text;
     }
     case "/inbox": {
-      const documents = listInbox(workspaceId, { limit: 20 });
+      const documents = await listInbox(workspaceId, { limit: 20 });
       return inboxListText(workspaceId, documents);
     }
     case "/more":

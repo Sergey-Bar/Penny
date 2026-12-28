@@ -1,10 +1,21 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { getDb } from "../db/index";
-import { dataDir } from "../lib/data-dir";
+import { basename } from "node:path";
+import {
+  countPendingInbox as countPendingInboxPg,
+  deleteInboxDocument,
+  getInboxDocumentDetail,
+  inWorkspace,
+  listInbox as listInboxPg,
+  markInboxAppliedDocument,
+  rejectInboxDocument,
+  reopenInboxDocument,
+  setInboxDocumentKind,
+  type InboxDocumentRow,
+} from "@penny/db";
+import { getStoragePort, normalizeStoragePath } from "@/server/storage";
+import { requireV3Database } from "@/server/v3/db";
 import type {
   DocumentExtraction,
   DocumentKind,
@@ -16,85 +27,72 @@ import type {
 export type { DocumentKind, DocumentStatus, InboxDocument } from "@/lib/documents";
 
 interface Row {
-  id: number;
-  file_name: string;
-  original_name: string;
+  id: string;
+  fileName: string;
+  originalName: string;
   mime: string;
-  size: number;
-  kind: DocumentKind;
-  status: DocumentStatus;
-  confidence: number | null;
+  size: string;
+  kind: string;
+  status: string;
+  confidence: string | null;
   error: string | null;
-  created_at: string;
-  consent: number;
-  used_ai: number;
+  createdAt: string;
+  consent: boolean;
+  usedAi: boolean;
 }
 
-const COLUMNS = `id, file_name, original_name, mime, size, kind, status, confidence, error, created_at, consent, used_ai`;
+const COLS = `id::text AS id, file_name AS "fileName", original_name AS "originalName", mime,
+  size::text AS size, kind, status, confidence::text AS confidence, error,
+  to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "createdAt",
+  consent, used_ai AS "usedAi"`;
 
-const rowOf = (row: Row): InboxDocument => ({
-  id: row.id,
-  fileName: row.file_name,
-  originalName: row.original_name,
+const toNumber = (raw: unknown): number =>
+  typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
+
+const rowOf = (row: Row | InboxDocumentRow): InboxDocument => ({
+  id: toNumber(row.id),
+  fileName: row.fileName,
+  originalName: row.originalName,
   mime: row.mime,
-  size: row.size,
-  kind: row.kind,
-  status: row.status,
-  confidence: row.confidence,
+  size: toNumber(row.size),
+  kind: row.kind as DocumentKind,
+  status: row.status as DocumentStatus,
+  confidence: row.confidence == null ? null : toNumber(row.confidence),
   error: row.error,
-  createdAt: row.created_at,
-  consent: !!row.consent,
-  usedAi: !!row.used_ai,
+  createdAt: row.createdAt,
+  consent: row.consent,
+  usedAi: row.usedAi,
 });
 
-export function listInbox(
+export async function listInbox(
   workspaceId: number,
   options: { limit?: number; offset?: number; status?: DocumentStatus } = {},
-): InboxDocument[] {
-  const limit = Math.min(500, Math.max(1, options.limit ?? 100));
-  const offset = Math.max(0, Math.trunc(options.offset ?? 0));
-  const db = getDb();
-  if (options.status) {
-    return (
-      db
-        .prepare(
-          `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND status = ?
-           ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-        )
-        .all(workspaceId, options.status, limit, offset) as Row[]
-    ).map(rowOf);
-  }
-  return (
-    db
-      .prepare(
-        `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ?
-         ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-      )
-      .all(workspaceId, limit, offset) as Row[]
-  ).map(rowOf);
+): Promise<InboxDocument[]> {
+  const rows = await listInboxPg(requireV3Database(), String(workspaceId), options);
+  return rows.map(rowOf);
 }
 
-export function countPendingInbox(workspaceId: number): number {
-  const row = getDb()
-    .prepare(
-      `SELECT COUNT(*) AS n FROM document_inbox
-       WHERE workspace_id = ? AND status IN ('pending', 'extracting', 'needs_review')`,
-    )
-    .get(workspaceId) as { n: number };
-  return row.n;
+export async function countPendingInbox(workspaceId: number): Promise<number> {
+  return countPendingInboxPg(requireV3Database(), String(workspaceId));
 }
 
 export function inboxFilePath(workspaceId: number, fileName: string): string {
-  const dir = path.resolve(dataDir(), "inbox", String(workspaceId));
-  const file = path.resolve(dir, fileName);
-  if (!file.startsWith(dir + path.sep)) throw new Error("invalid inbox path");
-  return file;
+  const base = `inbox/${workspaceId}`;
+  const path = normalizeStoragePath(`${base}/${fileName}`);
+  if (!path.startsWith(`${base}/`)) throw new Error("invalid inbox path");
+  return path;
 }
 
-export function findInboxBySha(workspaceId: number, sha256: string): InboxDocument | null {
-  const row = getDb()
-    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND sha256 = ?`)
-    .get(workspaceId, sha256) as Row | undefined;
+export async function findInboxBySha(
+  workspaceId: number,
+  sha256: string,
+): Promise<InboxDocument | null> {
+  const row = await inWorkspace(requireV3Database(), workspaceId, (tx) =>
+    tx.get<Row>(`SELECT ${COLS} FROM document_inbox WHERE workspace_id = $1 AND sha256 = $2`, [
+      workspaceId,
+      sha256,
+    ]),
+  );
   return row ? rowOf(row) : null;
 }
 
@@ -111,76 +109,81 @@ export interface CreateInboxResult {
 }
 
 const safeName = (name: string): string => {
-  const base = path
-    .basename(name)
+  const base = basename(name)
     .replace(/[^\p{L}\p{N}._-]+/gu, "_")
     .slice(0, 120);
   return base || "document";
 };
 
-export function createInbox(workspaceId: number, input: CreateInboxInput): CreateInboxResult {
-  const db = getDb();
+export async function createInbox(
+  workspaceId: number,
+  input: CreateInboxInput,
+): Promise<CreateInboxResult> {
+  const client = requireV3Database();
   const sha256 = createHash("sha256").update(input.buffer).digest("hex");
-  const existing = db
-    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND sha256 = ?`)
-    .get(workspaceId, sha256) as Row | undefined;
-  if (existing) return { document: rowOf(existing), duplicate: true };
+  const existing = await findInboxBySha(workspaceId, sha256);
+  if (existing) return { document: existing, duplicate: true };
 
   const fileName = `${sha256.slice(0, 16)}-${safeName(input.originalName)}`;
-  const fullPath = inboxFilePath(workspaceId, fileName);
-  mkdirSync(path.dirname(fullPath), { recursive: true });
-  if (!existsSync(fullPath)) writeFileSync(fullPath, input.buffer, { flag: "wx" });
+  const storagePath = inboxFilePath(workspaceId, fileName);
+  const storage = getStoragePort();
+  await storage.put(workspaceId, storagePath, input.buffer, {
+    contentType: input.mime.slice(0, 120),
+  });
 
-  const result = db
-    .prepare(
+  const inserted = await inWorkspace(client, workspaceId, async (tx) => {
+    const id = await tx.get<{ id: string }>(
       `INSERT INTO document_inbox
          (workspace_id, file_name, original_name, mime, size, sha256, kind, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
-    )
-    .run(
-      workspaceId,
-      fileName,
-      input.originalName.slice(0, 240),
-      input.mime.slice(0, 120),
-      input.buffer.length,
-      sha256,
-      input.kind,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')
+       ON CONFLICT (workspace_id, sha256) DO NOTHING
+       RETURNING id::text AS id`,
+      [
+        workspaceId,
+        fileName,
+        input.originalName.slice(0, 240),
+        input.mime.slice(0, 120),
+        input.buffer.length,
+        sha256,
+        input.kind,
+      ],
     );
-  const doc = db
-    .prepare(`SELECT ${COLUMNS} FROM document_inbox WHERE id = ?`)
-    .get(Number(result.lastInsertRowid)) as Row;
-  return { document: rowOf(doc), duplicate: false };
+    if (!id) return null;
+    return tx.get<Row>(`SELECT ${COLS} FROM document_inbox WHERE workspace_id = $1 AND id = $2`, [
+      workspaceId,
+      id.id,
+    ]);
+  });
+
+  if (!inserted) {
+    const raced = await findInboxBySha(workspaceId, sha256);
+    if (raced) {
+      if (raced.fileName !== fileName) {
+        await storage.delete(workspaceId, storagePath).catch(() => false);
+      }
+      return { document: raced, duplicate: true };
+    }
+    throw new Error("Unable to create the inbox document");
+  }
+  return { document: rowOf(inserted), duplicate: false };
 }
 
-export function getInboxDetail(workspaceId: number, id: number): InboxDetail | null {
-  const row = getDb()
-    .prepare(
-      `SELECT ${COLUMNS}, extraction_json, result_json FROM document_inbox
-       WHERE workspace_id = ? AND id = ?`,
-    )
-    .get(workspaceId, id) as
-    (Row & { extraction_json: string | null; result_json: string | null }) | undefined;
+export async function getInboxDetail(workspaceId: number, id: number): Promise<InboxDetail | null> {
+  const row = await getInboxDocumentDetail(requireV3Database(), String(workspaceId), id);
   if (!row) return null;
   return {
     ...rowOf(row),
-    extraction: parseJson<DocumentExtraction>(row.extraction_json),
-    result: parseJson<Record<string, unknown>>(row.result_json),
+    extraction: row.extraction as DocumentExtraction | null,
+    result: row.result,
   };
 }
 
-function parseJson<T>(raw: string | null): T | null {
-  if (!raw) return null;
+export async function readInboxFile(
+  workspaceId: number,
+  doc: Pick<InboxDocument, "fileName">,
+): Promise<Buffer | null> {
   try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-}
-
-export function readInboxFile(workspaceId: number, doc: InboxDocument): Buffer | null {
-  try {
-    const file = inboxFilePath(workspaceId, doc.fileName);
-    return existsSync(file) ? readFileSync(file) : null;
+    return await getStoragePort().get(workspaceId, inboxFilePath(workspaceId, doc.fileName));
   } catch {
     return null;
   }
@@ -196,97 +199,83 @@ export interface ExtractionUpdate {
   usedAi?: boolean;
 }
 
-export function saveExtraction(workspaceId: number, id: number, update: ExtractionUpdate): boolean {
-  return (
-    getDb()
-      .prepare(
-        `UPDATE document_inbox SET status = ?, kind = COALESCE(?, kind), confidence = ?,
-           extraction_json = ?, error = ?, consent = COALESCE(?, consent),
-           used_ai = COALESCE(?, used_ai), reviewed_at = CASE WHEN ? = 'needs_review' THEN datetime('now') ELSE reviewed_at END
-         WHERE workspace_id = ? AND id = ?`,
-      )
-      .run(
+export async function saveExtraction(
+  workspaceId: number,
+  id: number,
+  update: ExtractionUpdate,
+): Promise<boolean> {
+  return inWorkspace(requireV3Database(), workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE document_inbox
+          SET status = $3, kind = COALESCE($4, kind), confidence = $5,
+              extraction_json = $6::jsonb, error = $7, consent = COALESCE($8, consent),
+              used_ai = COALESCE($9, used_ai),
+              reviewed_at = CASE WHEN $3 = 'needs_review' THEN now() ELSE reviewed_at END
+        WHERE workspace_id = $1 AND id = $2`,
+      [
+        workspaceId,
+        id,
         update.status,
         update.kind ?? null,
         update.confidence ?? null,
         update.extraction ? JSON.stringify(update.extraction) : null,
         update.error ?? null,
-        update.consent == null ? null : update.consent ? 1 : 0,
-        update.usedAi == null ? null : update.usedAi ? 1 : 0,
-        update.status,
-        workspaceId,
-        id,
-      ).changes > 0
-  );
+        update.consent == null ? null : update.consent,
+        update.usedAi == null ? null : update.usedAi,
+      ],
+    );
+    return (result.rowCount ?? 0) > 0;
+  });
 }
 
-export function setInboxKind(workspaceId: number, id: number, kind: DocumentKind): boolean {
-  return (
-    getDb()
-      .prepare("UPDATE document_inbox SET kind = ? WHERE workspace_id = ? AND id = ?")
-      .run(kind, workspaceId, id).changes > 0
-  );
+export async function setInboxKind(
+  workspaceId: number,
+  id: number,
+  kind: DocumentKind,
+): Promise<boolean> {
+  return setInboxDocumentKind(requireV3Database(), String(workspaceId), id, kind);
 }
 
-export function markInboxApplied(
+export async function markInboxApplied(
   workspaceId: number,
   id: number,
   result: Record<string, unknown>,
-): boolean {
-  return (
-    getDb()
-      .prepare(
-        `UPDATE document_inbox SET status = 'approved', result_json = ?, applied_at = datetime('now'),
-           reviewed_at = COALESCE(reviewed_at, datetime('now')), error = NULL
-         WHERE workspace_id = ? AND id = ? AND status != 'approved'`,
-      )
-      .run(JSON.stringify(result), workspaceId, id).changes > 0
-  );
+): Promise<boolean> {
+  return markInboxAppliedDocument(requireV3Database(), String(workspaceId), id, result);
 }
 
 /** Return an approved proposal to review after its records were undone. */
-export function reopenInbox(workspaceId: number, id: number): boolean {
-  return (
-    getDb()
-      .prepare(
-        `UPDATE document_inbox SET status = 'needs_review', result_json = NULL, applied_at = NULL
-         WHERE workspace_id = ? AND id = ? AND status = 'approved'`,
-      )
-      .run(workspaceId, id).changes > 0
-  );
+export async function reopenInbox(workspaceId: number, id: number): Promise<boolean> {
+  return reopenInboxDocument(requireV3Database(), String(workspaceId), id);
 }
 
-export function markInboxRejected(workspaceId: number, id: number): boolean {
-  return (
-    getDb()
-      .prepare(
-        `UPDATE document_inbox SET status = 'rejected', reviewed_at = datetime('now')
-         WHERE workspace_id = ? AND id = ? AND status IN ('pending', 'extracting', 'needs_review', 'failed')`,
-      )
-      .run(workspaceId, id).changes > 0
-  );
+export async function markInboxRejected(workspaceId: number, id: number): Promise<boolean> {
+  return rejectInboxDocument(requireV3Database(), String(workspaceId), id);
 }
 
-export function markInboxFailed(workspaceId: number, id: number, error: string): boolean {
-  return (
-    getDb()
-      .prepare(
-        `UPDATE document_inbox SET status = 'failed', error = ?, reviewed_at = datetime('now')
-         WHERE workspace_id = ? AND id = ?`,
-      )
-      .run(error.slice(0, 300), workspaceId, id).changes > 0
-  );
+export async function markInboxFailed(
+  workspaceId: number,
+  id: number,
+  error: string,
+): Promise<boolean> {
+  return inWorkspace(requireV3Database(), workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE document_inbox SET status = 'failed', error = $3, reviewed_at = now()
+        WHERE workspace_id = $1 AND id = $2`,
+      [workspaceId, id, error.slice(0, 300)],
+    );
+    return (result.rowCount ?? 0) > 0;
+  });
 }
 
-export function deleteInbox(workspaceId: number, id: number): boolean {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT file_name, status FROM document_inbox WHERE workspace_id = ? AND id = ?")
-    .get(workspaceId, id) as { file_name: string; status: DocumentStatus } | undefined;
-  if (!row || row.status === "approved") return false;
-  rmSync(inboxFilePath(workspaceId, row.file_name), { force: true });
-  return (
-    db.prepare("DELETE FROM document_inbox WHERE workspace_id = ? AND id = ?").run(workspaceId, id)
-      .changes > 0
-  );
+export async function deleteInbox(workspaceId: number, id: number): Promise<boolean> {
+  const client = requireV3Database();
+  const fileName = await deleteInboxDocument(client, String(workspaceId), id);
+  if (!fileName) return false;
+  try {
+    await getStoragePort().delete(workspaceId, inboxFilePath(workspaceId, fileName));
+  } catch {
+    // The row is gone; a leftover stored file is harmless.
+  }
+  return true;
 }

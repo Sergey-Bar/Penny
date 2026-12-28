@@ -47,6 +47,7 @@ import { ruleKindSigned } from "@/lib/import/rule-kind";
 import { isFatal, validateNormalizedRow } from "@/lib/import/validate";
 import { applyRules, type RuleResult } from "@/server/rules/engine";
 import { requireV3Database } from "@/server/v3/db";
+import { readInboxFile } from "./repository";
 import {
   reportAssetKey,
   reportAssetName,
@@ -474,22 +475,6 @@ async function applyPension(
   return { ...result };
 }
 
-function inboxFilePath(workspaceId: number, fileName: string): string {
-  const dir = path.resolve(dataDir(), "inbox", String(workspaceId));
-  const file = path.resolve(dir, fileName);
-  if (!file.startsWith(dir + path.sep)) throw new Error("invalid inbox path");
-  return file;
-}
-
-function readInboxFile(workspaceId: number, detail: InboxDetail): Buffer | null {
-  try {
-    const file = inboxFilePath(workspaceId, detail.fileName);
-    return fs.existsSync(file) ? fs.readFileSync(file) : null;
-  } catch {
-    return null;
-  }
-}
-
 function policyFolder(workspaceId: number, policyId: number): string {
   return path.join(dataDir(), "policies", String(workspaceId), String(policyId));
 }
@@ -515,7 +500,7 @@ async function applyInsurance(
   const policyId = await upsertInsurancePolicy(client, String(workspaceId), clean);
   if (policyId == null) throw new ApiError("could not save the policy", 500, "policyFailed");
   let documentId: number | null = null;
-  const file = readInboxFile(workspaceId, detail);
+  const file = await readInboxFile(workspaceId, detail);
   if (file && /^(application\/pdf|image\/)/.test(detail.mime)) {
     const document = await createInsuranceDocument(client, String(workspaceId), policyId, {
       name: detail.originalName,
@@ -569,7 +554,7 @@ async function applyReceipt(
     created = true;
   }
   let receiptId: number | null = null;
-  const file = readInboxFile(workspaceId, detail);
+  const file = await readInboxFile(workspaceId, detail);
   if (file && /^(application\/pdf|image\/)/.test(detail.mime)) {
     const attached = await createReceipt(client, String(workspaceId), transactionId, {
       name: detail.originalName,

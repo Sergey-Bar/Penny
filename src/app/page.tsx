@@ -36,7 +36,7 @@ export default async function Home({
     progress: await getOnboardingProgress(workspaceId),
     checklist: await onboardingChecklist(workspaceId),
   };
-  const initialFresh = !hasFinancialData(workspaceId);
+  const initialFresh = !(await hasFinancialData(workspaceId));
   const params = await searchParams;
   const view = homeViewFrom(params.view);
   if (view === "today" && params.tab === "control") {

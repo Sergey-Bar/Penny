@@ -21,14 +21,14 @@ export const POST = handle("insights/recurring/review", async (request: Request)
     return NextResponse.json({ error: "merchant and action are required" }, { status: 400 });
   }
   if (action === "keep") {
-    setInsightState(
+    await setInsightState(
       workspaceId,
       recurringReviewKey(merchant),
       "snoozed",
       addDaysISO(israelToday(), RECURRING_REVIEW_DAYS),
     );
   } else {
-    setInsightState(workspaceId, recurringReviewKey(merchant), "dismissed");
+    await setInsightState(workspaceId, recurringReviewKey(merchant), "dismissed");
   }
   return NextResponse.json({ ok: true });
 });

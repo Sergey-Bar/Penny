@@ -17,7 +17,10 @@ export async function GET() {
     return NextResponse.json(
       {
         error: "Invalid runtime profile configuration",
-        code: error instanceof Error ? (error as { code?: string }).code ?? "invalid_profile" : "invalid_profile",
+        code:
+          error instanceof Error
+            ? ((error as { code?: string }).code ?? "invalid_profile")
+            : "invalid_profile",
       },
       { status: 503 },
     );

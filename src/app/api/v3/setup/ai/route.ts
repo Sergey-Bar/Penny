@@ -118,8 +118,7 @@ export const POST = defineRoute({
     )
       throw new ApiError("invalid provider", 400, "bad_request");
     const provider = raw.provider as Provider;
-    if (provider === "ollama" && inCloudProfile())
-      return cloudUnsupportedResponse("local_ai");
+    if (provider === "ollama" && inCloudProfile()) return cloudUnsupportedResponse("local_ai");
     if (raw.apiKey !== undefined && (typeof raw.apiKey !== "string" || raw.apiKey.length === 0))
       throw new ApiError("apiKey must not be empty", 400, "bad_request");
     if (

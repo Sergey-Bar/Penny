@@ -1,73 +1,70 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let db: ReturnType<typeof import("@/server/db/index").getDb>;
+let pg: TestDatabase;
 let home: typeof import("@/server/db/queries/home");
 let runWithOwner: typeof import("@/server/lib/owner-scope").runWithOwner;
-let workspaceId: number;
-let syncRunId: number;
+const workspaceId = 1;
+const syncRunId = 1;
 
-function addTransaction(opts: {
+async function addTransaction(opts: {
   owner: string | null;
   account: string;
   description: string;
-  needsReview?: number;
+  needsReview?: boolean;
   aiConfidence?: number | null;
   categorySource?: string | null;
   sequence: number;
 }) {
-  db.prepare(
+  await pg.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-        dedup_hash, dedup_sequence, kind, owner, needs_review, ai_confidence, category_source)
-     VALUES (?, ?, '2026-05-10', '2026-05-10', -100, 'ILS', -100, 'ILS', ?, 'normal', 'completed',
-       'manual', ?, ?, ?, 'expense', ?, ?, ?, ?)`,
-  ).run(
-    workspaceId,
-    opts.account,
-    opts.description,
-    syncRunId,
-    `owner-test-${opts.sequence}`,
-    opts.sequence,
-    opts.owner,
-    opts.needsReview ?? 0,
-    opts.aiConfidence ?? null,
-    opts.categorySource ?? null,
+        dedup_hash, kind, owner, needs_review, ai_confidence, category_source)
+     VALUES ($1, $2, '2026-05-10', '2026-05-10', -100, 'ILS', -100, 'ILS', $3, 'normal', 'completed',
+       'manual', $4, $5, 'expense', $6, $7, $8, $9)`,
+    [
+      workspaceId,
+      opts.account,
+      opts.description,
+      syncRunId,
+      `owner-test-${opts.sequence}`,
+      opts.owner,
+      opts.needsReview === true,
+      opts.aiConfidence ?? null,
+      opts.categorySource ?? null,
+    ],
   );
 }
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-home-owner-"));
-  db = (await import("@/server/db/index")).getDb();
+  pg = await createTestDatabase("penny_home_owner");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   home = await import("@/server/db/queries/home");
   ({ runWithOwner } = await import("@/server/lib/owner-scope"));
-
-  db.prepare("DELETE FROM transaction_allocations").run();
-  db.prepare("DELETE FROM transactions").run();
-  workspaceId = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  syncRunId = Number(
-    db
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (?, 'manual', datetime('now'), 'completed', '2026-05-01')",
-      )
-      .run(workspaceId).lastInsertRowid,
+  await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Owner', 'owner')", [
+    workspaceId,
+  ]);
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES ($1, $2, 'manual', now(), 'completed', '2026-05-01')`,
+    [syncRunId, workspaceId],
   );
 
-  addTransaction({ owner: "alice", account: "A1", description: "Alice food", sequence: 1 });
-  addTransaction({ owner: "bob", account: "B1", description: "Bob food", sequence: 2 });
-  addTransaction({ owner: null, account: "A1", description: "Shared fallback", sequence: 3 });
-  addTransaction({ owner: "bob", account: "B1", description: "Bob food 2", sequence: 4 });
-  addTransaction({
+  await addTransaction({ owner: "alice", account: "A1", description: "Alice food", sequence: 1 });
+  await addTransaction({ owner: "bob", account: "B1", description: "Bob food", sequence: 2 });
+  await addTransaction({ owner: null, account: "A1", description: "Shared fallback", sequence: 3 });
+  await addTransaction({ owner: "bob", account: "B1", description: "Bob food 2", sequence: 4 });
+  await addTransaction({
     owner: "alice",
     account: "A1",
     description: "Alice flagged",
-    needsReview: 1,
+    needsReview: true,
     sequence: 5,
   });
-  addTransaction({
+  await addTransaction({
     owner: "bob",
     account: "B1",
     description: "Bob AI",
@@ -77,31 +74,39 @@ beforeAll(async () => {
   });
 });
 
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
 describe("home needs-attention counts honour the owner scope", () => {
-  it("counts the whole workspace without a scope", () => {
-    expect(home.getNeedsAttentionCounts(workspaceId)).toEqual({
+  it("counts the whole workspace without a scope", async () => {
+    expect(await home.getNeedsAttentionCounts(workspaceId)).toEqual({
       uncategorized: 6,
       lowConfidence: 1,
       flagged: 1,
     });
   });
 
-  it("counts only the selected member when scoped", () => {
-    const counts = runWithOwner({ id: "alice", accounts: [] }, () =>
+  it("counts only the selected member when scoped", async () => {
+    const counts = await runWithOwner({ id: "alice", accounts: [] }, () =>
       home.getNeedsAttentionCounts(workspaceId),
     );
     expect(counts).toEqual({ uncategorized: 2, lowConfidence: 0, flagged: 1 });
   });
 
-  it("includes shared rows that fall back to one of the member's accounts", () => {
-    const counts = runWithOwner({ id: "carol", accounts: ["A1"] }, () =>
+  it("includes shared rows that fall back to one of the member's accounts", async () => {
+    const counts = await runWithOwner({ id: "carol", accounts: ["A1"] }, () =>
       home.getNeedsAttentionCounts(workspaceId),
     );
     expect(counts.uncategorized).toBe(1);
   });
 
-  it("does not leak another member's rows", () => {
-    const counts = runWithOwner({ id: "alice", accounts: [] }, () =>
+  it("does not leak another member's rows", async () => {
+    const counts = await runWithOwner({ id: "alice", accounts: [] }, () =>
       home.getNeedsAttentionCounts(workspaceId),
     );
     expect(counts.uncategorized).toBe(2);

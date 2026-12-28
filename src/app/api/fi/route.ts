@@ -15,8 +15,12 @@ export const GET = handle("fi", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const hidden = (await viewerExcludedAccounts(request, workspaceId)).hidden;
   const assets = await getAssetsPayload(workspaceId);
+  const [averages, inflation] = await Promise.all([
+    getMonthlyAverages(workspaceId, undefined, hidden),
+    getPersonalInflation(workspaceId, undefined, hidden),
+  ]);
   const payload: FiPayload = {
-    ...getMonthlyAverages(workspaceId, undefined, hidden),
+    ...averages,
     netWorth: assets.totals.netWorth,
     liquidNetWorth: assets.totals.liquidNetWorth,
     hasAssets: assets.assets.length > 0,
@@ -27,7 +31,7 @@ export const GET = handle("fi", async (request: Request) => {
       .filter((a) => !a.isLiability && TAXABLE.includes(a.type) && (a.gainIls ?? 0) < 0)
       .reduce((s, a) => s - a.gainIls!, 0),
     deferredTax: assets.totals.deferredTax,
-    inflation: getPersonalInflation(workspaceId, undefined, hidden),
+    inflation,
   };
   return NextResponse.json(payload);
 });

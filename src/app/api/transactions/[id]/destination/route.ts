@@ -50,7 +50,12 @@ export const POST = handle(
     const client = requireV3Database();
     try {
       return NextResponse.json(
-        await markTransactionDestination(client, getWorkspaceIdFromRequest(request), id, destinationId),
+        await markTransactionDestination(
+          client,
+          getWorkspaceIdFromRequest(request),
+          id,
+          destinationId,
+        ),
       );
     } catch (error) {
       return NextResponse.json(

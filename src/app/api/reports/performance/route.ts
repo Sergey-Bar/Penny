@@ -9,7 +9,7 @@ export const GET = handle("reports-performance", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const url = new URL(request.url);
   return NextResponse.json(
-    getPerformancePayload(workspaceId, {
+    await getPerformancePayload(workspaceId, {
       from: url.searchParams.get("from") ?? undefined,
       to: url.searchParams.get("to") ?? undefined,
       benchmarkSymbol: url.searchParams.get("benchmark") ?? undefined,

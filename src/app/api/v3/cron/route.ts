@@ -25,19 +25,28 @@ export async function GET(request: Request) {
     profile = resolveProfileName(process.env);
   } catch (error) {
     return NextResponse.json(
-      { error: "invalid_profile", code: error instanceof ProfileConfigError ? error.code : "invalid_profile" },
+      {
+        error: "invalid_profile",
+        code: error instanceof ProfileConfigError ? error.code : "invalid_profile",
+      },
       { status: 503 },
     );
   }
   if (profile !== "cloud") {
     return NextResponse.json(
-      { error: "cron is only used by the cloud profile; desktop/server run the worker", code: "cron_not_supported" },
+      {
+        error: "cron is only used by the cloud profile; desktop/server run the worker",
+        code: "cron_not_supported",
+      },
       { status: 409 },
     );
   }
   const issues = cloudConfigIssues(process.env);
   if (issues.length) {
-    return NextResponse.json({ error: "cloud_not_configured", code: issues[0].code }, { status: 503 });
+    return NextResponse.json(
+      { error: "cloud_not_configured", code: issues[0].code },
+      { status: 503 },
+    );
   }
   const secret = process.env.PENNY_CRON_SECRET ?? "";
   const auth = request.headers.get("authorization") ?? "";
@@ -48,6 +57,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unauthorized", code: "cron_unauthorized" }, { status: 401 });
   }
   const db = requireV3Database();
-  const outbox = await dispatchOutbox(db, async () => undefined, { limit: 25, owner: "cloud-cron" });
+  const outbox = await dispatchOutbox(db, async () => undefined, {
+    limit: 25,
+    owner: "cloud-cron",
+  });
   return NextResponse.json({ ok: true, outbox });
 }

@@ -3,7 +3,12 @@ import "server-only";
 import { getJobHandler } from "./registry";
 import type { JobLane, JobRow, JobStatus, EnqueueJobInput } from "./types";
 import type { SqlClient } from "@penny/db";
-import { sqlTime, sqlTimeAfter } from "./locks";
+import { sqlTime } from "./locks";
+
+// PostgreSQL timestamptz parameters must carry an explicit UTC offset; sqlTime() stays naive
+// UTC for the formatted strings returned by getJob and JS comparisons.
+const dbTime = (ms = Date.now()): string => new Date(ms).toISOString();
+const dbTimeAfter = (seconds: number, from = Date.now()): string => dbTime(from + seconds * 1000);
 
 /** Default lane and priority per plan: a post-process runs before the next credential's sync. */
 const DEFAULT_LANE: Record<string, JobLane> = {
@@ -86,12 +91,12 @@ export async function enqueueJob(
   const payloadJson = JSON.stringify(input.payload ?? {});
   const shadow = input.shadow ? 1 : 0;
   const now = Date.now();
-  const runAfter = sqlTime(now + Math.max(0, input.delayMs ?? 0));
+  const runAfter = dbTime(now + Math.max(0, input.delayMs ?? 0));
   const key = input.idempotencyKey ?? null;
   const leaseOwner = input.leaseOwner ?? null;
   const status: JobStatus = leaseOwner ? "leased" : "queued";
-  const leaseExpires = leaseOwner ? sqlTimeAfter(input.leaseSeconds ?? 150, now) : null;
-  const heartbeatAt = leaseOwner ? sqlTime(now) : null;
+  const leaseExpires = leaseOwner ? dbTimeAfter(input.leaseSeconds ?? 150, now) : null;
+  const heartbeatAt = leaseOwner ? dbTime(now) : null;
 
   return client.transaction(async (tx) => {
     if (key) {
@@ -156,7 +161,7 @@ export async function getJob(client: SqlClient, id: number): Promise<JobRow | nu
 
 /** Makes an expired lease claimable again without counting a new attempt; an exhausted job dies. */
 export async function requeueExpiredLeases(client: SqlClient): Promise<number> {
-  const now = sqlTime();
+  const now = dbTime();
   const result = await client.query(
     `UPDATE jobs
      SET status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
@@ -178,7 +183,7 @@ export async function claimNextJob(
 ): Promise<JobRow | null> {
   return client.transaction(async (tx) => {
     await requeueExpiredLeases(tx);
-    const now = sqlTime();
+    const now = dbTime();
     const candidate = await tx.get<JobRow>(
       `SELECT id,
              workspace_id,
@@ -218,7 +223,7 @@ export async function claimNextJob(
              attempts = attempts + 1,
              updated_at = NOW()
        WHERE id = $4 AND status = 'queued'`,
-      [owner, sqlTimeAfter(leaseSeconds), now, candidate.id],
+      [owner, dbTimeAfter(leaseSeconds), now, candidate.id],
     );
     if ((claimed.rowCount ?? 0) === 0) return null;
     const job = await getJob(tx, candidate.id);
@@ -243,6 +248,7 @@ export async function claimSpecificJob(
     const job = await getJob(tx, id);
     if (!job) return null;
     const now = sqlTime();
+    const dbNow = dbTime();
     if (job.status === "leased" && job.lease_owner === owner) {
       await tx.query(
         `UPDATE jobs
@@ -250,16 +256,12 @@ export async function claimSpecificJob(
                heartbeat_at = $2,
                updated_at = NOW()
          WHERE id = $3`,
-        [sqlTimeAfter(leaseSeconds), now, id],
+        [dbTimeAfter(leaseSeconds), dbNow, id],
       );
       return await getJob(tx, id);
     }
     const expired = job.lease_expires_at != null && job.lease_expires_at < now;
-    if (
-      job.status !== "queued" &&
-      !(job.status === "leased" && expired)
-    )
-      return null;
+    if (job.status !== "queued" && !(job.status === "leased" && expired)) return null;
     const result = await tx.query(
       `UPDATE jobs
          SET status = 'leased',
@@ -269,7 +271,7 @@ export async function claimSpecificJob(
              attempts = attempts + 1,
              updated_at = NOW()
        WHERE id = $4 AND (status = 'queued' OR (status = 'leased' AND lease_expires_at < $5))`,
-      [owner, sqlTimeAfter(leaseSeconds), now, id, now],
+      [owner, dbTimeAfter(leaseSeconds), dbNow, id, dbNow],
     );
     if ((result.rowCount ?? 0) === 0) return null;
     const claimed = await getJob(tx, id);
@@ -277,7 +279,7 @@ export async function claimSpecificJob(
       await tx.query(
         `INSERT INTO job_attempts (job_id, attempt, started_at, status)
          VALUES ($1, $2, $3, 'running')`,
-        [claimed.id, claimed.attempts, now],
+        [claimed.id, claimed.attempts, dbNow],
       );
     return claimed;
   });
@@ -295,7 +297,7 @@ export async function heartbeatJob(
            heartbeat_at = $2,
            updated_at = NOW()
      WHERE id = $3 AND status = 'leased' AND lease_owner = $4`,
-    [sqlTimeAfter(leaseSeconds), sqlTime(), id, owner],
+    [dbTimeAfter(leaseSeconds), dbTime(), id, owner],
   );
   return (result.rowCount ?? 0) > 0;
 }
@@ -305,17 +307,13 @@ export async function saveJobState(
   id: number,
   state: Record<string, unknown>,
 ): Promise<void> {
-  await client.query(
-    `UPDATE jobs SET state_json = $1, updated_at = NOW() WHERE id = $2`,
-    [JSON.stringify(state), id],
-  );
+  await client.query(`UPDATE jobs SET state_json = $1, updated_at = NOW() WHERE id = $2`, [
+    JSON.stringify(state),
+    id,
+  ]);
 }
 
-export async function completeJob(
-  client: SqlClient,
-  id: number,
-  owner: string,
-): Promise<void> {
+export async function completeJob(client: SqlClient, id: number, owner: string): Promise<void> {
   await client.transaction(async (tx) => {
     const job = await getJob(tx, id);
     if (!job) return;
@@ -350,17 +348,14 @@ export interface FailJobInput {
 }
 
 /** Returns the resulting state: `queued` with a backoff, or `dead` at the attempt cap. */
-export async function failJob(
-  client: SqlClient,
-  input: FailJobInput,
-): Promise<JobStatus> {
+export async function failJob(client: SqlClient, input: FailJobInput): Promise<JobStatus> {
   return client.transaction(async (tx) => {
     const job = await getJob(tx, input.id);
     if (!job) return "dead" as JobStatus;
     const dead = job.attempts >= input.maxAttempts;
     const delay = dead
       ? 0
-      : input.retryDelaysMs[job.attempts - 1] ?? input.retryDelaysMs.at(-1) ?? 60_000;
+      : (input.retryDelaysMs[job.attempts - 1] ?? input.retryDelaysMs.at(-1) ?? 60_000);
     await tx.query(
       `UPDATE jobs
          SET status = $1,
@@ -374,7 +369,7 @@ export async function failJob(
        WHERE id = $5 AND status = 'leased' AND lease_owner = $7`,
       [
         dead ? "dead" : "queued",
-        sqlTime(Date.now() + delay),
+        dbTime(Date.now() + delay),
         input.errorCode,
         input.error.slice(0, 2000),
         input.id,
@@ -395,11 +390,7 @@ export async function failJob(
 }
 
 /** Graceful shutdown: a held lease returns to the queue immediately for the next process. */
-export async function releaseJobLease(
-  client: SqlClient,
-  id: number,
-  owner: string,
-): Promise<void> {
+export async function releaseJobLease(client: SqlClient, id: number, owner: string): Promise<void> {
   await client.transaction(async (tx) => {
     const job = await getJob(tx, id);
     if (!job) return;
@@ -474,7 +465,7 @@ export interface QueueStats {
 
 export async function queueStats(client: SqlClient): Promise<QueueStats> {
   const rows = await client.all<{ status: string; lane: string; n: number }>(
-    `SELECT status, lane, COUNT(*) AS n FROM jobs GROUP BY status, lane`,
+    `SELECT status, lane, COUNT(*)::int AS n FROM jobs GROUP BY status, lane`,
   );
   const byStatus: Record<string, number> = {};
   const byLane: Record<string, number> = {};
@@ -483,15 +474,12 @@ export async function queueStats(client: SqlClient): Promise<QueueStats> {
     byLane[row.lane] = (byLane[row.lane] ?? 0) + row.n;
   }
   const deadRow = await client.get<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM jobs WHERE status = 'dead'`,
+    `SELECT COUNT(*)::int AS n FROM jobs WHERE status = 'dead'`,
   );
   return { byStatus, byLane, deadLetters: deadRow?.n ?? 0 };
 }
 
-export async function listDeadLetters(
-  client: SqlClient,
-  limit = 20,
-): Promise<JobRow[]> {
+export async function listDeadLetters(client: SqlClient, limit = 20): Promise<JobRow[]> {
   const rows = await client.all<JobRow>(
     `SELECT id,
            workspace_id,

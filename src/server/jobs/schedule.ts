@@ -49,42 +49,37 @@ export async function enqueueScheduledJobs(now = Date.now()): Promise<number> {
     "SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id",
   )) as { id: number }[];
   let enqueued = 0;
-  enqueued +=
-    (await enqueueOne(client, {
-      type: "backup.check",
-      idempotencyKey: `backup.check:${hourBucket}`,
-      payload: {},
-    }));
-  enqueued +=
-    (await enqueueOne(client, {
-      type: "maintenance.cleanup",
-      idempotencyKey: `maintenance.cleanup:${day}`,
-      payload: {},
-    }));
+  enqueued += await enqueueOne(client, {
+    type: "backup.check",
+    idempotencyKey: `backup.check:${hourBucket}`,
+    payload: {},
+  });
+  enqueued += await enqueueOne(client, {
+    type: "maintenance.cleanup",
+    idempotencyKey: `maintenance.cleanup:${day}`,
+    payload: {},
+  });
   for (const workspace of workspaces) {
     if (getBackendMode(workspace.id) === "off") continue;
-    enqueued +=
-      (await enqueueOne(client, {
-        workspaceId: workspace.id,
-        type: "integrity.check",
-        idempotencyKey: `integrity.check:${workspace.id}:${day}`,
-        payload: { workspaceId: workspace.id },
-      }));
-    enqueued +=
-      (await enqueueOne(client, {
-        workspaceId: workspace.id,
-        type: "intelligence.refresh",
-        idempotencyKey: `intelligence.refresh:${workspace.id}:${day}`,
-        payload: { workspaceId: workspace.id, asOf: day },
-      }));
+    enqueued += await enqueueOne(client, {
+      workspaceId: workspace.id,
+      type: "integrity.check",
+      idempotencyKey: `integrity.check:${workspace.id}:${day}`,
+      payload: { workspaceId: workspace.id },
+    });
+    enqueued += await enqueueOne(client, {
+      workspaceId: workspace.id,
+      type: "intelligence.refresh",
+      idempotencyKey: `intelligence.refresh:${workspace.id}:${day}`,
+      payload: { workspaceId: workspace.id, asOf: day },
+    });
     if (isPipEnabled(workspace.id) && israelHour(now) >= BRIEFING_HOUR) {
-      enqueued +=
-        (await enqueueOne(client, {
-          workspaceId: workspace.id,
-          type: "pip.briefing",
-          idempotencyKey: `pip.briefing:${workspace.id}:${day}`,
-          payload: { workspaceId: workspace.id, asOf: day },
-        }));
+      enqueued += await enqueueOne(client, {
+        workspaceId: workspace.id,
+        type: "pip.briefing",
+        idempotencyKey: `pip.briefing:${workspace.id}:${day}`,
+        payload: { workspaceId: workspace.id, asOf: day },
+      });
     }
   }
   return enqueued;

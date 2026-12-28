@@ -5,6 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import type { DocumentExtraction } from "@/lib/documents";
 import { closeV3Databases } from "@/server/v3/db";
+import { inboxFilePath } from "@/server/documents/repository";
+import { getStoragePort } from "@/server/storage";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-apply-branches-"));
@@ -35,9 +37,9 @@ const inbox = async (
 ) => {
   const fileName = `${kind}-${randomUUID()}.pdf`;
   const buffer = options.buffer ?? Buffer.from(`body-${kind}-${randomUUID()}`);
-  const dir = path.join(process.env.PENNY_DATA_DIR!, "inbox", String(workspaceId));
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, fileName), buffer);
+  await getStoragePort().put(workspaceId, inboxFilePath(workspaceId, fileName), buffer, {
+    contentType: options.mime ?? "text/csv",
+  });
   const row = await testDb.owner.get<{ id: string }>(
     `INSERT INTO document_inbox
        (workspace_id, file_name, original_name, mime, size, sha256, kind, status, confidence, extraction_json)

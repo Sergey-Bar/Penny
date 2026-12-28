@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-27",
-  "baselineFiles": 154,
+  "updated": "2026-12-28",
+  "baselineFiles": 151,
   "domains": {
     "recap": {
       "order": 1,
@@ -35,9 +35,7 @@
         "src/app/api/plan/route.ts",
         "src/app/api/planned/[id]/route.ts",
         "src/app/api/planned/act/route.ts",
-        "src/app/api/planned/route.ts",
-        "src/app/api/recurring/manual/[id]/route.ts",
-        "src/app/api/recurring/manual/route.ts"
+        "src/app/api/planned/route.ts"
       ]
     },
     "rules": {
@@ -184,7 +182,6 @@
         "src/app/api/transactions/kids/route.ts",
         "src/app/api/transactions/manual/route.ts",
         "src/app/api/transactions/owners/route.ts",
-        "src/app/api/transactions/reconcile/route.ts",
         "src/app/api/transactions/route.ts",
         "src/app/api/transactions/settle/route.ts",
         "src/app/api/transactions/tags/route.ts",

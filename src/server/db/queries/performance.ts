@@ -33,10 +33,10 @@ export interface PerformancePayload {
  * Portfolio performance from the stored daily net-worth series. The benchmark comes only from
  * stored quote history (quotes_cache); without it the series is empty and a reason is reported.
  */
-export function getPerformancePayload(
+export async function getPerformancePayload(
   workspaceId: number,
   options: { from?: string; to?: string; benchmarkSymbol?: string } = {},
-): PerformancePayload {
+): Promise<PerformancePayload> {
   const symbol = (options.benchmarkSymbol || "^GSPC").trim().toUpperCase().slice(0, 20);
   const allPoints = netWorthHistory(workspaceId)
     .filter((row) => Number.isFinite(row.netWorth))
@@ -105,7 +105,7 @@ export function getPerformancePayload(
     )
     .get(workspaceId) as { weighted: number; total: number };
   const feePct = feeRow.total > 0 ? feeRow.weighted / feeRow.total : 0;
-  const inflation = getPersonalInflation(workspaceId);
+  const inflation = await getPersonalInflation(workspaceId);
   const cost = costAttribution({
     grossReturn: 0.05,
     feePct,

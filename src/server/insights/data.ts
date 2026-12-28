@@ -8,10 +8,11 @@ import {
   listPendingInsightRows,
 } from "@penny/db";
 import { isCardProvider } from "../lib/card-providers";
-import { v3Database } from "@/server/v3/db";
+import { requireV3Database } from "@/server/v3/db";
 import type { InsightState } from "@/lib/insight-lifecycle";
 import { buildInsightsFromData, type InsightRow, type Insights } from "./data-build";
-import { loadInsightsLegacy, manualSeriesFromRows } from "./data-legacy";
+import { buildManualSeries, type AttachedTxn, type ManualItem } from "./manual-recurring";
+import type { Cadence } from "./recurring";
 
 export type { Insights } from "./data-build";
 
@@ -21,10 +22,7 @@ export async function loadInsights(
   fallbackBillingDay = 10,
   excludeAccounts: string[] = [],
 ): Promise<Insights> {
-  const db = v3Database();
-  if (!db) {
-    return loadInsightsLegacy(workspaceId, today, fallbackBillingDay, excludeAccounts);
-  }
+  const db = requireV3Database();
   const ws = String(workspaceId);
   const [rawRows, pendingRows, manualRows, stateRows] = await Promise.all([
     listInsightRows(db, ws, excludeAccounts),
@@ -66,4 +64,31 @@ export async function loadInsights(
     ownedTransactions,
     insightState,
   });
+}
+
+export function manualSeriesFromRows(
+  rows: Awaited<ReturnType<typeof import("@penny/db").listManualRecurringForInsights>>,
+): { manualSeries: ReturnType<typeof buildManualSeries>[]; ownedTransactions: Set<number> } {
+  const owned = new Set<number>();
+  const manualSeries = rows.map((row) => {
+    const item: ManualItem = {
+      id: row.id,
+      name: row.name,
+      account: row.account,
+      currency: row.currency,
+      cadence: row.cadence as Cadence,
+      amount: row.amount,
+      dayOfMonth: row.dayOfMonth,
+      startDate: row.startDate,
+    };
+    const attached: AttachedTxn[] = row.transactions.map((txn) => ({
+      id: txn.id,
+      date: txn.date,
+      amount: txn.amount,
+      description: txn.description,
+    }));
+    attached.forEach((txn) => owned.add(txn.id));
+    return buildManualSeries(item, attached);
+  });
+  return { manualSeries, ownedTransactions: owned };
 }

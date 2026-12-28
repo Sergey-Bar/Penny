@@ -31,13 +31,9 @@ const problems = [];
 
 // Legacy SQLite migrations (temporary debt until Phase 2 deletes the runtime).
 const dir = path.join(root, "src", "server", "db", "migrations");
-const files = fs.existsSync(dir)
-  ? fs.readdirSync(dir).filter((file) => file.endsWith(".sql"))
-  : [];
+const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => file.endsWith(".sql")) : [];
 for (const duplicate of duplicatePrefixes(files)) {
-  problems.push(
-    `SQLite duplicate prefix ${duplicate.prefix} (${duplicate.files.join(", ")})`,
-  );
+  problems.push(`SQLite duplicate prefix ${duplicate.prefix} (${duplicate.files.join(", ")})`);
 }
 
 // PostgreSQL migrations: unique 4-digit prefixes, no BOM, and bundled manifest checksums.
@@ -47,20 +43,28 @@ const pgFiles = fs
   .filter((file) => file.endsWith(".sql"))
   .sort((a, b) => a.localeCompare(b));
 for (const duplicate of duplicatePrefixes(pgFiles, new Set())) {
-  problems.push(
-    `PostgreSQL duplicate prefix ${duplicate.prefix} (${duplicate.files.join(", ")})`,
-  );
+  problems.push(`PostgreSQL duplicate prefix ${duplicate.prefix} (${duplicate.files.join(", ")})`);
 }
 for (const file of pgFiles) {
-  if (!/^\d{4}_.*\.sql$/.test(file)) problems.push(`PostgreSQL migration name is not 4-digit: ${file}`);
+  if (!/^\d{4}_.*\.sql$/.test(file))
+    problems.push(`PostgreSQL migration name is not 4-digit: ${file}`);
   const bytes = fs.readFileSync(path.join(pgDir, file));
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
     problems.push(`PostgreSQL migration has a UTF-8 BOM: ${file}`);
   }
 }
-const manifestPath = path.join(root, "packages", "db", "src", "generated", "migrations-manifest.ts");
+const manifestPath = path.join(
+  root,
+  "packages",
+  "db",
+  "src",
+  "generated",
+  "migrations-manifest.ts",
+);
 if (!fs.existsSync(manifestPath)) {
-  problems.push("bundled PostgreSQL migration manifest is missing; run npm run v3:migrations:manifest");
+  problems.push(
+    "bundled PostgreSQL migration manifest is missing; run npm run v3:migrations:manifest",
+  );
 } else {
   const manifest = new Map();
   for (const match of fs
@@ -79,7 +83,9 @@ if (!fs.existsSync(manifestPath)) {
       .update(fs.readFileSync(path.join(pgDir, file)))
       .digest("hex");
     if (manifest.get(file) !== checksum) {
-      problems.push(`bundled manifest checksum mismatch for ${file}; run npm run v3:migrations:manifest`);
+      problems.push(
+        `bundled manifest checksum mismatch for ${file}; run npm run v3:migrations:manifest`,
+      );
     }
   }
 }

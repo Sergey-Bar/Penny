@@ -8,6 +8,8 @@ import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { parsePensionReport } from "@/lib/pension-report";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import { closeV3Databases } from "@/server/v3/db";
+import { inboxFilePath } from "@/server/documents/repository";
+import { getStoragePort } from "@/server/storage";
 
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-documents-cov-"));
 
@@ -41,9 +43,9 @@ const inbox = async (
   const fileName = options.fileName ?? `${kind}-${randomUUID()}.pdf`;
   const buffer = options.buffer ?? Buffer.from(`body-${kind}-${randomUUID()}`);
   if (options.writeFile !== false && !options.fileName) {
-    const dir = path.join(process.env.PENNY_DATA_DIR!, "inbox", String(workspaceId));
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, fileName), buffer);
+    await getStoragePort().put(workspaceId, inboxFilePath(workspaceId, fileName), buffer, {
+      contentType: options.mime ?? "text/csv",
+    });
   }
   const row = await testDb.owner.get<{ id: string }>(
     `INSERT INTO document_inbox

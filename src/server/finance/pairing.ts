@@ -1,12 +1,11 @@
 import "server-only";
 
-import type { SqlClient } from "@penny/db";
+import { inWorkspace, type SqlClient } from "@penny/db";
 import { addDays, daysBetween } from "../lib/date-utils";
 import { isBankProvider } from "../lib/transfers";
 import { normalizeMerchant } from "../rules/normalize";
 import type { FlowSnapshot } from "@/lib/flow-matches";
 import type { FlowType } from "@/lib/flows";
-import { reconcileFlowsSqlite } from "./pairing-sqlite";
 
 /**
  * Finds the rows that only make sense together: the two halves of a transfer between our own
@@ -80,34 +79,16 @@ function snapshot(row: Row): FlowSnapshot {
 /**
  * Runs the three passes in one transaction. Safe to call after every sync: only unlinked,
  * unlocked rows are considered, so it pairs what is new and leaves earlier decisions alone.
- * The numeric signature remains the legacy SQLite path until the sync pipeline is ported.
  */
-export function reconcileFlows(workspaceId: number): FlowReconcileResult;
-export function reconcileFlows(
-  client: SqlClient,
-  workspaceId: number,
-): Promise<FlowReconcileResult>;
-export function reconcileFlows(
-  first: SqlClient | number,
-  maybeWorkspaceId?: number,
-): FlowReconcileResult | Promise<FlowReconcileResult> {
-  if (typeof first === "number") return reconcileFlowsSqlite(first);
-  return reconcileFlowsPg(first, maybeWorkspaceId ?? 1);
-}
-
-async function reconcileFlowsPg(
+export async function reconcileFlows(
   client: SqlClient,
   workspaceId: number,
 ): Promise<FlowReconcileResult> {
-  return client.transaction(async (tx): Promise<FlowReconcileResult> => {
+  return inWorkspace(client, workspaceId, async (tx): Promise<FlowReconcileResult> => {
     const rows = await tx.all<Row>(SELECT_ROWS, [workspaceId]);
     const result: FlowReconcileResult = { transfersPaired: 0, refundsLinked: 0, loansLinked: 0 };
 
-    const setFlow = (
-      flowType: string,
-      linkedTxnId: number | null,
-      id: number,
-    ): Promise<unknown> =>
+    const setFlow = (flowType: string, linkedTxnId: number | null, id: number): Promise<unknown> =>
       tx.query(
         `UPDATE transactions SET flow_type = $1, linked_txn_id = $2, updated_at = now()
          WHERE id = $3 AND workspace_id = $4`,
@@ -180,12 +161,7 @@ async function reconcileFlowsPg(
       await setFlow("loan_repayment", loan?.id ?? null, repayment.id);
       repayment.flowType = "loan_repayment";
       repayment.linkedTxnId = loan?.id ?? null;
-      await recordMatch(
-        "loan_repayment",
-        repayment.id,
-        loan?.id ?? null,
-        JSON.stringify([before]),
-      );
+      await recordMatch("loan_repayment", repayment.id, loan?.id ?? null, JSON.stringify([before]));
       if (loan) result.loansLinked++;
     }
 

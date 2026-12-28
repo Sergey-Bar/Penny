@@ -5,6 +5,6 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
 
-export const GET = handle("notifications", (request: Request) => {
-  return NextResponse.json({ items: listNotifications(getWorkspaceIdFromRequest(request)) });
+export const GET = handle("notifications", async (request: Request) => {
+  return NextResponse.json({ items: await listNotifications(getWorkspaceIdFromRequest(request)) });
 });
