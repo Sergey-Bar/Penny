@@ -17,7 +17,6 @@ import {
   retryDeadJob,
 } from "@/server/jobs/queue";
 import { acquireLock, releaseLock } from "@/server/jobs/locks";
-import { getDb } from "@/server/db";
 
 let client: import("@penny/db").SqlClient;
 let testDb: import("./v3/helpers/postgres").TestDatabase;

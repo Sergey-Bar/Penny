@@ -8,7 +8,7 @@ let destinations: typeof import("@/server/finance/destinations");
 let tokens: typeof import("@/server/auth/api-tokens");
 let webhooks: typeof import("@/server/webhooks/service");
 let watchOnly: typeof import("@/server/crypto/watch-only");
-let ws = 1;
+const ws = 1;
 let testDb: TestDatabase;
 
 async function addTxn(description: string, amount: number): Promise<number> {

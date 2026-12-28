@@ -329,16 +329,18 @@ export function startBot(): void {
   if (!globalThis.__pennyDigest) {
     globalThis.__pennyDigest = true;
     trackTimer(
-      setInterval(async () => {
-        const { chatId } = getBotConfig();
-        const ws = (await listAllWorkspaceIds())[0];
-        const current = globalThis.__pennyBot;
-        if (current && chatId && ws !== undefined)
-          void sendScheduledDigest(current, chatId, ws).catch((err) =>
-            /* v8 ignore next -- a failed scheduled send is retried by the next tick */
-            console.error("[digest]", redactError(err)),
-          );
-        void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
+      setInterval(() => {
+        void (async () => {
+          const { chatId } = getBotConfig();
+          const ws = (await listAllWorkspaceIds())[0];
+          const current = globalThis.__pennyBot;
+          if (current && chatId && ws !== undefined)
+            void sendScheduledDigest(current, chatId, ws).catch((err) =>
+              /* v8 ignore next -- a failed scheduled send is retried by the next tick */
+              console.error("[digest]", redactError(err)),
+            );
+          void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
+        })();
       }, 15 * 60_000),
     ).unref();
   }

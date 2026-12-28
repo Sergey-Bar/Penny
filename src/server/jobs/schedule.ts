@@ -126,7 +126,9 @@ export function initBackendSchedules(): void {
       logError("jobs/schedule", error);
     }
   };
-  tick();
-  worker.timer = setInterval(tick, MINUTE_MS);
+  void tick();
+  worker.timer = setInterval(() => {
+    void tick();
+  }, MINUTE_MS);
   worker.timer.unref?.();
 }

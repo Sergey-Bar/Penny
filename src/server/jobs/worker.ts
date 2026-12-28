@@ -116,13 +116,15 @@ async function runJob(
   const controller = new AbortController();
   const startedAt = Date.now();
   state().activeJobs.set(job.id, owner);
-  const heartbeat = setInterval(async () => {
-    try {
-      if (!(await heartbeatJob(client, job.id, owner, LEASE_SECONDS)))
-        console.warn(`[jobs] lease lost for job ${job.id}`);
-    } catch (error) {
-      logError("jobs/heartbeat", error, { jobId: job.id });
-    }
+  const heartbeat = setInterval(() => {
+    void (async () => {
+      try {
+        if (!(await heartbeatJob(client, job.id, owner, LEASE_SECONDS)))
+          console.warn(`[jobs] lease lost for job ${job.id}`);
+      } catch (error) {
+        logError("jobs/heartbeat", error, { jobId: job.id });
+      }
+    })();
   }, HEARTBEAT_MS);
   heartbeat.unref?.();
 
@@ -300,7 +302,9 @@ export async function initJobWorker(): Promise<void> {
 
   if (!worker.exitRegistered) {
     worker.exitRegistered = true;
-    process.on("exit", releaseActiveJobs);
+    process.on("exit", () => {
+      void releaseActiveJobs();
+    });
   }
 
   if (!isBackendActive()) {

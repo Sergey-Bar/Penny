@@ -6,7 +6,7 @@ import type { SqlClient } from "@penny/db";
 let client: SqlClient;
 let testDb: TestDatabase;
 let destinations: typeof import("@/server/finance/destinations");
-let ws = 1;
+const ws = 1;
 let syncRunId: number;
 let counter = 0;
 
