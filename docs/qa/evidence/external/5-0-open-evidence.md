@@ -7,8 +7,8 @@ the 5.0.0 baseline. Everything else is covered by the automated gates in `npm ru
 
 1. **Legacy SQLite backlog (Phase 0).** The PostgreSQL-only surfaces (v3 routes, Finance 360,
    integrations, new migrations, mobile companion cache, bootstrap runtime import) are clean and
-   `check:pg-only` passes. 154 legacy files are registered in `docs/v3/legacy-port.json`; 19 of them
-   still reference SQLite (42 prepare calls), and 94 files across `src/` still touch the legacy
+   `check:pg-only` passes. 151 legacy files are registered in `docs/v3/legacy-port.json`; 16 of them
+   still reference SQLite (42 prepare calls), and 75 files across `src/` still touch the legacy
    SQLite layer until they are ported to PostgreSQL. The one-time importer is isolated under `tools/legacy-sqlite-import/` and is never
    loaded by the app. Close by porting the remaining legacy modules, deleting `src/server/db/*`,
    `better-sqlite3` and the register, then running `npm run check:pg-only -- --strict`.

@@ -69,7 +69,7 @@ if (!fs.existsSync(manifestPath)) {
   const manifest = new Map();
   for (const match of fs
     .readFileSync(manifestPath, "utf8")
-    .matchAll(/\{\s*name:\s*"([^"]+)",\s*checksum:\s*"([0-9a-f]{64})"\s*\}/g)) {
+    .matchAll(/\{\s*name:\s*"([^"]+)",\s*checksum:\s*"([0-9a-f]{64})",?\s*\}/g)) {
     manifest.set(match[1], match[2]);
   }
   if (manifest.size !== pgFiles.length) {

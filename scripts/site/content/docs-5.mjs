@@ -782,7 +782,7 @@ export const PAGES = [
         },
         {
           h: "דוגמה מחושבת",
-          p: "משק בית אחד עם 4,000 תנועות ומסמך קבלה של 2MB: migrations 0001..0045 עם manifest מצורף עוברים ב-cloud:setup, תפקיד penny_app בעל הרשאות DML בלבד, כל שאילתה עוברת דרך withWorkspace ולכן RLS מסנן לפי app.current_workspace. מסמך של 2MB מועלה בחתיכה אחת (פחות מ-3MB) ונשמר ב-workspace_files; קובץ של 10MB מועלה ב-4 חתיכות (3+3+3+1MB) ונשמר פעם אחת. עלות Vercel/Neon שייכת לחשבון שלכם ואינה מוגדרת על ידי Penny.",
+          p: "משק בית אחד עם 4,000 תנועות ומסמך קבלה של 2MB: migrations 0001..0046 עם manifest מצורף עוברים ב-cloud:setup, תפקיד penny_app בעל הרשאות DML בלבד, כל שאילתה עוברת דרך withWorkspace ולכן RLS מסנן לפי app.current_workspace. מסמך של 2MB מועלה בחתיכה אחת (פחות מ-3MB) ונשמר ב-workspace_files; קובץ של 10MB מועלה ב-4 חתיכות (3+3+3+1MB) ונשמר פעם אחת. עלות Vercel/Neon שייכת לחשבון שלכם ואינה מוגדרת על ידי Penny.",
         },
         {
           h: "מקורות ומועד בדיקה",
@@ -829,7 +829,7 @@ export const PAGES = [
         },
         {
           h: "Worked example",
-          p: "One household with 4,000 transactions and a 2 MB receipt: migrations 0001..0045 with the bundled manifest apply in cloud:setup, penny_app has DML-only grants, and every query runs through withWorkspace so RLS filters by app.current_workspace. The 2 MB document uploads in one chunk (below 3 MB) and is stored in workspace_files; a 10 MB file uploads in four chunks (3+3+3+1 MB) and is stored once. Vercel/Neon billing belongs to your account and is not set by Penny.",
+          p: "One household with 4,000 transactions and a 2 MB receipt: migrations 0001..0046 with the bundled manifest apply in cloud:setup, penny_app has DML-only grants, and every query runs through withWorkspace so RLS filters by app.current_workspace. The 2 MB document uploads in one chunk (below 3 MB) and is stored in workspace_files; a 10 MB file uploads in four chunks (3+3+3+1 MB) and is stored once. Vercel/Neon billing belongs to your account and is not set by Penny.",
         },
         {
           h: "Sources and checked date",

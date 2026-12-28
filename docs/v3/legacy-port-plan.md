@@ -8,10 +8,10 @@ the files below are the old synchronous SQLite pages and their helpers.
 
 Run `npm run v3:port-status` for the live split by domain. At the time of writing:
 
-- 154 legacy files are registered in `docs/v3/legacy-port.json`; 19 still reference SQLite or
+- 151 legacy files are registered in `docs/v3/legacy-port.json`; 16 still reference SQLite or
   `.prepare(` (42 prepare calls).
-- Across `src/`, 94 files still touch SQLite (`src/server/db` / `getDb()` / `.prepare(`), with 681
-  `.prepare(` calls; 75 of those files are not yet in the registered work packages.
+- Across `src/`, 75 files still touch SQLite (`src/server/db` / `getDb()` / `.prepare(`), with 530
+  `.prepare(` calls; 59 of those files are not yet in the registered work packages.
 - SQLite-only SQL that must be translated: `datetime('now')`, `julianday(...)`,
   `lastInsertRowid`, `INSERT OR IGNORE/REPLACE`, `db.transaction`, `sqlite_master`, `PRAGMA`.
 

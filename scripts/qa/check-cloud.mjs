@@ -93,7 +93,7 @@ if (migration.charCodeAt(0) === 0xfeff) fail("0045_workspace_files.sql has a BOM
 const manifestFile = requireFile("packages/db/src/generated/migrations-manifest.ts");
 const manifestEntries = new Map();
 for (const match of manifestFile.matchAll(
-  /\{\s*name:\s*"([^"]+)",\s*checksum:\s*"([0-9a-f]{64})"\s*\}/g,
+  /\{\s*name:\s*"([^"]+)",\s*checksum:\s*"([0-9a-f]{64})",?\s*\}/g,
 )) {
   manifestEntries.set(match[1], match[2]);
 }
