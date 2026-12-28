@@ -591,7 +591,7 @@ define("packages/core/src/period", ["require", "exports", "packages/core/src/dat
 define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.addDays = void 0;
+    exports.EXTERNAL_BANK = exports.addDays = void 0;
     exports.monthDay = monthDay;
     exports.nthCharge = nthCharge;
     exports.upcomingCharges = upcomingCharges;
@@ -708,6 +708,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
             nextPayday: paydays.find((d) => d > low.date) ?? null,
         };
     }
+    exports.EXTERNAL_BANK = "__external_bank__";
     /** Days from `from` to `to`, positive when `to` is later. */
     function dayDiff(from, to) {
         const a = Date.parse(`${from.slice(0, 10)}T00:00:00Z`);
