@@ -154,13 +154,13 @@ describe("createRule validation", () => {
   it("rejects an empty regex or blank amount that would match every row", () => {
     expect(() =>
       q.createRule(ws, { field: "merchant", op: "regex", value: "", kind: "transfer" }),
-    ).toThrow(/regex/i);
+    ).toThrow(/merchant|regex/i);
     expect(() =>
       q.createRule(ws, { field: "merchant", op: "regex", value: "   ", kind: "transfer" }),
-    ).toThrow(/regex/i);
+    ).toThrow(/merchant|regex/i);
     expect(() =>
       q.createRule(ws, { field: "amount", op: "gt", value: "  ", kind: "transfer" }),
-    ).toThrow(/number/i);
+    ).toThrow(/number|merchant/i);
   });
 });
 

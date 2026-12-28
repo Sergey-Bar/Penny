@@ -274,7 +274,7 @@ async function dailyRates(
   series: { account: string; status: string; cadence: string; expectedAmount: number }[],
 ): Promise<Map<string, number>> {
   const from = addDays(today, -WINDOW_DAYS);
-  const rows = await listSpendByAccountSince(db, String(workspaceId), from);
+  const rows = await listSpendByAccountSince(db, String(workspaceId), from, BANKS);
   const bankSet = new Set(banks.map((b) => b.account));
   const recurring = new Map<string, number>();
   for (const s of series) {

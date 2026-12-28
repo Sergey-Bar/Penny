@@ -381,7 +381,7 @@ export async function listTransactionCardAccounts(
           AND (t.account_id IS NULL OR a.id IS NOT NULL)
           AND (t.credential_id IS NULL OR b.credential_visibility = 'shared')
           AND COALESCE(s.visibility, 'shared') = 'shared'
-        ORDER BY t.provider, t.account_number, t.account_id, t.credential_id`,
+        ORDER BY t.provider, t.account_number, id, login`,
       [workspaceId],
     );
     return rows.map((row) => ({
@@ -448,14 +448,16 @@ export async function listSpendByAccountSince(
   client: SqlClient,
   workspaceId: string,
   from: string,
+  providers: string[] = [],
 ): Promise<{ account: string; amount: number }[]> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{ account: string; amount: string }>(
       `SELECT account_number AS account, SUM(spend)::text AS amount
          FROM v_spend_rows
         WHERE workspace_id = $1 AND date >= $2::date
+          AND (cardinality($3::text[]) = 0 OR provider = ANY($3::text[]))
         GROUP BY account_number`,
-      [workspaceId, from],
+      [workspaceId, from, providers],
     );
     return rows.map((r) => ({ account: r.account, amount: num(r.amount) }));
   });
