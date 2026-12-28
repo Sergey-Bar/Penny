@@ -3,6 +3,7 @@
   "workspaces": {
     ".": {
       "entry": [
+        "src/server/scrapers/worker.mjs",
         "scripts/**/*.{mjs,cjs,js,ts}",
         "desktop/**/*.{cjs,mjs,js}",
         "tests/**/*.{ts,tsx}",

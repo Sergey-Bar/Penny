@@ -7,6 +7,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, CircleCheck, FileUp, Landmark, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Segmented } from "@/components/ui/segmented";
 import { BetaBadge, SettingCard } from "@/components/settings/section-shell";
 import { EmailIngestCard } from "@/components/settings/email-ingest-card";
@@ -45,6 +52,7 @@ interface SheetState {
 export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab }) {
   const t = useTranslations("settings.bank");
   const tConnections = useTranslations("settings.connections");
+  const tSetup = useTranslations("setup");
   const tBanks = useTranslations("banks");
   const labels = useFormatterLabels();
   const locale = useLocale();
@@ -86,19 +94,20 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
     (a, b) => Number(b.domain.endsWith(".il")) - Number(a.domain.endsWith(".il")),
   );
 
-  const openAdd = (providerId: string) =>
+  const [choosingId, setChoosingId] = useState<string | null>(null);
+  const choosing = available.find((provider) => provider.id === choosingId);
+  const openAdd = (providerId: string) => {
+    setChoosingId(null);
     setSheet({ open: true, mode: "add", providerId, credentialId: null });
-  const openEdit = (integration: Integration) =>
+  };
+  const openEdit = (integration: Integration) => {
+    setChoosingId(null);
     setSheet({
       open: true,
       mode: "edit",
       providerId: integration.provider,
       credentialId: integration.id,
     });
-  const editOrAdd = (providerId: string) => {
-    const existing = integrations.find((integration) => integration.provider === providerId);
-    if (existing) openEdit(existing);
-    else openAdd(providerId);
   };
 
   return (
@@ -242,7 +251,9 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                     color={provider.color}
                     domain={provider.domain}
                     labelFor={`${isConnected ? tConnections("manage") : t("connect")} · ${name}`}
-                    onClick={() => (isConnected ? editOrAdd(provider.id) : openAdd(provider.id))}
+                    onClick={() =>
+                      isConnected ? setChoosingId(provider.id) : openAdd(provider.id)
+                    }
                     trailing={
                       isConnected ? (
                         <CircleCheck className="size-5 shrink-0 text-status-on-track" aria-hidden />
@@ -255,6 +266,36 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
               })}
             </InstitutionGrid>
           </SettingCard>
+          {choosing && (
+            <Dialog
+              open
+              onOpenChange={(open) => {
+                if (!open) setChoosingId(null);
+              }}
+            >
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    {translateProviderName(choosing.id, choosing.name, tBanks)}
+                  </DialogTitle>
+                  <DialogDescription>{tConnections("chooseAction")}</DialogDescription>
+                </DialogHeader>
+                <Button onClick={() => openAdd(choosing.id)}>{tSetup("bankAddAnother")}</Button>
+                {integrations
+                  .filter((item) => item.provider === choosing.id)
+                  .map((item) => (
+                    <Button
+                      key={item.id}
+                      variant="outline"
+                      className="min-w-0"
+                      onClick={() => openEdit(item)}
+                    >
+                      {tConnections("manage")} · <bdi className="truncate">{item.label}</bdi>
+                    </Button>
+                  ))}
+              </DialogContent>
+            </Dialog>
+          )}
           <InvestmentHouses mode="catalog" />
           <FoldList inset>
             {!openBanking && <OpenBankingCard />}

@@ -49,6 +49,13 @@ const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 export function PersistentShell({ children, rail }: { children: ReactNode; rail: SideRailState }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  if (pathname === "/setup")
+    return (
+      <>
+        {children}
+        <GlobalOtpDialog hapoalimOnly />
+      </>
+    );
   if (FRAMELESS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <>{children}</>;
   // Settings animate inside their own frame (see SettingsFrame), so the frame itself is not re-keyed per section.
   const key = pathname.startsWith("/settings") ? "/settings" : pathname;

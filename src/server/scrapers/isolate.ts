@@ -1,4 +1,5 @@
 import "server-only";
+import { SYNC_ERRORS } from "@/lib/sync-errors";
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -18,7 +19,15 @@ export function scraperIsolationMode(
   return raw === "off" || raw === "required" ? raw : "on";
 }
 
+interface SmsChannel {
+  active?: () => boolean;
+  remember?: (token: string) => boolean;
+  signal: AbortSignal;
+  ask: (step: number, worker: AbortSignal) => Promise<string>;
+}
+
 export interface ScrapeJob {
+  hapoalimSms?: SmsChannel;
   workspaceId: number;
   provider: BankProvider;
   credentials: Record<string, string>;
@@ -86,6 +95,7 @@ const CHILD_ENV = [
   "PUPPETEER_CACHE_DIR",
   "PENNY_DATA_DIR",
   "PENNY_SCRAPER_ISOLATION",
+  "PENNY_DISABLE_CHROMIUM_SANDBOX",
   "NODE_ENV",
   "TZ",
   "LANG",
@@ -148,7 +158,12 @@ function parsePayload(stdout: string): ChildOutcome["payload"] {
 }
 
 /** One child run with a wall clock, an output cap and a process-tree kill. */
-function runChild(input: string, extraArgs: string[], timeoutMs: number): Promise<ChildOutcome> {
+function runChild(
+  input: string,
+  extraArgs: string[],
+  timeoutMs: number,
+  sms?: SmsChannel,
+): Promise<ChildOutcome> {
   return new Promise((resolve) => {
     const args = [
       "--max-old-space-size=768",
@@ -162,19 +177,28 @@ function runChild(input: string, extraArgs: string[], timeoutMs: number): Promis
     const child = spawn(process.execPath, args, {
       cwd: ROOT,
       env: childEnv() as NodeJS.ProcessEnv,
-      stdio: ["pipe", "pipe", "pipe"],
+      stdio: ["pipe", "pipe", "pipe", ...(sms ? ["ipc" as const] : [])],
       windowsHide: true,
       // A process group of its own on POSIX, so killTree can end Chromium with the worker.
       detached: process.platform !== "win32",
     });
 
+    if (!child.stdin || !child.stdout || !child.stderr) {
+      killTree(child);
+      resolve({ payload: null, stderr: "", code: null, timedOut: false, overflow: false });
+      return;
+    }
+    const worker = new AbortController();
     let stdout = "";
     let stderr = "";
+    let device: string | undefined;
     let settled = false;
     const finish = (outcome: ChildOutcome) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      sms?.signal.removeEventListener("abort", cancel);
+      worker.abort();
       resolve(outcome);
     };
     const timer = setTimeout(() => {
@@ -182,6 +206,47 @@ function runChild(input: string, extraArgs: string[], timeoutMs: number): Promis
       finish({ payload: null, stderr, code: null, timedOut: true, overflow: false });
     }, timeoutMs);
 
+    const cancel = () => {
+      if (settled) return;
+      killTree(child);
+      finish({ payload: null, stderr: "", code: null, timedOut: false, overflow: false });
+    };
+    if (sms) {
+      let step = 0;
+      let waiting = false;
+      sms.signal.addEventListener("abort", cancel, { once: true });
+      if (sms.signal.aborted) return cancel();
+      child.on("message", (msg) => {
+        if (settled) return;
+        if (typeof msg === "object" && msg && "type" in msg && msg.type === "hapoalim-device") {
+          if (
+            !sms.remember ||
+            waiting ||
+            device ||
+            !("token" in msg) ||
+            typeof msg.token !== "string" ||
+            msg.token.length > 16384 ||
+            !/^v1\.[a-zA-Z0-9_-]+$/.test(msg.token)
+          )
+            return cancel();
+          device = msg.token;
+          return;
+        }
+        if (msg !== "hapoalim-sms" || waiting || ++step > 2) return cancel();
+        waiting = true;
+        void sms
+          .ask(step, worker.signal)
+          .then((code) => {
+            if (settled) return;
+            if (!child.connected) return cancel();
+            waiting = false;
+            child.send({ code }, (error: Error | null) => {
+              if (error) cancel();
+            });
+          })
+          .catch(cancel);
+      });
+    }
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => {
       stdout += chunk;
@@ -204,8 +269,18 @@ function runChild(input: string, extraArgs: string[], timeoutMs: number): Promis
       });
     });
     child.on("close", (code) => {
+      if (settled) return;
+      const payload = parsePayload(stdout);
+      if (sms && code === 0 && payload?.ok && payload.result) {
+        try {
+          if (sms.signal.aborted || sms.active?.() === false || (device && !sms.remember?.(device)))
+            return cancel();
+        } catch {
+          return cancel();
+        }
+      }
       finish({
-        payload: parsePayload(stdout),
+        payload,
         stderr,
         code,
         timedOut: false,
@@ -213,6 +288,7 @@ function runChild(input: string, extraArgs: string[], timeoutMs: number): Promis
       });
     });
 
+    child.stdin.on("error", cancel);
     child.stdin.end(input);
   });
 }
@@ -235,7 +311,12 @@ function warnFallback(reason: string): void {
 }
 
 async function inProcess(job: ScrapeJob): Promise<ScrapeResult> {
-  return scrapeBank(job.workspaceId, job.provider, job.credentials, job.startDate, {
+  // The non-SMS browser connector must not receive device state.
+  const credentials =
+    job.provider === "hapoalim"
+      ? { userCode: job.credentials.userCode, password: job.credentials.password }
+      : job.credentials;
+  return scrapeBank(job.workspaceId, job.provider, credentials, job.startDate, {
     manualTwoFactor: job.manualTwoFactor,
     workspaceShowBrowser: job.workspaceShowBrowser,
   });
@@ -245,8 +326,19 @@ function jobJson(job: ScrapeJob): string {
   return JSON.stringify({
     workspaceId: job.workspaceId,
     provider: job.provider,
-    credentials: job.credentials,
+    credentials:
+      job.provider === "hapoalim"
+        ? {
+            userCode: job.credentials.userCode,
+            password: job.credentials.password,
+            ...(job.hapoalimSms?.remember && job.credentials.otpLongTermToken
+              ? { otpLongTermToken: job.credentials.otpLongTermToken }
+              : {}),
+          }
+        : job.credentials,
+    ...(job.hapoalimSms?.remember ? { rememberDevice: true } : {}),
     startDate: job.startDate.toISOString(),
+    ...(job.hapoalimSms ? { hapoalimSms: true } : {}),
     manualTwoFactor: job.manualTwoFactor === true,
     workspaceShowBrowser: job.workspaceShowBrowser === true,
   });
@@ -260,6 +352,27 @@ function jobJson(job: ScrapeJob): string {
  */
 export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> {
   const mode = scraperIsolationMode();
+  if (job.hapoalimSms) {
+    const unavailable = failure(SYNC_ERRORS.hapoalimStopped, false);
+    if (
+      job.provider !== "hapoalim" ||
+      !job.manualTwoFactor ||
+      mode === "off" ||
+      !supportsTransformTypes() ||
+      job.hapoalimSms.signal.aborted
+    )
+      return unavailable;
+    const outcome = await runChild(
+      jobJson(job),
+      [],
+      Math.min(350_000, timeoutFor(true)),
+      job.hapoalimSms,
+    );
+    if (outcome.timedOut) return failure(SYNC_ERRORS.timeout, false);
+    return outcome.code === 0 && outcome.payload?.ok && outcome.payload.result
+      ? outcome.payload.result
+      : unavailable;
+  }
   if (mode === "off") return inProcess(job);
   /* v8 ignore next 6 -- Node-version guard; the Linux image and the device matrix cover the old runtime */
   if (!supportsTransformTypes()) {

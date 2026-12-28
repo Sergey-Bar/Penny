@@ -7280,9 +7280,10 @@
     ]
   },
   "navigation": {
-    "hrefCount": 51,
+    "hrefCount": 53,
     "hrefs": [
       "/",
+      "/access",
       "/accounts",
       "/accounts/portfolios",
       "/ask",
@@ -7293,6 +7294,7 @@
       "/calculators",
       "/calendar",
       "/car",
+      "/control",
       "/control/tower",
       "/debt",
       "/fi",

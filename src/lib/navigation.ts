@@ -83,6 +83,7 @@ export const NAVIGATION_GROUPS = [
     ],
     extra: [
       item("/reconciliation", "reconciliation", ListChecks),
+      item("/control", "moneyCenter", LayoutDashboard),
       item("/control/tower", "controlTower", Table2),
       item("/optimizations", "optimizations", Wand2),
       item("/trash", "trash", Trash2),
@@ -133,6 +134,7 @@ export const NAVIGATION_GROUPS = [
       item("/benefits", "benefits", Gift),
     ],
     extra: [
+      item("/access", "userAccess", LockKeyhole),
       item("/vault", "vault", LockKeyhole),
       item("/rights", "rights", Scale),
       item("/status", "status", IdCard),
@@ -154,6 +156,8 @@ export const NAVIGATION_GROUPS = [
   },
 ];
 
+export const ALL_TOOLS_PAGE = item("/more", "more", Grid2X2);
+
 /** Pages outside the areas that must still be reachable from search and /more. */
 const EXTRA_NAV_PAGES = [
   item("/settings/connections?tab=import", "import", FileUp),
@@ -161,11 +165,12 @@ const EXTRA_NAV_PAGES = [
   item("/help", "help", LifeBuoy),
   item("/trust", "trust", ShieldCheck),
   item("/settings", "settings", Settings),
-  item("/more", "more", Grid2X2),
+  ALL_TOOLS_PAGE,
 ];
 
 /** Pages that open as a tab of another page's address, by the address they have in the menu. */
 const TAB_PAGES: Record<string, string> = {
+  "/?tab=control": "/control",
   "/planned?tab=calendar": "/calendar",
   "/reports?tab=pivot": "/pivot",
   "/overview?tab=recap": "/recap",

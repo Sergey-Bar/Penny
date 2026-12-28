@@ -1,8 +1,15 @@
-import { money } from "@penny/core/money";
+import { isISODate } from "@penny/core/dates";
+import {
+  moneyFromDecimal,
+  subMoney,
+  sumMoney,
+  toDecimalString,
+  zeroMoney,
+} from "@penny/core/money";
 import { safeToSpend } from "@penny/core/safe-to-spend";
 
 export interface SafeToSpendSummaryInput {
-  accounts: { balance: number | string }[];
+  accounts: { balance: number | string; currency?: string | null }[];
   month: { expense: number | string };
   budgetsTotal: number | string;
   goals: { saved: number | string; target: number | string };
@@ -21,63 +28,61 @@ export interface SafeToSpendView {
   daysInMonth: number;
 }
 
-const numberOrZero = (value: number | string): number => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
+function ils(value: number | string) {
+  // PostgreSQL can pad decimal places beyond the currency's scale.
+  return moneyFromDecimal(
+    String(value)
+      .trim()
+      .replace(/(\.\d{2})0+$/, "$1"),
+    "ILS",
+  );
+}
 
-const emptyView: SafeToSpendView = {
-  available: 0,
-  perDay: 0,
-  overspent: false,
-  balance: 0,
-  committed: 0,
-  goals: 0,
-  buffer: 0,
-  daysRemaining: 0,
-  daysInMonth: 0,
-};
+function remaining(target: number | string, covered: number | string) {
+  const difference = subMoney(ils(target), ils(covered));
+  return difference.minor > 0n ? difference : zeroMoney("ILS");
+}
 
 /**
- * The one spendable number shown on Today: the net account balance after remaining budget and
- * goal commitments, using the shared core safe-to-spend rule and the days left in the month.
- * The breakdown is returned with the number so the "why?" panel never recomputes it differently.
+ * Budgets and goals are in ILS. Without a dated conversion, omitting a foreign
+ * liability can overstate spendable cash just as adding a foreign asset can.
  */
 export function safeToSpendForToday(
   summary: SafeToSpendSummaryInput,
   today: string,
-): SafeToSpendView {
+): SafeToSpendView | null {
+  if (!isISODate(today) || !summary.accounts.length) return null;
+  if (summary.accounts.some(({ currency }) => currency?.trim().toUpperCase() !== "ILS")) {
+    return null;
+  }
+
   const [year, month, day] = today.split("-").map(Number);
-  if (!year || !month || !day) return emptyView;
-  const daysInMonth = new Date(year, month, 0).getDate();
-  if (!Number.isFinite(daysInMonth) || daysInMonth < 1) return emptyView;
-  const balance = summary.accounts.reduce((sum, account) => sum + numberOrZero(account.balance), 0);
-  const remainingBudget = Math.max(
-    0,
-    numberOrZero(summary.budgetsTotal) - numberOrZero(summary.month.expense),
-  );
-  const remainingGoals = Math.max(
-    0,
-    numberOrZero(summary.goals.target) - numberOrZero(summary.goals.saved),
-  );
-  const daysRemaining = Math.max(1, daysInMonth - day + 1);
-  const cents = (value: number) => BigInt(Math.round(value * 100));
-  const result = safeToSpend({
-    income: money("ILS", cents(balance)),
-    committed: money("ILS", cents(remainingBudget)),
-    buffer: money("ILS", 0n),
-    goals: money("ILS", cents(remainingGoals)),
-    daysRemaining,
-  });
-  return {
-    available: Number(result.available.minor) / 100,
-    perDay: Number(result.perDay.minor) / 100,
-    overspent: result.overspent,
-    balance: Number.isFinite(balance) ? balance : 0,
-    committed: remainingBudget,
-    goals: remainingGoals,
-    buffer: 0,
-    daysRemaining,
-    daysInMonth,
-  };
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysRemaining = daysInMonth - day + 1;
+  try {
+    const balance = sumMoney(summary.accounts.map((account) => ils(account.balance)));
+    const committed = remaining(summary.budgetsTotal, summary.month.expense);
+    const goals = remaining(summary.goals.target, summary.goals.saved);
+    const result = safeToSpend({
+      income: balance,
+      committed,
+      buffer: zeroMoney("ILS"),
+      goals,
+      daysRemaining,
+    });
+    return {
+      available: Number(toDecimalString(result.available)),
+      perDay: Number(toDecimalString(result.perDay)),
+      overspent: result.overspent,
+      balance: Number(toDecimalString(balance)),
+      committed: Number(toDecimalString(committed)),
+      goals: Number(toDecimalString(goals)),
+      buffer: 0,
+      daysRemaining,
+      daysInMonth,
+    };
+  } catch {
+    // An invalid amount must not silently reduce a commitment or liability to zero.
+    return null;
+  }
 }

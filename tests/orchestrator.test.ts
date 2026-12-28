@@ -355,6 +355,35 @@ describe("syncWorkspace", () => {
     }
   });
 
+  it("distinguishes a Hapoalim write failure from failed authentication", async () => {
+    const { SYNC_ERRORS } = await import("@/lib/sync-errors");
+    const storage = await import("@/server/db/queries/transactions");
+    const id = creds.saveBankCredentials(
+      ws,
+      "hapoalim",
+      { userCode: "fixture", password: "synthetic" },
+      { requiresManualTwoFactor: true },
+    );
+    fake.scrapeBank = async () => ok();
+    const spy = vi.spyOn(storage, "saveSyncTransactions").mockImplementationOnce(() => {
+      throw new Error("private-fixture");
+    });
+    vi.stubEnv("PENNY_HAPOALIM_SMS", "1");
+    try {
+      const ev = events();
+      const interactiveRequest = new Request("http://localhost/api/sync", {
+        headers: { "x-penny-otp-tab": "a".repeat(32) },
+      });
+      const summary = await orch.syncWorkspace(ws, id, ev.send, true, { interactiveRequest });
+      const result = summary.providers[0];
+      expect(result).toMatchObject({ ok: false, errorMessage: SYNC_ERRORS.hapoalimSave });
+      expect(runRow(result.syncRunId!).error_message).toBe(SYNC_ERRORS.hapoalimSave);
+      expect(ev.of("provider-done")[0].errorMessage).toBe(SYNC_ERRORS.hapoalimSave);
+    } finally {
+      spy.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
   it("syncs only the asked connection when given an id", async () => {
     creds.saveBankCredentials(ws, "leumi", { username: "u", password: "p" });
     const only = creds.saveBankCredentials(ws, "max", { username: "u", password: "p" });

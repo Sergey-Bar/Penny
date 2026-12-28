@@ -1,6 +1,7 @@
 import "server-only";
 
 import {
+  EXTERNAL_BANK,
   addDays,
   monthDay,
   projectAccounts,
@@ -20,7 +21,7 @@ import { israelDay, israelToday, monthKey } from "@/server/lib/date-utils";
 import { isBankProvider } from "@/server/lib/transfers";
 import { isCardProvider } from "@/server/lib/card-providers";
 import { averagingMonths } from "./anomalies";
-import { loadInsights } from "./data";
+import { cardRef, loadInsights } from "./data";
 import { forecastCards } from "./forecast";
 import { bankObligations } from "./obligations";
 
@@ -37,6 +38,8 @@ interface BankAccount {
 }
 
 interface CardAccount {
+  ref: string;
+  number: string;
   account: string;
   provider: string;
   name: string;
@@ -75,19 +78,51 @@ function bankAccounts(workspaceId: number): BankAccount[] {
 
 /** Card accounts seen in transactions, with the provider that issued them. */
 function cardAccounts(workspaceId: number): CardAccount[] {
-  const rows = getDb()
-    .prepare(
-      `SELECT account_number AS account, provider FROM transactions
-       WHERE workspace_id = ? GROUP BY account_number, provider ORDER BY provider, account_number`,
-    )
-    .all(workspaceId) as { account: string; provider: string }[];
-  return rows
-    .filter((r) => isCardProvider(r.provider))
-    .map((r) => ({
-      account: r.account,
-      provider: r.provider,
-      name: cardName(r.provider, r.account),
-    }));
+  const rows = (
+    getDb()
+      .prepare(
+        `SELECT DISTINCT t.account_number AS number, t.provider, t.account_id AS id,
+                t.credential_id AS login, b.label
+         FROM transactions t
+         LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.id = t.account_id
+         LEFT JOIN bank_credentials b ON b.workspace_id = t.workspace_id AND b.id = t.credential_id
+         LEFT JOIN account_shares s ON s.workspace_id = t.workspace_id AND s.account_id = t.account_id
+         WHERE t.workspace_id = ? AND t.deleted_at IS NULL
+           AND (t.account_id IS NULL OR a.id IS NOT NULL)
+           AND (t.credential_id IS NULL OR b.credential_visibility = 'shared')
+           AND COALESCE(s.visibility, 'shared') = 'shared'
+         ORDER BY t.provider, t.account_number, t.account_id, t.credential_id`,
+      )
+      .all(workspaceId) as {
+      number: string;
+      provider: string;
+      id: number | null;
+      login: number | null;
+      label: string | null;
+    }[]
+  ).filter((r) => isCardProvider(r.provider));
+  return rows.map(({ number, provider, id, login, label }) => {
+    const unique = rows.filter((r) => r.number === number).length === 1;
+    const ref = cardRef(number, provider, id, login);
+    return {
+      ref,
+      number,
+      provider,
+      account: unique ? number : ref,
+      name: [cardName(provider, number), unique ? null : label].filter(Boolean).join(" · "),
+    };
+  });
+}
+
+function savedBank(card: CardAccount, saved: Record<string, string>) {
+  if (Object.hasOwn(saved, card.ref)) return saved[card.ref];
+  // Old versions stored bank numbers against unique card numbers, never an external choice.
+  if (
+    card.account === card.number &&
+    Object.hasOwn(saved, card.number) &&
+    saved[card.number] !== EXTERNAL_BANK
+  )
+    return saved[card.number];
 }
 
 /** User-chosen card→bank links, ignoring entries whose bank no longer exists. */
@@ -98,11 +133,25 @@ function savedMapping(workspaceId: number, banks: Set<string>): Record<string, s
       unknown
     >;
     return Object.fromEntries(
-      Object.entries(raw).filter(([, v]) => typeof v === "string" && banks.has(v)),
+      Object.entries(raw).filter(
+        ([, v]) => typeof v === "string" && (v === EXTERNAL_BANK || banks.has(v)),
+      ),
     ) as Record<string, string>;
   } catch {
     return {};
   }
+}
+
+// Both projections must remove external bills before matching today's bank transfers.
+// Keep the original series key for unique cards, but split collisions before grouping rows.
+export function loadBankInsights(workspaceId: number, today: string, billingDay: number) {
+  const cards = cardAccounts(workspaceId);
+  const external = savedMapping(workspaceId, new Set());
+  const connected = new Map(
+    cards.filter((c) => savedBank(c, external) !== EXTERNAL_BANK).map((c) => [c.ref, c.account]),
+  );
+  const insights = loadInsights(workspaceId, today, billingDay, [], connected);
+  return { cards, insights };
 }
 
 export function saveCardBankMapping(
@@ -110,13 +159,21 @@ export function saveCardBankMapping(
   card: string,
   bank: string | null,
 ): boolean {
-  const banks = new Set(bankAccounts(workspaceId).map((b) => b.account));
-  if (bank !== null && !banks.has(bank)) return false;
-  const cards = new Set(cardAccounts(workspaceId).map((c) => c.account));
-  if (!cards.has(card)) return false;
+  const accounts = bankAccounts(workspaceId);
+  if (
+    bank !== null &&
+    bank !== EXTERNAL_BANK &&
+    accounts.filter((b) => b.account === bank).length !== 1
+  )
+    return false;
+  const banks = new Set(accounts.map((b) => b.account));
+  const matches = cardAccounts(workspaceId).filter((c) => c.ref === card || c.number === card);
+  if (matches.length !== 1) return false;
+  const target = matches[0];
   const next = savedMapping(workspaceId, banks);
-  if (bank === null) delete next[card];
-  else next[card] = bank;
+  delete next[target.number];
+  if (bank === null) delete next[target.ref];
+  else next[target.ref] = bank;
   setWorkspaceSetting(workspaceId, MAPPING_KEY, JSON.stringify(next));
   return true;
 }
@@ -162,12 +219,13 @@ function cardBankLinks(
   }
 
   return cards.map((card) => {
-    const chosen = saved[card.account];
-    if (chosen) return { card: card.account, cardName: card.name, bank: chosen, inferred: false };
+    const link = { card: card.account, cardRef: card.ref, cardName: card.name };
+    const chosen = savedBank(card, saved);
+    if (chosen) return { ...link, bank: chosen, inferred: false };
     const perBank = counts.get(card.account) ?? new Map<string, number>();
     const [best] = [...perBank.entries()].sort((a, b) => b[1] - a[1]);
     const bank = best?.[0] ?? primary?.account ?? banks[0]?.account ?? "";
-    return { card: card.account, cardName: card.name, bank, inferred: true };
+    return { ...link, bank, inferred: true };
   });
 }
 
@@ -226,10 +284,10 @@ function dailyRates(
   const rows = getDb()
     .prepare(
       `SELECT account_number AS account, SUM(spend) AS amount FROM v_spend_rows
-       WHERE workspace_id = ? AND date >= ?
+       WHERE workspace_id = ? AND date >= ? AND provider IN (${BANKS.map(() => "?").join(",")})
        GROUP BY account_number`,
     )
-    .all(workspaceId, from) as { account: string; amount: number }[];
+    .all(workspaceId, from, ...BANKS) as { account: string; amount: number }[];
   const bankSet = new Set(banks.map((b) => b.account));
   const recurring = new Map<string, number>();
   for (const s of series) {
@@ -264,8 +322,7 @@ export function buildAccountsForecast(
   if (!banks.length) return null;
 
   const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
-  const insights = loadInsights(workspaceId, today, billingDay);
-  const cards = cardAccounts(workspaceId);
+  const { cards, insights } = loadBankInsights(workspaceId, today, billingDay);
   const primary = banks[0] ?? null;
   const links = cardBankLinks(workspaceId, banks, cards, primary);
   const bankOf = new Map(links.map((l) => [l.card, l.bank]));
@@ -358,7 +415,7 @@ export function buildAccountsForecast(
           ? p.account
           : primary?.account
         : (bankOf.get(p.account) ?? primary?.account);
-    if (!account) continue;
+    if (!account || account === EXTERNAL_BANK) continue;
     // A date that passed without the row arriving is still expected, from tomorrow.
     const date = p.chargeDate < tomorrow ? tomorrow : p.chargeDate;
     if (date > horizonEnd) continue;

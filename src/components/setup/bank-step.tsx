@@ -517,6 +517,7 @@ function CredentialForm({
         setSavedCredentialId(testId);
       }
       const res = await testBankConnection(info.id, {
+        ...(info.id === "hapoalim" ? { requiresManualTwoFactor } : {}),
         ...(testId != null ? { credentialId: testId } : { credentials }),
       });
       if (res.success) {
@@ -663,7 +664,11 @@ function CredentialForm({
                 exit={{ opacity: 0 }}
                 className="rounded-md bg-primary/10 px-3 py-2 text-xs font-medium text-primary"
               >
-                {t("bankConnectionWorks")}
+                {t(
+                  info.id === "hapoalim" && requiresManualTwoFactor
+                    ? "hapoalimTestPassed"
+                    : "bankConnectionWorks",
+                )}
               </motion.div>
             )}
             {status === "testing-fail" && (

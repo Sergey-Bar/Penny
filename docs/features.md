@@ -81,6 +81,7 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 ## Getting data in
 
 - **Automatic (beta):** 18 Israeli banks and card companies via [`israeli-bank-scrapers`](https://github.com/eshaham/israeli-bank-scrapers), on a daily schedule. Beta: a bank can change its site and break a connection until the scraper is fixed; statement files always work.
+- **Multiple logins at one provider.** In Settings → Connections → Add source, select the provider and choose **Add another account**. Give it a distinct label. To edit an existing login, choose its label instead.
 - **Manual:** drop a CSV, XLSX or XLS statement into the app or into a watched import folder. A transaction that comes from both is stored once. Details: [importing.md](importing.md).
 - **Smart sheet:** paste a table from any source and fix each cell in the grid itself. Duplicates are found per account before saving, and the whole import can be undone.
 - **Onboarding** walks a new user through profile and picture, connecting or importing, a monthly target, budgets, an optional AI provider and a short tour. It can be skipped, resumed and reopened.

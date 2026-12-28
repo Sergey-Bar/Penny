@@ -201,3 +201,128 @@ describe("categorizeLocally modes", () => {
     setMode("hybrid");
   });
 });
+
+describe("automatic category safeguards", () => {
+  function split(id: number, categoryId: number) {
+    getDb()
+      .prepare(
+        `INSERT INTO transaction_allocations(transaction_id, position, category_id, amount_cents)
+       VALUES (?, 1, ?, 601), (?, 2, NULL, 399)`,
+      )
+      .run(id, categoryId, id);
+  }
+
+  function allocations(id: number) {
+    return getDb()
+      .prepare(
+        "SELECT amount_cents FROM transaction_allocations WHERE transaction_id = ? ORDER BY position",
+      )
+      .pluck()
+      .all(id);
+  }
+
+  function category() {
+    return getDb()
+      .prepare("SELECT id FROM categories WHERE workspace_id=1 AND name='Restaurants'")
+      .pluck()
+      .get() as number;
+  }
+
+  it("keeps review flags on dictionary matches and skips manual blanks and reconciled splits", () => {
+    const db = getDb();
+    const reviewed = addTransaction("שופרסל דיל");
+    const manual = addTransaction("שופרסל דיל");
+    const allocated = addTransaction("שופרסל דיל");
+    db.prepare("UPDATE transactions SET needs_review = 1 WHERE id = ?").run(reviewed);
+    db.prepare("UPDATE transactions SET category_source = 'user' WHERE id = ?").run(manual);
+    split(allocated, category());
+
+    expect(categorizeLocally(1)).toBe(1);
+    expect(categorizeLocally(1)).toBe(0);
+    expect(
+      db
+        .prepare("SELECT category_origin, needs_review FROM transactions WHERE id = ?")
+        .get(reviewed),
+    ).toEqual({ category_origin: "dictionary", needs_review: 1 });
+    expect(
+      db
+        .prepare("SELECT category_id FROM transactions WHERE id IN (?, ?)")
+        .pluck()
+        .all(manual, allocated),
+    ).toEqual([null, null]);
+    expect(allocations(allocated)).toEqual([601, 399]);
+  });
+
+  it("credits only the matched legacy merchant key once across replays", async () => {
+    const { normalizeMerchantV1 } = await import("@/lib/merchant-normalize");
+    const db = getDb();
+    const description = "PAYPAL *SyntheticStore";
+    const key = normalizeMerchantV1(description);
+    expect(key).not.toBe(normalizeMerchant(description));
+    db.prepare(
+      `INSERT INTO merchant_categories (workspace_id, merchant_key, category_id, kind, source)
+      VALUES (1, ?, ?, 'expense', 'user')`,
+    ).run(key, category());
+    addTransaction(description);
+    split(addTransaction(description), category());
+    expect(categorizeLocally(1)).toBe(1);
+    expect(categorizeLocally(1)).toBe(0);
+    expect(
+      db
+        .prepare("SELECT hit_count FROM merchant_categories WHERE merchant_key = ?")
+        .pluck()
+        .get(key),
+    ).toBe(1);
+  });
+
+  it("reports only applied suggestions when a split or another choice supersedes a preview", async () => {
+    const { POST } = await import("@/app/api/categorize/apply/route");
+    const ids = Array.from({ length: 3 }, () => addTransaction("SyntheticPreview"));
+    split(ids[0], category());
+    getDb().prepare("UPDATE transactions SET category_id = ? WHERE id = ?").run(category(), ids[1]);
+    const assignments = ids.map((transactionId) => ({
+      transactionId,
+      categoryName: "Groceries",
+      isNew: false,
+    }));
+    const response = await POST(
+      new Request("http://localhost/api/categorize/apply", {
+        method: "POST",
+        body: JSON.stringify({ assignments }),
+      }),
+    );
+    expect(await response.json()).toMatchObject({ appliedCount: 1, skippedCount: 2 });
+    expect(allocations(ids[0])).toEqual([601, 399]);
+  });
+
+  it("protects allocations in rule preview, sync, retroactive application and undo", async () => {
+    const rules = await import("@/server/db/queries/rules");
+    const db = getDb();
+    const name = "SyntheticSplit";
+    const categoryId = category();
+    const rule = { field: "merchant", op: "equals", value: name, categoryId } as const;
+    const allocated = addTransaction(name);
+    const reviewed = addTransaction(name);
+    split(allocated, categoryId);
+    db.prepare("UPDATE transactions SET needs_review = 1 WHERE id = ?").run(reviewed);
+    rules.createRule(1, rule);
+    expect(rules.previewRule(1, rule).count).toBe(1);
+    expect(rules.applyRulesToSyncRun(1, runId)).toBe(1);
+    expect(
+      db.prepare("SELECT category_id, needs_review FROM transactions WHERE id = ?").get(reviewed),
+    ).toEqual({ category_id: categoryId, needs_review: 1 });
+    expect(rules.applyRuleToPast(1, { ...rule, categoryId: undefined, kind: "transfer" })).toBe(0);
+
+    const later = addTransaction(name);
+    const sibling = addTransaction(name);
+    const { applied, undoToken } = rules.applyRuleToPastWithUndo(1, rule);
+    expect(applied).toBe(2);
+    split(later, categoryId);
+    expect(() => rules.undoRuleApplication(1, undoToken!)).toThrow(/split/);
+    expect(
+      db.prepare("SELECT category_id FROM transactions WHERE id = ?").pluck().get(sibling),
+    ).toBe(categoryId);
+    expect(allocations(allocated)).toEqual([601, 399]);
+    expect(allocations(later)).toEqual([601, 399]);
+  });
+});

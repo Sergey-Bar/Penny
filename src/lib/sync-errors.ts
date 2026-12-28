@@ -1,6 +1,39 @@
 // Sync errors are stored as English text ("<message> (<scraper detail>)").
 // The UI matches the message back to its key here and shows the translation from the `syncErrors` messages.
 export const SYNC_ERRORS = {
+  hapoalimFirstCheck: "Hapoalim stopped while checking the first SMS code.",
+  hapoalimFirstBankError: "Hapoalim returned an error while checking the first SMS code.",
+  hapoalimSession: "Hapoalim stopped while opening the banking session.",
+  hapoalimDeviceCheck: "Hapoalim stopped while checking the device before registration.",
+  hapoalimSecondRequest: "Hapoalim stopped while requesting the device registration code.",
+  hapoalimSecondBankError:
+    "Hapoalim returned an error when asked for the device registration code.",
+  hapoalimRegistration:
+    "Hapoalim stopped while completing device registration after the second code.",
+  hapoalimAfterFirst:
+    "The connector stopped after one SMS prompt without identifying the failing step.",
+  hapoalimAfterSecond:
+    "The connector stopped after two SMS prompts without identifying the failing step.",
+  hapoalimLimited: "Hapoalim returned a rate limit. Pause login attempts.",
+  hapoalimBlockedRequest: "A security check blocked the Hapoalim request.",
+  hapoalimException:
+    "The Hapoalim connector encountered an unexpected error before sign-in was confirmed.",
+  hapoalimLogin: "Hapoalim could not verify the login code.",
+  hapoalimDevice: "Hapoalim could not confirm device registration with the second code.",
+  hapoalimRead: "Hapoalim sign-in succeeded, but Penny could not read the account data.",
+  hapoalimNoAccounts: "Hapoalim returned no accounts to sync.",
+  hapoalimBoundary:
+    "Hapoalim history did not reach the start of the period. No transactions were imported.",
+  hapoalimPages:
+    "Hapoalim pages stopped early or their dates did not match. No transactions were imported.",
+  hapoalimRows: "Some Hapoalim rows were missing or unreadable. No transactions were imported.",
+  hapoalimCoverage:
+    "Penny could not verify the full Hapoalim date range. No transactions were imported from this attempt.",
+  hapoalimUnknown: "The Hapoalim connector stopped without confirming sign-in.",
+  hapoalimStopped: "The Hapoalim verification process was cancelled, expired or unavailable.",
+  hapoalimManualRequired: "Hapoalim requires verification. Start a manual sync in Connections.",
+  hapoalimSave:
+    "Penny received Hapoalim data but could not finish saving or processing it. Check existing transactions before another sync.",
   botBlocked:
     "The bank's bot protection blocked this sync. It usually clears after a few hours (often overnight). Wait and try again.",
   isracardIdMismatch:

@@ -1,8 +1,13 @@
 import "server-only";
 
-import { dayNumber } from "../lib/date-utils";
+import { dayNumber, daysBetween } from "../lib/date-utils";
 
 export interface RecurringTxn {
+  transactionId?: number;
+  /** Group by the same card identity in reviews and forecasts, keeping the display number separate. */
+  cardRef?: string;
+  provider?: string;
+  billingDate?: string;
   /** Normalized merchant key. */
   merchant: string;
   /** Card account the charge was made on. */
@@ -17,6 +22,9 @@ export interface RecurringTxn {
 export type Cadence = "weekly" | "monthly" | "yearly";
 
 export interface Series {
+  /** Earliest inserted row in the current chain. Negative IDs identify manual series. */
+  reviewId?: number;
+  provider?: string;
   merchant: string;
   account: string;
   currency: string;
@@ -80,8 +88,21 @@ function seriesFromChain(sorted: RecurringTxn[]): Series | null {
   }
   if (chain.length < 2) return null;
 
+  // Anchor only to this run. A new series after a long gap needs a fresh decision.
+  let reviewId: number | undefined;
+  for (const { transactionId } of chain) {
+    if (transactionId != null && (reviewId == null || reviewId > transactionId))
+      reviewId = transactionId;
+  }
   const amounts = chain.map((c) => Math.abs(c.amount));
+  const last = chain[chain.length - 1];
   return {
+    ...(reviewId != null && { reviewId }),
+    ...(last.provider && { provider: last.provider }),
+    ...(last.billingDate &&
+      last.billingDate > last.date && {
+        billingLagDays: daysBetween(last.date, last.billingDate),
+      }),
     merchant: sorted[0].merchant,
     account: sorted[0].account,
     currency: sorted[0].currency,
@@ -90,7 +111,7 @@ function seriesFromChain(sorted: RecurringTxn[]): Series | null {
       ? amounts[amounts.length - 1]
       : amounts.reduce((a, b) => a + b, 0) / amounts.length,
     occurrences: chain.length,
-    lastDate: chain[chain.length - 1].date,
+    lastDate: last.date,
     status: chain.length >= 3 ? "suggested" : "candidate",
     ...(change ? { priceChange: change } : {}),
   };
@@ -104,7 +125,7 @@ export function detectRecurring(txns: RecurringTxn[]): Series[] {
   const groups = new Map<string, RecurringTxn[]>();
   for (const t of txns) {
     if (!(t.amount < 0)) continue;
-    const key = `${t.account}|${t.merchant}|${t.currency}`;
+    const key = JSON.stringify([t.cardRef ?? t.account, t.merchant, t.currency]);
     const list = groups.get(key);
     if (list) list.push(t);
     else groups.set(key, [t]);

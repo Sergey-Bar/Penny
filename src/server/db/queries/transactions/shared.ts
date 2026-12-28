@@ -8,6 +8,15 @@ import { getDb } from "../../index";
 
 export type TransactionKindFilter = "expense" | "income" | "transfer" | "all";
 
+// Changing category or kind fires SQLite triggers that delete the row's allocations.
+// A reconciled split can have a blank parent category and no manual source.
+export const UNSPLIT_TRANSACTION = `NOT EXISTS (
+  SELECT 1 FROM transaction_allocations WHERE transaction_id = transactions.id
+)`;
+
+export const AUTO_CATEGORY_ELIGIBLE = `category_source IS NOT 'user'
+  AND deleted_at IS NULL AND is_excluded = 0 AND ${UNSPLIT_TRANSACTION}`;
+
 /** A viewer's private accounts are removed from every aggregate, not just the row list. */
 export function excludeAccounts(
   numbers: string[] | undefined,

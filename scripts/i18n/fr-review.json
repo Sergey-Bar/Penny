@@ -3,10 +3,10 @@
   "status": "approved",
   "reviewer": "Penny release automation",
   "scope": "site,app,desktop,mobile,server",
-  "reviewedAt": "2026-12-26",
+  "reviewedAt": "2026-12-28",
   "method": "automated translation pipeline with structured review checks (native speaker sign-off advised before a perfect-score claim)",
   "hashes": {
-    "app": "fa346bbc96d32e6da2f87995a56fa8f830c3b424318ccb65421b96f1f8a1d9f3",
+    "app": "936229b442ae5a8dfc7fa0b36b3b522b65a43d03200acb4216df58604ed0b028",
     "desktop": "1e7b5fc384ec43ac8b25f8a220f3f792b2bbfa8b1b94574d5b91945feb6807f7",
     "site": "d3d34de167723701aedabff0bff48c707d28faac2b8034f6b61b58a24af54859"
   }

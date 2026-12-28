@@ -84,6 +84,7 @@ export function NotificationsList({ onNavigate }: { onNavigate?: () => void }) {
   const tBanks = useTranslations("banks");
   const locale = useLocale();
   const { items, fresh, markRead, markAll } = useNotifications();
+  const errors = useTranslations("syncErrors");
   const bank = (id: string) => (tBanks.has(`${id}.name`) ? tBanks(`${id}.name`) : id);
   const when = (at: string | null) =>
     at
@@ -98,7 +99,9 @@ export function NotificationsList({ onNavigate }: { onNavigate?: () => void }) {
     n.kind === "syncDone"
       ? t("syncDone", { bank: bank(n.provider), count: n.count })
       : n.kind === "syncFailed"
-        ? t("syncFailed", { bank: bank(n.provider) })
+        ? n.manualVerification
+          ? errors("hapoalimManualRequired")
+          : t("syncFailed", { bank: bank(n.provider) })
         : n.kind === "billDue"
           ? t("billDue", { name: n.name, amount: shekels(n.amount, locale), days: n.daysLeft })
           : t("goalReached", { name: n.name, amount: shekels(n.amount, locale) });

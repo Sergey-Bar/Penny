@@ -2,6 +2,7 @@ import "server-only";
 
 import { isGeneric, listGenericPatterns } from "../../../lib/generic-descriptions";
 import { getDb } from "../../index";
+import { AUTO_CATEGORY_ELIGIBLE } from "./shared";
 
 export function getTransactionsForCategorization(
   workspaceId: number,
@@ -60,8 +61,9 @@ export function batchUpdateCategories(
     origin?: string | null;
     confidence?: number | null;
     reasons?: unknown;
+    needsReview?: boolean;
   }[],
-): void {
+): Set<number> {
   const db = getDb();
   const stmt = db.prepare(
     `UPDATE transactions
@@ -69,11 +71,15 @@ export function batchUpdateCategories(
          category_origin = COALESCE(?, category_origin),
          category_confidence = ?,
          category_reasons_json = ?,
+         needs_review = CASE WHEN ? THEN 1 ELSE needs_review END,
          updated_at = datetime('now')
-     WHERE workspace_id = ? AND id = ? AND category_source IS NOT 'user'
+     WHERE workspace_id = ? AND id = ? AND category_id IS NULL AND kind != 'transfer'
+     AND ${AUTO_CATEGORY_ELIGIBLE}
      AND EXISTS (SELECT 1 FROM categories c WHERE c.id = ? AND c.workspace_id = transactions.workspace_id)`,
   );
 
+  // Set review only for rows we actually categorize. An existing flag may be for FX or a duplicate.
+  const applied = new Set<number>();
   db.transaction(() => {
     for (const update of updates) {
       const reasons =
@@ -82,18 +88,21 @@ export function batchUpdateCategories(
           : typeof update.reasons === "string"
             ? update.reasons
             : JSON.stringify(update.reasons);
-      stmt.run(
+      const result = stmt.run(
         update.categoryId,
         update.aiConfidence ?? null,
         update.origin ?? null,
         update.confidence ?? update.aiConfidence ?? null,
         reasons,
+        update.needsReview ? 1 : 0,
         workspaceId,
         update.id,
         update.categoryId,
       );
+      if (result.changes) applied.add(update.id);
     }
   })();
+  return applied;
 }
 
 export function setTransactionNeedsReview(workspaceId: number, id: number, value: boolean): void {

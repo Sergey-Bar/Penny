@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ALL_NAV_PAGES, areaOf, NAVIGATION_GROUPS } from "@/lib/navigation";
+import { ALL_NAV_PAGES, areaOf, NAVIGATION_GROUPS, navPath } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 
 const APP = "src/app";
@@ -29,11 +29,9 @@ const NOT_A_HUB_ROW = [
   "/today",
   "/focus",
   "/household/roommates",
-  "/control",
   "/lock",
   "/markets",
   "/profiles",
-  "/access",
   "/accessibility",
   "/tips",
   "/discounted-home",
@@ -179,6 +177,17 @@ describe("navigation item matching", () => {
     expect(at("/accounts/portfolios")).toEqual(["wealth", "/accounts/portfolios"]);
     expect(at("/debt")).toEqual(["wealth", "/debt"]);
     expect(at("/settings/general")?.[0]).not.toBe("money");
+  });
+
+  it("lists Money Center and user access in the tool menu and search", () => {
+    expect(ALL_NAV_PAGES).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ href: "/control", group: "money", key: "moneyCenter" }),
+        expect.objectContaining({ href: "/access", group: "household", key: "userAccess" }),
+      ]),
+    );
+    expect(areaOf(navPath("/", "control"))?.page.href).toBe("/control");
+    expect(areaOf("/control/tower")?.page.href).toBe("/control/tower");
   });
 
   it("lists every page once and keeps the tabs of an area short", () => {

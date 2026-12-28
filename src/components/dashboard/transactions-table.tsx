@@ -33,8 +33,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
     filtersOpen,
     setFiltersOpen,
     hasActiveFilters,
-    categoryFilter,
-    accountFilter,
+    filterCount,
     total,
     transactions,
     isFetching,
@@ -95,11 +94,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
             >
               <SlidersHorizontal className="size-4" aria-hidden />
               {t("filters")}
-              {hasActiveFilters ? (
-                <span className="tabular-nums">
-                  {(categoryFilter.length > 0 ? 1 : 0) + (accountFilter.length > 0 ? 1 : 0)}
-                </span>
-              ) : null}
+              {hasActiveFilters ? <span className="tabular-nums">{filterCount}</span> : null}
             </button>
             {/* Sort: the list has no column heads, so both the field and the direction are chosen here. */}
             <div className="inline-flex h-9 shrink-0 items-center rounded-full border border-interactive ps-1 text-sm max-sm:hidden">
@@ -184,11 +179,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
                 <ReceiptText className="size-6" aria-hidden />
               </span>
             }
-            title={
-              search || categoryFilter.length > 0 || accountFilter.length > 0
-                ? t("emptyWithFilters")
-                : t("emptyNoData")
-            }
+            title={search || hasActiveFilters ? t("emptyWithFilters") : t("emptyNoData")}
           />
         ) : (
           <>

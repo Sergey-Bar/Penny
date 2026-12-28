@@ -4,7 +4,7 @@ import { addDays } from "@/lib/balance-forecast";
 import { cashReserve } from "@/server/db/queries/financial-control";
 
 import { getDb } from "@/server/db";
-import { loadInsights } from "@/server/insights/data";
+import { loadBankInsights } from "./accounts-forecast";
 import { forecastCards } from "@/server/insights/forecast";
 import { listAccountBalances } from "@/server/db/queries/assets";
 import { getMonthlyAverages } from "@/server/db/queries/fi";
@@ -17,7 +17,7 @@ const BANKS = BANK_PROVIDERS.filter((b) => b.kind === "bank").map((b) => b.id);
 /** "Left to spend until payday": synced bank balance, minus card bills due first; expected salary is not spendable yet. */
 export function computeCashAhead(ws: number, today: string): CashAhead {
   const balances = listAccountBalances(ws);
-  const i = loadInsights(ws, today, Number(process.env.CARD_BILLING_DAY) || 10);
+  const { insights: i } = loadBankInsights(ws, today, Number(process.env.CARD_BILLING_DAY) || 10);
   const bills = forecastCards({
     today,
     cards: i.cards,

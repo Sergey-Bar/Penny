@@ -9,7 +9,7 @@ import { fetchJSON, getActivity, getHome } from "@/lib/api";
 import { getLockStatus } from "@/components/settings/app-lock-card";
 import { useSyncState } from "@/components/home/sync-status-pill";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS, areaOf, navPath } from "@/lib/navigation";
+import { ALL_TOOLS_PAGE, NAVIGATION_GROUPS, areaOf, navPath } from "@/lib/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -45,6 +45,8 @@ export function AppSidebar() {
   const { plan } = usePlan();
   // Settings lives as an icon by the workspace, but the wheel still reaches it last.
   const pages = NAVIGATION_GROUPS.flatMap((group) => group.items);
+  const toolsLabel = tNavGroups(`pages.${ALL_TOOLS_PAGE.key}`);
+  const toolsActive = ALL_TOOLS_PAGE.match(pathname);
   const lastWheel = useRef(0);
   // Wheel over the menu steps through the pages, top to bottom.
   function onWheel(e: React.WheelEvent) {
@@ -92,6 +94,23 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               );
             })}
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                render={
+                  <Link
+                    href={ALL_TOOLS_PAGE.href}
+                    onClick={() => setOpenMobile(false)}
+                    aria-current={toolsActive ? "page" : undefined}
+                  >
+                    <ALL_TOOLS_PAGE.Icon aria-hidden />
+                    <span>{toolsLabel}</span>
+                  </Link>
+                }
+                tooltip={toolsLabel}
+                isActive={toolsActive}
+                className="press min-h-12 gap-3 font-medium data-[active=true]:font-semibold"
+              />
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

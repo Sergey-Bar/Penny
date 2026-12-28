@@ -29,6 +29,9 @@ export const POST = handle("suggestions", async (request: Request) => {
   const body = await request.json().catch(() => null);
   const key = typeof body?.key === "string" ? body.key.slice(0, 300) : "";
   if (!key) return NextResponse.json({ error: "key is required" }, { status: 400 });
+  // Recurring decisions require a currently visible series in the review endpoint.
+  if (key.startsWith("recurring:") || key.startsWith("recurring-id:"))
+    return NextResponse.json({ error: "Invalid suggestion key" }, { status: 400 });
   const action: Action = ACTIONS.includes(body?.action) ? body.action : "dismissed";
   if (action === "dismissed" || action === "done") {
     getDb()

@@ -17,6 +17,9 @@ export const POST = handle("rules/undo", async (request: Request) => {
     undoRuleApplication(workspaceId, token);
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: "Undo expired or already used" }, { status: 409 });
+    return NextResponse.json(
+      { error: "Undo expired, already used, or a transaction changed" },
+      { status: 409 },
+    );
   }
 });

@@ -4,7 +4,6 @@ import { getAppSettings } from "@/server/db/queries/settings";
 import { getAllCategories } from "@/server/db/queries/categories";
 import { getRecentCorrections } from "@/server/db/queries/category-corrections";
 import {
-  batchSetNeedsReview,
   batchUpdateCategories,
   getTransactionsForCategorization,
   getUncategorizedIdsByKind,
@@ -109,8 +108,8 @@ export async function categorizeWithAI(
           origin: string;
           confidence: number | null;
           reasons: unknown;
+          needsReview: boolean;
         }[] = [];
-        const reviewFlags: { id: number; needsReview: boolean }[] = [];
         for (const mapping of mappings) {
           const wanted = mapping.categoryName.trim().toLocaleLowerCase();
           const category = categories.find(
@@ -126,17 +125,12 @@ export async function categorizeWithAI(
             origin: "ai",
             confidence,
             reasons: [{ code: "aiSuggested" }],
-          });
-          reviewFlags.push({
-            id: transaction.id,
             // Hybrid and review never let a model write unseen: every AI category is a suggestion.
             needsReview: mode !== "auto" || confidence == null || confidence <= 4,
           });
         }
         if (updates.length > 0) {
-          batchUpdateCategories(workspaceId, updates);
-          batchSetNeedsReview(workspaceId, reviewFlags);
-          categorized += updates.length;
+          categorized += batchUpdateCategories(workspaceId, updates).size;
         }
       } catch (error) {
         logError("ai/categorize", error, { kind });

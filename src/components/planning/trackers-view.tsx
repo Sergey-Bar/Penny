@@ -39,6 +39,7 @@ export function TrackersView() {
   const summaries = useQueries({
     queries: trackers.map((x) => ({
       queryKey: ["summary", x.from, x.to],
+      enabled: !x.dimension || x.dimension === "category",
       queryFn: () => getSummary({ from: x.from, to: x.to }),
     })),
   });
@@ -264,7 +265,7 @@ export function TrackersView() {
                 const nonCategory = !!x.dimension && x.dimension !== "category";
                 const external = spendQueries[i]?.data;
                 const rows = nonCategory
-                  ? [{ categoryId: -1, parentId: null, spent: external?.spent ?? 0 }]
+                  ? (external?.spent ?? 0)
                   : (data?.categoriesWithData ?? []).map((c) => ({
                       categoryId: c.categoryId,
                       parentId: c.parentId,
@@ -281,6 +282,7 @@ export function TrackersView() {
                         ? t("dimPayee")
                         : t("dimCategory");
                 const pct = Math.round(s.used * 100);
+                const progress = Math.max(0, Math.min(100, pct));
                 const chip =
                   s.state === "ended"
                     ? t("ended")
@@ -330,13 +332,13 @@ export function TrackersView() {
                         className="h-2 overflow-hidden rounded-full bg-muted"
                         role="progressbar"
                         aria-label={t("usedOf", { name: x.name })}
-                        aria-valuenow={pct}
+                        aria-valuenow={ready ? progress : undefined}
                         aria-valuemin={0}
                         aria-valuemax={100}
                       >
                         <div
                           className={`h-full rounded-full ${s.over ? "bg-expense" : "bg-status-on-track"}`}
-                          style={{ width: `${Math.min(100, pct)}%` }}
+                          style={{ width: `${ready ? progress : 0}%` }}
                         />
                       </div>
                     </div>
@@ -349,7 +351,7 @@ export function TrackersView() {
                           className={`block font-semibold tabular-nums ${s.over ? "text-expense" : ""}`}
                           data-money
                         >
-                          {money(s.spent)}
+                          {ready ? money(s.spent) : "..."}
                         </bdi>
                         <span className="text-xs text-muted-foreground">
                           {t("ofLimit", { limit: money(x.limit) })}

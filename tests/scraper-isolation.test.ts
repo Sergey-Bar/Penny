@@ -28,6 +28,16 @@ afterEach(() => {
 });
 
 describe("scraper isolation", () => {
+  it("forwards only the explicit Chromium sandbox preference", async () => {
+    process.env.PRIVATE_CANARY = "synthetic";
+    delete process.env.PENNY_DISABLE_CHROMIUM_SANDBOX;
+    const normal = await scrapeBankIsolated(job("env"));
+    expect(normal).toMatchObject({ success: true, warning: "unset" });
+    process.env.PENNY_DISABLE_CHROMIUM_SANDBOX = "1";
+    const docker = await scrapeBankIsolated(job("env"));
+    expect(docker).toMatchObject({ success: true, warning: "1" });
+  });
+
   it("maps the isolation mode", () => {
     const savedMode = process.env.PENNY_SCRAPER_ISOLATION;
     delete process.env.PENNY_SCRAPER_ISOLATION;

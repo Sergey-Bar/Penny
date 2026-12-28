@@ -5,6 +5,8 @@ import {
   getBankCredentials,
   getRequiresManualTwoFactor,
   setCredentialShare,
+  setHapoalimDevice,
+  setHapoalimSchedule,
   setRequiresManualTwoFactor,
   updateCredentialField,
   type CredentialVisibility,
@@ -15,6 +17,8 @@ import {
   credentialViewer,
   visibleCredentialMeta,
 } from "@/server/lib/credential-access";
+import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { hapoalimSmsEnabled } from "@/server/sync/hapoalim-sms";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { writeAudit } from "@/server/audit/audit";
 import { safePositiveInt } from "@/server/lib/api-input";
@@ -68,6 +72,13 @@ export const GET = handle(
       provider: meta.provider,
       requiresManualTwoFactor: getRequiresManualTwoFactor(workspaceId, credentialId),
       hasTwoFactorToken: hasToken,
+      ...(meta.provider === "hapoalim" && (!accessEnabled() || currentUser(request)?.isAdmin)
+        ? {
+            rememberHapoalimDevice: Boolean(credentials.hapoalimDeviceTokenGrant),
+            scheduleHapoalim:
+              credentials.hapoalimDeviceTokenGrant?.startsWith("scheduled:") ?? false,
+          }
+        : {}),
     });
   },
 );
@@ -90,6 +101,8 @@ export const PATCH = handle(
     let body: {
       requiresManualTwoFactor?: boolean;
       resetTwoFactorToken?: boolean;
+      rememberHapoalimDevice?: boolean;
+      scheduleHapoalim?: boolean;
       visibility?: CredentialVisibility;
       ownerProfileId?: string | null;
     };
@@ -99,6 +112,40 @@ export const PATCH = handle(
       return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
     }
 
+    if (
+      meta.provider === "hapoalim" &&
+      accessEnabled() &&
+      !currentUser(request)?.isAdmin &&
+      (body.rememberHapoalimDevice !== undefined ||
+        body.scheduleHapoalim !== undefined ||
+        body.resetTwoFactorToken === true ||
+        body.requiresManualTwoFactor !== undefined)
+    )
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    const schedule = body.scheduleHapoalim;
+    if (schedule !== undefined) {
+      if (
+        typeof schedule !== "boolean" ||
+        Object.keys(body).length !== 1 ||
+        meta.provider !== "hapoalim" ||
+        (schedule && !hapoalimSmsEnabled())
+      )
+        return NextResponse.json({ error: "Invalid schedule preference" }, { status: 400 });
+      if (!setHapoalimSchedule(workspaceId, credentialId, schedule))
+        return NextResponse.json({ error: "Device preference unavailable" }, { status: 409 });
+    }
+    const remember = body.rememberHapoalimDevice;
+    if (remember !== undefined) {
+      if (
+        typeof remember !== "boolean" ||
+        Object.keys(body).length !== 1 ||
+        meta.provider !== "hapoalim" ||
+        (remember && (!hapoalimSmsEnabled() || !meta.requiresManualTwoFactor))
+      )
+        return NextResponse.json({ error: "Invalid device preference" }, { status: 400 });
+      if (!setHapoalimDevice(workspaceId, credentialId, remember))
+        return NextResponse.json({ error: "Device preference unavailable" }, { status: 409 });
+    }
     if (body.visibility !== undefined || body.ownerProfileId !== undefined) {
       if (!canManageCredential(credentialViewer(request, workspaceId), meta)) {
         return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -123,10 +170,15 @@ export const PATCH = handle(
       });
     }
 
+    if (
+      meta.provider === "hapoalim" &&
+      (body.requiresManualTwoFactor === false || body.resetTwoFactorToken === true)
+    )
+      setHapoalimDevice(workspaceId, credentialId, false);
     if (typeof body.requiresManualTwoFactor === "boolean") {
       setRequiresManualTwoFactor(workspaceId, credentialId, body.requiresManualTwoFactor);
     }
-    if (body.resetTwoFactorToken === true) {
+    if (meta.provider !== "hapoalim" && body.resetTwoFactorToken === true) {
       updateCredentialField(workspaceId, credentialId, "otpLongTermToken", null);
     }
 
@@ -140,6 +192,8 @@ export const PATCH = handle(
         requiresManualTwoFactor:
           typeof body.requiresManualTwoFactor === "boolean" ? body.requiresManualTwoFactor : null,
         resetTwoFactorToken: body.resetTwoFactorToken === true,
+        ...(schedule !== undefined ? { scheduleHapoalim: schedule } : {}),
+        ...(remember !== undefined ? { rememberHapoalimDevice: remember } : {}),
         visibility: body.visibility ?? null,
         ownerProfileId: body.ownerProfileId ?? null,
       },

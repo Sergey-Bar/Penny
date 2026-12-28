@@ -393,7 +393,13 @@ describe("TransactionsTable", () => {
     );
 
     await user.click(screen.getByTitle(/^transactions\.filterCategory:/));
-    await user.click(await screen.findByRole("checkbox", { name: /Salary/ }));
+    const option = await screen.findByRole("checkbox", { name: /Salary/ });
+    // The multi-filter owns the scrollport. A nested overscroll-contain traps the wheel.
+    const list = option.closest("[aria-live=polite]");
+    expect(list).toBeTruthy();
+    expect(list).not.toHaveClass("overscroll-contain");
+    expect(list?.parentElement).toHaveClass("overflow-y-auto");
+    await user.click(option);
     expect(onCategoryFilterChange).toHaveBeenCalled();
 
     await user.click(screen.getByTitle(/^transactions\.filterAccount:/));
@@ -997,4 +1003,48 @@ describe("TransactionsTable", () => {
 
     await expectNoSeriousA11yViolations(container);
   });
+});
+
+it("shows signed selection totals per currency, pending and omitted rows only while selected", async () => {
+  const user = userEvent.setup();
+  const rows = [
+    makeTxn({ id: 1, chargedAmount: -0.1 }),
+    makeTxn({ id: 2, chargedAmount: -0.2, status: "pending" }),
+    makeTxn({ id: 3, chargedAmount: 4, kind: "income", chargedCurrency: "USD" }),
+    makeTxn({ id: 4, isExcluded: true }),
+    makeTxn({ id: 5, kind: "transfer" }),
+  ];
+  renderWithQuery(<TransactionsTable {...baseProps} transactions={rows} total={rows.length} />);
+  const selectAll = screen.getByLabelText("transactions.selectThisPage");
+  await user.click(selectAll);
+  const totals = screen.getByRole("group", { name: "transactions.selectionTotals" });
+  expect(totals).toHaveTextContent("householdHub.householdShare");
+  expect(totals).toHaveTextContent("transactions.includedPending");
+  expect(totals).toHaveTextContent("transactions.omittedRows");
+  const values = Array.from(totals.querySelectorAll('bdi[dir="ltr"]'), (el) =>
+    el.textContent?.replace(/\u2212/g, "-").replace(/[^0-9+.-]/g, ""),
+  );
+  expect(values).toEqual(["0.00", "-0.30", "-0.30", "+4.00", "0.00", "+4.00"]);
+  expect(totals).toHaveTextContent("USD");
+  await user.click(selectAll);
+  expect(totals).not.toBeInTheDocument();
+});
+
+it("keeps a linked tag available, switches it and clears it with the other filters", async () => {
+  const user = userEvent.setup();
+  const onTagClick = vi.fn();
+  renderWithQuery(
+    <TransactionsTable
+      {...baseProps}
+      allTags={["holiday"]}
+      tagFilter="linked"
+      onTagClick={onTagClick}
+    />,
+  );
+  const select = screen.getByLabelText("tags.allTags");
+  expect(select).toHaveValue("linked");
+  await user.selectOptions(select, "holiday");
+  expect(onTagClick).toHaveBeenCalledWith("holiday");
+  await user.click(screen.getByLabelText("transactions.filterClear"));
+  expect(onTagClick).toHaveBeenLastCalledWith("");
 });

@@ -103,6 +103,7 @@ export const POST = handle("sync", async (request: Request) => {
           const mode = getBackendMode(workspaceId);
           summaries.push(
             await syncWorkspace(workspaceId, filterCredentialId, send, true, {
+              interactiveRequest: request,
               mode: mode === "on" ? "manual" : mode === "shadow" ? "shadow" : "inline",
             }),
           );

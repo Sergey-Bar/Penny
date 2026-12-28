@@ -22,6 +22,7 @@ interface Row {
   date: string;
   billingDate: string;
   account: string;
+  cardRef?: string;
   num: number | null;
   total: number | null;
   category: string | null;
@@ -34,7 +35,15 @@ function excludeClause(column: string, accounts: string[]) {
     : { sql: "", params: [] as string[] };
 }
 
-function loadRows(workspaceId: number, excludeAccounts: string[] = []): Row[] {
+export function cardRef(number: string, provider: string, id: number | null, login: number | null) {
+  return JSON.stringify([provider, number, id, login]);
+}
+
+function loadRows(
+  workspaceId: number,
+  excludeAccounts: string[] = [],
+  connected?: ReadonlyMap<string, string>,
+): Row[] {
   const excluded = excludeClause("t.account_number", excludeAccounts);
   return (
     getDb()
@@ -42,7 +51,8 @@ function loadRows(workspaceId: number, excludeAccounts: string[] = []): Row[] {
         `SELECT t.id, t.description, t.charged_amount as amount, t.personal_amount as personal,
               COALESCE(t.charged_currency, t.original_currency) as currency,
               t.date as date, t.processed_date as billingDate,
-              t.account_number as account, t.installment_number as num, t.installment_total as total,
+              t.account_id AS accountId, t.credential_id AS login, t.account_number as account,
+              t.installment_number as num, t.installment_total as total,
               c.name as category, t.provider as provider
        FROM transactions t LEFT JOIN categories c ON t.category_id = c.id
        WHERE t.workspace_id = ? AND t.status = 'completed' AND t.kind = 'expense' AND t.is_excluded = 0
@@ -52,8 +62,16 @@ function loadRows(workspaceId: number, excludeAccounts: string[] = []): Row[] {
       .all(workspaceId, ...excluded.params)
       // Synced dates are stored as Israeli days (migration 073); israelDay is a no-op on those and still converts any
       // instant-style date from an older import path.
-      .map((r) => {
-        const row = r as Row;
+      .flatMap((r) => {
+        const row = r as Row & { login: number | null; accountId: number | null };
+        if (isCardProvider(row.provider)) {
+          row.cardRef = cardRef(row.account, row.provider, row.accountId, row.login);
+          if (connected) {
+            const account = connected.get(row.cardRef);
+            if (account === undefined) return [];
+            row.account = account;
+          }
+        }
         return { ...row, date: israelDay(row.date), billingDate: israelDay(row.billingDate) };
       })
   );
@@ -63,12 +81,14 @@ function loadRows(workspaceId: number, excludeAccounts: string[] = []): Row[] {
 function loadPendingByAccount(
   workspaceId: number,
   excludeAccounts: string[] = [],
+  connected?: ReadonlyMap<string, string>,
 ): Map<string, number> {
   const excluded = excludeClause("account_number", excludeAccounts);
   const db = getDb();
   const rows = db
     .prepare(
-      `SELECT account_number as account, charged_amount as amount, provider,
+      `SELECT account_id AS accountId, credential_id AS login, account_number as account,
+              charged_amount as amount, provider,
               UPPER(COALESCE(charged_currency, original_currency, 'ILS')) as currency
        FROM transactions
        WHERE workspace_id = ? AND status = 'pending' AND kind = 'expense' AND is_excluded = 0
@@ -77,6 +97,8 @@ function loadPendingByAccount(
     .all(workspaceId, ...excluded.params) as {
     account: string;
     amount: number;
+    login: number | null;
+    accountId: number | null;
     provider: string;
     currency: string;
   }[];
@@ -93,6 +115,10 @@ function loadPendingByAccount(
   const byAccount = new Map<string, number>();
   for (const r of rows) {
     if (!isCardProvider(r.provider)) continue;
+    const account = connected
+      ? connected.get(cardRef(r.account, r.provider, r.accountId, r.login))
+      : r.account;
+    if (account === undefined) continue;
     if (!rates.has(r.currency))
       rates.set(
         r.currency,
@@ -103,12 +129,13 @@ function loadPendingByAccount(
     if (rate === undefined) continue;
     // Ingestion signs pending rows like completed ones: charges negative, refunds positive.
     const charge = Math.round(-r.amount * rate * 100) / 100;
-    byAccount.set(r.account, (byAccount.get(r.account) ?? 0) + charge);
+    byAccount.set(account, (byAccount.get(account) ?? 0) + charge);
   }
   return byAccount;
 }
 
 export interface Insights {
+  ignoredSeries: Series[];
   series: Series[];
   installments: ProjectedPayment[];
   /** Per-card inputs for forecastCards. */
@@ -138,51 +165,54 @@ function billingDayOf(billingDates: string[], fallback: number): number {
   return best;
 }
 
-export function loadInsights(
+const normalizeRow = (r: Row) => ({ ...r, merchant: normalizeMerchant(r.description) });
+
+/** Recheck decisions against the same visible series without rebuilding every forecast on write. */
+export function loadRecurringSeries(
   workspaceId: number,
   today: string,
-  fallbackBillingDay = 10,
-  excludeAccounts: string[] = [],
-): Insights {
-  const rows = loadRows(workspaceId, excludeAccounts);
-  // Scrapers store expenses negative; refunds (positive) are kept so recurring detection can ignore them.
-  const norm = rows.map((r) => ({ ...r, merchant: normalizeMerchant(r.description) }));
-
+  excludeAccounts: string[],
+  norm = loadRows(workspaceId, excludeAccounts).map(normalizeRow),
+) {
   // Installment plans are projected separately; as monthly charges they would also look like subscriptions.
   // Series the person made by hand own their attached charges; detection only looks at the rest.
-  const manualAll = createManualRecurring(getDb(), workspaceId).forInsights();
-  const manual = {
-    ...manualAll,
-    series: manualAll.series.filter((s) => !excludeAccounts.includes(s.account)),
-  };
+  const manual = createManualRecurring(getDb(), workspaceId).forInsights(excludeAccounts);
   const detected = detectRecurring(
     norm
       .filter((r) => !(r.total != null && r.total > 1) && !manual.owned.has(r.id))
       .map((r) => ({
+        transactionId: r.id,
+        cardRef: r.cardRef,
+        provider: r.cardRef && r.provider !== "file" ? r.provider : undefined,
+        billingDate: r.billingDate,
         merchant: r.merchant,
         account: r.account,
         currency: r.currency,
         amount: r.amount,
         date: r.date,
       })),
-  )
-    .filter((s) => isActive(s, today))
-    // Each subscription's own charge-to-bill lag, from its latest charge: the card's statement closes before billing day.
-    .map((s) => {
-      const last = norm.find(
-        (r) =>
-          r.account === s.account &&
-          r.merchant === s.merchant &&
-          r.date === s.lastDate &&
-          r.billingDate > r.date,
-      );
-      return last ? { ...s, billingLagDays: daysBetween(last.date, last.billingDate) } : s;
-    });
+  ).filter((s) => isActive(s, today));
+  const ignoredSeries: Series[] = [];
   const series: Series[] = applyRecurringReview(
-    [...detected, ...manual.series],
+    [...detected, ...manual.series.map((s) => ({ ...s, reviewId: -s.manualId }))],
     listInsightState(workspaceId),
     today,
+    ignoredSeries,
   );
+  return { series, ignoredSeries };
+}
+
+export function loadInsights(
+  workspaceId: number,
+  today: string,
+  fallbackBillingDay = 10,
+  excludeAccounts: string[] = [],
+  connected?: ReadonlyMap<string, string>,
+): Insights {
+  const rows = loadRows(workspaceId, excludeAccounts, connected);
+  // Scrapers store expenses negative; refunds (positive) are kept so recurring detection can ignore them.
+  const norm = rows.map(normalizeRow);
+  const { series, ignoredSeries } = loadRecurringSeries(workspaceId, today, excludeAccounts, norm);
 
   const installments = projectInstallments(
     norm
@@ -225,7 +255,7 @@ export function loadInsights(
     .sort((a, b) => b.total - a.total)
     .slice(0, 5);
 
-  const pending = loadPendingByAccount(workspaceId, excludeAccounts);
+  const pending = loadPendingByAccount(workspaceId, excludeAccounts, connected);
   // Only cards have bills; bank-account debits are spending but not part of a card forecast.
   const cardRows = rows.filter((r) => isCardProvider(r.provider));
   const accounts = [...new Set([...cardRows.map((r) => r.account), ...pending.keys()])].sort(
@@ -273,5 +303,5 @@ export function loadInsights(
     };
   });
 
-  return { series, installments, cards, anomalies, monthTotal, topCategories };
+  return { series, ignoredSeries, installments, cards, anomalies, monthTotal, topCategories };
 }

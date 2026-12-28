@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { translateCategoryName } from "@/lib/i18n-data";
+import { translateCategoryName, translateProviderName } from "@/lib/i18n-data";
 import { QueryState } from "@/components/ui/data-state";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,6 +77,7 @@ export function InsightsView({ part }: { part: "ahead" | "recurring" }) {
     !banks.data?.some((bank) => bank.lastSyncAt) &&
     data.forecast.length === 0 &&
     data.series.length === 0 &&
+    !data.ignoredSeries?.length &&
     data.installments.plans.length === 0
   )
     return (
@@ -236,6 +237,15 @@ function OpenInstallments({
 function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: number) => string }) {
   const t = useTranslations("insights");
   const ta = useTranslations("ahead");
+  const tBanks = useTranslations("banks");
+  const accountLabel = ({ account, provider }: InsightsPayload["series"][number]) =>
+    account && (
+      <>
+        {" "}
+        · {provider && <bdi>{translateProviderName(provider, provider, tBanks)}</bdi>}{" "}
+        <bdi>••••{account.slice(-4)}</bdi>
+      </>
+    );
   const locale = useLocale();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
   const chipDate = new Intl.DateTimeFormat(locale, {
@@ -246,9 +256,19 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
   const rel = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const qc = useQueryClient();
   const review = useMutation({
-    mutationFn: ({ merchant, action }: { merchant: string; action: "keep" | "ignore" }) =>
-      reviewRecurring(merchant, action),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["insights"] }),
+    mutationFn: ({
+      row,
+      action,
+    }: {
+      row: InsightsPayload["series"][number];
+      action: "keep" | "ignore" | "restore";
+    }) => reviewRecurring(row.merchant, action, row.reviewId),
+    onSuccess: () =>
+      Promise.all(
+        ["insights", "cash-ahead", "balance-forecast", "periodic", "suggestions"].map((key) =>
+          qc.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
   });
   // Soonest charge first, so the list reads as "what's next".
   const rows = data.series
@@ -284,7 +304,7 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                     const late = next < addDays(today, -5);
                     return (
                       <li
-                        key={`${s.merchant}|${s.currency}|${i}`}
+                        key={s.reviewId ?? `${s.merchant}|${s.currency}|${i}`}
                         className="flex min-h-16 items-center gap-3 px-2 py-3"
                       >
                         <span
@@ -311,6 +331,7 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                           </p>
                           <p className="mt-0.5 text-sm text-muted-foreground">
                             {t(s.cadence)}
+                            {accountLabel(s)}
                             {s.cadence === "monthly" && (
                               <> · {t("usuallyOn", { day: Number(s.lastDate.slice(8)) })}</>
                             )}
@@ -350,43 +371,26 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                                   : t("reviewedUntil", { date: s.reviewAfter })}
                               </span>
                             )}
-                            {s.status === "candidate" && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="min-h-6 underline decoration-dotted underline-offset-2"
-                                  disabled={review.isPending}
-                                  onClick={() =>
-                                    review.mutate({ merchant: s.merchant, action: "keep" })
-                                  }
-                                >
-                                  {t("keepSubscription")}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="min-h-6 underline decoration-dotted underline-offset-2"
-                                  disabled={review.isPending}
-                                  onClick={() =>
-                                    review.mutate({ merchant: s.merchant, action: "ignore" })
-                                  }
-                                >
-                                  {t("notSubscription")}
-                                </button>
-                              </>
+                            {(!s.reviewAfter || s.reviewAfter <= today) && (
+                              <button
+                                type="button"
+                                className="min-h-8 underline decoration-dotted underline-offset-2"
+                                disabled={review.isPending}
+                                onClick={() => review.mutate({ row: s, action: "keep" })}
+                              >
+                                {t("keepSubscription")}
+                              </button>
                             )}
-                            {s.status !== "candidate" &&
-                              (!s.reviewAfter || s.reviewAfter <= today) && (
-                                <button
-                                  type="button"
-                                  className="min-h-6 underline decoration-dotted underline-offset-2"
-                                  disabled={review.isPending}
-                                  onClick={() =>
-                                    review.mutate({ merchant: s.merchant, action: "keep" })
-                                  }
-                                >
-                                  {t("keepSubscription")}
-                                </button>
-                              )}
+                            {s.reviewId != null && s.reviewId > 0 && (
+                              <button
+                                type="button"
+                                className="min-h-8 underline decoration-dotted underline-offset-2"
+                                disabled={review.isPending}
+                                onClick={() => review.mutate({ row: s, action: "ignore" })}
+                              >
+                                {t("notSubscription")}
+                              </button>
+                            )}
                           </div>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -413,6 +417,36 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                 </ul>
               </section>
             ))
+        )}
+        {review.isError && (
+          <p role="alert" className="text-sm text-expense">
+            {t("reviewFailed")}
+          </p>
+        )}
+        {!!data.ignoredSeries?.length && (
+          <details className="mt-3 border-t pt-3 text-sm">
+            <summary className="cursor-pointer">
+              {t("ignoredSubscriptions")} ({data.ignoredSeries.length})
+            </summary>
+            <ul>
+              {data.ignoredSeries.map((row) => (
+                <li key={row.reviewId} className="flex items-center justify-between gap-2 py-1">
+                  <span className="min-w-0 break-words">
+                    <bdi>{row.merchant}</bdi> · <bdi>{money(row.expectedAmount)}</bdi>
+                    {accountLabel(row)}
+                  </span>
+                  <button
+                    type="button"
+                    className="min-h-10 shrink-0 underline"
+                    disabled={review.isPending}
+                    onClick={() => review.mutate({ row, action: "restore" })}
+                  >
+                    {t("restoreSubscription")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </CardContent>
     </Card>

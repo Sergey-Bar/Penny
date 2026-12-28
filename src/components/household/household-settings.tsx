@@ -98,6 +98,7 @@ export function HouseholdSettings() {
 function ProfilesCard() {
   const t = useTranslations("profiles");
   const tOn = useTranslations("onboarding");
+  const tAccess = useTranslations("access");
   const { profiles } = useProfiles();
   const row =
     "-mx-4 flex min-h-11 items-center gap-3 rounded-2xl px-4 py-2 hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring";
@@ -113,6 +114,10 @@ function ProfilesCard() {
       </ul>
       <Link href="/profiles" className={`${row} mt-3 font-medium`}>
         <span className="min-w-0 flex-1">{t("manage")}</span>
+        <Forward className="text-muted-foreground" />
+      </Link>
+      <Link href="/access" className={`${row} font-medium`}>
+        <span className="min-w-0 flex-1">{tAccess("peoplePermissionsAndDevices")}</span>
         <Forward className="text-muted-foreground" />
       </Link>
       <Link href="/setup?force=1" className={`${row} font-medium`}>
@@ -185,37 +190,43 @@ function MembersCard() {
             }
           >
             {m.role === "child" && (
-              <Select
-                value={m.allowanceRecipientId ?? "none"}
-                onValueChange={(v) =>
-                  save({
-                    members: household.members.map((x) =>
-                      x.id === m.id ? { ...x, allowanceRecipientId: v === "none" ? null : v } : x,
-                    ),
-                  })
-                }
-              >
-                <SelectTrigger
-                  className="w-44"
-                  aria-label={t("allowanceRecipient", { name: m.name })}
+              <div className="flex w-48 max-w-full flex-col gap-1.5">
+                <Label
+                  className="block break-words text-footnote text-muted-foreground"
+                  htmlFor={`allowance-${m.id}`}
                 >
-                  <SelectValue>
-                    {(v: string) =>
-                      household.members.find((x) => x.id === v)?.name ?? t("allowanceRecipientNone")
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">{t("allowanceRecipientNone")}</SelectItem>
-                  {household.members
-                    .filter((x) => x.id !== m.id)
-                    .map((x) => (
-                      <SelectItem key={x.id} value={x.id}>
-                        {x.name}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+                  {t("allowanceRecipient", { name: m.name })}
+                </Label>
+                <Select
+                  value={m.allowanceRecipientId ?? "none"}
+                  onValueChange={(v) =>
+                    save({
+                      members: household.members.map((x) =>
+                        x.id === m.id ? { ...x, allowanceRecipientId: v === "none" ? null : v } : x,
+                      ),
+                    })
+                  }
+                >
+                  <SelectTrigger className="w-full" id={`allowance-${m.id}`}>
+                    <SelectValue>
+                      {(v: string) =>
+                        household.members.find((x) => x.id === v)?.name ??
+                        t("allowanceRecipientNone")
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("allowanceRecipientNone")}</SelectItem>
+                    {household.members
+                      .filter((x) => x.id !== m.id)
+                      .map((x) => (
+                        <SelectItem key={x.id} value={x.id}>
+                          {x.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
             )}
             <Button
               size="icon"

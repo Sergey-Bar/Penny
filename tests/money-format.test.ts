@@ -110,6 +110,15 @@ describe("formatMoney", () => {
     expect(formatMoney(-12.5, { locale: "en-US", currency: "USD", digits: 2 })).toBe(
       iso("\u2212$12.50"),
     );
+    expect(
+      formatMoney(4, {
+        locale: "en-US",
+        currency: "USD",
+        digits: 2,
+        sign: "always",
+        currencyDisplay: "code",
+      }),
+    ).toContain("USD");
   });
 
   it("uses the currency's own minor units when digits are not forced", () => {

@@ -67,6 +67,7 @@ export const POST = handle("setup/bank", async (request: Request) => {
   // Only strings reach the stored JSON; an object/array value must not crash `.trim()` below.
   const merged: Record<string, string> = {};
   for (const [key, value] of Object.entries(body.credentials as Record<string, unknown>)) {
+    if (provider === "hapoalim" && key !== "userCode" && key !== "password") continue;
     if (typeof value === "string") merged[key] = value;
   }
   for (const key of passwordKeys) {
@@ -86,7 +87,19 @@ export const POST = handle("setup/bank", async (request: Request) => {
     }
   }
 
-  if (existing?.otpLongTermToken && !merged.otpLongTermToken) {
+  if (provider === "hapoalim") {
+    // Browser input must never create device state or transfer it to another login.
+    if (
+      existing?.hapoalimDeviceTokenGrant &&
+      meta?.requiresManualTwoFactor &&
+      body.requiresManualTwoFactor !== false &&
+      merged.userCode === existing.userCode &&
+      merged.password === existing.password
+    ) {
+      merged.hapoalimDeviceTokenGrant = existing.hapoalimDeviceTokenGrant;
+      if (existing.otpLongTermToken) merged.otpLongTermToken = existing.otpLongTermToken;
+    }
+  } else if (existing?.otpLongTermToken && !merged.otpLongTermToken) {
     merged.otpLongTermToken = existing.otpLongTermToken;
   }
 

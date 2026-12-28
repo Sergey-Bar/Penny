@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { getDb } from "../index";
 import { getAppSettings } from "./settings";
+import { AUTO_CATEGORY_ELIGIBLE, UNSPLIT_TRANSACTION } from "./transactions/shared";
 import { applyRules, isSafeRegex, type Rule, type TxnKind } from "@/server/rules/engine";
 import { normalizeMerchant } from "@/server/rules/normalize";
 
@@ -103,7 +104,8 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
     .prepare(
       `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber
        FROM transactions
-       WHERE workspace_id = ? AND sync_run_id = ? AND category_source IS NULL`,
+       WHERE workspace_id = ? AND sync_run_id = ? AND category_source IS NULL
+         AND ${AUTO_CATEGORY_ELIGIBLE}`,
     )
     .all(workspaceId, syncRunId) as {
     id: number;
@@ -118,9 +120,9 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
          category_source = CASE WHEN ? IS NULL THEN category_source ELSE 'user' END,
          category_origin = CASE WHEN ? IS NULL THEN category_origin ELSE 'rule' END,
          kind = COALESCE(?, kind),
-         needs_review = CASE WHEN ? IS NULL THEN needs_review ELSE ? END,
+         needs_review = CASE WHEN ? THEN 1 ELSE needs_review END,
          updated_at = datetime('now')
-     WHERE id = ? AND workspace_id = ?`,
+     WHERE id = ? AND workspace_id = ? AND category_source IS NULL AND ${AUTO_CATEGORY_ELIGIBLE}`,
   );
 
   let changed = 0;
@@ -128,17 +130,15 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
     for (const row of rows) {
       const hit = applyRules(row, rules);
       if (!hit) continue;
-      update.run(
+      changed += update.run(
         hit.categoryId ?? null,
         hit.categoryId ?? null,
         hit.categoryId ?? null,
         hit.kind ?? null,
-        hit.categoryId ?? null,
-        reviewMode ? 1 : 0,
+        hit.categoryId != null && reviewMode ? 1 : 0,
         row.id,
         workspaceId,
-      );
-      changed++;
+      ).changes;
     }
   })();
   return changed;
@@ -152,7 +152,7 @@ function matchPast(workspaceId: number, rule: NewRule): PastRow[] {
     .prepare(
       `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber
        FROM transactions
-       WHERE workspace_id = ? AND category_source IS NOT 'user'
+       WHERE workspace_id = ? AND ${AUTO_CATEGORY_ELIGIBLE}
        ORDER BY date DESC, id DESC`,
     )
     .all(workspaceId) as PastRow[];
@@ -185,8 +185,6 @@ export function applyRuleToPastWithUndo(
   workspaceId: number,
   rule: NewRule,
 ): { applied: number; undoToken: string | null } {
-  const hits = matchPast(workspaceId, rule);
-  if (hits.length === 0) return { applied: 0, undoToken: null };
   const db = getDb();
   const snap = db.prepare(
     `SELECT id, category_id as categoryId, category_source as categorySource,
@@ -204,8 +202,10 @@ export function applyRuleToPastWithUndo(
      WHERE id = ? AND workspace_id = ?`,
   );
   const cat = rule.categoryId ?? null;
-  const undoToken = randomUUID();
-  db.transaction(() => {
+  return db.transaction(() => {
+    const hits = matchPast(workspaceId, rule);
+    if (hits.length === 0) return { applied: 0, undoToken: null };
+    const undoToken = randomUUID();
     const rows = hits.map((row) => snap.get(workspaceId, row.id) as RuleSnapshotRow);
     db.prepare("INSERT INTO reconcile_undo (token,workspace_id,before_json) VALUES (?,?,?)").run(
       undoToken,
@@ -214,8 +214,8 @@ export function applyRuleToPastWithUndo(
     );
     db.prepare("DELETE FROM reconcile_undo WHERE created_at<datetime('now','-1 day')").run();
     for (const row of hits) update.run(cat, cat, cat, rule.kind ?? null, cat, row.id, workspaceId);
+    return { applied: hits.length, undoToken };
   })();
-  return { applied: hits.length, undoToken };
 }
 
 /** Applies one rule to past rows and returns how many changed. Kept for callers that do not need the undo token. */
@@ -239,10 +239,10 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
       `UPDATE transactions
        SET category_id = ?, category_source = ?, category_origin = ?,
            needs_review = ?, kind = ?, updated_at = datetime('now')
-       WHERE id = ? AND workspace_id = ?`,
+       WHERE id = ? AND workspace_id = ? AND ${UNSPLIT_TRANSACTION}`,
     );
-    for (const row of rows)
-      restore.run(
+    for (const row of rows) {
+      const result = restore.run(
         row.categoryId,
         row.categorySource,
         row.categoryOrigin,
@@ -251,6 +251,8 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
         row.id,
         workspaceId,
       );
+      if (!result.changes) throw new Error("Cannot undo after a transaction was split or removed");
+    }
     db.prepare("DELETE FROM reconcile_undo WHERE token = ?").run(token);
   })();
 }

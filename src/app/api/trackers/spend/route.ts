@@ -1,3 +1,4 @@
+import { viewerHiddenRows } from "@/server/lib/account-privacy";
 import { handle } from "@/server/lib/api-error";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
@@ -20,6 +21,13 @@ export const GET = handle("trackers/spend", async (request: Request) => {
     return NextResponse.json({ error: "from and to are required" }, { status: 400 });
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    spent: trackerSpend(workspaceId, from, to, dimension, target),
+    spent: trackerSpend(
+      workspaceId,
+      from,
+      to,
+      dimension,
+      target,
+      viewerHiddenRows(request, workspaceId),
+    ),
   });
 });
