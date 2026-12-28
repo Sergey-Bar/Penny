@@ -6,51 +6,51 @@ export interface BundledMigration {
 export const BUNDLED_MIGRATIONS: readonly BundledMigration[] = [
   {
     name: "0001_baseline.sql",
-    checksum: "1b28efceac09a42773e61a1867bf05ee71507419d90d6e90f32d64419bd3e0ed",
+    checksum: "c294787be8a479cdaf7dfe4470f60bee199082dca464f77c33936c4a4f682e2c",
   },
   {
     name: "0002_views.sql",
-    checksum: "fa6d1701d940cb30a261891208ec5c0bc965dee9b7ca5e58856c2554680fc906",
+    checksum: "494022b6c249dedb5421a4ba8938b78d599e7a04590f52c529a0282dd59bb84d",
   },
   {
     name: "0003_rls.sql",
-    checksum: "e9470c80b3d36ca139904013d788cf16c2f7f7ce492660e9700f389984e5a369",
+    checksum: "0f13cbc209f3faf7c74c890adf6fc67102b518206221acc540d69a308040f925",
   },
   {
     name: "0004_triggers.sql",
-    checksum: "f33523459e69ccd5f8635c31ee91d322e7066c5a1893efabedc3136b4d78fb8e",
+    checksum: "57f48965fb4eaffc794bd839373361e235efc45555152761e412b33185122d12",
   },
   {
     name: "0005_etl.sql",
-    checksum: "cd805a1f934cbbf7f4cbfc232fc81a621d60fc52c78ebdda1d25fded965af2fc",
+    checksum: "c485f0afe35f7669ef4174e462d51ccffb48fc9889edc93650f7562e98631044",
   },
   {
     name: "0006_sync.sql",
-    checksum: "d4f1eeebe1a9082c4dfd044954ae86be16c8c526eff4a1e7a4c31799f7da60b5",
+    checksum: "65897dd8f4f024d984f3abe99aec97048bb7b56c3dff7f36c7f15eb310ad624c",
   },
   {
     name: "0007_sync_versions.sql",
-    checksum: "717aa856c3627ac0bf4365ea0d94c1dc1aa86e3ffc19c11b941c96b6e05a1731",
+    checksum: "740469995c0b5b71a5759810bdcc2c1e7c89aa70e495252bd699a47bb1248a1d",
   },
   {
     name: "0008_timestamp_bigint.sql",
-    checksum: "e460d839d5e4ae1d2dee8a78b16de55f67816f0dd2fc97029d5d517e5e2fb524",
+    checksum: "4f1ce63fd5e125c78a837011a7b9d2eded74205058bc347e3d4a2e8d9b946d3a",
   },
   {
     name: "0009_push_subscriptions.sql",
-    checksum: "244b6dd99edc1223aa708ec4c67155c951edd4463d816b13e190ee2f205fd552",
+    checksum: "77e4e06da903b4e32367e7c525bfa95bb0ee9b360a62673faec34f75e084ee64",
   },
   {
     name: "0010_push_subscription_scope.sql",
-    checksum: "489b8e9e1fcfe6859978b618989fdef5a59fb5097dace821d220abb23581274f",
+    checksum: "03f4b6008e86ceef7b66a4ae00ef93a7a24e7a5bd2a9549ccae9ceb229c11068",
   },
   {
     name: "0011_sync_conflict_op.sql",
-    checksum: "3d26e4e8c4fcc7a4a0efd5eba6be05591224da01baff9da41b8d6481cf1f4b01",
+    checksum: "d81d54ee76fc6f2c1ad165db312847e4e11b41be38f1d61d199f5023c2e96319",
   },
   {
     name: "0012_child_table_rls.sql",
-    checksum: "02b1c7458e3cff234d5b80c6ba138392f2838dddb834d36c625625ade117db8e",
+    checksum: "d72ac1f7908d4f6634489f7806d1d0760c7dee1e908d2d0e7d546127f8683a41",
   },
   {
     name: "0013_idempotency_v3.sql",
@@ -86,99 +86,99 @@ export const BUNDLED_MIGRATIONS: readonly BundledMigration[] = [
   },
   {
     name: "0021_export_jobs.sql",
-    checksum: "4dd325500d9fd618c09cf22095ad1d7368dbf027ae8beca87f46871a5bf79e57",
+    checksum: "6c89d6c954bebb5a0aa1858c26ff62cd4a609d747066b1c0fb67f0a0ae3e6627",
   },
   {
     name: "0022_companion_auth.sql",
-    checksum: "d0d52ee3b36cd20825e3a38b5a1be8a388b2cee79d451f80e6fa64eb24ece64e",
+    checksum: "5651e76300d22b28d623c4e9808ca6f97d0a0b06f98e8f7e34e45dd5391f4ccd",
   },
   {
     name: "0023_pip_locales.sql",
-    checksum: "d92b49e2a4f08a9774f196164eed27acaa389b5144e5693ed4c260e2b488dbc9",
+    checksum: "0cda40b1d1226d78a5fadd7d5fb16329360f1a2017277065fe88d21dabfd5e12",
   },
   {
     name: "0024_rules_v2.sql",
-    checksum: "ff58ea7134bc8abd0b105a8f9387f165a017a7152030472cb1d35436ff38b6f5",
+    checksum: "fea327ad3923646cb1bb7fca68cef1fef31e1cca0fb8635f0e55367547967114",
   },
   {
     name: "0025_card_cycles.sql",
-    checksum: "01fe26da979ae24a3dd03723d919751cb023b6630349a99a13a968dbc04ff43b",
+    checksum: "fa53ebb573d1c9c702670f8599fe8817178194c92d74338ba30f2e419f2f0fdf",
   },
   {
     name: "0026_sms_proposals.sql",
-    checksum: "56201a3bb3b6e0111b0549b1b549f70c90b527c9d4ee04c62a23246e7c04aa37",
+    checksum: "865049641bc6482d94b1f8fa6bccc731979609884a9b6baffed691ddd5377ced",
   },
   {
     name: "0027_transfer_destinations.sql",
-    checksum: "f270d34998b724400267d029e652a02f386d9700cca326b15679436c5b882c15",
+    checksum: "b620b6127d2de170235ed6770b8c8ab27b32c22536ae531daab1755a2efcb78b",
   },
   {
     name: "0028_api_tokens.sql",
-    checksum: "2929e35fdcf8e9c61416761530a5c66c27464036bb4d03970dbb843fd8cfbc7d",
+    checksum: "610330928ecef48e0c65406f4083e471589bcb5d707d235286a7c70154cf9012",
   },
   {
     name: "0029_webhooks.sql",
-    checksum: "daf48a44f05e63749cd53335bcac5677cc561c578160e90288a584cad4d7bd10",
+    checksum: "9f4a4692b52cf22b8ca74e8f17abec4c536c254707558ccaa1fc0a60044914ec",
   },
   {
     name: "0030_watch_only_wallets.sql",
-    checksum: "90e2029e0931ce3a3d7b344b607b077959dc9dc94790fd442ae5901cc85885aa",
+    checksum: "b844c34df1df5ee34c9a39efb102660948e8b005b54b04640157ab03973de1db",
   },
   {
     name: "0031_transactions_external_flow.sql",
-    checksum: "12cf611c1b5a45c61f618b78a6cfd6a72d6819d9f43a8eeec31fa7a4c9520688",
+    checksum: "409521dc83551c59799e51c4373b03218b67d09540d7be9a4f6aee91224c559d",
   },
   {
     name: "0032_integration_registry.sql",
-    checksum: "46665532c36d6b67d7ec7a8d63ab346fa7c878b1128a293c61ff1119ad571124",
+    checksum: "9064eae503d19a90c0448a30e5b0ce3a24da1c79501edea0019e624d44dcaa31",
   },
   {
     name: "0033_household_fact_graph.sql",
-    checksum: "daa7d9d9652cceef7f76cca407e93f6410891b74799728a676d7bcbb38c23c26",
+    checksum: "7438a360e43852df43db99969173c542c1fe21af91756fe56c89d720f67c420d",
   },
   {
     name: "0034_entitlements.sql",
-    checksum: "02c7eefb903aa26811ffec1db293cb758918df392ad72705d64c67c98a923d51",
+    checksum: "1e8a086ef4e71af0cf4ccf078eb4bb192f2187b18e0fb2b0f3aa5df50bb96181",
   },
   {
     name: "0035_recommendations.sql",
-    checksum: "5198999456d37714d26894baa83a24838b5bc8ba9b0315bd3e504e1ab0194bab",
+    checksum: "55e6a263b8dd129822cff602bce724c84e0d6444b8b5a9fe9839556fddaf2a7a",
   },
   {
     name: "0036_insurance_terms_claims.sql",
-    checksum: "ae8136dc2db0487d49ff55c37ad5dfb745f37babb5625cca996709aa32eeb2ec",
+    checksum: "dfd01bef57934db38bfcd1e5b085e7f289b080f8801456277026a84ce1f36ca5",
   },
   {
     name: "0037_pension_fund_snapshots.sql",
-    checksum: "5e80413182a9ef0e52a46243ec97bc44b93d621cb7f7923d3ab75674aa992351",
+    checksum: "205bf04828245edd9f7e1c895b7001883f27347775f8806d78fd39333d87ce7f",
   },
   {
     name: "0038_sync_conflicts_review.sql",
-    checksum: "7cf01d7913c9901d684fa241e99313f01f91f1a6161e94115a5c22b52f086083",
+    checksum: "605be4d942cb356c2510300cba5782bab98b95ad2482975803d8a3e605015984",
   },
   {
     name: "0039_pension_sync_last_error.sql",
-    checksum: "390e595a4c5366637b529618320a1f5790bb8676e0a7bca900d8fc91917ae467",
+    checksum: "51034002deebf62e53a302364727fb205f8ac50331e71e2511c2d306406eb0dc",
   },
   {
     name: "0040_plan_goal_details.sql",
-    checksum: "5f6f554e3db04a00dd6bd0c7623573fc4df8063627a0779b0304d19728f1e37b",
+    checksum: "960caa319260cb0538fd9230a908e0cdbd26563c04b60f268627b3947799372c",
   },
   {
     name: "0041_provider_health_error_code.sql",
-    checksum: "ad065870ab744eb67bc4da9a1968eea968a3d2f51d59a60cf603adb76d7b9d7d",
+    checksum: "0fd4c31cf82ee7cf45998dcc4e2f3e7e91173241ff4d69070f86ed66c8bca72d",
   },
   {
     name: "0042_api_tokens_rls.sql",
-    checksum: "8667de36bdb8f304787f5ec913956795b24b74e1dc13eec1c0da89fa8c4a4dfb",
+    checksum: "e27623b1a05de94cd93753628029da28771f42d3879c936597aece1aa2cba727",
   },
   {
     name: "0043_sms_proposals_rls.sql",
-    checksum: "464aaad106820493e366b5841c362bfec8ea8bbc5d98452348c0d45255096f96",
+    checksum: "0c01e46c812ab4a70d01732c237e37349a28e06999122d7564de631d06b7ff64",
   },
   {
     name: "0044_more_rls.sql",
-    checksum: "eea6de1bc556fabdffc0cacdd78ab3fc94f81dc8854cd7197832fe4f8fde584b",
+    checksum: "61f0cc33d5112d44451cdedadd0f0a253afbb10cbf5c733eedbf84813262a619",
   },
   {
     name: "0045_workspace_files.sql",

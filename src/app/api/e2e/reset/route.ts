@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { handle } from "@/server/lib/api-error";
 import { isAllowedHost } from "@/lib/host-guard";
 import { requireV3Database } from "@/server/v3/db";
+import { getDb } from "@/server/db";
 
 /**
  * Test-only reset for Playwright. It exists only when PENNY_E2E=1 and the request addresses
@@ -20,6 +21,18 @@ const KEEP = new Set([
   "workspace_members",
   "workspace_member_links",
   "workspace_settings",
+  "settings",
+  "profiles",
+  "profile_photos",
+  "_migrations",
+  "schema_migrations",
+]);
+const LEGACY_KEEP = new Set([
+  "app_users",
+  "user_sessions",
+  "access_attempts",
+  "workspaces",
+  "workspace_members",
   "settings",
   "profiles",
   "profile_photos",
@@ -45,5 +58,29 @@ export const POST = handle("e2e/reset", async (request: Request) => {
     await db.query(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`);
   }
 
-  return NextResponse.json({ ok: true, cleared: cleared.length });
+  // The legacy SQLite tables still served by older pages and routes need the same clean slate as
+  // the PostgreSQL tables, or a category created in one store leaks into the next test.
+  const legacy = getDb();
+  const legacyTables = (
+    legacy
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+      .all() as { name: string }[]
+  ).map((row) => row.name);
+  const legacyCleared = legacyTables.filter((name) => !LEGACY_KEEP.has(name));
+  legacy.pragma("foreign_keys = OFF");
+  try {
+    legacy.transaction(() => {
+      for (const name of legacyCleared) {
+        legacy.prepare(`DELETE FROM "${name.replace(/"/g, '""')}"`).run();
+      }
+      const hasSequence = legacy
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'")
+        .get();
+      if (hasSequence) legacy.prepare("DELETE FROM sqlite_sequence").run();
+    })();
+  } finally {
+    legacy.pragma("foreign_keys = ON");
+  }
+
+  return NextResponse.json({ ok: true, cleared: cleared.length + legacyCleared.length });
 });

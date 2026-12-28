@@ -41,7 +41,9 @@ export function readMigrations(dir = defaultMigrationsDir()): MigrationFile[] {
     .filter((file) => file.endsWith(".sql"))
     .sort((a, b) => a.localeCompare(b))
     .map((name) => {
-      const sql = fs.readFileSync(path.join(dir, name), "utf8");
+      // Checksums are computed over LF-normalised SQL so a checkout with CRLF line endings does
+      // not look like a changed migration compared with the bundled manifest.
+      const sql = fs.readFileSync(path.join(dir, name), "utf8").replace(/\r\n?/g, "\n");
       return {
         name,
         sql,

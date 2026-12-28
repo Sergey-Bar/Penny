@@ -102,11 +102,12 @@ const sqlFiles = fs
   .filter((name) => name.endsWith(".sql"))
   .sort((a, b) => a.localeCompare(b));
 for (const name of sqlFiles) {
-  const sql = fs.readFileSync(path.join(ROOT, "packages/db/migrations-postgres", name));
+  const raw = fs.readFileSync(path.join(ROOT, "packages/db/migrations-postgres", name));
+  const sql = raw.toString("utf8").replace(/\r\n?/g, "\n");
   const digest = crypto.createHash("sha256").update(sql).digest("hex");
   if (manifestEntries.get(name) !== digest)
     fail(`bundled migration manifest is stale for ${name}; run npm run v3:migrations:manifest`);
-  if (sql[0] === 0xef && sql[1] === 0xbb && sql[2] === 0xbf) fail(`${name} has a UTF-8 BOM`);
+  if (raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) fail(`${name} has a UTF-8 BOM`);
 }
 if (manifestEntries.size !== sqlFiles.length)
   fail(`manifest has ${manifestEntries.size} migrations, directory has ${sqlFiles.length}`);

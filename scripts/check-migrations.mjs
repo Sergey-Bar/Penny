@@ -78,10 +78,8 @@ if (!fs.existsSync(manifestPath)) {
     );
   }
   for (const file of pgFiles) {
-    const checksum = crypto
-      .createHash("sha256")
-      .update(fs.readFileSync(path.join(pgDir, file)))
-      .digest("hex");
+    const sql = fs.readFileSync(path.join(pgDir, file), "utf8").replace(/\r\n?/g, "\n");
+    const checksum = crypto.createHash("sha256").update(sql).digest("hex");
     if (manifest.get(file) !== checksum) {
       problems.push(
         `bundled manifest checksum mismatch for ${file}; run npm run v3:migrations:manifest`,
