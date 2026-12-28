@@ -44,6 +44,9 @@ const cloudGuard = requireFile("src/server/runtime/cloud-guard.ts");
 const cronRoute = requireFile("src/app/api/v3/cron/route.ts");
 const capabilitiesRoute = requireFile("src/app/api/v3/capabilities/route.ts");
 requireFile("packages/db/src/cli/cloud-setup.ts");
+const backupCli = requireFile("packages/db/src/cli/cloud-backup.ts");
+if (!backupCli.includes("backup_refused_on_vercel") || !backupCli.includes("createEncryptedBackup"))
+  fail("cloud:backup must run encrypted local backups and refuse Vercel/cloud runtime");
 
 for (const code of [
   "invalid_profile",
@@ -169,6 +172,12 @@ if (!/bundledMigrationsManifest/.test(readiness))
   fail("readiness must use the bundled migration manifest without disk coupling");
 if (!/auth_not_configured/.test(readiness))
   fail("readiness must report missing admin in cloud");
+const accessService = requireFile("src/server/v3/auth/access-service.ts");
+if (!/bootstrap_refused_in_cloud/.test(accessService) || !/cloudProfile\(\)/.test(accessService))
+  fail("cloud must refuse first-admin bootstrap over HTTP");
+const proxyFile = requireFile("src/proxy.ts");
+if (!/resolveProfileName\(process\.env\) === "cloud"/.test(proxyFile))
+  fail("proxy must send HSTS for cloud/HTTPS requests");
 
 // 7. Bilingual cloud guide and env contract.
 const cloudDoc = requireFile("docs/cloud.md");
@@ -183,7 +192,9 @@ for (const envName of [
   "PENNY_CRON_SECRET",
   "PENNY_ALLOWED_HOSTS",
   "npm run cloud:setup",
+  "npm run cloud:backup",
   "PENNY_OWNER_DATABASE_URL",
+  "PENNY_BACKUP_KEY",
   "NOTICE.md",
 ]) {
   if (!cloudDoc.includes(envName)) fail(`docs/cloud.md is missing ${envName}`);

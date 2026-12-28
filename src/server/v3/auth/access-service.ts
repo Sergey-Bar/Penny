@@ -28,6 +28,7 @@ import { v3Database } from "@/server/v3/db";
 import { cookieToken } from "@/server/v3/auth/proxy-auth";
 import { platformDataKey } from "@/server/v3/auth/data-key";
 import { requestClientIp } from "@/server/v3/auth/client-ip";
+import { resolveProfileName } from "@/lib/runtime-profile";
 
 const clientIp = requestClientIp;
 
@@ -39,11 +40,19 @@ function withSessionCookie(
   response.cookies.set(USER_COOKIE, token ?? "", {
     httpOnly: true,
     sameSite: "strict",
-    secure: new URL(request.url).protocol === "https:",
+    secure: new URL(request.url).protocol === "https:" || cloudProfile(),
     path: "/",
     maxAge: token ? 7 * 86400 : 0,
   });
   return response;
+}
+
+function cloudProfile(): boolean {
+  try {
+    return resolveProfileName(process.env) === "cloud";
+  } catch {
+    return false;
+  }
 }
 
 function dbRequired() {
@@ -87,6 +96,12 @@ export async function handlePlatformAccessPost(request: Request): Promise<NextRe
   const userAgent = request.headers.get("user-agent") ?? undefined;
 
   if (body.action === "bootstrap") {
+    if (cloudProfile()) {
+      return NextResponse.json(
+        { error: "bootstrap_refused_in_cloud", code: "bootstrap_refused_in_cloud" },
+        { status: 403 },
+      );
+    }
     const outcome = await db.transaction(async (tx) => {
       await tx.query("SELECT pg_advisory_xact_lock(hashtext('penny-access-bootstrap'))");
       if (await accessEnabledInPostgres(tx)) throw new ApiError("Already configured", 409);

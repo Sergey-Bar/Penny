@@ -97,6 +97,7 @@
     "v3:db:migrate": "tsx packages/db/src/cli/migrate.ts",
     "v3:db:bootstrap": "tsx packages/db/src/cli/bootstrap.ts",
     "cloud:setup": "tsx packages/db/src/cli/cloud-setup.ts",
+    "cloud:backup": "tsx packages/db/src/cli/cloud-backup.ts",
     "v3:migrations:manifest": "node scripts/v3/generate-migration-manifest.mjs",
     "v3:db:seed": "tsx packages/db/src/cli/seed.ts",
     "v3:sync": "tsx packages/db/src/cli/sync-server.ts",

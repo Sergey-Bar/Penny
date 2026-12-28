@@ -84,7 +84,15 @@ openssl rand -hex 32
 
 - שחזור ענף או היסטוריה ב-Neon הוא הגיבוי של המסד בענן. צרו ענף לפני שינויים מסוכנים ושחזרו ממנו בעת הצורך.
 - הגדרות > נתונים מציע ייצוא JSON של נתוני משק הבית.
-- `pg_dump` וגיבוי/שחזור `.pennyv3` זמינים רק ב-desktop/server ומחזירים את הקוד הקבוע `cloud_unsupported_pg_dump` בענן. לגיבוי מוצפן מלא מקומי הריצו את ה-CLI המקומי מול כתובת המסד הישירה; אל תריצו אותו ב-Vercel.
+- `pg_dump` וגיבוי/שחזור `.pennyv3` זמינים רק ב-desktop/server ומחזירים את הקוד הקבוע `cloud_unsupported_pg_dump` בענן. לגיבוי מוצפן מלא מקומי הריצו את ה-CLI המקומי מול כתובת המסד הישירה; אל תריצו אותו ב-Vercel. הפקודה מסרבת לרוץ תחת `VERCEL` או `PENNY_PROFILE=cloud` ואינה מדפיסה סודות:
+
+```bash
+export PENNY_OWNER_DATABASE_URL="postgresql://owner:password@ep-example.region.aws.neon.tech/penny?sslmode=require"
+export PENNY_BACKUP_KEY="$(openssl rand -base64 32)"
+npm run cloud:backup
+```
+
+שמרו את `PENNY_BACKUP_KEY` מחוץ לרשת; בלעדיו לא ניתן לשחזר את קובץ `.dump.enc` המוצפן.
 
 ## 10. פתרון תקלות
 

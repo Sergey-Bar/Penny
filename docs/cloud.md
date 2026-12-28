@@ -84,7 +84,15 @@ Use **Import statement** to upload a file, review transactions, then open Home, 
 
 - Neon branch or history restore is the database backup for cloud. Create a branch before risky changes and restore from it when needed.
 - Settings > Data offers a JSON export of your household data.
-- `pg_dump` and `.pennyv3` dump/restore are desktop/server only and return the stable code `cloud_unsupported_pg_dump` in cloud. For a full encrypted local backup, run the CLI backup locally against the direct database URL; never run it in Vercel.
+- `pg_dump` and `.pennyv3` dump/restore are desktop/server only and return the stable code `cloud_unsupported_pg_dump` in cloud. For a full encrypted local backup, run the CLI backup locally against the direct database URL; never run it in Vercel. The command refuses `VERCEL` and `PENNY_PROFILE=cloud` and never prints secrets:
+
+```bash
+export PENNY_OWNER_DATABASE_URL="postgresql://owner:password@ep-example.region.aws.neon.tech/penny?sslmode=require"
+export PENNY_BACKUP_KEY="$(openssl rand -base64 32)"
+npm run cloud:backup
+```
+
+Store `PENNY_BACKUP_KEY` offline; without it the encrypted `.dump.enc` file cannot be restored.
 
 ## 10. Troubleshooting
 

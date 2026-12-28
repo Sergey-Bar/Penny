@@ -8,6 +8,7 @@ import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
 import { DEMO_BLOCKED_MESSAGE, isReadOnlyDemo } from "@/server/demo/mode";
 import { contentSecurityPolicy } from "@/lib/csp";
 import { clearAuthHeaders } from "@/server/lib/auth-headers";
+import { resolveProfileName } from "@/lib/runtime-profile";
 
 /**
  * Same-origin enforcement for mutating API requests.
@@ -70,7 +71,13 @@ export function proxy(request: NextRequest) {
   const lanAllowed = isLanEnabled() && isLockEnabled() && remote.mode !== "proxy";
   // next.config.ts computes HSTS at build time, and a proxy-mode install usually sets the host at
   // runtime. Send the header from here whenever this request arrived on the configured remote host.
-  const hsts = remote.mode !== "off" && remoteHost;
+  let cloudProfile = false;
+  try {
+    cloudProfile = resolveProfileName(process.env) === "cloud";
+  } catch {
+    cloudProfile = false;
+  }
+  const hsts = (remote.mode !== "off" && remoteHost) || cloudProfile || request.nextUrl.protocol === "https:";
   const finish = (response: NextResponse): NextResponse => {
     response.headers.set("X-Request-Id", requestId);
     response.headers.set("Content-Security-Policy", csp);
