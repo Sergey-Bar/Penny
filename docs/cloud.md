@@ -59,16 +59,16 @@ Use the first value for `PENNY_DATA_KEY` (or the compatibility alias `PENNY_V3_D
 
 Import your fork into Vercel with the repository root as the project root. Configure **Production environment variables only**:
 
-| Variable | Required | Value |
-| --- | --- | --- |
-| `PENNY_PROFILE` | yes | `cloud` |
-| `PENNY_DATABASE_APP_URL` | yes | Neon **pooled** URL for `penny_app` with `sslmode=verify-full` |
-| `PENNY_DATA_KEY` | yes | 32 random bytes (generated above) |
-| `PENNY_CRON_SECRET` | yes | random secret protecting `/api/v3/cron` |
-| `PENNY_ALLOWED_HOSTS` | no | extra comma-separated hostnames if you use a custom domain |
-| `PENNY_VAPID_PUBLIC_KEY` / `PENNY_VAPID_PRIVATE_KEY` | no | push notification keys |
-| Hosted AI key | no | for example an Anthropic or OpenAI key |
-| `PENNY_DB_POOL` | no | small pool; default is 2 in cloud |
+| Variable                                             | Required | Value                                                          |
+| ---------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| `PENNY_PROFILE`                                      | yes      | `cloud`                                                        |
+| `PENNY_DATABASE_APP_URL`                             | yes      | Neon **pooled** URL for `penny_app` with `sslmode=verify-full` |
+| `PENNY_DATA_KEY`                                     | yes      | 32 random bytes (generated above)                              |
+| `PENNY_CRON_SECRET`                                  | yes      | random secret protecting `/api/v3/cron`                        |
+| `PENNY_ALLOWED_HOSTS`                                | no       | extra comma-separated hostnames if you use a custom domain     |
+| `PENNY_VAPID_PUBLIC_KEY` / `PENNY_VAPID_PRIVATE_KEY` | no       | push notification keys                                         |
+| Hosted AI key                                        | no       | for example an Anthropic or OpenAI key                         |
+| `PENNY_DB_POOL`                                      | no       | small pool; default is 2 in cloud                              |
 
 Never add `PENNY_DATABASE_URL` or the owner URL to Vercel: cloud readiness rejects `cloud_owner_url_present` and the web runtime ignores owner credentials. `vercel.json` disables preview deployments and enables production only for `main`. The hourly cron entry calls `/api/v3/cron` with the secret; it runs bounded outbox work and never needs a long-lived worker.
 

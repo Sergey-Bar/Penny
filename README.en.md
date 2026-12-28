@@ -245,7 +245,7 @@ flowchart LR
 
 </div>
 
-- **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs use a SQLite file.
+- **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs run the PostgreSQL v3 stack; the v2.2 SQLite app remains the documented rollback path while the remaining screens are ported. Optionally, run the personal cloud profile in your own Vercel + Neon accounts ([cloud guide](docs/cloud.md)).
 - **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
 - **Cloud AI, Telegram and cloud backup are off** until you turn them on. With a local Ollama model, or no AI, no transaction is sent to an AI provider.
 - **By default the app** checks GitHub for updates and reads public market data (exchange rates from Yahoo, data from data.gov.il and the CBS). The update check can be switched off. Official builds also send a pseudonymous usage count once a day. To switch it off, see [docs/security.md](docs/security.md).

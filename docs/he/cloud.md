@@ -59,16 +59,16 @@ openssl rand -hex 32
 
 ייבאו את ה-Fork ל-Vercel עם שורש המאגר כשורש הפרויקט. הגדירו **משתני סביבה של Production בלבד**:
 
-| משתנה | חובה | ערך |
-| --- | --- | --- |
-| `PENNY_PROFILE` | כן | `cloud` |
-| `PENNY_DATABASE_APP_URL` | כן | כתובת ה-**pooled** של Neon למשתמש `penny_app` עם `sslmode=verify-full` |
-| `PENNY_DATA_KEY` | כן | 32 בתים אקראיים (נוצר למעלה) |
-| `PENNY_CRON_SECRET` | כן | סוד אקראי המגן על `/api/v3/cron` |
-| `PENNY_ALLOWED_HOSTS` | לא | שמות מארח נוספים מופרדים בפסיקים אם יש דומיין משלכם |
-| `PENNY_VAPID_PUBLIC_KEY` / `PENNY_VAPID_PRIVATE_KEY` | לא | מפתחות התראות דחיפה |
-| מפתח AI מאוחסן | לא | למשל מפתח Anthropic או OpenAI |
-| `PENNY_DB_POOL` | לא | בריכת חיבורים קטנה; ברירת מחדל בענן היא 2 |
+| משתנה                                                | חובה | ערך                                                                    |
+| ---------------------------------------------------- | ---- | ---------------------------------------------------------------------- |
+| `PENNY_PROFILE`                                      | כן   | `cloud`                                                                |
+| `PENNY_DATABASE_APP_URL`                             | כן   | כתובת ה-**pooled** של Neon למשתמש `penny_app` עם `sslmode=verify-full` |
+| `PENNY_DATA_KEY`                                     | כן   | 32 בתים אקראיים (נוצר למעלה)                                           |
+| `PENNY_CRON_SECRET`                                  | כן   | סוד אקראי המגן על `/api/v3/cron`                                       |
+| `PENNY_ALLOWED_HOSTS`                                | לא   | שמות מארח נוספים מופרדים בפסיקים אם יש דומיין משלכם                    |
+| `PENNY_VAPID_PUBLIC_KEY` / `PENNY_VAPID_PRIVATE_KEY` | לא   | מפתחות התראות דחיפה                                                    |
+| מפתח AI מאוחסן                                       | לא   | למשל מפתח Anthropic או OpenAI                                          |
+| `PENNY_DB_POOL`                                      | לא   | בריכת חיבורים קטנה; ברירת מחדל בענן היא 2                              |
 
 אל תוסיפו את `PENNY_DATABASE_URL` או כתובת owner ל-Vercel: readiness דוחה `cloud_owner_url_present` וזמן הריצה מתעלם מפרטי owner. `vercel.json` מכבה preview deployments ומאפשר production רק ל-`main`. רשומת ה-cron השעתית קוראת ל-`/api/v3/cron` עם הסוד; היא מריצה עבודת outbox מוגבלת ואינה צריכה worker ארוך-טווח.
 

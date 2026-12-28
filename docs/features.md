@@ -199,8 +199,11 @@ flowchart LR
   transaction and balance source, and a dry-run diff before any engine switch. RiseUp reads all
   documented read endpoints with a read-only PAT; BYOP connectors cover Lunch Flow, SimpleFIN,
   Monobank, Enable Banking, Akahu, Walutomat, Plaid, Synci, MoneyMatter and Payoneer.
-- **Storage:** PostgreSQL only. Desktop embeds PostgreSQL 17 under the per-user data folder; the
-  mobile companion keeps no SQLite/SQLCipher cache.
+- **Storage:** PostgreSQL only for the v5 runtime. Desktop embeds PostgreSQL 17 under the per-user
+  data folder; the mobile companion keeps no SQLite/SQLCipher cache. The optional personal cloud
+  profile stores data in your own Vercel + Neon PostgreSQL and uploads in PostgreSQL
+  (`docs/cloud.md`). The v2.2 SQLite screens are temporary rollback debt while the remaining
+  legacy routes are ported.
 - **UI:** `/connections` lists source tiers, auth, status, last success and per-account engine
   choice; `/pension/compare` runs the fit filters and shows the licensed or link-only comparison;
   Household, Rights, Insurance, Life and Home render the engine panels (at most three
