@@ -59,7 +59,11 @@ describe("normalizeMaxTransactionRow", () => {
       expect(normalizeMaxTransactionRow(input)).toBe(input);
     }
     const withTab = row({ planName: "דחוי 2 ח'\tתשלומים" });
-    expect(normalizeMaxTransactionRow(withTab)).toBe(withTab);
+    const cleanedTab = normalizeMaxTransactionRow(withTab);
+    expect(cleanedTab).not.toBe(withTab);
+    expect(cleanedTab.planName).toBe("דחוי 2 ח' תשלומים");
+    const withTabs = row({ planName: "דחוי\t2 ח'\tתשלומים" });
+    expect(normalizeMaxTransactionRow(withTabs).planName).toBe("דחוי 2 ח' תשלומים");
   });
 
   it("replaces a missing merchant name with an empty string so mapping cannot throw", () => {
