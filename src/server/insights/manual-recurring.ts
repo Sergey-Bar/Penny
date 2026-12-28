@@ -115,14 +115,14 @@ export function createManualRecurring(db: Database.Database, ws: number) {
          FROM manual_recurring WHERE workspace_id=? AND deleted_at IS NULL ORDER BY name`,
       )
       .all(ws) as ManualItem[];
-  const attached = (id: number) =>
+  const attached = (id: number, forInsights = false) =>
     db
       .prepare(
-        `SELECT t.id, substr(t.date,1,10) AS date, t.charged_amount AS amount, t.description
+        `SELECT t.id, ${forInsights ? "t.account_number AS account," : ""} substr(t.date,1,10) AS date, t.charged_amount AS amount, t.description
          FROM manual_recurring_txns m JOIN transactions t ON t.id = m.transaction_id
          WHERE m.series_id=? AND t.workspace_id=? AND t.is_excluded=0 ORDER BY t.date DESC`,
       )
-      .all(id, ws) as AttachedTxn[];
+      .all(id, ws) as (AttachedTxn & { account?: string })[];
   const own = (id: unknown) => {
     if (!Number.isSafeInteger(id)) throw new ManualRecurringError("Invalid series");
     const r = db
@@ -139,12 +139,18 @@ export function createManualRecurring(db: Database.Database, ws: number) {
       });
     },
     /** Series for the forecasts, plus the transaction ids they own so auto-detection doesn't count them again. */
-    forInsights() {
+    forInsights(excludeAccounts: string[] = []) {
       const owned = new Set<number>();
-      const series = items().map((i) => {
-        const txns = attached(i.id);
+      const series = items().flatMap((i) => {
+        const txns = attached(i.id, true);
         txns.forEach((t) => owned.add(t.id));
-        return buildManualSeries(i, txns);
+        // An account-less manual series can still contain a hidden account's charges.
+        if (
+          excludeAccounts.includes(i.account) ||
+          txns.some((t) => t.account && excludeAccounts.includes(t.account))
+        )
+          return [];
+        return [buildManualSeries(i, txns)];
       });
       return { series, owned };
     },
