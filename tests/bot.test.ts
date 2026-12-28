@@ -210,6 +210,13 @@ describe("inline menu", () => {
 });
 
 describe("categorize in chat", () => {
+  it("explains why a stale rule undo cannot be applied", async () => {
+    const { categorizeAction } = await import("@/server/bot/categorize");
+    const card = categorizeAction(ws, "c:u:missing");
+    expect(card?.text).toContain("לא ניתן לבטל");
+    expect(card?.text).toContain("אחת העסקאות השתנתה");
+  });
+
   it("walks the queue, assigns, and turns a tap into a rule", async () => {
     const { categorizeCard, categorizeAction } = await import("@/server/bot/categorize");
     const db = (await import("@/server/db/index")).getDb();

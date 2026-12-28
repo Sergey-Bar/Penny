@@ -1,3 +1,4 @@
+import { hapoalimChannel, usesHapoalimSms } from "@/server/sync/hapoalim-sms";
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import {
@@ -26,6 +27,7 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
     provider?: unknown;
     credentialId?: unknown;
     credentials?: unknown;
+    requiresManualTwoFactor?: unknown;
   };
 
   const credentialId =
@@ -76,7 +78,19 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   }
 
   const manualTwoFactor =
-    credentialId !== undefined ? getRequiresManualTwoFactor(workspaceId, credentialId) : false;
+    credentialId !== undefined
+      ? getRequiresManualTwoFactor(workspaceId, credentialId)
+      : usesHapoalimSms(provider, body.requiresManualTwoFactor === true);
+  const sms = usesHapoalimSms(provider, manualTwoFactor);
+  // Never enroll or reuse device state on a test with browser-supplied fields.
+  const saved =
+    !supplied && credentialId !== undefined ? { id: credentialId, credentials } : undefined;
+  const channel = sms ? hapoalimChannel(request, workspaceId, saved) : undefined;
+  if (sms && !channel)
+    return NextResponse.json(
+      { success: false, message: "Start verification in Penny." },
+      { status: 400 },
+    );
 
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -102,6 +116,7 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
               credentials,
               startDate: sevenDaysAgo,
               manualTwoFactor,
+              ...(channel ? { hapoalimSms: channel } : {}),
               workspaceShowBrowser:
                 getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
             });

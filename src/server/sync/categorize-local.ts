@@ -5,16 +5,11 @@ import { planCategorization } from "@/lib/import/categorize-policy";
 import { getAppSettings } from "@/server/db/queries/settings";
 import { getAllCategories } from "@/server/db/queries/categories";
 import {
-  batchSetNeedsReview,
   batchUpdateCategories,
   getTransactionsForCategorization,
   getUncategorizedIdsByKind,
 } from "@/server/db/queries/transactions";
-import {
-  incrementMerchantHits,
-  lookupMerchantCategoriesBulk,
-  normalizeMerchant,
-} from "@/server/lib/merchant-memory";
+import { incrementMerchantHits, lookupMerchantCategoriesBulk } from "@/server/lib/merchant-memory";
 
 /**
  * Categorizes without AI, on every sync: first what this household already taught (a merchant it
@@ -64,9 +59,9 @@ export function categorizeLocally(workspaceId: number): number {
       origin: string;
       confidence: number;
       reasons: unknown;
+      needsReview: boolean;
+      merchantKey?: string;
     }[] = [];
-    const reviewFlags: { id: number; needsReview: boolean }[] = [];
-    const learned: string[] = [];
     for (const t of txns) {
       const remembered = memory.get(t.description);
       const decision = categorizeRow(
@@ -89,15 +84,17 @@ export function categorizeLocally(workspaceId: number): number {
         origin: decision.source,
         confidence: decision.confidence,
         reasons,
+        needsReview: plan.needsReview,
+        merchantKey: decision.source === "memory" ? remembered?.merchantKey : undefined,
       });
-      reviewFlags.push({ id: t.id, needsReview: plan.needsReview });
-      if (decision.source === "memory") learned.push(normalizeMerchant(t.description));
     }
     if (updates.length === 0) continue;
-    batchUpdateCategories(workspaceId, updates);
-    batchSetNeedsReview(workspaceId, reviewFlags);
-    if (learned.length) incrementMerchantHits(workspaceId, learned);
-    done += updates.length;
+    const applied = batchUpdateCategories(workspaceId, updates);
+    const keys = updates.flatMap(({ id, merchantKey }) =>
+      merchantKey && applied.has(id) ? [merchantKey] : [],
+    );
+    incrementMerchantHits(workspaceId, keys);
+    done += applied.size;
   }
   return done;
 }

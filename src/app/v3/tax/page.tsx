@@ -23,7 +23,7 @@ export default async function V3TaxPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <TaxCenterView />
+      <TaxCenterView mode="v3" />
       <TaxWhatIfCard />
     </div>
   );

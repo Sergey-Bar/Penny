@@ -1,6 +1,7 @@
 import type { AppSettings } from "../types";
 import { getActiveWorkspaceIdSync } from "../workspace-store";
 import { ERRORS, fetchJSON, friendlyError, rawFetch, uiLang } from "./core";
+import { readJsonEvents } from "./sse";
 
 export function saveAIConfig(config: {
   provider: AppSettings["aiProvider"];
@@ -86,32 +87,7 @@ export function pullOllamaModel(
         return;
       }
 
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        let currentEvent = "";
-        for (const line of lines) {
-          if (line.startsWith("event: ")) {
-            currentEvent = line.slice(7).trim();
-          } else if (line.startsWith("data: ") && currentEvent) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              onEvent({ type: currentEvent as PullEvent["type"], data });
-            } catch {
-              // skip
-            }
-            currentEvent = "";
-          }
-        }
-      }
+      await readJsonEvents(reader, onEvent);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       onEvent({

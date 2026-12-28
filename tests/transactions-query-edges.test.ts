@@ -664,3 +664,45 @@ describe("cash, settle and trash", () => {
     expect(t.getChildRows(ws, from, to).length).toBeGreaterThan(0);
   });
 });
+
+it("matches exact billed amounts, direction and ILS while preserving text search", () => {
+  const base = { account: "amount-filter", date: "2025-03-09", description: "Synthetic example" };
+  const debit = insert({ ...base, amount: -1234.56 });
+  const credit = insert({ ...base, amount: 1234.56 });
+  const fx = insert({ ...base, amount: -1234.56 });
+  db.prepare("update transactions set charged_currency='USD' where id=?").run(fx);
+  insert({ ...base, amount: 1234.57 });
+  const text = insert({ ...base, amount: 1, description: "Ref 1234.56" });
+  const find = (search: string) =>
+    t
+      .queryTransactions(ws, { accountNumber: base.account, search, limit: 50 })
+      .transactions.map((x) => x.id)
+      .sort();
+  expect(find("1234.56")).toEqual([text, debit, credit, fx].sort());
+  expect(find("=1,234.56")).toEqual([debit, credit, fx].sort());
+  expect(find("−₪1,234.56")).toEqual([debit]);
+  expect(find("+1234.56")).toEqual([credit]);
+  expect(find("=1234.5")).toEqual([]);
+  expect(find("Ref 1234.56")).toEqual([text]);
+});
+
+it("keeps amount matches scoped to visible rows and handles zero, aliases and malformed input", () => {
+  const base = { account: "amount-scope", date: "2025-03-12", description: "Example", amount: 0 };
+  const zero = insert(base);
+  db.prepare("UPDATE transactions SET charged_currency = ' NIS ' WHERE id = ?").run(zero);
+  insert({ ...base, workspace: other });
+  insert({ ...base, deletedAt: "2025-03-15" });
+  insert({ ...base, account: "private-scope" });
+  const find = (search: string) =>
+    t.queryTransactions(ws, {
+      search,
+      from: base.date,
+      to: base.date,
+      excludeAccountNumbers: ["private-scope"],
+    });
+  expect(find("0").total).toBe(1);
+  expect(find("=\u200f0.00\u00a0₪").transactions.map((row) => row.id)).toEqual([zero]);
+  expect(find("₪0₪").total).toBe(0);
+  expect(find("=0.000").total).toBe(0);
+  expect(find("0".repeat(50)).total).toBe(0);
+});

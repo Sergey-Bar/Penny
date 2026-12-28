@@ -1,9 +1,8 @@
 import { undoRuleApplication } from "@penny/db";
-import { ApiError, handle } from "@/server/lib/api-error";
+import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { requireV3Database } from "@/server/v3/db";
-import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +18,10 @@ export const POST = handle("rules/undo", async (request: Request) => {
   try {
     await undoRuleApplication(client, workspaceId, token);
     return NextResponse.json({ ok: true });
-  } catch (error) {
-    if (isNamedDomainError(error, "RuleError")) throw new ApiError(error.message, 409, error.code);
-    throw error;
+  } catch {
+    return NextResponse.json(
+      { error: "Undo expired, already used, or a transaction changed" },
+      { status: 409 },
+    );
   }
 });

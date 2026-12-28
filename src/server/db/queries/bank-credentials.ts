@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { getDb } from "../index";
 import { encrypt, decrypt } from "../../lib/encryption";
 import { getWorkspaceSetting } from "./settings";
@@ -236,6 +237,11 @@ export function setCredentialShare(
     share.ownerProfileId !== undefined
       ? normalizeOwner(workspaceId, share.ownerProfileId)
       : current.ownerProfileId;
+  if (
+    current.provider === "hapoalim" &&
+    (owner !== current.ownerProfileId || visibility !== current.visibility)
+  )
+    setHapoalimDevice(workspaceId, credentialId, false);
   getDb()
     .prepare(
       `UPDATE bank_credentials SET credential_visibility = ?, credential_owner_profile_id = ?,
@@ -289,6 +295,50 @@ export function setRequiresManualTwoFactor(
        WHERE workspace_id = ? AND id = ?`,
     )
     .run(value ? 1 : 0, workspaceId, credentialId);
+}
+
+// Previous manual-only grants never authorize unattended sync.
+export function setHapoalimSchedule(workspaceId: number, id: number, enabled: boolean) {
+  return getDb().transaction(() => {
+    const meta = getBankCredentialMeta(workspaceId, id);
+    if (meta?.provider !== "hapoalim" || !meta.requiresManualTwoFactor) return false;
+    const creds = getBankCredentials(workspaceId, id);
+    if (!creds?.hapoalimDeviceTokenGrant) return false;
+    creds.hapoalimDeviceTokenGrant = (enabled ? "scheduled:" : "") + randomUUID();
+    saveBankCredentials(workspaceId, "hapoalim", creds, { credentialId: id });
+    return true;
+  })();
+}
+
+// Both the per-enrollment revision and the opaque state live inside Penny's
+// encrypted credentials. Rotating the revision also invalidates in-flight writes.
+export function setHapoalimDevice(
+  workspaceId: number,
+  credentialId: number,
+  enabled: boolean,
+  replacement?: { revision: string; token: string | null },
+): boolean {
+  return getDb().transaction(() => {
+    const meta = getBankCredentialMeta(workspaceId, credentialId);
+    if (meta?.provider !== "hapoalim" || (enabled && !meta.requiresManualTwoFactor)) return false;
+    const creds = getBankCredentials(workspaceId, credentialId);
+    if (!creds) return false;
+    if (
+      replacement &&
+      (!enabled || !replacement.revision || creds.hapoalimDeviceTokenGrant !== replacement.revision)
+    )
+      return false;
+    if (!replacement && enabled && creds.hapoalimDeviceTokenGrant) return true;
+    delete creds.otpLongTermToken;
+    delete creds.hapoalimDeviceTokenGrant;
+    if (enabled)
+      creds.hapoalimDeviceTokenGrant =
+        (replacement?.revision.startsWith("scheduled:") ? "scheduled:" : "") + randomUUID();
+    // A challenge clears only the stale token. Keep opt-in for the next manual login.
+    if (replacement?.token) creds.otpLongTermToken = replacement.token;
+    saveBankCredentials(workspaceId, "hapoalim", creds, { credentialId });
+    return true;
+  })();
 }
 
 export function updateCredentialField(

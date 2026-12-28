@@ -6,7 +6,7 @@ import {
   type DailyAnalytics,
 } from "@penny/core/daily-analytics";
 import { israelToday, monthKey } from "@penny/core/dates";
-import { safeToSpendForToday, type SafeToSpendView } from "@/lib/safe-to-spend-v3";
+import { safeToSpendForToday } from "@/lib/safe-to-spend-v3";
 import { ONBOARDING_STEPS } from "@penny/core/onboarding";
 import {
   countPendingInbox,
@@ -78,12 +78,7 @@ export default async function V3TodayPage() {
     daily = null;
   }
 
-  let safe: SafeToSpendView | null = null;
-  try {
-    safe = safeToSpendForToday(summary, today);
-  } catch {
-    safe = null;
-  }
+  const safe = safeToSpendForToday(summary, today);
 
   let obligations: ObligationsSummary | null = null;
   try {
@@ -153,13 +148,15 @@ export default async function V3TodayPage() {
           <h2 className="font-semibold">{t("homeHero")}</h2>
           <p className="text-caption text-muted-foreground">{t("asOf", { date: summary.asOf })}</p>
         </div>
-        {hasNoAccounts || !safe ? (
+        {hasNoAccounts ? (
           <div className="mt-3 space-y-2 text-sm text-muted-foreground">
             <p>{t("noAccountsHero")}</p>
             <Link href="/v3/setup" className="text-primary hover:underline">
               {t("openMoney")}
             </Link>
           </div>
+        ) : !safe ? (
+          <p className="mt-3 text-sm text-muted-foreground">{t("safeUnavailable")}</p>
         ) : (
           <>
             <p className="mt-3 text-4xl font-semibold tracking-tight tabular-nums">
@@ -273,7 +270,11 @@ export default async function V3TodayPage() {
                   <span className="font-medium">{account.label}</span>{" "}
                   <span className="text-muted-foreground">{account.number}</span>
                 </span>
-                <Money value={Number(account.balance)} currency={account.currency} tone />
+                {account.currency?.trim() ? (
+                  <Money value={Number(account.balance)} currency={account.currency.trim()} tone />
+                ) : (
+                  <span className="text-muted-foreground">{t("unknownCurrency")}</span>
+                )}
               </li>
             ))}
           </ul>

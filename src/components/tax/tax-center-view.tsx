@@ -24,14 +24,16 @@ const FORMS = [
   { code: "credit", key: "formCredit" },
 ] as const;
 
-export function TaxCenterView() {
+export function TaxCenterView({ mode = "sqlite" }: { mode?: "sqlite" | "v3" } = {}) {
   const t = useTranslations("tax");
   const locale = useLocale();
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("overview");
-  const data = useQuery({ queryKey: ["tax-center"], queryFn: getTaxCenter });
+  const queryKey = ["tax-center", mode];
+  const data = useQuery({ queryKey, queryFn: () => getTaxCenter(mode) });
+  const needsLedger = tab !== "checklist" && tab !== "obligations";
   const money = (value: number) => formatCurrency(value, "ILS", locale, 0);
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["tax-center"] });
+  const invalidate = () => qc.invalidateQueries({ queryKey });
 
   const lotForm = useRefForm({
     name: "",
@@ -55,13 +57,16 @@ export function TaxCenterView() {
 
   const addLot = useMutation({
     mutationFn: () =>
-      createTaxLot({
-        ...lotForm.values,
-        quantity: Number(lotForm.values.quantity),
-        costIls: Number(lotForm.values.costIls),
-        feesIls: Number(lotForm.values.feesIls || 0),
-        cpiFactor: Number(lotForm.values.cpiFactor || 1),
-      }),
+      createTaxLot(
+        {
+          ...lotForm.values,
+          quantity: Number(lotForm.values.quantity),
+          costIls: Number(lotForm.values.costIls),
+          feesIls: Number(lotForm.values.feesIls || 0),
+          cpiFactor: Number(lotForm.values.cpiFactor || 1),
+        },
+        mode,
+      ),
     onSuccess: () => {
       lotForm.reset();
       toast.success(t("lotAdded"));
@@ -71,14 +76,17 @@ export function TaxCenterView() {
   });
   const sell = useMutation({
     mutationFn: () =>
-      sellTaxLots({
-        ...saleForm.values,
-        quantity: Number(saleForm.values.quantity),
-        proceedsIls: Number(saleForm.values.proceedsIls),
-        feesIls: Number(saleForm.values.feesIls || 0),
-        cpiFactor: Number(saleForm.values.cpiFactor || 1),
-        withholdingPct: Number(saleForm.values.withholdingPct || 25),
-      }),
+      sellTaxLots(
+        {
+          ...saleForm.values,
+          quantity: Number(saleForm.values.quantity),
+          proceedsIls: Number(saleForm.values.proceedsIls),
+          feesIls: Number(saleForm.values.feesIls || 0),
+          cpiFactor: Number(saleForm.values.cpiFactor || 1),
+          withholdingPct: Number(saleForm.values.withholdingPct || 25),
+        },
+        mode,
+      ),
     onSuccess: (result) => {
       saleForm.reset();
       if (result.unallocated > 0) toast.warning(t("unallocated", { qty: result.unallocated }));
@@ -89,11 +97,14 @@ export function TaxCenterView() {
   });
   const addDividend = useMutation({
     mutationFn: () =>
-      createTaxDividend({
-        ...dividendForm.values,
-        grossIls: Number(dividendForm.values.grossIls),
-        taxWithheldIls: Number(dividendForm.values.taxWithheldIls || 0),
-      }),
+      createTaxDividend(
+        {
+          ...dividendForm.values,
+          grossIls: Number(dividendForm.values.grossIls),
+          taxWithheldIls: Number(dividendForm.values.taxWithheldIls || 0),
+        },
+        mode,
+      ),
     onSuccess: () => {
       dividendForm.reset();
       toast.success(t("dividendAdded"));
@@ -137,11 +148,11 @@ export function TaxCenterView() {
         ))}
       </div>
 
-      {data.isPending ? (
+      {needsLedger && data.isPending ? (
         <div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-busy="true">
           <span className="sr-only">{t("loading")}</span>
         </div>
-      ) : data.isError ? (
+      ) : needsLedger && data.isError ? (
         <div className="rounded-3xl bg-card p-6">
           <p className="text-sm text-destructive">{t("loadFailed")}</p>
           <Button variant="outline" className="mt-3" onClick={() => void data.refetch()}>

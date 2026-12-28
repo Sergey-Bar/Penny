@@ -22,6 +22,7 @@ export interface AttachedTxn {
   date: string;
   amount: number;
   description: string;
+  account?: string | null;
 }
 
 const CADENCES: Cadence[] = ["weekly", "monthly", "yearly"];
@@ -143,9 +144,11 @@ export function createManualRecurring(client: SqlClient, ws: number) {
       date: string;
       amount: string;
       description: string;
+      account: string | null;
     }>(
       `SELECT t.id::int AS id, to_char(t.date, 'YYYY-MM-DD') AS date,
-              t.charged_amount::float8 AS amount, t.description
+              t.charged_amount::float8 AS amount, t.description,
+              t.account_number AS account
          FROM manual_recurring_txns m JOIN transactions t ON t.id = m.transaction_id
         WHERE m.series_id = $1 AND t.workspace_id = $2 AND NOT t.is_excluded
         ORDER BY t.date DESC`,
@@ -156,6 +159,7 @@ export function createManualRecurring(client: SqlClient, ws: number) {
       date: row.date.slice(0, 10),
       amount: Number(row.amount),
       description: row.description,
+      account: row.account,
     }));
   };
   const own = async (tx: SqlClient, id: unknown): Promise<number> => {
@@ -179,16 +183,24 @@ export function createManualRecurring(client: SqlClient, ws: number) {
       );
     },
     /** Series for the forecasts, plus the transaction ids they own so auto-detection doesn't count them again. */
-    async forInsights() {
+    async forInsights(excludeAccounts: string[] = []) {
       return inWorkspace(client, ws, async (tx) => {
         const owned = new Set<number>();
-        const series = await Promise.all(
-          (await items(tx)).map(async (i) => {
-            const txns = await attached(tx, i.id);
-            txns.forEach((t) => owned.add(t.id));
-            return buildManualSeries(i, txns);
-          }),
-        );
+        const series = (
+          await Promise.all(
+            (await items(tx)).map(async (i) => {
+              const txns = await attached(tx, i.id);
+              txns.forEach((t) => owned.add(t.id));
+              // An account-less manual series can still contain a hidden account's charges.
+              if (
+                excludeAccounts.includes(i.account) ||
+                txns.some((t) => t.account && excludeAccounts.includes(t.account))
+              )
+                return null;
+              return buildManualSeries(i, txns);
+            }),
+          )
+        ).filter((s): s is ReturnType<typeof buildManualSeries> => s != null);
         return { series, owned };
       });
     },

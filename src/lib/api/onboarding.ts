@@ -1,3 +1,4 @@
+import { otpTabHeaders } from "./otp-tab";
 import { fetchJSON } from "./core";
 
 export function getOnboarding() {
@@ -64,7 +65,12 @@ export function saveBankCredentials(
 
 export function updateIntegrationSettings(
   credentialId: number,
-  updates: { requiresManualTwoFactor?: boolean; resetTwoFactorToken?: boolean },
+  updates: {
+    requiresManualTwoFactor?: boolean;
+    resetTwoFactorToken?: boolean;
+    rememberHapoalimDevice?: boolean;
+    scheduleHapoalim?: boolean;
+  },
 ) {
   return fetchJSON<{ success: boolean }>(`/api/integrations/${credentialId}`, {
     method: "PATCH",
@@ -83,7 +89,11 @@ export function submitSyncOtp(syncRunId: number, code: string) {
 
 export function testBankConnection(
   provider: string,
-  options?: { credentialId?: number; credentials?: Record<string, string> },
+  options?: {
+    credentialId?: number;
+    credentials?: Record<string, string>;
+    requiresManualTwoFactor?: boolean;
+  },
 ) {
   return fetchJSON<{
     success: boolean;
@@ -91,11 +101,17 @@ export function testBankConnection(
     accountsFound?: number;
   }>("/api/setup/bank/test", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(provider === "hapoalim" ? otpTabHeaders() : {}),
+    },
     body: JSON.stringify({
       provider,
       ...(options?.credentialId !== undefined ? { credentialId: options.credentialId } : {}),
       ...(options?.credentials !== undefined ? { credentials: options.credentials } : {}),
+      ...(provider === "hapoalim" && options?.requiresManualTwoFactor
+        ? { requiresManualTwoFactor: true }
+        : {}),
     }),
   });
 }

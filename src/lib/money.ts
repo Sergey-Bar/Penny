@@ -63,6 +63,8 @@ export interface MoneyFormatOptions {
   privacy?: boolean;
   /** 48.7K / 2.7M instead of the full amount. */
   compact?: boolean;
+  /** Foreign currency label style; defaults to the locale's symbol. */
+  currencyDisplay?: "symbol" | "code";
 }
 
 /**
@@ -110,6 +112,7 @@ export function formatMoney(n: number, options: MoneyFormatOptions = {}): string
     const formatted = new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
+      currencyDisplay: options.currencyDisplay ?? "symbol",
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(abs);

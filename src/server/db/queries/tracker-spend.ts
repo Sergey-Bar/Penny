@@ -12,7 +12,8 @@ export async function trackerSpend(
   to: string,
   dimension: "category" | "tag" | "account" | "payee",
   target: string,
+  hidden: string[] = [],
   client: SqlClient = requireV3Database(),
 ): Promise<number> {
-  return getTrackerSpend(client, String(workspaceId), from, to, dimension, target);
+  return getTrackerSpend(client, String(workspaceId), from, to, dimension, target, hidden);
 }

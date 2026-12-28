@@ -1,10 +1,12 @@
 import "server-only";
 
+import { SHEKEL_CODES } from "@/lib/transaction-totals";
 import { roundSums } from "@/lib/money";
 import type { TransactionWithCategory } from "@/lib/types";
 import { ownerClause } from "@/server/lib/owner-scope";
 import { getDb } from "../../index";
 import {
+  AUTO_CATEGORY_ELIGIBLE,
   TRANSACTION_LIST_SELECT,
   appendCredentialIdsFilter,
   excludeAccounts,
@@ -12,6 +14,29 @@ import {
   resolveSortSql,
   type QueryParams,
 } from "./shared";
+
+// SQLite compares the bound decimal text with the numeric charge column.
+// Plain numbers also retain legacy description and memo matches.
+function amountSearch(input: string) {
+  const value = input
+    .replace(/[\u200e\u200f\u2066-\u2069]/g, "")
+    .replace("−", "-")
+    .trim();
+  if (value.length > 48) return;
+  const m = /^(=)?\s*([+-]?)\s*(₪?)\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s*(₪?)$/.exec(value);
+  if (!m || (m[3] && m[6])) return;
+  const amount = m[4].replaceAll(",", "") + (m[5] ?? "");
+  const ils = !!(m[3] || m[6]);
+  const billed = `UPPER(COALESCE(NULLIF(TRIM(t.charged_currency, char(9,10,13,32,160,8206,8207)), ''), TRIM(t.original_currency, char(9,10,13,32,160,8206,8207))))`;
+  const comparison = m[2] ? "t.charged_amount = ?" : "t.charged_amount IN (?,?)";
+  return {
+    only: !!(m[1] || m[2] || ils),
+    sql: ils
+      ? `(${comparison} AND ${billed} IN (${SHEKEL_CODES.map(() => "?").join(",")}))`
+      : comparison,
+    values: [...(m[2] ? [m[2] + amount] : [amount, "-" + amount]), ...(ils ? SHEKEL_CODES : [])],
+  };
+}
 
 export function queryTransactions(
   workspaceId: number,
@@ -41,9 +66,17 @@ export function queryTransactions(
   if (params.search) {
     // A literal % or _ typed into the search box must not behave as a wildcard.
     const escaped = params.search.replace(/[\\%_]/g, (c) => `\\${c}`);
-    conditions.push("(t.description LIKE ? ESCAPE '\\' OR t.memo LIKE ? ESCAPE '\\')");
-    const term = `%${escaped}%`;
-    values.push(term, term);
+    const amount = amountSearch(params.search);
+    const alternatives: string[] = [];
+    if (!amount?.only) {
+      alternatives.push("t.description LIKE ? ESCAPE '\\' OR t.memo LIKE ? ESCAPE '\\'");
+      values.push(`%${escaped}%`, `%${escaped}%`);
+    }
+    if (amount) {
+      alternatives.push(amount.sql);
+      values.push(...amount.values);
+    }
+    conditions.push("(" + alternatives.join(" OR ") + ")");
   }
   if (params.categoryIds && params.categoryIds.length > 0) {
     const placeholders = params.categoryIds.map(() => "?").join(",");
@@ -179,8 +212,8 @@ export function getUncategorizedTransactionIds(workspaceId: number): number[] {
   const rows = getDb()
     .prepare(
       `SELECT id FROM transactions
-       WHERE workspace_id = ? AND category_id IS NULL AND kind != 'transfer' AND is_excluded = 0
-         AND deleted_at IS NULL
+       WHERE workspace_id = ? AND category_id IS NULL AND kind != 'transfer'
+         AND ${AUTO_CATEGORY_ELIGIBLE}
          AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
        ORDER BY date DESC`,
     )
@@ -195,8 +228,8 @@ export function getUncategorizedIdsByKind(
   const rows = getDb()
     .prepare(
       `SELECT id FROM transactions
-       WHERE workspace_id = ? AND category_id IS NULL AND kind = ? AND is_excluded = 0
-         AND deleted_at IS NULL
+       WHERE workspace_id = ? AND category_id IS NULL AND kind = ?
+         AND ${AUTO_CATEGORY_ELIGIBLE}
          AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
        ORDER BY date DESC`,
     )

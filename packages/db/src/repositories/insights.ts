@@ -6,6 +6,17 @@ const intOrNull = (raw: unknown): number | null => (raw == null ? null : Number(
 const textOrNull = (value: unknown): string | null => (value == null ? null : String(value));
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
+type CardRef = [provider: string, number: string, accountId: number | null, login: number | null];
+
+export function cardRef(
+  number: string,
+  provider: string,
+  accountId: number | null,
+  login: number | null,
+): string {
+  return JSON.stringify([provider, number, accountId, login] satisfies CardRef);
+}
+
 export interface InsightTxnRow {
   id: number;
   description: string;
@@ -15,6 +26,8 @@ export interface InsightTxnRow {
   date: string;
   billingDate: string;
   account: string;
+  accountId: number | null;
+  login: number | null;
   num: number | null;
   total: number | null;
   category: string | null;
@@ -30,6 +43,8 @@ interface RawInsightTxnRow {
   date: string;
   billing_date: string;
   account: string;
+  account_id: string | null;
+  login: string | null;
   num: number | null;
   total: number | null;
   category: string | null;
@@ -47,7 +62,8 @@ export async function listInsightRows(
               t.personal_amount::text AS personal,
               COALESCE(t.charged_currency, t.original_currency) AS currency,
               t.date::text AS date, t.processed_date::text AS billing_date,
-              t.account_number AS account, t.installment_number AS num,
+              t.account_number AS account, t.account_id::text AS account_id,
+              t.credential_id::text AS login, t.installment_number AS num,
               t.installment_total AS total, c.name AS category, t.provider
          FROM transactions t
          LEFT JOIN categories c ON t.category_id = c.id
@@ -66,6 +82,8 @@ export async function listInsightRows(
       date: r.date,
       billingDate: r.billing_date,
       account: r.account,
+      accountId: intOrNull(r.account_id),
+      login: intOrNull(r.login),
       num: intOrNull(r.num),
       total: intOrNull(r.total),
       category: r.category,
@@ -76,6 +94,8 @@ export async function listInsightRows(
 
 export interface PendingInsightRow {
   account: string;
+  accountId: number | null;
+  login: number | null;
   amount: number;
   provider: string;
   currency: string;
@@ -89,11 +109,14 @@ export async function listPendingInsightRows(
   return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
       account: string;
+      account_id: string | null;
+      login: string | null;
       amount: string;
       provider: string;
       currency: string;
     }>(
-      `SELECT account_number AS account, charged_amount::text AS amount, provider,
+      `SELECT account_number AS account, account_id::text AS account_id,
+              credential_id::text AS login, charged_amount::text AS amount, provider,
               UPPER(COALESCE(charged_currency, original_currency, 'ILS')) AS currency
          FROM transactions
         WHERE workspace_id = $1 AND status = 'pending' AND kind = 'expense'
@@ -103,6 +126,8 @@ export async function listPendingInsightRows(
     );
     return rows.map((r) => ({
       account: r.account,
+      accountId: intOrNull(r.account_id),
+      login: intOrNull(r.login),
       amount: num(r.amount),
       provider: r.provider,
       currency: r.currency,
@@ -139,7 +164,13 @@ export interface ManualRecurringRow {
   amount: number | null;
   dayOfMonth: number | null;
   startDate: string;
-  transactions: { id: number; date: string; amount: number; description: string }[];
+  transactions: {
+    id: number;
+    date: string;
+    amount: number;
+    description: string;
+    account: string | null;
+  }[];
 }
 
 export async function listManualRecurringForInsights(
@@ -170,9 +201,11 @@ export async function listManualRecurringForInsights(
       date: string;
       amount: string;
       description: string;
+      account: string | null;
     }>(
       `SELECT m.series_id::text AS series_id, t.id::text AS id, t.date::text AS date,
-              t.charged_amount::text AS amount, t.description
+              t.charged_amount::text AS amount, t.description,
+              t.account_number AS account
          FROM manual_recurring_txns m
          JOIN manual_recurring r ON r.id = m.series_id
          JOIN transactions t ON t.id = m.transaction_id
@@ -196,6 +229,7 @@ export async function listManualRecurringForInsights(
           date: txn.date.slice(0, 10),
           amount: num(txn.amount),
           description: txn.description,
+          account: txn.account,
         })),
     }));
   });
@@ -312,6 +346,51 @@ export async function listTransactionAccountProviders(
       [workspaceId],
     );
     return rows;
+  });
+}
+
+export interface TransactionCardAccountRow {
+  number: string;
+  provider: string;
+  id: number | null;
+  login: number | null;
+  label: string | null;
+}
+
+export async function listTransactionCardAccounts(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<TransactionCardAccountRow[]> {
+  return withWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<{
+      number: string;
+      provider: string;
+      id: string | null;
+      login: string | null;
+      label: string | null;
+    }>(
+      `SELECT DISTINCT t.account_number AS number, t.provider,
+              t.account_id::text AS id, t.credential_id::text AS login, b.label
+         FROM transactions t
+         LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.id = t.account_id
+         LEFT JOIN bank_credentials b
+           ON b.workspace_id = t.workspace_id AND b.id = t.credential_id
+         LEFT JOIN account_shares s
+           ON s.workspace_id = t.workspace_id AND s.account_id = t.account_id
+        WHERE t.workspace_id = $1 AND t.deleted_at IS NULL
+          AND (t.account_id IS NULL OR a.id IS NOT NULL)
+          AND (t.credential_id IS NULL OR b.credential_visibility = 'shared')
+          AND COALESCE(s.visibility, 'shared') = 'shared'
+        ORDER BY t.provider, t.account_number, t.account_id, t.credential_id`,
+      [workspaceId],
+    );
+    return rows.map((row) => ({
+      number: row.number,
+      provider: row.provider,
+      id: intOrNull(row.id),
+      login: intOrNull(row.login),
+      label: row.label,
+    }));
   });
 }
 

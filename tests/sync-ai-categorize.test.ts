@@ -187,3 +187,34 @@ describe("AI categorization lane", () => {
     expect(result.warning).toContain("model exploded");
   });
 });
+
+it("keeps prior review flags even on confident matches in auto mode", async () => {
+  setWorkspaceSetting(1, "categorization_mode", "auto");
+  getDb().prepare("UPDATE transactions SET needs_review = 1").run();
+  fake.provider = {
+    categorize: async () => [{ index: 0, categoryName: "Groceries", confidence: 9 }],
+  };
+  expect((await categorizeWithAI(1)).categorized).toBe(1);
+  expect(getDb().prepare("SELECT needs_review FROM transactions").pluck().get()).toBe(1);
+});
+
+it("skips a split added while a suggestion is in flight, including review and count", async () => {
+  const db = getDb();
+  fake.provider = {
+    categorize: async () => {
+      db.prepare(
+        `INSERT INTO transaction_allocations(transaction_id, position, amount_cents)
+                  SELECT id, 1, 5000 FROM transactions`,
+      ).run();
+      return [{ index: 0, categoryName: "Groceries", confidence: 2 }];
+    },
+  };
+  expect(await categorizeWithAI(1)).toEqual({ categorized: 0, warning: null });
+  expect(db.prepare("SELECT category_id, needs_review FROM transactions").get()).toEqual({
+    category_id: null,
+    needs_review: 0,
+  });
+  expect(db.prepare("SELECT amount_cents FROM transaction_allocations").pluck().all()).toEqual([
+    5000,
+  ]);
+});

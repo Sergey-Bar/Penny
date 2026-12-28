@@ -17,7 +17,12 @@ import { withWorkspace, type SqlClient } from "../client";
 export type NewRule = Omit<Rule, "id">;
 
 export type RuleFailure =
-  "invalid-rule" | "unknown-category" | "unsafe-regex" | "undo-expired" | "not-found";
+  | "invalid-rule"
+  | "unknown-category"
+  | "unsafe-regex"
+  | "undo-expired"
+  | "undo-conflict"
+  | "not-found";
 
 /** A rule error the API can show as a 400/409 message, mirroring the v2.2 wording. */
 export class RuleError extends Error {
@@ -350,7 +355,11 @@ async function matchPast(tx: SqlClient, workspaceId: string, rule: NewRule): Pro
     `SELECT id::text AS id, description, charged_amount::text AS "chargedAmount",
             account_number AS "accountNumber", category_id::text AS "categoryId", kind
        FROM transactions
-      WHERE workspace_id = $1 AND COALESCE(category_source, '') <> 'user'
+      WHERE workspace_id = $1 AND category_source IS DISTINCT FROM 'user'
+        AND deleted_at IS NULL AND is_excluded = false
+        AND NOT EXISTS (
+          SELECT 1 FROM transaction_allocations WHERE transaction_id = transactions.id
+        )
       ORDER BY date DESC, id DESC`,
     [workspaceId],
   );
@@ -551,13 +560,16 @@ export async function undoRuleApplication(
         : (entry.before_json as { rows?: RuleSnapshotRow[] });
     const rows = before.rows ?? [];
     for (const row of rows) {
-      await tx.query(
+      const result = await tx.query(
         `UPDATE transactions
             SET category_id = $3, category_source = $4, category_origin = $5,
                 needs_review = $6, kind = $7, owner = $8, business_share_pct = $9,
                 memo = $10, memo_source = $11, description = $12, description_source = $13,
                 is_excluded = $14, updated_at = now()
-          WHERE workspace_id = $1 AND id = $2`,
+          WHERE workspace_id = $1 AND id = $2
+            AND NOT EXISTS (
+              SELECT 1 FROM transaction_allocations WHERE transaction_id = transactions.id
+            )`,
         [
           workspaceId,
           row.id,
@@ -575,6 +587,11 @@ export async function undoRuleApplication(
           row.isExcluded ?? false,
         ],
       );
+      if ((result.rowCount ?? 0) === 0)
+        throw new RuleError(
+          "undo-conflict",
+          "Cannot undo after a transaction was split or removed",
+        );
       await tx.query(
         "DELETE FROM transaction_tags WHERE workspace_id = $1 AND transaction_id = $2",
         [workspaceId, row.id],

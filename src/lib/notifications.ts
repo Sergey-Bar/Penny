@@ -1,7 +1,14 @@
 /** One event in Pip's panel: something that happened, beside Pip's own advice. */
 export type AppNotification =
   | { key: string; kind: "syncDone"; at: string; provider: string; count: number; href: string }
-  | { key: string; kind: "syncFailed"; at: string; provider: string; href: string }
+  | {
+      key: string;
+      kind: "syncFailed";
+      manualVerification?: boolean;
+      at: string;
+      provider: string;
+      href: string;
+    }
   | { key: string; kind: "goalReached"; at: null; name: string; amount: number; href: string }
   | {
       key: string;

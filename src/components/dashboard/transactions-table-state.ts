@@ -55,6 +55,7 @@ export interface TransactionsTableProps {
   isFetching?: boolean;
   /** Tags and owners; optional so other callers keep working. */
   allTags?: string[];
+  tagFilter?: string | null;
   onTagClick?: (tag: string) => void;
   members?: HouseholdMember[];
   accountOwners?: AccountOwners;
@@ -92,6 +93,7 @@ export function useTransactionsTable({
   onSortChange,
   isFetching = false,
   allTags = [],
+  tagFilter,
   onTagClick,
   members = [],
   accountOwners = {},
@@ -344,10 +346,12 @@ export function useTransactionsTable({
     t("filterSelectedCount", { count }),
   );
 
-  const activeFilterCount =
-    Number(categoryFilter.length > 0) +
-    Number(accountFilter.length > 0) +
-    Number(cardId !== undefined);
+  const activeFilterCount = [
+    categoryFilter.length,
+    accountFilter.length,
+    tagFilter,
+    cardId !== undefined,
+  ].filter(Boolean).length;
   const hasActiveFilters = activeFilterCount > 0;
   // The filters fold behind one button at every width: search and the list are what the screen is for, and the
   // filters are one tap away; open from the start if one is already set.
@@ -391,6 +395,7 @@ export function useTransactionsTable({
     onCategoryFilterChange([]);
     onAccountFilterChange([]);
     onClearCard?.();
+    if (tagFilter) onTagClick?.("");
     onPageChange(0);
   };
 
@@ -450,6 +455,8 @@ export function useTransactionsTable({
     categoryDisplayValue,
     activeFilterCount,
     hasActiveFilters,
+    filterCount: activeFilterCount,
+    tagFilter,
     filtersOpen,
     setFiltersOpen,
     rowDate,

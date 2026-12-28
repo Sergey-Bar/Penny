@@ -87,7 +87,12 @@ export function categorizeAction(ws: number, data: string, hide = false): Card |
       undoRuleApplication(ws, a ?? "");
       return categorizeCard(ws, 0, hide, "✓ בוטל הסיווג ההיסטורי של הכלל.");
     } catch {
-      return categorizeCard(ws, 0, hide, "חלון הביטול (24 שעות) פג או שכבר נוצל.");
+      return categorizeCard(
+        ws,
+        0,
+        hide,
+        "לא ניתן לבטל. חלון הביטול (24 שעות) פג, הביטול כבר בוצע או שאחת העסקאות השתנתה.",
+      );
     }
   }
 

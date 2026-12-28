@@ -51,11 +51,17 @@ export function parseTrackers(raw: unknown): Tracker[] {
  * Spent, share of the limit and where the tracker stands on `today`.
  * A chosen parent already includes its children, so a child is counted only when its parent is not chosen.
  */
-export function trackerStatus(t: Tracker, rows: TrackerRow[], today: string) {
+export function trackerStatus(t: Tracker, rows: TrackerRow[] | number, today: string) {
   const chosen = new Set(t.categoryIds);
-  const spent = rows
-    .filter((r) => chosen.has(r.categoryId) && !(r.parentId != null && chosen.has(r.parentId)))
-    .reduce((s, r) => s + r.spent, 0);
+  // A tag, account or payee is already aggregated by the spend endpoint.
+  const spent =
+    typeof rows === "number"
+      ? rows
+      : rows
+          .filter(
+            (r) => chosen.has(r.categoryId) && !(r.parentId != null && chosen.has(r.parentId)),
+          )
+          .reduce((s, r) => s + r.spent, 0);
   const days = (a: string, b: string) =>
     Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
   const state = today < t.from ? "upcoming" : today > t.to ? "ended" : "active";

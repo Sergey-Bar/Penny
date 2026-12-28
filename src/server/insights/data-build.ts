@@ -20,6 +20,7 @@ export interface InsightRow {
   date: string;
   billingDate: string;
   account: string;
+  cardRef?: string;
   num: number | null;
   total: number | null;
   category: string | null;
@@ -27,6 +28,7 @@ export interface InsightRow {
 }
 
 export interface Insights {
+  ignoredSeries: Series[];
   series: Series[];
   installments: ProjectedPayment[];
   /** Per-card inputs for forecastCards. */
@@ -76,36 +78,32 @@ export function buildInsightsFromData(input: BuildInsightsInput): Insights {
   // Installment plans are projected separately; as monthly charges they would also look like subscriptions.
   // Series the person made by hand own their attached charges; detection only looks at the rest.
   const manual = {
-    series: input.manualSeries.filter((s) => !excludeAccounts.includes(s.account)),
+    series: input.manualSeries
+      .filter((s) => !excludeAccounts.includes(s.account))
+      .map((s) => ({ ...s, reviewId: -s.manualId })),
     owned: input.ownedTransactions,
   };
   const detected = detectRecurring(
     norm
       .filter((r) => !(r.total != null && r.total > 1) && !manual.owned.has(r.id))
       .map((r) => ({
+        transactionId: r.id,
+        cardRef: r.cardRef,
+        provider: r.provider,
+        billingDate: r.billingDate,
         merchant: r.merchant,
         account: r.account,
         currency: r.currency,
         amount: r.amount,
         date: r.date,
       })),
-  )
-    .filter((s) => isActive(s, today))
-    // Each subscription's own charge-to-bill lag, from its latest charge: the card's statement closes before billing day.
-    .map((s) => {
-      const last = norm.find(
-        (r) =>
-          r.account === s.account &&
-          r.merchant === s.merchant &&
-          r.date === s.lastDate &&
-          r.billingDate > r.date,
-      );
-      return last ? { ...s, billingLagDays: daysBetween(last.date, last.billingDate) } : s;
-    });
+  ).filter((s) => isActive(s, today));
+  const ignoredSeries: Series[] = [];
   const series: Series[] = applyRecurringReview(
     [...detected, ...manual.series],
     input.insightState,
     today,
+    ignoredSeries,
   );
 
   const installments = projectInstallments(
@@ -197,5 +195,13 @@ export function buildInsightsFromData(input: BuildInsightsInput): Insights {
     };
   });
 
-  return { series, installments, cards, anomalies, monthTotal, topCategories };
+  return {
+    series,
+    ignoredSeries,
+    installments,
+    cards,
+    anomalies,
+    monthTotal,
+    topCategories,
+  };
 }

@@ -135,11 +135,11 @@ export const POST = handle("categorize/apply", async (request: Request) => {
     }
   }
 
-  batchUpdateCategories(workspaceId, updates);
+  const appliedCount = batchUpdateCategories(workspaceId, updates).size;
 
   return NextResponse.json({
-    appliedCount: updates.length,
+    appliedCount,
     createdCategoriesCount: createdCount,
-    skippedCount,
+    skippedCount: skippedCount + updates.length - appliedCount,
   });
 });

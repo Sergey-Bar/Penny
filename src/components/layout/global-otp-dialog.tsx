@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
+import { otpTabHeaders } from "@/lib/api/otp-tab";
 import { fetchJSON } from "@/lib/api";
 import type { ActivitySnapshot } from "@/lib/types";
 
@@ -22,9 +23,18 @@ const HOUSE_MAP = new Map<string, { he: string; en: string }>(
   INVESTMENT_HOUSES.map((h) => [h.id, h.name]),
 );
 
-async function fetchPendingOtps(): Promise<{ pending: PendingOtpItem[] }> {
+interface PendingOtps {
+  pending: PendingOtpItem[];
+  hapoalimEnabled?: boolean;
+  hapoalim?: { id: string; step: number };
+}
+
+export async function fetchPendingOtps(): Promise<PendingOtps> {
   try {
-    return await fetchJSON<{ pending: PendingOtpItem[] }>("/api/sync/otp");
+    return await fetchJSON<PendingOtps>("/api/sync/otp", {
+      headers: otpTabHeaders(),
+      cache: "no-store",
+    });
   } catch {
     return { pending: [] };
   }
@@ -34,13 +44,11 @@ async function fetchPendingOtps(): Promise<{ pending: PendingOtpItem[] }> {
  * Global SMS / OTP prompt shown on any route when a background or main-button sync
  * (bank or investment house) pauses for a one-time verification code.
  */
-export function GlobalOtpDialog() {
+export function GlobalOtpDialog({ hapoalimOnly = false }: { hapoalimOnly?: boolean } = {}) {
   const locale = useLocale();
   const t = useTranslations("otpDialog");
   const he = locale === "he";
   const queryClient = useQueryClient();
-  const [code, setCode] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   const activity = queryClient.getQueryData<ActivitySnapshot>(["activity"]);
   const syncActive = activity?.sync.active === true;
@@ -50,7 +58,7 @@ export function GlobalOtpDialog() {
     queryFn: fetchPendingOtps,
     refetchInterval: (q) => {
       const hasPending = (q.state.data?.pending.length ?? 0) > 0;
-      return hasPending || syncActive ? 2000 : 8000;
+      return hasPending || syncActive || q.state.data?.hapoalimEnabled ? 2000 : 8000;
     },
     refetchIntervalInBackground: false,
   });
@@ -64,7 +72,17 @@ export function GlobalOtpDialog() {
   // pension OTPs (negative syncRunId) or any OTP when on another screen use this global dialog.
   const activeOtp = pending.find((p) => p.syncRunId < 0 || !hasSyncDialogOpen) ?? null;
 
-  if (!activeOtp) return null;
+  if (data?.hapoalim) {
+    const { id, step } = data.hapoalim;
+    return (
+      <OtpForm
+        key={id}
+        challengeId={id}
+        providerTitle={t(step === 1 ? "hapoalim" : "hapoalimNext")}
+      />
+    );
+  }
+  if (!activeOtp || hapoalimOnly) return null;
 
   const house = HOUSE_MAP.get(activeOtp.provider);
   const providerTitle =
@@ -76,23 +94,50 @@ export function GlobalOtpDialog() {
           : house.en
         : activeOtp.provider;
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = code.trim();
-    if (!trimmed || submitting) return;
+  return (
+    <OtpForm
+      key={activeOtp.syncRunId}
+      syncRunId={activeOtp.syncRunId}
+      providerTitle={providerTitle}
+    />
+  );
+}
+
+function OtpForm({
+  syncRunId,
+  challengeId,
+  providerTitle,
+}: {
+  syncRunId?: number;
+  challengeId?: string;
+  providerTitle: string;
+}) {
+  const t = useTranslations("otpDialog");
+  const common = useTranslations("common");
+  const queryClient = useQueryClient();
+  const [code, setCode] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const valid = challengeId ? /^[0-9]{4,8}$/.test(code.trim()) : Boolean(code.trim());
+  const submit = async (cancel = false) => {
+    if (submitting || (!cancel && !valid)) return;
     setSubmitting(true);
     try {
       await fetchJSON("/api/sync/otp", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ syncRunId: activeOtp.syncRunId, code: trimmed }),
+        headers: { "Content-Type": "application/json", ...(challengeId ? otpTabHeaders() : {}) },
+        body: JSON.stringify(
+          challengeId
+            ? { challengeId, ...(cancel ? { cancel: true } : { code: code.trim() }) }
+            : { syncRunId, code: code.trim() },
+        ),
       });
+    } catch (err) {
+      toast.error(
+        !challengeId && err instanceof Error && err.message ? err.message : t("submitFailed"),
+      );
+    } finally {
       setCode("");
       await queryClient.invalidateQueries({ queryKey: ["sync-otp-pending"] });
-    } catch (err) {
-      const message = err instanceof Error && err.message ? err.message : t("submitFailed");
-      toast.error(message);
-    } finally {
       setSubmitting(false);
     }
   };
@@ -106,22 +151,41 @@ export function GlobalOtpDialog() {
           </div>
           <div className="min-w-0">
             <DialogTitle className="text-base">{t("required")}</DialogTitle>
-            <DialogDescription className="truncate text-xs">{providerTitle}</DialogDescription>
+            <DialogDescription className="break-words text-xs">{providerTitle}</DialogDescription>
           </div>
         </div>
-        <form onSubmit={(e) => void submit(e)} className="mt-3 space-y-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="mt-3 space-y-3"
+        >
           <Input
             autoFocus
             aria-label={t("placeholder")}
             dir="ltr"
             inputMode="numeric"
+            type={challengeId ? "password" : "text"}
+            autoComplete="one-time-code"
+            maxLength={challengeId ? 8 : undefined}
             placeholder={t("placeholder")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={submitting}
           />
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!code.trim() || submitting}>
+          <div className="flex justify-end gap-2">
+            {challengeId && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting}
+                onClick={() => void submit(true)}
+              >
+                {common("cancel")}
+              </Button>
+            )}
+            <Button type="submit" disabled={!valid || submitting}>
               {submitting ? t("sending") : t("submit")}
             </Button>
           </div>

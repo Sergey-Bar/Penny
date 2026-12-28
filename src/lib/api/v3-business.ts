@@ -56,23 +56,35 @@ export function getBusinessReport(from: string, to: string) {
   return request<BusinessReport>(`business?${new URLSearchParams({ from, to })}`);
 }
 
-export function getTaxCenter() {
-  return request<{
+// A signed-in SQLite session is rejected by v3 before the configuration check.
+// Pin reads and writes to the page's ledger. Never use an auth failure to switch ledgers.
+type TaxMode = "sqlite" | "v3";
+function taxRequest<T>(mode: TaxMode | undefined, name: string, init?: RequestInit) {
+  if (!mode) return request<T>("tax/" + name, init);
+  return fetchJSON<T>((mode === "sqlite" ? "/api/tax/" : "/api/v3/tax/") + name, init);
+}
+
+export function getTaxCenter(mode?: TaxMode) {
+  return taxRequest<{
     summary: TaxSummary;
     lots: TaxLot[];
     sales: TaxSale[];
     dividends: TaxDividend[];
-  }>("tax/summary");
+  }>(mode, "summary");
 }
 
-export function createTaxLot(input: Record<string, unknown>) {
-  return request<TaxLot>("tax/lots", jsonBody("POST", input));
+export function createTaxLot(input: Record<string, unknown>, mode?: TaxMode) {
+  return taxRequest<TaxLot>(mode, "lots", jsonBody("POST", input));
 }
 
-export function sellTaxLots(input: Record<string, unknown>) {
-  return request<{ sales: TaxSale[]; unallocated: number }>("tax/sales", jsonBody("POST", input));
+export function sellTaxLots(input: Record<string, unknown>, mode?: TaxMode) {
+  return taxRequest<{ sales: TaxSale[]; unallocated: number }>(
+    mode,
+    "sales",
+    jsonBody("POST", input),
+  );
 }
 
-export function createTaxDividend(input: Record<string, unknown>) {
-  return request<TaxDividend>("tax/dividends", jsonBody("POST", input));
+export function createTaxDividend(input: Record<string, unknown>, mode?: TaxMode) {
+  return taxRequest<TaxDividend>(mode, "dividends", jsonBody("POST", input));
 }

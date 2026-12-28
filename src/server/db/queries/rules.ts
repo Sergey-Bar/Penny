@@ -15,6 +15,7 @@ import {
   type RuleResult,
   type TxnKind,
 } from "@/server/rules/engine";
+import { AUTO_CATEGORY_ELIGIBLE, UNSPLIT_TRANSACTION } from "./transactions/shared";
 import { normalizeMerchant } from "@/server/rules/normalize";
 import { normalizeTag } from "@/lib/tags";
 import { writeAudit } from "@/server/audit/audit";
@@ -291,7 +292,9 @@ function applyPatch(
   rowId: number,
   patch: RulePatch,
   reviewMode: boolean,
-): void {
+  preserveReview = false,
+  eligibilityGuard = "",
+): number {
   const db = getDb();
   const sets: string[] = [];
   const values: (string | number | null)[] = [];
@@ -299,8 +302,10 @@ function applyPatch(
   if (hasCategory) {
     sets.push("category_id = ?", "category_source = 'user'", "category_origin = 'rule'");
     values.push(patch.categoryId!);
-    sets.push("needs_review = ?");
-    values.push(reviewMode ? 1 : 0);
+    if (!preserveReview || reviewMode) {
+      sets.push("needs_review = ?");
+      values.push(reviewMode ? 1 : 0);
+    }
   }
   if (patch.kind != null) {
     sets.push("kind = ?");
@@ -326,28 +331,45 @@ function applyPatch(
     sets.push("is_excluded = ?");
     values.push(patch.excludeFromReports ? 1 : 0);
   }
+  let changed = 0;
   if (sets.length > 0) {
     sets.push("updated_at = datetime('now')");
-    db.prepare(`UPDATE transactions SET ${sets.join(", ")} WHERE id = ? AND workspace_id = ?`).run(
-      ...values,
-      rowId,
-      workspaceId,
-    );
+    const guard = eligibilityGuard ? ` AND ${eligibilityGuard}` : "";
+    const result = db
+      .prepare(
+        `UPDATE transactions SET ${sets.join(", ")} WHERE id = ? AND workspace_id = ?${guard}`,
+      )
+      .run(...values, rowId, workspaceId);
+    changed = result.changes;
+    if (changed === 0) return 0;
+  } else if (eligibilityGuard) {
+    const eligible = db
+      .prepare(
+        `SELECT 1 FROM transactions WHERE id = ? AND workspace_id = ? AND ${eligibilityGuard}`,
+      )
+      .get(rowId, workspaceId);
+    if (!eligible) return 0;
   }
+  let tagOps = 0;
   for (const tag of patch.removeTags ?? []) {
     const clean = normalizeTag(tag);
-    if (clean)
+    if (clean) {
       db.prepare(
         "DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? AND tag = ?",
       ).run(workspaceId, rowId, clean);
+      tagOps++;
+    }
   }
   for (const tag of patch.addTags ?? []) {
     const clean = normalizeTag(tag);
-    if (clean)
+    if (clean) {
       db.prepare(
         "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
       ).run(workspaceId, rowId, clean);
+      tagOps++;
+    }
   }
+  return Math.max(changed, tagOps > 0 ? 1 : 0);
 }
 
 /** Applies rules to this run's rows the user has not categorized by hand. Returns how many rows changed. */
@@ -363,7 +385,8 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
       `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber,
               category_id as categoryId, kind
        FROM transactions
-       WHERE workspace_id = ? AND sync_run_id = ? AND COALESCE(category_source, '') != 'user'`,
+       WHERE workspace_id = ? AND sync_run_id = ? AND category_source IS NULL
+         AND ${AUTO_CATEGORY_ELIGIBLE}`,
     )
     .all(workspaceId, syncRunId) as RuleTxnRow[];
 
@@ -372,8 +395,14 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
     for (const row of rows) {
       const hit = applyRules(row, rules);
       if (!hit) continue;
-      applyPatch(workspaceId, row.id, hit, reviewMode);
-      changed++;
+      changed += applyPatch(
+        workspaceId,
+        row.id,
+        hit,
+        reviewMode,
+        true,
+        `category_source IS NULL AND ${AUTO_CATEGORY_ELIGIBLE}`,
+      );
     }
   })();
   return changed;
@@ -385,7 +414,7 @@ function matchPast(workspaceId: number, rule: NewRule): RuleTxnRow[] {
       `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber,
               category_id as categoryId, kind
        FROM transactions
-       WHERE workspace_id = ? AND COALESCE(category_source, '') != 'user'
+       WHERE workspace_id = ? AND ${AUTO_CATEGORY_ELIGIBLE}
        ORDER BY date DESC, id DESC`,
     )
     .all(workspaceId) as RuleTxnRow[];
@@ -493,7 +522,7 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
            needs_review = ?, kind = ?, owner = ?, business_share_pct = ?,
            memo = ?, memo_source = ?, description = ?, description_source = ?,
            is_excluded = ?, updated_at = datetime('now')
-       WHERE id = ? AND workspace_id = ?`,
+       WHERE id = ? AND workspace_id = ? AND ${UNSPLIT_TRANSACTION}`,
     );
     const clearTags = db.prepare(
       "DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ?",
@@ -502,7 +531,7 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
       "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
     );
     for (const row of rows) {
-      restore.run(
+      const result = restore.run(
         row.categoryId,
         row.categorySource,
         row.categoryOrigin,
@@ -518,6 +547,7 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
         row.id,
         workspaceId,
       );
+      if (!result.changes) throw new Error("Cannot undo after a transaction was split or removed");
       clearTags.run(workspaceId, row.id);
       for (const tag of row.tags ?? []) addTag.run(workspaceId, row.id, tag);
     }

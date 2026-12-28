@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getBalanceForecast, setCardBankLink } from "@/lib/api";
+import { EXTERNAL_BANK } from "@/lib/balance-forecast";
 import type { AccountForecast, AccountPoint } from "@/lib/balance-forecast";
 import { shekels } from "@/lib/money";
 import { useGentle } from "@/hooks/use-gentle";
@@ -39,7 +40,8 @@ export function AccountForecastCard() {
     mutationFn: ({ card, bank }: { card: string; bank: string | null }) =>
       setCardBankLink(card, bank),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["balance-forecast"] });
+      for (const key of ["balance-forecast", "cash-ahead", "resilience"])
+        void queryClient.invalidateQueries({ queryKey: [key] });
       toast.success(t("mappingSaved"));
     },
     onError: (e: Error) => toast.error(e.message || t("saveMappingFailed")),
@@ -61,6 +63,9 @@ export function AccountForecastCard() {
       : (data.accounts.find((a) => a.account === chosen) ?? data.total);
   const label = (s: string) => localizeBankLabel(s, tBanks);
   const name = (a: AccountForecast) => (a.account === "total" ? t("allAccounts") : label(a.name));
+
+  const bankLabel = (account: string) =>
+    label(data.accounts.find((a) => a.account === account)?.name ?? account);
 
   return (
     <CardShell label={t("accountsTitle")}>
@@ -164,19 +169,24 @@ export function AccountForecastCard() {
           </p>
           <ul className="space-y-2">
             {data.cardBanks.map((link) => (
-              <li key={link.card} className="flex flex-wrap items-center justify-between gap-2">
+              <li key={link.cardRef} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0">
                   <span className="block text-footnote">{label(link.cardName)}</span>
+                  {link.bank === EXTERNAL_BANK && (
+                    <span className="block text-caption text-muted-foreground">
+                      {t("externalHint")}
+                    </span>
+                  )}
                   {link.inferred && (
                     <span className="text-caption text-muted-foreground">{t("cardInferred")}</span>
                   )}
                 </span>
                 <Select
-                  value={link.bank || NONE}
+                  value={link.inferred ? NONE : link.bank || NONE}
                   onValueChange={(v) =>
                     v &&
                     !mapping.isPending &&
-                    mapping.mutate({ card: link.card, bank: v === NONE ? null : v })
+                    mapping.mutate({ card: link.cardRef, bank: v === NONE ? null : v })
                   }
                 >
                   <SelectTrigger
@@ -186,13 +196,18 @@ export function AccountForecastCard() {
                     <SelectValue>
                       {(v: string) =>
                         v === NONE
-                          ? t("allAccounts")
-                          : label(data.accounts.find((a) => a.account === v)?.name ?? v)
+                          ? [t("autoBank"), link.inferred && bankLabel(link.bank)]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : v === EXTERNAL_BANK
+                            ? t("externalBank")
+                            : bankLabel(v)
                       }
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>{t("allAccounts")}</SelectItem>
+                    <SelectItem value={NONE}>{t("autoBank")}</SelectItem>
+                    <SelectItem value={EXTERNAL_BANK}>{t("externalBank")}</SelectItem>
                     {data.accounts.map((a) => (
                       <SelectItem key={a.account} value={a.account}>
                         {label(a.name)}

@@ -23,3 +23,15 @@ describe("transactions on a phone (I22)", () => {
     expect(page).not.toContain("<SectionTabs />");
   });
 });
+
+it("keeps visible owner and child labels next to the two everyone choices", () => {
+  for (const scope of ["tOwner", "tKids"]) {
+    const field = page
+      .split("<label ")
+      .find((part) => part.split("</label>")[0].includes(`{${scope}("filter")}`));
+    const label = field?.split("</label>")[0];
+    expect(label).toContain("<span");
+    expect(label).toContain("<select");
+    expect(label).not.toContain("sr-only");
+  }
+});

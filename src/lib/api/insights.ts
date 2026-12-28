@@ -52,6 +52,7 @@ export function getPivot(months: number) {
 }
 
 export interface InsightsPayload {
+  ignoredSeries?: Series[];
   series: Series[];
   forecast: BillForecast[];
   anomalies: Anomaly[];
@@ -63,11 +64,15 @@ export function getInsights() {
   return fetchJSON<InsightsPayload>("/api/insights");
 }
 
-export function reviewRecurring(merchant: string, action: "keep" | "ignore") {
+export function reviewRecurring(
+  merchant: string,
+  action: "keep" | "ignore" | "restore",
+  reviewId?: number,
+) {
   return fetchJSON<{ ok: true }>("/api/insights/recurring/review", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ merchant, action }),
+    body: JSON.stringify({ merchant, action, reviewId }),
   });
 }
 

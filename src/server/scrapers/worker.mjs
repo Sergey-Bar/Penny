@@ -16,8 +16,8 @@ function reply(payload) {
 }
 
 async function main() {
-  const mod = await import("@/server/scrapers");
   if (process.argv.includes("--probe")) {
+    await import("@/server/scrapers");
     reply({ ok: true, probe: true });
     return;
   }
@@ -34,6 +34,37 @@ async function main() {
     return;
   }
 
+  if (job.hapoalimSms === true) {
+    if (job.provider !== "hapoalim" || !job.manualTwoFactor || !process.send) {
+      reply({ ok: false, retryable: false });
+      return;
+    }
+    const { scrapeHapoalimSms } = await import("@/server/scrapers/hapoalim-sms");
+    const ask = () =>
+      new Promise((resolve, reject) => {
+        process.once("message", (reply) => {
+          if (typeof reply?.code === "string") resolve(reply.code);
+          else reject(new Error("Verification unavailable"));
+        });
+        process.send("hapoalim-sms");
+      });
+    // Device state travels solely over the private IPC channel, outside stdout and ScrapeResult.
+    const remember =
+      job.rememberDevice === true
+        ? (token) =>
+            new Promise((resolve, reject) => {
+              process.send({ type: "hapoalim-device", token }, (error) =>
+                error ? reject(error) : resolve(),
+              );
+            })
+        : undefined;
+    const result = await scrapeHapoalimSms(job.credentials, new Date(job.startDate), ask, remember);
+    reply({ ok: true, result });
+    process.disconnect();
+    return;
+  }
+
+  const mod = await import("@/server/scrapers");
   try {
     const result = await mod.scrapeBank(
       job.workspaceId,

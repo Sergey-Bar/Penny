@@ -40,10 +40,11 @@ export function SyncButton({
 
   useEffect(() => {
     if (!done || !dialogOpen) return;
-    if (aiWarning) return;
+    if (aiWarning || rows.some((row) => row.provider === "hapoalim" && row.status === "error"))
+      return;
     const t = setTimeout(() => setDialogOpen(false), 3500);
     return () => clearTimeout(t);
-  }, [done, dialogOpen, aiWarning]);
+  }, [done, dialogOpen, aiWarning, rows]);
 
   const closeDialog = useCallback(() => {
     setDialogOpen(false);

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { EXTERNAL_BANK } from "@/lib/balance-forecast";
 import { addDays, addMonths, israelToday } from "@/lib/dates";
 import { closeV3Databases } from "@/server/v3/db";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
@@ -278,5 +279,235 @@ describe("accounts forecast inputs", () => {
       bank: "1111",
       inferred: true,
     });
+  });
+});
+
+describe("card payment source", () => {
+  const date = "2026-01-15";
+  async function setup() {
+    const { workspace, run } = await createWorkspace("payment-source");
+    await addBalance(workspace, "1001", "leumi", 5000);
+    return {
+      workspace,
+      bill: (account: string, provider: string, amount: number) =>
+        addTxn(workspace, run, { account, provider, date, amount, description: "Example" }),
+      payload: async () => (await forecast.buildAccountsForecast(workspace, date, 60))!,
+      save: (card: string, bank: string | null) =>
+        forecast.saveCardBankMapping(workspace, card, bank),
+      pay: (amount: number) =>
+        addTxn(workspace, run, {
+          account: "1001",
+          provider: "leumi",
+          date,
+          amount,
+          kind: "transfer",
+          description: "MAX settlement",
+        }),
+    };
+  }
+
+  it("reviews identical subscriptions on two issuers independently across payment changes", async () => {
+    const { GET } = await import("@/app/api/insights/route");
+    const { POST } = await import("@/app/api/insights/recurring/review/route");
+    const { workspace, run } = await createWorkspace("series-collision");
+    const headers = { "x-workspace-id": String(workspace) };
+    const url = "http://localhost/api/insights";
+    const read = async () => (await GET(new Request(url, { headers }))).json();
+    const project = () => forecast.loadBankInsights(workspace, today, 10);
+    for (const provider of ["max", "isracard"]) {
+      for (const month of [-2, -1, 0]) {
+        const day = addMonths(today, month);
+        await addTxn(workspace, run, {
+          account: "4455",
+          provider,
+          date: day,
+          processed: addDays(day, provider === "max" ? 2 : 4),
+          description: "Fixture subscription",
+          amount: -120,
+        });
+      }
+    }
+    const { cards, insights } = await project();
+    const external = cards.find((c) => c.provider === "max")!.ref;
+    const target = insights.series.find((s) => s.account !== external)!;
+    expect((await read()).series).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ account: "4455", provider: "max", billingLagDays: 2 }),
+        expect.objectContaining({
+          account: "4455",
+          provider: "isracard",
+          billingLagDays: 4,
+          reviewId: target.reviewId,
+        }),
+      ]),
+    );
+    expect(await forecast.saveCardBankMapping(workspace, external, EXTERNAL_BANK)).toBe(true);
+    const review = (action: string) =>
+      POST(
+        new Request(url + "/recurring/review", {
+          headers,
+          method: "POST",
+          body: JSON.stringify({ action, merchant: target.merchant, reviewId: target.reviewId }),
+        }),
+      );
+    expect((await review("ignore")).status).toBe(200);
+    expect((await project()).insights.series).toHaveLength(0);
+    expect(await forecast.saveCardBankMapping(workspace, external, null)).toBe(true);
+    expect((await project()).insights.series).toMatchObject([{ account: external }]);
+    expect((await review("restore")).status).toBe(200);
+    expect((await project()).insights.series).toHaveLength(2);
+  });
+
+  it("retains a series decision through external payment and automatic reset", async () => {
+    const { setInsightState } = await import("@/server/db/queries/insight-state");
+    const { seriesReviewKey } = await import("@/lib/recurring-review");
+    const { loadInsights } = await import("@/server/insights/data");
+    const { workspace, run } = await createWorkspace("series-payment");
+    await addBalance(workspace, "1001", "leumi", 5000);
+    for (const offset of [-2, -1, 0]) {
+      await addTxn(workspace, run, {
+        account: "4455",
+        provider: "max",
+        date: addMonths(date, offset),
+        amount: -120,
+        description: "Fixture subscription",
+      });
+    }
+    const projection = () => forecast.loadBankInsights(workspace, date, 10);
+    const { cards, insights } = await projection();
+    expect(insights.series).toHaveLength(1);
+    const id = insights.series[0].reviewId!;
+    const save = (bank: string | null) =>
+      forecast.saveCardBankMapping(workspace, cards[0].ref, bank);
+    expect(await save(EXTERNAL_BANK)).toBe(true);
+    expect((await projection()).insights.series).toHaveLength(0);
+    expect((await loadInsights(workspace, date)).series[0].reviewId).toBe(id);
+    await setInsightState(workspace, seriesReviewKey(id), "dismissed");
+    expect(await save(null)).toBe(true);
+    expect((await projection()).insights.series).toHaveLength(0);
+    expect((await projection()).insights.ignoredSeries[0].reviewId).toBe(id);
+    await setInsightState(workspace, seriesReviewKey(id), "seen");
+    expect((await projection()).insights.series[0].reviewId).toBe(id);
+  });
+
+  it("keeps purchases visible while removing external bills and planned debits, then restores automatic inference", async () => {
+    const { computeCashAhead } = await import("@/server/insights/cash-ahead");
+    const { workspace, bill, payload, save } = await setup();
+    const cash = () => computeCashAhead(workspace, date);
+    // A card can have the same number as a connected bank.
+    await bill("1001", "max", -330);
+    await testDb.owner.query(
+      `INSERT INTO planned_items (workspace_id, description, amount, date, account, account_kind, installments, status)
+       VALUES ($1, 'Planned', 40, $2, '1001', 'card', 1, 'planned')`,
+      [workspace, addDays(date, 1)],
+    );
+    expect((await cash()).billsDue).toBe(330);
+    expect((await payload()).events.some((e) => e.kind === "planned")).toBe(true);
+    const { cardRef } = (await payload()).cardBanks[0];
+    expect(await save(cardRef, EXTERNAL_BANK)).toBe(true);
+    expect((await payload()).cardBanks[0]).toMatchObject({ bank: EXTERNAL_BANK, inferred: false });
+    expect((await payload()).events).toHaveLength(0);
+    expect((await payload()).total.endBalance).toBe(5000);
+    expect(await cash()).toMatchObject({ billsDue: 0, safeToSpend: 5000 });
+    const spend = await testDb.owner.get<{ spend: string }>(
+      "SELECT spend::text AS spend FROM v_spend_rows WHERE workspace_id = $1",
+      [workspace],
+    );
+    expect(Number(spend?.spend)).toBe(330);
+    expect(await save(cardRef, null)).toBe(true);
+    expect((await payload()).cardBanks[0].inferred).toBe(true);
+    expect((await cash()).billsDue).toBe(330);
+  });
+
+  it("keeps equal card numbers separate after a second issuer arrives and applies the settlement once", async () => {
+    const { computeCashAhead } = await import("@/server/insights/cash-ahead");
+    const { workspace, bill, payload, save, pay } = await setup();
+    await bill("4455", "max", -120);
+    const first = (await payload()).cardBanks[0].cardRef;
+    expect(await save(first, EXTERNAL_BANK)).toBe(true);
+    await bill("4455", "isracard", -120);
+    const second = (await payload()).cardBanks.find((l) => l.cardRef !== first)!.cardRef;
+    expect(await save("4455", "1001")).toBe(false);
+    expect(await save(second, "1001")).toBe(true);
+    expect(
+      (await payload()).events.filter((e) => e.date === date && e.card === second),
+    ).toMatchObject([{ amount: -120 }]);
+    expect((await computeCashAhead(workspace, date)).billsDue).toBe(120);
+    await pay(-120);
+    expect((await computeCashAhead(workspace, date)).billsDue).toBe(0);
+    expect((await payload()).events.some((e) => e.date === date && e.card === second)).toBe(false);
+    expect(await save(first, null)).toBe(true);
+    expect((await computeCashAhead(workspace, date)).billsDue).toBe(120);
+  });
+
+  it("omits pending and installment projections only for the externally paid issuer", async () => {
+    const { workspace, bill, payload, save } = await setup();
+    await bill("4455", "max", -35);
+    await bill("4455", "max", -50);
+    await testDb.owner.query(
+      "UPDATE transactions SET status='pending' WHERE workspace_id=$1 AND charged_amount=-35",
+      [workspace],
+    );
+    await testDb.owner.query(
+      "UPDATE transactions SET installment_number=1, installment_total=3 WHERE workspace_id=$1 AND charged_amount=-50",
+      [workspace],
+    );
+    const first = (await payload()).cardBanks[0].cardRef;
+    await bill("4455", "isracard", -200);
+    expect(
+      (await payload()).events.some((e) => e.card === first && e.date > date && e.amount < 0),
+    ).toBe(true);
+    expect(await save(first, EXTERNAL_BANK)).toBe(true);
+    expect((await payload()).events.some((e) => e.card === first)).toBe(false);
+    expect((await payload()).events.find((e) => e.date === date)?.amount).toBe(-200);
+  });
+
+  it("separates shared logins on the same account and rejects stale, private or out-of-workspace choices", async () => {
+    const { workspace, bill, payload, save } = await setup();
+    const accountRow = await testDb.owner.get<{ id: string }>(
+      `INSERT INTO accounts(workspace_id,provider,kind,number,label)
+       VALUES($1,'max','card','5678','Synthetic') RETURNING id::text AS id`,
+      [workspace],
+    );
+    const account = Number(accountRow!.id);
+    async function add(label: string, amount: number) {
+      const loginRow = await testDb.owner.get<{ id: string }>(
+        `INSERT INTO bank_credentials(workspace_id,provider,label,credentials_encrypted,iv,auth_tag)
+         VALUES ($1,'max',$2,'\\x00'::bytea,'\\x00'::bytea,'\\x00'::bytea) RETURNING id::text AS id`,
+        [workspace, label],
+      );
+      const login = Number(loginRow!.id);
+      await bill("5678", "max", amount);
+      await testDb.owner.query(
+        "UPDATE transactions SET account_id=$1, credential_id=$2 WHERE workspace_id=$3 AND credential_id IS NULL AND account_number='5678'",
+        [account, login, workspace],
+      );
+      return login;
+    }
+    const first = await add("First fixture", -100);
+    await add("Second fixture", -200);
+    const links = (await payload()).cardBanks;
+    expect(links).toHaveLength(2);
+    expect(links[0].cardName).not.toBe(links[1].cardName);
+    expect(await (await setup()).save(links[0].cardRef, EXTERNAL_BANK)).toBe(false);
+    expect(await save(links[0].cardRef, EXTERNAL_BANK)).toBe(true);
+    expect((await payload()).events.filter((e) => e.date === date)).toMatchObject([
+      { amount: -200 },
+    ]);
+    await testDb.owner.query(
+      "UPDATE bank_credentials SET credential_visibility='private' WHERE id=$1",
+      [first],
+    );
+    expect(await save(links[0].cardRef, null)).toBe(false);
+    expect((await payload()).cardBanks).toMatchObject([
+      { cardRef: links[1].cardRef, inferred: true },
+    ]);
+    await testDb.owner.query(
+      "INSERT INTO account_shares(workspace_id,account_id,visibility) VALUES($1,$2,'totals')",
+      [workspace, account],
+    );
+    expect(await save(links[1].cardRef, EXTERNAL_BANK)).toBe(false);
+    expect((await payload()).cardBanks).toHaveLength(0);
+    expect((await payload()).events).toHaveLength(0);
   });
 });
