@@ -33,7 +33,7 @@ claims never exceed evidence.
 | #1158 mobile vitest bump | merged into release branch | Folded as the single mobile vitest 5.1.2 update. |
 | #1156 mobile vitest bump | closed as duplicate of #1158 | Same lockfile result; closed with comment. |
 | #998 bump `axios` dev | closed as stale/failing | `test` gate red; closed with comment. |
-| #1136 refresh site usage snapshot | open, blocked | Superseded by the final `npm run site:build` refresh; close after the rebuilt site is merged. Open. |
+| #1136 refresh site usage snapshot | closed as superseded | Full `site:build` refresh on the release branch includes he/en/ru/fr pages, sitemap and search index. |
 | #1164 / #1165 | merged on main | Incorporated by merging `origin/main`; README/Hebrew guide/RTL changes preserved. Done. |
 
 ## Internal blockers and verification rows
