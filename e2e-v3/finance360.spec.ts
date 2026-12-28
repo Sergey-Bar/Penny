@@ -8,7 +8,12 @@ test.describe("Finance 360 journeys", () => {
   test("connections page lists source tiers, auth and engine choice", async ({ page }) => {
     await page.goto("/connections");
     await expect(page.getByRole("heading", { name: /Connections|חיבורים/i }).first()).toBeVisible();
-    await expect(page.locator("text=/byop|core_api|core_israeli|interop/i").first()).toBeVisible();
+    // The provider select carries the tier and auth kind for every source in its option labels.
+    await expect(page.locator("select").first().locator("option").first()).toContainText(
+      /byop|core_api|core_israeli|interop/i,
+    );
+    await expect(page.locator("select").nth(1).locator("option").first()).toBeAttached();
+    await expect(page.locator("select").nth(2).locator("option").first()).toBeAttached();
   });
 
   test("pension comparison is link-only without a licensed feed", async ({ page }) => {

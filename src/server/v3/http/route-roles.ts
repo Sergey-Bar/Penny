@@ -39,6 +39,12 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/health": {
     GET: ["admin", "editor", "viewer"],
   },
+  "/api/v3/capabilities": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/cron": {
+    GET: ["admin", "editor", "viewer"],
+  },
   "/api/v3/sync/conflicts": {
     GET: ["admin", "editor", "viewer"],
   },

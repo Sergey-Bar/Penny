@@ -31,6 +31,40 @@
     "proxy-agent"
   ],
   "ignoreIssues": {
+    "src/server/coach/decisions-legacy.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/insights/accounts-forecast-legacy.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/insights/cash-ahead-legacy.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/insights/data-legacy.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/insights/obligations-legacy.ts": [
+      "exports",
+      "types"
+    ],
+    "src/lib/runtime-profile.ts": [
+      "exports",
+      "types"
+    ],
+    "src/server/db/queries/insight-state.ts": [
+      "exports"
+    ],
+    "src/server/jobs/locks.ts": [
+      "exports"
+    ],
+    "src/server/runtime/profile.ts": [
+      "exports",
+      "types"
+    ],
     "src/components/ui/**": [
       "exports",
       "types"
@@ -108,5 +142,11 @@
     "trivy",
     "ffmpeg"
   ],
-  "ignore": []
+  "ignore": [
+    "src/server/coach/decisions-legacy.ts",
+    "src/server/insights/accounts-forecast-legacy.ts",
+    "src/server/insights/cash-ahead-legacy.ts",
+    "src/server/insights/data-legacy.ts",
+    "src/server/insights/obligations-legacy.ts"
+  ]
 }

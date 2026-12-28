@@ -21,6 +21,10 @@ export default function ReportPackPage() {
       ),
   });
   const pack = query.data;
+  const fromParam = encodeURIComponent(from);
+  const toParam = encodeURIComponent(to);
+  const packCsv = (extra = "") =>
+    `/api/reports/pack?from=${fromParam}&to=${toParam}&format=csv${extra}`;
   return (
     <div className="space-y-4 print:space-y-2">
       <PageHeader title={t("title")} meta={t("subtitle")} />
@@ -50,10 +54,7 @@ export default function ReportPackPage() {
         >
           {t("print")}
         </button>
-        <a
-          className="h-9 rounded-md border border-border px-3 text-sm leading-9"
-          href={`/api/reports/pack?from=${from}&to=${to}&format=csv`}
-        >
+        <a className="h-9 rounded-md border border-border px-3 text-sm leading-9" href={packCsv()}>
           {t("downloadCsv")}
         </a>
       </div>
@@ -65,7 +66,7 @@ export default function ReportPackPage() {
             <h2 className="text-title">{section.title}</h2>
             <a
               className="text-caption text-primary underline print:hidden"
-              href={`/api/reports/pack?from=${from}&to=${to}&format=csv&section=${section.id}`}
+              href={packCsv(`&section=${encodeURIComponent(section.id)}`)}
             >
               {t("sectionCsv")}
             </a>

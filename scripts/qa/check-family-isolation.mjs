@@ -40,6 +40,8 @@ const NON_WORKSPACE = new Set([
   "/api/v3/companion/pair",
   "/api/v3/companion/snapshot",
   "/api/v3/companion/token",
+  "/api/v3/capabilities",
+  "/api/v3/cron",
 ]);
 for (const [route, entry] of Object.entries(policy)) {
   if (!route.startsWith("/api/v3/")) continue;

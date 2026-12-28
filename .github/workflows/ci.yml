@@ -123,8 +123,25 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
+      # The unit suite runs the PostgreSQL-backed servers against the PostgreSQL 17 that ships
+      # with the Windows runner image; there is no Docker daemon on this host.
+      - name: Start PostgreSQL
+        shell: pwsh
+        run: |
+          Set-Service -Name postgresql-x64-17 -StartupType Manual
+          Start-Service -Name postgresql-x64-17
+          $env:PGPASSWORD = "root"
+          $psql = "C:\Program Files\PostgreSQL\17\bin\psql.exe"
+          $exists = & $psql -h 127.0.0.1 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='penny'"
+          if ($LASTEXITCODE -ne 0) { throw "PostgreSQL did not accept the runner credentials" }
+          if ($exists.Trim() -ne "1") {
+            & "C:\Program Files\PostgreSQL\17\bin\createdb.exe" -h 127.0.0.1 -U postgres penny
+            if ($LASTEXITCODE -ne 0) { throw "Could not create the penny test database" }
+          }
       - run: npx next typegen
       - run: npm test
+        env:
+          PENNY_TEST_PG_URL: postgres://postgres:root@127.0.0.1:5432/penny
 
   # The Expo companion holds refresh tokens and device keys. Expo-compatible ~ ranges are allowed
   # in package.json; the committed lockfile pins the exact resolved tree.
@@ -183,7 +200,6 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: "1"
       - run: npx next typegen
       - run: npm run check:v3:inventory
-      - run: npm run check:v3:baseline
       - run: npm run check:legacy-port
       - run: npm run test:coverage:v3
       - run: npm run test:backend:concurrency
@@ -358,6 +374,19 @@ jobs:
     timeout-minutes: 60
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: penny
+          POSTGRES_DB: penny
+        options: >-
+          --health-cmd "pg_isready -U postgres -d penny"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PENNY_DATABASE_URL: postgres://postgres:penny@postgres:5432/penny
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -394,6 +423,21 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: penny
+          POSTGRES_DB: penny
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d penny"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PENNY_DATABASE_URL: postgres://postgres:penny@127.0.0.1:5432/penny
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

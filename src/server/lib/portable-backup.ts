@@ -18,6 +18,7 @@ import { dataKeyStore, getKey, setKeyInMemory, writeOwnerOnly } from "@/server/l
 import { isLockEnabled } from "@/server/lib/app-lock";
 import { requireRelink } from "@/server/bot/config";
 import { resetFolderImportDir } from "@/server/lib/folder-import";
+import { v3Database } from "@/server/v3/db";
 import {
   backupKey,
   collectDataFiles,
@@ -334,7 +335,12 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     cleanupRestoreDirs();
   }
   requireRelink();
-  void resetFolderImportDir();
+  const folderDb = v3Database();
+  if (folderDb) {
+    void resetFolderImportDir(folderDb).catch((error) => {
+      console.error("[restore] failed to reset folder import directory:", error);
+    });
+  }
   return { counts: countsOf(fresh), preRestoreBackup, createdAt: payload.createdAt };
 }
 

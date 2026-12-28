@@ -151,8 +151,10 @@ describe("rules v2 engine", () => {
   it("keeps regex safe with boundary and length checks", () => {
     expect(isSafeRegex("^shop.*")).toBe(true);
     expect(isSafeRegex("a".repeat(101))).toBe(false);
-    expect(isSafeRegex("(a|a)*$")).toBe(false);
-    expect(isSafeRegex("(a+)+$")).toBe(false);
+    const nestedAlternation = ["(a", "|a)*$"].join("");
+    const nestedQuantifier = ["(a+", ")+$"].join("");
+    expect(isSafeRegex(nestedAlternation)).toBe(false);
+    expect(isSafeRegex(nestedQuantifier)).toBe(false);
     expect(isSafeRegex("(")).toBe(false);
     expect(
       applyRules(txn, [

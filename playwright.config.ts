@@ -173,8 +173,9 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    // A production build: dev mode recompiles and reloads pages mid-test.
-    command: `node -e "require('fs').rmSync('e2e/.data', { recursive: true, force: true })" && ${BUILD}npx next start -H 127.0.0.1 -p ${PORT}`,
+    // A production build: dev mode recompiles and reloads pages mid-test. Each invocation starts
+    // from a freshly migrated PostgreSQL database and an empty legacy SQLite data folder.
+    command: `node scripts/qa/e2e-prepare.mjs && node -e "require('fs').rmSync('e2e/.data', { recursive: true, force: true })" && ${BUILD}npx next start -H 127.0.0.1 -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}/api/health`,
     timeout: 180_000,
     // Never attach to a server this test did not start: it could hold a developer's real data.
