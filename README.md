@@ -4,6 +4,8 @@
 
 <a href="https://sergey-bar.github.io/Penny/"><img src="website/assets/og-he.png" width="100%" alt="Penny: הכספת הפיננסית של הבית"></a>
 
+<p dir="ltr"><b>In English:</b> a local-first money app for Israeli households. It syncs 18 banks and card companies, and your data never leaves your computer. <a href="README.en.md">Read the English README</a>.</p>
+
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
