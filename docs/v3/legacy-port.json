@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-28",
-  "baselineFiles": 151,
+  "baselineFiles": 152,
   "domains": {
     "recap": {
       "order": 1,
@@ -464,6 +464,7 @@
         "src/app/api/demo/reset/route.ts",
         "src/app/api/demo/route.ts",
         "src/app/api/diagnostics/route.ts",
+        "src/app/api/e2e/reset/route.ts",
         "src/app/api/life/route.ts",
         "src/app/api/ops/rotate-key/route.ts",
         "src/app/api/ops/status/route.ts",
