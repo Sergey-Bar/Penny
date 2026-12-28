@@ -1,11 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-28",
-<<<<<<< HEAD
-  "baselineFiles": 152,
-=======
   "baselineFiles": 242,
->>>>>>> origin/main
   "domains": {
     "recap": {
       "order": 1,
