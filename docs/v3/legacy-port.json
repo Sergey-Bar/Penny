@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-21",
-  "baselineFiles": 241,
+  "updated": "2026-12-28",
+  "baselineFiles": 242,
   "domains": {
     "recap": {
       "order": 1,
@@ -312,6 +312,7 @@
         "src/server/lib/account-privacy.ts",
         "src/server/sync/ai-categorize.ts",
         "src/server/sync/categorize-local.ts",
+        "src/server/sync/hapoalim-sms.ts",
         "src/server/sync/lock.ts",
         "src/server/sync/next-run.ts",
         "src/server/sync/orchestrator.ts",

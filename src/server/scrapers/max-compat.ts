@@ -43,7 +43,8 @@ function cleanedPlanName(planName: string): string {
 function resolvePlanName(row: MaxRow): string | null {
   if (typeof row.planName !== "string") return null;
   const cleaned = cleanedPlanName(row.planName);
-  if (cleaned === "" || KNOWN_MAX_PLAN_NAMES.has(cleaned)) return null;
+  if (cleaned === "") return null;
+  if (KNOWN_MAX_PLAN_NAMES.has(cleaned)) return cleaned === row.planName ? null : cleaned;
   const planTypeId = typeof row.planTypeId === "number" ? row.planTypeId : Number(row.planTypeId);
   return MAX_INSTALLMENTS_PLAN_IDS.has(planTypeId) ? MAX_INSTALLMENTS_PLAN : MAX_NORMAL_PLAN;
 }
