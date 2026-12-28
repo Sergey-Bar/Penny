@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 146 |
-| API route files | 403 |
-| API methods | DELETE 85 · GET 287 · PATCH 45 · POST 197 · PUT 36 |
+| API route files | 406 |
+| API methods | DELETE 85 · GET 289 · PATCH 46 · POST 197 · PUT 36 |
 | Pages | 144 |
 | Thin redirect pages | 17 |
 | Navigation hrefs | 52 |
@@ -157,15 +157,15 @@ routes that expose more than one method.
 - `131_credential_owner.sql`
 - `132_member_budgets.sql`
 - `133_pip_locales.sql`
-- `133_rules_v2.sql`
-- `134_card_cycles.sql`
-- `135_sms_proposals.sql`
-- `136_transfer_destinations.sql`
-- `137_api_tokens.sql`
-- `138_webhooks.sql`
-- `139_watch_only_wallets.sql`
-- `140_transactions_external_flow.sql`
-- `141_flow_external_trigger.sql`
+- `134_rules_v2.sql`
+- `135_card_cycles.sql`
+- `136_sms_proposals.sql`
+- `137_transfer_destinations.sql`
+- `138_api_tokens.sql`
+- `139_webhooks.sql`
+- `140_watch_only_wallets.sql`
+- `141_transactions_external_flow.sql`
+- `142_flow_external_trigger.sql`
 
 ## Tables
 
@@ -397,7 +397,7 @@ routes that expose more than one method.
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
 | `/api/v1` | 4 |
-| `/api/v3` | 167 |
+| `/api/v3` | 170 |
 | `/api/vault` | 2 |
 | `/api/webhooks` | 1 |
 | `/api/wellbeing` | 1 |
@@ -638,6 +638,7 @@ routes that expose more than one method.
 | `/api/v1/reports/pack` | GET |
 | `/api/v1/transactions` | GET |
 | `/api/v3/accounts` | GET, POST |
+| `/api/v3/accounts/[id]` | PATCH |
 | `/api/v3/alerts` | DELETE, GET, POST |
 | `/api/v3/assets` | POST |
 | `/api/v3/audit` | GET |
@@ -647,6 +648,7 @@ routes that expose more than one method.
 | `/api/v3/business/export` | GET |
 | `/api/v3/business/profile` | GET, POST |
 | `/api/v3/business/vat` | GET |
+| `/api/v3/capabilities` | GET |
 | `/api/v3/categories` | GET, POST |
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
@@ -657,6 +659,7 @@ routes that expose more than one method.
 | `/api/v3/companion/token` | POST |
 | `/api/v3/credit-scores` | GET, POST |
 | `/api/v3/credit-scores/[id]` | DELETE |
+| `/api/v3/cron` | GET |
 | `/api/v3/currencies` | GET |
 | `/api/v3/data/export` | GET |
 | `/api/v3/data/export/jobs` | GET, POST |

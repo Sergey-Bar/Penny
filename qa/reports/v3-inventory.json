@@ -134,15 +134,15 @@
     "131_credential_owner.sql",
     "132_member_budgets.sql",
     "133_pip_locales.sql",
-    "133_rules_v2.sql",
-    "134_card_cycles.sql",
-    "135_sms_proposals.sql",
-    "136_transfer_destinations.sql",
-    "137_api_tokens.sql",
-    "138_webhooks.sql",
-    "139_watch_only_wallets.sql",
-    "140_transactions_external_flow.sql",
-    "141_flow_external_trigger.sql"
+    "134_rules_v2.sql",
+    "135_card_cycles.sql",
+    "136_sms_proposals.sql",
+    "137_transfer_destinations.sql",
+    "138_api_tokens.sql",
+    "139_webhooks.sql",
+    "140_watch_only_wallets.sql",
+    "141_transactions_external_flow.sql",
+    "142_flow_external_trigger.sql"
   ],
   "schema": {
     "tables": [
@@ -3572,12 +3572,12 @@
     ]
   },
   "api": {
-    "routeCount": 403,
+    "routeCount": 406,
     "methods": {
-      "GET": 287,
+      "GET": 289,
       "POST": 197,
       "DELETE": 85,
-      "PATCH": 45,
+      "PATCH": 46,
       "PUT": 36
     },
     "routes": [
@@ -5344,6 +5344,13 @@
         ]
       },
       {
+        "route": "/api/v3/accounts/[id]",
+        "file": "src/app/api/v3/accounts/[id]/route.ts",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
         "route": "/api/v3/alerts",
         "file": "src/app/api/v3/alerts/route.ts",
         "methods": [
@@ -5406,6 +5413,13 @@
       {
         "route": "/api/v3/business/vat",
         "file": "src/app/api/v3/business/vat/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/capabilities",
+        "file": "src/app/api/v3/capabilities/route.ts",
         "methods": [
           "GET"
         ]
@@ -5481,6 +5495,13 @@
         "file": "src/app/api/v3/credit-scores/[id]/route.ts",
         "methods": [
           "DELETE"
+        ]
+      },
+      {
+        "route": "/api/v3/cron",
+        "file": "src/app/api/v3/cron/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {

@@ -192,7 +192,14 @@ export function proxy(request: NextRequest) {
 }
 
 // Reachable without a session: the lock screen, its API, the health probe, and static files.
-const LOCK_OPEN = new Set(["/lock", "/api/lock/unlock", "/api/health", "/api/health/ready"]);
+const LOCK_OPEN = new Set([
+  "/lock",
+  "/api/lock/unlock",
+  "/api/health",
+  "/api/health/ready",
+  "/api/v3/cron",
+  "/api/v3/capabilities",
+]);
 // Native companion routes authenticate with their own Ed25519 device signature and must be able to
 // answer 423 core_locked while the app lock is closed instead of a generic 401.
 export const COMPANION_NATIVE_PATHS: ReadonlySet<string> = new Set([

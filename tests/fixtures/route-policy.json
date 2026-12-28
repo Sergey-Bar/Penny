@@ -2425,6 +2425,24 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/capabilities": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/cron": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/health": {
     "methods": ["GET"],
     "roles": {
