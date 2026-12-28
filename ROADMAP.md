@@ -39,10 +39,11 @@
 
 ## 3. Current state
 
-**Version:** `4.0.0-rc.2` (2026-12-22).
+**Version:** `5.0.0` (2026-12-23).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
+- Rules v2 (multi-condition, ordered actions), one active budget period, per-card billing cycle, TWR/MWR investment performance, and the 4.1 number-accuracy fixes; verified gaps are tracked in [COMPETITIVE-GAP-MAP.md](docs/roadmap/COMPETITIVE-GAP-MAP.md).
 - Budgets, envelopes, cash flow, forecast, recurring charges, planned items.
 - Pension, study funds, investments, real estate, car, loans and mortgage.
 - Tax tools, credit points, loss offset, rights, insurance, emergency fund.

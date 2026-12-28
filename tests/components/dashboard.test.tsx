@@ -127,14 +127,16 @@ function dashboardFetch(
   options: {
     periodTotal?: number;
     banks?: unknown[];
-    summaryBody?: typeof summary;
+    summaryBody?: typeof summary | null;
     settingsBody?: typeof settings;
   } = {},
 ) {
   return stubFetch((input) => {
     const url = String(input);
     if (url.startsWith("/api/settings")) return jsonResponse(options.settingsBody ?? settings);
-    if (url.startsWith("/api/summary")) return jsonResponse(options.summaryBody ?? summary);
+    if (url.startsWith("/api/summary")) {
+      return jsonResponse(options.summaryBody !== undefined ? options.summaryBody : summary);
+    }
     if (url.startsWith("/api/transactions"))
       return jsonResponse({
         transactions: [recent],
@@ -410,6 +412,16 @@ describe("Dashboard", () => {
     renderWithQuery(<Dashboard />);
 
     expect(await screen.findByRole("group", { name: "budgetTable.caption" })).toBeInTheDocument();
+  });
+
+  it("renders an empty budget when the summary is missing", async () => {
+    const user = userEvent.setup();
+    dashboardFetch({ summaryBody: null });
+    renderWithQuery(<Dashboard />);
+
+    expect(await screen.findByText("budgetTable.empty")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "dashboard.viewModeGrouped" }));
+    expect(await screen.findByText("dashboard.budgetsHeading")).toBeInTheDocument();
   });
 
   it("has no serious or critical axe violations", async () => {

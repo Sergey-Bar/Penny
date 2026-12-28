@@ -16,8 +16,8 @@ export interface Snapshot {
   lastSync: string | null;
 }
 
-export function buildSnapshot(ws: number, today: string): Snapshot {
-  const i = loadInsights(ws, today, Number(process.env.CARD_BILLING_DAY) || 10);
+export async function buildSnapshot(ws: number, today: string): Promise<Snapshot> {
+  const i = await loadInsights(ws, today);
   const bills = forecastCards({
     today,
     cards: i.cards,
@@ -25,7 +25,7 @@ export function buildSnapshot(ws: number, today: string): Snapshot {
     installments: i.installments,
   });
   return {
-    cash: computeCashAhead(ws, today),
+    cash: await computeCashAhead(ws, today),
     monthTotal: i.monthTotal,
     topCategories: i.topCategories,
     bills: bills.map((b) => ({ date: b.date, total: b.total, account: b.account })),

@@ -1,8 +1,12 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { afterAll, beforeAll, describe, it, expect } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { copyPgTransactionToSqlite } from "./helpers/pg-sqlite-mirror";
 
+let pg: TestDatabase;
 let getDb: typeof import("@/server/db/index").getDb;
 let createManualTransaction: typeof import("@/server/db/queries/manual-transactions").createManualTransaction;
 let getBusinessReport: typeof import("@/server/db/queries/business").getBusinessReport;
@@ -12,6 +16,9 @@ let ws = 1;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-business-"));
+  pg = await createTestDatabase("penny_business");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   getDb = (await import("@/server/db/index")).getDb;
   ({ createManualTransaction } = await import("@/server/db/queries/manual-transactions"));
   ({ getBusinessReport } = await import("@/server/db/queries/business"));
@@ -19,13 +26,29 @@ beforeAll(async () => {
   ({ ensureCategory } = await import("@/server/db/queries/categories"));
   ws = (getDb().prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number })
     .id;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Business', 'business')",
+    [ws],
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("business report", () => {
-  it("reports only the business share and leaves the rest to the household", () => {
+  it("reports only the business share and leaves the rest to the household", async () => {
     const category = ensureCategory(ws, "ציוד משרדי", undefined, "expense");
-    createManualTransaction(
-      getDb(),
+    await pg.owner.query(
+      `INSERT INTO categories (id, workspace_id, name, kind, color)
+       VALUES ($1, $2, $3, 'expense', '#000000')`,
+      [category.id, ws, category.name],
+    );
+    const first = await createManualTransaction(
       ws,
       {
         kind: "expense",
@@ -37,9 +60,10 @@ describe("business report", () => {
         businessSharePct: 50,
       },
       [],
+      pg.owner,
     );
-    createManualTransaction(
-      getDb(),
+    await copyPgTransactionToSqlite(pg.owner, getDb(), ws, first);
+    const second = await createManualTransaction(
       ws,
       {
         kind: "expense",
@@ -50,7 +74,9 @@ describe("business report", () => {
         account: "cash",
       },
       [],
+      pg.owner,
     );
+    await copyPgTransactionToSqlite(pg.owner, getDb(), ws, second);
 
     const report = getBusinessReport(ws, "2026-01-01", "2026-12-31");
     expect(report.expenses).toBe(100);
@@ -68,9 +94,8 @@ describe("business report", () => {
     expect(getPeriodTotal(ws, "2026-01-01", "2026-12-31")).toBe(200);
   });
 
-  it("counts a business income row as income, not as a negative expense", () => {
-    createManualTransaction(
-      getDb(),
+  it("counts a business income row as income, not as a negative expense", async () => {
+    const id = await createManualTransaction(
       ws,
       {
         kind: "income",
@@ -81,14 +106,16 @@ describe("business report", () => {
         businessSharePct: 100,
       },
       [],
+      pg.owner,
     );
+    await copyPgTransactionToSqlite(pg.owner, getDb(), ws, id);
     const report = getBusinessReport(ws, "2026-02-01", "2026-02-28");
     expect(report.income).toBe(1000);
     expect(report.expenses).toBe(0);
     expect(report.months[0]).toEqual({ month: "2026-02", expenses: 0, income: 1000, net: 1000 });
   });
 
-  it("is empty when nothing carries a business share", () => {
+  it("is empty when nothing carries a business share", async () => {
     const report = getBusinessReport(ws, "2025-01-01", "2025-01-31");
     expect(report).toMatchObject({
       expenses: 0,

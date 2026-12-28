@@ -33,7 +33,27 @@ export function getPlan(workspaceId: number): FinancialPlan {
 }
 
 export function savePlan(workspaceId: number, plan: FinancialPlan) {
-  setWorkspaceSetting(workspaceId, PLAN_KEY, JSON.stringify(plan));
+  // Keep the legacy monthStartDay and the explicit schedule's anchor day in sync: a caller that
+  // only changes the old field (onboarding, older clients) must not be overridden by a stale
+  // schedule, and a caller that changes the schedule must not leave the old field behind.
+  const next: FinancialPlan = { ...plan, budgetSchedule: { ...plan.budgetSchedule } };
+  try {
+    const raw = getWorkspaceSetting(workspaceId, PLAN_KEY);
+    if (raw) {
+      const previous = parsePlan(JSON.parse(raw));
+      const monthChanged = next.monthStartDay !== previous.monthStartDay;
+      const scheduleChanged = next.budgetSchedule.anchorDay !== previous.budgetSchedule.anchorDay;
+      if (next.budgetSchedule.kind === "monthly") {
+        if (monthChanged && !scheduleChanged) next.budgetSchedule.anchorDay = next.monthStartDay;
+        else if (scheduleChanged) next.monthStartDay = next.budgetSchedule.anchorDay;
+      } else if (monthChanged) {
+        next.budgetSchedule.anchorDay = next.monthStartDay;
+      }
+    }
+  } catch {
+    // An unparseable previous blob has nothing to reconcile.
+  }
+  setWorkspaceSetting(workspaceId, PLAN_KEY, JSON.stringify(next));
 }
 
 export function listGoals(workspaceId: number): Goal[] {

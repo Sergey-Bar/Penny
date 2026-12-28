@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { MARKETS } from "@/lib/markets";
 import { getQuotes } from "@/server/markets/quotes";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { listWatchedSymbols } from "@/server/db/queries/market-watchlist";
 import { listPriceAlerts } from "@/server/db/queries/price-alerts";
 import type { MarketsPayload } from "@/lib/types";
@@ -10,12 +11,13 @@ import type { MarketsPayload } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const GET = handle("markets", async (request: Request) => {
-  const watched = listWatchedSymbols(getWorkspaceIdFromRequest(request));
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const quotes = await getQuotes([
+  const watched = listWatchedSymbols(workspaceId);
+  const alerts = await listPriceAlerts(workspaceId);
+  const quotes = await getQuotes(requireV3Database(), [
     ...MARKETS.map((m) => m.symbol),
     ...watched,
-    ...listPriceAlerts(workspaceId).map((alert) => alert.symbol),
+    ...alerts.map((alert) => alert.symbol),
   ]);
   const payload: MarketsPayload = {
     items: [

@@ -20,6 +20,7 @@ import {
 import { israelToday } from "@/server/lib/date-utils";
 import { finiteNumber, safePositiveInt } from "@/server/lib/api-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { isISODate } from "@/lib/finance-period";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +28,11 @@ export const dynamic = "force-dynamic";
 /** The household month, its effective budgets and the last months. */
 export const GET = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const pg = requireV3Database();
   const params = new URL(request.url).searchParams;
   const plan = getPlan(workspaceId);
-  const startDay = plan.monthStartDay;
   const schedule = budgetScheduleOf(plan);
+  const startDay = schedule.anchorDay;
   const today = israelToday();
   const month = params.get("month");
   const months = Math.min(
@@ -45,25 +47,26 @@ export const GET = handle("budgets/period", async (request: Request) => {
     return NextResponse.json({ error: "invalid month" }, { status: 400 });
   }
   const range = month
-    ? (getStoredBudgetPeriod(workspaceId, month) ??
+    ? ((await getStoredBudgetPeriod(pg, workspaceId, month)) ??
       (schedule.kind === "monthly" ? budgetMonthByKey(startDay, month) : null))
     : schedule.kind === "monthly"
       ? budgetMonthRange(startDay, today)
       : budgetSchedulePeriod(schedule, today);
   if (!range) return NextResponse.json({ error: "unknown period" }, { status: 404 });
-  if (ahead > 0) ensureBudgetPeriodsAhead(workspaceId, schedule, today, ahead, startDay);
-  const { lines, view } = getPeriodBudget(workspaceId, range, startDay, schedule);
+  if (ahead > 0) await ensureBudgetPeriodsAhead(pg, workspaceId, schedule, today, ahead, startDay);
+  const { lines, view } = await getPeriodBudget(pg, workspaceId, range, startDay, schedule);
   return NextResponse.json({
     view,
     lines,
     schedule,
-    history: budgetHistory(workspaceId, startDay, today, months, schedule),
+    history: await budgetHistory(pg, workspaceId, startDay, today, months, schedule),
   });
 });
 
 /** Body: { categoryId, rollover } — how a category's leftover follows into the next month. */
 export const PATCH = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const pg = requireV3Database();
   const body = (await request.json().catch(() => null)) as {
     categoryId?: unknown;
     rollover?: unknown;
@@ -89,18 +92,18 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
     const schedule = budgetScheduleOf(plan);
     const range =
       typeof body.period === "string"
-        ? getStoredBudgetPeriod(workspaceId, body.period)
+        ? await getStoredBudgetPeriod(pg, workspaceId, body.period)
         : budgetSchedulePeriod(schedule, israelToday());
     if (!range) return NextResponse.json({ error: "unknown period" }, { status: 404 });
-    ensureBudgetPeriod(workspaceId, range, plan.monthStartDay, schedule);
-    return setBudgetLineGoal(workspaceId, range.key, categoryId, amount, due)
+    await ensureBudgetPeriod(pg, workspaceId, range, schedule.anchorDay, schedule);
+    return (await setBudgetLineGoal(pg, workspaceId, range.key, categoryId, amount, due))
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
   }
   if (!isRolloverRule(body?.rollover)) {
     return NextResponse.json({ error: "rollover is required" }, { status: 400 });
   }
-  return setRolloverRule(workspaceId, categoryId, body.rollover)
+  return (await setRolloverRule(pg, workspaceId, categoryId, body.rollover))
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });
 });

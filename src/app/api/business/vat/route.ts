@@ -14,9 +14,12 @@ export const GET = handle("business/vat", async (request: Request) => {
   const rawTo = q.get("to");
   const from = rawFrom && isISODate(rawFrom) ? rawFrom : undefined;
   const to = rawTo && isISODate(rawTo) ? rawTo : undefined;
-  const estimate = estimateVat(workspaceId, { from, to });
+  const [estimate, deadlines] = await Promise.all([
+    estimateVat(workspaceId, { from, to }),
+    businessDeadlines(workspaceId),
+  ]);
   return NextResponse.json({
     estimate,
-    deadlines: businessDeadlines(workspaceId),
+    deadlines,
   });
 });

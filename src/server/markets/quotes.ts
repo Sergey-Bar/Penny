@@ -1,9 +1,13 @@
 import "server-only";
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { israelNoon } from "@/server/lib/date-utils";
+import { utcDay } from "@/lib/dates";
 import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 
-import { getDb } from "../db/index";
+import type { SqlClient } from "@penny/db";
+
+const parseCache = <T>(payload: string | T): T =>
+  typeof payload === "string" ? (JSON.parse(payload) as T) : payload;
 import type { Quote } from "@/lib/types";
 import { isDemoMode } from "@/server/demo/mode";
 
@@ -59,6 +63,7 @@ export function parseChart(symbol: string, json: unknown, now = israelNoon()): Q
         : (closes[0] ?? null);
   const change = (base: number | null) => (base ? price / base - 1 : null);
   const step = Math.max(1, Math.floor(closes.length / 52));
+  const sampled = points.filter((_, i) => i % step === 0 || i === closes.length - 1);
 
   return {
     symbol,
@@ -68,7 +73,8 @@ export function parseChart(symbol: string, json: unknown, now = israelNoon()): Q
     changeDay: change(prevClose),
     changeYtd: change(ytdBase),
     change12m: change(closes[0] ?? null),
-    series: closes.filter((_, i) => i % step === 0 || i === closes.length - 1),
+    series: sampled.map((p) => p.c * scale),
+    seriesDates: sampled.map((p) => utcDay(new Date(p.t))),
     asOf: new Date((meta.regularMarketTime ?? Date.now() / 1000) * 1000).toISOString(),
     stale: false,
   };
@@ -85,31 +91,33 @@ async function fetchQuote(symbol: string): Promise<Quote | null> {
 }
 
 /** Cached quotes; on a failed fetch the last known quote is returned with stale = true, or null if there is none. */
-export async function getQuotes(symbols: string[]): Promise<Map<string, Quote | null>> {
-  const db = getDb();
-  const read = db.prepare(
-    "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = ?",
-  );
-  const write = db.prepare(
-    "INSERT INTO quotes_cache (symbol, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(symbol) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
-  );
+export async function getQuotes(
+  client: SqlClient,
+  symbols: string[],
+): Promise<Map<string, Quote | null>> {
   const unique = [...new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean))];
   // The demo is offline: no quotes are fetched and every tile reads "unavailable".
   if (isDemoMode()) return new Map<string, Quote | null>();
   const entries = await Promise.all(
     unique.map(async (symbol): Promise<[string, Quote | null]> => {
-      const cached = read.get(symbol) as { payload: string; fetchedAt: number } | undefined;
+      const cached = (await client.get(
+        "SELECT payload, fetched_at as fetchedAt FROM quotes_cache WHERE symbol = $1",
+        [symbol],
+      )) as { payload: string | Quote; fetchedAt: number } | undefined;
       if (cached && Date.now() - cached.fetchedAt < TTL_MS)
-        return [symbol, JSON.parse(cached.payload)];
+        return [symbol, parseCache(cached.payload)];
       const fresh = recentlyFailed(`quote:${symbol}`)
         ? null
         : await fetchQuote(symbol).catch(() => null);
       if (!fresh) markFailed(`quote:${symbol}`);
       if (fresh) {
-        write.run(symbol, JSON.stringify(fresh), Date.now());
+        await client.query(
+          "INSERT INTO quotes_cache (symbol, payload, fetched_at) VALUES ($1, $2, $3) ON CONFLICT(symbol) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
+          [symbol, JSON.stringify(fresh), Date.now()],
+        );
         return [symbol, fresh];
       }
-      return [symbol, cached ? { ...JSON.parse(cached.payload), stale: true } : null];
+      return [symbol, cached ? { ...parseCache(cached.payload), stale: true } : null];
     }),
   );
   return new Map(entries);

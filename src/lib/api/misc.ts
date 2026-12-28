@@ -102,3 +102,175 @@ export function uploadVaultDocument(
 export function deleteVaultDocument(id: number) {
   return fetchJSON<{ success: boolean }>(`/api/vault/${id}`, { method: "DELETE" });
 }
+
+export function getPerformance(params: { from?: string; to?: string; benchmark?: string } = {}) {
+  const query = new URLSearchParams();
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  if (params.benchmark) query.set("benchmark", params.benchmark);
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJSON<{
+    points: { date: string; value: number }[];
+    series: {
+      date: string;
+      index: number;
+      returnPct: number;
+      periodReturn: number;
+    }[];
+    twr: number;
+    mwr: number | null;
+    drawdown: {
+      maxDrawdown: number;
+      peakDate: string | null;
+      troughDate: string | null;
+      currentDrawdown: number;
+    };
+    benchmark: { date: string; portfolio: number; benchmark: number }[];
+    benchmarkMeta: {
+      symbol: string;
+      name: string | null;
+      currency: string | null;
+      available: boolean;
+      reason: string | null;
+    };
+    cost: { grossReturn: number; fees: number; taxes: number; netReal: number; totalDrag: number };
+  }>("/api/performance" + suffix);
+}
+export interface TransferDestination {
+  id: number;
+  workspaceId?: number;
+  name: string;
+  kind: string;
+  tracked: boolean;
+  assetId: number | null;
+  archived: boolean;
+  createdAt?: string;
+}
+
+export function getTransferDestinations() {
+  return fetchJSON<{ destinations: TransferDestination[] }>("/api/transfer-destinations");
+}
+
+export function createTransferDestination(body: {
+  name: string;
+  kind?: string;
+  tracked?: boolean;
+  assetId?: number | null;
+}) {
+  return fetchJSON<{ id: number; destinations: TransferDestination[] }>(
+    "/api/transfer-destinations",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export function deleteTransferDestination(id: number) {
+  return fetchJSON<{ ok?: boolean }>(`/api/transfer-destinations/${id}`, { method: "DELETE" });
+}
+
+export function markTransactionDestination(transactionId: number, destinationId: number | null) {
+  return fetchJSON<{
+    undoToken: string;
+    preview: { after: { flowType: string; countedInSpending: boolean } };
+  }>(`/api/transactions/${transactionId}/destination`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ destinationId }),
+  });
+}
+
+export function undoTransactionDestination(token: string) {
+  return fetchJSON<{ ok: boolean }>("/api/transfer-destinations/undo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+}
+
+export interface WithholdingRow {
+  id: string;
+  year: number;
+  source: string;
+  kind: string;
+  actual: number;
+  estimated: number;
+  difference: number;
+  status: "matched" | "over" | "under";
+}
+
+export function getWithholding() {
+  return fetchJSON<{ records: unknown[]; rows: WithholdingRow[] }>("/api/tax/withholding");
+}
+
+export function saveWithholding(records: unknown[]) {
+  return fetchJSON<{ records: unknown[]; rows: WithholdingRow[] }>("/api/tax/withholding", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ records }),
+  });
+}
+
+export function getWatchOnlyWallets() {
+  return fetchJSON<{
+    wallets: {
+      id: number;
+      label: string;
+      network: string;
+      address: string;
+      balance: number | null;
+      valueUsd: number | null;
+      cachedAt: string | null;
+    }[];
+  }>("/api/crypto/watch-only");
+}
+
+export function addWatchOnlyWallet(body: { label: string; network: string; address: string }) {
+  return fetchJSON<{ wallet: unknown }>("/api/crypto/watch-only", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteWatchOnlyWallet(id: number) {
+  return fetchJSON<{ ok: boolean }>(`/api/crypto/watch-only?id=${id}`, { method: "DELETE" });
+}
+
+export function syncWatchOnlyWallet(id: number) {
+  return fetchJSON<{ wallet: unknown }>("/api/crypto/watch-only/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+}
+
+export interface ComparableRangePayload {
+  count: number;
+  minPricePerSqm: number;
+  maxPricePerSqm: number;
+  medianPricePerSqm: number;
+  region: string;
+  dateFrom: string;
+  dateTo: string;
+  label: string;
+}
+
+export function getPropertyComparables() {
+  return fetchJSON<{ comparables: unknown[]; range: ComparableRangePayload | null }>(
+    "/api/property-comparables",
+  );
+}
+
+export function savePropertyComparables(comparables: unknown[]) {
+  return fetchJSON<{ comparables: unknown[]; range: ComparableRangePayload | null }>(
+    "/api/property-comparables",
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comparables }),
+    },
+  );
+}

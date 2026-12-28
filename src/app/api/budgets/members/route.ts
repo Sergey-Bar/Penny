@@ -71,7 +71,7 @@ export const POST = handle("budgets/members", async (request: Request) => {
       "invalid_budget",
     );
   }
-  writeAudit({
+  await writeAudit({
     workspaceId,
     actor: "admin",
     action: "member_budget.set",
@@ -95,7 +95,7 @@ export const DELETE = handle("budgets/members", async (request: Request) => {
     throw new ApiError("invalid category", 400, "invalid_category");
   const name = memberName(workspaceId, body.memberId);
   deleteMemberBudget(workspaceId, body.memberId, body.categoryId as number);
-  writeAudit({
+  await writeAudit({
     workspaceId,
     actor: "admin",
     action: "member_budget.clear",

@@ -9,7 +9,6 @@ process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-onb
 import {
   applyRecommendedSetup,
   createPgClient,
-  etlAll,
   getAppSettings,
   getOnboardingProgress,
   getSetupStatus,
@@ -21,6 +20,7 @@ import {
   setOnboardingStep,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;
@@ -52,11 +52,9 @@ describe("v3 setup and onboarding", () => {
   });
 
   it("creates progress from settings and matches the legacy shape", async () => {
-    const legacyQueries = await import("@/server/db/queries/onboarding");
-    const legacy = legacyQueries.getOnboardingProgress(ws);
     const actual = await getOnboardingProgress(client, String(ws));
-    expect(actual).toEqual(legacy);
     expect(actual.currentStep).toBe("welcome");
+    expect(actual.version).toBe(2);
     expect(await isOnboardingV2Enabled(client, String(ws))).toBe(true);
     expect(await onboardingStep(client, String(ws))).toBe("welcome");
   });

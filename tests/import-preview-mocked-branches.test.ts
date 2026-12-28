@@ -1,7 +1,7 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { NormalizedRow } from "@/lib/import/types";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
 const state = vi.hoisted(() => ({
   decisions: null as null | Map<number, unknown>,
@@ -16,31 +16,46 @@ vi.mock("@/server/lib/import/categorize", async (importOriginal) => {
   };
 });
 
-let _getDb: typeof import("@/server/db/index").getDb;
-let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
-let getAllCategories: typeof import("@/server/db/queries/categories").getAllCategories;
+let pg: TestDatabase;
 let previewImport: typeof import("@/server/lib/import/preview").previewImport;
+let categoryId = 0;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-preview-mock-"));
-  _getDb = (await import("@/server/db/index")).getDb;
-  ({ resolveAccount } = await import("@/server/db/queries/accounts"));
-  ({ getAllCategories } = await import("@/server/db/queries/categories"));
+  pg = await createTestDatabase("penny_preview_mock");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Preview', 'preview') ON CONFLICT DO NOTHING",
+  );
+  const cat = await pg.owner.query(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES (1, 'Groceries', '#000000', 'expense') RETURNING id::text AS id`,
+  );
+  categoryId = Number(cat.rows[0].id);
   ({ previewImport } = await import("@/server/lib/import/preview"));
 });
 
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+async function createAccount(number: string, label: string) {
+  const result = await pg.owner.query(
+    `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+     VALUES (1, 'leumi', 'bank', $1, $2, 'ILS') RETURNING id::text AS id`,
+    [number, label],
+  );
+  return Number(result.rows[0].id);
+}
+
 describe("preview mocked decision fallbacks", () => {
-  it("uses fallbacks for a decision with no source or confidence", () => {
-    const acc = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "preview-mock",
-      label: "Preview mock",
-      create: true,
-    })!.account;
-    const category = getAllCategories(1, "expense")[0];
-    state.decisions = new Map([[0, { rowIndex: 0, categoryId: category.id, alternatives: [] }]]);
-    const result = previewImport(1, acc.id, [
+  it("uses fallbacks for a decision with no source or confidence", async () => {
+    const accountId = await createAccount("preview-mock", "Preview mock");
+    state.decisions = new Map([[0, { rowIndex: 0, categoryId, alternatives: [] }]]);
+    const result = await previewImport(1, accountId, [
       {
         rowIndex: 1,
         date: "2024-10-10",
@@ -50,7 +65,7 @@ describe("preview mocked decision fallbacks", () => {
         kind: "expense",
         signedAmount: -100,
         refund: false,
-        accountId: acc.id,
+        accountId,
         categoryId: null,
         categorySource: "none",
         tags: [],
@@ -66,23 +81,17 @@ describe("preview mocked decision fallbacks", () => {
         kindSource: "sign",
         confidence: 0.42,
         reasons: [],
-      },
+      } satisfies NormalizedRow,
     ]);
-    expect(result.rows[0].categoryId).toBe(category.id);
+    expect(result.rows[0].categoryId).toBe(categoryId);
     expect(result.rows[0].categorySource).toBe("none");
     expect(result.rows[0].confidence).toBe(0.42);
   });
 
-  it("falls back to the row confidence when there is no decision at all", () => {
-    const acc = resolveAccount(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "preview-mock-empty",
-      label: "Preview mock empty",
-      create: true,
-    })!.account;
+  it("falls back to the row confidence when there is no decision at all", async () => {
+    const accountId = await createAccount("preview-mock-empty", "Preview mock empty");
     state.decisions = new Map();
-    const result = previewImport(1, acc.id, [
+    const result = await previewImport(1, accountId, [
       {
         rowIndex: 1,
         date: "2024-10-11",
@@ -92,7 +101,7 @@ describe("preview mocked decision fallbacks", () => {
         kind: "expense",
         signedAmount: -50,
         refund: false,
-        accountId: acc.id,
+        accountId,
         categoryId: null,
         categorySource: "none",
         tags: [],
@@ -108,7 +117,7 @@ describe("preview mocked decision fallbacks", () => {
         kindSource: "sign",
         confidence: 0.33,
         reasons: [],
-      },
+      } satisfies NormalizedRow,
     ]);
     expect(result.rows[0].confidence).toBe(0.33);
     expect(result.rows[0].categoryId).toBeNull();

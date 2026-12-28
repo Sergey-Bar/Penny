@@ -29,6 +29,16 @@ export function allowedMemberRoute(
     )
       return false;
     if (path === "/api/v3/settings" && method !== "GET") return false;
+    // Whole-workspace Finance 360 export stays with admins; a viewer may run read-only
+    // calculators and dry-run previews, which are POST endpoints without writes.
+    if (/^\/api\/v3\/finance360\/exports(\/|$)/.test(path)) return false;
+    if (
+      method === "POST" &&
+      /^\/api\/v3\/finance360\/(?:pension\/(?:fit|compare|fee-impact)|connections\/[^/]+\/preview)$/.test(
+        path,
+      )
+    )
+      return true;
     // Import workbench history/pending reads stay editor-only, like the legacy routes.
     if (/^\/api\/v3\/import\/(batches|batch|pending)(\/|$)/.test(path)) return role === "editor";
     // Workspace management and managed-person writes are owner (admin) actions; admin bypasses here.
@@ -44,14 +54,14 @@ export function allowedMemberRoute(
     return method === "GET" || role === "editor" || (path === "/api/pip/chat" && method === "POST");
   }
   const reads =
-    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|insights|alerts|trackers|insurance|vault|tax|household|accounts|planned|notifications|pivot|calendar|today|inbox|mcp|managed|business\/(profile|vat))(\/|$)/;
+    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|insights|alerts|trackers|insurance|vault|tax|household|accounts|planned|notifications|pivot|calendar|today|inbox|mcp|managed|business\/(profile|vat)|performance|transfer-destinations|crypto\/watch-only|property-comparables|v1\/(transactions|networth|reports|pension))(\/|$)/;
   // Folder import is a server-wide setting that writes into the first workspace. Reads are
   // narrowed to admin in the route, because the response includes a local path and history.
   if (path === "/api/import/folder") return method === "GET";
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);
   if (role !== "editor") return false;
-  return /^\/api\/(control|plan|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|insights|alerts|trackers|insurance|vault|tax|household|accounts|planned|calendar|inbox|mcp|managed|business\/(profile|vat))(\/|$)/.test(
+  return /^\/api\/(control|plan|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|insights|alerts|trackers|insurance|vault|tax|household|accounts|planned|calendar|inbox|mcp|managed|transfer-destinations|crypto\/watch-only|property-comparables|business\/(profile|vat))(\/|$)/.test(
     path,
   );
 }

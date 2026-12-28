@@ -3,6 +3,7 @@ import { handle } from "@/server/lib/api-error";
 import { isISODate } from "@penny/core/dates";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 import { trackerSpend, type TrackerDimension } from "@/server/db/queries/tracker-spend";
 
 const DIMENSIONS = new Set<TrackerDimension>(["category", "tag", "account", "payee"]);
@@ -20,14 +21,16 @@ export const GET = handle("trackers/spend", async (request: Request) => {
   if (!isISODate(from) || !isISODate(to))
     return NextResponse.json({ error: "from and to are required" }, { status: 400 });
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const hidden = await viewerHiddenRows(request, workspaceId);
   return NextResponse.json({
-    spent: trackerSpend(
+    spent: await trackerSpend(
       workspaceId,
       from,
       to,
       dimension,
       target,
-      viewerHiddenRows(request, workspaceId),
+      hidden,
+      requireV3Database(),
     ),
   });
 });

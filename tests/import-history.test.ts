@@ -1,80 +1,116 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { headerFingerprint } from "@/lib/file-import";
+import { computeDedupHash } from "@/server/lib/dedup";
+import type { SqlValue } from "@penny/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
 describe("import profile fingerprint", () => {
   it("ignores invisible direction marks and BOM that Hebrew exports add", () => {
-    expect(headerFingerprint(["﻿תאריך", "‏תיאור‏", "‫סכום‬"])).toBe(
+    expect(headerFingerprint(["\ufeffתאריך", "\u200fתיאור\u200f", "\u202bסכום\u202c"])).toBe(
       headerFingerprint(["תאריך", "תיאור", "סכום"]),
     );
   });
 });
 
 describe("import history and undo", () => {
-  let ws: number;
+  let pg: TestDatabase;
+  const ws = 1;
+  let createImportAccount: typeof import("@penny/db").createImportAccount;
+  let createLegacySyncRun: typeof import("@/server/db/queries/imports").createLegacySyncRun;
+  let insertFileImport: typeof import("@/server/db/queries/imports").insertFileImport;
+  let listFileImports: typeof import("@/server/db/queries/imports").listFileImports;
+  let deleteFileImport: typeof import("@/server/db/queries/imports").deleteFileImport;
+  let reclassifyWorkspace: typeof import("@/server/lib/import/reclassify").reclassifyWorkspace;
+
   beforeAll(async () => {
-    process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-hist-"));
-    const db = (await import("@/server/db/index")).getDb();
-    ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
+    pg = await createTestDatabase("penny_import_hist");
+    process.env.PENNY_DATABASE_URL = pg.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
+    await pg.owner.query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Default', 'default') ON CONFLICT DO NOTHING",
+    );
+    await pg.owner.query(
+      `INSERT INTO categories (workspace_id, name, color, kind) VALUES
+         (1, 'Groceries', '#000000', 'expense'), (1, 'Salary', '#000000', 'income')
+       ON CONFLICT DO NOTHING`,
+    );
+    ({ createImportAccount } = await import("@penny/db"));
+    ({ createLegacySyncRun, insertFileImport, listFileImports, deleteFileImport } =
+      await import("@/server/db/queries/imports"));
+    ({ reclassifyWorkspace } = await import("@/server/lib/import/reclassify"));
   });
 
+  afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
+    await pg?.close();
+    await stopSharedPostgres();
+  });
+
+  const rows = (sql: string, params: SqlValue[] = []) => pg.owner.query(sql, params);
+
   it("undoing the second import leaves the first one's rows, even the overlapping ones", async () => {
-    const q = await import("@/server/db/queries/transactions");
-    const { getDb } = await import("@/server/db/index");
-    const rows = [
+    const firstRows = [
       { date: "2026-03-01", description: "שופרסל", amount: -120, seq: 0 },
       { date: "2026-03-02", description: "פז", amount: -200, seq: 0 },
     ];
-    const first = q.insertFileImport(ws, "1234", rows, "bank", "march.csv");
-    const second = q.insertFileImport(
+    const first = await insertFileImport(ws, "1234", firstRows, "bank", "march.csv");
+    const second = await insertFileImport(
       ws,
       "1234",
-      [...rows, { date: "2026-03-05", description: "חשמל", amount: -400, seq: 0 }],
+      [...firstRows, { date: "2026-03-05", description: "חשמל", amount: -400, seq: 0 }],
       "bank",
       "march-again.csv",
     );
     expect(second.added).toBe(1); // the overlap is not counted twice
-    const history = q.listFileImports(ws);
+    const history = await listFileImports(ws);
     expect(history.map((h) => [h.fileName, h.rows])).toEqual([
       ["march-again.csv", 1],
       ["march.csv", 2],
     ]);
     expect(history.map((h) => h.ref)).toEqual([`sync-${second.batchId}`, `sync-${first.batchId}`]);
 
-    expect(q.deleteFileImport(ws + 1, second.batchId)).toBe(0); // another workspace: nothing
-    expect(q.deleteFileImport(ws, second.batchId)).toBe(1);
-    const left = getDb()
-      .prepare("SELECT description FROM transactions WHERE workspace_id=? ORDER BY date")
-      .all(ws);
+    expect(await deleteFileImport(ws + 1, second.batchId)).toBe(0); // another workspace: nothing
+    expect(await deleteFileImport(ws, second.batchId)).toBe(1);
+    const left = (
+      await rows(
+        "SELECT description FROM transactions WHERE workspace_id = $1 AND deleted_at IS NULL ORDER BY date",
+        [ws],
+      )
+    ).rows;
     expect(left).toEqual([{ description: "שופרסל" }, { description: "פז" }]);
-    expect(q.listFileImports(ws).map((h) => h.id)).toEqual([first.batchId]);
+    expect((await listFileImports(ws)).map((h) => h.id)).toEqual([first.batchId]);
   });
 
   it("recognises a row a sync stored under the account identity hash", async () => {
-    const q = await import("@/server/db/queries/transactions");
-    const { createLegacySyncRun } = await import("@/server/db/queries/imports");
-    const txn = {
+    const account = (
+      await createImportAccount(pg.owner, String(ws), {
+        provider: "leumi",
+        kind: "bank",
+        number: "5555",
+        label: "Leumi 5555",
+        currency: "ILS",
+      })
+    ).account;
+    const syncRunId = await createLegacySyncRun(ws, null);
+    const hash = computeDedupHash({
       accountNumber: "5555",
       date: "2026-04-01",
-      processedDate: "2026-04-01",
       originalAmount: -75,
       originalCurrency: "ILS",
-      chargedAmount: -75,
       description: "Book shop",
-      type: "normal" as const,
-      status: "completed" as const,
-    };
-    const synced = q.insertTransactions(
-      ws,
-      [txn],
-      "leumi",
-      null as unknown as number,
-      createLegacySyncRun(ws, null),
+      accountIdentity: `${account.id}:${account.provider}`,
+    });
+    await rows(
+      `INSERT INTO transactions
+         (workspace_id, account_number, account_id, date, processed_date, original_amount, original_currency,
+          charged_amount, description, type, status, provider, sync_run_id, dedup_hash, kind)
+       VALUES ($1, '5555', $2, '2026-04-01', '2026-04-01', -75, 'ILS', -75, 'Book shop',
+               'normal', 'completed', 'leumi', $3, $4, 'expense')`,
+      [ws, account.id, syncRunId, hash],
     );
-    expect(synced.added).toBe(1);
-    const file = q.insertFileImport(
+    const file = await insertFileImport(
       ws,
       "5555",
       [{ date: "2026-04-01", description: "Book shop", amount: -75, seq: 0 }],
@@ -84,23 +120,19 @@ describe("import history and undo", () => {
   });
 
   it("reclassifies a card bill covered by purchases on the same card", async () => {
-    const { getDb } = await import("@/server/db");
-    const { insertFileImport } = await import("@/server/db/queries/transactions");
-    const { reclassifyWorkspace } = await import("@/server/lib/import/reclassify");
-    const db = getDb();
-    const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-
-    insertFileImport(ws, "Card coverage bank", [
+    await insertFileImport(ws, "Card coverage bank", [
       { date: "2026-04-10", description: "חיוב כרטיס אשראי", amount: -1000, seq: 1 },
     ]);
-    reclassifyWorkspace(ws);
-    const bill = () =>
-      db
-        .prepare("SELECT kind FROM transactions WHERE account_number = ?")
-        .get("Card coverage bank");
-    expect(bill()).toEqual({ kind: "expense" });
+    await reclassifyWorkspace(ws);
+    const bill = async () =>
+      (
+        await rows("SELECT kind FROM transactions WHERE account_number = $1", [
+          "Card coverage bank",
+        ])
+      ).rows[0];
+    expect(await bill()).toEqual({ kind: "expense" });
 
-    insertFileImport(
+    await insertFileImport(
       ws,
       "Card coverage card",
       [
@@ -109,64 +141,64 @@ describe("import history and undo", () => {
       ],
       "card",
     );
-    reclassifyWorkspace(ws);
-    expect(bill()).toEqual({ kind: "transfer" });
-    reclassifyWorkspace(ws);
-    expect(bill()).toEqual({ kind: "transfer" });
+    await reclassifyWorkspace(ws);
+    expect(await bill()).toEqual({ kind: "transfer" });
+    await reclassifyWorkspace(ws);
+    expect(await bill()).toEqual({ kind: "transfer" });
   });
 
   it("does not link a statement to a same-numbered account of another kind", async () => {
-    const { getDb } = await import("@/server/db");
-    const { createAccountResult } = await import("@/server/db/queries/accounts");
-    const { insertFileImport } = await import("@/server/db/queries/transactions");
-    const bank = createAccountResult(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "kind-1234",
-      label: "Kind bank",
-      currency: "ILS",
-    }).account;
-    insertFileImport(
+    const bank = (
+      await createImportAccount(pg.owner, String(ws), {
+        provider: "leumi",
+        kind: "bank",
+        number: "kind-1234",
+        label: "Kind bank",
+        currency: "ILS",
+      })
+    ).account;
+    await insertFileImport(
       ws,
       "kind-1234",
       [{ date: "2026-07-01", description: "Card kind row", amount: -10, seq: 0 }],
       "card",
     );
-    const row = getDb()
-      .prepare(
-        "SELECT account_id AS accountId FROM transactions WHERE workspace_id = ? AND description = ?",
+    const row = (
+      await rows(
+        'SELECT account_id::text AS "accountId" FROM transactions WHERE workspace_id = $1 AND description = $2',
+        [ws, "Card kind row"],
       )
-      .get(ws, "Card kind row") as { accountId: number | null };
-    expect(row.accountId).not.toBe(bank.id);
-    expect(row.accountId).toBeNull();
+    ).rows[0] as { accountId: string | null } | undefined;
+    expect(row?.accountId).not.toBe(String(bank.id));
+    expect(row?.accountId).toBeNull();
   });
 
   it("resolves a legacy statement in ILS, not a same-numbered USD account", async () => {
-    const { getDb } = await import("@/server/db");
-    const { createAccountResult } = await import("@/server/db/queries/accounts");
-    const { insertFileImport } = await import("@/server/db/queries/transactions");
-    const usd = createAccountResult(1, {
-      provider: "leumi",
-      kind: "bank",
-      number: "usd-77777",
-      label: "USD account",
-      currency: "USD",
-    }).account;
-    insertFileImport(
+    const usd = (
+      await createImportAccount(pg.owner, String(ws), {
+        provider: "leumi",
+        kind: "bank",
+        number: "usd-77777",
+        label: "USD account",
+        currency: "USD",
+      })
+    ).account;
+    await insertFileImport(
       ws,
       "usd-77777",
       [{ date: "2026-08-01", description: "Ils amount row", amount: -20, seq: 0 }],
       "bank",
     );
-    const row = getDb()
-      .prepare(
-        "SELECT account_id AS accountId FROM transactions WHERE workspace_id = ? AND description = ?",
+    const row = (
+      await rows(
+        'SELECT account_id::text AS "accountId" FROM transactions WHERE workspace_id = $1 AND description = $2',
+        [ws, "Ils amount row"],
       )
-      .get(ws, "Ils amount row") as { accountId: number | null };
-    expect(row.accountId).not.toBe(usd.id);
-    const account = getDb()
-      .prepare("SELECT provider, currency FROM accounts WHERE id = ?")
-      .get(row.accountId) as { provider: string; currency: string } | undefined;
+    ).rows[0] as { accountId: string | null } | undefined;
+    expect(row?.accountId).not.toBe(String(usd.id));
+    const account = (
+      await rows("SELECT provider, currency FROM accounts WHERE id = $1", [Number(row?.accountId)])
+    ).rows[0];
     expect(account).toMatchObject({ provider: "file", currency: "ILS" });
   });
 });

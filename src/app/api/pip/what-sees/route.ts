@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { isPipEnabled, pipProviderName } from "@/server/lib/pip-mode";
 import { israelToday } from "@/server/lib/date-utils";
-import { categoriesFact } from "@/server/pip/facts";
+import { categoriesFact, currentBudgetPeriod, previousBudgetPeriod } from "@/server/pip/facts";
 import { planTools } from "@/server/pip/planner";
 import { PIP_TOOL_MAP } from "@/server/pip/tools";
 import { hasConsent, listConsent } from "@/server/pip/repository";
@@ -16,13 +16,13 @@ const schema = z.object({
   locale: z.enum(["he", "en"]).default("he"),
 });
 
-function disclosure(workspaceId: number) {
+async function disclosure(workspaceId: number) {
   const provider = pipProviderName();
-  const consent = listConsent(workspaceId);
+  const consent = await listConsent(workspaceId);
   const providerAllowed =
     provider == null
       ? false
-      : provider === "ollama" || hasConsent(workspaceId, provider, ["minimized_facts"]);
+      : provider === "ollama" || (await hasConsent(workspaceId, provider, ["minimized_facts"]));
   return {
     provider,
     consent,
@@ -39,24 +39,33 @@ function disclosure(workspaceId: number) {
 export const GET = handle("pip/what-sees", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
-  return NextResponse.json(disclosure(workspaceId));
+  return NextResponse.json(await disclosure(workspaceId));
 });
 
 export const POST = handle("pip/what-sees", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const body = await readValidatedJson(request, schema);
-  const categories = categoriesFact(workspaceId).categories.map((category) => category.name);
+  const today = israelToday();
+  const [categoriesFactData, currentPeriod, previousPeriod, disclosureData] = await Promise.all([
+    categoriesFact(workspaceId),
+    currentBudgetPeriod(workspaceId, today),
+    previousBudgetPeriod(workspaceId, today),
+    disclosure(workspaceId),
+  ]);
+  const categories = categoriesFactData.categories.map((category) => category.name);
   const plans = planTools({
     workspaceId,
     question: body.question,
     locale: body.locale,
-    today: israelToday(),
+    today,
     history: [],
     categoryNames: categories,
+    currentPeriod,
+    previousPeriod,
   });
   return NextResponse.json({
-    ...disclosure(workspaceId),
+    ...disclosureData,
     tools: plans.map((plan) => {
       const tool = PIP_TOOL_MAP.get(plan.name);
       return {

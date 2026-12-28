@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEEDED_CATEGORY_KEYS } from "@/lib/category-keys";
 import {
   scoreCategories,
@@ -9,8 +9,9 @@ import {
 } from "@/server/intelligence/evaluate";
 import { detectRecurring } from "@/server/insights/recurring";
 import { findAnomalies } from "@/server/insights/anomalies";
-import { getDb } from "@/server/db";
 import { reconcileFlows } from "@/server/finance/pairing";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import type { ImportCategory } from "@/lib/import/types";
 
 const INCOME = new Set([
@@ -122,70 +123,79 @@ describe("deterministic intelligence gates", () => {
 });
 
 describe("pairing precision and recall", () => {
-  beforeEach(() => {
-    const db = getDb();
-    db.prepare("DELETE FROM flow_matches").run();
-    db.prepare("DELETE FROM transactions").run();
-    db.prepare("DELETE FROM sync_runs").run();
+  let pg: TestDatabase;
+
+  beforeAll(async () => {
+    pg = await createTestDatabase("penny_intelligence_gate");
+    process.env.PENNY_DATABASE_URL = pg.url;
+    delete process.env.PENNY_DATABASE_APP_URL;
+    await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Gate', 'gate')");
+    await pg.owner.query(
+      `INSERT INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date)
+       VALUES (1, 1, 'leumi', now(), 'completed', '2026-01-01')`,
+    );
   });
 
-  it("links one-to-one transfers precisely", () => {
-    const db = getDb();
-    const run = Number(
-      db
-        .prepare(
-          "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'leumi', datetime('now'), 'completed', '2026-01-01')",
-        )
-        .run().lastInsertRowid,
-    );
-    const insert = db.prepare(
-      `INSERT INTO transactions
-         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-          dedup_hash, kind, flow_type)
-       VALUES (1, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'leumi', ?, ?, ?, ?)`,
-    );
+  afterAll(async () => {
+    await closeV3Databases();
+    delete process.env.PENNY_DATABASE_URL;
+    delete process.env.PENNY_DATABASE_APP_URL;
+    await pg?.close();
+    await stopSharedPostgres();
+  });
+
+  it("links one-to-one transfers precisely", async () => {
+    const insert = async (
+      account: string,
+      date: string,
+      amount: number,
+      description: string,
+      kind: string,
+      flowType: string,
+      hash: string,
+    ) =>
+      (await pg.owner.get<{ id: number }>(
+        `INSERT INTO transactions
+             (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+              charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+              dedup_hash, kind, flow_type)
+           VALUES (1, $1, $2::date, $2::date, $3, 'ILS', $3, 'ILS', $4, 'normal', 'completed',
+             'leumi', 1, $5, $6, $7)
+           RETURNING id::int AS id`,
+        [account, date, amount, description, hash, kind, flowType],
+      ))!.id;
     const expected = new Set<string>();
     for (let index = 0; index < 20; index++) {
       const amount = 100 + index;
-      const out = Number(
-        insert.run(
-          "111",
-          "2026-06-01",
-          "2026-06-01",
-          -amount,
-          -amount,
-          "העברה לחשבון אחר",
-          run,
-          `out-${index}`,
-          "expense",
-          "expense",
-        ).lastInsertRowid,
+      const out = await insert(
+        "111",
+        "2026-06-01",
+        -amount,
+        "העברה לחשבון אחר",
+        "expense",
+        "expense",
+        `out-${index}`,
       );
-      const incoming = Number(
-        insert.run(
-          "222",
-          "2026-06-02",
-          "2026-06-02",
-          amount,
-          amount,
-          "העברה מחשבון אחר",
-          run,
-          `in-${index}`,
-          "income",
-          "income",
-        ).lastInsertRowid,
+      const incoming = await insert(
+        "222",
+        "2026-06-02",
+        amount,
+        "העברה מחשבון אחר",
+        "income",
+        "income",
+        `in-${index}`,
       );
       expected.add(`${Math.min(out, incoming)}:${Math.max(out, incoming)}`);
     }
-    const result = reconcileFlows(1);
-    const matches = db
-      .prepare(
-        "SELECT primary_txn_id AS a, other_txn_id AS b FROM flow_matches WHERE kind = 'transfer'",
-      )
-      .all() as { a: number; b: number }[];
+    const result = await reconcileFlows(pg.owner, 1);
+    const matches = await pg.owner.all<{ a: number; b: number }>(
+      "SELECT primary_txn_id::int AS a, other_txn_id::int AS b FROM flow_matches WHERE kind = 'transfer'",
+    );
     const actual = new Set(
-      matches.map((row) => `${Math.min(row.a, row.b)}:${Math.max(row.a, row.b)}`),
+      matches.map(
+        (row) =>
+          `${Math.min(Number(row.a), Number(row.b))}:${Math.max(Number(row.a), Number(row.b))}`,
+      ),
     );
     const score = precisionRecall(expected, actual);
     expect(result.transfersPaired).toBe(20);

@@ -1,17 +1,28 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 let bot: typeof import("@/server/bot/inbox");
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bot-intake-"));
   process.env.TELEGRAM_BOT_TOKEN = "test-token";
-  const db = await import("@/server/db");
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db.getDb());
+  testDb = await createTestDatabase("penny_bot_inbox_intake");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   bot = await import("@/server/bot/inbox");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 afterEach(() => {

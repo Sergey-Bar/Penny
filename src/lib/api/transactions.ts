@@ -1,4 +1,4 @@
-import type { TransactionWithCategory } from "../types";
+import type { TransactionCard, TransactionWithCategory } from "../types";
 import { ApiError, apiFetch, fetchJSON, friendlyError, jsonBody, jsonInit } from "./core";
 
 export type TransactionKindFilter = "expense" | "income" | "transfer" | "all";
@@ -63,9 +63,124 @@ export function getTransactions(params: {
     }
     searchParams.set(key, String(value));
   });
-  return fetchJSON<{ transactions: TransactionWithCategory[]; total: number }>(
-    `/api/transactions?${searchParams}`,
+  return fetchJSON<{
+    transactions: TransactionWithCategory[];
+    total: number;
+    dayTotals?: Record<string, number>;
+  }>(`/api/transactions?${searchParams}`);
+}
+
+interface V3TransactionRow {
+  id: number;
+  date: string;
+  description: string;
+  memo: string | null;
+  accountNumber: string;
+  accountLabel: string | null;
+  categoryId: number | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  chargedAmount: string;
+  chargedCurrency: string | null;
+  kind: string;
+  flowType: string;
+  owner: string | null;
+  isExcluded: boolean;
+  needsReview: boolean;
+  provider: string;
+  businessSharePct: number;
+  card?: TransactionCard;
+}
+
+const V3_KIND: Record<string, "expense" | "income" | "transfer"> = {
+  income: "income",
+  transfer: "transfer",
+};
+
+function fromV3Transaction(row: V3TransactionRow): TransactionWithCategory {
+  return {
+    id: row.id,
+    accountNumber: row.accountNumber,
+    date: row.date,
+    processedDate: row.date,
+    originalAmount: Number(row.chargedAmount),
+    originalCurrency: row.chargedCurrency ?? "ILS",
+    chargedAmount: Number(row.chargedAmount),
+    chargedCurrency: row.chargedCurrency,
+    description: row.description,
+    memo: row.memo,
+    type: "normal",
+    status: "completed",
+    identifier: null,
+    installmentNumber: null,
+    installmentTotal: null,
+    categoryId: row.categoryId,
+    categorySource: null,
+    aiConfidence: null,
+    provider: row.provider,
+    credentialId: null,
+    accountLabel: row.accountLabel,
+    syncRunId: 0,
+    kind: V3_KIND[row.kind] ?? "expense",
+    flowType: row.flowType,
+    businessSharePct: row.businessSharePct,
+    needsReview: row.needsReview,
+    createdAt: row.date,
+    updatedAt: row.date,
+    categoryName: row.categoryName,
+    categoryColor: row.categoryColor,
+    isExcluded: row.isExcluded,
+    owner: row.owner,
+    tags: [],
+    ...(row.card ? { card: row.card } : {}),
+  };
+}
+
+export function getTransactionCards() {
+  return fetchJSON<{ cards: TransactionCard[]; canEditCards: boolean }>(
+    "/api/v3/transactions?includeCards=1",
   );
+}
+
+export function renameTransactionCard(card: TransactionCard, nickname: string) {
+  return fetchJSON<{ success: true }>(
+    `/api/v3/accounts/${card.id}`,
+    jsonInit("PATCH", { nickname, previousNickname: card.nickname }),
+  );
+}
+
+export function getTransactionsV3(params: {
+  from?: string;
+  to?: string;
+  search?: string;
+  category?: number;
+  kind?: TransactionKindFilter;
+  owner?: string;
+  hidden?: string;
+  account?: string;
+  cardId?: number;
+  includeCards?: "1";
+  limit?: number;
+  offset?: number;
+}) {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined) return;
+    if (key === "kind" && value === "all") return;
+    searchParams.set(key, String(value));
+  });
+  return fetchJSON<{
+    transactions: V3TransactionRow[];
+    total: number;
+    cards?: TransactionCard[];
+    canEditCards?: boolean;
+  }>(`/api/v3/transactions?${searchParams}`).then((response) => ({
+    transactions: response.transactions.map(fromV3Transaction),
+    total: response.total,
+    dayTotals: undefined,
+    cards: response.cards,
+    canEditCards: response.canEditCards,
+  }));
 }
 
 export function setTransactionKind(id: number, kind: TransactionKind) {

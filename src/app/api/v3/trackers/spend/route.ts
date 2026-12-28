@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isISODate } from "@penny/core/dates";
 import { getTrackerSpend, type TrackerDimension } from "@penny/db";
+import { viewerHiddenRows } from "@/server/lib/account-privacy";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const GET = defineRoute({
   route: "v3/trackers/spend",
   method: "GET",
   query: querySchema,
-  handler: async ({ client, workspace, query }) => ({
+  handler: async ({ client, workspace, query, request }) => ({
     spent: await getTrackerSpend(
       client,
       workspace.workspaceId,
@@ -24,6 +25,7 @@ export const GET = defineRoute({
       query.to,
       query.dimension as TrackerDimension,
       query.target,
+      await viewerHiddenRows(request, Number(workspace.workspaceId)),
     ),
   }),
 });

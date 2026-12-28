@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createWorkspace, listWorkspaces } from "@/server/db/queries/workspaces";
-import { accessEnabled, currentUser, membership } from "@/server/lib/user-access";
+import { currentUser, membership } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
 import { parseAvatar } from "@/lib/profile-avatar";
 
 import { errorResponse, handle, readJson } from "@/server/lib/api-error";
@@ -10,7 +11,9 @@ import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 export const GET = handle("workspaces", async (request: Request) => {
   const user = currentUser(request);
   return NextResponse.json(
-    listWorkspaces().filter((ws) => !accessEnabled() || (!!user && !!membership(user, ws.id))),
+    listWorkspaces().filter(
+      (ws) => !requestAccessEnabled(request) || (!!user && !!membership(user, ws.id)),
+    ),
   );
 });
 

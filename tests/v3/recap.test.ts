@@ -12,11 +12,11 @@ import {
 import { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey } from "@/lib/finance-period";
 import {
   createPgClient,
-  etlAll,
   getRecap,
   runPostgresMigrations,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { buildSqliteFixture } from "./fixture";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 

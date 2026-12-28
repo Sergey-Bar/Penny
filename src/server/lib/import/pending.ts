@@ -8,8 +8,8 @@ import { getPendingFile, setPendingStatus } from "@/server/db/queries/imports";
 import { parseImportFile, type ParseOptions, type ParseResult } from "@/server/lib/import/parse";
 
 /** Only a path under the configured import folder may be read; nothing else is exposed. */
-function assertInsideImportDir(filePath: string): void {
-  const root = path.resolve(getFolderImportConfig().dir);
+async function assertInsideImportDir(filePath: string): Promise<void> {
+  const root = path.resolve((await getFolderImportConfig()).dir);
   const resolved = path.resolve(filePath);
   const relative = path.relative(root, resolved);
   const first = relative.split(path.sep)[0];
@@ -26,9 +26,9 @@ export async function parsePending(
   pendingId: number,
   options: ParseOptions = {},
 ): Promise<ParseResult> {
-  const pending = getPendingFile(workspaceId, pendingId);
+  const pending = await getPendingFile(workspaceId, pendingId);
   if (!pending) throw new ApiError("Pending file not found", 404, "notFound");
-  assertInsideImportDir(pending.path);
+  await assertInsideImportDir(pending.path);
   return parseImportFile(
     workspaceId,
     { path: pending.path, fileName: pending.fileName, size: pending.size },
@@ -37,10 +37,10 @@ export async function parsePending(
 }
 
 export async function ignorePending(workspaceId: number, pendingId: number): Promise<void> {
-  const pending = getPendingFile(workspaceId, pendingId);
+  const pending = await getPendingFile(workspaceId, pendingId);
   if (!pending) throw new ApiError("Pending file not found", 404, "notFound");
-  assertInsideImportDir(pending.path);
-  const root = path.resolve(getFolderImportConfig().dir);
+  await assertInsideImportDir(pending.path);
+  const root = path.resolve((await getFolderImportConfig()).dir);
   const targetDir = path.join(root, "ignored");
   await fs.mkdir(targetDir, { recursive: true });
   const fileName = path.basename(pending.fileName);
@@ -66,13 +66,13 @@ export async function ignorePending(workspaceId: number, pendingId: number): Pro
       "moveFailed",
     );
   }
-  setPendingStatus(workspaceId, pendingId, "ignored");
+  await setPendingStatus(workspaceId, pendingId, "ignored");
 }
 
-export function retryPending(workspaceId: number, pendingId: number): void {
-  setPendingStatus(workspaceId, pendingId, "pending");
+export async function retryPending(workspaceId: number, pendingId: number): Promise<void> {
+  await setPendingStatus(workspaceId, pendingId, "pending");
 }
 
-export function finishPending(workspaceId: number, pendingId: number): void {
-  setPendingStatus(workspaceId, pendingId, "imported");
+export async function finishPending(workspaceId: number, pendingId: number): Promise<void> {
+  await setPendingStatus(workspaceId, pendingId, "imported");
 }

@@ -1,10 +1,6 @@
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import {
   ensureBudgetPeriodsAhead,
   getPeriodBudget,
@@ -15,92 +11,103 @@ import {
 import { budgetSchedulePeriod, type BudgetSchedule } from "@/lib/finance-period";
 
 const weekly: BudgetSchedule = { kind: "weekly", anchorDay: 1, weekStart: 0 };
+let pg: TestDatabase;
 let categoryId: number;
+let seq = 0;
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys=ON");
-  holder.db
-    .prepare(
-      "INSERT OR IGNORE INTO categories (workspace_id, name, color, kind) VALUES (1, 'Schedule Food', '#fff', 'expense')",
-    )
-    .run();
-  categoryId = (
-    holder.db.prepare("SELECT id FROM categories WHERE workspace_id = 1 LIMIT 1").get() as {
-      id: number;
-    }
-  ).id;
-  holder.db
-    .prepare(
-      "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'manual', datetime('now'), 'completed', '2026-01-01')",
-    )
-    .run();
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_budget_schedule");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
 });
-afterEach(() => holder.db.close());
 
-function addIncome(amount: number, date: string) {
-  holder.db
-    .prepare(
-      `INSERT INTO transactions
-         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-          dedup_hash, kind)
-       VALUES (1, 'A1', ?, ?, ?, 'ILS', ?, 'ILS', 'Salary', 'normal', 'completed', 'manual', 1,
-         'income-1', 'income')`,
-    )
-    .run(date, date, amount, amount);
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await pg.owner.query(
+    "TRUNCATE budget_lines, budget_periods, budgets, transactions, sync_runs, categories, workspaces RESTART IDENTITY CASCADE",
+  );
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Schedule', 'schedule')",
+  );
+  const cat = await pg.owner.get<{ id: number }>(
+    `INSERT INTO categories (workspace_id, name, color, kind)
+     VALUES (1, 'Schedule Food', '#fff', 'expense') RETURNING id::int AS id`,
+  );
+  categoryId = cat!.id;
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES (1, 1, 'manual', 'completed', '2026-01-01', now())`,
+  );
+});
+
+async function addIncome(amount: number, date: string) {
+  seq += 1;
+  await pg.owner.query(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, flow_type)
+     VALUES (1, 'A1', $1::date, $1::date, $2, 'ILS', $2, 'ILS', 'Salary', 'normal',
+             'completed', 'manual', 1, $3, 'income', 'income')`,
+    [date, amount, `income-${seq}`],
+  );
 }
 
 describe("budget periods follow the plan schedule", () => {
-  it("creates weekly keys and computes Ready to Assign from income minus base", () => {
+  it("creates weekly keys and computes Ready to Assign from income minus base", async () => {
     const range = budgetSchedulePeriod(weekly, "2026-05-13");
-    addIncome(1000, "2026-05-13");
-    expect(setBudgetForPeriod(1, range, 1, categoryId, 100, weekly)).toBe(true);
+    await addIncome(1000, "2026-05-13");
+    expect(await setBudgetForPeriod(pg.owner, 1, range, 1, categoryId, 100, weekly)).toBe(true);
 
-    const { lines, view } = getPeriodBudget(1, range, 1, weekly);
+    const { lines, view } = await getPeriodBudget(pg.owner, 1, range, 1, weekly);
     expect(range.key).toBe("W:2026-W19");
     expect(view.income).toBe(1000);
     expect(view.readyToAssign).toBe(900);
     expect(view.planned).toBe(100);
     expect(lines[0]).toMatchObject({ categoryId, base: 100, budget: 100 });
-    expect(getStoredBudgetPeriod(1, range.key)).toEqual(range);
+    expect(await getStoredBudgetPeriod(pg.owner, 1, range.key)).toEqual(range);
   });
 
-  it("stores a sinking-fund goal on the period line", () => {
+  it("stores a sinking-fund goal on the period line", async () => {
     const range = budgetSchedulePeriod(weekly, "2026-05-13");
-    setBudgetForPeriod(1, range, 1, categoryId, 100, weekly);
-    expect(setBudgetLineGoal(1, range.key, categoryId, 900, "2027-01-01")).toBe(true);
-    expect(getPeriodBudget(1, range, 1, weekly).lines[0]).toMatchObject({
+    await setBudgetForPeriod(pg.owner, 1, range, 1, categoryId, 100, weekly);
+    expect(await setBudgetLineGoal(pg.owner, 1, range.key, categoryId, 900, "2027-01-01")).toBe(
+      true,
+    );
+    expect((await getPeriodBudget(pg.owner, 1, range, 1, weekly)).lines[0]).toMatchObject({
       goalAmount: 900,
       goalDue: "2027-01-01",
     });
   });
 
-  it("creates the period ahead without needing a calendar month", () => {
-    ensureBudgetPeriodsAhead(1, weekly, "2026-05-13", 2, 1);
+  it("creates the period ahead without needing a calendar month", async () => {
+    await ensureBudgetPeriodsAhead(pg.owner, 1, weekly, "2026-05-13", 2, 1);
     const keys = (
-      holder.db
-        .prepare(
-          "SELECT period AS key FROM budget_periods WHERE workspace_id = 1 ORDER BY from_date",
-        )
-        .all() as { key: string }[]
+      await pg.owner.all<{ key: string }>(
+        "SELECT period AS key FROM budget_periods WHERE workspace_id = 1 ORDER BY from_date",
+      )
     ).map((row) => row.key);
     expect(keys).toEqual(["W:2026-W19", "W:2026-W20", "W:2026-W21"]);
   });
 
-  it("keeps semi-monthly periods separate and carries a positive rollover", () => {
+  it("keeps semi-monthly periods separate and carries a positive rollover", async () => {
     const schedule: BudgetSchedule = { kind: "semimonthly", anchorDay: 1, weekStart: 0 };
     const first = budgetSchedulePeriod(schedule, "2026-05-10");
     const second = budgetSchedulePeriod(schedule, "2026-05-20");
-    addIncome(500, "2026-05-10");
-    holder.db
-      .prepare(
-        "INSERT INTO budgets (workspace_id, category_id, monthly_amount, rollover_rule) VALUES (1, ?, 100, 'positive')",
-      )
-      .run(categoryId);
-    setBudgetForPeriod(1, first, 1, categoryId, 100, schedule);
-    const next = getPeriodBudget(1, second, 1, schedule);
+    await addIncome(500, "2026-05-10");
+    await pg.owner.query(
+      "INSERT INTO budgets (workspace_id, category_id, monthly_amount, rollover_rule) VALUES (1, $1, 100, 'positive')",
+      [categoryId],
+    );
+    await setBudgetForPeriod(pg.owner, 1, first, 1, categoryId, 100, schedule);
+    const next = await getPeriodBudget(pg.owner, 1, second, 1, schedule);
 
     expect(first.key).toBe("S:2026-05-A");
     expect(second.key).toBe("S:2026-05-B");

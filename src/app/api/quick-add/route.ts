@@ -1,12 +1,12 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
 import { verifyDeviceToken } from "@/server/lib/device-tokens";
 import { isKeyLocked } from "@/server/lib/encryption";
 import { israelToday } from "@/server/lib/date-utils";
 import { getAppSettings } from "@/server/db/queries/settings";
-import { EditError } from "@/server/db/queries/transaction-edits";
+import { EditError } from "@/server/lib/edit-error";
 import { createManualTransaction } from "@/server/db/queries/manual-transactions";
+import { requireV3Database, v3OwnerDatabase } from "@/server/v3/db";
 import { categorizeLocally } from "@/server/sync/categorize-local";
 import { quickAddInput, underRateLimit } from "@/lib/quick-add";
 import { withIdempotency } from "@/server/lib/http/idempotency";
@@ -21,7 +21,10 @@ const hits = new Map<number, number[]>();
  */
 export const POST = handle("quick-add", async (request: Request) => {
   if (isKeyLocked()) return NextResponse.json({ error: "locked" }, { status: 423 });
-  const device = verifyDeviceToken(getDb(), request.headers.get("authorization"));
+  const device = await verifyDeviceToken(
+    v3OwnerDatabase() ?? requireV3Database(),
+    request.headers.get("authorization"),
+  );
   if (!device) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!underRateLimit(hits, device.id, Date.now()))
     return NextResponse.json({ error: "too_many" }, { status: 429 });
@@ -29,11 +32,12 @@ export const POST = handle("quick-add", async (request: Request) => {
   return withIdempotency(request, ws, async () => {
     const body = await request.json().catch(() => null);
     try {
-      const id = createManualTransaction(
-        getDb(),
+      const client = requireV3Database();
+      const id = await createManualTransaction(
         ws,
         quickAddInput(body, israelToday()),
         getAppSettings(ws).household.members.map((m) => m.id),
+        client,
       );
       categorizeLocally(ws);
       return NextResponse.json({ ok: true, id });

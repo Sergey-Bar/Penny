@@ -1,7 +1,7 @@
 import { open, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { MAX_BACKUP_UPLOAD_BYTES } from "@/lib/backup-limits";
-import { V3BackupError } from "@/server/v3/backup";
+import { V3BackupError } from "@/server/v3/backup-error";
 
 const MAX_HEADER_BYTES = 16 * 1024;
 const MAX_FIELD_BYTES = 8 * 1024;

@@ -1,9 +1,13 @@
 # Penny v3 PostgreSQL layer
 
-**Status:** Phase 1 foundation, 2026-12-14. The Postgres schema, ETL, RLS, migration runner,
-restore drill and regression tests exist and pass against PostgreSQL 17. The v2.2 app routes still
-read SQLite; the domain-by-domain repository port is the remaining Phase 1 work. PITR is not claimed:
-continuous WAL archiving belongs to the operator.
+**Status:** v5.0.0 adds the optional personal cloud profile (managed PostgreSQL 15+, pooled
+`penny_app` URL with TLS verify-full, bundled migration manifest, PostgreSQL `StoragePort` with
+`workspace_files`/`workspace_upload_sessions` in `0045_workspace_files.sql`, and protected
+`/api/v3/cron`). Migrations `0001..0045` have unique prefixes and a bundled checksum manifest
+(`npm run v3:migrations:manifest`, verified by `check:migrations` and `check:cloud`). The v2.2
+SQLite layer remains temporary legacy debt (154 registered files, 19 still SQLite) until Phase 2.
+PITR is not claimed: continuous WAL archiving belongs to the operator; cloud backup is Neon
+branch/history restore plus JSON export (`docs/cloud.md`).
 
 ## What exists
 

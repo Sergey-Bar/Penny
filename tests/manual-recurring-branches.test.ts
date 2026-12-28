@@ -1,5 +1,6 @@
-import Database from "better-sqlite3";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 vi.mock("@/server/lib/date-utils", () => ({
   israelToday: () => "2023-06-01",
@@ -33,10 +34,10 @@ const txn = (id: number, date: string, amount: number, description = "Rent"): At
   description,
 });
 
-let db: Database.Database;
+let pg: TestDatabase;
 let api: ReturnType<typeof createManualRecurring>;
 
-const insertTxn = (
+const insertTxn = async (
   id: number,
   opts: {
     date?: string;
@@ -46,76 +47,81 @@ const insertTxn = (
     excluded?: boolean;
     workspace?: number;
   } = {},
-) =>
-  db
-    .prepare(
-      `INSERT INTO transactions (id, workspace_id, date, charged_amount, description, is_excluded, account_number)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
+) => {
+  const ws = opts.workspace ?? 1;
+  await pg.owner.query(
+    `INSERT INTO transactions
+       (id, workspace_id, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, is_excluded, account_number, flow_type)
+     VALUES ($1, $2, $3::date, $3::date, $4, 'ILS', $4, 'ILS', $5, 'normal', 'completed',
+       'manual', $6, $7, 'expense', $8, $9, 'expense')`,
+    [
       id,
-      opts.workspace ?? 1,
+      ws,
       opts.date ?? "2024-01-01",
       opts.amount ?? -100,
       opts.description ?? "Rent",
-      opts.excluded ? 1 : 0,
+      ws,
+      `txn-${id}-${ws}`,
+      opts.excluded === true,
       opts.account ?? "123",
-    );
+    ],
+  );
+};
 
-const insertItem = (
+const insertItem = async (
   patch: Partial<ManualItem> & { workspace?: number; deletedAt?: string | null } = {},
 ) => {
   const item = baseItem(patch);
-  db.prepare(
+  const row = await pg.owner.get<{ id: number }>(
     `INSERT INTO manual_recurring
        (workspace_id, name, account, currency, cadence, amount, day_of_month, start_date, deleted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    patch.workspace ?? 1,
-    item.name,
-    item.account,
-    item.currency,
-    item.cadence,
-    item.amount,
-    item.dayOfMonth,
-    item.startDate,
-    patch.deletedAt ?? null,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::date, $9)
+     RETURNING id::int AS id`,
+    [
+      patch.workspace ?? 1,
+      item.name,
+      item.account,
+      item.currency,
+      item.cadence,
+      item.amount,
+      item.dayOfMonth,
+      item.startDate,
+      patch.deletedAt ?? null,
+    ],
   );
-  const row = db.prepare("SELECT last_insert_rowid() AS id").get() as { id: number };
-  return row.id;
+  return row!.id;
 };
 
-beforeEach(() => {
-  db = new Database(":memory:");
-  db.exec(`
-    CREATE TABLE manual_recurring (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      workspace_id INTEGER NOT NULL,
-      name TEXT NOT NULL,
-      account TEXT DEFAULT '',
-      currency TEXT DEFAULT 'ILS',
-      cadence TEXT NOT NULL,
-      amount REAL,
-      day_of_month INTEGER,
-      start_date TEXT NOT NULL,
-      deleted_at TEXT
-    );
-    CREATE TABLE transactions (
-      id INTEGER PRIMARY KEY,
-      workspace_id INTEGER NOT NULL,
-      date TEXT NOT NULL,
-      charged_amount REAL NOT NULL,
-      description TEXT DEFAULT '',
-      is_excluded INTEGER DEFAULT 0,
-      account_number TEXT DEFAULT ''
-    );
-    CREATE TABLE manual_recurring_txns (
-      series_id INTEGER NOT NULL,
-      transaction_id INTEGER NOT NULL,
-      UNIQUE(series_id, transaction_id)
-    );
-  `);
-  api = createManualRecurring(db, 1);
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_manual_recurring");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await pg.owner.query(
+    "TRUNCATE manual_recurring, manual_recurring_txns, transactions, sync_runs, workspaces RESTART IDENTITY CASCADE",
+  );
+  await pg.owner.query(
+    `INSERT INTO workspaces (id, name, slug)
+     VALUES (1, 'Manual', 'manual'), (2, 'Other', 'other')`,
+  );
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES (1, 1, 'manual', now(), 'completed', '2024-01-01'),
+            (2, 2, 'manual', now(), 'completed', '2024-01-01')`,
+  );
+  api = createManualRecurring(pg.owner, 1);
 });
 
 describe("buildManualSeries", () => {
@@ -171,8 +177,8 @@ describe("buildManualSeries", () => {
 });
 
 describe("createManualRecurring validation", () => {
-  it("creates a complete item and returns its id", () => {
-    const id = api.create({
+  it("creates a complete item and returns its id", async () => {
+    const id = await api.create({
       name: "  Rent  ",
       account: " 123 ",
       cadence: "monthly",
@@ -181,7 +187,7 @@ describe("createManualRecurring validation", () => {
       startDate: "2024-01-10",
     });
     expect(id).toBe(1);
-    expect(api.list()[0]).toMatchObject({
+    expect((await api.list())[0]).toMatchObject({
       id,
       name: "Rent",
       account: " 123 ",
@@ -193,8 +199,8 @@ describe("createManualRecurring validation", () => {
     });
   });
 
-  it("accepts null optional values and defaults the account", () => {
-    const id = api.create({
+  it("accepts null optional values and defaults the account", async () => {
+    const id = await api.create({
       name: "Gym",
       account: null,
       cadence: "weekly",
@@ -202,78 +208,91 @@ describe("createManualRecurring validation", () => {
       dayOfMonth: null,
       startDate: "2024-02-01",
     });
-    expect(api.list()[0]).toMatchObject({ id, account: "", amount: null, dayOfMonth: null });
+    expect((await api.list())[0]).toMatchObject({
+      id,
+      account: "",
+      amount: null,
+      dayOfMonth: null,
+    });
   });
 
-  it("truncates a long account and name", () => {
-    const id = api.create({
+  it("truncates a long account and name", async () => {
+    const id = await api.create({
       name: "n".repeat(80),
       account: "a".repeat(100),
       cadence: "yearly",
       startDate: "2024-02-01",
     });
-    const item = api.list()[0];
+    const item = (await api.list())[0];
     expect(item.account).toHaveLength(40);
     expect(item.name).toHaveLength(80);
     expect(id).toBe(1);
   });
 
-  it("rejects bad names", () => {
-    expect(() => api.create({ cadence: "monthly", startDate: "2024-01-01" })).toThrow(
+  it("rejects bad names", async () => {
+    await expect(api.create({ cadence: "monthly", startDate: "2024-01-01" })).rejects.toThrow(
       ManualRecurringError,
     );
-    expect(() =>
+    await expect(
       api.create({ name: 5 as unknown as string, cadence: "monthly", startDate: "2024-01-01" }),
-    ).toThrow(ManualRecurringError);
-    expect(() => api.create({ name: "  ", cadence: "monthly", startDate: "2024-01-01" })).toThrow(
-      "Name is required",
-    );
-    expect(() =>
+    ).rejects.toThrow(ManualRecurringError);
+    await expect(
+      api.create({ name: "  ", cadence: "monthly", startDate: "2024-01-01" }),
+    ).rejects.toThrow("Name is required");
+    await expect(
       api.create({ name: "x".repeat(81), cadence: "monthly", startDate: "2024-01-01" }),
-    ).toThrow("Name is required");
+    ).rejects.toThrow("Name is required");
   });
 
-  it("rejects bad accounts, cadences, amounts, days and dates", () => {
+  it("rejects bad accounts, cadences, amounts, days and dates", async () => {
     const ok = { name: "A", cadence: "monthly", startDate: "2024-01-01" };
-    expect(() => api.create({ ...ok, account: 5 as unknown as string })).toThrow("Invalid account");
-    expect(() => api.create({ ...ok, cadence: "daily" })).toThrow("Invalid cadence");
-    expect(() => api.create({ ...ok, cadence: undefined })).toThrow("Invalid cadence");
-    expect(() => api.create({ ...ok, amount: 0 })).toThrow("Amount must be positive");
-    expect(() => api.create({ ...ok, amount: -1 })).toThrow("Amount must be positive");
-    expect(() => api.create({ ...ok, amount: Number.NaN })).toThrow("Amount must be positive");
-    expect(() => api.create({ ...ok, amount: "5" as unknown as number })).toThrow(
+    await expect(api.create({ ...ok, account: 5 as unknown as string })).rejects.toThrow(
+      "Invalid account",
+    );
+    await expect(api.create({ ...ok, cadence: "daily" })).rejects.toThrow("Invalid cadence");
+    await expect(api.create({ ...ok, cadence: undefined })).rejects.toThrow("Invalid cadence");
+    await expect(api.create({ ...ok, amount: 0 })).rejects.toThrow("Amount must be positive");
+    await expect(api.create({ ...ok, amount: -1 })).rejects.toThrow("Amount must be positive");
+    await expect(api.create({ ...ok, amount: Number.NaN })).rejects.toThrow(
       "Amount must be positive",
     );
-    expect(() => api.create({ ...ok, dayOfMonth: 0 })).toThrow("Day must be 1");
-    expect(() => api.create({ ...ok, dayOfMonth: 32 })).toThrow("Day must be 1");
-    expect(() => api.create({ ...ok, dayOfMonth: 1.5 })).toThrow("Day must be 1");
-    expect(() => api.create({ ...ok, dayOfMonth: "1" as unknown as number })).toThrow(
+    await expect(api.create({ ...ok, amount: "5" as unknown as number })).rejects.toThrow(
+      "Amount must be positive",
+    );
+    await expect(api.create({ ...ok, dayOfMonth: 0 })).rejects.toThrow("Day must be 1");
+    await expect(api.create({ ...ok, dayOfMonth: 32 })).rejects.toThrow("Day must be 1");
+    await expect(api.create({ ...ok, dayOfMonth: 1.5 })).rejects.toThrow("Day must be 1");
+    await expect(api.create({ ...ok, dayOfMonth: "1" as unknown as number })).rejects.toThrow(
       "Day must be 1",
     );
-    expect(() => api.create({ ...ok, startDate: "01/01/2024" })).toThrow("Invalid start date");
-    expect(() => api.create({ ...ok, startDate: "2024-02-30" })).toThrow("Invalid start date");
-    expect(() => api.create({ ...ok, startDate: 20240101 as unknown as string })).toThrow(
+    await expect(api.create({ ...ok, startDate: "01/01/2024" })).rejects.toThrow(
+      "Invalid start date",
+    );
+    await expect(api.create({ ...ok, startDate: "2024-02-30" })).rejects.toThrow(
+      "Invalid start date",
+    );
+    await expect(api.create({ ...ok, startDate: 20240101 as unknown as string })).rejects.toThrow(
       "Invalid start date",
     );
   });
 
-  it("lists only the current workspace and excludes soft-deleted items", () => {
-    insertItem({ name: "Mine" });
-    insertItem({ name: "Other", workspace: 2 });
-    insertItem({ name: "Gone", deletedAt: "2024-01-01T00:00:00Z" });
-    expect(api.list().map((i) => i.name)).toEqual(["Mine"]);
+  it("lists only the current workspace and excludes soft-deleted items", async () => {
+    await insertItem({ name: "Mine" });
+    await insertItem({ name: "Other", workspace: 2 });
+    await insertItem({ name: "Gone", deletedAt: "2024-01-01T00:00:00Z" });
+    expect((await api.list()).map((i) => i.name)).toEqual(["Mine"]);
   });
 });
 
 describe("update, delete and attach", () => {
-  it("ignores an empty patch", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    expect(api.update(id, {})).toBeUndefined();
+  it("ignores an empty patch", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await expect(api.update(id, {})).resolves.toBeUndefined();
   });
 
-  it("updates every mutable field", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    api.update(id, {
+  it("updates every mutable field", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await api.update(id, {
       name: "New name",
       account: "999",
       cadence: "weekly",
@@ -281,7 +300,7 @@ describe("update, delete and attach", () => {
       dayOfMonth: 2,
       startDate: "2024-03-01",
     });
-    expect(api.list()[0]).toMatchObject({
+    expect((await api.list())[0]).toMatchObject({
       name: "New name",
       account: "999",
       cadence: "weekly",
@@ -291,75 +310,77 @@ describe("update, delete and attach", () => {
     });
   });
 
-  it("rejects unknown and malformed ids", () => {
-    expect(() => api.update(Number.NaN, { name: "x" })).toThrow("Invalid series");
-    expect(() => api.update(1.5, { name: "x" })).toThrow("Invalid series");
-    expect(() => api.update("1" as unknown as number, { name: "x" })).toThrow("Invalid series");
-    expect(() => api.update(99, { name: "x" })).toThrow("Series not found");
+  it("rejects unknown and malformed ids", async () => {
+    await expect(api.update(Number.NaN, { name: "x" })).rejects.toThrow("Invalid series");
+    await expect(api.update(1.5, { name: "x" })).rejects.toThrow("Invalid series");
+    await expect(api.update("1" as unknown as number, { name: "x" })).rejects.toThrow(
+      "Invalid series",
+    );
+    await expect(api.update(99, { name: "x" })).rejects.toThrow("Series not found");
   });
 
-  it("soft deletes and restores", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    api.setDeleted(id, true);
-    expect(api.list()).toEqual([]);
-    api.setDeleted(id, false);
-    expect(api.list()).toHaveLength(1);
-    expect(() => api.setDeleted(99, true)).toThrow("Series not found");
+  it("soft deletes and restores", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await api.setDeleted(id, true);
+    expect(await api.list()).toEqual([]);
+    await api.setDeleted(id, false);
+    expect(await api.list()).toHaveLength(1);
+    await expect(api.setDeleted(99, true)).rejects.toThrow("Series not found");
   });
 
-  it("attaches and detaches real transactions, ignoring duplicates", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    insertTxn(10, { date: "2024-02-01", amount: -100 });
-    api.setAttached(id, 10, true);
-    api.setAttached(id, 10, true);
-    expect(api.list()[0].transactions).toHaveLength(1);
-    api.setAttached(id, 10, false);
-    expect(api.list()[0].transactions).toHaveLength(0);
+  it("attaches and detaches real transactions, ignoring duplicates", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await insertTxn(10, { date: "2024-02-01", amount: -100 });
+    await api.setAttached(id, 10, true);
+    await api.setAttached(id, 10, true);
+    expect((await api.list())[0].transactions).toHaveLength(1);
+    await api.setAttached(id, 10, false);
+    expect((await api.list())[0].transactions).toHaveLength(0);
   });
 
-  it("rejects a bad or foreign transaction id", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    expect(() => api.setAttached(id, "10" as unknown as number, true)).toThrow(
+  it("rejects a bad or foreign transaction id", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await expect(api.setAttached(id, "10" as unknown as number, true)).rejects.toThrow(
       "Transaction not found",
     );
-    expect(() => api.setAttached(id, 1.5, true)).toThrow("Transaction not found");
-    insertTxn(11, { workspace: 2 });
-    expect(() => api.setAttached(id, 11, true)).toThrow("Transaction not found");
-    expect(() => api.setAttached(99, 11, true)).toThrow("Series not found");
+    await expect(api.setAttached(id, 1.5, true)).rejects.toThrow("Transaction not found");
+    await insertTxn(11, { workspace: 2 });
+    await expect(api.setAttached(id, 11, true)).rejects.toThrow("Transaction not found");
+    await expect(api.setAttached(99, 11, true)).rejects.toThrow("Series not found");
   });
 
-  it("collects owned transaction ids for insights and excludes them from candidates", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    insertTxn(10, { date: "2024-02-01", amount: -100, description: "Rent" });
-    insertTxn(11, { date: "2024-02-02", amount: -100, description: "Rent" });
-    api.setAttached(id, 10, true);
-    const insights = api.forInsights();
+  it("collects owned transaction ids for insights and excludes them from candidates", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    await insertTxn(10, { date: "2024-02-01", amount: -100, description: "Rent" });
+    await insertTxn(11, { date: "2024-02-02", amount: -100, description: "Rent" });
+    await api.setAttached(id, 10, true);
+    const insights = await api.forInsights();
     expect(insights.owned).toEqual(new Set([10]));
     expect(insights.series[0].occurrences).toBe(1);
-    expect(api.candidates(id).map((t) => t.id)).toEqual([11]);
+    expect((await api.candidates(id)).map((t) => t.id)).toEqual([11]);
   });
 });
 
 describe("candidates", () => {
-  it("filters by account, sign, exclusion, age and attachment, name match first", () => {
-    const id = api.create({
+  it("filters by account, sign, exclusion, age and attachment, name match first", async () => {
+    const id = await api.create({
       name: "Rent",
       account: "123",
       cadence: "monthly",
       startDate: "2024-01-01",
     });
-    insertTxn(1, { date: "2024-05-01", description: "Rent may" });
-    insertTxn(2, { date: "2024-06-01", description: "Something else" });
-    insertTxn(3, { date: "2024-06-02", description: "Rent other account", account: "999" });
-    insertTxn(4, { date: "2021-12-31", description: "Rent old" });
-    insertTxn(5, { date: "2024-06-03", description: "Rent excluded", excluded: true });
-    insertTxn(6, { date: "2024-06-04", amount: 100, description: "Rent income" });
-    insertTxn(7, { date: "2024-06-05", description: "Rent attached" });
-    insertTxn(8, { date: "2024-07-01", description: "Rent july" });
-    api.setAttached(id, 7, true);
+    await insertTxn(1, { date: "2024-05-01", description: "Rent may" });
+    await insertTxn(2, { date: "2024-06-01", description: "Something else" });
+    await insertTxn(3, { date: "2024-06-02", description: "Rent other account", account: "999" });
+    await insertTxn(4, { date: "2021-12-31", description: "Rent old" });
+    await insertTxn(5, { date: "2024-06-03", description: "Rent excluded", excluded: true });
+    await insertTxn(6, { date: "2024-06-04", amount: 100, description: "Rent income" });
+    await insertTxn(7, { date: "2024-06-05", description: "Rent attached" });
+    await insertTxn(8, { date: "2024-07-01", description: "Rent july" });
+    await api.setAttached(id, 7, true);
 
-    expect(api.candidates(id).map((t) => t.id)).toEqual([8, 1, 2]);
-    expect(api.candidates(id)[0]).toEqual({
+    expect((await api.candidates(id)).map((t) => t.id)).toEqual([8, 1, 2]);
+    expect((await api.candidates(id))[0]).toEqual({
       id: 8,
       date: "2024-07-01",
       amount: -100,
@@ -367,26 +388,26 @@ describe("candidates", () => {
     });
   });
 
-  it("shows every account for an item with a blank account", () => {
-    const id = api.create({
+  it("shows every account for an item with a blank account", async () => {
+    const id = await api.create({
       name: "Rent",
       account: "",
       cadence: "monthly",
       startDate: "2024-01-01",
     });
-    insertTxn(1, { date: "2024-01-01", account: "123" });
-    insertTxn(2, { date: "2024-02-01", account: "999" });
-    expect(api.candidates(id).map((t) => t.id)).toEqual([2, 1]);
+    await insertTxn(1, { date: "2024-01-01", account: "123" });
+    await insertTxn(2, { date: "2024-02-01", account: "999" });
+    expect((await api.candidates(id)).map((t) => t.id)).toEqual([2, 1]);
   });
 
-  it("caps the result at 30", () => {
-    const id = api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
-    for (let i = 0; i < 35; i++) insertTxn(100 + i);
-    expect(api.candidates(id)).toHaveLength(30);
+  it("caps the result at 30", async () => {
+    const id = await api.create({ name: "Rent", cadence: "monthly", startDate: "2024-01-01" });
+    for (let i = 0; i < 35; i++) await insertTxn(100 + i);
+    expect(await api.candidates(id)).toHaveLength(30);
   });
 
-  it("rejects malformed or unknown ids", () => {
-    expect(() => api.candidates(Number.NaN)).toThrow("Invalid series");
-    expect(() => api.candidates(99)).toThrow("Series not found");
+  it("rejects malformed or unknown ids", async () => {
+    await expect(api.candidates(Number.NaN)).rejects.toThrow("Invalid series");
+    await expect(api.candidates(99)).rejects.toThrow("Series not found");
   });
 });

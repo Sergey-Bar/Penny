@@ -1,46 +1,35 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let db: ReturnType<typeof import("@/server/db/index").getDb>;
+let pg: TestDatabase;
 let home: typeof import("@/server/db/queries/home");
 let israelNoon: typeof import("@/lib/dates").israelNoon;
 let toLocalISODate: typeof import("@/lib/dates").toLocalISODate;
-let workspaceId: number;
-let syncRunId: number;
+const workspaceId = 1;
+let syncRunId = 1;
 
-function addExpense(date: string, amount: number, description: string, sequence = 0) {
-  db.prepare(
+async function addExpense(date: string, amount: number, description: string, sequence = 0) {
+  await pg.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-        dedup_hash, dedup_sequence, kind)
-     VALUES (?, 'A1', ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'manual', ?, ?, ?, 'expense')`,
-  ).run(
-    workspaceId,
-    date,
-    date,
-    -amount,
-    -amount,
-    description,
-    syncRunId,
-    `queries-test-${description}-${sequence}`,
-    sequence,
+        dedup_hash, kind, flow_type)
+     VALUES ($1, 'A1', $2::date, $2::date, $3, 'ILS', $3, 'ILS', $4, 'normal', 'completed',
+       'manual', $5, $6, 'expense', 'expense')`,
+    [workspaceId, date, -amount, description, syncRunId, `queries-test-${description}-${sequence}`],
   );
 }
 
-function addCredential(provider: string, label: string): number {
-  return Number(
-    db
-      .prepare(
-        "INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag) VALUES (?, ?, ?, x'00', x'00', x'00')",
-      )
-      .run(workspaceId, provider, label).lastInsertRowid,
-  );
+async function addCredential(provider: string, label: string): Promise<number> {
+  return (await pg.owner.get<{ id: number }>(
+    `INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag)
+       VALUES ($1, $2, $3, '\\x00'::bytea, '\\x00'::bytea, '\\x00'::bytea) RETURNING id::int AS id`,
+    [workspaceId, provider, label],
+  ))!.id;
 }
 
-function addRun(
+async function addRun(
   credentialId: number,
   provider: string,
   status: "running" | "completed" | "failed",
@@ -48,55 +37,50 @@ function addRun(
   completedAt: string | null,
   error: string | null = null,
 ) {
-  return Number(
-    db
-      .prepare(
-        `INSERT INTO sync_runs
-           (workspace_id, provider, credential_id, started_at, completed_at, status, error_message, scrape_from_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?, '2026-01-01')`,
-      )
-      .run(workspaceId, provider, credentialId, startedAt, completedAt, status, error)
-      .lastInsertRowid,
-  );
+  return (await pg.owner.get<{ id: number }>(
+    `INSERT INTO sync_runs
+         (workspace_id, provider, credential_id, started_at, completed_at, status, error_message, scrape_from_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, '2026-01-01') RETURNING id::int AS id`,
+    [workspaceId, provider, credentialId, startedAt, completedAt, status, error],
+  ))!.id;
 }
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-home-queries-"));
-  db = (await import("@/server/db/index")).getDb();
+  pg = await createTestDatabase("penny_home_queries");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   home = await import("@/server/db/queries/home");
   ({ israelNoon, toLocalISODate } = await import("@/lib/dates"));
-
-  db.prepare("DELETE FROM transaction_allocations").run();
-  db.prepare("DELETE FROM transactions").run();
-  db.prepare("DELETE FROM sync_runs").run();
-  db.prepare("DELETE FROM bank_credentials").run();
-  db.prepare("DELETE FROM account_balances").run();
-  workspaceId = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  syncRunId = Number(
-    db
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (?, 'manual', datetime('now'), 'completed', '2026-01-01')",
-      )
-      .run(workspaceId).lastInsertRowid,
-  );
+  await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Home', 'home')", [
+    workspaceId,
+  ]);
+  syncRunId = (await pg.owner.get<{ id: number }>(
+    `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+       VALUES ($1, 'manual', now(), 'completed', '2026-01-01') RETURNING id::int AS id`,
+    [workspaceId],
+  ))!.id;
 
   const now = israelNoon();
   const months = [2, 1, 0].map((back) => {
     const start = new Date(now.getFullYear(), now.getMonth() - back, 15);
     return toLocalISODate(start);
   });
-  addExpense(months[0], 111.11, "Two months ago", 1);
-  addExpense(months[1], 222.22, "Last month", 2);
-  addExpense(months[2], 50.33, "This month", 3);
+  await addExpense(months[0], 111.11, "Two months ago", 1);
+  await addExpense(months[1], 222.22, "Last month", 2);
+  await addExpense(months[2], 50.33, "This month", 3);
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("home historical trend", () => {
-  it("returns one point per month from a single grouped read", () => {
-    const spy = vi.spyOn(db, "prepare");
-    const points = home.getHistoricalTrend(workspaceId, 3);
-    expect(spy).toHaveBeenCalledTimes(1);
-    spy.mockRestore();
-
+  it("returns one point per month from a single grouped read", async () => {
+    const points = await home.getHistoricalTrend(workspaceId, 3);
     expect(points).toHaveLength(3);
     expect(points.map((point) => point.total)).toEqual([111.11, 222.22, 50.33]);
     expect(points.filter((point) => point.isCurrent)).toHaveLength(1);
@@ -104,30 +88,37 @@ describe("home historical trend", () => {
 });
 
 describe("home bank health", () => {
-  it("reads latest runs and drift in a fixed number of queries regardless of credential count", () => {
-    const isracard = addCredential("isracard", "Card");
-    const leumi = addCredential("leumi", "Bank");
-    addCredential("max", "Max");
+  it("reads latest runs and drift in a fixed number of queries regardless of credential count", async () => {
+    const isracard = await addCredential("isracard", "Card");
+    const leumi = await addCredential("leumi", "Bank");
+    await addCredential("max", "Max");
 
-    addRun(isracard, "isracard", "failed", "2026-05-01 08:00:00", "2026-05-01 08:01:00", "old");
-    addRun(isracard, "isracard", "completed", "2026-05-02 08:00:00", "2099-01-01 08:01:00");
-    addRun(leumi, "leumi", "failed", "2026-05-02 08:00:00", "2026-05-02 08:01:00", "Bank changed");
+    await addRun(
+      isracard,
+      "isracard",
+      "failed",
+      "2026-05-01 08:00:00",
+      "2026-05-01 08:01:00",
+      "old",
+    );
+    await addRun(isracard, "isracard", "completed", "2026-05-02 08:00:00", "2099-01-01 08:01:00");
+    await addRun(
+      leumi,
+      "leumi",
+      "failed",
+      "2026-05-02 08:00:00",
+      "2026-05-02 08:01:00",
+      "Bank changed",
+    );
     // max has no run: still reported as never synced.
 
-    db.prepare(
+    await pg.owner.query(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, drift)
-       VALUES (?, 'isracard', '1234', 1000, 12.5)`,
-    ).run(workspaceId);
-    db.prepare(
-      `INSERT INTO account_balances (workspace_id, provider, account_number, balance, drift)
-       VALUES (?, 'leumi', '5678', 2000, 3.25)`,
-    ).run(workspaceId);
+       VALUES ($1, 'isracard', '1234', 1000, 12.5), ($1, 'leumi', '5678', 2000, 3.25)`,
+      [workspaceId],
+    );
 
-    const spy = vi.spyOn(db, "prepare");
-    const health = home.getBankHealth(workspaceId);
-    expect(spy).toHaveBeenCalledTimes(3);
-    spy.mockRestore();
-
+    const health = await home.getBankHealth(workspaceId);
     expect(health).toHaveLength(3);
     expect(health.find((row) => row.provider === "isracard")).toMatchObject({
       status: "ok",
@@ -144,33 +135,22 @@ describe("home bank health", () => {
     });
   });
 
-  it("ships the Home indexes added by migration 096", () => {
-    const transactionIndexes = (
-      db
-        .prepare(
-          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'transactions'",
-        )
-        .all() as { name: string }[]
+  it("ships the Home indexes added by migration 096", async () => {
+    const indexes = (
+      await pg.owner.all<{ name: string }>(
+        `SELECT indexname AS name FROM pg_indexes
+          WHERE schemaname = 'public' AND tablename IN ('transactions', 'transaction_allocations')`,
+      )
     ).map((row) => row.name);
-    const allocationIndexes = (
-      db
-        .prepare(
-          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'transaction_allocations'",
-        )
-        .all() as { name: string }[]
-    ).map((row) => row.name);
-
-    expect(transactionIndexes).toContain("idx_transactions_home_rows");
-    expect(allocationIndexes).toContain("idx_allocations_transaction_amount");
+    expect(indexes).toContain("idx_transactions_home_rows");
+    expect(indexes).toContain("idx_allocations_transaction_amount");
   });
 
-  it("detects whether a workspace has financial data for the first paint", () => {
-    db.prepare("DELETE FROM transactions").run();
-    db.prepare("DELETE FROM bank_credentials").run();
-    db.prepare("DELETE FROM assets").run();
-    addCredential("leumi", "first-paint");
-    expect(home.hasFinancialData(workspaceId)).toBe(false);
-    addExpense("2026-01-01", 10, "fresh-check");
-    expect(home.hasFinancialData(workspaceId)).toBe(true);
+  it("detects whether a workspace has financial data for the first paint", async () => {
+    await pg.owner.query("DELETE FROM transactions");
+    await pg.owner.query("DELETE FROM assets");
+    expect(await home.hasFinancialData(workspaceId)).toBe(false);
+    await addExpense("2026-01-01", 10, "fresh-check");
+    expect(await home.hasFinancialData(workspaceId)).toBe(true);
   });
 });

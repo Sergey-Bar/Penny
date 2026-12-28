@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fetchJSON, getSettings } from "@/lib/api";
+import { fetchJSON, getPlan, getSettings } from "@/lib/api";
 import {
   clampPayday,
   DEFAULT_RECOMMENDED_OPTIONS,
@@ -60,6 +60,7 @@ export function EssentialsStep({
   const tOn = useTranslations("onboarding");
   const qc = useQueryClient();
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const planQuery = useQuery({ queryKey: ["plan"], queryFn: getPlan });
   const [risk, setRisk] = useState<RiskProfile>(DEFAULT_RISK_PROFILE);
   const [options, setOptions] = useState<Record<RecommendedOption, boolean>>(
     DEFAULT_RECOMMENDED_OPTIONS,
@@ -70,9 +71,16 @@ export function EssentialsStep({
   );
   const [paydayTouched, setPaydayTouched] = useState(false);
   const [targetTouched, setTargetTouched] = useState(false);
+  const [scheduleKind, _setScheduleKind] = useState<
+    "monthly" | "weekly" | "biweekly" | "semimonthly"
+  >("monthly");
+  const [scheduleTouched, _setScheduleTouched] = useState(false);
   // Settings can finish after this step mounts; untouched fields follow the stored value without
   // being reset by a second render (and without an effect that cascades state updates).
   const effectivePayday = paydayTouched ? payday : clampPayday(settings.data?.paydayDay ?? payday);
+  const effectiveScheduleKind = scheduleTouched
+    ? scheduleKind
+    : (planQuery.data?.plan.budgetSchedule.kind ?? scheduleKind);
   const effectiveTarget = targetTouched
     ? target
     : settings.data?.monthlyTarget != null
@@ -89,6 +97,16 @@ export function EssentialsStep({
       // Do not reset the real month settings from a field the person has not seen or chosen.
       if (options.moneyMonth && (paydayTouched || settings.data)) {
         payload.paydayDay = effectivePayday;
+      }
+      if (
+        (options.moneyMonth && (paydayTouched || planQuery.data || settings.data)) ||
+        scheduleTouched
+      ) {
+        payload.budgetSchedule = {
+          kind: effectiveScheduleKind,
+          anchorDay: effectivePayday,
+          weekStart: planQuery.data?.plan.budgetSchedule.weekStart ?? 0,
+        };
       }
       if (targetTouched || settings.data) payload.monthlyTarget = monthlyTarget;
       return fetchJSON<{ success: boolean }>("/api/setup/recommended", {

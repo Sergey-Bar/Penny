@@ -54,8 +54,8 @@ export const PATCH = handle(
         return NextResponse.json({ error: "backendV2 must be off, shadow or on" }, { status: 400 });
       setWorkspaceBackendMode(numericId, backendMode);
       if (backendMode !== "off") {
-        enqueueWorkspaceEnablement(numericId);
-        initJobWorker();
+        await enqueueWorkspaceEnablement(numericId);
+        await initJobWorker();
       }
     }
 

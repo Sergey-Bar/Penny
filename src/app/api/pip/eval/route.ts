@@ -13,7 +13,7 @@ export const POST = handle("pip/eval", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   await readValidatedJson(request, z.object({}));
   const report = runPlannerEval(workspaceId);
-  saveEvalRun({
+  await saveEvalRun({
     workspaceId,
     suite: report.suite,
     total: report.total,

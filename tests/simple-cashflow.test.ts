@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCashflow, cashflowMonth } from "@/lib/simple-cashflow";
+import { buildCashflow, cashflowMonth, recurringIncomeKeys } from "@/lib/simple-cashflow";
 import type { Budget, Category, OverviewPayload, TransactionWithCategory } from "@/lib/types";
 
 const cat = (id: number, p: Partial<Category>) =>
@@ -147,5 +147,30 @@ describe("buildCashflow", () => {
       from: new Date(2026, 9, 1),
       to: new Date(2026, 9, 31),
     });
+  });
+
+  it("detects recurring income from history, not from a fixed income category", () => {
+    const fixedIncome = cat(9, { kind: "income", costType: "fixed" });
+    const salary = tx(20, "2026-11-05", 12000, 9, { description: "Monthly Salary" });
+    const bonus = tx(21, "2026-11-20", 5000, 9, { description: "One-off Bonus" });
+    const history = [tx(19, "2026-10-05", 12000, 9, { description: "Monthly Salary" })];
+    const out = buildCashflow(
+      [salary, bonus],
+      [fixedIncome],
+      [],
+      previousMonth,
+      range,
+      today,
+      history,
+    );
+    expect(out.income.fixed.map((i) => i.id)).toEqual([20]);
+    expect(out.income.variable.map((i) => i.id)).toEqual([21]);
+    expect(
+      recurringIncomeKeys([
+        tx(22, "2026-10-05", 12000, 9, { description: "Salary" }),
+        tx(23, "2026-11-05", 12000, 9, { description: "Salary" }),
+        tx(24, "2026-11-20", 5000, 9, { description: "Bonus" }),
+      ]),
+    ).toEqual(new Set(["salary"]));
   });
 });

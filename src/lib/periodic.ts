@@ -94,8 +94,9 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
  * Suggestions from the last 13 months of charges: yearly recurring series, Israeli keywords that show up
  * 1-6 times a year, and September/April supermarket+gift spikes.
  * Keys in `known` (accepted or dismissed) are left out.
+ * The keyword list and the 20% holiday-spike threshold are heuristics (tune on real statements);
+ * only the two holiday months are assumed, and a spike still needs a full year of comparison.
  */
-// shortcut: keyword list and the 20% holiday spike threshold are guesses; tune them on real statements.
 export function detectPeriodic(
   charges: Charge[],
   yearly: YearlySeries[],

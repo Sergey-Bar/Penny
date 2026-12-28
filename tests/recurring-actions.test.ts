@@ -5,6 +5,7 @@ import { GET } from "@/app/api/insights/route";
 import { POST } from "@/app/api/insights/recurring/review/route";
 import { POST as suggest } from "@/app/api/suggestions/route";
 import { createManualRecurring } from "@/server/insights/manual-recurring";
+import { requireV3Database } from "@/server/v3/db";
 import { detectRecurring } from "@/server/insights/recurring";
 import { setAccountShare } from "@/server/db/queries/account-shares";
 import { setInsightState } from "@/server/db/queries/insight-state";
@@ -110,13 +111,13 @@ VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'e
   expect((await act("restore")).status).toBe(200);
   expect((await read()).series).toHaveLength(3);
 
-  const manual = createManualRecurring(db, ws);
-  const manualId = manual.create({ name: "Manual", cadence: "monthly", startDate: "2026-01-01" });
-  manual.setAttached(manualId, reviewId, true);
+  const manual = createManualRecurring(requireV3Database(), ws);
+  const manualId = await manual.create({ name: "Manual", cadence: "monthly", startDate: "2026-01-01" });
+  await manual.setAttached(manualId, reviewId, true);
   expect(
     (await POST(req(ws, { merchant: "Manual", action: "ignore", reviewId: -manualId }))).status,
   ).toBe(404);
-  setInsightState(ws, recurringReviewKey("Manual"), "dismissed");
+  await setInsightState(ws, recurringReviewKey("Manual"), "dismissed");
   viewer.id = peer;
   expect((await read()).ignoredSeries).toHaveLength(0);
   viewer.id = owner;

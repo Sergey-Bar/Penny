@@ -4,6 +4,7 @@ import { z } from "zod";
 import { registerJobHandler } from "@/server/jobs/registry";
 import { getDb } from "@/server/db";
 import { checkIntegrity, repairIntegrity } from "@/server/finance/integrity";
+import { requireV3Database } from "@/server/v3/db";
 import { runHourlySnapshot } from "@/server/lib/hourly-backup";
 import { backupDue, getAutoBackupConfig, runAutoBackup } from "@/server/lib/auto-backup";
 import { pruneIdempotencyKeys } from "@/server/lib/http/idempotency";
@@ -79,7 +80,7 @@ export function registerMaintenanceJobHandlers(): void {
     retryDelaysMs: [15_000, 60_000, 300_000],
     payloadSchema: z.object({}),
     async run(context) {
-      pruneTwoFactorChallenges();
+      await pruneTwoFactorChallenges();
       const local = runHourlySnapshot();
       const config = getAutoBackupConfig();
       let portable: "ok" | "due" | "locked" | "disabled" | "error" = "disabled";
@@ -105,7 +106,7 @@ export function registerMaintenanceJobHandlers(): void {
     payloadSchema: workspacePayload,
     async run(context) {
       const workspaceId = workspaceFrom(context.payload, context.job.workspace_id);
-      const report = checkIntegrity(workspaceId);
+      const report = await checkIntegrity(requireV3Database(), workspaceId);
       context.saveState({ report });
       if (!context.shadow && !report.ok) {
         context.emit("integrity-suggestions", { report });
@@ -129,11 +130,11 @@ export function registerMaintenanceJobHandlers(): void {
     async run(context) {
       const workspaceId = workspaceFrom(context.payload, context.job.workspace_id);
       if (context.shadow) {
-        const report = checkIntegrity(workspaceId);
+        const report = await checkIntegrity(requireV3Database(), workspaceId);
         context.saveState({ shadowReport: report });
         return;
       }
-      const repaired = repairIntegrity(workspaceId);
+      const repaired = await repairIntegrity(requireV3Database(), workspaceId);
       context.saveState({ repaired });
       logEvent("integrity.repair", {
         workspaceId: workspaceId ?? "all",
@@ -152,9 +153,9 @@ export function registerMaintenanceJobHandlers(): void {
     payloadSchema: z.object({}),
     async run(context) {
       const db = getDb();
-      const pip = prunePipRetention();
+      const pip = await prunePipRetention();
       const pruned = {
-        idempotency: pruneIdempotencyKeys(),
+        idempotency: await pruneIdempotencyKeys(),
         locks: pruneExpiredLocks(),
         pipMessages: pip.messages,
         pipMemory: pip.memory,

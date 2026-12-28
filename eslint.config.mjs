@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Worktrees and local tool output, not project code.
     ".claude/**",
+    ".kilo/**",
     ".playwright-mcp/**",
     "dist-desktop/**",
     // Downloaded PostgreSQL distribution (fetch-postgres.mjs); not project source.

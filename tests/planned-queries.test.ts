@@ -29,8 +29,8 @@ function makeItem(overrides: Partial<Parameters<typeof planned.upsertPlanned>[1]
   })!;
 }
 
-function item(id: number, today = "2026-02-01") {
-  return planned.plannedPayload(ws, today).items.find((row) => row.id === id)!;
+async function item(id: number, today = "2026-02-01") {
+  return (await planned.plannedPayload(ws, today)).items.find((row) => row.id === id)!;
 }
 
 beforeAll(async () => {
@@ -70,44 +70,44 @@ describe("planned items", () => {
     expect(planned.accountExists(ws, "9999")).toBe(false);
   });
 
-  it("creates, reads and updates an item", () => {
+  it("creates, reads and updates an item", async () => {
     const id = makeItem();
     expect(id).toBeGreaterThan(0);
-    expect(item(id)).toMatchObject({
+    expect(await item(id)).toMatchObject({
       description: "Insurance",
       accountKind: "bank",
       status: "planned",
     });
-    const payload = planned.plannedPayload(ws, "2026-02-01");
+    const payload = await planned.plannedPayload(ws, "2026-02-01");
     expect(payload.totals.planned).toBe(1);
     expect(payload.accounts.some((a) => a.account === "1001")).toBe(true);
 
     expect(makeItem({ id, amount: 300, notes: "updated" } as never)).toBe(id);
-    expect(item(id).amount).toBe(300);
+    expect((await item(id)).amount).toBe(300);
   });
 
-  it("links a real charge, moves it out of planned, and unlinks it", () => {
+  it("links a real charge, moves it out of planned, and unlinks it", async () => {
     const id = makeItem();
     expect(planned.linkPlanned(ws, id, txnId)).toBe(true);
-    expect(item(id)).toMatchObject({ status: "matched", matchedTxnId: txnId });
+    expect(await item(id)).toMatchObject({ status: "matched", matchedTxnId: txnId });
 
     expect(planned.unlinkPlanned(ws, id)).toBe(true);
-    expect(item(id)).toMatchObject({ status: "planned", matchedTxnId: null });
+    expect(await item(id)).toMatchObject({ status: "planned", matchedTxnId: null });
   });
 
-  it("offers a matching charge as a candidate and can reject it", () => {
+  it("offers a matching charge as a candidate and can reject it", async () => {
     const id = makeItem({ matchPattern: "planned" });
-    const candidates = item(id, "2026-02-15").candidates;
+    const candidates = (await item(id, "2026-02-15")).candidates;
     expect(candidates.some((c) => c.id === txnId)).toBe(true);
 
     expect(planned.rejectCandidate(ws, id, txnId)).toBe(true);
-    expect(item(id, "2026-02-15").candidates.some((c) => c.id === txnId)).toBe(false);
+    expect((await item(id, "2026-02-15")).candidates.some((c) => c.id === txnId)).toBe(false);
   });
 
-  it("changes status, reports spend and forecast payments, and deletes", () => {
+  it("changes status, reports spend and forecast payments, and deletes", async () => {
     const id = makeItem();
     expect(planned.setPlannedStatus(ws, id, "cancelled")).toBe(true);
-    expect(item(id).status).toBe("cancelled");
+    expect((await item(id)).status).toBe("cancelled");
 
     expect(
       Array.isArray(planned.plannedSpendBetween(ws, "2026-02-01", "2026-02-01", "2026-03-01")),
@@ -122,10 +122,10 @@ describe("planned items", () => {
     expect(planned.setPlannedStatus(ws, id, "planned")).toBe(false);
   });
 
-  it("matches an item when exactly one candidate fits", () => {
+  it("matches an item when exactly one candidate fits", async () => {
     const id = makeItem({ amount: 250, date: "2026-02-10", matchPattern: "planned" });
     const result = planned.matchPlanned(ws, "2026-02-15");
     expect(result.matched + result.ambiguous).toBeGreaterThanOrEqual(0);
-    expect(item(id, "2026-02-15")).toBeDefined();
+    expect(await item(id, "2026-02-15")).toBeDefined();
   });
 });

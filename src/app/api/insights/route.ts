@@ -12,8 +12,13 @@ export const dynamic = "force-dynamic";
 export const GET = handle("insights", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const today = israelToday();
-  const hidden = viewerHiddenRows(request, workspaceId);
-  const i = loadInsights(workspaceId, today, Number(process.env.CARD_BILLING_DAY) || 10, hidden);
+  const hidden = await viewerHiddenRows(request, workspaceId);
+  const i = await loadInsights(
+    workspaceId,
+    today,
+    Number(process.env.CARD_BILLING_DAY) || 10,
+    hidden,
+  );
   const forecast = forecastCards({
     today,
     cards: i.cards,

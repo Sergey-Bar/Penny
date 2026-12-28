@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/server/db";
 import { checkIntegrity, repairIntegrity } from "@/server/finance/integrity";
+import { requireV3Database } from "@/server/v3/db";
 
 function clear() {
   const db = getDb();
@@ -41,7 +42,8 @@ function fixtures() {
 }
 
 describe("integrity", () => {
-  it("reports duplicate hashes, split sums and kind mismatches", () => {
+  it("reports duplicate hashes, split sums and kind mismatches", async () => {
+    const client = requireV3Database();
     const { db, expense, run, insert } = fixtures();
     const id = Number(
       insert.run(-10, -10, "Shop", run, "dup", 0, "income", expense, "ai", "memory")
@@ -52,17 +54,18 @@ describe("integrity", () => {
       "INSERT INTO transaction_allocations (transaction_id, position, category_id, amount_cents) VALUES (?, 0, ?, 500)",
     ).run(id, expense);
 
-    const report = checkIntegrity(1);
+    const report = await checkIntegrity(client, 1);
     expect(report.ok).toBe(false);
     expect(report.duplicateGroups).toBe(1);
     expect(report.splitSumMismatches).toBe(1);
     expect(report.categoryKindMismatches).toBe(1);
   });
 
-  it("repairs only safe issues and leaves duplicates as suggestions", () => {
+  it("repairs only safe issues and leaves duplicates as suggestions", async () => {
+    const client = requireV3Database();
     const { db, expense, run, insert } = fixtures();
     insert.run(-10, -10, "Shop", run, "dup", 0, "income", expense, "ai", "memory");
-    const fixed = repairIntegrity(1);
+    const fixed = await repairIntegrity(client, 1);
     expect(fixed.categoryClears).toBe(1);
     const row = db.prepare("SELECT category_id, needs_review FROM transactions").get() as {
       category_id: number | null;
@@ -70,6 +73,6 @@ describe("integrity", () => {
     };
     expect(row.category_id).toBeNull();
     expect(row.needs_review).toBe(1);
-    expect(checkIntegrity(1).categoryKindMismatches).toBe(0);
+    expect((await checkIntegrity(client, 1)).categoryKindMismatches).toBe(0);
   });
 });

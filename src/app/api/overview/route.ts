@@ -1,6 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { finiteNumber } from "@/server/lib/api-input";
-import { israelNoon } from "@/server/lib/date-utils";
+import { israelNoon, israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import {
   budgetToday,
@@ -20,7 +20,7 @@ import {
 } from "@/server/db/queries/overview";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
-import { getPlan } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import type { OverviewPayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export const GET = handle("overview", async (request: Request) => {
     return NextResponse.json({ error: "invalid period or offset" }, { status: 400 });
   }
 
-  const startDay = getPlan(workspaceId).monthStartDay;
+  const startDay = activeBudgetPeriod(workspaceId, israelToday()).schedule.anchorDay;
   const today = budgetToday(israelNoon(), startDay);
   const cal = periodRange(kind, today, offset);
   // The current period is part-done: compare it with the same stretch of the others.
@@ -53,8 +53,15 @@ export const GET = handle("overview", async (request: Request) => {
     startDay,
   );
   const r = shiftRange(cal, startDay);
-  const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
-  const split = getSpendingTypeSplit(workspaceId, r, hidden);
+  const hidden = (await viewerExcludedAccounts(request, workspaceId)).hidden;
+  const [split, totals, previous, lastYear, monthly, categories] = await Promise.all([
+    getSpendingTypeSplit(workspaceId, r, hidden),
+    getPeriodTotals(workspaceId, r, hidden),
+    getPeriodTotals(workspaceId, prev, hidden),
+    getPeriodTotals(workspaceId, ly, hidden),
+    getMonthlyFlow(workspaceId, r, startDay, hidden),
+    getCategoryRows(workspaceId, r, prev, ly, startDay, hidden),
+  ]);
   const payload: OverviewPayload = {
     period: {
       kind,
@@ -64,12 +71,12 @@ export const GET = handle("overview", async (request: Request) => {
       to: r.to,
       months: r.months,
     },
-    totals: getPeriodTotals(workspaceId, r, hidden),
-    previous: getPeriodTotals(workspaceId, prev, hidden),
-    lastYear: getPeriodTotals(workspaceId, ly, hidden),
-    monthly: getMonthlyFlow(workspaceId, r, startDay, hidden),
+    totals,
+    previous,
+    lastYear,
+    monthly,
     ...split,
-    categories: getCategoryRows(workspaceId, r, prev, ly, startDay, hidden),
+    categories,
   };
   return NextResponse.json(payload);
 });

@@ -35,8 +35,19 @@ export async function importWiseStatement(
 
 export function getInboxAccounts() {
   return fetchJSON<{
-    accounts: { id: number; label: string; kind: "bank" | "card" | "other" }[];
+    accounts: (import("../types").Account & { balance?: unknown })[];
   }>(`/api/import/accounts`);
+}
+
+export function updateAccountCardCycle(
+  id: number,
+  body: { cardChargeDay: number | null; cardPostingDays: number },
+) {
+  return fetchJSON<import("../types").Account>(`/api/accounts/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }
 
 export function getInbox(status?: import("../documents").DocumentStatus) {

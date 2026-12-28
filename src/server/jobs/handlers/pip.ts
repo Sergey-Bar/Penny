@@ -43,18 +43,30 @@ export function registerPipJobHandlers(): void {
       }
       const asOf = typeof context.payload.asOf === "string" ? context.payload.asOf : israelToday();
       if (context.shadow) {
-        const briefing = buildBriefing({ workspaceId, locale: "he", today: asOf });
+        const briefing = await buildBriefing({ workspaceId, locale: "he", today: asOf });
         context.saveState({ shadow: true, items: briefing.items.length });
         return;
       }
-      const he = buildBriefing({ workspaceId, locale: "he", today: asOf });
-      const en = buildBriefing({ workspaceId, locale: "en", today: asOf });
-      saveBriefing({ workspaceId, asOf: he.asOf, locale: "he", briefing: he, channel: "in_app" });
-      saveBriefing({ workspaceId, asOf: en.asOf, locale: "en", briefing: en, channel: "in_app" });
+      const he = await buildBriefing({ workspaceId, locale: "he", today: asOf });
+      const en = await buildBriefing({ workspaceId, locale: "en", today: asOf });
+      await saveBriefing({
+        workspaceId,
+        asOf: he.asOf,
+        locale: "he",
+        briefing: he,
+        channel: "in_app",
+      });
+      await saveBriefing({
+        workspaceId,
+        asOf: en.asOf,
+        locale: "en",
+        briefing: en,
+        channel: "in_app",
+      });
       context.saveState({ items: he.items.length, asOf: he.asOf });
       if (
         context.payload.channel !== "in_app" &&
-        !hasBriefingDelivery(workspaceId, he.asOf, "telegram")
+        !(await hasBriefingDelivery(workspaceId, he.asOf, "telegram"))
       ) {
         try {
           const bot = await import("@/server/bot/index");
@@ -64,7 +76,7 @@ export function registerPipJobHandlers(): void {
           );
           // An older/mocked sender may not return a value; only an explicit false means "not sent".
           if (delivered !== false)
-            saveBriefing({
+            await saveBriefing({
               workspaceId,
               asOf: he.asOf,
               locale: "he",

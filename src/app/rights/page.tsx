@@ -14,6 +14,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import { Fold, FoldList } from "@/components/ui/fold";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
+import { RightsPanel } from "@/server/v3/finance360/panels";
 import {
   ALIYAH_RIGHTS,
   BEREAVEMENT_RIGHTS,
@@ -44,6 +45,7 @@ export default async function RightsPage() {
     <AppShell>
       <PageHeader title={t("title")} meta={t("hint")} />
       <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        <RightsPanel />
         {/* Eight areas of life; only the one that fits is opened. */}
         <FoldList>
           {SECTIONS.map(({ title, rows, Icon }) => (

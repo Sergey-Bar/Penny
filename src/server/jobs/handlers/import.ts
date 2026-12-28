@@ -2,12 +2,12 @@ import "server-only";
 
 import { z } from "zod";
 import { registerJobHandler } from "@/server/jobs/registry";
-import { getDb } from "@/server/db";
+import { getImportBatch, markImportSyncPostProcessing } from "@penny/db";
 import { reclassifyBatch } from "@/server/lib/import/reclassify";
-import { categorizeLocally } from "@/server/sync/categorize-local";
-import { markSyncPostProcessing } from "@/server/db/queries/sync-runs";
+import { categorizeWorkspaceLocally } from "@/server/lib/import/save";
 import { scanImportFolder } from "@/server/lib/folder-import";
 import { logEvent } from "@/server/lib/log";
+import { requireV3Database } from "@/server/v3/db";
 
 const finalizePayload = z.object({
   workspaceId: z.number().int().positive().optional(),
@@ -39,18 +39,17 @@ export function registerImportJobHandlers(): void {
     async run(context) {
       const workspaceId = workspaceFrom(context.payload, context.job.workspace_id);
       const batchId = Number(context.payload.batchId);
-      const run = getDb()
-        .prepare(
-          "SELECT sync_run_id AS syncRunId FROM import_batches WHERE workspace_id = ? AND id = ?",
-        )
-        .get(workspaceId, batchId) as { syncRunId: number | null } | undefined;
+      const client = requireV3Database();
+      const batch = await getImportBatch(client, String(workspaceId), batchId);
+      const syncRunId = batch?.syncRunId ?? null;
       if (context.shadow) {
         context.saveState({ shadow: true, batchId });
         return;
       }
-      const reclassified = reclassifyBatch(workspaceId, batchId);
-      const categorized = categorizeLocally(workspaceId);
-      if (run?.syncRunId != null) markSyncPostProcessing(run.syncRunId, "completed");
+      const reclassified = await reclassifyBatch(workspaceId, batchId, client);
+      const categorized = await categorizeWorkspaceLocally(workspaceId, client);
+      if (syncRunId != null)
+        await markImportSyncPostProcessing(client, String(workspaceId), syncRunId, "completed");
       context.saveState({ reclassified, categorized, batchId });
       logEvent("import.finalize", {
         workspaceId,

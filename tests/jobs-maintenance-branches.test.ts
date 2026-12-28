@@ -5,11 +5,13 @@ const mocks = vi.hoisted(() => ({
   getDb: vi.fn(),
   checkIntegrity: vi.fn(),
   repairIntegrity: vi.fn(),
+  client: {},
   runHourlySnapshot: vi.fn(),
   backupDue: vi.fn(),
   getAutoBackupConfig: vi.fn(),
   runAutoBackup: vi.fn(),
   pruneIdempotencyKeys: vi.fn(),
+  pruneTwoFactorChallenges: vi.fn(),
   pruneExpiredLocks: vi.fn(),
   logEvent: vi.fn(),
   prunePipRetention: vi.fn(),
@@ -22,6 +24,7 @@ vi.mock("@/server/finance/integrity", () => ({
   checkIntegrity: mocks.checkIntegrity,
   repairIntegrity: mocks.repairIntegrity,
 }));
+vi.mock("@/server/v3/db", () => ({ requireV3Database: () => mocks.client }));
 vi.mock("@/server/lib/hourly-backup", () => ({
   runHourlySnapshot: mocks.runHourlySnapshot,
 }));
@@ -32,6 +35,9 @@ vi.mock("@/server/lib/auto-backup", () => ({
 }));
 vi.mock("@/server/lib/http/idempotency", () => ({
   pruneIdempotencyKeys: mocks.pruneIdempotencyKeys,
+}));
+vi.mock("@/server/lib/two-factor", () => ({
+  pruneTwoFactorChallenges: mocks.pruneTwoFactorChallenges,
 }));
 vi.mock("@/server/jobs/locks", () => ({ pruneExpiredLocks: mocks.pruneExpiredLocks }));
 vi.mock("@/server/lib/log", () => ({ logEvent: mocks.logEvent }));
@@ -90,6 +96,7 @@ beforeEach(async () => {
     orphanAttempts: 5,
   });
   mocks.pruneIdempotencyKeys.mockReturnValue(11);
+  mocks.pruneTwoFactorChallenges.mockResolvedValue(18);
   mocks.pruneExpiredLocks.mockReturnValue(12);
   mocks.prunePipRetention.mockReturnValue({
     messages: 13,
@@ -261,7 +268,7 @@ describe("integrity.check", () => {
   it("prefers the payload workspace and emits a suggestion for a broken report", async () => {
     mocks.checkIntegrity.mockReturnValue(integrityReport(false));
     const { saved, emitted } = await run("integrity.check", { workspaceId: 42 });
-    expect(mocks.checkIntegrity).toHaveBeenCalledWith(42);
+    expect(mocks.checkIntegrity).toHaveBeenCalledWith(mocks.client, 42);
     expect(saved[0]).toHaveProperty("report");
     expect(emitted).toEqual([["integrity-suggestions", { report: integrityReport(false) }]]);
     expect(mocks.logEvent).toHaveBeenCalledWith("integrity.check", {
@@ -275,14 +282,14 @@ describe("integrity.check", () => {
 
   it("falls back to the job workspace and stays quiet in shadow mode", async () => {
     const { saved, emitted } = await run("integrity.check", {}, { shadow: true, workspaceId: 9 });
-    expect(mocks.checkIntegrity).toHaveBeenCalledWith(9);
+    expect(mocks.checkIntegrity).toHaveBeenCalledWith(mocks.client, 9);
     expect(saved[0]).toHaveProperty("report");
     expect(emitted).toEqual([]);
   });
 
   it("checks every workspace when the payload and job carry no usable workspace", async () => {
     const { saved } = await run("integrity.check", {}, { workspaceId: null });
-    expect(mocks.checkIntegrity).toHaveBeenCalledWith(null);
+    expect(mocks.checkIntegrity).toHaveBeenCalledWith(mocks.client, null);
     expect(saved[0]).toHaveProperty("report");
     expect(mocks.logEvent).toHaveBeenCalledWith(
       "integrity.check",
@@ -298,7 +305,7 @@ describe("integrity.check", () => {
     ["a boolean", true],
   ])("ignores %s as a workspace id", async (_label, workspaceId) => {
     const { saved } = await run("integrity.check", { workspaceId });
-    expect(mocks.checkIntegrity).toHaveBeenCalledWith(null);
+    expect(mocks.checkIntegrity).toHaveBeenCalledWith(mocks.client, null);
     expect(saved[0]).toHaveProperty("report");
   });
 });
@@ -306,14 +313,14 @@ describe("integrity.check", () => {
 describe("repair.data", () => {
   it("only checks integrity in shadow mode", async () => {
     const { saved } = await run("repair.data", { workspaceId: 4 }, { shadow: true });
-    expect(mocks.checkIntegrity).toHaveBeenCalledWith(4);
+    expect(mocks.checkIntegrity).toHaveBeenCalledWith(mocks.client, 4);
     expect(saved[0]).toEqual({ shadowReport: integrityReport(true) });
     expect(mocks.repairIntegrity).not.toHaveBeenCalled();
   });
 
   it("repairs the requested workspace and logs the changes", async () => {
     const { saved } = await run("repair.data", { workspaceId: 4 });
-    expect(mocks.repairIntegrity).toHaveBeenCalledWith(4);
+    expect(mocks.repairIntegrity).toHaveBeenCalledWith(mocks.client, 4);
     expect(saved[0]).toMatchObject({ repaired: expect.objectContaining({ accountIds: 1 }) });
     expect(mocks.logEvent).toHaveBeenCalledWith("integrity.repair", {
       workspaceId: 4,
@@ -325,7 +332,7 @@ describe("repair.data", () => {
 
   it("repairs every workspace when no usable workspace is supplied", async () => {
     const { saved } = await run("repair.data", {}, { workspaceId: null });
-    expect(mocks.repairIntegrity).toHaveBeenCalledWith(null);
+    expect(mocks.repairIntegrity).toHaveBeenCalledWith(mocks.client, null);
     expect(saved[0]).toHaveProperty("repaired");
     expect(mocks.logEvent).toHaveBeenCalledWith(
       "integrity.repair",

@@ -2,6 +2,10 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
+
+vi.mock("@/server/lib/workspace-context", () => ({
+  listAllWorkspaceIds: () => Promise.resolve([1]),
+}));
 import {
   retryDelaysMs,
   dueRun,

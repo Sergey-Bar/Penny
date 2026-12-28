@@ -14,6 +14,7 @@ import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
 import { dueRun, type ScheduleState } from "@/lib/sync-schedule";
 import { readSettings } from "./next-run";
+import { requireV3Database } from "@/server/v3/db";
 
 export { getNextRunAt } from "./next-run";
 
@@ -60,7 +61,7 @@ async function evaluatePriceAlertsHourly(): Promise<void> {
   if (getGlobalSetting(PRICE_ALERT_BUCKET) === bucket) return;
   setGlobalSetting(PRICE_ALERT_BUCKET, bucket);
   const { evaluateWorkspacePriceAlerts } = await import("@/server/markets/price-alerts-run");
-  for (const workspaceId of listAllWorkspaceIds()) {
+  for (const workspaceId of await listAllWorkspaceIds()) {
     try {
       await evaluateWorkspacePriceAlerts(workspaceId);
     } catch (err) {
@@ -108,7 +109,7 @@ async function tick(): Promise<void> {
   const startedAt = Date.now();
   console.log(`[scheduler] running (${due})`);
   try {
-    const workspaceIds = listAllWorkspaceIds();
+    const workspaceIds = await listAllWorkspaceIds();
     const inlineWorkspaces: number[] = [];
     let enqueued = 0;
 
@@ -116,8 +117,9 @@ async function tick(): Promise<void> {
       const mode = getBackendMode(workspaceId);
       if (mode === "on") {
         // Durable mode: one job per credential; the jobs own their retries and post-processing.
+        const client = requireV3Database();
         for (const credential of listBankCredentials(workspaceId)) {
-          enqueueJob({
+          await enqueueJob(client, {
             workspaceId,
             type: "sync.run",
             payload: { workspaceId, credentialId: credential.id },
@@ -131,7 +133,7 @@ async function tick(): Promise<void> {
     }
 
     if (inlineWorkspaces.length > 0) {
-      const release = tryAcquireSync("scheduled");
+      const release = await tryAcquireSync("scheduled");
       if (!release) throw new SyncBusyError();
       try {
         for (const workspaceId of inlineWorkspaces) {
@@ -141,7 +143,7 @@ async function tick(): Promise<void> {
           });
         }
       } finally {
-        release();
+        await release();
       }
     }
 

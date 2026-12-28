@@ -1,12 +1,8 @@
-import { describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import crypto from "node:crypto";
 import { NextRequest } from "next/server";
-
-// Whole flow in one test on purpose: bootstrap, then login, then the workspace gate, all
-// against the same throwaway database.
-process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-access-"));
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 const URL_BASE = "http://127.0.0.1/api/access";
 const cookieOf = (res: Response): string => {
@@ -23,10 +19,41 @@ const post = (body: unknown, cookie?: string) =>
   });
 const get = (cookie?: string) => new Request(URL_BASE, { headers: cookie ? { cookie } : {} });
 
+let testDb: TestDatabase;
+const envBackup = {
+  url: process.env.PENNY_DATABASE_URL,
+  appUrl: process.env.PENNY_DATABASE_APP_URL,
+  key: process.env.PENNY_V3_DATA_KEY,
+};
+
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_access_route");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  process.env.PENNY_V3_DATA_KEY = crypto.randomBytes(32).toString("base64");
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  await testDb.owner.query(
+    "SELECT setval(pg_get_serial_sequence('workspaces', 'id'), (SELECT MAX(id) FROM workspaces))",
+  );
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  for (const [name, value] of [
+    ["PENNY_DATABASE_URL", envBackup.url],
+    ["PENNY_DATABASE_APP_URL", envBackup.appUrl],
+    ["PENNY_V3_DATA_KEY", envBackup.key],
+  ] as const) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  await testDb?.close();
+  await stopSharedPostgres();
+});
+
 describe("access: bootstrap, login and roles", () => {
   it("bootstraps the owner, signs in, and gates every non-admin action", async () => {
     const route = await import("@/app/api/access/route");
-    const { getDb } = await import("@/server/db");
     const { proxy } = await import("@/proxy");
 
     // Nothing configured yet: the screen can render, no session.
@@ -147,10 +174,10 @@ describe("access: bootstrap, login and roles", () => {
       ).status,
     ).toBe(200);
 
-    const db = getDb();
     const other = Number(
-      db.prepare("INSERT INTO workspaces (name, slug) VALUES ('Other', 'other')").run()
-        .lastInsertRowid,
+      (await testDb.owner.get<{ id: string }>(
+        "INSERT INTO workspaces (name, slug) VALUES ('Other', 'other') RETURNING id::text AS id",
+      ))!.id,
     );
 
     // The proxy is the workspace boundary: header spoofing for a foreign workspace is 403.
@@ -160,15 +187,16 @@ describe("access: bootstrap, login and roles", () => {
           method,
           headers: {
             host: "127.0.0.1",
+            origin: "http://127.0.0.1",
             cookie: member,
             ...(workspaceId === undefined ? {} : { "x-workspace-id": String(workspaceId) }),
           },
         }),
       );
-    expect(asMember("/api/home", "GET", 1).status).toBe(200);
-    expect(asMember("/api/home", "GET", other).status).toBe(403);
-    expect(asMember("/api/home", "GET").status).toBe(200); // falls back to their one workspace
-    expect(asMember("/api/budgets", "POST", 1).status).toBe(403); // viewers are read-only
+    expect((await asMember("/api/home", "GET", 1)).status).toBe(200);
+    expect((await asMember("/api/home", "GET", other)).status).toBe(403);
+    expect((await asMember("/api/home", "GET")).status).toBe(200); // falls back to their one workspace
+    expect((await asMember("/api/budgets", "POST", 1)).status).toBe(403); // viewers are read-only
 
     // Sessions can be revoked, and the revoked cookie stops working.
     expect(

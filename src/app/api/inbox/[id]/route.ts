@@ -1,15 +1,11 @@
 import { handle } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
-import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import {
-  deleteInbox,
-  getInboxDetail,
-  markInboxRejected,
-  setInboxKind,
-} from "@/server/documents/repository";
+import { getInboxDocumentDetail, rejectInboxDocument, setInboxDocumentKind } from "@penny/db";
 import { processInboxDocument } from "@/server/documents/service";
 import { approveInbox, undoInbox, type ApproveEdits } from "@/server/documents/apply";
+import { deleteInbox } from "@/server/documents/repository";
+import { requireV3Database, v3WorkspaceId } from "@/server/v3/db";
 import type { DocumentKind } from "@/lib/documents";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +28,11 @@ const idOf = async (params: Promise<{ id: string }>) => {
 export const GET = handle(
   "inbox/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const workspaceId = getWorkspaceIdFromRequest(request);
+    const workspaceId = v3WorkspaceId(request);
     const docId = await idOf(params);
     if (!docId) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    const detail = getInboxDetail(workspaceId, docId);
+    const client = requireV3Database();
+    const detail = await getInboxDocumentDetail(client, workspaceId, docId);
     return detail
       ? NextResponse.json(detail)
       : NextResponse.json({ error: "not found" }, { status: 404 });
@@ -53,7 +50,8 @@ interface PatchBody {
 export const PATCH = handle(
   "inbox/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const workspaceId = getWorkspaceIdFromRequest(request);
+    const workspaceKey = v3WorkspaceId(request);
+    const workspaceId = Number(workspaceKey);
     const docId = await idOf(params);
     if (!docId) return NextResponse.json({ error: "bad id" }, { status: 400 });
     const parsed = await request.json().catch(() => null);
@@ -67,11 +65,12 @@ export const PATCH = handle(
       action !== "kind"
     )
       return NextResponse.json({ error: "invalid action" }, { status: 400 });
+    if (action === "kind" && !KINDS.includes(body.kind as DocumentKind))
+      return NextResponse.json({ error: "invalid kind" }, { status: 400 });
+    const client = requireV3Database();
 
     if (action === "kind") {
-      if (!KINDS.includes(body.kind as DocumentKind))
-        return NextResponse.json({ error: "invalid kind" }, { status: 400 });
-      setInboxKind(workspaceId, docId, body.kind as DocumentKind);
+      await setInboxDocumentKind(client, workspaceKey, docId, body.kind as DocumentKind);
       await processInboxDocument(workspaceId, docId, {
         consent: body.consent === true,
         force: true,
@@ -82,29 +81,29 @@ export const PATCH = handle(
         force: true,
       });
     } else if (action === "approve") {
-      approveInbox(workspaceId, docId, body.edits ?? {});
+      await approveInbox(workspaceId, docId, body.edits ?? {});
     } else if (action === "undo") {
-      undoInbox(workspaceId, docId);
+      await undoInbox(workspaceId, docId);
     } else {
-      markInboxRejected(workspaceId, docId);
+      await rejectInboxDocument(client, workspaceKey, docId);
     }
 
-    const detail = getInboxDetail(workspaceId, docId);
+    const detail = await getInboxDocumentDetail(client, workspaceKey, docId);
     return detail
       ? NextResponse.json(detail)
       : NextResponse.json({ error: "not found" }, { status: 404 });
   },
 );
 
-/** DELETE /api/inbox/[id] — remove a pending/rejected proposal and its local file. */
+/** DELETE /api/inbox/[id] — remove a pending/rejected proposal and its stored file. */
 export const DELETE = handle(
   "inbox/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const workspaceId = getWorkspaceIdFromRequest(request);
+    const workspaceId = Number(v3WorkspaceId(request));
     const docId = await idOf(params);
     if (!docId) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    return deleteInbox(workspaceId, docId)
-      ? NextResponse.json({ success: true })
-      : NextResponse.json({ error: "not found or approved" }, { status: 404 });
+    const deleted = await deleteInbox(workspaceId, docId);
+    if (!deleted) return NextResponse.json({ error: "not found or approved" }, { status: 404 });
+    return NextResponse.json({ success: true });
   },
 );

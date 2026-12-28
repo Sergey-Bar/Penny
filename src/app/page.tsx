@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { HomePage } from "@/components/home/home-page";
+import { TopActionsPanel } from "@/server/v3/finance360/panels";
 import { HomeBack } from "@/components/home/home-links";
 import { TodayView } from "@/components/today/today-view";
 import { FinancialControl } from "@/components/control/financial-control";
@@ -11,7 +12,8 @@ import { ProfileGate } from "@/components/profiles/profile-gate";
 import { onboardingStep } from "@/server/lib/onboarding";
 import { activeWorkspaceId } from "@/server/lib/active-workspace";
 import { homeViewFrom } from "@/lib/home-view";
-import { isFeatureEnabled } from "@/server/lib/feature-flags";
+import { isOnboardingV2Enabled } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getOnboardingProgress, onboardingChecklist } from "@/server/db/queries/onboarding";
 import { hasFinancialData } from "@/server/db/queries/home";
 
@@ -27,14 +29,14 @@ export default async function Home({
   if (process.env.PENNY_V3 === "1") redirect("/v3");
   // A new install (or one that stopped half way) goes to first-run onboarding; it can be skipped from there.
   const workspaceId = await activeWorkspaceId();
-  if (onboardingStep(workspaceId)) redirect("/setup");
+  if (await onboardingStep(workspaceId)) redirect("/setup");
   const initialOnboarding = {
     workspaceId,
-    enabled: isFeatureEnabled(workspaceId, "onboarding_v2"),
-    progress: getOnboardingProgress(workspaceId),
-    checklist: onboardingChecklist(workspaceId),
+    enabled: await isOnboardingV2Enabled(requireV3Database(), String(workspaceId)),
+    progress: await getOnboardingProgress(workspaceId),
+    checklist: await onboardingChecklist(workspaceId),
   };
-  const initialFresh = !hasFinancialData(workspaceId);
+  const initialFresh = !(await hasFinancialData(workspaceId));
   const params = await searchParams;
   const view = homeViewFrom(params.view);
   if (view === "today" && params.tab === "control") {
@@ -78,6 +80,7 @@ export default async function Home({
   return (
     <AppShell>
       <ProfileGate />
+      <TopActionsPanel />
       <HomePage
         focus={view === "focus"}
         initialOnboarding={initialOnboarding}

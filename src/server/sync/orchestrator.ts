@@ -23,6 +23,7 @@ import {
 import { applyMerchantRulesToSyncRun } from "@/server/db/queries/excluded-merchants";
 import { applyRulesToSyncRun } from "@/server/db/queries/rules";
 import { reconcileFlows } from "@/server/finance/pairing";
+import { v3Database } from "@/server/v3/db";
 import { categorizeLocally } from "./categorize-local";
 import { categorizeWithAI } from "./ai-categorize";
 import { hapoalimChannel, scheduledHapoalimChannel, usesHapoalimSms } from "./hapoalim-sms";
@@ -36,6 +37,7 @@ import { connectIbkr } from "@/server/ibkr/sync";
 import { connectCrypto } from "@/server/crypto/sync";
 import { connectShavve } from "@/server/shavve/sync";
 import { connectRiseUp } from "@/server/riseup/sync";
+import { connectByop, isByopProvider } from "@/server/aggregators/byop";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
@@ -82,8 +84,9 @@ export interface ProviderResult {
 
 /**
  * The longest one connection may take. The scrapers time out single pages, not a whole run, and one
- * that hangs would hold the sync lock and every connection queued behind it.
- * shortcut: the hung scrape is abandoned, not cancelled; pass an AbortSignal down if browsers pile up.
+ * that hangs would hold the sync lock and every connection queued behind it. When the deadline hits,
+ * the run is aborted: an isolated worker and its Chromium tree are killed, and an in-process
+ * scraper is asked to close its browser.
  */
 const PROVIDER_DEADLINE_MS = 10 * 60_000;
 
@@ -125,6 +128,7 @@ interface RunScrapeArgs {
   syncRunId: number;
   manualTwoFactor: boolean;
   send: SyncEventSender;
+  signal?: AbortSignal;
 }
 
 export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> {
@@ -138,6 +142,7 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     syncRunId,
     manualTwoFactor,
     send,
+    signal,
   } = args;
 
   if (supportsProgrammaticTwoFactor(provider)) {
@@ -227,6 +232,9 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
   if (provider === "riseup") {
     return connectRiseUp(workspaceId, credentials, startDate);
   }
+  if (isByopProvider(provider)) {
+    return connectByop(provider, credentials, startDate);
+  }
 
   if (usesHapoalimSms(provider, manualTwoFactor)) {
     const scheduled = args.scheduled
@@ -280,6 +288,7 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     startDate,
     manualTwoFactor,
     workspaceShowBrowser: getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
+    signal,
   });
 }
 
@@ -288,7 +297,7 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
  * transactions, bank balances and securities, then rules and transfer pairing (inline, or
  * queued in durable mode), and closes the run.
  */
-export function storeScrapeResult(
+export async function storeScrapeResult(
   workspaceId: number,
   provider: BankProvider,
   credentialId: number,
@@ -300,7 +309,7 @@ export function storeScrapeResult(
     /** A statement file covers only completed rows, so it must not prune the sync's pending ones. */
     prunePending?: boolean;
   } = {},
-): { added: number; updated: number; postProcessJobId: number | null } {
+): Promise<{ added: number; updated: number; postProcessJobId: number | null }> {
   const mode = options.mode ?? "inline";
   const allTransactions = result.accounts.flatMap((account) =>
     account.transactions.map((txn) => ({
@@ -318,7 +327,7 @@ export function storeScrapeResult(
 
   const durable = mode !== "inline";
   const shadow = mode === "shadow";
-  const saved = saveSyncTransactions(
+  const saved = await saveSyncTransactions(
     workspaceId,
     rows,
     provider,
@@ -350,7 +359,8 @@ export function storeScrapeResult(
     applyMerchantRulesToSyncRun(workspaceId, syncRunId);
     applyRulesToSyncRun(workspaceId, syncRunId);
     // Link transfers, refunds and loan repayments before any report reads the new rows.
-    reconcileFlows(workspaceId);
+    const pg = v3Database();
+    if (pg) await reconcileFlows(pg, workspaceId);
   }
   completeSyncRun(syncRunId, added, updated, saved.postProcessJobId ? "pending" : "completed");
   return { added, updated, postProcessJobId: saved.postProcessJobId };
@@ -370,7 +380,7 @@ async function syncOneCredential(
   const provider = meta.provider as BankProvider;
   // A scrape abandoned at the deadline may still hold a login; a second one to the same bank can lock the account.
   if (inFlight.has(meta.id)) {
-    recordProviderFailure(workspaceId, meta.id, "timeout");
+    await recordProviderFailure(workspaceId, meta.id, "timeout");
     return {
       provider,
       credentialId: meta.id,
@@ -391,6 +401,7 @@ async function syncOneCredential(
     const manualTwoFactor = getRequiresManualTwoFactor(workspaceId, meta.id);
 
     let result: ScrapeResult;
+    const abort = new AbortController();
     try {
       inFlight.add(meta.id);
       const scrape = runScrapeForProvider({
@@ -405,13 +416,22 @@ async function syncOneCredential(
         syncRunId,
         manualTwoFactor,
         send,
+        signal: abort.signal,
       }).finally(() => inFlight.delete(meta.id));
-      result = await withDeadline(scrape, PROVIDER_DEADLINE_MS, () => ({
-        success: false,
-        accounts: [],
-        errorMessage: SYNC_ERRORS.timeout,
-        retryable: true,
-      }));
+      result = await withDeadline(
+        scrape,
+        PROVIDER_DEADLINE_MS,
+        () => {
+          abort.abort();
+          return {
+            success: false,
+            accounts: [],
+            errorMessage: SYNC_ERRORS.timeout,
+            retryable: true,
+          };
+        },
+        () => abort.abort(),
+      );
     } finally {
       cancelOtpRequest(syncRunId, "Scrape completed");
     }
@@ -420,7 +440,7 @@ async function syncOneCredential(
       const message = result.errorMessage ?? "Scraping failed";
       failSyncRun(syncRunId, message);
       const errorCode = classifyProviderError(message);
-      recordProviderFailure(workspaceId, meta.id, errorCode);
+      await recordProviderFailure(workspaceId, meta.id, errorCode);
       recordSyncMetric("failed");
       return {
         provider,
@@ -437,11 +457,19 @@ async function syncOneCredential(
     }
 
     savingHapoalim = usesHapoalimSms(provider, manualTwoFactor);
-    const saved = storeScrapeResult(workspaceId, provider, meta.id, syncRunId, result, startDate, {
-      mode,
-    });
+    const saved = await storeScrapeResult(
+      workspaceId,
+      provider,
+      meta.id,
+      syncRunId,
+      result,
+      startDate,
+      {
+        mode,
+      },
+    );
     const { added, updated } = saved;
-    recordProviderSuccess(workspaceId, meta.id);
+    await recordProviderSuccess(workspaceId, meta.id);
     recordSyncMetric("completed");
 
     return {
@@ -463,7 +491,7 @@ async function syncOneCredential(
         : "Unknown scrape error";
     failSyncRun(syncRunId, message);
     const errorCode = classifyProviderError(message);
-    recordProviderFailure(workspaceId, meta.id, errorCode);
+    await recordProviderFailure(workspaceId, meta.id, errorCode);
     recordSyncMetric("failed");
     return {
       provider,
@@ -495,7 +523,7 @@ export async function syncWorkspace(
     ? allCreds.filter((c) => c.id === filterCredentialId)
     : allCreds;
   const pensionConns =
-    filterCredentialId == null ? listWorkspacePensionConnections(workspaceId) : [];
+    filterCredentialId == null ? await listWorkspacePensionConnections(workspaceId) : [];
 
   if (credsToSync.length === 0 && pensionConns.length === 0) {
     send("plan", {
@@ -745,7 +773,7 @@ export async function syncWorkspace(
     }
   }
 
-  applyAutomaticGoalRules(workspaceId);
+  if (v3Database()) await applyAutomaticGoalRules(workspaceId);
   return {
     workspaceId,
     workspaceName,
@@ -767,13 +795,13 @@ export async function runAllWorkspaces(
   /** The caller already holds the sync lock (the SSE route does, so it can answer 409 itself). */
   options: { lockHeld?: boolean; mode?: PostProcessMode | "auto" } = {},
 ): Promise<WorkspaceSummary[]> {
-  const release = options.lockHeld ? null : tryAcquireSync(kind);
+  const release = options.lockHeld ? null : await tryAcquireSync(kind);
   if (!options.lockHeld && !release) throw new SyncBusyError();
   const send = onEvent ?? NOOP_SEND;
-  markSyncStart(kind);
   const since = new Date().toISOString().slice(0, 19).replace("T", " ");
   try {
-    const workspaceIds = listAllWorkspaceIds();
+    markSyncStart(kind);
+    const workspaceIds = await listAllWorkspaceIds();
     const summaries: WorkspaceSummary[] = [];
     for (const workspaceId of workspaceIds) {
       const workspaceMode: PostProcessMode =
@@ -803,7 +831,10 @@ export async function runAllWorkspaces(
       .catch((err) => logError("bot/spend-feedback", err));
     return summaries;
   } finally {
-    markSyncEnd();
-    release?.();
+    try {
+      markSyncEnd();
+    } finally {
+      await release?.();
+    }
   }
 }

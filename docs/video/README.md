@@ -1,6 +1,6 @@
 # Penny video studio
 
-Implementation of the **Penny Video Content Plan** (`.kilo/plans/1797849431521-penny-video-content-plan.md`).
+Implementation of the **Penny Video Content Plan** (`docs/qa/final-release.md`).
 
 This folder turns the plan into a repeatable, guarded draft pipeline. It does not publish anything:
 every render is marked `internal-draft-pending-approval` until the four gates in

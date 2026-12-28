@@ -37,7 +37,7 @@ export function registerIntelligenceJobHandlers(): void {
         context.saveState({ shadow: true });
         return;
       }
-      const result = reclassifyWorkspace(workspaceId);
+      const result = await reclassifyWorkspace(workspaceId);
       context.saveState(result);
       logEvent("reclassify.workspace", { workspaceId, ...result });
     },
@@ -78,7 +78,7 @@ export function registerIntelligenceJobHandlers(): void {
         context.saveState({ shadow: true });
         return;
       }
-      const insights = loadInsights(workspaceId, israelToday());
+      const insights = await loadInsights(workspaceId, israelToday());
       const db = getDb();
       db.prepare(
         `INSERT INTO insight_snapshots (workspace_id, kind, as_of, payload_json)

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SqlClient } from "./client";
+import { BUNDLED_MIGRATIONS, type BundledMigration } from "./generated/migrations-manifest";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,13 +30,20 @@ export interface AppliedMigration {
   appliedAt: string;
 }
 
+/** Names and checksums bundled with the build so readiness never needs the migration directory. */
+export function bundledMigrationsManifest(): BundledMigration[] {
+  return BUNDLED_MIGRATIONS.map((entry) => ({ name: entry.name, checksum: entry.checksum }));
+}
+
 export function readMigrations(dir = defaultMigrationsDir()): MigrationFile[] {
   return fs
     .readdirSync(dir)
     .filter((file) => file.endsWith(".sql"))
     .sort((a, b) => a.localeCompare(b))
     .map((name) => {
-      const sql = fs.readFileSync(path.join(dir, name), "utf8");
+      // Checksums are computed over LF-normalised SQL so a checkout with CRLF line endings does
+      // not look like a changed migration compared with the bundled manifest.
+      const sql = fs.readFileSync(path.join(dir, name), "utf8").replace(/\r\n?/g, "\n");
       return {
         name,
         sql,
@@ -240,11 +248,17 @@ async function runNonTransactional(client: SqlClient, file: MigrationFile): Prom
   return run(client);
 }
 
+export interface MigrationDescriptor {
+  name: string;
+  checksum: string;
+}
+
 export async function checkPostgresMigrations(
   client: SqlClient,
-  options: { dir?: string } = {},
+  options: { dir?: string; manifest?: readonly MigrationDescriptor[] } = {},
 ): Promise<{ ok: boolean; pending: string[]; changed: string[]; unknown: string[] }> {
-  const files = readMigrations(options.dir);
+  const files =
+    options.manifest ?? (options.dir ? readMigrations(options.dir) : bundledMigrationsManifest());
   const current = new Map((await appliedMigrations(client)).map((row) => [row.name, row.checksum]));
   const pending: string[] = [];
   const changed: string[] = [];

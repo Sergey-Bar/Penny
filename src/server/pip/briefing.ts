@@ -1,13 +1,13 @@
 import "server-only";
 
 import type { PipBriefing, PipBriefingItem, PipLocale } from "@/lib/pip";
-import { getNeedsAttentionCounts } from "@/server/db/queries/home";
 import {
   budgetFact,
   cashFact,
   feesFact,
   insuranceFact,
   insightsFact,
+  needsAttentionFact,
   pensionFact,
   plannedFact,
   recurringFact,
@@ -18,15 +18,15 @@ function evidence(key: string, label: string, asOf: string) {
   return [{ id: `briefing:${key}:${asOf.slice(0, 10)}`, kind: "briefing", label, asOf }];
 }
 
-export function buildBriefing(input: {
+export async function buildBriefing(input: {
   workspaceId: number;
   locale: PipLocale;
   today: string;
-}): PipBriefing {
+}): Promise<PipBriefing> {
   const { workspaceId, locale, today } = input;
   const items: PipBriefingItem[] = [];
   const he = locale === "he";
-  const cash = cashFact(workspaceId, locale);
+  const cash = await cashFact(workspaceId, locale);
   if (cash.safeToSpend && cash.safeToSpend.amount < 0)
     items.push({
       key: "cash_negative",
@@ -87,7 +87,7 @@ export function buildBriefing(input: {
               : "Open cash flow",
       },
     });
-  const budget = budgetFact(workspaceId, locale);
+  const budget = await budgetFact(workspaceId, locale);
   if (budget.planned.amount > 0) {
     const ratio = budget.spent.amount / budget.planned.amount;
     const pace = budget.elapsedPercent / 100;
@@ -152,7 +152,7 @@ export function buildBriefing(input: {
         },
       });
   }
-  const recurring = recurringFact(workspaceId, locale);
+  const recurring = await recurringFact(workspaceId, locale);
   const changed = recurring.items.filter((item) => item.priceChange);
   if (changed.length)
     items.push({
@@ -184,7 +184,7 @@ export function buildBriefing(input: {
               : "Review subscriptions",
       },
     });
-  const fees = feesFact(workspaceId, locale);
+  const fees = await feesFact(workspaceId, locale);
   if (fees.yearlyFundFee.amount > 0 && fees.fundFees.some((fund) => (fund.feePercent ?? 0) > 0.5))
     items.push({
       key: "fund_fees",
@@ -215,7 +215,7 @@ export function buildBriefing(input: {
               : "Review fees",
       },
     });
-  const insights = insightsFact(workspaceId, locale);
+  const insights = await insightsFact(workspaceId, locale);
   if (insights.anomalies.length)
     items.push({
       key: "anomaly",
@@ -240,7 +240,7 @@ export function buildBriefing(input: {
               : "Open insights",
       },
     });
-  const sync = syncFact(workspaceId);
+  const sync = await syncFact(workspaceId);
   const syncIssue = sync.credentials.find((c) => c.status === "error" || c.status === "stale");
   if (syncIssue)
     items.push({
@@ -272,7 +272,7 @@ export function buildBriefing(input: {
               : "Review connections",
       },
     });
-  const attention = getNeedsAttentionCounts(workspaceId);
+  const attention = await needsAttentionFact(workspaceId);
   if (attention.uncategorized > 0)
     items.push({
       key: "uncategorized",
@@ -307,7 +307,7 @@ export function buildBriefing(input: {
               : "Categorize",
       },
     });
-  const pension = pensionFact(workspaceId, locale);
+  const pension = await pensionFact(workspaceId, locale);
   if (pension.confidence === "low")
     items.push({
       key: "pension_missing",
@@ -338,7 +338,7 @@ export function buildBriefing(input: {
               : "Add pension",
       },
     });
-  const insurance = insuranceFact(workspaceId, locale);
+  const insurance = await insuranceFact(workspaceId, locale);
   if (insurance.duplicateKinds.length || insurance.missingKinds.length)
     items.push({
       key: "insurance",
@@ -377,7 +377,7 @@ export function buildBriefing(input: {
               : "Review insurance",
       },
     });
-  const planned = plannedFact(workspaceId, locale);
+  const planned = await plannedFact(workspaceId, locale);
   if (planned.overdue > 0)
     items.push({
       key: "planned_overdue",

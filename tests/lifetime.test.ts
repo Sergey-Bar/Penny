@@ -40,8 +40,28 @@ describe("lifetimeBalances", () => {
     expect(b.pension).toBe(200_000);
     expect(b.pensionDepositYearly).toBe(12_000);
     expect(b.pensionFee).toBeCloseTo(0.005);
+    expect(b.investedFee).toBeCloseTo(0);
     expect(b.illiquid).toBe(2_000_000);
     expect(b.debts).toEqual([{ balance: 500_000, rate: 0.04, payment: 36_000 }]);
+  });
+
+  it("weights the fee on invested assets and subtracts it once from their return", () => {
+    const b = lifetimeBalances([
+      { type: "fund", valueIls: 100_000, feeBalance: 1 },
+      { type: "cash", valueIls: 50_000 },
+    ]);
+    expect(b.investedFee).toBeCloseTo(0.01);
+    const r = simulateLifetime(
+      base({
+        monthlyIncome: 10_000,
+        monthlyExpenses: 10_000,
+        realReturn: 0.05,
+        assets: [{ type: "fund", valueIls: 100_000, feeBalance: 1 }],
+      }),
+    );
+    const first = r.rows.find((row) => row.age === 40)!;
+    const next = r.rows.find((row) => row.age === 41)!;
+    expect(next.liquid / first.liquid).toBeCloseTo(1.04, 2);
   });
 
   it("ignores empty values and debts without a balance", () => {

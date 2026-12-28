@@ -1,8 +1,8 @@
 import "server-only";
 
+import { inWorkspace, type SqlClient } from "@penny/db";
 import { addDays, israelToday } from "@/server/lib/date-utils";
 import { isISODate } from "@penny/core/dates";
-import type Database from "better-sqlite3";
 import type { Cadence, Series } from "./recurring";
 
 export interface ManualItem {
@@ -22,6 +22,7 @@ export interface AttachedTxn {
   date: string;
   amount: number;
   description: string;
+  account?: string | null;
 }
 
 const CADENCES: Cadence[] = ["weekly", "monthly", "yearly"];
@@ -107,78 +108,143 @@ function clean(input: Input, partial: boolean) {
   return out;
 }
 
-export function createManualRecurring(db: Database.Database, ws: number) {
-  const items = () =>
-    db
-      .prepare(
-        `SELECT id, name, account, currency, cadence, amount, day_of_month AS dayOfMonth, start_date AS startDate
-         FROM manual_recurring WHERE workspace_id=? AND deleted_at IS NULL ORDER BY name`,
-      )
-      .all(ws) as ManualItem[];
-  const attached = (id: number, forInsights = false) =>
-    db
-      .prepare(
-        `SELECT t.id, ${forInsights ? "t.account_number AS account," : ""} substr(t.date,1,10) AS date, t.charged_amount AS amount, t.description
+export function createManualRecurring(client: SqlClient, ws: number) {
+  const items = async (tx: SqlClient): Promise<ManualItem[]> => {
+    const rows = await tx.all<{
+      id: number;
+      name: string;
+      account: string;
+      currency: string;
+      cadence: string;
+      amount: string | null;
+      dayOfMonth: string | null;
+      startDate: string;
+    }>(
+      `SELECT id::int AS id, name, account, currency, cadence,
+              amount::float8 AS amount, day_of_month AS "dayOfMonth",
+              start_date::text AS "startDate"
+         FROM manual_recurring
+        WHERE workspace_id = $1 AND deleted_at IS NULL ORDER BY name`,
+      [ws],
+    );
+    return rows.map((row) => ({
+      id: Number(row.id),
+      name: row.name,
+      account: row.account,
+      currency: row.currency,
+      cadence: row.cadence as Cadence,
+      amount: row.amount == null ? null : Number(row.amount),
+      dayOfMonth: row.dayOfMonth == null ? null : Number(row.dayOfMonth),
+      startDate: row.startDate.slice(0, 10),
+    }));
+  };
+  const attached = async (tx: SqlClient, id: number): Promise<AttachedTxn[]> => {
+    const rows = await tx.all<{
+      id: number;
+      date: string;
+      amount: string;
+      description: string;
+      account: string | null;
+    }>(
+      `SELECT t.id::int AS id, to_char(t.date, 'YYYY-MM-DD') AS date,
+              t.charged_amount::float8 AS amount, t.description,
+              t.account_number AS account
          FROM manual_recurring_txns m JOIN transactions t ON t.id = m.transaction_id
-         WHERE m.series_id=? AND t.workspace_id=? AND t.is_excluded=0 ORDER BY t.date DESC`,
-      )
-      .all(id, ws) as (AttachedTxn & { account?: string })[];
-  const own = (id: unknown) => {
+        WHERE m.series_id = $1 AND t.workspace_id = $2 AND NOT t.is_excluded
+        ORDER BY t.date DESC`,
+      [id, ws],
+    );
+    return rows.map((row) => ({
+      id: Number(row.id),
+      date: row.date.slice(0, 10),
+      amount: Number(row.amount),
+      description: row.description,
+      account: row.account,
+    }));
+  };
+  const own = async (tx: SqlClient, id: unknown): Promise<number> => {
     if (!Number.isSafeInteger(id)) throw new ManualRecurringError("Invalid series");
-    const r = db
-      .prepare("SELECT id FROM manual_recurring WHERE workspace_id=? AND id=?")
-      .get(ws, id as number);
+    const r = await tx.get("SELECT 1 FROM manual_recurring WHERE workspace_id = $1 AND id = $2", [
+      ws,
+      id as number,
+    ]);
     if (!r) throw new ManualRecurringError("Series not found");
     return id as number;
   };
   return {
-    list() {
-      return items().map((i) => {
-        const txns = attached(i.id);
-        return { ...i, transactions: txns, series: buildManualSeries(i, txns) };
-      });
+    async list() {
+      return inWorkspace(client, ws, async (tx) =>
+        Promise.all(
+          (await items(tx)).map(async (i) => {
+            const txns = await attached(tx, i.id);
+            return { ...i, transactions: txns, series: buildManualSeries(i, txns) };
+          }),
+        ),
+      );
     },
     /** Series for the forecasts, plus the transaction ids they own so auto-detection doesn't count them again. */
-    forInsights(excludeAccounts: string[] = []) {
-      const owned = new Set<number>();
-      const series = items().flatMap((i) => {
-        const txns = attached(i.id, true);
-        txns.forEach((t) => owned.add(t.id));
-        // An account-less manual series can still contain a hidden account's charges.
-        if (
-          excludeAccounts.includes(i.account) ||
-          txns.some((t) => t.account && excludeAccounts.includes(t.account))
-        )
-          return [];
-        return [buildManualSeries(i, txns)];
+    async forInsights(excludeAccounts: string[] = []) {
+      return inWorkspace(client, ws, async (tx) => {
+        const owned = new Set<number>();
+        const series = (
+          await Promise.all(
+            (await items(tx)).map(async (i) => {
+              const txns = await attached(tx, i.id);
+              txns.forEach((t) => owned.add(t.id));
+              // An account-less manual series can still contain a hidden account's charges.
+              if (
+                excludeAccounts.includes(i.account) ||
+                txns.some((t) => t.account && excludeAccounts.includes(t.account))
+              )
+                return null;
+              return buildManualSeries(i, txns);
+            }),
+          )
+        ).filter((s): s is ReturnType<typeof buildManualSeries> => s != null);
+        return { series, owned };
       });
-      return { series, owned };
     },
     /** Recent charges that could belong to a series: not attached yet, newest first, name match first. */
-    candidates(id: unknown) {
-      const sid = own(id);
-      const { name, account } = db
-        .prepare("SELECT name, account FROM manual_recurring WHERE id=?")
-        .get(sid) as { name: string; account: string };
-      return db
-        .prepare(
-          `SELECT id, substr(date,1,10) AS date, charged_amount AS amount, description FROM transactions
-           WHERE workspace_id=? AND is_excluded=0 AND charged_amount < 0 AND date >= ?
-             AND (?='' OR account_number=?)
-             AND id NOT IN (SELECT transaction_id FROM manual_recurring_txns WHERE series_id=?)
-           ORDER BY instr(lower(description), lower(?)) = 0, date DESC LIMIT 30`,
-        )
-        .all(ws, addDays(israelToday(), -400), account, account, sid, name) as AttachedTxn[];
+    async candidates(id: unknown) {
+      return inWorkspace(client, ws, async (tx) => {
+        const sid = await own(tx, id);
+        const series = await tx.get<{ name: string; account: string }>(
+          "SELECT name, account FROM manual_recurring WHERE id = $1",
+          [sid],
+        );
+        if (!series) throw new ManualRecurringError("Series not found");
+        const rows = await tx.all<{
+          id: number;
+          date: string;
+          amount: string;
+          description: string;
+        }>(
+          `SELECT id::int AS id, to_char(date, 'YYYY-MM-DD') AS date,
+                  charged_amount::float8 AS amount, description
+             FROM transactions
+            WHERE workspace_id = $1 AND NOT is_excluded AND charged_amount < 0 AND date >= $2::date
+              AND ($3 = '' OR account_number = $3)
+              AND id NOT IN (SELECT transaction_id FROM manual_recurring_txns WHERE series_id = $4)
+            ORDER BY (strpos(lower(description), lower($5)) = 0), date DESC LIMIT 30`,
+          [ws, addDays(israelToday(), -400), series.account, sid, series.name],
+        );
+        return rows.map((row) => ({
+          id: Number(row.id),
+          date: row.date.slice(0, 10),
+          amount: Number(row.amount),
+          description: row.description,
+        }));
+      });
     },
-    create(input: Input) {
+    async create(input: Input) {
       const v = clean(input, false);
-      return Number(
-        db
-          .prepare(
-            `INSERT INTO manual_recurring (workspace_id, name, account, cadence, amount, day_of_month, start_date)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .run(
+      return inWorkspace(client, ws, async (tx) => {
+        const row = await tx.get<{ id: number }>(
+          `INSERT INTO manual_recurring
+             (workspace_id, name, account, cadence, amount, day_of_month, start_date)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::date)
+           RETURNING id::int AS id`,
+          [
             ws,
             v.name,
             v.account ?? "",
@@ -186,39 +252,58 @@ export function createManualRecurring(db: Database.Database, ws: number) {
             v.amount ?? null,
             v.day_of_month ?? null,
             v.start_date,
-          ).lastInsertRowid,
-      );
+          ],
+        );
+        return Number(row?.id ?? 0);
+      });
     },
-    update(id: unknown, input: Input) {
-      const sid = own(id);
+    async update(id: unknown, input: Input) {
       const v = clean(input, true);
       const keys = Object.keys(v);
       if (!keys.length) return;
-      db.prepare(
-        `UPDATE manual_recurring SET ${keys.map((k) => `${k}=?`).join(",")} WHERE workspace_id=? AND id=?`,
-      ).run(...keys.map((k) => v[k]), ws, sid);
+      await inWorkspace(client, ws, async (tx) => {
+        const sid = await own(tx, id);
+        const sets = keys.map((k, i) => `${k} = $${i + 1}`).join(", ");
+        await tx.query(
+          `UPDATE manual_recurring SET ${sets} WHERE workspace_id = $${keys.length + 1} AND id = $${keys.length + 2}`,
+          [...keys.map((k) => v[k]), ws, sid],
+        );
+      });
     },
     /** Soft delete; restore = setDeleted(id, false). */
-    setDeleted(id: unknown, deleted: boolean) {
-      const sid = own(id);
-      db.prepare(
-        `UPDATE manual_recurring SET deleted_at = ${deleted ? "datetime('now')" : "NULL"} WHERE workspace_id=? AND id=?`,
-      ).run(ws, sid);
+    async setDeleted(id: unknown, deleted: boolean) {
+      await inWorkspace(client, ws, async (tx) => {
+        const sid = await own(tx, id);
+        await tx.query(
+          `UPDATE manual_recurring
+              SET deleted_at = CASE WHEN $1 THEN now() ELSE NULL END
+            WHERE workspace_id = $2 AND id = $3`,
+          [deleted, ws, sid],
+        );
+      });
     },
-    setAttached(id: unknown, transactionId: unknown, attach: boolean) {
-      const sid = own(id);
-      if (
-        !Number.isSafeInteger(transactionId) ||
-        !db
-          .prepare("SELECT 1 FROM transactions WHERE workspace_id=? AND id=?")
-          .get(ws, transactionId as number)
-      )
-        throw new ManualRecurringError("Transaction not found");
-      db.prepare(
-        attach
-          ? "INSERT OR IGNORE INTO manual_recurring_txns (series_id, transaction_id) VALUES (?, ?)"
-          : "DELETE FROM manual_recurring_txns WHERE series_id=? AND transaction_id=?",
-      ).run(sid, transactionId as number);
+    async setAttached(id: unknown, transactionId: unknown, attach: boolean) {
+      await inWorkspace(client, ws, async (tx) => {
+        const sid = await own(tx, id);
+        const txn =
+          Number.isSafeInteger(transactionId) &&
+          (await tx.get("SELECT 1 FROM transactions WHERE workspace_id = $1 AND id = $2", [
+            ws,
+            transactionId as number,
+          ]));
+        if (!txn) throw new ManualRecurringError("Transaction not found");
+        if (attach)
+          await tx.query(
+            `INSERT INTO manual_recurring_txns (series_id, transaction_id)
+             VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+            [sid, transactionId as number],
+          );
+        else
+          await tx.query(
+            "DELETE FROM manual_recurring_txns WHERE series_id = $1 AND transaction_id = $2",
+            [sid, transactionId as number],
+          );
+      });
     },
   };
 }

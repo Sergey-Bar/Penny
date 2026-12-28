@@ -1,11 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import Database from "better-sqlite3";
 
 // L1: pension sync orchestration, with the scraper packages, browser-side custom scrapers and
-// the database boundary mocked. A real in-memory SQLite schema keeps the SQL branches honest.
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
+// the database boundary mocked. A real PostgreSQL schema keeps the SQL branches honest.
 const libraryScrape = vi.hoisted(() => vi.fn());
 const customScrape = vi.hoisted(() => vi.fn());
 vi.mock("israeli-pension-scrapers", () => ({ scrapePension: libraryScrape }));
@@ -26,10 +22,10 @@ vi.mock("@/lib/sync-schedule", async (importOriginal) => {
   };
 });
 
-import { runMigrations } from "@/server/db/migrate";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import type { ScrapedAccount, ScrapeOutcome } from "@/server/pension/parsers";
 import { cancelOtpRequest, deliverOtp } from "@/server/sync/otp-bridge";
+import { closeV3Databases } from "@/server/v3/db";
 import {
   clearAllSyncLogs,
   deletePensionConnection,
@@ -43,25 +39,31 @@ import {
   startPensionSync,
   syncWorkspacePensionsSequential,
 } from "@/server/pension/sync";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let db: Database.Database;
+let testDb: TestDatabase;
 
-beforeAll(() => {
-  db = new Database(":memory:");
-  runMigrations(db);
-  db.pragma("foreign_keys = ON");
-  holder.db = db;
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_pension_sync_branches");
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
 });
 
-afterAll(() => db.close());
+afterAll(async () => {
+  delete process.env.PENNY_DATABASE_URL;
+  await closeV3Databases();
+  await testDb?.close();
+  await stopSharedPostgres();
+});
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   libraryScrape.mockReset();
   customScrape.mockReset();
   deadline.mode = "real";
   deadline.lastMs = 0;
-  db.exec(`
+  await testDb.owner.query(`
     DELETE FROM asset_snapshots;
     DELETE FROM assets;
     DELETE FROM pension_sync_logs;
@@ -92,46 +94,50 @@ const failure = (extra: Partial<ScrapeOutcome>): ScrapeOutcome => ({
   ...extra,
 });
 
-const addConnection = (
+const addConnection = async (
   fund: Parameters<typeof savePensionConnection>[1] = "excellence",
   credentials: Parameters<typeof savePensionConnection>[2] = { username: "u", password: "p" },
   options: Parameters<typeof savePensionConnection>[3] = {},
-) => savePensionConnection(1, fund, credentials, options).id;
+) => (await savePensionConnection(1, fund, credentials, options)).id;
 
 const waitState = async (id: number, state: string) => {
-  await vi.waitFor(() => {
-    expect(
-      listPensionConnections(1).find((c) => c.id === id)?.state,
-      `connection ${id} did not reach ${state}`,
-    ).toBe(state);
+  await vi.waitFor(async () => {
+    const rows = await listPensionConnections(1);
+    expect(rows.find((c) => c.id === id)?.state, `connection ${id} did not reach ${state}`).toBe(
+      state,
+    );
   });
 };
 
-const logFor = (id: number) =>
-  db
-    .prepare(
-      `SELECT status, message, accounts_count AS count, completed_at AS completedAt
-       FROM pension_sync_logs WHERE connection_id = ? ORDER BY id DESC LIMIT 1`,
-    )
-    .get(id) as
-    | {
-        status: string;
-        message: string | null;
-        count: number | null;
-        completedAt: string | null;
-      }
-    | undefined;
+const logFor = async (id: number) =>
+  testDb.owner.get<{
+    status: string;
+    message: string | null;
+    count: number | null;
+    completedAt: string | null;
+  }>(
+    `SELECT status, message, accounts_count::int AS count,
+            to_char(completed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "completedAt"
+       FROM pension_sync_logs WHERE connection_id = $1 ORDER BY id DESC LIMIT 1`,
+    [id],
+  );
 
 describe("pension connection CRUD", () => {
-  it("updates an existing connection, trims its label and clears the old session and error", () => {
-    const id = addConnection("excellence", { username: "u", password: "p" }, { label: " Old " });
-    db.prepare(
+  it("updates an existing connection, trims its label and clears the old session and error", async () => {
+    const id = await addConnection(
+      "excellence",
+      { username: "u", password: "p" },
+      { label: " Old " },
+    );
+    await testDb.owner.query(
       `UPDATE pension_connections
-       SET last_error = 'boom', session_encrypted = x'01', session_iv = x'01', session_auth_tag = x'01'
-       WHERE id = ?`,
-    ).run(id);
+          SET last_error = 'boom', session_encrypted = decode('01', 'hex'),
+              session_iv = decode('01', 'hex'), session_auth_tag = decode('01', 'hex')
+        WHERE id = $1`,
+      [id],
+    );
 
-    const saved = savePensionConnection(
+    const saved = await savePensionConnection(
       1,
       "excellence",
       { username: "new-user", password: "new-pass" },
@@ -139,18 +145,17 @@ describe("pension connection CRUD", () => {
     );
     expect(saved).toEqual({ id });
 
-    const row = db
-      .prepare(
-        `SELECT label, last_error, session_encrypted, session_iv, session_auth_tag
-         FROM pension_connections WHERE id = ?`,
-      )
-      .get(id) as {
+    const row = await testDb.owner.get<{
       label: string;
       last_error: string | null;
       session_encrypted: Buffer | null;
       session_iv: Buffer | null;
       session_auth_tag: Buffer | null;
-    };
+    }>(
+      `SELECT label, last_error, session_encrypted, session_iv, session_auth_tag
+         FROM pension_connections WHERE id = $1`,
+      [id],
+    );
     expect(row).toEqual({
       label: "New label",
       last_error: null,
@@ -158,14 +163,14 @@ describe("pension connection CRUD", () => {
       session_iv: null,
       session_auth_tag: null,
     });
-    const stored = getPensionCredentials(1, id);
+    const stored = await getPensionCredentials(1, id);
     expect(stored?.fundId).toBe("excellence");
     expect(stored?.credentials).toEqual({ username: "new-user", password: "new-pass" });
   });
 
-  it("inserts instead of updating when the requested id belongs to no row", () => {
-    const id = addConnection();
-    const saved = savePensionConnection(
+  it("inserts instead of updating when the requested id belongs to no row", async () => {
+    const id = await addConnection();
+    const saved = await savePensionConnection(
       1,
       "meitav",
       { id: "012345678", phone: "0501234567" },
@@ -173,97 +178,113 @@ describe("pension connection CRUD", () => {
     );
     expect(saved.id).not.toBe(id);
     expect(saved.id).not.toBe(id + 100_000);
-    const rows = db
-      .prepare(`SELECT id, fund_id, label FROM pension_connections ORDER BY id`)
-      .all() as { id: number; fund_id: string; label: string }[];
+    const rows = await testDb.owner.all<{ id: string; fund_id: string; label: string }>(
+      `SELECT id::text AS id, fund_id, label FROM pension_connections ORDER BY id`,
+    );
     expect(rows).toEqual([
-      { id, fund_id: "excellence", label: "" },
-      { id: saved.id, fund_id: "meitav", label: "Inserted" },
+      { id: String(id), fund_id: "excellence", label: "" },
+      { id: String(saved.id), fund_id: "meitav", label: "Inserted" },
     ]);
   });
 
-  it("returns null credentials for a missing or other-workspace connection", () => {
-    const id = addConnection();
-    expect(getPensionCredentials(1, id + 100_000)).toBeNull();
-    expect(getPensionCredentials(2, id)).toBeNull();
+  it("returns null credentials for a missing or other-workspace connection", async () => {
+    const id = await addConnection();
+    expect(await getPensionCredentials(1, id + 100_000)).toBeNull();
+    expect(await getPensionCredentials(2, id)).toBeNull();
   });
 
   it("lists connections with their live status and labels workspace connections", async () => {
     libraryScrape.mockResolvedValue(success([acct("a", 100)]));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    expect(listWorkspacePensionConnections(1)).toEqual([{ id, fundId: "meitav", label: null }]);
-    expect(listPensionConnections(1)).toEqual([expect.objectContaining({ id, state: "idle" })]);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    expect(await listWorkspacePensionConnections(1)).toEqual([
+      { id, fundId: "meitav", label: null },
+    ]);
+    expect(await listPensionConnections(1)).toEqual([
+      expect.objectContaining({ id, state: "idle" }),
+    ]);
 
-    expect(startPensionSync(1, id)).toBe(true);
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "done");
-    expect(listPensionConnections(1)).toEqual([
+    expect(await listPensionConnections(1)).toEqual([
       expect.objectContaining({ id, fundId: "meitav", label: "", state: "done", message: "1" }),
     ]);
   });
 
-  it("deletes assets of the connection and orphaned fund-level assets with the last sibling", () => {
-    const id = addConnection("excellence");
-    replacePensionAssets(db, 1, id, [acct("a", 100)]);
-    db.prepare(
+  it("deletes assets of the connection and orphaned fund-level assets with the last sibling", async () => {
+    const id = await addConnection("excellence");
+    await replacePensionAssets(1, id, [acct("a", 100)]);
+    await testDb.owner.query(
       `INSERT INTO assets (workspace_id, name, type, manual_value, note)
        VALUES (1, 'orphan', 'pension', 7, 'pension:excellence:orphan')`,
-    ).run();
+    );
 
-    deletePensionConnection(1, id, { deleteAssets: true });
+    await deletePensionConnection(1, id, { deleteAssets: true });
 
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM pension_connections`).get()).toEqual({ n: 0 });
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM assets`).get()).toEqual({ n: 0 });
+    const connections = await testDb.owner.get<{ n: number }>(
+      `SELECT COUNT(*)::int AS n FROM pension_connections`,
+    );
+    const assets = await testDb.owner.get<{ n: number }>(`SELECT COUNT(*)::int AS n FROM assets`);
+    expect(connections).toEqual({ n: 0 });
+    expect(assets).toEqual({ n: 0 });
   });
 
-  it("keeps the sibling's assets and the shared fund-level assets while a sibling remains", () => {
-    const first = addConnection("excellence");
-    const second = addConnection("excellence");
-    replacePensionAssets(db, 1, first, [acct("a", 100)]);
-    replacePensionAssets(db, 1, second, [acct("b", 200)]);
-    db.prepare(
+  it("keeps the sibling's assets and the shared fund-level assets while a sibling remains", async () => {
+    const first = await addConnection("excellence");
+    const second = await addConnection("excellence");
+    await replacePensionAssets(1, first, [acct("a", 100)]);
+    await replacePensionAssets(1, second, [acct("b", 200)]);
+    await testDb.owner.query(
       `INSERT INTO assets (workspace_id, name, type, manual_value, note)
        VALUES (1, 'shared', 'pension', 7, 'pension:excellence:legacy')`,
-    ).run();
+    );
 
-    deletePensionConnection(1, first, { deleteAssets: true });
+    await deletePensionConnection(1, first, { deleteAssets: true });
 
-    const rows = db
-      .prepare(`SELECT note, manual_value AS value FROM assets ORDER BY note`)
-      .all() as { note: string; value: number }[];
+    const rows = await testDb.owner.all<{ note: string; value: number }>(
+      `SELECT note, manual_value::float8 AS value FROM assets ORDER BY note`,
+    );
     expect(rows).toEqual([
       { note: `pension:excellence:${second}:b`, value: 200 },
       { note: "pension:excellence:legacy", value: 7 },
     ]);
   });
 
-  it("leaves assets alone without deleteAssets, and tolerates deleting a missing row", () => {
-    const id = addConnection();
-    replacePensionAssets(db, 1, id, [acct("a", 100)]);
-    deletePensionConnection(1, id);
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM assets`).get()).toEqual({ n: 1 });
-    deletePensionConnection(1, id, { deleteAssets: true });
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM assets`).get()).toEqual({ n: 1 });
+  it("leaves assets alone without deleteAssets, and tolerates deleting a missing row", async () => {
+    const id = await addConnection();
+    await replacePensionAssets(1, id, [acct("a", 100)]);
+    await deletePensionConnection(1, id);
+    let assets = await testDb.owner.get<{ n: number }>(`SELECT COUNT(*)::int AS n FROM assets`);
+    expect(assets).toEqual({ n: 1 });
+    await deletePensionConnection(1, id, { deleteAssets: true });
+    assets = await testDb.owner.get<{ n: number }>(`SELECT COUNT(*)::int AS n FROM assets`);
+    expect(assets).toEqual({ n: 1 });
   });
 });
 
 describe("pension run outcomes", () => {
   it("records a successful scrape, replaces assets, updates the log and clears the error", async () => {
     libraryScrape.mockResolvedValue(success([acct("a", 100), acct("b", 250)]));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    db.prepare(`UPDATE pension_connections SET last_error = 'previous' WHERE id = ?`).run(id);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    await testDb.owner.query(
+      `UPDATE pension_connections SET last_error = 'previous' WHERE id = $1`,
+      [id],
+    );
 
-    expect(startPensionSync(1, id)).toBe(true);
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "done");
 
-    expect(logFor(id)).toMatchObject({ status: "done", message: null, count: 2 });
-    expect(logFor(id)?.completedAt).not.toBeNull();
+    expect(await logFor(id)).toMatchObject({ status: "done", message: null, count: 2 });
+    expect((await logFor(id))?.completedAt).not.toBeNull();
+    const conn = await testDb.owner.get<{ last_error: string | null; at: Date | null }>(
+      `SELECT last_error, last_sync_at AS at FROM pension_connections WHERE id = $1`,
+      [id],
+    );
+    expect(conn?.last_error).toBeNull();
+    expect(conn?.at).not.toBeNull();
     expect(
-      db
-        .prepare(`SELECT last_error, last_sync_at AS at FROM pension_connections WHERE id = ?`)
-        .get(id),
-    ).toMatchObject({ last_error: null, at: expect.any(String) });
-    expect(
-      db.prepare(`SELECT note, manual_value AS value FROM assets ORDER BY note`).all(),
+      await testDb.owner.all<{ note: string; value: number }>(
+        `SELECT note, manual_value::float8 AS value FROM assets ORDER BY note`,
+      ),
     ).toEqual([
       { note: `pension:meitav:a`, value: 100 },
       { note: `pension:meitav:b`, value: 250 },
@@ -275,65 +296,72 @@ describe("pension run outcomes", () => {
     libraryScrape.mockResolvedValue(
       failure({ errorMessage: "login failed for 012345678 with 0501234567" }),
     );
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    replacePensionAssets(db, 1, id, [acct("a", 100)]);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    await replacePensionAssets(1, id, [acct("a", 100)]);
 
     const onDone = vi.fn();
     await syncWorkspacePensionsSequential(1, { onDone });
 
-    const stored = db
-      .prepare(`SELECT last_error FROM pension_connections WHERE id = ?`)
-      .get(id) as { last_error: string };
-    expect(stored.last_error).not.toContain("0501234567");
-    expect(stored.last_error).not.toContain("012345678");
-    expect(logFor(id)).toMatchObject({ status: "error", message: stored.last_error });
+    const stored = await testDb.owner.get<{ last_error: string }>(
+      `SELECT last_error FROM pension_connections WHERE id = $1`,
+      [id],
+    );
+    expect(stored?.last_error).not.toContain("0501234567");
+    expect(stored?.last_error).not.toContain("012345678");
+    expect(await logFor(id)).toMatchObject({
+      status: "error",
+      message: stored?.last_error,
+    });
     expect(onDone).toHaveBeenCalledWith(
       expect.objectContaining({ id }),
-      expect.objectContaining({ ok: false, errorMessage: stored.last_error }),
+      expect.objectContaining({ ok: false, errorMessage: stored?.last_error }),
     );
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM assets`).get()).toEqual({ n: 1 });
+    const assets = await testDb.owner.get<{ n: number }>(`SELECT COUNT(*)::int AS n FROM assets`);
+    expect(assets).toEqual({ n: 1 });
   });
 
   it("falls back from a missing errorMessage to errorType and then to a generic message", async () => {
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     libraryScrape.mockResolvedValueOnce(failure({ errorType: "LOGIN_FAILED" }));
     await syncWorkspacePensionsSequential(1);
-    expect(logFor(id)?.message).toBe("LOGIN_FAILED");
+    expect((await logFor(id))?.message).toBe("LOGIN_FAILED");
 
     libraryScrape.mockResolvedValueOnce(failure({}));
     await syncWorkspacePensionsSequential(1);
-    expect(logFor(id)?.message).toBe("Sync failed");
+    expect((await logFor(id))?.message).toBe("Sync failed");
   });
 
   it("treats a successful scrape without any balance as no data and keeps the assets", async () => {
     libraryScrape.mockResolvedValue(success([acct("a", undefined), acct("b", undefined)]));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    replacePensionAssets(db, 1, id, [acct("a", 42)]);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    await replacePensionAssets(1, id, [acct("a", 42)]);
 
     await syncWorkspacePensionsSequential(1);
 
-    expect(logFor(id)?.message).toBe(SYNC_ERRORS.pensionNoData);
-    expect(db.prepare(`SELECT manual_value AS value FROM assets`).all()).toEqual([{ value: 42 }]);
+    expect((await logFor(id))?.message).toBe(SYNC_ERRORS.pensionNoData);
+    expect(
+      await testDb.owner.all<{ value: number }>(`SELECT manual_value::float8 AS value FROM assets`),
+    ).toEqual([{ value: 42 }]);
   });
 
   it("accepts a scrape when at least one product has a zero balance", async () => {
     libraryScrape.mockResolvedValue(success([acct("a", undefined), acct("b", 0)]));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     await syncWorkspacePensionsSequential(1);
 
-    expect(logFor(id)?.status).toBe("done");
-    expect(listPensionConnections(1)[0]).toMatchObject({ state: "done", message: "2" });
+    expect((await logFor(id))?.status).toBe("done");
+    expect((await listPensionConnections(1))[0]).toMatchObject({ state: "done", message: "2" });
   });
 
   it("reports an unexpected scraper rejection with its redacted detail", async () => {
     libraryScrape.mockRejectedValue(new Error("socket failed for 012345678"));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     await syncWorkspacePensionsSequential(1);
 
-    const message = logFor(id)?.message ?? "";
+    const message = (await logFor(id))?.message ?? "";
     expect(message).toContain(SYNC_ERRORS.pensionUnexpected);
     expect(message).not.toContain("012345678");
     expect(message).toContain("[phone]");
@@ -342,11 +370,11 @@ describe("pension run outcomes", () => {
   it("turns the deadline fallback into a timeout failure", async () => {
     deadline.mode = "timeout";
     libraryScrape.mockReturnValue(new Promise(() => undefined));
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     await syncWorkspacePensionsSequential(1);
 
-    expect(logFor(id)?.message).toBe(SYNC_ERRORS.timeout);
+    expect((await logFor(id))?.message).toBe(SYNC_ERRORS.timeout);
     expect(deadline.lastMs).toBe(10 * 60_000);
   });
 
@@ -354,18 +382,21 @@ describe("pension run outcomes", () => {
     let seenLog: { status: string } | undefined;
     libraryScrape.mockImplementation(async (args: { onOtpNeeded: () => Promise<string> }) => {
       const waiting = args.onOtpNeeded();
-      seenLog = db
-        .prepare(`SELECT status FROM pension_sync_logs ORDER BY id DESC LIMIT 1`)
-        .get() as { status: string };
+      await vi.waitFor(async () => {
+        seenLog = await testDb.owner.get<{ status: string }>(
+          `SELECT status FROM pension_sync_logs ORDER BY id DESC LIMIT 1`,
+        );
+        expect(seenLog).toEqual({ status: "otp" });
+      });
       expect(await waiting).toBe("246810");
       return success([acct("a", 10)]);
     });
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
-    expect(startPensionSync(1, id)).toBe(true);
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "otp");
-    expect(seenLog).toEqual({ status: "otp" });
-    expect(startPensionSync(1, id)).toBe(false);
+    await vi.waitFor(() => expect(seenLog).toEqual({ status: "otp" }));
+    expect(await startPensionSync(1, id)).toBe(false);
 
     expect(deliverOtp(otpKey(id), 1, "246810")).toEqual({ ok: true });
     await waitState(id, "done");
@@ -376,31 +407,38 @@ describe("pension run outcomes", () => {
     let seenMessage: string | null = null;
     libraryScrape.mockImplementation(async (args: { onProgress: (m: string) => void }) => {
       args.onProgress("reading balances");
-      seenMessage = (
-        db.prepare(`SELECT message FROM pension_sync_logs ORDER BY id DESC LIMIT 1`).get() as {
-          message: string | null;
-        }
-      ).message;
+      await vi.waitFor(async () => {
+        const row = await testDb.owner.get<{ message: string | null }>(
+          `SELECT message FROM pension_sync_logs ORDER BY id DESC LIMIT 1`,
+        );
+        seenMessage = row?.message ?? null;
+        expect(seenMessage).toBe("reading balances");
+      });
       return success([acct("a", 10)]);
     });
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     await syncWorkspacePensionsSequential(1);
 
     expect(seenMessage).toBe("reading balances");
-    expect(logFor(id)?.status).toBe("done");
+    expect((await logFor(id))?.status).toBe("done");
   });
 
   it("keeps the last good assets when the background run itself throws outside the scrape", async () => {
-    const id = addConnection();
-    replacePensionAssets(db, 1, id, [acct("a", 100)]);
-    db.prepare(`UPDATE pension_connections SET credentials_encrypted = x'00' WHERE id = ?`).run(id);
+    const id = await addConnection();
+    await replacePensionAssets(1, id, [acct("a", 100)]);
+    await testDb.owner.query(
+      `UPDATE pension_connections SET credentials_encrypted = decode('00', 'hex') WHERE id = $1`,
+      [id],
+    );
 
-    expect(startPensionSync(1, id)).toBe(true);
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "error");
 
-    expect(logFor(id)?.status).toBe("error");
-    expect(db.prepare(`SELECT manual_value AS value FROM assets`).all()).toEqual([{ value: 100 }]);
+    expect((await logFor(id))?.status).toBe("error");
+    expect(
+      await testDb.owner.all<{ value: number }>(`SELECT manual_value::float8 AS value FROM assets`),
+    ).toEqual([{ value: 100 }]);
   });
 
   it("refuses to start a second run while one is running, then finishes the first", async () => {
@@ -411,19 +449,19 @@ describe("pension run outcomes", () => {
           release = resolve;
         }),
     );
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
-    expect(startPensionSync(1, id)).toBe(true);
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "running");
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));
-    expect(startPensionSync(1, id)).toBe(false);
+    expect(await startPensionSync(1, id)).toBe(false);
 
     release?.(success([acct("a", 10)]));
     await waitState(id, "done");
   });
 
-  it("does not start a run for an unknown connection", () => {
-    expect(startPensionSync(1, 987_654)).toBe(false);
+  it("does not start a run for an unknown connection", async () => {
+    expect(await startPensionSync(1, 987_654)).toBe(false);
   });
 });
 
@@ -443,7 +481,7 @@ describe("pension session storage", () => {
         return success([acct("a", 10)]);
       },
     );
-    addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    await addConnection("meitav", { id: "012345678", phone: "0501234567" });
 
     await syncWorkspacePensionsSequential(1);
     await syncWorkspacePensionsSequential(1);
@@ -452,7 +490,7 @@ describe("pension session storage", () => {
   });
 
   it("treats a session row with any missing encrypted part as no session", async () => {
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
     libraryScrape.mockImplementation(
       async (args: {
         session: {
@@ -466,12 +504,16 @@ describe("pension session storage", () => {
     );
     await syncWorkspacePensionsSequential(1);
 
-    const complete = db
-      .prepare(
-        `SELECT session_encrypted AS encrypted, session_iv AS iv, session_auth_tag AS tag
-         FROM pension_connections WHERE id = ?`,
-      )
-      .get(id) as { encrypted: Buffer; iv: Buffer; tag: Buffer };
+    const complete = await testDb.owner.get<{
+      encrypted: Buffer;
+      iv: Buffer;
+      tag: Buffer;
+    }>(
+      `SELECT session_encrypted AS encrypted, session_iv AS iv, session_auth_tag AS tag
+         FROM pension_connections WHERE id = $1`,
+      [id],
+    );
+    if (!complete) throw new Error("missing session row");
 
     const loaded: (unknown[] | null)[] = [];
     libraryScrape.mockImplementation(
@@ -482,12 +524,15 @@ describe("pension session storage", () => {
     );
 
     for (const column of ["session_encrypted", "session_iv", "session_auth_tag"]) {
-      db.prepare(
+      await testDb.owner.query(
         `UPDATE pension_connections
-         SET session_encrypted = ?, session_iv = ?, session_auth_tag = ?
-         WHERE id = ?`,
-      ).run(complete.encrypted, complete.iv, complete.tag, id);
-      db.prepare(`UPDATE pension_connections SET ${column} = NULL WHERE id = ?`).run(id);
+            SET session_encrypted = $2, session_iv = $3, session_auth_tag = $4
+          WHERE id = $1`,
+        [id, complete.encrypted, complete.iv, complete.tag],
+      );
+      await testDb.owner.query(`UPDATE pension_connections SET ${column} = NULL WHERE id = $1`, [
+        id,
+      ]);
       await syncWorkspacePensionsSequential(1);
     }
 
@@ -510,7 +555,7 @@ describe("scraper selection", () => {
       "phoenix",
       "excellence",
     ] as const;
-    for (const fund of funds) addConnection(fund);
+    for (const fund of funds) await addConnection(fund);
 
     await syncWorkspacePensionsSequential(1);
 
@@ -525,17 +570,19 @@ describe("scraper selection", () => {
 
   it("runs different funds in parallel and the same fund strictly in order", async () => {
     const started: string[] = [];
-    const release: Array<(value: ScrapeOutcome) => void> = [];
+    const release = new Map<string, Array<(value: ScrapeOutcome) => void>>();
     libraryScrape.mockImplementation(
       (args: { fundId: string }) =>
         new Promise<ScrapeOutcome>((resolve) => {
           started.push(args.fundId);
-          release.push(resolve);
+          const list = release.get(args.fundId) ?? [];
+          list.push(resolve);
+          release.set(args.fundId, list);
         }),
     );
-    const meitav = addConnection("meitav", { id: "1", phone: "0500000001" });
-    const meitav2 = addConnection("meitav", { id: "2", phone: "0500000002" });
-    const clal = addConnection("clal", { id: "3", phone: "0500000003" });
+    const meitav = await addConnection("meitav", { id: "1", phone: "0500000001" });
+    const meitav2 = await addConnection("meitav", { id: "2", phone: "0500000002" });
+    const clal = await addConnection("clal", { id: "3", phone: "0500000003" });
 
     const done: number[] = [];
     const running = syncWorkspacePensionsSequential(1, {
@@ -543,11 +590,11 @@ describe("scraper selection", () => {
     });
 
     // Both fund groups start before either resolves; the second Meitav waits for the first.
-    await vi.waitFor(() => expect(started).toEqual(["meitav", "clal"]));
-    release[0](success([acct("a", 1)]));
-    await vi.waitFor(() => expect(started).toEqual(["meitav", "clal", "meitav"]));
-    release[1](success([acct("b", 2)]));
-    release[2](success([acct("c", 3)]));
+    await vi.waitFor(() => expect([...started].sort()).toEqual(["clal", "meitav"]));
+    release.get("meitav")?.[0](success([acct("a", 1)]));
+    await vi.waitFor(() => expect(started.filter((f) => f === "meitav")).toHaveLength(2));
+    release.get("clal")?.[0](success([acct("b", 2)]));
+    release.get("meitav")?.[1](success([acct("c", 3)]));
     await running;
 
     expect(done.sort()).toEqual([meitav, meitav2, clal].sort());
@@ -561,8 +608,8 @@ describe("scraper selection", () => {
           release = resolve;
         }),
     );
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    expect(startPensionSync(1, id)).toBe(true);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    expect(await startPensionSync(1, id)).toBe(true);
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));
 
     const onStart = vi.fn();
@@ -574,7 +621,7 @@ describe("scraper selection", () => {
 
     expect(onStart).not.toHaveBeenCalled();
     expect(onDone).not.toHaveBeenCalled();
-    expect(logFor(id)?.status).toBe("done");
+    expect((await logFor(id))?.status).toBe("done");
   });
 
   it("waits while a connection is waiting for OTP", async () => {
@@ -582,8 +629,8 @@ describe("scraper selection", () => {
       await args.onOtpNeeded();
       return success([acct("a", 10)]);
     });
-    const id = addConnection("meitav", { id: "012345678", phone: "0501234567" });
-    expect(startPensionSync(1, id)).toBe(true);
+    const id = await addConnection("meitav", { id: "012345678", phone: "0501234567" });
+    expect(await startPensionSync(1, id)).toBe(true);
     await waitState(id, "otp");
 
     const onStart = vi.fn();
@@ -595,12 +642,15 @@ describe("scraper selection", () => {
     cancelOtpRequest(otpKey(id));
 
     expect(onStart).not.toHaveBeenCalled();
-    expect(logFor(id)?.status).toBe("done");
+    expect((await logFor(id))?.status).toBe("done");
   });
 
   it("reports the error callback when an existing connection cannot be decrypted", async () => {
-    const id = addConnection("excellence");
-    db.prepare(`UPDATE pension_connections SET credentials_encrypted = x'00' WHERE id = ?`).run(id);
+    const id = await addConnection("excellence");
+    await testDb.owner.query(
+      `UPDATE pension_connections SET credentials_encrypted = decode('00', 'hex') WHERE id = $1`,
+      [id],
+    );
 
     const onDone = vi.fn();
     await syncWorkspacePensionsSequential(1, { onDone });
@@ -609,14 +659,14 @@ describe("scraper selection", () => {
       expect.objectContaining({ id }),
       expect.objectContaining({ ok: false, errorMessage: expect.stringContaining("Error") }),
     );
-    expect(logFor(id)?.status).toBe("error");
+    expect((await logFor(id))?.status).toBe("error");
   });
 });
 
 describe("replacePensionAssets branches", () => {
-  it("works without a stored connection, and fills defaults for sparse scraped accounts", () => {
+  it("works without a stored connection, and fills defaults for sparse scraped accounts", async () => {
     const connectionId = 987_654;
-    replacePensionAssets(db, 1, connectionId, [
+    await replacePensionAssets(1, connectionId, [
       {
         accountNumber: "cash",
         balance: 12,
@@ -640,21 +690,20 @@ describe("replacePensionAssets branches", () => {
       } as ScrapedAccount,
     ]);
 
-    const rows = db
-      .prepare(
-        `SELECT note, name, type, currency, quantity, cost_basis AS cost, liquid, details
-         FROM assets ORDER BY note`,
-      )
-      .all() as {
+    const rows = await testDb.owner.all<{
       note: string;
       name: string;
       type: string;
       currency: string;
       quantity: number | null;
       cost: number | null;
-      liquid: number;
-      details: string | null;
-    }[];
+      liquid: boolean;
+      details: unknown;
+    }>(
+      `SELECT note, name, type, currency, quantity::float8 AS quantity,
+              cost_basis::float8 AS cost, liquid, details
+         FROM assets ORDER BY note`,
+    );
     expect(rows).toEqual([
       {
         note: `pension:${connectionId}:cash`,
@@ -663,7 +712,7 @@ describe("replacePensionAssets branches", () => {
         currency: "ILS",
         quantity: null,
         cost: null,
-        liquid: 1,
+        liquid: true,
         details: null,
       },
       {
@@ -673,86 +722,96 @@ describe("replacePensionAssets branches", () => {
         currency: "USD",
         quantity: 2,
         cost: 10,
-        liquid: 0,
-        details: JSON.stringify({ source: "test" }),
+        liquid: false,
+        details: { source: "test" },
       },
     ]);
   });
 
-  it("re-keys fund-level and legacy connection-level assets onto a sibling-scoped key", () => {
-    const first = addConnection("excellence");
-    const second = addConnection("excellence");
-    db.prepare(
+  it("re-keys fund-level and legacy connection-level assets onto a sibling-scoped key", async () => {
+    const first = await addConnection("excellence");
+    const second = await addConnection("excellence");
+    await testDb.owner.query(
       `INSERT INTO assets (workspace_id, name, type, manual_value, note) VALUES
        (1, 'fund', 'pension', 100, 'pension:excellence:a'),
        (1, 'legacy', 'pension', 50, 'pension:${first}:b')`,
-    ).run();
+    );
 
-    replacePensionAssets(db, 1, first, [acct("a", 110), acct("b", 60)]);
+    await replacePensionAssets(1, first, [acct("a", 110), acct("b", 60)]);
 
     expect(
-      db.prepare(`SELECT note, manual_value AS value FROM assets ORDER BY note`).all(),
+      await testDb.owner.all<{ note: string; value: number }>(
+        `SELECT note, manual_value::float8 AS value FROM assets ORDER BY note`,
+      ),
     ).toEqual([
       { note: `pension:excellence:${first}:a`, value: 110 },
       { note: `pension:excellence:${first}:b`, value: 60 },
     ]);
-    expect(db.prepare(`SELECT COUNT(*) AS n FROM pension_connections`).get()).toEqual({ n: 2 });
+    const connections = await testDb.owner.get<{ n: number }>(
+      `SELECT COUNT(*)::int AS n FROM pension_connections`,
+    );
+    expect(connections).toEqual({ n: 2 });
     expect(second).not.toBe(first);
   });
 
-  it("removes dropped products without history and zeroes the ones with history", () => {
-    const id = addConnection("excellence");
-    replacePensionAssets(db, 1, id, [acct("keep", 10), acct("gone", 20), acct("zeroed", 30)]);
-    const zeroed = db
-      .prepare(`SELECT id FROM assets WHERE note = ?`)
-      .get(`pension:excellence:zeroed`) as { id: number };
-    db.prepare(
-      `INSERT INTO asset_snapshots (asset_id, date, value_ils) VALUES (?, '2026-01-01', 30)`,
-    ).run(zeroed.id);
+  it("removes dropped products without history and zeroes the ones with history", async () => {
+    const id = await addConnection("excellence");
+    await replacePensionAssets(1, id, [acct("keep", 10), acct("gone", 20), acct("zeroed", 30)]);
+    const zeroed = await testDb.owner.get<{ id: string }>(
+      `SELECT id::text AS id FROM assets WHERE note = $1`,
+      [`pension:excellence:zeroed`],
+    );
+    if (!zeroed) throw new Error("missing zeroed asset");
+    await testDb.owner.query(
+      `INSERT INTO asset_snapshots (asset_id, date, value_ils) VALUES ($1, '2026-01-01', 30)`,
+      [zeroed.id],
+    );
 
-    replacePensionAssets(db, 1, id, [acct("keep", 11)]);
+    await replacePensionAssets(1, id, [acct("keep", 11)]);
 
     expect(
-      db.prepare(`SELECT note, manual_value AS value FROM assets ORDER BY note`).all(),
+      await testDb.owner.all<{ note: string; value: number }>(
+        `SELECT note, manual_value::float8 AS value FROM assets ORDER BY note`,
+      ),
     ).toEqual([
       { note: "pension:excellence:keep", value: 11 },
       { note: "pension:excellence:zeroed", value: 0 },
     ]);
   });
 
-  it("keeps a listed product without a balance unchanged", () => {
-    const id = addConnection("excellence");
-    replacePensionAssets(db, 1, id, [acct("a", 100)]);
-    replacePensionAssets(db, 1, id, [acct("a", undefined)]);
-    expect(db.prepare(`SELECT manual_value AS value FROM assets`).all()).toEqual([{ value: 100 }]);
+  it("keeps a listed product without a balance unchanged", async () => {
+    const id = await addConnection("excellence");
+    await replacePensionAssets(1, id, [acct("a", 100)]);
+    await replacePensionAssets(1, id, [acct("a", undefined)]);
+    expect(
+      await testDb.owner.all<{ value: number }>(`SELECT manual_value::float8 AS value FROM assets`),
+    ).toEqual([{ value: 100 }]);
   });
 });
 
 describe("sync logs", () => {
   const insertBankRun = (startedAt: string, provider = "hapoalim", error: string | null = null) =>
-    db
-      .prepare(
-        `INSERT INTO sync_runs
-           (workspace_id, provider, started_at, completed_at, status, error_message, transactions_added, scrape_from_date)
-         VALUES (1, ?, ?, ?, 'completed', ?, 4, '2025-01-01')`,
-      )
-      .run(provider, startedAt, startedAt, error);
+    testDb.owner.query(
+      `INSERT INTO sync_runs
+         (workspace_id, provider, started_at, completed_at, status, error_message, transactions_added, scrape_from_date)
+       VALUES (1, $1, $2::timestamptz, $2::timestamptz, 'completed', $3, 4, '2025-01-01')`,
+      [provider, `${startedAt}+00`, error],
+    );
 
   const insertPensionLog = (connectionId: number, startedAt: string, status = "done") =>
-    db
-      .prepare(
-        `INSERT INTO pension_sync_logs
-           (workspace_id, connection_id, fund_id, status, message, accounts_count, started_at, completed_at)
-         VALUES (1, ?, 'meitav', ?, 'ok', 2, ?, ?)`,
-      )
-      .run(connectionId, status, startedAt, startedAt);
+    testDb.owner.query(
+      `INSERT INTO pension_sync_logs
+         (workspace_id, connection_id, fund_id, status, message, accounts_count, started_at, completed_at)
+       VALUES (1, $1, 'meitav', $2, 'ok', 2, $3::timestamptz, $3::timestamptz)`,
+      [connectionId, status, `${startedAt}+00`],
+    );
 
-  it("combines bank and investment rows newest first and honours the limit", () => {
-    insertBankRun("2026-01-01 10:00:00");
-    insertPensionLog(17, "2026-01-02 10:00:00");
-    insertBankRun("2026-01-03 10:00:00", "leumi", "old failure");
+  it("combines bank and investment rows newest first and honours the limit", async () => {
+    await insertBankRun("2026-01-01 10:00:00");
+    await insertPensionLog(17, "2026-01-02 10:00:00");
+    await insertBankRun("2026-01-03 10:00:00", "leumi", "old failure");
 
-    const all = listAllSyncLogs(1);
+    const all = await listAllSyncLogs(1);
     expect(all).toHaveLength(3);
     expect(all.map((e) => [e.kind, e.startedAt])).toEqual([
       ["bank", "2026-01-03 10:00:00"],
@@ -771,46 +830,49 @@ describe("sync logs", () => {
       startedAt: "2026-01-02 10:00:00",
       completedAt: "2026-01-02 10:00:00",
     });
-    expect(listAllSyncLogs(1, 2)).toHaveLength(2);
+    expect(await listAllSyncLogs(1, 2)).toHaveLength(2);
   });
 
-  it("hides runs that started before the workspace's clear marker", () => {
-    insertBankRun("2026-01-01 10:00:00");
-    insertPensionLog(17, "2026-01-02 10:00:00");
-    db.prepare(
+  it("hides runs that started before the workspace's clear marker", async () => {
+    await insertBankRun("2026-01-01 10:00:00");
+    await insertPensionLog(17, "2026-01-02 10:00:00");
+    await testDb.owner.query(
       `INSERT INTO workspace_settings (workspace_id, key, value, updated_at)
-       VALUES (1, 'logs_cleared_at', '2026-01-02 10:00:00', datetime('now'))`,
-    ).run();
+       VALUES (1, 'logs_cleared_at', '2026-01-02 10:00:00+00', now())`,
+    );
 
-    insertBankRun("2026-01-04 10:00:00", "max");
-    expect(listAllSyncLogs(1).map((e) => e.kind)).toEqual(["bank"]);
+    await insertBankRun("2026-01-04 10:00:00", "max");
+    expect((await listAllSyncLogs(1)).map((e) => e.kind)).toEqual(["bank"]);
   });
 
-  it("clears pension logs and unreferenced bank runs but keeps a run a transaction points at", () => {
-    insertPensionLog(17, "2026-01-01 10:00:00");
-    insertBankRun("2026-01-01 10:00:00");
-    insertBankRun("2026-01-02 10:00:00", "leumi");
-    const kept = db.prepare(`SELECT id FROM sync_runs WHERE provider = 'leumi'`).get() as {
-      id: number;
-    };
-    db.prepare(
+  it("clears pension logs and unreferenced bank runs but keeps a run a transaction points at", async () => {
+    await insertPensionLog(17, "2026-01-01 10:00:00");
+    await insertBankRun("2026-01-01 10:00:00");
+    await insertBankRun("2026-01-02 10:00:00", "leumi");
+    const kept = await testDb.owner.get<{ id: string }>(
+      `SELECT id::text AS id FROM sync_runs WHERE provider = 'leumi'`,
+    );
+    if (!kept) throw new Error("missing kept run");
+    await testDb.owner.query(
       `INSERT INTO transactions
          (workspace_id, account_number, date, processed_date, original_amount,
           original_currency, charged_amount, description, type, status, provider,
           sync_run_id, dedup_hash)
        VALUES (1, '1', '2026-01-01', '2026-01-01', -10, 'ILS', -10, 'shop',
-               'normal', 'completed', 'leumi', ?, 'hash-1')`,
-    ).run(kept.id);
+               'normal', 'completed', 'leumi', $1, 'hash-1')`,
+      [kept.id],
+    );
 
-    expect(clearAllSyncLogs(1)).toBe(2);
-    expect(db.prepare(`SELECT provider FROM sync_runs`).all()).toEqual([{ provider: "leumi" }]);
-    expect(listAllSyncLogs(1)).toEqual([]);
-    expect(
-      db
-        .prepare(
-          `SELECT value FROM workspace_settings WHERE workspace_id = 1 AND key = 'logs_cleared_at'`,
-        )
-        .get(),
-    ).toMatchObject({ value: expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/) });
+    expect(await clearAllSyncLogs(1)).toBe(2);
+    expect(await testDb.owner.all<{ provider: string }>(`SELECT provider FROM sync_runs`)).toEqual([
+      { provider: "leumi" },
+    ]);
+    expect(await listAllSyncLogs(1)).toEqual([]);
+    const marker = await testDb.owner.get<{ value: string }>(
+      `SELECT value FROM workspace_settings WHERE workspace_id = 1 AND key = 'logs_cleared_at'`,
+    );
+    expect(marker).toMatchObject({
+      value: expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+    });
   });
 });

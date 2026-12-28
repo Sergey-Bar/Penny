@@ -19,6 +19,9 @@ import {
   type PlannedPayload,
   type PlannedStatus,
 } from "@/lib/planned";
+import { listCardCycles } from "./accounts";
+import { legacyListCardCycles } from "./transactions/shared";
+import { v3Database } from "@/server/v3/db";
 
 export interface PlannedInput {
   id?: number;
@@ -117,24 +120,26 @@ function timingsFor(
   items: PlannedItem[],
   charges: PlannedCharge[],
   fallbackDay: number,
+  cycles: Map<string, { chargeDay: number; postingDays: number }>,
 ): Map<number, CardTiming | null> {
   const out = new Map<number, CardTiming | null>();
   for (const item of items) {
-    out.set(
-      item.id,
-      item.accountKind === "card" && item.account
-        ? cardTiming(charges, item.account, fallbackDay)
-        : null,
-    );
+    if (item.accountKind !== "card" || !item.account) {
+      out.set(item.id, null);
+      continue;
+    }
+    const learned = cardTiming(charges, item.account, fallbackDay);
+    const stored = cycles.get(item.account);
+    out.set(item.id, stored ? { ...learned, day: stored.chargeDay } : learned);
   }
   return out;
 }
 
-export function plannedPayload(
+export async function plannedPayload(
   workspaceId: number,
   today: string,
   billingDay = 10,
-): PlannedPayload {
+): Promise<PlannedPayload> {
   const db = getDb();
   const all = (
     db
@@ -144,7 +149,10 @@ export function plannedPayload(
       .all(workspaceId) as Row[]
   ).map(itemOf);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(all, charges, billingDay);
+  const cycles = v3Database()
+    ? await listCardCycles(workspaceId)
+    : legacyListCardCycles(workspaceId);
+  const timings = timingsFor(all, charges, billingDay, cycles);
   const claimed = new Set(all.map((i) => i.matchedTxnId).filter((id): id is number => id != null));
 
   const items: PlannedItemView[] = all.map((item) => {
@@ -386,7 +394,7 @@ export function plannedSpendBetween(
 ) {
   const items = listPlanned(workspaceId, ["planned"]);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(items, charges, billingDay);
+  const timings = timingsFor(items, charges, billingDay, legacyListCardCycles(workspaceId));
   return plannedSpend(items, timings, from, to, today);
 }
 
@@ -398,6 +406,6 @@ export function plannedPaymentsForForecast(
 ): PlannedPayment[] {
   const items = listPlanned(workspaceId, ["planned"]);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(items, charges, billingDay);
+  const timings = timingsFor(items, charges, billingDay, legacyListCardCycles(workspaceId));
   return items.flatMap((item) => plannedPayments(item, timings.get(item.id) ?? null));
 }

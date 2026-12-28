@@ -1,62 +1,70 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
+import { closeV3Databases } from "@/server/v3/db";
 
-let db: typeof import("@/server/db");
+let pg: TestDatabase;
 let repo: typeof import("@/server/pip/repository");
-let profiles: typeof import("@/server/db/queries/profiles");
 let profileId: number;
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-pip-repo-"));
-  db = await import("@/server/db");
-  const { runMigrations } = await import("@/server/db/migrate");
-  runMigrations(db.getDb());
+  pg = await createTestDatabase("penny_pip_repo");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES (1, 'Repo', 'repo') ON CONFLICT DO NOTHING",
+  );
+  const profile = await pg.owner.get<{ id: number }>(
+    "INSERT INTO profiles (workspace_id, name) VALUES (1, 'Repo Tester') RETURNING id::int AS id",
+  );
+  profileId = profile!.id;
   repo = await import("@/server/pip/repository");
-  profiles = await import("@/server/db/queries/profiles");
-  profileId = profiles.createProfile("Repo Tester").id;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 const thread = (locale: "he" | "en" = "en", title?: string) =>
   repo.createThread({ workspaceId: 1, profileId: null, locale, title });
 
-const rawMessage = (threadId: number, evidenceJson: string) =>
-  Number(
-    db
-      .getDb()
-      .prepare(
-        "INSERT INTO pip_messages (thread_id, workspace_id, role, content, evidence_json) VALUES (?, 1, 'assistant', 'x', ?)",
-      )
-      .run(threadId, evidenceJson).lastInsertRowid,
+const rawMessage = async (threadId: number, evidenceJson: string) => {
+  const row = await pg.owner.get<{ id: number }>(
+    `INSERT INTO pip_messages (thread_id, workspace_id, role, content, evidence_json)
+     VALUES ($1, 1, 'assistant', 'x', $2::jsonb) RETURNING id::int AS id`,
+    [threadId, evidenceJson],
   );
+  return row!.id;
+};
 
-const rawTool = (
+const rawTool = async (
   threadId: number,
   messageId: number | null,
   argumentsJson: string,
   tool = "cash.toPayday",
-) =>
-  Number(
-    db
-      .getDb()
-      .prepare(
-        "INSERT INTO pip_tool_calls (thread_id, message_id, workspace_id, tool_name, risk_tier, arguments_json, status) VALUES (?, ?, 1, ?, 'read', ?, 'ok')",
-      )
-      .run(threadId, messageId, tool, argumentsJson).lastInsertRowid,
+) => {
+  const row = await pg.owner.get<{ id: number }>(
+    `INSERT INTO pip_tool_calls (thread_id, message_id, workspace_id, tool_name, risk_tier, arguments_json, status)
+     VALUES ($1, $2, 1, $3, 'read', $4::jsonb, 'ok') RETURNING id::int AS id`,
+    [threadId, messageId, tool, argumentsJson],
   );
+  return row!.id;
+};
 
 describe("Pip repository parsing and thread branches", () => {
-  it("degrades corrupt evidence and tool arguments to empty values", () => {
-    const t = thread();
-    const corruptEvidence = rawMessage(t.id, "not-json");
-    const objectEvidence = rawMessage(t.id, "{}");
-    const plain = rawMessage(t.id, "[]");
-    rawTool(t.id, corruptEvidence, "not-json");
-    rawTool(t.id, objectEvidence, "null");
-    rawTool(t.id, null, "{}", "unattached");
+  it("degrades corrupt evidence and tool arguments to empty values", async () => {
+    const t = await thread();
+    const corruptEvidence = await rawMessage(t.id, JSON.stringify("not-json"));
+    const objectEvidence = await rawMessage(t.id, "{}");
+    const plain = await rawMessage(t.id, "[]");
+    await rawTool(t.id, corruptEvidence, JSON.stringify("not-json"));
+    await rawTool(t.id, objectEvidence, "null");
+    await rawTool(t.id, null, "{}", "unattached");
 
-    const messages = repo.listMessages(1, t.id);
+    const messages = await repo.listMessages(1, t.id);
     expect(messages.find((m) => m.id === corruptEvidence)?.evidence).toEqual([]);
     expect(messages.find((m) => m.id === objectEvidence)?.evidence).toEqual([]);
     expect(messages.find((m) => m.id === plain)?.toolCalls).toEqual([]);
@@ -64,23 +72,23 @@ describe("Pip repository parsing and thread branches", () => {
     expect(messages.find((m) => m.id === objectEvidence)?.toolCalls[0]?.arguments).toEqual({});
   });
 
-  it("uses locale titles, hides deleted threads and reports missing deletes", () => {
-    expect(thread("en").title).toBe("New conversation");
-    expect(thread("he").title).toBe("שיחה חדשה");
-    expect(thread("en", "Explicit").title).toBe("Explicit");
+  it("uses locale titles, hides deleted threads and reports missing deletes", async () => {
+    expect((await thread("en")).title).toBe("New conversation");
+    expect((await thread("he")).title).toBe("שיחה חדשה");
+    expect((await thread("en", "Explicit")).title).toBe("Explicit");
 
-    expect(repo.getThread(1, 999999)).toBeNull();
-    const removed = thread();
-    db.getDb().prepare("UPDATE pip_threads SET status = 'deleted' WHERE id = ?").run(removed.id);
-    expect(repo.getThread(1, removed.id)).toBeNull();
+    expect(await repo.getThread(1, 999999)).toBeNull();
+    const removed = await thread();
+    await pg.owner.query("UPDATE pip_threads SET status = 'deleted' WHERE id = $1", [removed.id]);
+    expect(await repo.getThread(1, removed.id)).toBeNull();
 
-    expect(repo.deleteThread(1, 999999)).toBe(false);
-    expect(repo.deleteThread(1, removed.id)).toBe(true);
+    expect(await repo.deleteThread(1, 999999)).toBe(false);
+    expect(await repo.deleteThread(1, removed.id)).toBe(true);
   });
 
-  it("stores message status, unattached tool calls and empty attachment lists", () => {
-    const t = thread();
-    const message = repo.addMessage({
+  it("stores message status, unattached tool calls and empty attachment lists", async () => {
+    const t = await thread();
+    const message = await repo.addMessage({
       workspaceId: 1,
       threadId: t.id,
       role: "assistant",
@@ -89,7 +97,7 @@ describe("Pip repository parsing and thread branches", () => {
     });
     expect(message.id).toBeGreaterThan(0);
 
-    const toolId = repo.addToolCall({
+    const toolId = await repo.addToolCall({
       workspaceId: 1,
       threadId: t.id,
       messageId: null,
@@ -100,11 +108,14 @@ describe("Pip repository parsing and thread branches", () => {
       status: "error",
       durationMs: -5,
     });
-    repo.attachToolCalls(message.id, []);
-    expect(repo.listMessages(1, t.id).find((row) => row.id === message.id)?.toolCalls).toEqual([]);
+    await repo.attachToolCalls(message.id, []);
+    expect(
+      (await repo.listMessages(1, t.id)).find((row) => row.id === message.id)?.toolCalls,
+    ).toEqual([]);
 
-    repo.attachToolCalls(message.id, [toolId]);
-    const call = repo.listMessages(1, t.id).find((row) => row.id === message.id)?.toolCalls[0];
+    await repo.attachToolCalls(message.id, [toolId]);
+    const call = (await repo.listMessages(1, t.id)).find((row) => row.id === message.id)
+      ?.toolCalls[0];
     expect(call).toMatchObject({
       tool: "cash.toPayday",
       evidenceId: null,
@@ -115,73 +126,77 @@ describe("Pip repository parsing and thread branches", () => {
 });
 
 describe("Pip repository feedback and consent branches", () => {
-  it("records helpful and unhelpful feedback with missing lookups", () => {
-    const t = thread();
-    const message = repo.addMessage({
+  it("records helpful and unhelpful feedback with missing lookups", async () => {
+    const t = await thread();
+    const message = await repo.addMessage({
       workspaceId: 1,
       threadId: t.id,
       role: "assistant",
       content: "answer",
     });
-    repo.addFeedback({
+    await repo.addFeedback({
       workspaceId: 1,
       threadId: t.id,
       messageId: message.id,
       helpful: false,
     });
-    expect(repo.latestFeedback(1, message.id)).toBe(false);
-    expect(repo.latestFeedback(1, 999999)).toBeNull();
+    expect(await repo.latestFeedback(1, message.id)).toBe(false);
+    expect(await repo.latestFeedback(1, 999999)).toBeNull();
   });
 
-  it("handles malformed consent scopes and every required-scope shape", () => {
-    repo.setConsent({
+  it("handles malformed consent scopes and every required-scope shape", async () => {
+    await repo.setConsent({
       workspaceId: 1,
       provider: "openai",
       scopes: ["minimized_facts", "tool_results"],
       granted: false,
     });
-    expect(repo.hasConsent(1, "openai", "minimized_facts"), "a denied consent grants nothing").toBe(
-      false,
-    );
+    expect(
+      await repo.hasConsent(1, "openai", "minimized_facts"),
+      "a denied consent grants nothing",
+    ).toBe(false);
 
-    repo.setConsent({
+    await repo.setConsent({
       workspaceId: 1,
       provider: "openai",
       scopes: ["minimized_facts", "tool_results"],
       granted: true,
     });
-    expect(repo.hasConsent(1, "openai")).toBe(true);
-    expect(repo.hasConsent(1, "openai", "minimized_facts")).toBe(true);
-    expect(repo.hasConsent(1, "openai", ["minimized_facts", "tool_results"])).toBe(true);
-    expect(repo.hasConsent(1, "openai", ["minimized_facts", "missing"])).toBe(false);
-    expect(repo.hasConsent(1, "missing")).toBe(false);
+    expect(await repo.hasConsent(1, "openai")).toBe(true);
+    expect(await repo.hasConsent(1, "openai", "minimized_facts")).toBe(true);
+    expect(await repo.hasConsent(1, "openai", ["minimized_facts", "tool_results"])).toBe(true);
+    expect(await repo.hasConsent(1, "openai", ["minimized_facts", "missing"])).toBe(false);
+    expect(await repo.hasConsent(1, "missing")).toBe(false);
 
-    db.getDb()
-      .prepare(
-        "UPDATE pip_consents SET scopes_json = ? WHERE workspace_id = 1 AND provider = 'openai'",
-      )
-      .run("not-json");
-    expect(repo.listConsent(1).find((row) => row.provider === "openai")?.scopes).toEqual([]);
+    await pg.owner.query(
+      "UPDATE pip_consents SET scopes_json = $1::jsonb WHERE workspace_id = 1 AND provider = 'openai'",
+      [JSON.stringify("not-json")],
+    );
+    expect((await repo.listConsent(1)).find((row) => row.provider === "openai")?.scopes).toEqual(
+      [],
+    );
 
-    db.getDb()
-      .prepare(
-        "UPDATE pip_consents SET scopes_json = ? WHERE workspace_id = 1 AND provider = 'openai'",
-      )
-      .run(JSON.stringify({ a: 1 }));
-    expect(repo.listConsent(1).find((row) => row.provider === "openai")?.scopes).toEqual([]);
+    await pg.owner.query(
+      "UPDATE pip_consents SET scopes_json = $1::jsonb WHERE workspace_id = 1 AND provider = 'openai'",
+      [JSON.stringify({ a: 1 })],
+    );
+    expect((await repo.listConsent(1)).find((row) => row.provider === "openai")?.scopes).toEqual(
+      [],
+    );
 
-    db.getDb()
-      .prepare(
-        "UPDATE pip_consents SET scopes_json = ? WHERE workspace_id = 1 AND provider = 'openai'",
-      )
-      .run(JSON.stringify([1, "kept", null]));
-    expect(repo.listConsent(1).find((row) => row.provider === "openai")?.scopes).toEqual(["kept"]);
+    await pg.owner.query(
+      "UPDATE pip_consents SET scopes_json = $1::jsonb WHERE workspace_id = 1 AND provider = 'openai'",
+      [JSON.stringify([1, "kept", null])],
+    );
+    expect((await repo.listConsent(1)).find((row) => row.provider === "openai")?.scopes).toEqual([
+      "kept",
+    ]);
   });
 });
 
 describe("Pip repository memory branches", () => {
-  it("reads, filters, degrades and scopes memory rows", () => {
-    const saved = repo.addMemory({
+  it("reads, filters, degrades and scopes memory rows", async () => {
+    const saved = await repo.addMemory({
       workspaceId: 1,
       profileId,
       kind: "goal",
@@ -191,10 +206,12 @@ describe("Pip repository memory branches", () => {
       confidence: 1,
       expiresAt: null,
     });
-    expect(repo.readMemory(1, profileId, "goal").some((row) => row.id === saved.id)).toBe(true);
-    expect(repo.readMemory(1, profileId).length).toBeGreaterThan(0);
+    expect((await repo.readMemory(1, profileId, "goal")).some((row) => row.id === saved.id)).toBe(
+      true,
+    );
+    expect((await repo.readMemory(1, profileId)).length).toBeGreaterThan(0);
 
-    const expired = repo.addMemory({
+    const expired = await repo.addMemory({
       workspaceId: 1,
       profileId,
       kind: "preference",
@@ -204,16 +221,19 @@ describe("Pip repository memory branches", () => {
       confidence: 0.5,
       expiresAt: "2000-01-01 00:00:00",
     });
-    expect(repo.readMemory(1, profileId, "preference").some((row) => row.id === expired.id)).toBe(
-      false,
-    );
+    expect(
+      (await repo.readMemory(1, profileId, "preference")).some((row) => row.id === expired.id),
+    ).toBe(false);
 
-    db.getDb().prepare("UPDATE pip_memory SET value_json = 'not-json' WHERE id = ?").run(saved.id);
-    expect(repo.readMemory(1, profileId, "goal").find((row) => row.id === saved.id)?.value).toBe(
-      null,
-    );
+    await pg.owner.query("UPDATE pip_memory SET value_json = $1::jsonb WHERE id = $2", [
+      JSON.stringify("not-json"),
+      saved.id,
+    ]);
+    expect(
+      (await repo.readMemory(1, profileId, "goal")).find((row) => row.id === saved.id)?.value,
+    ).toBeNull();
 
-    const updated = repo.updateMemory({
+    const updated = await repo.updateMemory({
       workspaceId: 1,
       profileId,
       id: saved.id,
@@ -224,7 +244,7 @@ describe("Pip repository memory branches", () => {
     });
     expect(updated?.value).toEqual({ target: 50_000, by: "2027-06" });
     expect(
-      repo.updateMemory({
+      await repo.updateMemory({
         workspaceId: 1,
         profileId,
         id: 999_999,
@@ -235,8 +255,8 @@ describe("Pip repository memory branches", () => {
       }),
     ).toBeNull();
 
-    expect(repo.deleteMemory(1, null, saved.id)).toBe(false);
-    expect(repo.deleteMemory(1, profileId, saved.id)).toBe(true);
+    expect(await repo.deleteMemory(1, null, saved.id)).toBe(false);
+    expect(await repo.deleteMemory(1, profileId, saved.id)).toBe(true);
   });
 });
 
@@ -247,15 +267,15 @@ describe("Pip repository briefings, runs and export branches", () => {
     items: [{ key: "k", tone: "good" as const, title: "t", body: "b", evidence: [] }],
   };
 
-  it("saves, delivers and reads briefings, skipping corrupt payloads", () => {
-    expect(repo.hasBriefingDelivery(1, "2026-12-01", "in_app")).toBe(false);
-    repo.saveBriefing({ workspaceId: 1, asOf: "2026-12-01", locale: "en", briefing });
-    expect(repo.hasBriefingDelivery(1, "2026-12-01", "in_app")).toBe(true);
-    expect(repo.latestBriefing(1, "en")).toMatchObject({ asOf: "2026-12-01" });
-    expect(repo.latestBriefing(1, "he")).toBeNull();
-    expect(repo.latestBriefing(999, "en")).toBeNull();
+  it("saves, delivers and reads briefings, skipping corrupt payloads", async () => {
+    expect(await repo.hasBriefingDelivery(1, "2026-12-01", "in_app")).toBe(false);
+    await repo.saveBriefing({ workspaceId: 1, asOf: "2026-12-01", locale: "en", briefing });
+    expect(await repo.hasBriefingDelivery(1, "2026-12-01", "in_app")).toBe(true);
+    expect(await repo.latestBriefing(1, "en")).toMatchObject({ asOf: "2026-12-01" });
+    expect(await repo.latestBriefing(1, "he")).toBeNull();
+    expect(await repo.latestBriefing(999, "en")).toBeNull();
 
-    repo.saveBriefing({
+    await repo.saveBriefing({
       workspaceId: 1,
       asOf: "2026-12-01",
       locale: "en",
@@ -263,34 +283,29 @@ describe("Pip repository briefings, runs and export branches", () => {
       channel: "telegram",
     });
 
-    db.getDb()
-      .prepare(
-        "INSERT INTO pip_briefings (workspace_id, as_of, locale, payload_json, channel) VALUES (1, '2026-12-02', 'en', 'not-json', 'in_app')",
-      )
-      .run();
-    expect(repo.latestBriefing(1, "en")).toBeNull();
+    await pg.owner.query(
+      `INSERT INTO pip_briefings (workspace_id, as_of, locale, payload_json, channel)
+       VALUES (1, '2026-12-02', 'en', $1::jsonb, 'in_app')`,
+      [JSON.stringify("not-json")],
+    );
+    expect(await repo.latestBriefing(1, "en")).toBeNull();
 
-    repo.setBriefingFeedback({
+    await repo.setBriefingFeedback({
       workspaceId: 1,
       asOf: "2026-12-01",
       locale: "en",
       feedback: "acted",
     });
-    expect(
-      (
-        db
-          .getDb()
-          .prepare(
-            "SELECT feedback FROM pip_briefings WHERE workspace_id = 1 AND as_of = '2026-12-01' AND channel = 'in_app' AND locale = 'en'",
-          )
-          .get() as { feedback: string }
-      ).feedback,
-    ).toBe("acted");
+    const row = await pg.owner.get<{ feedback: string }>(
+      `SELECT feedback FROM pip_briefings
+       WHERE workspace_id = 1 AND as_of = '2026-12-01' AND channel = 'in_app' AND locale = 'en'`,
+    );
+    expect(row?.feedback).toBe("acted");
   });
 
-  it("stores agent runs and evaluations and prunes on request", () => {
-    const t = thread();
-    repo.addAgentRun({
+  it("stores agent runs and evaluations and prunes on request", async () => {
+    const t = await thread();
+    await repo.addAgentRun({
       workspaceId: 1,
       threadId: t.id,
       requestId: "req",
@@ -304,7 +319,7 @@ describe("Pip repository briefings, runs and export branches", () => {
       costMicros: 5,
       latencyMs: 6,
     });
-    repo.saveEvalRun({
+    await repo.saveEvalRun({
       workspaceId: null,
       suite: "pip-planner-v1",
       total: 2,
@@ -312,7 +327,7 @@ describe("Pip repository briefings, runs and export branches", () => {
       failed: 1,
       payload: { cases: [] },
     });
-    expect(repo.prunePipRetention(0, 0)).toMatchObject({
+    expect(await repo.prunePipRetention(0, 0)).toMatchObject({
       messages: expect.any(Number),
       memory: expect.any(Number),
       runs: expect.any(Number),
@@ -321,15 +336,15 @@ describe("Pip repository briefings, runs and export branches", () => {
     });
   });
 
-  it("exports readable data and wipes only one workspace", () => {
-    const exported = repo.exportPipData(1);
+  it("exports readable data and wipes only one workspace", async () => {
+    const exported = await repo.exportPipData(1);
     expect(exported.threads.length).toBeGreaterThan(0);
     expect(exported.messages.length).toBeGreaterThan(0);
     expect(exported.consents.some((row) => row.provider === "openai")).toBe(true);
     expect(exported.briefings.length).toBeGreaterThan(0);
 
-    repo.wipePipData(1);
-    expect(repo.exportPipData(1).threads).toEqual([]);
-    expect(repo.exportPipData(1).briefings).toEqual([]);
+    await repo.wipePipData(1);
+    expect((await repo.exportPipData(1)).threads).toEqual([]);
+    expect((await repo.exportPipData(1)).briefings).toEqual([]);
   });
 });

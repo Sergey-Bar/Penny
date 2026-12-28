@@ -25,7 +25,7 @@ const pages = [
           p: "סנכרון מאתר הבנק משתמש בפרטי החשבון שלכם. האפליקציה יכולה לבקש קוד חד־פעמי בחיבורים נתמכים, והדרך משתנה בין בנקים.",
           list: [
             "אל תכבו אימות דו-שלבי כדי לחבר את הבנק",
-            "בדקו אם החשבון זמין דרך בנקאות פתוחה, או ייבאו קובץ תנועות במקום",
+            "בדקו אם יש ספק BYOP חיצוני עם חשבון משלכם, או ייבאו קובץ תנועות במקום",
             "מוודאים ש-Chrome או Edge מותקן במחשב. הסנכרון משתמש בו",
           ],
         },
@@ -60,7 +60,7 @@ const pages = [
         "לבנק ששולח קוד חד-פעמי בסנכרון הראשון נשמר אסימון אימות, כך שבסנכרונים הבאים לא צריך קוד חדש.",
         {
           kind: "tip",
-          text: "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה.",
+          text: "חיבור בלי סיסמה לבנק קיים רק דרך ספק BYOP חיצוני עם חשבון משלכם.",
         },
       ],
       faq: [
@@ -100,7 +100,7 @@ const pages = [
           p: "Bank-website sync uses your account details. Penny can request a one-time code on supported connections; the process varies by bank.",
           list: [
             "Do not turn off two-factor authentication to connect Penny",
-            "Check whether open banking supports your account, or import a statement file instead",
+            "Check whether an external BYOP provider supports your account with your own credentials, or import a statement file instead",
             "Make sure Chrome or Edge is installed. Sync uses it",
           ],
         },
@@ -135,7 +135,7 @@ const pages = [
         "For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.",
         {
           kind: "tip",
-          text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time.",
+          text: "Passwordless bank access exists only through an external BYOP provider with your own account.",
         },
       ],
       faq: [
@@ -1997,6 +1997,693 @@ const pages = [
         [
           "Sync keeps failing?",
           "Import a file for the missing month and report the error; it is a beta limitation.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "single-household-playbook",
+    group: "daily",
+    level: "start",
+    related: [],
+    he: {
+      title: "משק בית יחיד",
+      time: "5 דקות",
+      needs: ["פרופיל במשק בית 360", "פרטי הכנסה והוצאות"],
+      h1: "איך בונים תקציב, כרית ביטחון ובדיקת זכויות למשק בית יחיד.",
+      desc: "צעדים קצרים למשק בית יחיד: מיפוי הכנסה, כרית ביטחון, הגנה וזכויות בסיס.",
+      intro:
+        "משק בית יחיד נושא את כל ההוצאות לבד. מתחילים בתמונת מצב פשוטה, ואז מסמנים את מה שחשוב לבדוק.",
+      sections: [
+        {
+          h: "ממפים הכנסה והוצאות",
+          p: "רשמו הכנסה נטו חודשית, הוצאות קבועות והוצאות משתנות. השתמשו במחשבון התקציב ובמחשבון קרן החירום.",
+        },
+        {
+          h: "בונים כרית ביטחון",
+          p: "יעד של 3 עד 6 חודשי הוצאות. אם היעד רחוק, הציגו לוח זמנים ברור ואל תיגעו בחסכון פנסיוני.",
+        },
+        {
+          h: "בודקים זכויות והגנה",
+          p: "עברו על עמוד הזכויות ועל ביטוח 360. כיסוי אובדן כושר עבודה נבדק אחרי כיסוי המעסיק והפנסיה.",
+        },
+        { h: "מסמכים", p: "שמרו תלוש שכר, טופס 106 ואישורי ביטוח בכספת. עדכנו מוטבים בהתאם." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "אפשר להשאיר שדה 'לא ידוע'; ראו <a href=\"docs-household-360-and-profiles.html\">משק בית 360</a>.",
+        },
+        {
+          kind: "warn",
+          text: 'אין לראות בתוצאה קביעה; יש לאמת מול הגוף הרשמי, כמפורט ב<a href="docs-rights-and-national-insurance.html">עמוד הזכויות</a>.',
+        },
+      ],
+      faq: [
+        ["צריך חשבון בנק מחובר?", "לא. אפשר להתחיל בייצוא קבצים או החלפה ידנית."],
+        [
+          "מה קודם: חיסכון או פנסיה?",
+          "אין המלצה אחידה; המנוע מציג עובדות הכיסוי והזכויות כדי שתחליטו.",
+        ],
+      ],
+    },
+    en: {
+      title: "Single household playbook",
+      time: "5 minutes",
+      needs: ["A Household 360 profile", "Income and expense details"],
+      h1: "How to build a budget, an emergency cushion and a rights check for a single household.",
+      desc: "Short steps for a single household: income, safety buffer, protection and baseline rights.",
+      intro:
+        "A single household carries every cost alone. Start with a simple picture, then mark what is worth checking.",
+      sections: [
+        {
+          h: "Map income and expenses",
+          p: "Enter net monthly income, fixed costs and variable spending. Use the budget and emergency-fund calculators.",
+        },
+        {
+          h: "Build a safety buffer",
+          p: "Aim for 3 to 6 months of expenses. If the target is far, show a clear timeline and do not touch pension savings.",
+        },
+        {
+          h: "Check rights and protection",
+          p: "Review the rights page and Insurance 360. Disability cover is checked after employer and pension cover.",
+        },
+        {
+          h: "Documents",
+          p: "Keep payslips, Form 106 and policy confirmations in the vault, and update beneficiaries.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "You can answer 'unknown'; see <a href=\"docs-household-360-and-profiles.html\">Household 360</a>.",
+        },
+        {
+          kind: "warn",
+          text: 'Results are not a determination; confirm with the official body as described on the <a href="docs-rights-and-national-insurance.html">rights page</a>.',
+        },
+      ],
+      faq: [
+        [
+          "Do I need a connected bank account?",
+          "No. You can start with file import or manual entry.",
+        ],
+        [
+          "What comes first: saving or pension?",
+          "There is no single recommendation; the engine shows coverage and rights facts so you decide.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "parent-household-playbook",
+    group: "daily",
+    level: "start",
+    related: [],
+    he: {
+      title: "הורים וילדים",
+      time: "7 דקות",
+      needs: ["פרופיל ילדים במשק בית", "נתוני הכנסה"],
+      h1: "איך מסדרים קצבת ילדים, חיסכון לילד והגנה להורים.",
+      desc: "צעדים להורים: קצבת ילדים, חיסכון לכל ילד, חינוך, ביטוח חיים ואובדן כושר עבודה.",
+      intro: "ילדים משנים תקציב, הגנה וזכויות. מתחילים בזכויות שבשגרה, אחר כך חיסכון והגנה.",
+      sections: [
+        {
+          h: "קצבת ילדים וחיסכון",
+          p: "בדקו שקצבת הילדים וחיסכון לכל ילד נכנסים לחשבון. בחרו מסלול בקופת החיסכון והבינו את תנאי הנזילות.",
+        },
+        {
+          h: "חינוך ומעונות",
+          p: "בדקו סיוע במעונות ובחינוך לפי הכנסה ויישוב; המנוע מציג מה חסר לפני הערכה.",
+        },
+        {
+          h: "הגנה להורים",
+          p: "ביטוח חיים ואובדן כושר עבודה נבדקים אחרי כיסוי חיים בפנסיה וכיסוי המעסיק.",
+        },
+        { h: "מסמכים", p: "שמרו תעודות לידה, אישורי חינוך ופוליסות, ועדכנו מוטבים." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'המעקב אחר בקשות מוסבר ב<a href="docs-rights-and-national-insurance.html">עמוד הזכויות</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'אין לקבוע מזונות או סכומי תמיכה באפליקציה; ראו <a href="docs-household-360-and-profiles.html">שני בתים ופרופילים</a>.',
+        },
+      ],
+      faq: [
+        ["מתי מתחילים לבדוק קצבת ילדים?", "מיד לאחר הלידה או האימוץ; המעקב עוזר לא לשכוח מסמכים."],
+        ["האם חייבים לבטח את ההורים?", "לא. הבדיקה מציגה כיסוי קיים ופערים אפשריים בלי המלצה."],
+      ],
+    },
+    en: {
+      title: "Parent household playbook",
+      time: "7 minutes",
+      needs: ["Child profiles in the household", "Income details"],
+      h1: "How to organize child allowance, child savings and parents' protection.",
+      desc: "Steps for parents: child allowance, savings for every child, education, life and disability cover.",
+      intro:
+        "Children change the budget, protection and rights. Start with routine rights, then savings and protection.",
+      sections: [
+        {
+          h: "Child allowance and savings",
+          p: "Check that the child allowance and savings-for-every-child deposit arrive. Choose the fund track and understand liquidity.",
+        },
+        {
+          h: "Education and childcare",
+          p: "Check childcare and education support by income and locality; the engine shows what is missing first.",
+        },
+        {
+          h: "Protecting parents",
+          p: "Life and disability cover are checked after pension and employer life cover.",
+        },
+        {
+          h: "Documents",
+          p: "Keep birth certificates, education confirmations and policies, and update beneficiaries.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'The application tracker is described on the <a href="docs-rights-and-national-insurance.html">rights page</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'Penny does not set child support or support amounts; see <a href="docs-household-360-and-profiles.html">two households and profiles</a>.',
+        },
+      ],
+      faq: [
+        [
+          "When do I start checking the child allowance?",
+          "Right after birth or adoption; the tracker helps keep documents together.",
+        ],
+        [
+          "Must parents buy insurance?",
+          "No. The check shows existing cover and possible gaps without a recommendation.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "two-household-divorce-playbook",
+    group: "daily",
+    level: "mid",
+    related: [],
+    he: {
+      title: "גירושין ושני בתים",
+      time: "10 דקות",
+      needs: ["שני פרופילי בתי אב", "מסמכי הסכם או צו"],
+      h1: "איך מנהלים תקציב, ילדים ומסמכים בשני בתים.",
+      desc: "מדריך עדין לפרידה וגירושין: בטיחות, תזרים, חלוקת פנסיה ומסמכים, בלי לקבוע מזונות.",
+      intro: "מצב זה פותח מצב עדין: קודם בטיחות ותזרים, אחר כך מסמכים וזכויות.",
+      sections: [
+        {
+          h: "בטיחות וגישה",
+          p: "ודאו גישה לחשבון בנק, למסמכים ולמקום מגורים. אין צורך להחליט הכול ביום אחד.",
+        },
+        {
+          h: "תקציב לשני בתים",
+          p: "השתמשו במחשבון שני בתים כדי לחלק הוצאות משותפות וילדים לפי הכנסה ולראות כרית ביטחון כל בית.",
+        },
+        {
+          h: "פנסיה וחיסכון",
+          p: "אספו דוחות פנסיה ובדקו צו חלוקה או הסכם. Penny אינה קובעת חלוקה.",
+        },
+        { h: "מסמכים", p: "רכזו הסכם, צו, אישורי הכנסה וקבלות, ושמרו היסטוריה של תשלומים." },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: 'זהו נושא רגיש; Penny אינה נותנת ייעוץ משפטי. ראו <a href="docs-household-360-and-profiles.html">משק בית 360</a>.',
+        },
+        {
+          kind: "tip",
+          text: 'המנוע מציג את הצעדים הבאים גם במצב עדין; ראו <a href="docs-rights-and-national-insurance.html">זכויות</a>.',
+        },
+      ],
+      faq: [
+        [
+          "האם Penny קובעת מזונות?",
+          "לא. היא מציגה הוצאות ילדים ותקציב, וההחלטה המשפטית נקבעת בהסכם או בבית משפט.",
+        ],
+        ["אפשר להחזיק שני בתי אב?", "כן. מצב שני בתים מחבר פרופילים נפרדים תחת משק בית אחד."],
+      ],
+    },
+    en: {
+      title: "Divorce and two households",
+      time: "10 minutes",
+      needs: ["Two household profiles", "Agreement or court documents"],
+      h1: "How to manage budgets, children and documents across two households.",
+      desc: "A gentle guide for separation and divorce: safety, cash flow, pension division and documents, without setting child support.",
+      intro:
+        "This situation opens gentle mode: safety and cash flow first, then documents and rights.",
+      sections: [
+        {
+          h: "Safety and access",
+          p: "Confirm access to a bank account, documents and housing. Not everything needs a decision today.",
+        },
+        {
+          h: "Two-household budget",
+          p: "Use the two-household calculator to split shared and child costs by income and see each home's cushion.",
+        },
+        {
+          h: "Pension and savings",
+          p: "Collect pension reports and check a division order or agreement. Penny does not decide the division.",
+        },
+        {
+          h: "Documents",
+          p: "Keep the agreement, order, income confirmations and receipts, and track payment history.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: 'This is sensitive; Penny does not give legal advice. See <a href="docs-household-360-and-profiles.html">Household 360</a>.',
+        },
+        {
+          kind: "tip",
+          text: 'The engine shows next steps in gentle mode too; see <a href="docs-rights-and-national-insurance.html">rights</a>.',
+        },
+      ],
+      faq: [
+        [
+          "Does Penny determine child support?",
+          "No. It shows child costs and a budget; the legal outcome is set by agreement or court.",
+        ],
+        [
+          "Can I keep two households?",
+          "Yes. Two-household mode links separate profiles under one workspace.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "pensioner-income-playbook",
+    group: "daily",
+    level: "mid",
+    related: [],
+    he: {
+      title: "גמלאי ולוח הכנסות",
+      time: "8 דקות",
+      needs: ["נתוני קצבה וקצבאות", "הוצאות חודשיות"],
+      h1: "איך בונים לוח הכנסות שנתי בגיל פרישה.",
+      desc: "מדריך לגמלאים: קצבת זקנה, פנסיה, מס, הנחות וכיסוי סיעודי.",
+      intro: "בגיל פרישה ההכנסה מגיעה ממקורות שונים. לוח אחד עוזר לראות מה מגיע ומתי.",
+      sections: [
+        {
+          h: "מרכזים הכנסות",
+          p: "רשמו קצבה, קצבאות, שכירות והכנסות נוספות במחשבון לוח ההכנסות לגמלאי.",
+        },
+        { h: "זכויות והנחות", p: "בדקו קצבת זקנה, תוספת ותק, הנחות ארנונה וסיוע בשכר דירה." },
+        { h: "ביטוח וסיעוד", p: "ביטוח 360 בודק כיסוי סיעודי ובריאותי אחרי הגמלה הסטטוטורית." },
+        { h: "מס וניכוי", p: "בדקו ניכוי מס במקור ונקודות זיכוי; Penny אינה מקיימת את ההחזר." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'פירוט ההערכות ב<a href="docs-rights-and-national-insurance.html">עמוד הזכויות</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'אין לראות בתוצאות ייעוץ פנסיוני או מס; ראו <a href="docs-insurance-360.html">ביטוח 360</a>.',
+        },
+      ],
+      faq: [
+        ["אילו הכנסות נכללות?", "קצבה, קצבאות, שכירות והכנסות נוספות, כולל הכנסה חד־פעמית שנתית."],
+        [
+          "מה קורה אם ההוצאות גבוהות מההכנסה?",
+          "המחשבון מציג נטו שלילי; זהו סימן לבדוק זכויות והנחות.",
+        ],
+      ],
+    },
+    en: {
+      title: "Pensioner income calendar",
+      time: "8 minutes",
+      needs: ["Pension and allowance details", "Monthly expenses"],
+      h1: "How to build an annual income calendar at retirement age.",
+      desc: "A guide for pensioners: old-age pension, tax, discounts and long-term care cover.",
+      intro:
+        "At retirement, income comes from several sources. One calendar shows what arrives and when.",
+      sections: [
+        {
+          h: "Gather income",
+          p: "Enter pension, allowances, rent and other income in the pensioner income calendar calculator.",
+        },
+        {
+          h: "Rights and discounts",
+          p: "Check the old-age pension, seniority addition, arnona discount and rent assistance.",
+        },
+        {
+          h: "Insurance and care",
+          p: "Insurance 360 checks long-term care and health cover after statutory allowances.",
+        },
+        {
+          h: "Tax and withholding",
+          p: "Review withholding and credit points; Penny does not file the return.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'Estimates are explained on the <a href="docs-rights-and-national-insurance.html">rights page</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'Results are not pension or tax advice; see <a href="docs-insurance-360.html">Insurance 360</a>.',
+        },
+      ],
+      faq: [
+        [
+          "Which income is included?",
+          "Pension, allowances, rent and other income, including a one-off annual amount.",
+        ],
+        [
+          "What if expenses exceed income?",
+          "The calculator shows a negative net, a sign to check rights and discounts.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "reservist-pay-playbook",
+    group: "daily",
+    level: "mid",
+    related: [],
+    he: {
+      title: "משרתי מילואים",
+      time: "6 דקות",
+      needs: ["אישורי מילואים", "תלושי שכר"],
+      h1: "איך בודקים תגמולי מילואים, פער שכר והשלמת מעסיק.",
+      desc: "מדריך למשרתים: ימי מילואים, תגמולים, פער מול השכר והשלמת מעסיק.",
+      intro: "מילואים משפיעים על תזרים החודש. משווים בין תגמול לשכר ובודקים מה המעסיק חייב להשלים.",
+      sections: [
+        {
+          h: "אוספים אישורים",
+          p: "שמרו אישורי מילואים ותלושי שכר. השוו את הימים המדווחים לימים ששירתתם.",
+        },
+        {
+          h: "מחשבים פער",
+          p: "השתמשו במחשבון המילואים: תגמול לפי ימים, שכר שנחסך והשלמה שטרם שולמה.",
+        },
+        { h: "זכויות", p: "עברו על עמוד הזכויות לבדיקת תגמולי מילואים והגנת תעסוקה." },
+        { h: "המשך", p: "אם חסר תשלום, פנו למעסיק ולגוף המטפל ושמרו את ההתכתבות." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'ראו גם <a href="docs-rights-and-national-insurance.html">זכויות וביטוח לאומי</a>.',
+        },
+        { kind: "warn", text: "ההערכה היא טווח בלבד; הסכום המדויק נקבע לפי מסלול הזכאות." },
+      ],
+      faq: [
+        [
+          "מה ההבדל בין תגמול להשלמה?",
+          "התגמול מגיע מהגוף המבטח; ההשלמה היא מעבר לשכר שהמעסיק מחויב בו לפי דין או הסכם.",
+        ],
+        ["מה עושים אם המעסיק לא שילם?", "בודקים את ההשלמה שטרם שולמה ומתעדים פנייה בכתב."],
+      ],
+    },
+    en: {
+      title: "Reservist pay playbook",
+      time: "6 minutes",
+      needs: ["Reserve confirmations", "Payslips"],
+      h1: "How to check reserve pay, the wage gap and an employer top-up.",
+      desc: "A guide for reservists: reserve days, pay, the wage gap and employer top-up.",
+      intro:
+        "Reserve duty affects monthly cash flow. Compare pay with wages and check what the employer must top up.",
+      sections: [
+        {
+          h: "Gather confirmations",
+          p: "Keep reserve confirmations and payslips. Compare reported days with the days served.",
+        },
+        {
+          h: "Compute the gap",
+          p: "Use the reserve calculator: entitlement by days, wages lost and a top-up not yet paid.",
+        },
+        { h: "Rights", p: "Review the rights page for reserve pay and employment protection." },
+        {
+          h: "Follow up",
+          p: "If a payment is missing, contact the employer and the handling body and keep the correspondence.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'See also <a href="docs-rights-and-national-insurance.html">Rights and National Insurance</a>.',
+        },
+        {
+          kind: "warn",
+          text: "The estimate is a range only; the exact amount depends on the entitlement track.",
+        },
+      ],
+      faq: [
+        [
+          "What is the difference between pay and a top-up?",
+          "Benefits come from the statutory body; the top-up is above the wage the employer owes under law or agreement.",
+        ],
+        [
+          "What if the employer did not pay?",
+          "Review the unpaid top-up and document a written request.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "olim-absorption-playbook",
+    group: "daily",
+    level: "start",
+    related: [],
+    he: {
+      title: "עולים חדשים",
+      time: "8 דקות",
+      needs: ["תעודת עולה", "פרטי הכנסה ודיור"],
+      h1: "איך מתחילים את השנה הראשונה בישראל: קליטה, מס ודיור.",
+      desc: "מדריך לעולים ולתושבים חוזרים: סל קליטה, נקודות זיכוי, שכר דירה ושירותים.",
+      intro: "בשנה הראשונה הרבה זכויות מגיעות במקביל. כדאי לרשום אותן במקום אחד ולעקוב אחר מסמכים.",
+      sections: [
+        { h: "סל קליטה", p: "בדקו זכאות לסל הקליטה והטבות עולה בעמוד הזכויות." },
+        { h: "מס", p: "בדקו נקודות זיכוי והטבות מס לשנה הראשונה." },
+        { h: "דיור", p: "בדקו סיוע בשכר דירה ומשכנתא לעולים לפי תקופת העלייה." },
+        { h: "מסמכים", p: "שמרו תעודת עולה ואישורי מגורים; המעקב עוזר לא לפספס מועדים." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'שדות חסרים מסומנים ב<a href="docs-rights-and-national-insurance.html">עמוד הזכויות</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'הזנת תאריך עלייה נשמרת בפרופיל; ראו <a href="docs-household-360-and-profiles.html">משק בית 360</a>.',
+        },
+      ],
+      faq: [
+        [
+          "האם תושב חוזר זכאי לאותן הטבות?",
+          "המנוע מציג את שני המצבים; הזכאות המדויקת נקבעת על ידי הרשויות.",
+        ],
+        ["איפה מוסיפים את תאריך העלייה?", "בעובדות הפרופיל, בשדה aliyah.date."],
+      ],
+    },
+    en: {
+      title: "Olim absorption playbook",
+      time: "8 minutes",
+      needs: ["Immigrant certificate", "Income and housing details"],
+      h1: "How to start the first year in Israel: absorption, tax and housing.",
+      desc: "A guide for new immigrants and returning residents: absorption basket, credit points, rent and services.",
+      intro:
+        "In the first year several rights arrive at once. Record them in one place and track documents.",
+      sections: [
+        {
+          h: "Absorption basket",
+          p: "Check absorption basket eligibility and aliyah benefits on the rights page.",
+        },
+        { h: "Tax", p: "Check credit points and first-year tax benefits." },
+        { h: "Housing", p: "Check rent assistance and immigrant mortgage support by aliyah date." },
+        {
+          h: "Documents",
+          p: "Keep the immigrant certificate and residency confirmations; the tracker helps avoid missed dates.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'Missing fields are listed on the <a href="docs-rights-and-national-insurance.html">rights page</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'The aliyah date is stored in the profile; see <a href="docs-household-360-and-profiles.html">Household 360</a>.',
+        },
+      ],
+      faq: [
+        [
+          "Does a returning resident get the same benefits?",
+          "The engine shows both statuses; the exact entitlement is set by the authorities.",
+        ],
+        ["Where do I add the aliyah date?", "In the profile facts, under aliyah.date."],
+      ],
+    },
+  },
+  {
+    slug: "self-employed-playbook",
+    group: "daily",
+    level: "mid",
+    related: [],
+    he: {
+      title: "עצמאי",
+      time: "8 דקות",
+      needs: ["נתוני הכנסה משתנה", "הפרשות פנסיה"],
+      h1: "איך עצמאי מסדר פנסיה, מס, ביטוח והכנסה משתנה.",
+      desc: "מדריך לעצמאי: הפרשות פנסיה, נקודות זיכוי, כיסוי אובדן כושר עבודה וכרית ביטחון.",
+      intro:
+        "עצמאי נושא את הסיכונים בעצמו. מתחילים בהפרשות ובכיסויים, ואז בונים תקציב להכנסה משתנה.",
+      sections: [
+        {
+          h: "פנסיה והשתלמות",
+          p: "ודאו שההפקדות מתבצעות ושדמי הניהול ידועים; השוו בהתאם למטרה שבחרתם.",
+        },
+        { h: "מס", p: "בדקו נקודות זיכוי והטבות מס על הפקדות." },
+        { h: "הגנה", p: "בדקו אובדן כושר עבודה, אחריות מקצועית ואחריות מעביד לפי הפעילות." },
+        { h: "תזרים", p: "בנו כרית ביטחון מתאימה להכנסה משתנה ורשמו הפרשות קבועות." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'ראו <a href="docs-pension-and-savings-comparison.html">השוואת פנסיה</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'אין כאן ייעוץ מס או פנסיה; ראו <a href="docs-insurance-360.html">ביטוח 360</a>.',
+        },
+      ],
+      faq: [
+        ["חייבים להפקיד לפנסיה?", "המנוע מציג את ההטבות והפערים; ההחלטה תלויה במצב האישי."],
+        ["מה קורה בחודש חלש?", "כדאי לתכנן כרית ביטחון ולסמן הפקדות קבועות."],
+      ],
+    },
+    en: {
+      title: "Self-employed playbook",
+      time: "8 minutes",
+      needs: ["Variable income details", "Pension deposits"],
+      h1: "How a self-employed person organizes pension, tax, cover and variable income.",
+      desc: "A guide for the self-employed: pension deposits, credit points, disability cover and a safety cushion.",
+      intro:
+        "The self-employed carry the risk themselves. Start with deposits and cover, then build a budget for variable income.",
+      sections: [
+        {
+          h: "Pension and study fund",
+          p: "Confirm deposits are made and check management fees; compare by the objective you choose.",
+        },
+        { h: "Tax", p: "Check credit points and tax benefits on deposits." },
+        {
+          h: "Protection",
+          p: "Review disability income, professional liability and employer liability for the activity.",
+        },
+        { h: "Cash flow", p: "Build a cushion for variable income and record regular deposits." },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: 'See <a href="docs-pension-and-savings-comparison.html">pension comparison</a>.',
+        },
+        {
+          kind: "warn",
+          text: 'This is not tax or pension advice; see <a href="docs-insurance-360.html">Insurance 360</a>.',
+        },
+      ],
+      faq: [
+        [
+          "Must I deposit to a pension?",
+          "The engine shows benefits and gaps; the decision depends on your situation.",
+        ],
+        ["What about a weak month?", "Plan a safety cushion and mark regular deposits."],
+      ],
+    },
+  },
+  {
+    slug: "caregiver-documents-playbook",
+    group: "daily",
+    level: "mid",
+    related: [],
+    he: {
+      title: "מטפל ומטופל",
+      time: "8 דקות",
+      needs: ["אישורים רפואיים", "הוצאות טיפול"],
+      h1: "איך מטפל מרכז מסמכים, תביעות ועלויות טיפול.",
+      desc: "מדריך למטפלים: מסמכים רפואיים, גמלת סיעוד, עלות טיפול והגנה.",
+      intro:
+        "טיפול בבן משפחה דורש תיעוד מסודר. מתחילים בבטיחות ובטיפול הדחוף, אחר כך מסמכים וכספים.",
+      sections: [
+        { h: "בטיחות תחילה", p: "ודאו טיפול רפואי דחוף, תרופות וגורם מטפל לפני כל דבר אחר." },
+        { h: "מסמכים", p: "רכזו אישורים רפואיים, הערכת סיעוד, חשבוניות והוצאות טיפול." },
+        {
+          h: "עלויות",
+          p: "השתמשו במחשבון עלות טיפול כדי לראות עלות חודשית אחרי גמלת הסיעוד והחיסכון.",
+        },
+        { h: "זכויות", p: "בדקו גמלת סיעוד, שירותים מיוחדים וזכויות מטפל." },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: 'אין זה ייעוץ רפואי או סיעודי; ראו <a href="docs-insurance-360.html">ביטוח 360</a>.',
+        },
+        {
+          kind: "tip",
+          text: 'פירוט המסמכים ב<a href="docs-rights-and-national-insurance.html">עמוד הזכויות</a>.',
+        },
+      ],
+      faq: [
+        [
+          "מה נדרש לתביעת גמלת סיעוד?",
+          "הערכה רפואית ותפקודית לפי כללי ביטוח לאומי; המעקב עוזר לשמור מסמכים.",
+        ],
+        ["איך מחשבים כיסוי חיסכון?", "מחלקים את החיסכון הפנוי בפער החודשי אחרי הגמלה."],
+      ],
+    },
+    en: {
+      title: "Caregiver and care documents",
+      time: "8 minutes",
+      needs: ["Medical confirmations", "Care costs"],
+      h1: "How a caregiver organizes documents, claims and care costs.",
+      desc: "A guide for caregivers: medical documents, long-term care allowance, care cost and protection.",
+      intro:
+        "Caring for a family member needs orderly records. Start with safety and urgent care, then documents and money.",
+      sections: [
+        {
+          h: "Safety first",
+          p: "Confirm urgent medical care, medication and a care contact before anything else.",
+        },
+        {
+          h: "Documents",
+          p: "Collect medical confirmations, a care assessment, invoices and care expenses.",
+        },
+        {
+          h: "Costs",
+          p: "Use the care-cost calculator to see the monthly cost after the care allowance and the savings cover.",
+        },
+        {
+          h: "Rights",
+          p: "Check the long-term care allowance, special services and caregiver rights.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: 'This is not medical or care advice; see <a href="docs-insurance-360.html">Insurance 360</a>.',
+        },
+        {
+          kind: "tip",
+          text: 'Required documents are described on the <a href="docs-rights-and-national-insurance.html">rights page</a>.',
+        },
+      ],
+      faq: [
+        [
+          "What is needed for a long-term care claim?",
+          "A medical and functional assessment under National Insurance rules; the tracker helps keep the documents together.",
+        ],
+        [
+          "How is savings cover calculated?",
+          "Divide available savings by the monthly gap after the allowance.",
         ],
       ],
     },

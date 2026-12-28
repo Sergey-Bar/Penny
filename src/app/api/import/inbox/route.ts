@@ -45,7 +45,7 @@ export const POST = handle("import/inbox", async (request: Request) => {
       : classifyBytes(name, mime, bytes);
   const consent = form?.get("consent") === "true";
 
-  const created = createInbox(workspaceId, {
+  const created = await createInbox(workspaceId, {
     originalName: name,
     mime,
     buffer: Buffer.from(bytes),
@@ -55,7 +55,7 @@ export const POST = handle("import/inbox", async (request: Request) => {
     return NextResponse.json(
       {
         ...created,
-        detail: getInboxDetail(workspaceId, created.document.id),
+        detail: await getInboxDetail(workspaceId, created.document.id),
         duplicate: true,
       },
       { status: 200 },
@@ -63,7 +63,7 @@ export const POST = handle("import/inbox", async (request: Request) => {
   }
 
   await processInboxDocument(workspaceId, created.document.id, { consent });
-  const detail = getInboxDetail(workspaceId, created.document.id);
+  const detail = await getInboxDetail(workspaceId, created.document.id);
   return NextResponse.json(
     { document: detail ?? created.document, detail, duplicate: false },
     { status: 201 },

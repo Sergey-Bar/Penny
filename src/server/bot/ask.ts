@@ -3,7 +3,7 @@ import "server-only";
 import { planTools } from "../pip/planner";
 import { runTool } from "../pip/tools";
 import { buildDeterministicAnswer } from "../pip/answers";
-import { categoriesFact } from "../pip/facts";
+import { categoriesFact, currentBudgetPeriod, previousBudgetPeriod } from "../pip/facts";
 import { israelToday } from "../lib/date-utils";
 import { botDate, botMoney, botLocale, esc, txt, HIDDEN } from "./format";
 import { getHideAmounts } from "./config";
@@ -37,14 +37,22 @@ export async function answerForTelegram(
   hide: boolean = getHideAmounts(),
 ): Promise<string> {
   const locale = botLocale();
-  const categoryNames = categoriesFact(workspaceId).categories.map((category) => category.name);
+  const today = israelToday();
+  const [categories, currentPeriod, previousPeriod] = await Promise.all([
+    categoriesFact(workspaceId),
+    currentBudgetPeriod(workspaceId, today),
+    previousBudgetPeriod(workspaceId, today),
+  ]);
+  const categoryNames = categories.categories.map((category) => category.name);
   const plans = planTools({
     workspaceId,
     question,
     locale,
-    today: israelToday(),
+    today,
     history: [],
     categoryNames,
+    currentPeriod,
+    previousPeriod,
   });
   const results: PipToolResult[] = [];
   for (const plan of plans.slice(0, 4)) {

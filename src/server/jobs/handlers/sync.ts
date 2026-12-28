@@ -42,14 +42,14 @@ export function registerSyncJobHandlers(): void {
       const workspaceId = workspaceFrom(context);
       const credentialId =
         typeof context.payload.credentialId === "number" ? context.payload.credentialId : undefined;
-      if (credentialId != null && isProviderCoolingDown(workspaceId, credentialId)) {
+      if (credentialId != null && (await isProviderCoolingDown(workspaceId, credentialId))) {
         context.emit("provider-skipped", { workspaceId, credentialId, reason: "cooldown" });
         logEvent("sync.skip", { workspaceId, credentialId, reason: "cooldown" });
         return;
       }
 
       const since = new Date().toISOString().slice(0, 19).replace("T", " ");
-      const lease = tryAcquireSync("scheduled", 300);
+      const lease = await tryAcquireSync("scheduled", 300);
       if (!lease) {
         throw Object.assign(new Error("A sync is already running"), { code: "sync_busy" });
       }
@@ -92,7 +92,7 @@ export function registerSyncJobHandlers(): void {
           throw error;
         }
       } finally {
-        lease();
+        await lease();
       }
     },
   });
@@ -107,7 +107,7 @@ export function registerSyncJobHandlers(): void {
       const workspaceId = workspaceFrom(context);
       const syncRunId =
         typeof context.payload.syncRunId === "number" ? context.payload.syncRunId : null;
-      const result = runPostProcess({
+      const result = await runPostProcess({
         workspaceId,
         syncRunId,
         shadow: context.shadow,

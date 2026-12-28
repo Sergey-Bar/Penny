@@ -52,21 +52,9 @@ const body = (
 const coded = (error: string, status: number, code: ErrorCode) =>
   NextResponse.json(body(error, status, code), { status });
 
-/** SQLite failures the person can act on. better-sqlite3 reports extended codes (SQLITE_BUSY_SNAPSHOT), hence the prefixes. */
-const SQLITE: [prefix: string, status: number, code: ErrorCode, error: string][] = [
-  ["SQLITE_BUSY", 503, "db_busy", "The database is busy"],
-  ["SQLITE_LOCKED", 503, "db_busy", "The database is busy"],
-  ["SQLITE_FULL", 507, "disk_full", "The disk is full"],
-  ["SQLITE_CORRUPT", 500, "db_corrupt", "The database file is damaged"],
-  ["SQLITE_NOTADB", 500, "db_corrupt", "The database file is damaged"],
-  ["SQLITE_READONLY", 500, "db_unavailable", "The database cannot be written"],
-  ["SQLITE_CANTOPEN", 500, "db_unavailable", "The database cannot be opened"],
-];
-
 /**
  * PostgreSQL (v3) SQLSTATEs the person can act on, matched exactly. The raw message names tables,
- * constraints and values, so only this fixed text is sent. v3 routes never fall back to SQLite
- * prefixes: that mapping exists only for the v2.2 rollback runtime.
+ * constraints and values, so only this fixed text is sent.
  */
 const POSTGRES: Record<
   string,
@@ -82,6 +70,7 @@ const POSTGRES: Record<
   "40P01": [503, "The database is busy", "db_busy", true],
   "40001": [503, "The database is busy", "db_busy", true],
   "55P03": [503, "The database is busy", "db_busy", true],
+  "53100": [507, "The disk is full", "disk_full"],
   "57014": [503, "The database timed out", "db_timeout", true],
   "08000": [503, "The database is unavailable", "db_unavailable", true],
   "08006": [503, "The database is unavailable", "db_unavailable", true],
@@ -201,13 +190,7 @@ function knownResponse(scope: string, error: unknown): NextResponse | null {
       headers,
     });
   }
-  // The v3 surface runs on PostgreSQL only; an SQLite code there is a bug, not a mapping.
-  if (scope.startsWith("v3/")) return null;
-  const hit = SQLITE.find(([prefix]) => code.startsWith(prefix));
-  if (!hit) return null;
-  if (hit[2] === "db_busy") recordDbBusy();
-  logError(scope, error);
-  return coded(hit[3], hit[1], hit[2]);
+  return null;
 }
 
 /**
@@ -291,7 +274,7 @@ export async function readValidatedJson<T>(request: Request, schema: ZodType<T>)
 
 /**
  * The message of an error a query threw on purpose (`throw new Error("paydayDay must be 1-28")`),
- * or null for anything else: a SQLite or file-system failure carries a `code`, and a bug is a
+ * or null for anything else: a database or file-system failure carries a `code`, and a bug is a
  * TypeError or similar subclass. Lets a route show validation text without echoing internals.
  */
 export function domainMessage(error: unknown): string | null {

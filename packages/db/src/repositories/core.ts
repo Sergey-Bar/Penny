@@ -10,7 +10,7 @@ import {
 } from "@penny/core/money";
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
 import { isISODate } from "@penny/core/dates";
-import { DomainError, inWorkspace, type SqlClient } from "../client";
+import { DomainError, inWorkspace, type SqlClient, type SqlValue } from "../client";
 import { assertExpectedVersion } from "../runtime/concurrency";
 import { enqueueOutboxEvent } from "../jobs/outbox";
 
@@ -288,10 +288,28 @@ export interface TransactionFilter {
   owner?: string;
   account?: string;
   hidden?: boolean;
+  cardId?: number;
+  cards?: ReadonlyMap<number, TransactionCardRecord>;
+  includeCards?: boolean;
   limit?: number;
   offset?: number;
   /** Opaque keyset cursor returned as nextCursor by a previous page. */
   cursor?: string;
+  /** Account numbers the viewer may not see (private or totals-only accounts). */
+  excludeAccountNumbers?: string[];
+}
+
+export interface TransactionCardRecord {
+  id: number;
+  provider: string;
+  currency: string;
+  last4: string | null;
+  nickname: string;
+}
+
+export interface TransactionCardsResult {
+  cards: TransactionCardRecord[];
+  canEditCards: boolean;
 }
 
 export interface TransactionRow {
@@ -313,6 +331,7 @@ export interface TransactionRow {
   needsReview: boolean;
   provider: string;
   businessSharePct: number;
+  card?: TransactionCardRecord;
 }
 
 /** NaN, Infinity or a missing value falls back; a fraction is truncated, so LIMIT/OFFSET stay valid. */
@@ -360,7 +379,7 @@ export async function listTransactions(
 ): Promise<TransactionPage> {
   return inWorkspace(client, workspaceId, async (tx) => {
     const where: string[] = ["t.workspace_id = $1", "t.deleted_at IS NULL"];
-    const params: (string | number | boolean)[] = [workspaceId];
+    const params: SqlValue[] = [workspaceId];
     const add = (sql: string, value: string | number | boolean) => {
       params.push(value);
       where.push(sql.replace("$?", `$${params.length}`));
@@ -376,7 +395,12 @@ export async function listTransactions(
     if (filter.kind) add("t.kind = $?", filter.kind);
     if (filter.owner) add("t.owner = $?", filter.owner);
     if (filter.account) add("t.account_number = $?", filter.account);
+    if (filter.cardId) add("a.id = $?", filter.cardId);
     if (filter.hidden) where.push("t.is_excluded");
+    if (filter.excludeAccountNumbers && filter.excludeAccountNumbers.length > 0) {
+      params.push(filter.excludeAccountNumbers);
+      where.push(`t.account_number <> ALL($${params.length}::text[])`);
+    }
     const limit = Math.max(1, Math.min(500, wholeNumber(filter.limit, 100)));
     const offset = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, wholeNumber(filter.offset, 0)));
     const baseWhereSql = where.join(" AND ");
@@ -414,30 +438,44 @@ export async function listTransactions(
       needs_review: boolean;
       provider: string;
       business_share_pct: number;
+      account_id: string | null;
     }>(
       `SELECT t.id::text AS id, t.date, t.description, t.memo,
-              t.account_number, a.label AS account_label,
+              t.account_number, a.id::text AS account_id, a.label AS account_label,
               t.category_id::text AS category_id, c.name AS category_name, c.color AS category_color,
               t.charged_amount::text AS charged_amount, t.charged_currency,
               t.kind, t.flow_type, t.owner, t.is_excluded, t.needs_review, t.provider,
               t.business_share_pct
          FROM transactions t
          LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
+           AND a.provider = t.provider
          LEFT JOIN categories c ON c.workspace_id = t.workspace_id AND c.id = t.category_id
         WHERE ${pageWhereSql}
         ORDER BY t.date DESC, t.id DESC
         LIMIT ${limitParam}${offsetSql}`,
       pageParams,
     );
+    const totalJoin = filter.cardId
+      ? ` LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
+          AND a.provider = t.provider`
+      : "";
     const total = await tx.get<{ n: string }>(
-      `SELECT count(*)::text AS n FROM transactions t WHERE ${baseWhereSql}`,
+      `SELECT count(*)::text AS n FROM transactions t${totalJoin} WHERE ${baseWhereSql}`,
       baseParams,
     );
     const hasMore = rows.length > limit;
     const pageRows = hasMore ? rows.slice(0, limit) : rows;
     const last = pageRows[pageRows.length - 1];
-    return {
-      transactions: pageRows.map((row) => ({
+    const cards =
+      filter.cards ??
+      (filter.includeCards || filter.cardId !== undefined
+        ? new Map(
+            (await readTransactionCards(tx, workspaceId)).map((card) => [card.id, card] as const),
+          )
+        : undefined);
+    const transactions = pageRows.map((row): TransactionRow => {
+      const card = cards && row.account_id !== null ? cards.get(Number(row.account_id)) : undefined;
+      return {
         id: Number(row.id),
         date: row.date,
         description: row.description,
@@ -456,11 +494,125 @@ export async function listTransactions(
         needsReview: row.needs_review,
         provider: row.provider,
         businessSharePct: row.business_share_pct,
-      })),
+        ...(card ? { card } : {}),
+      };
+    });
+    return {
+      transactions,
       total: Number(total?.n ?? 0),
       nextCursor: hasMore && last ? encodeTransactionCursor(last.date, Number(last.id)) : null,
       hasMore,
     };
+  });
+}
+
+const TRANSACTION_CARD_PREFIX = "transaction_card_name:";
+
+async function readTransactionCards(
+  tx: SqlClient,
+  workspaceId: string,
+): Promise<TransactionCardRecord[]> {
+  const rows = await tx.all<{
+    id: string;
+    provider: string;
+    currency: string;
+    number: string;
+    nickname: string;
+  }>(
+    `SELECT a.id::text AS id, a.provider, a.currency, a.number,
+            COALESCE(n.value, '') AS nickname
+       FROM accounts a
+       LEFT JOIN workspace_settings n
+         ON n.workspace_id = a.workspace_id
+        AND n.key = $2 || a.id::text
+      WHERE a.workspace_id = $1
+        AND a.kind = 'card'
+        AND EXISTS (
+          SELECT 1 FROM transactions t
+           WHERE t.workspace_id = a.workspace_id
+             AND t.deleted_at IS NULL
+             AND (
+               t.account_id = a.id
+               OR (t.account_number = a.number AND t.provider = a.provider)
+             )
+        )
+      ORDER BY a.provider, a.id`,
+    [workspaceId, TRANSACTION_CARD_PREFIX],
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    provider: row.provider,
+    currency: row.currency,
+    last4: row.number.trim().match(/[0-9]{4}$/)?.[0] ?? null,
+    nickname: row.nickname,
+  }));
+}
+
+export async function listTransactionCards(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<TransactionCardsResult> {
+  return inWorkspace(client, workspaceId, async (tx) => ({
+    cards: await readTransactionCards(tx, workspaceId),
+    canEditCards: true,
+  }));
+}
+
+function validCardNickname(nickname: string): boolean {
+  return (
+    typeof nickname === "string" &&
+    nickname.length <= 40 &&
+    !/[\p{Cc}\p{Cf}]/u.test(nickname) &&
+    nickname.replace(/[^\p{Nd}]/gu, "").length < 12
+  );
+}
+
+export async function renameTransactionCard(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+  nickname: string,
+  previousNickname: string,
+): Promise<void> {
+  if (!validCardNickname(nickname))
+    throw new DomainError("Invalid card nickname", "validation_failed", 400, {
+      fields: { nickname: "up to 40 characters, no control characters, fewer than 12 digits" },
+    });
+  await inWorkspace(client, workspaceId, async (tx) => {
+    const locked = await tx.get<{ id: string }>(
+      `SELECT id::text AS id FROM accounts
+        WHERE workspace_id = $1 AND id = $2 AND kind = 'card'
+        FOR UPDATE`,
+      [workspaceId, id],
+    );
+    if (!locked) throw new DomainError("Card not found", "not_found", 404);
+    const card = await tx.get<{ nickname: string }>(
+      `SELECT COALESCE(n.value, '') AS nickname
+         FROM accounts a
+         LEFT JOIN workspace_settings n
+           ON n.workspace_id = a.workspace_id
+          AND n.key = $3 || a.id::text
+        WHERE a.workspace_id = $1 AND a.id = $2 AND a.kind = 'card'
+          AND EXISTS (
+            SELECT 1 FROM transactions t
+             WHERE t.workspace_id = a.workspace_id
+               AND t.deleted_at IS NULL
+               AND (
+                 t.account_id = a.id
+                 OR (t.account_number = a.number AND t.provider = a.provider)
+               )
+          )`,
+      [workspaceId, id, TRANSACTION_CARD_PREFIX],
+    );
+    if (!card) throw new DomainError("Card not found", "not_found", 404);
+    if (card.nickname !== previousNickname) throw new DomainError("Card changed", "conflict", 409);
+    await tx.query(
+      `INSERT INTO workspace_settings (workspace_id, key, value, updated_at)
+       VALUES ($1, $2, $3, now())
+       ON CONFLICT (workspace_id, key) DO UPDATE
+         SET value = excluded.value, updated_at = now()`,
+      [workspaceId, `${TRANSACTION_CARD_PREFIX}${id}`, nickname.trim()],
+    );
   });
 }
 
@@ -918,5 +1070,428 @@ export async function createBudget(
       payload: { budgetId, lineId },
     });
     return { budgetId, lineId };
+  });
+}
+
+export interface RegistryAccount {
+  id: number;
+  workspaceId: number;
+  provider: string;
+  kind: "bank" | "card" | "other";
+  number: string;
+  label: string;
+  currency: string;
+  isManual: boolean;
+  archived: boolean;
+  ownershipSharePct: number;
+  origin: "self" | "joint" | "gift" | "inherited" | "other";
+  cardChargeDay: number | null;
+  cardPostingDays: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RegistryAlias {
+  alias: string;
+  normalized: string;
+}
+
+interface RawRegistryAccount {
+  id: string;
+  workspaceId: string;
+  provider: string;
+  kind: "bank" | "card" | "other";
+  number: string;
+  label: string;
+  currency: string;
+  isManual: boolean;
+  archived: boolean;
+  ownershipSharePct: number | string;
+  origin: "self" | "joint" | "gift" | "inherited" | "other";
+  cardChargeDay: number | string | null;
+  cardPostingDays: number | string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const REGISTRY_ACCOUNT_COLUMNS = `id::text AS id, workspace_id::text AS "workspaceId", provider, kind,
+  number, label, currency, is_manual AS "isManual", archived,
+  ownership_share_pct::float8 AS "ownershipSharePct", origin,
+  card_charge_day AS "cardChargeDay", card_posting_days AS "cardPostingDays",
+  to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "createdAt",
+  to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"`;
+
+const REGISTRY_ACCOUNT_COLUMNS_A = `a.id::text AS id, a.workspace_id::text AS "workspaceId", a.provider, a.kind,
+  a.number, a.label, a.currency, a.is_manual AS "isManual", a.archived,
+  a.ownership_share_pct::float8 AS "ownershipSharePct", a.origin,
+  a.card_charge_day AS "cardChargeDay", a.card_posting_days AS "cardPostingDays",
+  to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "createdAt",
+  to_char(a.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"`;
+
+const registryNumber = (raw: unknown): number =>
+  typeof raw === "number" ? raw : globalThis.Number(raw ?? 0);
+
+function registryAccountOf(row: RawRegistryAccount): RegistryAccount {
+  return {
+    id: registryNumber(row.id),
+    workspaceId: registryNumber(row.workspaceId),
+    provider: row.provider,
+    kind: row.kind,
+    number: row.number,
+    label: row.label,
+    currency: row.currency,
+    isManual: row.isManual === true,
+    archived: row.archived === true,
+    ownershipSharePct: registryNumber(row.ownershipSharePct),
+    origin: row.origin,
+    cardChargeDay: row.cardChargeDay == null ? null : registryNumber(row.cardChargeDay),
+    cardPostingDays: registryNumber(row.cardPostingDays) || 0,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export async function listRegistryAccounts(
+  client: SqlClient,
+  workspaceId: string,
+  options: { includeArchived?: boolean } = {},
+): Promise<RegistryAccount[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = await tx.all<RawRegistryAccount>(
+      `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+        WHERE workspace_id = $1${options.includeArchived ? "" : " AND NOT archived"}
+        ORDER BY kind, label`,
+      [workspaceId],
+    );
+    return rows.map(registryAccountOf);
+  });
+}
+
+export async function getRegistryAccount(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+): Promise<RegistryAccount | null> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<RawRegistryAccount>(
+      `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = $1 AND id = $2`,
+      [workspaceId, id],
+    );
+    return row ? registryAccountOf(row) : null;
+  });
+}
+
+export async function listRegistryAccountsByNumber(
+  client: SqlClient,
+  workspaceId: string,
+  provider: string,
+  number: string,
+  currency?: string | null,
+): Promise<RegistryAccount[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const normalizedCurrency = currency?.trim().toUpperCase();
+    const rows = normalizedCurrency
+      ? await tx.all<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND provider = $2 AND number = $3 AND currency = $4
+            ORDER BY accounts.id`,
+          [workspaceId, provider, number, normalizedCurrency],
+        )
+      : await tx.all<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND provider = $2 AND number = $3 ORDER BY accounts.id`,
+          [workspaceId, provider, number],
+        );
+    return rows.map(registryAccountOf);
+  });
+}
+
+export async function getRegistryAccountByAliasNormalized(
+  client: SqlClient,
+  workspaceId: string,
+  normalizedAlias: string,
+): Promise<RegistryAccount | null> {
+  if (!normalizedAlias) return null;
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<RawRegistryAccount>(
+      `SELECT ${REGISTRY_ACCOUNT_COLUMNS_A}
+         FROM accounts a
+         JOIN account_aliases al ON al.account_id = a.id AND al.workspace_id = a.workspace_id
+        WHERE a.workspace_id = $1 AND al.normalized_alias = $2`,
+      [workspaceId, normalizedAlias],
+    );
+    return row ? registryAccountOf(row) : null;
+  });
+}
+
+export async function getRegistryAccountByLabel(
+  client: SqlClient,
+  workspaceId: string,
+  label: string,
+): Promise<RegistryAccount | null> {
+  if (!label) return null;
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<RawRegistryAccount>(
+      `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+        WHERE workspace_id = $1 AND lower(label) = lower($2) ORDER BY accounts.id LIMIT 1`,
+      [workspaceId, label],
+    );
+    return row ? registryAccountOf(row) : null;
+  });
+}
+
+export async function findRegistryLabelCandidates(
+  client: SqlClient,
+  workspaceId: string,
+  label: string,
+  normalizedAlias: string,
+  filters: {
+    provider: string | null;
+    currency: string;
+    kind: "bank" | "card" | "other" | null;
+  },
+): Promise<RegistryAccount[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const params: SqlValue[] = [workspaceId, label, normalizedAlias];
+    const conditions = [
+      "a.workspace_id = $1",
+      "(lower(a.label) = lower($2) OR al.normalized_alias = $3)",
+    ];
+    if (filters.provider) {
+      params.push(filters.provider);
+      conditions.push(`a.provider = $${params.length}`);
+    }
+    if (filters.currency) {
+      params.push(filters.currency);
+      conditions.push(`a.currency = $${params.length}`);
+    }
+    if (filters.kind) {
+      params.push(filters.kind);
+      conditions.push(`a.kind = $${params.length}`);
+    }
+    const rows = await tx.all<RawRegistryAccount>(
+      `SELECT ${REGISTRY_ACCOUNT_COLUMNS_A}
+         FROM accounts a
+         LEFT JOIN account_aliases al ON al.account_id = a.id AND al.workspace_id = a.workspace_id
+        WHERE ${conditions.join(" AND ")}
+        ORDER BY a.id`,
+      params,
+    );
+    const seen = new Map<number, RegistryAccount>();
+    for (const row of rows) {
+      const account = registryAccountOf(row);
+      seen.set(account.id, account);
+    }
+    return [...seen.values()];
+  });
+}
+
+export async function listRegistryAccountsByNumberOrdered(
+  client: SqlClient,
+  workspaceId: string,
+  number: string,
+  currency: string,
+  providerHint: string,
+): Promise<RegistryAccount[]> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const rows = currency
+      ? await tx.all<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND number = $2 AND currency = $3
+            ORDER BY CASE WHEN provider = $4 THEN 0 WHEN kind <> 'other' THEN 1 ELSE 2 END, accounts.id`,
+          [workspaceId, number, currency, providerHint],
+        )
+      : await tx.all<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND number = $2
+            ORDER BY CASE WHEN provider = $3 THEN 0 WHEN kind <> 'other' THEN 1 ELSE 2 END, accounts.id`,
+          [workspaceId, number, providerHint],
+        );
+    return rows.map(registryAccountOf);
+  });
+}
+
+export async function insertRegistryAccount(
+  client: SqlClient,
+  workspaceId: string,
+  input: {
+    provider: string;
+    kind: "bank" | "card" | "other";
+    number: string;
+    label: string;
+    currency: string;
+    isManual: boolean;
+  },
+): Promise<RegistryAccount> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const inserted = await tx.get<{ id: string }>(
+      `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency, is_manual)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (workspace_id, provider, number, currency) DO NOTHING
+       RETURNING id::text AS id`,
+      [
+        workspaceId,
+        input.provider,
+        input.kind,
+        input.number,
+        input.label,
+        input.currency,
+        input.isManual,
+      ],
+    );
+    let row: RawRegistryAccount | null = null;
+    if (inserted) {
+      row =
+        (await tx.get<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts WHERE workspace_id = $1 AND id = $2`,
+          [workspaceId, inserted.id],
+        )) ?? null;
+    }
+    if (!row) {
+      row =
+        (await tx.get<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND number = $2 AND currency = $3 ORDER BY accounts.id LIMIT 1`,
+          [workspaceId, input.number, input.currency],
+        )) ?? null;
+    }
+    if (!row) {
+      row =
+        (await tx.get<RawRegistryAccount>(
+          `SELECT ${REGISTRY_ACCOUNT_COLUMNS} FROM accounts
+            WHERE workspace_id = $1 AND provider = $2 AND number = $3 AND currency = $4
+            ORDER BY accounts.id LIMIT 1`,
+          [workspaceId, input.provider, input.number, input.currency],
+        )) ?? null;
+    }
+    if (!row) throw new DomainError("failed to create account", "internal", 500);
+    return registryAccountOf(row);
+  });
+}
+
+export async function addRegistryAliases(
+  client: SqlClient,
+  workspaceId: string,
+  accountId: number,
+  aliases: RegistryAlias[],
+): Promise<void> {
+  if (aliases.length === 0) return;
+  await inWorkspace(client, workspaceId, async (tx) => {
+    for (const entry of aliases) {
+      if (!entry.alias || !entry.normalized) continue;
+      await tx.query(
+        `INSERT INTO account_aliases (workspace_id, account_id, alias, normalized_alias)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (workspace_id, normalized_alias) DO NOTHING`,
+        [workspaceId, accountId, entry.alias, entry.normalized],
+      );
+    }
+  });
+}
+
+export async function mergeRegistryAccounts(
+  client: SqlClient,
+  workspaceId: string,
+  sourceId: number,
+  targetId: number,
+  aliases: RegistryAlias[],
+): Promise<{ ok: true; moved: number }> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const moved = await tx.query(
+      "UPDATE transactions SET account_id = $3 WHERE workspace_id = $1 AND account_id = $2",
+      [workspaceId, sourceId, targetId],
+    );
+    await tx.query(
+      `DELETE FROM account_aliases s
+        WHERE s.workspace_id = $1 AND s.account_id = $2
+          AND EXISTS (
+            SELECT 1 FROM account_aliases t
+             WHERE t.workspace_id = s.workspace_id AND t.account_id = $3
+               AND t.normalized_alias = s.normalized_alias
+          )`,
+      [workspaceId, sourceId, targetId],
+    );
+    await tx.query(
+      "UPDATE account_aliases SET account_id = $3 WHERE workspace_id = $1 AND account_id = $2",
+      [workspaceId, sourceId, targetId],
+    );
+    await tx.query(
+      `DELETE FROM account_balances s
+        WHERE s.workspace_id = $1 AND s.account_id = $2
+          AND EXISTS (
+            SELECT 1 FROM account_balances t
+             WHERE t.workspace_id = $1 AND t.account_id = $3
+          )`,
+      [workspaceId, sourceId, targetId],
+    );
+    await tx.query(
+      "UPDATE account_balances SET account_id = $3 WHERE workspace_id = $1 AND account_id = $2",
+      [workspaceId, sourceId, targetId],
+    );
+    await tx.query("DELETE FROM account_aliases WHERE workspace_id = $1 AND account_id = $2", [
+      workspaceId,
+      sourceId,
+    ]);
+    await tx.query("DELETE FROM accounts WHERE workspace_id = $1 AND id = $2", [
+      workspaceId,
+      sourceId,
+    ]);
+    for (const entry of aliases) {
+      if (!entry.alias || !entry.normalized) continue;
+      await tx.query(
+        `INSERT INTO account_aliases (workspace_id, account_id, alias, normalized_alias)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (workspace_id, normalized_alias) DO NOTHING`,
+        [workspaceId, targetId, entry.alias, entry.normalized],
+      );
+    }
+    return { ok: true as const, moved: moved.rowCount ?? 0 };
+  });
+}
+
+export async function markRegistryAccountSynced(
+  client: SqlClient,
+  workspaceId: string,
+  accountId: number,
+): Promise<void> {
+  await inWorkspace(client, workspaceId, async (tx) => {
+    await tx.query(
+      "UPDATE accounts SET is_manual = false, updated_at = now() WHERE workspace_id = $1 AND id = $2",
+      [workspaceId, accountId],
+    );
+  });
+}
+
+export async function updateRegistryAccountCardCycle(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+  chargeDay: number | null,
+  postingDays: number,
+): Promise<boolean> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE accounts SET card_charge_day = $3, card_posting_days = $4, updated_at = now()
+        WHERE workspace_id = $1 AND id = $2`,
+      [workspaceId, id, chargeDay, postingDays],
+    );
+    return (result.rowCount ?? 0) > 0;
+  });
+}
+
+export async function updateRegistryAccountOwnership(
+  client: SqlClient,
+  workspaceId: string,
+  id: number,
+  sharePct: number,
+  origin: "self" | "joint" | "gift" | "inherited" | "other",
+): Promise<boolean> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const result = await tx.query(
+      `UPDATE accounts SET ownership_share_pct = $3, origin = $4, updated_at = now()
+        WHERE workspace_id = $1 AND id = $2`,
+      [workspaceId, id, sharePct, origin],
+    );
+    return (result.rowCount ?? 0) > 0;
   });
 }

@@ -33,12 +33,24 @@ interface Transaction {
   updatedAt: string;
 }
 
+export interface TransactionCard {
+  id: number;
+  provider: string;
+  currency: string;
+  last4: string | null;
+  nickname: string;
+}
+
 export interface TransactionWithCategory extends Transaction {
+  card?: TransactionCard;
+  flowType?: string;
   allocations?: { categoryId: number; amount: number }[];
   categoryName: string | null;
   categoryColor: string | null;
   isExcluded: boolean;
   /** Household member id or "shared"; null = not set. */
+  /** External transfer recipient (tracked child wallet or untracked person/body). */
+  destinationId?: number | null;
   owner?: string | null;
   tags?: string[];
 }

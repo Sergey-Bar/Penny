@@ -12,8 +12,17 @@ Browser scrapers honour `HTTPS_PROXY` (or `https_proxy` / `HTTP_PROXY`) and `NO_
 `--proxy-server` and a `--proxy-bypass-list` derived from `NO_PROXY`, and `ALL_PROXY` is passed to
 the child for libraries that read it. TLS interception needs `NODE_EXTRA_CA_CERTS` or
 `SSL_CERT_FILE`.
-- Financy, Moneytor, Shavve (read-only MCP), RiseUp (official read-only MCP/Exposed API with a
-  Personal Access Token, 30 days), PayPal, Interactive Brokers Flex, Coinbase/Binance/Kraken.
+- Financy, Moneytor, Shavve (read-only MCP), RiseUp (official read-only Exposed API with a
+  Personal Access Token, 30 days, all read scopes, benchmarks opt-in), PayPal, Interactive Brokers
+  Flex, Coinbase/Binance/Kraken.
+- BYOP providers with your own account and token: Lunch Flow, SimpleFIN Bridge, Monobank, Enable
+  Banking (beta, your own developer application), Akahu, Walutomat, Plaid (self-hosted admin
+  configuration), Synci, Payoneer (interactive browser flow), and MoneyMatter (read-only interop;
+  optional export only with explicit approval). Penny is not an open-banking provider or an
+  intermediary for any of them.
+- Engine choice is per account. Each engine descriptor lists capabilities, credentials, limits,
+  known issues, source library and licence. Before switching an engine, a dry-run diff shows match
+  rate, new rows, changed rows and likely duplicates; long-term engines remain the default.
 - Every beta screen shows a `Beta` badge and a one-time note: a provider can change its site and the
   connection may stop; file import always works.
 

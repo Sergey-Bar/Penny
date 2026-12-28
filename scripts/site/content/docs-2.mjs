@@ -1088,7 +1088,7 @@ export const PAGES = [
         },
         {
           h: "התאמה מקומית",
-          p: "ההתאמה רצה בשרת המקומי על נתוני SQLite, בלי AI, בלי רשת ובלי שליחת נתוני משק בית לשותף. היא מחזירה התאמה רק כשההשפעה השנתית המוערכת היא לפחות 100 ₪.",
+          p: "ההתאמה רצה בשרת המקומי על נתוני PostgreSQL, בלי AI, בלי רשת ובלי שליחת נתוני משק בית לשותף. היא מחזירה התאמה רק כשההשפעה השנתית המוערכת היא לפחות 100 ₪.",
           list: [
             "סף: אין התאמה מותאמת מתחת ל-100 ₪ בשנה.",
             "הצעה ראשית אחת לכל הזדמנות; התאמות אינן מסוכמות.",
@@ -1143,7 +1143,7 @@ export const PAGES = [
         },
         {
           h: "Local matching",
-          p: "Matching runs in the local server on SQLite data, with no AI, no network and no household data sent to a partner. It returns a match only when the estimated annual impact is at least ₪100.",
+          p: "Matching runs in the local server on PostgreSQL data, with no AI, no network and no household data sent to a partner. It returns a match only when the estimated annual impact is at least ₪100.",
           list: [
             "Threshold: no personalized match below ₪100 a year.",
             "One primary offer per opportunity; matches are not summed.",

@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 const digestSend = vi.hoisted(() => ({ send: vi.fn(async () => undefined) }));
 vi.mock("@/server/bot/digest", () => ({ sendScheduledDigest: digestSend.send }));
@@ -47,22 +49,31 @@ vi.mock("grammy", () => {
 });
 
 let startBot: typeof import("@/server/bot/index").startBot;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bot-index-"));
   process.env.TELEGRAM_BOT_TOKEN = "token";
   process.env.TELEGRAM_CHAT_ID = "1";
   process.env.PENNY_UPDATE_CHECK = "0";
+  testDb = await createTestDatabase("penny_bot_index");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   const db = await import("@/server/db");
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(db.getDb());
   startBot = (await import("@/server/bot/index")).startBot;
 });
 
-afterAll(() => {
+afterAll(async () => {
   delete process.env.TELEGRAM_BOT_TOKEN;
   delete process.env.TELEGRAM_CHAT_ID;
   delete process.env.PENNY_UPDATE_CHECK;
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 const context = (overrides: Record<string, unknown> = {}) => ({

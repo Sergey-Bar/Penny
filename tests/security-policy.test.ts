@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,18 +23,30 @@ const PUBLIC = new Set(["/api/access", "/api/health", "/api/health/ready", "/api
 
 let adminCookie = "";
 let memberCookie = "";
+let testDb: import("./v3/helpers/postgres").TestDatabase;
 
 beforeAll(async () => {
-  const { getDb } = await import("@/server/db");
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_security_policy");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
   const { createUser, newSession, USER_COOKIE } = await import("@/server/lib/user-access");
-  const db = getDb();
-  const existing = db.prepare("SELECT id FROM app_users LIMIT 1").get() as
-    { id: number } | undefined;
-  const adminId = existing?.id ?? createUser("Owner", "owner", "a-long-owner-password", true);
-  const memberId = createUser("Member", "member", "a-long-member-password");
-  db.prepare("INSERT INTO workspace_members VALUES (?,1,'editor')").run(memberId);
-  adminCookie = `${USER_COOKIE}=${newSession(adminId)}`;
-  memberCookie = `${USER_COOKIE}=${newSession(memberId)}`;
+  const { addWorkspaceMember } = await import("@penny/db");
+  const adminId = await createUser("Owner", "owner", "a-long-owner-password", true);
+  const memberId = await createUser("Member", "member", "a-long-member-password");
+  await addWorkspaceMember(testDb.owner, memberId, 1, "editor");
+  adminCookie = `${USER_COOKIE}=${await newSession(adminId)}`;
+  memberCookie = `${USER_COOKIE}=${await newSession(memberId)}`;
+});
+
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
 });
 
 const call = async (pathname: string, method: string, cookie?: string, workspace = "1") => {
@@ -165,7 +177,7 @@ describe("health stays reachable for the service wrapper and Docker", () => {
     enc.getKey();
     await lock.enableLock("12345678", 15);
     const { proxy } = await import("@/proxy");
-    const res = proxy(
+    const res = await proxy(
       new NextRequest("http://127.0.0.1/api/health", { headers: { host: "127.0.0.1" } }),
     );
     expect(res.status).toBe(200);

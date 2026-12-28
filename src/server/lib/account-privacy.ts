@@ -1,6 +1,7 @@
 import "server-only";
 
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { requestAccessEnabled } from "@/server/lib/auth-headers";
+import { currentUser } from "@/server/lib/user-access";
 import { memberIdForUser, accountPrivacy } from "@/server/db/queries/account-shares";
 
 /**
@@ -8,18 +9,19 @@ import { memberIdForUser, accountPrivacy } from "@/server/db/queries/account-sha
  * nothing is hidden. A linked member sees their own accounts and any shared/totals-only account;
  * another member's private account disappears entirely.
  */
-export function viewerExcludedAccounts(
+export async function viewerExcludedAccounts(
   request: Request,
   workspaceId: number,
-): { hidden: string[]; totalsOnly: string[] } {
-  if (!accessEnabled()) return { hidden: [], totalsOnly: [] };
+): Promise<{ hidden: string[]; totalsOnly: string[] }> {
+  if (!requestAccessEnabled(request)) return { hidden: [], totalsOnly: [] };
   const user = currentUser(request);
   if (!user || user.isAdmin) return { hidden: [], totalsOnly: [] };
-  return accountPrivacy(workspaceId, memberIdForUser(user.id, workspaceId), false);
+  const memberId = await memberIdForUser(user.id, workspaceId);
+  return accountPrivacy(workspaceId, memberId, false);
 }
 
 /** Rows a viewer may see: both private and totals-only accounts are hidden row by row. */
-export function viewerHiddenRows(request: Request, workspaceId: number): string[] {
-  const privacy = viewerExcludedAccounts(request, workspaceId);
+export async function viewerHiddenRows(request: Request, workspaceId: number): Promise<string[]> {
+  const privacy = await viewerExcludedAccounts(request, workspaceId);
   return [...privacy.hidden, ...privacy.totalsOnly];
 }

@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   addWorkspaceMember,
@@ -19,8 +16,7 @@ import {
 } from "../../packages/db/src";
 import { callRoute, readJson } from "./helpers/api";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./helpers/postgres";
-
-process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-v3-mcp-drafts-"));
+import { closeV3Databases } from "@/server/v3/db";
 
 describe("v3 MCP drafts in PostgreSQL", () => {
   let testDb: TestDatabase;
@@ -30,7 +26,6 @@ describe("v3 MCP drafts in PostgreSQL", () => {
   let transactionId: number;
   let categoryId: number;
   let accountNumber: string;
-  let sqlite: import("better-sqlite3").Database;
 
   const headers = (extra: Record<string, string> = {}) => ({
     "content-type": "application/json",
@@ -102,11 +97,7 @@ describe("v3 MCP drafts in PostgreSQL", () => {
   afterAll(async () => {
     delete process.env.PENNY_DATABASE_URL;
     delete process.env.PENNY_V3;
-    if (globalThis.__pennyV3Db) {
-      await globalThis.__pennyV3Db.client.close();
-      globalThis.__pennyV3Db = undefined;
-    }
-    sqlite?.close();
+    await closeV3Databases();
     await testDb?.close();
     await stopSharedPostgres();
   });
@@ -282,12 +273,11 @@ describe("v3 MCP drafts in PostgreSQL", () => {
     expect(crossWorkspace.status).toBe(403);
   });
 
-  it("delegates the legacy /api/mcp/drafts path to PostgreSQL in the v3 runtime", async () => {
+  it("serves the legacy /api/mcp/drafts path from PostgreSQL in the v3 runtime", async () => {
     process.env.PENNY_V3 = "1";
-    sqlite = (await import("@/server/db")).getDb();
-    const countBefore = sqlite.prepare("SELECT count(*) AS n FROM mcp_drafts").get() as {
-      n: number;
-    };
+    const countBefore = await client.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM mcp_drafts WHERE workspace_id = 1",
+    );
     const legacy = await import("@/app/api/mcp/drafts/route");
     const legacyDetail = await import("@/app/api/mcp/drafts/[id]/route");
     const listed = await readJson<{ enabled: boolean; drafts: unknown[] }>(
@@ -310,9 +300,15 @@ describe("v3 MCP drafts in PostgreSQL", () => {
       body: { action: "approve" },
     });
     expect(approved.status).toBe(200);
-    const countAfter = sqlite.prepare("SELECT count(*) AS n FROM mcp_drafts").get() as {
-      n: number;
-    };
-    expect(countAfter.n).toBe(countBefore.n);
+    const countAfter = await client.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM mcp_drafts WHERE workspace_id = 1",
+    );
+    expect(Number(countAfter?.n)).toBe(Number(countBefore?.n) + 1);
+    const saved = await client.get<{ status: string; applied_at: string | null }>(
+      "SELECT status, applied_at FROM mcp_drafts WHERE workspace_id = 1 AND id = $1",
+      [draft.id],
+    );
+    expect(saved?.status).toBe("approved");
+    expect(saved?.applied_at).not.toBeNull();
   });
 });

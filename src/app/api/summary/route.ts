@@ -22,13 +22,14 @@ import { ownerScopeFromParam } from "@/server/lib/account-owners";
 import { runWithOwner } from "@/server/lib/owner-scope";
 import { computeStatus, daysUntil, nextPayday, pacePhrase } from "@/server/lib/pace";
 import {
-  budgetPeriodRange,
+  activeBudgetPeriodOf,
+  budgetScheduleOf,
   elapsedPercent,
   resolvePeriod,
-  shiftBudgetMonthKey,
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { cashBetween } from "@/server/finance/facts";
+import { requireV3Database } from "@/server/v3/db";
 import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import type { BudgetSource, CategoryWithData } from "@/lib/types";
 
@@ -43,8 +44,11 @@ export const GET = handle("summary", async (request: Request) => {
 
 async function summary(request: Request) {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const pg = requireV3Database();
   const { searchParams } = new URL(request.url);
-  const startDay = getPlan(workspaceId).monthStartDay;
+  const plan = getPlan(workspaceId);
+  const schedule = budgetScheduleOf(plan);
+  const startDay = schedule.anchorDay;
   const todayIso = israelToday();
 
   // Calendar month is the default "this month" everywhere. A budget screen opts into the workspace
@@ -55,6 +59,7 @@ async function summary(request: Request) {
     to: searchParams.get("to"),
     basis: searchParams.get("basis"),
     monthStartDay: startDay,
+    schedule,
     now: todayIso,
   });
   const from = period.from;
@@ -74,12 +79,17 @@ async function summary(request: Request) {
   // Category rows compare spend and budget over the same workspace period. The top-line totals
   // still follow the requested calendar range, so Home and reports keep their contract.
   const budgetRange =
-    period.basis === "budget" ? { key: period.key, from, to } : budgetPeriodRange(startDay, from);
+    period.basis === "budget"
+      ? { key: period.key, from, to }
+      : (() => {
+          const active = activeBudgetPeriodOf(plan, from);
+          return { key: active.period.key, from: active.period.from, to: active.period.to };
+        })();
   const budgetToEnd = `${budgetRange.to}T23:59:59`;
-  const previousBudget = budgetPeriodRange(startDay, shiftBudgetMonthKey(budgetRange.key, -1));
+  const previousBudget = activeBudgetPeriodOf(plan, budgetRange.from, -1).period;
 
   const categories = getAllCategories(workspaceId, "expense");
-  const hiddenAccounts = viewerExcludedAccounts(request, workspaceId).hidden;
+  const hiddenAccounts = (await viewerExcludedAccounts(request, workspaceId)).hidden;
   const currentSpend = getCategorySpendInRange(
     workspaceId,
     budgetRange.from,
@@ -99,7 +109,7 @@ async function summary(request: Request) {
     hiddenAccounts,
   );
   // Base plus carry-in plus moves for this household month, never the raw default.
-  const effectiveBudgets = getEffectiveBudgets(workspaceId, budgetRange, startDay);
+  const effectiveBudgets = await getEffectiveBudgets(pg, workspaceId, budgetRange, startDay);
   const needsReviewCounts = getNeedsReviewCountByCategory(workspaceId, from, toEnd);
   const needsReviewMap = new Map(needsReviewCounts.map((r) => [r.categoryId, r.count]));
 
@@ -333,7 +343,7 @@ async function summary(request: Request) {
     ),
     totalBudget,
     budgetedSpent,
-    income: cashBetween(workspaceId, from, toEnd, hiddenAccounts).income,
+    income: (await cashBetween(pg, workspaceId, from, toEnd, hiddenAccounts)).income,
     overallPercentSpent,
     timeElapsedPercent,
     daysUntilPayday,

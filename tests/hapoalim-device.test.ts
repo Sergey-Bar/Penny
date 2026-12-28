@@ -230,11 +230,11 @@ it.each(["remember", "one-challenge"])(
       expect(creds(id).otpLongTermToken).toBeUndefined();
       expect(creds(id).hapoalimDeviceTokenGrant).toBeTruthy();
       expect((await schedule()).providers).toHaveLength(0);
-      const needsManual = () =>
-        listNotifications(1).filter((n) => n.kind === "syncFailed" && n.manualVerification);
-      expect(needsManual()).toHaveLength(1);
+      const needsManual = async () =>
+        (await listNotifications(1)).filter((n) => n.kind === "syncFailed" && n.manualVerification);
+      expect(await needsManual()).toHaveLength(1);
       completeSyncRun(createSyncRun(1, "hapoalim", id, "2026-01-01"), 0, 0);
-      expect(needsManual()).toHaveLength(0);
+      expect(await needsManual()).toHaveLength(0);
     }
   },
 );

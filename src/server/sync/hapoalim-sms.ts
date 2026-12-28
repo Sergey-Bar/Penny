@@ -5,7 +5,7 @@ import {
   setHapoalimDevice,
 } from "@/server/db/queries/bank-credentials";
 import { randomUUID } from "node:crypto";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { currentUser } from "@/server/lib/user-access";
 import { pennyEnv } from "@/lib/legacy-names";
 
 export const hapoalimSmsEnabled = () => pennyEnv("HAPOALIM_SMS") === "1";
@@ -33,9 +33,8 @@ const pending = (globalThis.__pennyHapoalimSms ??= new Map<string, Challenge>())
 function owner(request: Request, workspaceId: number): Owner | null {
   const tab = request.headers.get("x-penny-otp-tab");
   if (!tab || !/^[a-f0-9]{32}$/.test(tab)) return null;
-  const enabled = accessEnabled();
-  const user = enabled ? currentUser(request) : null;
-  if (enabled && !user?.isAdmin) return null;
+  const user = currentUser(request);
+  if (user && !user.isAdmin) return null;
   return { tab, workspaceId, userId: user?.id ?? null };
 }
 

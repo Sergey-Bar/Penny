@@ -4,6 +4,7 @@ import { loadFunds } from "@/server/markets/funds";
 import { searchFunds } from "@/lib/funds";
 import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { requireV3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +21,5 @@ export const GET = handle("funds", async (request: Request) => {
   if (source !== "gemel" && source !== "pension")
     return NextResponse.json({ error: "source must be gemel or pension" }, { status: 400 });
   const q = (params.get("q") ?? "").slice(0, 80);
-  return NextResponse.json({ funds: searchFunds(await loadFunds(source), q) });
+  return NextResponse.json({ funds: searchFunds(await loadFunds(requireV3Database(), source), q) });
 });

@@ -11,7 +11,6 @@ import {
   createPersonLoan,
   createPgClient,
   deleteProfile,
-  etlAll,
   getHouseholdShares,
   getPersonLoans,
   getProfile,
@@ -24,6 +23,7 @@ import {
   updateProfile,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
 import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
 
 let postgres: TestPostgres;

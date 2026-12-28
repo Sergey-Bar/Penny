@@ -15,7 +15,7 @@ export default async function RoommatesPage() {
   const locale = await getLocale();
   const ws = await activeWorkspaceId();
   const { transactions } = queryTransactions(ws, { tag: "shared", limit: 200 });
-  const payments = listExternalPayments(ws);
+  const payments = await listExternalPayments(ws);
   const total = transactions.reduce((sum, row) => sum + Math.abs(row.chargedAmount), 0);
   const currency = (value: number) => formatCurrency(value, "ILS", locale, 0);
 

@@ -33,7 +33,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
     filtersOpen,
     setFiltersOpen,
     hasActiveFilters,
-    filterCount,
+    activeFilterCount,
     total,
     transactions,
     isFetching,
@@ -53,6 +53,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
     edit,
     categories,
     days,
+    dayNet,
     dayHeading,
     totalPages,
     page,
@@ -94,7 +95,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
             >
               <SlidersHorizontal className="size-4" aria-hidden />
               {t("filters")}
-              {hasActiveFilters ? <span className="tabular-nums">{filterCount}</span> : null}
+              {hasActiveFilters ? <span className="tabular-nums">{activeFilterCount}</span> : null}
             </button>
             {/* Sort: the list has no column heads, so both the field and the direction are chosen here. */}
             <div className="inline-flex h-9 shrink-0 items-center rounded-full border border-interactive ps-1 text-sm max-sm:hidden">
@@ -216,9 +217,7 @@ export function TransactionsTable(props: TransactionsTableProps) {
             <div className="[&>[data-slot=table-container]]:overflow-x-clip">
               <Table>
                 {days.map((day) => {
-                  const net = day.items
-                    .filter((x) => !x.isExcluded && x.kind !== "transfer")
-                    .reduce((s, x) => s + x.chargedAmount, 0);
+                  const net = dayNet(day);
                   return (
                     <TableBody key={day.date || "all"} className="[&_tr]:border-0">
                       {day.date && (

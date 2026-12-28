@@ -17,7 +17,9 @@ import {
   credentialViewer,
   visibleCredentialMeta,
 } from "@/server/lib/credential-access";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { currentUser } from "@/server/lib/user-access";
+import { accessEnabledInPostgres } from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { hapoalimSmsEnabled } from "@/server/sync/hapoalim-sms";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { writeAudit } from "@/server/audit/audit";
@@ -37,7 +39,7 @@ export const GET = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -72,7 +74,8 @@ export const GET = handle(
       provider: meta.provider,
       requiresManualTwoFactor: getRequiresManualTwoFactor(workspaceId, credentialId),
       hasTwoFactorToken: hasToken,
-      ...(meta.provider === "hapoalim" && (!accessEnabled() || currentUser(request)?.isAdmin)
+      ...(meta.provider === "hapoalim" &&
+      (!(await accessEnabledInPostgres(requireV3Database())) || currentUser(request)?.isAdmin)
         ? {
             rememberHapoalimDevice: Boolean(credentials.hapoalimDeviceTokenGrant),
             scheduleHapoalim:
@@ -93,7 +96,7 @@ export const PATCH = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -114,7 +117,7 @@ export const PATCH = handle(
 
     if (
       meta.provider === "hapoalim" &&
-      accessEnabled() &&
+      (await accessEnabledInPostgres(requireV3Database())) &&
       !currentUser(request)?.isAdmin &&
       (body.rememberHapoalimDevice !== undefined ||
         body.scheduleHapoalim !== undefined ||
@@ -147,7 +150,7 @@ export const PATCH = handle(
         return NextResponse.json({ error: "Device preference unavailable" }, { status: 409 });
     }
     if (body.visibility !== undefined || body.ownerProfileId !== undefined) {
-      if (!canManageCredential(credentialViewer(request, workspaceId), meta)) {
+      if (!canManageCredential(await credentialViewer(request, workspaceId), meta)) {
         return NextResponse.json({ error: "forbidden" }, { status: 403 });
       }
       if (
@@ -182,7 +185,7 @@ export const PATCH = handle(
       updateCredentialField(workspaceId, credentialId, "otpLongTermToken", null);
     }
 
-    writeAudit({
+    await writeAudit({
       workspaceId,
       actor: "user",
       action: "credential.update",
@@ -212,12 +215,12 @@ export const DELETE = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    const meta = await visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     deleteBankCredentials(workspaceId, credentialId);
-    writeAudit({
+    await writeAudit({
       workspaceId,
       actor: "user",
       action: "credential.delete",

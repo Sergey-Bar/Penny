@@ -4,17 +4,10 @@ import { NextResponse } from "next/server";
 import { dataDir } from "@/server/lib/data-dir";
 import { ApiError } from "@/server/lib/api-error";
 import { lockReauth } from "@/server/lib/lock-reauth";
-import { dumpPostgres } from "@/server/v3/pg-dump";
-import {
-  V3_BACKUP_FORMAT,
-  V3_BACKUP_VERSION,
-  V3BackupError,
-  restoreV3Backup,
-  secureV3TempDir,
-  validatePassphrase,
-} from "@/server/v3/backup";
+import { V3BackupError } from "@/server/v3/backup-error";
 import { storeMultipartUpload } from "@/server/v3/multipart-upload";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { cloudGuard } from "@/server/runtime/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +32,12 @@ export const POST = defineRoute({
   // Restoring runs DDL outside the workspace transaction that RLS context would hold open.
   transaction: false,
   handler: async ({ request, client }) => {
-    const work = secureV3TempDir("upload");
+    const blocked = cloudGuard("pg_dump_backup");
+    if (blocked) return blocked;
+    // Load pg_dump/restore code lazily so the cloud route bundle never contains subprocess code.
+    const backup = await import("@/server/v3/backup");
+    const { dumpPostgres } = await import("@/server/v3/pg-dump");
+    const work = backup.secureV3TempDir("upload");
     try {
       let fields: Record<string, string>;
       let uploadPath: string;
@@ -62,7 +60,7 @@ export const POST = defineRoute({
       }
       let passphrase: string;
       try {
-        passphrase = validatePassphrase(fields.passphrase ?? "");
+        passphrase = backup.validatePassphrase(fields.passphrase ?? "");
       } catch (error) {
         if (error instanceof V3BackupError) {
           return NextResponse.json(
@@ -84,7 +82,7 @@ export const POST = defineRoute({
       const connectionString = ownerConnectionString();
       fs.mkdirSync(path.join(dataDir(), "backups", "v3"), { recursive: true, mode: 0o700 });
       try {
-        const result = await restoreV3Backup({
+        const result = await backup.restoreV3Backup({
           filePath: uploadPath,
           passphrase,
           connectionString,
@@ -101,8 +99,8 @@ export const POST = defineRoute({
           .catch(() => undefined);
         return NextResponse.json({
           ok: true,
-          format: V3_BACKUP_FORMAT,
-          version: V3_BACKUP_VERSION,
+          format: backup.V3_BACKUP_FORMAT,
+          version: backup.V3_BACKUP_VERSION,
           restoredAt: result.restoredAt,
           archiveEntries: result.archiveEntries,
           tables: Number(tables?.n ?? 0),

@@ -2,12 +2,12 @@ import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import {
-  createAccountResult,
-  getAccountBalance,
-  listAccounts,
-  mergeAccounts,
-  resolveAccount,
-} from "@/server/db/queries/accounts";
+  createImportAccount,
+  listImportAccounts,
+  mergeImportAccounts,
+  resolveImportAccount,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { requireImportEditor, readBody } from "@/server/lib/import/request";
 import { z } from "zod";
 
@@ -31,10 +31,7 @@ const accountBodySchema = z
 export const GET = handle("import/accounts", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   return NextResponse.json({
-    accounts: listAccounts(workspaceId).map((account) => ({
-      ...account,
-      balance: getAccountBalance(workspaceId, account.id),
-    })),
+    accounts: await listImportAccounts(requireV3Database(), String(workspaceId)),
   });
 });
 
@@ -56,6 +53,8 @@ interface AccountBody {
 export const POST = handle("import/accounts", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   requireImportEditor(request, workspaceId);
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
   const raw = await readBody<AccountBody>(request);
   const parsed = accountBodySchema.safeParse(raw);
   if (!parsed.success) throw new ApiError("Invalid account request", 400, "bad_json");
@@ -63,10 +62,12 @@ export const POST = handle("import/accounts", async (request: Request) => {
   if (body.action === "merge") {
     if (typeof body.sourceId !== "number" || typeof body.targetId !== "number")
       throw new ApiError("sourceId and targetId are required", 400, "bad_json");
-    return NextResponse.json(mergeAccounts(workspaceId, body.sourceId, body.targetId));
+    return NextResponse.json(
+      await mergeImportAccounts(client, workspace, body.sourceId, body.targetId),
+    );
   }
   if (body.action === "resolve") {
-    const resolved = resolveAccount(workspaceId, {
+    const resolved = await resolveImportAccount(client, workspace, {
       provider: body.provider ?? null,
       kind: body.kind ?? null,
       number: body.number ?? null,
@@ -79,7 +80,7 @@ export const POST = handle("import/accounts", async (request: Request) => {
   }
   if (!body.label && !body.number)
     throw new ApiError("label or number is required", 400, "bad_json");
-  const created = createAccountResult(workspaceId, {
+  const created = await createImportAccount(client, workspace, {
     provider: body.provider,
     kind: body.kind,
     number: body.number,

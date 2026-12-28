@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getQuotes } from "@/server/markets/quotes";
 import { dailyRates } from "@/server/insights/fx-rates";
 import { loadDwellingIndex } from "@/server/markets/property";
+import type { SqlClient } from "@penny/db";
 
 /**
  * The demo promises that nothing leaves the machine. These are the passive
@@ -19,9 +20,13 @@ describe("demo mode keeps the passive data readers offline", () => {
     const fetchSpy = vi.fn(() => Promise.reject(new Error("the demo must not use the network")));
     vi.stubGlobal("fetch", fetchSpy);
 
-    expect(await getQuotes(["TA125.TA", "USDILS=X"])).toEqual(new Map());
+    const client = {
+      get: async () => undefined,
+      query: async () => ({ rows: [], rowCount: 0 }),
+    } as unknown as SqlClient;
+    expect(await getQuotes(client, ["TA125.TA", "USDILS=X"])).toEqual(new Map());
     expect(await dailyRates(["USD", "EUR"], "2026-11-20")).toEqual({});
-    expect(await loadDwellingIndex()).toEqual([]);
+    expect(await loadDwellingIndex(client)).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

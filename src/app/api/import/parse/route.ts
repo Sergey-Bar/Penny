@@ -51,7 +51,7 @@ export const POST = handle("import/parse", async (request: Request) => {
     const pendingId = safePositiveInt(body.pendingId);
     if (pendingId == null)
       throw new ApiError("pendingId must be a positive integer", 400, "bad_json");
-    const pending = getPendingFile(workspaceId, pendingId);
+    const pending = await getPendingFile(workspaceId, pendingId);
     if (!pending) throw new ApiError("Pending file not found", 404, "notFound");
     return NextResponse.json(await parsePending(workspaceId, pendingId, body));
   }

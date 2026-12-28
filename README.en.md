@@ -245,7 +245,7 @@ flowchart LR
 
 </div>
 
-- **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs use a SQLite file.
+- **Your data stays with you.** The desktop app keeps it in a local PostgreSQL database that ships with it. Docker and source installs run the PostgreSQL v3 stack; the v2.2 SQLite app remains the documented rollback path while the remaining screens are ported. Optionally, run the personal cloud profile in your own Vercel + Neon accounts ([cloud guide](docs/cloud.md)).
 - **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
 - **Cloud AI, Telegram and cloud backup are off** until you turn them on. With a local Ollama model, or no AI, no transaction is sent to an AI provider.
 - **By default the app** checks GitHub for updates and reads public market data (exchange rates from Yahoo, data from data.gov.il and the CBS). The update check can be switched off. Official builds also send a pseudonymous usage count once a day. To switch it off, see [docs/security.md](docs/security.md).
@@ -267,6 +267,10 @@ flowchart LR
 The logos above and the list on the [website](https://sergey-bar.github.io/Penny/en/#coverage) show what is supported. Sync is in beta: a bank that changes its site can break the connection until it is fixed. Statement files always work.
 
 </details>
+
+<details>
+<summary><b>Do I need AI?</b></summary>
+<br>
 
 <details>
 <summary><b>Do I need AI?</b></summary>
@@ -296,7 +300,7 @@ Set up an encrypted backup to a Google Drive, OneDrive, Dropbox or iCloud folder
 <summary><b>How mature is it?</b></summary>
 <br>
 
-v3.0.0 is the final self-hosted/PWA engineering release, not a market GA; the current release candidate is `4.0.0-rc.2`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
+the current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [release notes](docs/v3/final-release.md).
 
 </details>
 

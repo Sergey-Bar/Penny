@@ -80,14 +80,14 @@ const ignoreUnchanged = (err: unknown) => {
 };
 
 /** Runs one command for the linked chat; null when the chat is not the owner. */
-function reply(text: string, fromChatId: number, chatId: number): Promise<string | null> {
+async function reply(text: string, fromChatId: number, chatId: number): Promise<string | null> {
   const cfg: BotConfig = {
     chatId,
     billingDay: Number(process.env.CARD_BILLING_DAY) || 10,
     hideAmounts: getHideAmounts(),
   };
   return handleCommand(text, fromChatId, cfg, {
-    workspaceId: listAllWorkspaceIds()[0],
+    workspaceId: (await listAllWorkspaceIds())[0],
     today: israelToday(),
     isSyncRunning: () => getActivitySnapshot().sync.active,
     runSync: async () => {
@@ -130,12 +130,12 @@ export function startBot(): void {
     }
     if (ctx.chat.id === chatId && !allowChat(ctx.chat.id)) return;
     if (ctx.chat.id === chatId && !text.startsWith("/")) {
-      const card = smsCard(text, israelToday());
+      const card = await smsCard(text, israelToday());
       if (card) {
         await ctx.reply(card.text, { reply_markup: card.markup });
         return;
       }
-      const ws = listAllWorkspaceIds()[0];
+      const ws = (await listAllWorkspaceIds())[0];
       if (ws === undefined) return;
       const answer = await answerForTelegram(ws, text).catch(() => null);
       if (answer) {
@@ -144,7 +144,7 @@ export function startBot(): void {
       }
       return;
     }
-    const ws = listAllWorkspaceIds()[0];
+    const ws = (await listAllWorkspaceIds())[0];
     if (ctx.chat.id === chatId && ws !== undefined && cmdOf(text) === "/accountant") {
       if (getHideAmounts()) {
         await ctx.reply(
@@ -159,7 +159,7 @@ export function startBot(): void {
         return;
       }
       try {
-        const file = accountantFile(ws);
+        const file = await accountantFile(ws);
         await ctx.replyWithDocument(new InputFile(file.buffer, file.filename));
       } catch {
         await ctx.reply(
@@ -183,7 +183,7 @@ export function startBot(): void {
       return;
     }
     if (ctx.chat.id === chatId && cmdOf(text) === "/categorize") {
-      const ws = listAllWorkspaceIds()[0];
+      const ws = (await listAllWorkspaceIds())[0];
       if (ws === undefined) return;
       const card = categorizeCard(ws, 0, getHideAmounts());
       await ctx.reply(card.text, { parse_mode: "HTML", reply_markup: card.markup });
@@ -208,7 +208,7 @@ export function startBot(): void {
       return;
     }
     if (!allowChat(chatId)) return;
-    const ws = listAllWorkspaceIds()[0];
+    const ws = (await listAllWorkspaceIds())[0];
     if (ws === undefined) return;
     const card = await intakeTelegramFile(ctx, ws);
     if (!card) return;
@@ -232,7 +232,7 @@ export function startBot(): void {
     if (!allowChat(chatId))
       return ctx.answerCallbackQuery({ text: "Too many requests", show_alert: true });
     if (data.startsWith("d1:") || data.startsWith("i1:")) {
-      const ws = listAllWorkspaceIds()[0];
+      const ws = (await listAllWorkspaceIds())[0];
       if (ws === undefined) return ctx.answerCallbackQuery();
       const result = data.startsWith("d1:")
         ? await inboxCallback(ws, data)
@@ -250,7 +250,7 @@ export function startBot(): void {
       return;
     }
     if (data.startsWith(CAT_PREFIX)) {
-      const ws = listAllWorkspaceIds()[0];
+      const ws = (await listAllWorkspaceIds())[0];
       const card = ws === undefined ? null : categorizeAction(ws, data, getHideAmounts());
       await ctx.answerCallbackQuery();
       if (card)
@@ -260,15 +260,16 @@ export function startBot(): void {
       return;
     }
     if (data.startsWith(SMS_PREFIX)) {
-      const ws = listAllWorkspaceIds()[0];
+      const ws = (await listAllWorkspaceIds())[0];
       await ctx.answerCallbackQuery();
-      if (ws !== undefined) await ctx.editMessageText(smsAction(ws, data)).catch(ignoreUnchanged);
+      if (ws !== undefined)
+        await ctx.editMessageText(await smsAction(ws, data)).catch(ignoreUnchanged);
       return;
     }
     if (!data.startsWith(MENU_PREFIX)) return ctx.answerCallbackQuery();
     const cmd = data.slice(MENU_PREFIX.length);
     await ctx.answerCallbackQuery(cmd === "/sync" ? { text: "מסנכרן…" } : undefined);
-    const ws = listAllWorkspaceIds()[0];
+    const ws = (await listAllWorkspaceIds())[0];
     if (ws !== undefined && ["/today", "/agenda", "/coverage", "/more"].includes(cmd)) {
       const digest = await buildCoachDigest(ws, israelToday());
       const card =
@@ -290,7 +291,7 @@ export function startBot(): void {
     if (cmd === "/inbox") {
       const { listInbox } = await import("../documents/repository");
       const { inboxListText } = await import("./inbox");
-      const text = ws === undefined ? "" : inboxListText(ws, listInbox(ws, { limit: 20 }));
+      const text = ws === undefined ? "" : inboxListText(ws, await listInbox(ws, { limit: 20 }));
       await ctx
         .editMessageText(text, { parse_mode: "HTML", reply_markup: menuMarkup(cmd) })
         .catch(ignoreUnchanged);
@@ -330,15 +331,17 @@ export function startBot(): void {
     globalThis.__pennyDigest = true;
     trackTimer(
       setInterval(() => {
-        const { chatId } = getBotConfig();
-        const ws = listAllWorkspaceIds()[0];
-        const current = globalThis.__pennyBot;
-        if (current && chatId && ws !== undefined)
-          void sendScheduledDigest(current, chatId, ws).catch((err) =>
-            /* v8 ignore next -- a failed scheduled send is retried by the next tick */
-            console.error("[digest]", redactError(err)),
-          );
-        void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
+        void (async () => {
+          const { chatId } = getBotConfig();
+          const ws = (await listAllWorkspaceIds())[0];
+          const current = globalThis.__pennyBot;
+          if (current && chatId && ws !== undefined)
+            void sendScheduledDigest(current, chatId, ws).catch((err) =>
+              /* v8 ignore next -- a failed scheduled send is retried by the next tick */
+              console.error("[digest]", redactError(err)),
+            );
+          void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
+        })();
       }, 15 * 60_000),
     ).unref();
   }
@@ -350,7 +353,7 @@ const BILLS_SENT = "telegram_bill_reminders_sent";
 async function sendBillReminders(): Promise<void> {
   const { chatId } = getBotConfig();
   const bot = globalThis.__pennyBot;
-  const ws = listAllWorkspaceIds()[0];
+  const ws = (await listAllWorkspaceIds())[0];
   if (!bot || !chatId || ws === undefined || isKeyLocked()) return;
   const [{ billReminders }, { pendingToSend }] = await Promise.all([
     import("../insights/bill-reminders"),
@@ -363,7 +366,7 @@ async function sendBillReminders(): Promise<void> {
   } catch {
     // Unreadable stored value: start from the default.
   }
-  const { send, keep } = pendingToSend(billReminders(ws, israelToday()), sent);
+  const { send, keep } = pendingToSend(await billReminders(ws, israelToday()), sent);
   // Remember first: a failed send is not retried every 15 minutes into a flood.
   setGlobalSetting(BILLS_SENT, JSON.stringify(keep));
   if (!send.length) return;

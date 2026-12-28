@@ -12,7 +12,7 @@ export const DELETE = handle(
     const workspaceId = getWorkspaceIdFromRequest(request);
     const id = positiveIdString((await params).id);
     if (id == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-    if (!deleteChildSupport(workspaceId, id)) {
+    if (!(await deleteChildSupport(workspaceId, id))) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     return NextResponse.json({ success: true });

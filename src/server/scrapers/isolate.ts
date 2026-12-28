@@ -35,6 +35,8 @@ export interface ScrapeJob {
   manualTwoFactor?: boolean;
   /** The workspace's `scraper_show_browser` value, read by the caller. */
   workspaceShowBrowser?: boolean;
+  /** Aborting kills the isolated worker (and its Chromium tree) or terminates the in-process browser. */
+  signal?: AbortSignal;
 }
 
 const MARK = "__PENNY_SCRAPER_RESULT__";
@@ -63,6 +65,7 @@ interface ChildOutcome {
   code: number | null;
   timedOut: boolean;
   overflow: boolean;
+  aborted?: boolean;
 }
 
 function timeoutFor(manualTwoFactor: boolean): number {
@@ -162,9 +165,21 @@ function runChild(
   input: string,
   extraArgs: string[],
   timeoutMs: number,
+  signal?: AbortSignal,
   sms?: SmsChannel,
 ): Promise<ChildOutcome> {
   return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve({
+        payload: null,
+        stderr: "",
+        code: null,
+        timedOut: false,
+        overflow: false,
+        aborted: true,
+      });
+      return;
+    }
     const args = [
       "--max-old-space-size=768",
       "--experimental-transform-types",
@@ -197,10 +212,23 @@ function runChild(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
       sms?.signal.removeEventListener("abort", cancel);
       worker.abort();
       resolve(outcome);
     };
+    const onAbort = () => {
+      killTree(child);
+      finish({
+        payload: null,
+        stderr,
+        code: null,
+        timedOut: false,
+        overflow: false,
+        aborted: true,
+      });
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
     const timer = setTimeout(() => {
       killTree(child);
       finish({ payload: null, stderr, code: null, timedOut: true, overflow: false });
@@ -319,6 +347,7 @@ async function inProcess(job: ScrapeJob): Promise<ScrapeResult> {
   return scrapeBank(job.workspaceId, job.provider, credentials, job.startDate, {
     manualTwoFactor: job.manualTwoFactor,
     workspaceShowBrowser: job.workspaceShowBrowser,
+    signal: job.signal,
   });
 }
 
@@ -366,6 +395,7 @@ export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> 
       jobJson(job),
       [],
       Math.min(350_000, timeoutFor(true)),
+      job.signal,
       job.hapoalimSms,
     );
     if (outcome.timedOut) return failure(SYNC_ERRORS.timeout, false);
@@ -390,7 +420,13 @@ export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> 
     return inProcess(job);
   }
 
-  const outcome = await runChild(jobJson(job), [], timeoutFor(job.manualTwoFactor === true));
+  const outcome = await runChild(
+    jobJson(job),
+    [],
+    timeoutFor(job.manualTwoFactor === true),
+    job.signal,
+  );
+  if (outcome.aborted) return failure("The isolated scraper was cancelled.", true);
   if (outcome.timedOut) {
     return failure("The isolated scraper did not finish in time.", true);
   }

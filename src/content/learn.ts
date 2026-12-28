@@ -1,3 +1,4 @@
+import { EXTRA_ARTICLES } from "./learn-5";
 /**
  * Knowledge center: short, original articles in plain language, each tied to a calculator.
  * General education, not personal advice. Figures that change yearly stay vague or come from il-defaults.
@@ -884,6 +885,7 @@ export const ARTICLES: Article[] = [
       label: { he: "בדיקת זכויות", en: "Benefits check" },
     },
   },
+  ...EXTRA_ARTICLES,
 ];
 
 export const TOPIC_LABEL: Record<Topic, Text> = {

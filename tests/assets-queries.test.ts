@@ -2,8 +2,10 @@ import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AssetInput } from "@/lib/types";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
 // L3: the asset, snapshot and account-balance write model. These are the rows behind net worth and
 // the account forecast, so the tests exercise ordering, workspace scoping, upserts and the
@@ -14,6 +16,8 @@ let db: Database.Database;
 let a: typeof import("@/server/db/queries/assets");
 let ws = 0;
 let other = 0;
+let testDb: TestDatabase;
+let pgWs = 0;
 
 function asset(input: Partial<AssetInput> & Pick<AssetInput, "name" | "type">): AssetInput {
   return {
@@ -34,11 +38,26 @@ function asset(input: Partial<AssetInput> & Pick<AssetInput, "name" | "type">): 
 }
 
 beforeAll(async () => {
+  testDb = await createTestDatabase("penny_assets_queries");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const row = await testDb.owner.get<{ id: string }>(
+    `INSERT INTO workspaces (name, slug) VALUES ('Assets PG', 'assets-pg') RETURNING id::text AS id`,
+  );
+  pgWs = Number(row!.id);
   db = (await import("@/server/db")).getDb();
   a = await import("@/server/db/queries/assets");
   const { createWorkspace } = await import("@/server/db/queries/workspaces");
   ws = createWorkspace("Assets").id;
   other = createWorkspace("Other assets").id;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
 });
 
 describe("asset rows", () => {
@@ -122,18 +141,42 @@ describe("snapshots and net-worth history", () => {
       origin: "joint",
     });
 
-    const account = accounts.createAccountResult(ws, {
+    const account = await accounts.createAccountResult(pgWs, {
       provider: "manual",
       kind: "bank",
       number: "OWN-1",
       label: "Own account",
       currency: "ILS",
     });
-    expect(accounts.updateAccountOwnership(ws, account.account.id, 40, "inherited")).toBe(true);
-    expect(accounts.getAccount(ws, account.account.id)).toMatchObject({
+    expect(await accounts.updateAccountOwnership(pgWs, account.account.id, 40, "inherited")).toBe(
+      true,
+    );
+    expect(await accounts.getAccount(pgWs, account.account.id)).toMatchObject({
       ownershipSharePct: 40,
       origin: "inherited",
     });
+  });
+
+  it("replaces an unlinked balance when a linked balance is written", () => {
+    const accountId = Number(
+      db
+        .prepare(
+          "INSERT INTO accounts (workspace_id, provider, kind, number, label) VALUES (?, 'discount', 'bank', '7200', 'Discount')",
+        )
+        .run(ws).lastInsertRowid,
+    );
+    db.prepare(
+      "INSERT INTO account_balances (workspace_id, provider, account_number, balance, updated_at) VALUES (?, 'discount', '7200', 50, datetime('now'))",
+    ).run(ws);
+    a.saveAccountBalances(ws, "discount", [{ accountNumber: "7200", balance: 75 }], "2026-01-01");
+    expect(
+      db
+        .prepare(
+          `SELECT account_id AS accountId, balance FROM account_balances
+           WHERE workspace_id = ? AND provider = 'discount' AND account_number = '7200'`,
+        )
+        .all(ws),
+    ).toEqual([{ accountId, balance: 75 }]);
   });
 
   it("upserts snapshots per asset and date", () => {

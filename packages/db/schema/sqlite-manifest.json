@@ -1,5 +1,5 @@
 {
-  "migrations": 130,
+  "migrations": 139,
   "tables": [
     {
       "name": "access_attempts",
@@ -478,6 +478,22 @@
           "primaryKey": false,
           "default": "'self'",
           "generated": false
+        },
+        {
+          "name": "card_charge_day",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "card_posting_days",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "0",
+          "generated": false
         }
       ],
       "foreignKeys": [
@@ -508,6 +524,107 @@
         },
         {
           "name": "sqlite_autoindex_accounts_1",
+          "unique": true,
+          "origin": "u"
+        }
+      ]
+    },
+    {
+      "name": "api_tokens",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "token_hash",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "token_prefix",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "scopes_json",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        },
+        {
+          "name": "last_used_at",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "revoked_at",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [
+        [
+          "token_hash"
+        ]
+      ],
+      "indexes": [
+        {
+          "name": "idx_api_tokens_ws",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "sqlite_autoindex_api_tokens_1",
           "unique": true,
           "origin": "u"
         }
@@ -8832,7 +8949,7 @@
         {
           "name": "field",
           "type": "TEXT",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "default": null,
           "generated": false
@@ -8840,7 +8957,7 @@
         {
           "name": "op",
           "type": "TEXT",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "default": null,
           "generated": false
@@ -8848,7 +8965,7 @@
         {
           "name": "value",
           "type": "TEXT",
-          "notNull": true,
+          "notNull": false,
           "primaryKey": false,
           "default": null,
           "generated": false
@@ -8867,6 +8984,54 @@
           "notNull": false,
           "primaryKey": false,
           "default": null,
+          "generated": false
+        },
+        {
+          "name": "conditions_json",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "actions_json",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "match_mode",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "'all'",
+          "generated": false
+        },
+        {
+          "name": "stop_on_match",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "1",
+          "generated": false
+        },
+        {
+          "name": "priority",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "0",
+          "generated": false
+        },
+        {
+          "name": "enabled",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "1",
           "generated": false
         },
         {
@@ -9212,6 +9377,75 @@
           "name": "idx_sheet_imports_workspace",
           "unique": false,
           "origin": "c"
+        }
+      ]
+    },
+    {
+      "name": "sms_proposals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "key",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "payload_json",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [
+        [
+          "key"
+        ]
+      ],
+      "indexes": [
+        {
+          "name": "idx_sms_proposals_created",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "sqlite_autoindex_sms_proposals_1",
+          "unique": true,
+          "origin": "u"
         }
       ]
     },
@@ -10621,6 +10855,14 @@
           "primaryKey": false,
           "default": "'bank'",
           "generated": false
+        },
+        {
+          "name": "destination_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
         }
       ],
       "foreignKeys": [
@@ -10669,42 +10911,17 @@
       ],
       "indexes": [
         {
-          "name": "idx_transactions_workspace_open",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_deleted",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_payee",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_external_id",
-          "unique": true,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_home_rows",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_dedup_legacy",
-          "unique": false,
-          "origin": "c"
-        },
-        {
           "name": "idx_transactions_ws_merchant",
           "unique": false,
           "origin": "c"
         },
         {
           "name": "idx_transactions_ws_flow_date",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_ws_date_excluded",
           "unique": false,
           "origin": "c"
         },
@@ -10719,42 +10936,7 @@
           "origin": "c"
         },
         {
-          "name": "idx_transactions_ws_date_excluded",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_origin",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_import_batch",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_account_amount",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_transfer_pair",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_linked",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_flow_type",
-          "unique": false,
-          "origin": "c"
-        },
-        {
-          "name": "idx_transactions_credential",
+          "name": "idx_transactions_workspace_open",
           "unique": false,
           "origin": "c"
         },
@@ -10769,7 +10951,27 @@
           "origin": "c"
         },
         {
+          "name": "idx_transactions_transfer_pair",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_payee",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_origin",
+          "unique": false,
+          "origin": "c"
+        },
+        {
           "name": "idx_transactions_needs_review",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_linked",
           "unique": false,
           "origin": "c"
         },
@@ -10779,12 +10981,42 @@
           "origin": "c"
         },
         {
-          "name": "idx_transactions_dedup_hash",
+          "name": "idx_transactions_import_batch",
           "unique": false,
           "origin": "c"
         },
         {
-          "name": "idx_transactions_category",
+          "name": "idx_transactions_home_rows",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_flow_type",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_external_id",
+          "unique": true,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_destination",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_deleted",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_dedup_legacy",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_dedup_hash",
           "unique": false,
           "origin": "c"
         },
@@ -10794,9 +11026,121 @@
           "origin": "c"
         },
         {
+          "name": "idx_transactions_credential",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_category",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "idx_transactions_account_amount",
+          "unique": false,
+          "origin": "c"
+        },
+        {
           "name": "sqlite_autoindex_transactions_1",
           "unique": true,
           "origin": "u"
+        }
+      ]
+    },
+    {
+      "name": "transfer_destinations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "'person'",
+          "generated": false
+        },
+        {
+          "name": "tracked",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "0",
+          "generated": false
+        },
+        {
+          "name": "asset_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "archived",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "0",
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "asset_id",
+          "table": "assets",
+          "to": "id"
+        },
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_transfer_destinations_ws",
+          "unique": false,
+          "origin": "c"
         }
       ]
     },
@@ -11092,6 +11436,306 @@
       ]
     },
     {
+      "name": "watch_only_wallets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "label",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "network",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "address",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "balance",
+          "type": "REAL",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "price_usd",
+          "type": "REAL",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "value_usd",
+          "type": "REAL",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "cached_at",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [
+        [
+          "workspace_id",
+          "network",
+          "address"
+        ]
+      ],
+      "indexes": [
+        {
+          "name": "idx_watch_only_wallets_ws",
+          "unique": false,
+          "origin": "c"
+        },
+        {
+          "name": "sqlite_autoindex_watch_only_wallets_1",
+          "unique": true,
+          "origin": "u"
+        }
+      ]
+    },
+    {
+      "name": "webhook_deliveries",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "endpoint_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "event",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "payload_json",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "'pending'",
+          "generated": false
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "0",
+          "generated": false
+        },
+        {
+          "name": "next_attempt_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        },
+        {
+          "name": "last_error",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        },
+        {
+          "name": "delivered_at",
+          "type": "TEXT",
+          "notNull": false,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "endpoint_id",
+          "table": "webhook_endpoints",
+          "to": "id"
+        },
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_webhook_deliveries_due",
+          "unique": false,
+          "origin": "c"
+        }
+      ]
+    },
+    {
+      "name": "webhook_endpoints",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "primaryKey": true,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "workspace_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "secret",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "events_json",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": null,
+          "generated": false
+        },
+        {
+          "name": "active",
+          "type": "INTEGER",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "1",
+          "generated": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notNull": true,
+          "primaryKey": false,
+          "default": "datetime('now')",
+          "generated": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "workspace_id",
+          "table": "workspaces",
+          "to": "id"
+        }
+      ],
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_webhook_endpoints_ws",
+          "unique": false,
+          "origin": "c"
+        }
+      ]
+    },
+    {
       "name": "workspace_member_links",
       "columns": [
         {
@@ -11380,6 +12024,11 @@
       "name": "idx_allocations_transaction_amount",
       "table": "transaction_allocations",
       "sql": "CREATE INDEX idx_allocations_transaction_amount\n  ON transaction_allocations(transaction_id, amount_cents DESC)"
+    },
+    {
+      "name": "idx_api_tokens_ws",
+      "table": "api_tokens",
+      "sql": "CREATE INDEX idx_api_tokens_ws ON api_tokens(workspace_id)"
     },
     {
       "name": "idx_assets_workspace",
@@ -11842,6 +12491,11 @@
       "sql": "CREATE INDEX idx_sheet_imports_workspace ON sheet_imports(workspace_id, created_at DESC)"
     },
     {
+      "name": "idx_sms_proposals_created",
+      "table": "sms_proposals",
+      "sql": "CREATE INDEX idx_sms_proposals_created ON sms_proposals(id DESC)"
+    },
+    {
       "name": "idx_sync_runs_credential",
       "table": "sync_runs",
       "sql": "CREATE INDEX idx_sync_runs_credential ON sync_runs(credential_id)"
@@ -11915,6 +12569,11 @@
       "name": "idx_transactions_deleted",
       "table": "transactions",
       "sql": "CREATE INDEX idx_transactions_deleted ON transactions(workspace_id, deleted_at)\n  WHERE deleted_at IS NOT NULL"
+    },
+    {
+      "name": "idx_transactions_destination",
+      "table": "transactions",
+      "sql": "CREATE INDEX idx_transactions_destination ON transactions(workspace_id, destination_id)"
     },
     {
       "name": "idx_transactions_external_id",
@@ -12007,6 +12666,11 @@
       "sql": "CREATE INDEX idx_transactions_ws_merchant ON transactions(workspace_id, merchant_key)"
     },
     {
+      "name": "idx_transfer_destinations_ws",
+      "table": "transfer_destinations",
+      "sql": "CREATE INDEX idx_transfer_destinations_ws ON transfer_destinations(workspace_id)"
+    },
+    {
       "name": "idx_two_factor_challenges_expires",
       "table": "two_factor_challenges",
       "sql": "CREATE INDEX idx_two_factor_challenges_expires ON two_factor_challenges(expires_at)"
@@ -12025,6 +12689,21 @@
       "name": "idx_vault_documents_workspace",
       "table": "vault_documents",
       "sql": "CREATE INDEX idx_vault_documents_workspace ON vault_documents(workspace_id, deleted_at, created_at)"
+    },
+    {
+      "name": "idx_watch_only_wallets_ws",
+      "table": "watch_only_wallets",
+      "sql": "CREATE INDEX idx_watch_only_wallets_ws ON watch_only_wallets(workspace_id)"
+    },
+    {
+      "name": "idx_webhook_deliveries_due",
+      "table": "webhook_deliveries",
+      "sql": "CREATE INDEX idx_webhook_deliveries_due ON webhook_deliveries(status, next_attempt_at)"
+    },
+    {
+      "name": "idx_webhook_endpoints_ws",
+      "table": "webhook_endpoints",
+      "sql": "CREATE INDEX idx_webhook_endpoints_ws ON webhook_endpoints(workspace_id)"
     },
     {
       "name": "idx_workspaces_is_demo",

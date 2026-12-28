@@ -5,7 +5,14 @@
     <link>https://sergey-bar.github.io/Penny/fr/whats-new.html</link>
     <description>Ce que vous pouvez faire maintenant et ce qui a été corrigé, en termes simples. Choisissez une version dans la liste.</description>
     <language>fr</language>
-    <lastBuildDate>mar. 22 décembre 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>What's new: Penny 5.0.0</title>
+      <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-5.0.0</link>
+      <guid isPermaLink="false">penny-5.0.0-en</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Household 360 platform: PostgreSQL-only, household facts, rights, insurance, pension and connections.</description>
+    </item>
     <item>
       <title>Quoi de neuf : Penny 4.0.0-rc.2</title>
       <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-4.0.0-rc.2</link>
@@ -208,13 +215,6 @@
       <guid isPermaLink="false">penny-0.4.0-fr</guid>
       <pubDate>dim. 22 novembre 2026 00:00:00 GMT</pubDate>
       <description>Une démo en direct sur le site et un stockage des données plus sécurisé dans Docker.</description>
-    </item>
-    <item>
-      <title>Quoi de neuf : Penny 0.3.0</title>
-      <link>https://sergey-bar.github.io/Penny/fr/whats-new.html#v-0.3.0</link>
-      <guid isPermaLink="false">penny-0.3.0-fr</guid>
-      <pubDate>dim. 22 novembre 2026 00:00:00 GMT</pubDate>
-      <description>Importez à partir de PDF et de photos et ajoutez une dépense depuis votre téléphone.</description>
     </item>
   </channel>
 </rss>

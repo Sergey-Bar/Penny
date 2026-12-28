@@ -6,8 +6,8 @@
   "reviewedAt": "2026-12-28",
   "method": "automated translation pipeline with structured review checks (native speaker sign-off advised before a perfect-score claim)",
   "hashes": {
-    "app": "936229b442ae5a8dfc7fa0b36b3b522b65a43d03200acb4216df58604ed0b028",
+    "app": "b89e610967cfef07ca0521806fdcd29cc3d016208bb5755fb9b5b8d5c8f8f618",
     "desktop": "1e7b5fc384ec43ac8b25f8a220f3f792b2bbfa8b1b94574d5b91945feb6807f7",
-    "site": "1b80b19168e35c4e3770a0bd997e23289f3bea1f3d20f19146c9384043b5ba6e"
+    "site": "d55155c33203b76a87f830c884ab7abc519006353dae8b71cce316d54192ede9"
   }
 }

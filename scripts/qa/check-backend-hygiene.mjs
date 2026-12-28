@@ -129,7 +129,10 @@ function countUnroutedRoutes() {
   const dir = path.join(ROOT, "src", "app", "api", "v3");
   for (const file of walk(dir)) {
     if (!file.endsWith(`${path.sep}route.ts`)) continue;
-    if (!ROUTE_KIT.test(read(file))) found.push(REL(file));
+    const rel = REL(file);
+    // Native companion routes authenticate by device signature, not the workspace route kit.
+    if (rel.includes("/api/v3/companion/")) continue;
+    if (!ROUTE_KIT.test(read(file))) found.push(rel);
   }
   return found.sort();
 }
@@ -169,7 +172,7 @@ function compare(name, current, baseline) {
 
 const current = {
   version: 1,
-  sqliteImports: countSqliteImports(),
+  legacyDbImports: countSqliteImports(),
   pgImportsOutsideDb: countPgImports(),
   poolCreators: countPoolCreators(),
   moneyNumber: countMoneyNumbers(),
@@ -189,7 +192,7 @@ if (fs.existsSync(BASELINE)) {
 
 if (write) {
   if (baseline) {
-    for (const key of ["sqliteImports", "pgImportsOutsideDb", "poolCreators", "unroutedRoutes"]) {
+    for (const key of ["legacyDbImports", "pgImportsOutsideDb", "poolCreators", "unroutedRoutes"]) {
       const next = current[key];
       const previous = baseline[key] ?? [];
       const growth = next.filter((entry) => !previous.includes(entry));
@@ -225,7 +228,7 @@ if (!baseline) {
   process.exit(1);
 }
 
-for (const key of ["sqliteImports", "pgImportsOutsideDb", "poolCreators", "unroutedRoutes"]) {
+for (const key of ["legacyDbImports", "pgImportsOutsideDb", "poolCreators", "unroutedRoutes"]) {
   compare(key, current[key], baseline[key]);
 }
 for (const key of ["moneyNumber", "sqlInterpolation"]) {
@@ -238,7 +241,7 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `[backend-hygiene] ok: ${current.sqliteImports.length} sqlite imports, ${current.pgImportsOutsideDb.length} stray pg imports, ` +
+  `[backend-hygiene] ok: ${current.legacyDbImports.length} legacy db imports, ${current.pgImportsOutsideDb.length} stray pg imports, ` +
     `${current.poolCreators.length} stray pools, ${totalMap(current.moneyNumber)} money Number() uses, ` +
     `${totalMap(current.sqlInterpolation)} interpolated SQL values, ${current.unroutedRoutes.length} routes outside the kit`,
 );

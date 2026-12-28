@@ -1,5 +1,15 @@
 # Penny security and privacy review (2026-12)
 
+**v5 cloud profile (2026-12-27):** `PENNY_PROFILE=cloud` is personal infrastructure owned by the
+user (Vercel + Neon). The web runtime receives only the pooled `penny_app` URL with TLS
+`verify-full` (`cloud_database_tls_required`, `cloud_database_role_required`); owner credentials
+are rejected (`cloud_owner_url_present`). Authentication is mandatory and readiness returns
+`auth_not_configured` until the first admin exists; there is no open registration. Cloud files are
+stored in PostgreSQL under FORCE RLS (`workspace_files`, `workspace_upload_sessions`, 3 MB chunks),
+never on the filesystem or `/tmp`, and `pg_dump`/restore is refused with
+`cloud_unsupported_pg_dump`. Vercel preview deployments are disabled. See `docs/cloud.md` and
+ADR 0012.
+
 Scope: a single-user, local-first app with two runtimes. The v3 runtime is Next.js 16 on
 127.0.0.1 or an operator host, PostgreSQL 17 as the primary database, `@penny/db` with workspace
 RLS, credentials encrypted as application-level envelopes, and the key in the OS keychain or an
@@ -389,6 +399,9 @@ never installed silently. The release workflow fails when the secret is missing.
   descriptions or categories). Refresh tokens rotate; device revocation immediately invalidates
   access and refresh tokens. Phone cache deletion after offline revocation is best-effort until the
   phone reconnects; on-device SecureStore/secured SQLCipher protects the local cache.
+- Household 360 facts never accept national ID numbers, medical records or bank credentials. Sensitive
+  fact categories are encrypted with the v3 data key, hidden from logs, push notifications, partner
+  views and exports, and versioned in `member_facts` with workspace RLS.
 - The website and app French locale are machine-translated drafts with review records checked by
   `npm run check:fr`; a native French speaker should still review legal, tax and benefits wording
   before treating the translation as a professional review.

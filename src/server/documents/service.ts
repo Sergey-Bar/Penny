@@ -24,18 +24,18 @@ export async function processInboxDocument(
   id: number,
   options: ProcessOptions = {},
 ): Promise<ProcessResult | null> {
-  const detail = getInboxDetail(workspaceId, id);
+  const detail = await getInboxDetail(workspaceId, id);
   if (!detail) return null;
   if (detail.status === "approved" && !options.force) {
     return { document: detail, extraction: detail.extraction };
   }
-  const file = readInboxFile(workspaceId, detail);
+  const file = await readInboxFile(workspaceId, detail);
   if (!file) {
-    markInboxFailed(workspaceId, id, "file_missing");
+    await markInboxFailed(workspaceId, id, "file_missing");
     return { document: { ...detail, status: "failed", error: "file_missing" }, extraction: null };
   }
 
-  saveExtraction(workspaceId, id, { status: "extracting", consent: options.consent });
+  await saveExtraction(workspaceId, id, { status: "extracting", consent: options.consent });
   try {
     const extraction = await extractDocument({
       kind: detail.kind,
@@ -46,7 +46,7 @@ export async function processInboxDocument(
     });
 
     if (extraction.kind === "receipt" && extraction.receipt && !extraction.receipt.transactionId) {
-      const match = matchReceipt(workspaceId, extraction.receipt);
+      const match = await matchReceipt(workspaceId, extraction.receipt);
       if (match) {
         extraction.receipt.transactionId = match.transactionId;
         extraction.receipt.matchConfidence = match.score;
@@ -54,7 +54,7 @@ export async function processInboxDocument(
       }
     }
 
-    saveExtraction(workspaceId, id, {
+    await saveExtraction(workspaceId, id, {
       status: "needs_review",
       kind: extraction.kind,
       confidence: extraction.confidence,
@@ -62,12 +62,12 @@ export async function processInboxDocument(
       error: null,
       usedAi: extraction.usedAI,
     });
-    const updated = getInboxDetail(workspaceId, id);
+    const updated = await getInboxDetail(workspaceId, id);
     return updated ? { document: updated, extraction } : null;
   } catch (error) {
     logError("documents/extract", error);
-    markInboxFailed(workspaceId, id, "extraction_failed");
-    const updated = getInboxDetail(workspaceId, id);
+    await markInboxFailed(workspaceId, id, "extraction_failed");
+    const updated = await getInboxDetail(workspaceId, id);
     return updated ? { document: updated, extraction: null } : null;
   }
 }

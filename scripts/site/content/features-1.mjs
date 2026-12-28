@@ -13,7 +13,7 @@ const pages = [
     docs: ["bank-sync", "accounts", "import-files"],
     he: {
       h1: "כל הבנקים וכרטיסי האשראי, מסתנכרנים לבד.",
-      desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, RiseUp דרך ה-MCP/API הרשמי שלה, קוד חד-פעמי והגנה מכפילויות.",
+      desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם RiseUp דרך ה-API הרשמי שלו, ספקי BYOP חיצוניים, קוד חד-פעמי והגנה מכפילויות.",
       intro:
         "האפליקציה נכנסת לאתר הבנק ולאתר חברת האשראי במקומכם, מושכת את התנועות והיתרות ומעדכנת אותן כל יום. הסיסמאות נשמרות מוצפנות על המחשב שלכם, ולא עוברות דרך שום שרת.",
       sections: [
@@ -38,12 +38,12 @@ const pages = [
           p: "כשהבנק שולח קוד חד-פעמי באמצע סנכרון, מקלידים אותו באפליקציה או בטלגרם, והסנכרון ממשיך.",
         },
         {
-          h: "בנקאות פתוחה במקום סיסמה",
-          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A, כתובת API ואסימון גישה אחרי מתן הסכמה, אפשר להזין אותם בהגדרות. כרגע אין חיבור מובנה ל-Open-Finance.ai; האפליקציה לא מנפיקה הסכמה ולא מספקת את האסימון.",
+          h: "ספקי BYOP במקום סיסמה",
+          p: "חיבורים פתוחים קיימים רק כספקי BYOP חיצוניים: אתם מביאים חשבון או אסימון משלכם לספק. Penny אינה ספק בנקאות פתוחה ואינה מנפיקה הסכמה.",
         },
         {
-          h: "RiseUp דרך ה-MCP/API הרשמי",
-          p: "אפשר לקרוא תנועות מ-RiseUp עם Personal Access Token שיצרתם בחשבון RiseUp, בקריאה בלבד. האסימון תקף 30 יום, נשמר מוצפן במחשב שלכם, ואינו משותף עם סוכן AI. זו אינה שותפות או אישור מטעם RiseUp.",
+          h: "RiseUp דרך ה-API הרשמי",
+          p: "אפשר לקרוא מ-RiseUp את כל סוגי הנתונים הנתמכים — תנועות, תקציב, תזרים, יתרות, משכנתאות, הלוואות, חיסכון והשקעות — עם Personal Access Token שיצרתם בחשבון RiseUp, בקריאה בלבד. האסימון תקף 30 יום, נשמר מוצפן במחשב שלכם, ו-scope כתיבה או כלי MCP שאינם לקריאה אינם נשלחים. זו אינה שותפות או אישור מטעם RiseUp.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -52,7 +52,7 @@ const pages = [
       ],
       know: [
         "הסנכרון האוטומטי בבטא: בנק יכול לשנות את האתר שלו ולשבור חיבור עד שמתקנים. ייבוא מקובץ עובד תמיד.",
-        "תמיכה באימות דו-שלבי תלויה בבנק ובסוג החיבור. אל תכבו את ההגנה בחשבון: אם הסנכרון לא עובד איתה, אפשר לבדוק בנקאות פתוחה או לייבא קובץ תנועות.",
+        "תמיכה באימות דו-שלבי תלויה בבנק ובסוג החיבור. אל תכבו את ההגנה בחשבון: אם הסנכרון לא עובד איתה, אפשר לנסות ספק BYOP חיצוני או לייבא קובץ תנועות.",
         "משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. השתמשו בסנכרון רק לחשבונות שלכם.",
         "הסנכרון משתמש ב-Chrome או ב-Edge שכבר מותקן אצלכם, ורץ רק כשהמחשב דולק.",
       ],
@@ -63,7 +63,7 @@ const pages = [
         ],
         [
           "אפשר לקרוא תנועות מ-RiseUp?",
-          "כן, עם Personal Access Token שיצרתם ב-RiseUp בהרשאת budget:read. הקריאה היא בקריאה בלבד והאסימון תקף 30 יום. זו אינה שותפות או אישור מטעם RiseUp.",
+          "כן, עם Personal Access Token שיצרתם ב-RiseUp עם סקופי קריאה בלבד. האסימון תקף 30 יום ואינו כולל הרשאת כתיבה. זו אינה שותפות או אישור מטעם RiseUp.",
         ],
         [
           "הבנק שלי לא ברשימה. מה עושים?",
@@ -81,7 +81,7 @@ const pages = [
     },
     en: {
       h1: "Every bank and credit card, synced automatically.",
-      desc: "Automatic sync for 18 Israeli banks and card companies, every day, with passwords encrypted on your own computer. Plus open banking, RiseUp through its official MCP/API, one-time codes and duplicate protection.",
+      desc: "Automatic sync for 18 Israeli banks and card companies, every day, with passwords encrypted on your own computer. Plus RiseUp through its official API, external BYOP providers, one-time codes and duplicate protection.",
       intro:
         "Penny signs in to your bank and card company websites for you, pulls transactions and balances, and refreshes them every day. Passwords are stored encrypted on your computer and never pass through a server.",
       sections: [
@@ -106,12 +106,12 @@ const pages = [
           p: "When the bank sends a one-time code in the middle of a sync, you type it in the app or in Telegram and the sync carries on.",
         },
         {
-          h: "Open banking instead of a password",
-          p: "If your bank or aggregator gave you XS2A details, an API address and an access token after consent, you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.",
+          h: "BYOP instead of a password",
+          p: "Open-banking connections exist only as external BYOP providers: you bring your own account or token. Penny is not an open-banking provider and does not issue consent.",
         },
         {
-          h: "RiseUp through its official MCP/API",
-          p: "You can read transactions from RiseUp with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer and is never shared with an AI agent. This is not a partnership or endorsement by RiseUp.",
+          h: "RiseUp through its official API",
+          p: "You can read every supported RiseUp data type — transactions, budget, cashflow, balances, mortgages, loans, savings and investments — with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer, and no write scope or non-read MCP tool is ever sent. This is not a partnership or endorsement by RiseUp.",
         },
         {
           h: "Nothing is counted twice",
@@ -120,7 +120,7 @@ const pages = [
       ],
       know: [
         "Automatic sync is in beta: a bank can change its site and break a connection until it is fixed. Importing a file always works.",
-        "Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try open banking or import a statement file.",
+        "Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try an external BYOP provider or import a statement file.",
         "Pulling data automatically from a bank's site may violate its terms of service. Penny is for your own accounts only.",
         "Sync uses the Chrome or Edge you already have, and runs only while the computer is on.",
       ],
@@ -720,7 +720,7 @@ const pages = [
       faq: [
         [
           "לאן הנתונים שלי הולכים?",
-          "מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק או לספק בנקאות פתוחה, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם.",
+          "מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק, ל-RiseUp או לספק BYOP חיצוני, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם.",
         ],
         [
           "מישהו מאיתנו יכול לראות את הנתונים שלי?",

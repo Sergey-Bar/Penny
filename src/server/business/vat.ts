@@ -12,9 +12,13 @@ import {
   type VatLine,
   type VatTask,
 } from "@penny/core/vat";
-import { getDb } from "@/server/db";
-import { getBusinessReport } from "@/server/db/queries/business";
-import { getBusinessProfile } from "@/server/db/queries/business-profile";
+import {
+  getBusinessProfile,
+  getBusinessReport,
+  listBusinessDocuments,
+  listVatDeductibleCategories,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { getTaxPack, type YearTaxPack } from "@/server/tax/packs";
 import { israelToday } from "@/server/lib/date-utils";
 
@@ -23,78 +27,51 @@ export type { VatLine, VatEstimate };
 export type BusinessDeadline = VatDeadline;
 export type BusinessTask = VatTask;
 
-function deductibleCategories(workspaceId: number): Set<string> {
-  const rows = getDb()
-    .prepare(
-      "SELECT name FROM categories WHERE workspace_id = ? AND kind = 'expense' AND vat_deductible = 1",
-    )
-    .all(workspaceId) as { name: string }[];
-  return new Set(rows.map((row) => row.name.toLowerCase()));
-}
-
 /** The current period's estimate, with the rate's year and source. Never a filing. */
-export function estimateVat(
+export async function estimateVat(
   workspaceId: number,
   options: { from?: string; to?: string; today?: string } = {},
-): VatEstimate {
+): Promise<VatEstimate> {
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
   const today = options.today ?? israelToday();
-  const profile = getBusinessProfile(workspaceId);
+  const profile = await getBusinessProfile(client, workspace);
   const period = currentVatPeriod(profile, today);
   const from = options.from ?? period.from;
   const to = options.to ?? period.to;
   const year = Number(to.slice(0, 4));
   const pack = getTaxPack(year) as YearTaxPack;
-  const report = getBusinessReport(workspaceId, from, to);
-  const ytd = getBusinessReport(workspaceId, `${year}-01-01`, to);
-  return buildVatEstimate({
-    profile,
-    report,
-    ytd,
-    from,
-    to,
-    year,
-    pack,
-    deductible: deductibleCategories(workspaceId),
-  });
+  const report = await getBusinessReport(client, workspace, from, to);
+  const ytd = await getBusinessReport(client, workspace, `${year}-01-01`, to);
+  const deductible = new Set(await listVatDeductibleCategories(client, workspace));
+  return buildVatEstimate({ profile, report, ytd, from, to, year, pack, deductible });
 }
 
-export function businessDeadlines(
+export async function businessDeadlines(
   workspaceId: number,
   today = israelToday(),
   horizonDays = 120,
-): BusinessDeadline[] {
-  return businessDeadlinesFrom(
-    getBusinessProfile(workspaceId),
-    getTaxPack(Number(today.slice(0, 4))),
-    today,
-    horizonDays,
-  );
+): Promise<BusinessDeadline[]> {
+  const profile = await getBusinessProfile(requireV3Database(), String(workspaceId));
+  return businessDeadlinesFrom(profile, getTaxPack(Number(today.slice(0, 4))), today, horizonDays);
 }
 
-export function businessTasks(workspaceId: number, today = israelToday()): BusinessTask[] {
-  const deadlines = businessDeadlines(workspaceId, today, 45);
-  return businessTasksFrom(getBusinessProfile(workspaceId), deadlines, today);
+export async function businessTasks(
+  workspaceId: number,
+  today = israelToday(),
+): Promise<BusinessTask[]> {
+  const profile = await getBusinessProfile(requireV3Database(), String(workspaceId));
+  const deadlines = await businessDeadlines(workspaceId, today, 45);
+  return businessTasksFrom(profile, deadlines, today);
 }
 
 /** One accountant package: rows, VAT summary, reserve and a document manifest. */
-export function accountantPackage(workspaceId: number, from: string, to: string) {
-  const profile = getBusinessProfile(workspaceId);
-  const report = getBusinessReport(workspaceId, from, to);
-  const vat = estimateVat(workspaceId, { from, to });
-  const inbox = getDb()
-    .prepare(
-      `SELECT id, original_name AS name, kind, status, created_at AS createdAt
-       FROM document_inbox
-       WHERE workspace_id = ? AND date(created_at) >= date(?) AND date(created_at) <= date(?)
-       ORDER BY created_at DESC`,
-    )
-    .all(workspaceId, from, to) as {
-    id: number;
-    name: string;
-    kind: string;
-    status: string;
-    createdAt: string;
-  }[];
+export async function accountantPackage(workspaceId: number, from: string, to: string) {
+  const client = requireV3Database();
+  const workspace = String(workspaceId);
+  const profile = await getBusinessProfile(client, workspace);
+  const report = await getBusinessReport(client, workspace, from, to);
+  const vat = await estimateVat(workspaceId, { from, to });
   return {
     from,
     to,
@@ -102,13 +79,7 @@ export function accountantPackage(workspaceId: number, from: string, to: string)
     report,
     vat,
     reserve: accountantReserve(report.net, profile.taxReservePct),
-    documents: inbox.map((row) => ({
-      id: row.id,
-      name: row.name,
-      kind: row.kind,
-      status: row.status,
-      createdAt: row.createdAt,
-    })),
+    documents: await listBusinessDocuments(client, workspace, from, to),
     generatedAt: new Date().toISOString(),
     note: ACCOUNTANT_PACKAGE_NOTE,
   };

@@ -11,7 +11,7 @@ import type { AppNotification } from "@/lib/notifications";
  * What happened, newest first: bank syncs that finished (with new transactions) or failed in the last two weeks,
  * and goals that reached their target. Built from data the app already keeps, so nothing new is stored.
  */
-export function listNotifications(workspaceId: number): AppNotification[] {
+export async function listNotifications(workspaceId: number): Promise<AppNotification[]> {
   const runs = getDb()
     .prepare(
       `SELECT id, provider, status, transactions_added AS added, COALESCE(completed_at, started_at) AS at
@@ -77,7 +77,7 @@ export function listNotifications(workspaceId: number): AppNotification[] {
       href: "/journey",
     }));
   // Each charge occurrence has its own key, so a bill is unread once and never repeats.
-  const bills: AppNotification[] = billReminders(workspaceId, israelToday()).map((b) => ({
+  const bills: AppNotification[] = (await billReminders(workspaceId, israelToday())).map((b) => ({
     key: b.key,
     kind: "billDue",
     at: null,

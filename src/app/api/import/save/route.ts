@@ -15,7 +15,7 @@ import {
 } from "@/server/lib/import/request";
 import type { ImportOrigin } from "@/lib/import/types";
 import { withIdempotency } from "@/server/lib/http/idempotency";
-import { writeAudit } from "@/server/audit/audit";
+import { recordImportAudit } from "@/server/db/queries/imports";
 
 interface SaveBody {
   accountId?: number;
@@ -51,9 +51,9 @@ export const POST = handle("import/save", async (request: Request) => {
     if (accountId == null) throw new ApiError("account is required", 400, "accountMissing");
     const origin: ImportOrigin = body.origin && ORIGINS.has(body.origin) ? body.origin : "upload";
     const tokenBatch =
-      body.clientToken != null ? getBatchByClientToken(workspaceId, body.clientToken) : null;
+      body.clientToken != null ? await getBatchByClientToken(workspaceId, body.clientToken) : null;
     if (body.fileSha256 && body.force !== true && !tokenBatch) {
-      const existing = findBatchBySha(workspaceId, body.fileSha256, accountId);
+      const existing = await findBatchBySha(workspaceId, body.fileSha256, accountId);
       // An unfinished post-commit pass is resumed by saveImport, not reported as imported.
       if (existing && existing.postCommitStatus === "completed")
         return NextResponse.json(
@@ -105,7 +105,7 @@ export const POST = handle("import/save", async (request: Request) => {
       fileSize = body.fileSize;
     }
     const rows = coerceNormalizedRows(body.rows, { accountId });
-    const result = saveImport({
+    const result = await saveImport({
       workspaceId,
       accountId,
       origin,
@@ -124,21 +124,14 @@ export const POST = handle("import/save", async (request: Request) => {
       force: body.force === true,
       includePossible: body.includePossible === true,
     });
-    if (pendingId != null) finishPending(workspaceId, pendingId);
+    if (pendingId != null) await finishPending(workspaceId, pendingId);
     if (body.parseId) deleteParse(body.parseId);
-    writeAudit({
-      workspaceId,
-      actor: "local",
-      action: "import.commit",
-      entityType: "import_batches",
-      entityId: result.batchId,
-      after: {
-        added: result.added,
-        duplicates: result.duplicates,
-        skipped: result.skipped,
-        origin,
-        fileName: body.fileName ?? null,
-      },
+    await recordImportAudit(workspaceId, "import.commit", "import_batches", result.batchId, {
+      added: result.added,
+      duplicates: result.duplicates,
+      skipped: result.skipped,
+      origin,
+      fileName: body.fileName ?? null,
     });
     return NextResponse.json(result);
   });

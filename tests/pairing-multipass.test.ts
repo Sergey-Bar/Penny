@@ -1,15 +1,27 @@
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
-vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-
-import { runMigrations } from "@/server/db/migrate";
 import { reconcileFlows } from "@/server/finance/pairing";
 
+let pg: TestDatabase;
 let sequence = 0;
 
-function txn(input: {
+beforeAll(async () => {
+  pg = await createTestDatabase("penny_pairing_multipass");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
+});
+
+async function txn(input: {
   account: string;
   date: string;
   amount: number;
@@ -18,52 +30,50 @@ function txn(input: {
   flowType: "expense" | "income" | "transfer_internal" | null;
 }) {
   sequence += 1;
-  return Number(
-    holder.db
-      .prepare(
-        `INSERT INTO transactions
-           (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-            charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-            dedup_hash, kind, flow_type)
-         VALUES (1, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'hapoalim', 1, ?, ?, ?)`,
-      )
-      .run(
-        input.account,
-        input.date,
-        input.date,
-        input.amount,
-        input.amount,
-        input.description,
-        `pair-${sequence}`,
-        input.kind,
-        input.flowType,
-      ).lastInsertRowid,
+  const row = await pg.owner.get<{ id: number }>(
+    `INSERT INTO transactions
+       (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+        charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+        dedup_hash, kind, flow_type)
+     VALUES (1, $1, $2::date, $2::date, $3, 'ILS', $3, 'ILS', $4, 'normal', 'completed', 'hapoalim', 1, $5, $6, $7)
+     RETURNING id::int AS id`,
+    [
+      input.account,
+      input.date,
+      input.amount,
+      input.description,
+      `pair-${sequence}`,
+      input.kind,
+      input.flowType,
+    ],
   );
+  return row!.id;
 }
 
-const row = (id: number) =>
-  holder.db
-    .prepare(
-      "SELECT flow_type, linked_txn_id AS linked, transfer_pair_id AS pair FROM transactions WHERE id = ?",
-    )
-    .get(id) as { flow_type: string; linked: number | null; pair: number | null };
+const row = async (id: number) => {
+  const r = await pg.owner.get<{ flow_type: string; linked: number | null; pair: number | null }>(
+    `SELECT flow_type, linked_txn_id::int AS linked, transfer_pair_id::int AS pair
+       FROM transactions WHERE id = $1`,
+    [id],
+  );
+  return r!;
+};
 
-beforeEach(() => {
-  holder.db = new Database(":memory:");
-  runMigrations(holder.db);
-  holder.db.pragma("foreign_keys=ON");
-  holder.db
-    .prepare(
-      "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'hapoalim', datetime('now'), 'completed', '2026-01-01')",
-    )
-    .run();
+beforeEach(async () => {
+  await pg.owner.query(
+    "TRUNCATE transactions, flow_matches, sync_runs, workspaces RESTART IDENTITY CASCADE",
+  );
+  await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Flows', 'flows')");
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES (1, 1, 'hapoalim', now(), 'completed', '2026-01-01')`,
+  );
+  sequence = 0;
 });
 
-afterEach(() => holder.db.close());
-
 describe("reconcileFlows across syncs", () => {
-  it("links a repayment to a drawdown that was labelled in an earlier pass", () => {
-    const drawdown = txn({
+  it("links a repayment to a drawdown that was labelled in an earlier pass", async () => {
+    const drawdown = await txn({
       account: "B1",
       date: "2026-01-01",
       amount: 20_000,
@@ -71,10 +81,10 @@ describe("reconcileFlows across syncs", () => {
       kind: "transfer",
       flowType: "income",
     });
-    reconcileFlows(1);
-    expect(row(drawdown)).toMatchObject({ flow_type: "loan_drawdown", linked: null });
+    await reconcileFlows(pg.owner, 1);
+    expect(await row(drawdown)).toMatchObject({ flow_type: "loan_drawdown", linked: null });
 
-    const repayment = txn({
+    const repayment = await txn({
       account: "B1",
       date: "2026-01-10",
       amount: -900,
@@ -82,12 +92,12 @@ describe("reconcileFlows across syncs", () => {
       kind: "expense",
       flowType: "expense",
     });
-    expect(reconcileFlows(1).loansLinked).toBe(1);
-    expect(row(repayment)).toMatchObject({ flow_type: "loan_repayment", linked: drawdown });
+    expect((await reconcileFlows(pg.owner, 1)).loansLinked).toBe(1);
+    expect(await row(repayment)).toMatchObject({ flow_type: "loan_repayment", linked: drawdown });
   });
 
-  it("does not pair an already paired transfer recipient with a real payment", () => {
-    txn({
+  it("does not pair an already paired transfer recipient with a real payment", async () => {
+    await txn({
       account: "B1",
       date: "2026-02-01",
       amount: 2_000,
@@ -95,7 +105,7 @@ describe("reconcileFlows across syncs", () => {
       kind: "income",
       flowType: "income",
     });
-    txn({
+    await txn({
       account: "A1",
       date: "2026-02-02",
       amount: -2_000,
@@ -103,9 +113,9 @@ describe("reconcileFlows across syncs", () => {
       kind: "expense",
       flowType: "expense",
     });
-    expect(reconcileFlows(1).transfersPaired).toBe(1);
+    expect((await reconcileFlows(pg.owner, 1)).transfersPaired).toBe(1);
 
-    const payment = txn({
+    const payment = await txn({
       account: "C1",
       date: "2026-02-03",
       amount: -2_000,
@@ -113,7 +123,7 @@ describe("reconcileFlows across syncs", () => {
       kind: "expense",
       flowType: "expense",
     });
-    expect(reconcileFlows(1).transfersPaired).toBe(0);
-    expect(row(payment)).toMatchObject({ flow_type: "expense", pair: null });
+    expect((await reconcileFlows(pg.owner, 1)).transfersPaired).toBe(0);
+    expect(await row(payment)).toMatchObject({ flow_type: "expense", pair: null });
   });
 });

@@ -139,6 +139,7 @@ export const NAVIGATION_GROUPS = [
       item("/rights", "rights", Scale),
       item("/status", "status", IdCard),
       item("/beneficiaries", "beneficiaries", HeartHandshake),
+      item("/connections", "connections", FileUp),
     ],
   },
   {

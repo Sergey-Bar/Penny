@@ -1,4 +1,5 @@
 "use client";
+import { CardFilter } from "./card-filter";
 import { TransactionViews } from "./transaction-views";
 import { UpcomingCharges } from "./upcoming-charges";
 
@@ -29,8 +30,10 @@ import type { TransactionWithCategory } from "@/lib/types";
 import { getOwners, getTagReport } from "@/lib/api";
 import {
   getCategories,
+  getTransactionCards,
   getTransactions,
   getTransactionsSummary,
+  getTransactionsV3,
   listIntegrations,
 } from "@/lib/api";
 import type { TransactionKindFilter } from "@/lib/api";
@@ -75,6 +78,7 @@ export function TransactionsPage() {
     return params.has("category") && Number.isInteger(id) && id >= 0 ? [id] : [];
   });
   const [accountFilter, setAccountFilter] = useState<number[]>([]);
+  const [cardId, setCardId] = useState<number>();
   const [page, setPage] = useState(0);
   const [kind, setKind] = useState<TransactionKindFilter>("all");
   const [sortField, setSortField] = useState<TransactionSortField>("date");
@@ -131,6 +135,11 @@ export function TransactionsPage() {
     queryKey: ["integrations"],
     queryFn: () => listIntegrations(),
   });
+  const cardsQuery = useQuery({
+    queryKey: ["transactions", "cards"],
+    queryFn: () => getTransactionCards(),
+    retry: false,
+  });
 
   const expandedCategoryIds = expandCategoryFilterIds(categoryFilter, categoriesQuery.data ?? []);
 
@@ -142,6 +151,7 @@ export function TransactionsPage() {
       search,
       categoryFilter,
       accountFilter,
+      cardId,
       page,
       kind,
       sortField,
@@ -151,22 +161,36 @@ export function TransactionsPage() {
       hiddenOnly,
     ],
     queryFn: () =>
-      getTransactions({
-        // `tag` is passed through as a query param by getTransactions.
-        ...({ tag: tagFilter ?? undefined } as object),
-        from,
-        to,
-        search: search || undefined,
-        categoryIds: expandedCategoryIds,
-        credentialIds: accountFilter.length > 0 ? accountFilter : undefined,
-        limit: 50,
-        offset: page * 50,
-        kind,
-        sort: sortField,
-        order: sortOrder,
-        owner: ownerFilter || undefined,
-        hidden: hiddenOnly ? "1" : undefined,
-      }),
+      cardId !== undefined
+        ? getTransactionsV3({
+            from,
+            to,
+            search: search || undefined,
+            category: categoryFilter.length === 1 ? categoryFilter[0] : undefined,
+            kind,
+            owner: ownerFilter || undefined,
+            hidden: hiddenOnly ? "1" : undefined,
+            cardId,
+            includeCards: "1",
+            limit: 50,
+            offset: page * 50,
+          })
+        : getTransactions({
+            // `tag` is passed through as a query param by getTransactions.
+            ...({ tag: tagFilter ?? undefined } as object),
+            from,
+            to,
+            search: search || undefined,
+            categoryIds: expandedCategoryIds,
+            credentialIds: accountFilter.length > 0 ? accountFilter : undefined,
+            limit: 50,
+            offset: page * 50,
+            kind,
+            sort: sortField,
+            order: sortOrder,
+            owner: ownerFilter || undefined,
+            hidden: hiddenOnly ? "1" : undefined,
+          }),
     placeholderData: keepPreviousData,
   });
 
@@ -206,6 +230,7 @@ export function TransactionsPage() {
     !search &&
     !categoryFilter.length &&
     !accountFilter.length &&
+    !cardId &&
     !tagFilter &&
     kind === "all";
   // The table carries the desktop "+" button; keep one in the header when it is not shown.
@@ -358,6 +383,8 @@ export function TransactionsPage() {
         ) : (
           <>
             <TransactionsTable
+              cardId={cardId}
+              onClearCard={() => setCardId(undefined)}
               kindFilter={
                 <Segmented
                   variant="track"
@@ -374,6 +401,17 @@ export function TransactionsPage() {
               }
               toolbarExtra={
                 <>
+                  <CardFilter
+                    cards={cardsQuery.data?.cards ?? []}
+                    canEdit={
+                      cardsQuery.data?.canEditCards === true && !transactionsQuery.isPlaceholderData
+                    }
+                    value={cardId}
+                    onChange={(id) => {
+                      setCardId(id);
+                      setPage(0);
+                    }}
+                  />
                   {members.length >= 2 && (
                     <label className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-input bg-background ps-2">
                       <span className="shrink-0 text-footnote text-muted-foreground">
@@ -425,6 +463,7 @@ export function TransactionsPage() {
               accountOwners={ownersQuery.data?.accountOwners}
               transactions={transactionsQuery.data?.transactions ?? []}
               total={transactionsQuery.data?.total ?? 0}
+              dayTotals={transactionsQuery.data?.dayTotals}
               categories={categoriesQuery.data ?? []}
               integrations={integrationsQuery.data ?? []}
               loading={tableInitialLoading}

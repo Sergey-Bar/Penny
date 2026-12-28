@@ -22,6 +22,7 @@ describe.runIf(run)("five years of data", () => {
     const { createSyncRun } = await import("@/server/db/queries/sync-runs");
     const { insertTransactions } = await import("@/server/db/queries/transactions");
     const { reconcileFlows } = await import("@/server/finance/pairing");
+    const { requireV3Database } = await import("@/server/v3/db");
     const merchants = [
       "שופרסל",
       "רמי לוי",
@@ -85,7 +86,7 @@ describe.runIf(run)("five years of data", () => {
       timings[`insert ${provider} (${rows.length} rows)`] = performance.now() - t0;
     }
     const t0 = performance.now();
-    reconcileFlows(ws);
+    await reconcileFlows(requireV3Database(), ws);
     timings["reconcileFlows"] = performance.now() - t0;
     timings.rows = (db.prepare("SELECT COUNT(*) as n FROM transactions").get() as { n: number }).n;
   }, 300_000);

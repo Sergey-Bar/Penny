@@ -8,7 +8,8 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { auditWorkspaceAction } from "@/server/audit/actions";
 import { tryAcquireSync } from "@/server/sync/lock";
-import { MAX_BACKUP_UPLOAD_BYTES } from "@/lib/backup-limits";
+
+const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
 
 /**
  * Restores a backup: multipart { file, passphrase, secret? } (secret: the lock passphrase, when the lock is on). The passphrase must open the file, and the
@@ -19,7 +20,7 @@ export const POST = handle("backup/restore", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
   if (demoBlocked) return demoBlocked;
-  const form = await readBoundedFormData(request, MAX_BACKUP_UPLOAD_BYTES);
+  const form = await readBoundedFormData(request, MAX_BACKUP_BYTES);
   const file = form.get("file");
   const passphrase =
     typeof form.get("passphrase") === "string" ? String(form.get("passphrase")) : "";
@@ -31,9 +32,9 @@ export const POST = handle("backup/restore", async (request: Request) => {
   if (refused) return refused;
   // A bank scrape still running would write into the restored database. A damaged database whose
   // lock table cannot be read must still be replaceable, and no sync can take the lock there either.
-  let releaseSync: (() => void) | null;
+  let releaseSync: (() => void | Promise<void>) | null;
   try {
-    releaseSync = tryAcquireSync("manual");
+    releaseSync = await tryAcquireSync("manual");
   } catch {
     releaseSync = () => {};
   }
@@ -44,20 +45,14 @@ export const POST = handle("backup/restore", async (request: Request) => {
     );
   try {
     const result = applyBackup(Buffer.from(await file.arrayBuffer()), passphrase);
-    auditWorkspaceAction(workspaceId, "backup.restore", "restored");
+    await auditWorkspaceAction(workspaceId, "backup.restore", "restored");
     return NextResponse.json(result);
   } catch (e) {
-    const code = domainMessage(e);
-    if (!code) {
-      logError("backup/restore", e);
-      return NextResponse.json({ error: "restoreFailed" }, { status: 500 });
-    }
+    const code = domainMessage(e) ?? "restoreFailed";
     if (code === "restoreFailed") logError("backup/restore", e);
-    // badPassphrase/badFile/corruptRestore/lockOn are client-side problems (4xx); unexpected
-    // filesystem failures have no domain message and become 500 above.
     const status = code === "badPassphrase" ? 401 : code === "corruptRestore" ? 422 : 400;
     return NextResponse.json({ error: code }, { status });
   } finally {
-    releaseSync();
+    await releaseSync();
   }
 });

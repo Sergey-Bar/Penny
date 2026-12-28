@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+﻿import { describe, it, expect, beforeAll } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
@@ -162,5 +162,17 @@ describe("settings PUT validation", () => {
     expect((await put({ monthsToSync: "6" })).status).toBe(400);
     expect((await put({ monthsToSync: 99 })).status).toBe(400);
     expect((await put({ monthsToSync: 6 })).status).toBe(200);
+  });
+});
+
+describe("day totals across pages", () => {
+  it("returns day totals for the whole filtered range, not just the page", () => {
+    const page1 = q.queryTransactions(ws, { withDayTotals: true, limit: 1, offset: 0 });
+    const page2 = q.queryTransactions(ws, { withDayTotals: true, limit: 1, offset: 1 });
+    const full = q.queryTransactions(ws, { withDayTotals: true, limit: 100 });
+    expect(page1.dayTotals).toEqual(full.dayTotals);
+    expect(page2.dayTotals).toEqual(full.dayTotals);
+    expect(page1.dayTotals?.["2026-11-05"]).toBe(-100 + 30 + 5000 - 20 - 10);
+    expect(page1.dayTotals?.["2026-11-07"]).toBe(0);
   });
 });

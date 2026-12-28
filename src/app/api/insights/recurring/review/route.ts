@@ -5,9 +5,8 @@ import { israelToday } from "@/server/lib/date-utils";
 import { addDaysISO } from "@/lib/insight-lifecycle";
 import { RECURRING_REVIEW_DAYS, seriesReviewKey } from "@/lib/recurring-review";
 import { setInsightState } from "@/server/db/queries/insight-state";
-import { getDb } from "@/server/db";
 import { viewerHiddenRows } from "@/server/lib/account-privacy";
-import { loadRecurringSeries } from "@/server/insights/data";
+import { loadInsights } from "@/server/insights/data";
 
 export const dynamic = "force-dynamic";
 
@@ -28,36 +27,34 @@ export const POST = handle("insights/recurring/review", async (request: Request)
   ) {
     return NextResponse.json({ error: "merchant and action are required" }, { status: 400 });
   }
-  return getDb()
-    .transaction(() => {
-      const workspaceId = getWorkspaceIdFromRequest(request);
-      const today = israelToday();
-      const { series, ignoredSeries } = loadRecurringSeries(
-        workspaceId,
-        today,
-        viewerHiddenRows(request, workspaceId),
-      );
-      // Older clients send just the merchant. Never apply an ambiguous decision.
-      const matches = [...series, ...ignoredSeries].filter(
-        (s) =>
-          s.merchant.trim() === merchant &&
-          (body?.reviewId === undefined || s.reviewId === body.reviewId),
-      );
-      const id = matches.length === 1 ? matches[0].reviewId : undefined;
-      if (
-        !id ||
-        (id < 0 && action === "ignore") ||
-        ignoredSeries.includes(matches[0]) !== (action === "restore")
-      ) {
-        return NextResponse.json({ error: "Recurring payment not found" }, { status: 404 });
-      }
-      setInsightState(
-        workspaceId,
-        seriesReviewKey(id),
-        action === "ignore" ? "dismissed" : action === "restore" ? "seen" : "snoozed",
-        action === "keep" ? addDaysISO(today, RECURRING_REVIEW_DAYS) : null,
-      );
-      return NextResponse.json({ ok: true });
-    })
-    .immediate();
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  const today = israelToday();
+  const hidden = await viewerHiddenRows(request, workspaceId);
+  const { series, ignoredSeries } = await loadInsights(
+    workspaceId,
+    today,
+    Number(process.env.CARD_BILLING_DAY) || 10,
+    hidden,
+  );
+  // Older clients send just the merchant. Never apply an ambiguous decision.
+  const matches = [...series, ...ignoredSeries].filter(
+    (s) =>
+      s.merchant.trim() === merchant &&
+      (body?.reviewId === undefined || s.reviewId === body.reviewId),
+  );
+  const id = matches.length === 1 ? matches[0].reviewId : undefined;
+  if (
+    !id ||
+    (id < 0 && action === "ignore") ||
+    ignoredSeries.includes(matches[0]) !== (action === "restore")
+  ) {
+    return NextResponse.json({ error: "Recurring payment not found" }, { status: 404 });
+  }
+  await setInsightState(
+    workspaceId,
+    seriesReviewKey(id),
+    action === "ignore" ? "dismissed" : action === "restore" ? "seen" : "snoozed",
+    action === "keep" ? addDaysISO(today, RECURRING_REVIEW_DAYS) : null,
+  );
+  return NextResponse.json({ ok: true });
 });

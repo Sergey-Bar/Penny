@@ -5,11 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   bootstrapAppRole,
   createPgClient,
-  etlAll,
   runPostgresMigrations,
-  verifyAll,
   type SqlClient,
 } from "../../packages/db/src";
+import { etlAll } from "../../tools/legacy-sqlite-import/etl";
+import { verifyAll } from "../../tools/legacy-sqlite-import/verify";
 import { createDatabase, dockerExec, startDockerPostgres, type TestPostgres } from "./pg-container";
 import { openSqliteFixture } from "./fixture";
 

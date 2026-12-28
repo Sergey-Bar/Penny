@@ -20,7 +20,7 @@ const PAGES = [
       sections: [
         {
           h: "מודל האבטחה",
-          html: "<ul><li>מסד נתונים מוצפן (SQLCipher; AES-256-GCM לנתונים רגישים).</li><li>קובץ מפתח בהרשאות 0600.</li><li>האזנה ל-127.0.0.1 כברירת מחדל; גישה מרחוק היא בחירה מודעת.</li><li>מנעול אפליקציה, מצב פרטיות ו-CSP/CSRF בצד האפליקציה.</li><li>קלט ופלט מוגבלים; אין טלמטריית תוכן.</li></ul>",
+          html: "<ul><li>מסד נתונים PostgreSQL (מוטמע או מופע עצמאי) שגיבוייו וסודותיו מוצפנים ב-AES-256-GCM.</li><li>קובץ מפתח בהרשאות 0600.</li><li>האזנה ל-127.0.0.1 כברירת מחדל; גישה מרחוק היא בחירה מודעת.</li><li>מנעול אפליקציה, מצב פרטיות ו-CSP/CSRF בצד האפליקציה.</li><li>קלט ופלט מוגבלים; אין טלמטריית תוכן.</li></ul>",
         },
         {
           h: "מה מוגן ומה לא",
@@ -63,7 +63,7 @@ const PAGES = [
       sections: [
         {
           h: "Security model",
-          html: "<ul><li>Encrypted database (SQLCipher; AES-256-GCM for sensitive data).</li><li>A key file with 0600 permissions.</li><li>Binds to 127.0.0.1 by default; remote access is a deliberate choice.</li><li>App lock, privacy mode and CSP/CSRF on the app side.</li><li>Limited input and output; no content telemetry.</li></ul>",
+          html: "<ul><li>PostgreSQL database (embedded or self-hosted) with encrypted backups and secrets using AES-256-GCM.</li><li>A key file with 0600 permissions.</li><li>Binds to 127.0.0.1 by default; remote access is a deliberate choice.</li><li>App lock, privacy mode and CSP/CSRF on the app side.</li><li>Limited input and output; no content telemetry.</li></ul>",
         },
         {
           h: "What is protected and what is not",
@@ -106,7 +106,7 @@ const PAGES = [
       sections: [
         {
           h: "Модель безопасности",
-          html: "<ul><li>Зашифрованная база данных (SQLCipher; AES-256-GCM для чувствительных данных).</li><li>Файл ключа с правами 0600.</li><li>Привязка к 127.0.0.1 по умолчанию; удалённый доступ — осознанный выбор.</li><li>Блокировка приложения, режим конфиденциальности и CSP/CSRF на стороне приложения.</li><li>Ограниченный ввод и вывод; телеметрии содержимого нет.</li></ul>",
+          html: "<ul><li>База данных PostgreSQL (встроенная или собственная), резервные копии и секреты зашифрованы AES-256-GCM.</li><li>Файл ключа с правами 0600.</li><li>Привязка к 127.0.0.1 по умолчанию; удалённый доступ — осознанный выбор.</li><li>Блокировка приложения, режим конфиденциальности и CSP/CSRF на стороне приложения.</li><li>Ограниченный ввод и вывод; телеметрии содержимого нет.</li></ul>",
         },
         {
           h: "Что защищено и что нет",

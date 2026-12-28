@@ -29,12 +29,12 @@ export const GET = handle("inbox", async (request: Request) => {
   });
   const status = url.searchParams.get("status");
   return NextResponse.json({
-    documents: listInbox(workspaceId, {
+    documents: await listInbox(workspaceId, {
       limit: list.limit,
       offset: list.offset,
       status: STATUSES.includes(status as DocumentStatus) ? (status as DocumentStatus) : undefined,
     }),
-    pending: countPendingInbox(workspaceId),
+    pending: await countPendingInbox(workspaceId),
     limit: list.limit,
     offset: list.offset,
   });

@@ -21,6 +21,7 @@
     "./providers": "./src/providers.ts",
     "./merchant-normalize": "./src/merchant-normalize.ts",
     "./rules": "./src/rules.ts",
+    "./performance": "./src/performance.ts",
     "./category-colors": "./src/category-colors.ts",
     "./household": "./src/household.ts",
     "./period": "./src/period.ts",
@@ -33,6 +34,8 @@
     "./wellbeing": "./src/wellbeing.ts",
     "./vat": "./src/vat.ts",
     "./onboarding": "./src/onboarding.ts",
-    "./recommended-setup": "./src/recommended-setup.ts"
+    "./recommended-setup": "./src/recommended-setup.ts",
+    "./finance360": "./src/finance360/index.ts",
+    "./finance360/*": "./src/finance360/*"
   }
 }

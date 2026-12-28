@@ -1,94 +1,99 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 
-let db: ReturnType<typeof import("@/server/db/index").getDb>;
+let pg: TestDatabase;
 let home: typeof import("@/server/db/queries/home");
-let workspaceId: number;
-let syncRunId: number;
+const workspaceId = 1;
+const syncRunId = 1;
 let foodId: number;
 let groceriesId: number;
 let restaurantsId: number;
 
-function addExpense(categoryId: number, description: string, amount: number, sequence: number) {
-  db.prepare(
+async function addExpense(
+  categoryId: number,
+  description: string,
+  amount: number,
+  sequence: number,
+) {
+  await pg.owner.query(
     `INSERT INTO transactions
        (workspace_id, account_number, date, processed_date, original_amount, original_currency,
         charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-        dedup_hash, dedup_sequence, kind, category_id)
-     VALUES (?, 'A1', '2026-03-10', '2026-03-10', ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed',
-       'manual', ?, ?, ?, 'expense', ?)`,
-  ).run(
-    workspaceId,
-    -amount,
-    -amount,
-    description,
-    syncRunId,
-    `scroll-test-${sequence}`,
-    sequence,
-    categoryId,
+        dedup_hash, kind, category_id, flow_type)
+     VALUES ($1, 'A1', '2026-03-10', '2026-03-10', $2, 'ILS', $2, 'ILS', $3, 'normal',
+       'completed', 'manual', $4, $5, 'expense', $6, 'expense')`,
+    [workspaceId, -amount, description, syncRunId, `scroll-test-${sequence}`, categoryId],
   );
 }
 
 beforeAll(async () => {
-  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-home-scroll-"));
-  db = (await import("@/server/db/index")).getDb();
+  pg = await createTestDatabase("penny_home_scroll");
+  process.env.PENNY_DATABASE_URL = pg.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
   home = await import("@/server/db/queries/home");
+  await pg.owner.query("INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Scroll', 'scroll')", [
+    workspaceId,
+  ]);
+  await pg.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, status, scrape_from_date, started_at)
+     VALUES ($1, $2, 'manual', 'completed', '2026-01-01', now())`,
+    [syncRunId, workspaceId],
+  );
+  foodId = (await pg.owner.get<{ id: number }>(
+    "INSERT INTO categories (workspace_id, name, color, icon, kind) VALUES ($1, 'Food', '#111111', 'utensils', 'expense') RETURNING id::int AS id",
+    [workspaceId],
+  ))!.id;
+  groceriesId = (await pg.owner.get<{ id: number }>(
+    "INSERT INTO categories (workspace_id, name, color, icon, kind, parent_id) VALUES ($1, 'Groceries', '#222222', 'cart', 'expense', $2) RETURNING id::int AS id",
+    [workspaceId, foodId],
+  ))!.id;
+  restaurantsId = (await pg.owner.get<{ id: number }>(
+    "INSERT INTO categories (workspace_id, name, color, icon, kind) VALUES ($1, 'Restaurants', '#333333', 'fork', 'expense') RETURNING id::int AS id",
+    [workspaceId],
+  ))!.id;
 
-  db.prepare("DELETE FROM transaction_allocations").run();
-  db.prepare("DELETE FROM transactions").run();
-  db.prepare("DELETE FROM categories").run();
-  workspaceId = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  syncRunId = Number(
-    db
-      .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (?, 'manual', datetime('now'), 'completed', '2026-01-01')",
-      )
-      .run(workspaceId).lastInsertRowid,
-  );
+  await addExpense(groceriesId, "Groceries Store", 300, 1);
+  await addExpense(foodId, "Food Store", 200, 2);
+  await addExpense(restaurantsId, "Cafe", 120, 3);
+});
 
-  foodId = Number(
-    db
-      .prepare(
-        "INSERT INTO categories (workspace_id, name, color, icon, kind) VALUES (?, 'Food', '#111111', 'utensils', 'expense')",
-      )
-      .run(workspaceId).lastInsertRowid,
-  );
-  groceriesId = Number(
-    db
-      .prepare(
-        "INSERT INTO categories (workspace_id, name, color, icon, kind, parent_id) VALUES (?, 'Groceries', '#222222', 'cart', 'expense', ?)",
-      )
-      .run(workspaceId, foodId).lastInsertRowid,
-  );
-  restaurantsId = Number(
-    db
-      .prepare(
-        "INSERT INTO categories (workspace_id, name, color, icon, kind) VALUES (?, 'Restaurants', '#333333', 'fork', 'expense')",
-      )
-      .run(workspaceId).lastInsertRowid,
-  );
-
-  addExpense(groceriesId, "Groceries Store", 300, 1);
-  addExpense(foodId, "Food Store", 200, 2);
-  addExpense(restaurantsId, "Cafe", 120, 3);
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await pg?.close();
+  await stopSharedPostgres();
 });
 
 describe("home category scroll", () => {
-  it("reuses the snapshot the route already read instead of grouping spend twice", () => {
-    const snapshot = home.getCategorySnapshot(workspaceId, "2026-03-01", "2026-03-31", 100);
+  it("reuses the snapshot the route already read instead of grouping spend twice", async () => {
+    const snapshot = await home.getCategorySnapshot(workspaceId, "2026-03-01", "2026-03-31", 100);
     expect(snapshot.map((item) => item.name)).toEqual(["Food", "Restaurants"]);
 
-    const scroll = home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6, snapshot);
+    const scroll = await home.getCategoryScroll(
+      workspaceId,
+      "2026-03-01",
+      "2026-03-31",
+      6,
+      snapshot,
+    );
     expect(scroll.map((item) => item.name)).toEqual(["Food", "Restaurants"]);
     expect(scroll.find((item) => item.name === "Food")?.spent).toBe(500);
-    expect(home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6, [])).toEqual([]);
+    expect(await home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6, [])).toEqual(
+      [],
+    );
   });
 
-  it("keeps the icon, six-month trend and top merchants for each block", () => {
-    const snapshot = home.getCategorySnapshot(workspaceId, "2026-03-01", "2026-03-31", 100);
-    const scroll = home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6, snapshot);
+  it("keeps the icon, six-month trend and top merchants for each block", async () => {
+    const snapshot = await home.getCategorySnapshot(workspaceId, "2026-03-01", "2026-03-31", 100);
+    const scroll = await home.getCategoryScroll(
+      workspaceId,
+      "2026-03-01",
+      "2026-03-31",
+      6,
+      snapshot,
+    );
     const food = scroll.find((item) => item.name === "Food");
     expect(food?.icon).toBe("utensils");
     expect(food?.trend).toHaveLength(6);
@@ -100,8 +105,8 @@ describe("home category scroll", () => {
     ]);
   });
 
-  it("can still compute its own snapshot for callers that do not pass one", () => {
-    const scroll = home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6);
+  it("can still compute its own snapshot for callers that do not pass one", async () => {
+    const scroll = await home.getCategoryScroll(workspaceId, "2026-03-01", "2026-03-31", 6);
     expect(scroll.find((item) => item.name === "Restaurants")?.spent).toBe(120);
   });
 });

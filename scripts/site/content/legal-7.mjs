@@ -142,8 +142,8 @@ const PAGES = [
         intro: "כמה הגנות שעובדות יחד. מי שרוצה את הפרטים הטכניים ימצא אותם כאן.",
         items: [
           {
-            h: "הצפנה",
-            p: "סיסמאות הבנק, מפתחות ה-AI והחיבור לטלגרם מוצפנים ב-AES-256-GCM. שאר הנתונים בגרסה הנוכחית שמורים על הדיסק בלי הצפנה נוספת, ועליהם מגינה הצפנת הדיסק של המחשב. בגרסה הישנה, על SQLite, כל המסד מוצפן ב-SQLCipher.",
+            h: "הצפנת מסד ושדות",
+            p: "שדות סודיים — סיסמאות בנק, מפתחות AI ואסימון טלגרם — נשמרים מוצפנים ב-AES-256-GCM, והגיבויים של מסד PostgreSQL מוצפנים אף הם. מסד הנתונים עצמו (מוטמע או מופע עצמאי) יושב על הדיסק במחשב, ולכן כדאי להפעיל הצפנת דיסק מלאה (BitLocker ב-Windows, FileVault ב-Mac, LUKS ב-Linux) — במיוחד אם המחשב נייד או משותף — אבל זו המלצה, לא חובה: סיסמה חזקה לחשבון Windows, עדכוני מערכת וחשבון משתמש נפרד הם בסיס סביר.",
           },
           {
             h: "נעילת האפליקציה",
@@ -409,8 +409,8 @@ const PAGES = [
           "Several protections that work together. The technical details are here if you want them.",
         items: [
           {
-            h: "Encryption",
-            p: "Bank passwords, AI keys and the Telegram connection are encrypted with AES-256-GCM. In the current version, the rest of the data sits on the disk without extra encryption, and your computer's disk encryption protects it. In the older SQLite version, the whole database is encrypted with SQLCipher.",
+            h: "Database and field encryption",
+            p: "Secret fields — bank credentials, AI keys and the Telegram token — are stored encrypted with AES-256-GCM, and PostgreSQL backups are encrypted as well. The PostgreSQL database itself (embedded or self-hosted) lives on your computer's disk, so full-disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation — especially for a laptop or shared computer — but it is not mandatory: a strong Windows account password, OS updates and a separate user account are a reasonable baseline.",
           },
           {
             h: "App lock",
@@ -698,8 +698,8 @@ const PAGES = [
         intro: "Несколько мер, которые работают вместе. Технические подробности — здесь.",
         items: [
           {
-            h: "Шифрование",
-            p: "Пароли от банков, ключи ИИ и подключение к Telegram шифруются AES-256-GCM. Остальные данные в текущей версии лежат на диске без дополнительного шифрования, их защищает шифрование диска. В старой версии на SQLite вся база зашифрована SQLCipher.",
+            h: "Шифрование базы и полей",
+            p: "Секретные поля — банковские учётные данные, ключи AI и токен Telegram — хранятся зашифрованными AES-256-GCM, а резервные копии PostgreSQL также шифруются. Сама база PostgreSQL (встроенная или собственная) находится на диске компьютера, поэтому полное шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация, особенно для ноутбука или общего компьютера, но не обязанность: надёжный пароль Windows, обновления ОС и отдельная учётная запись — разумная основа.",
           },
           {
             h: "Блокировка приложения",

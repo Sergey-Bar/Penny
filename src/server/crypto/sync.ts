@@ -25,7 +25,7 @@ export async function connectCrypto(
     const balances = await client.balances();
     if (balances.length === 0)
       return { success: false, accounts: [], errorMessage: "The exchange returned no balances." };
-    const linked = linkExternalAccount({
+    const linked = await linkExternalAccount({
       workspaceId,
       source: "crypto",
       externalAccountId: client.exchange,

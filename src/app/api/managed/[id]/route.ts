@@ -27,7 +27,7 @@ export const GET = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    const person = getManagedPersonFor(id, currentUser(request));
+    const person = await getManagedPersonFor(id, currentUser(request));
     if (!person) return NextResponse.json({ error: "not found" }, { status: 404 });
     return NextResponse.json({ person, reminder: managedPersonReminder(person, israelToday()) });
   },
@@ -38,7 +38,7 @@ export const PATCH = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    if (!getManagedPersonFor(id, currentUser(request)))
+    if (!(await getManagedPersonFor(id, currentUser(request))))
       return NextResponse.json({ error: "not found" }, { status: 404 });
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const invalidDate =
@@ -46,7 +46,7 @@ export const PATCH = handle(
     if (invalidDate) return NextResponse.json({ error: invalidDate }, { status: 400 });
     const role = body?.guardianRole;
     const status = body?.poaStatus;
-    const person = updateManagedPerson(id, {
+    const person = await updateManagedPerson(id, {
       guardianRole:
         role === "viewer" || role === "editor" || role === "guardian" ? role : undefined,
       poaDate:

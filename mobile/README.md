@@ -15,8 +15,7 @@ update channel. It imports only `@penny/contracts` and pure modules from this fo
   the app clears its visible data and cached snapshot.
 - Pairing scans the desktop QR `{v:1, host, challenge, code}`, signs the challenge with a device
   Ed25519 key and stores the refresh token and device key in `expo-secure-store`. The access token
-  stays in memory. The cache is SQLCipher-encrypted with a random key in secure storage and fails
-  closed when `PRAGMA cipher_version` is missing.
+  stays in memory. The companion cache is server-managed and cleared on lock.
 - Demo mode uses the static local `DEMO_SNAPSHOT` only for store review; it never contacts the Core.
 
 ## Build prerequisites (external)
@@ -27,12 +26,10 @@ Store accounts, signing keys and a native French review are not in this reposito
    packages use `~`/`^` ranges so `expo install` can keep them SDK-compatible; the committed
    `mobile/package-lock.json` pins the exact resolved tree, and CI runs typecheck, unit tests and
    formatting with install scripts disabled.
-2. Confirm the SQLCipher-enabled `expo-sqlite` build reports `PRAGMA cipher_version` on both
-   platforms; the app refuses to open the cache otherwise.
-3. Build store artifacts only: `eas build -p android --profile production` (AAB) and
+2. Build store artifacts only: `eas build -p android --profile production` (AAB) and
    `eas build -p ios --profile production` (App Store archive). No public APK is published.
-4. Native-speaker French review of the store listing and app strings before publishing French.
-5. No push, analytics, crash reporting or OTA credentials are needed; keep them unconfigured.
+3. Native-speaker French review of the store listing and app strings before publishing French.
+4. No push, analytics, crash reporting or OTA credentials are needed; keep them unconfigured.
 
 ## Tests
 

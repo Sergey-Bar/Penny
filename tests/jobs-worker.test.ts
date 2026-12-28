@@ -1,8 +1,7 @@
-import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 // L1/L3: one worker pass. Unknown handlers, bad payloads, a thrown handler and a healthy run must
 // all end in a recorded status, and a resumed attempt must see the state the previous attempt saved.
@@ -12,18 +11,34 @@ process.env.PENNY_BACKEND_V2 = "on";
 let worker: typeof import("@/server/jobs/worker");
 let queue: typeof import("@/server/jobs/queue");
 let registry: typeof import("@/server/jobs/registry");
-let db: Database.Database;
+let client: import("@penny/db").SqlClient;
+let testDb: import("./v3/helpers/postgres").TestDatabase;
 let ran: string[] = [];
 
 beforeAll(async () => {
-  db = (await import("@/server/db")).getDb();
+  const { createTestDatabase } = await import("./v3/helpers/postgres");
+  testDb = await createTestDatabase("penny_jobs_worker");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  const { requireV3Database } = await import("@/server/v3/db");
+  client = requireV3Database();
   worker = await import("@/server/jobs/worker");
   queue = await import("@/server/jobs/queue");
   registry = await import("@/server/jobs/registry");
 });
 
-beforeEach(() => {
-  db.exec("DELETE FROM job_attempts; DELETE FROM jobs;");
+afterAll(async () => {
+  const { closeV3Databases } = await import("@/server/v3/db");
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  const { stopSharedPostgres } = await import("./v3/helpers/postgres");
+  await stopSharedPostgres();
+});
+
+beforeEach(async () => {
+  await client.query("DELETE FROM job_attempts");
+  await client.query("DELETE FROM jobs");
   ran = [];
 });
 
@@ -36,7 +51,7 @@ function handler(type: string, run: (ctx: never) => Promise<void>) {
 }
 
 async function runOne(type: string, payload: Record<string, unknown> = {}) {
-  const { id } = queue.enqueueJob({ type, payload });
+  const { id } = await queue.enqueueJob(client, { type, payload });
   return { id, job: await worker.executeLeasedJob(id, "test-owner") };
 }
 
@@ -57,7 +72,7 @@ describe("executeLeasedJob", () => {
     expect(ran).toEqual(["ok"]);
     expect(job?.status).toBe("succeeded");
     expect(job?.state_json).toContain('"step":1');
-    expect(queue.getJob(id)?.status).toBe("succeeded");
+    expect((await queue.getJob(client, id))?.status).toBe("succeeded");
   });
 
   it("fails a thrown handler and keeps it retryable", async () => {
@@ -102,11 +117,11 @@ describe("executeLeasedJob", () => {
     const { id, job } = await runOne("test.no-retry");
     expect(job?.status).toBe("dead");
     expect(job?.last_error_code).toBe("auth");
-    expect(
-      db
-        .prepare("SELECT actor, action FROM audit_log WHERE entity_id = ? ORDER BY id DESC LIMIT 1")
-        .get(String(id)),
-    ).toEqual({ actor: "worker", action: "job.dead" });
+    const row = await client.get<{ actor: string; action: string }>(
+      `SELECT actor, action FROM audit_log WHERE entity_id = $1 ORDER BY id DESC LIMIT 1`,
+      [String(id)],
+    );
+    expect(row).toEqual({ actor: "worker", action: "job.dead" });
   });
 
   it("passes the state saved by a previous attempt back to the handler", async () => {
@@ -118,8 +133,8 @@ describe("executeLeasedJob", () => {
       expect(c.state).toEqual({ step: 1 });
       c.saveState({ step: 2 });
     });
-    const { id } = queue.enqueueJob({ type: "test.resume" });
-    db.prepare("UPDATE jobs SET state_json = ? WHERE id = ?").run('{"step":1}', id);
+    const { id } = await queue.enqueueJob(client, { type: "test.resume" });
+    await client.query("UPDATE jobs SET state_json = ? WHERE id = ?", ['{"step":1}', id]);
     const job = await worker.executeLeasedJob(id, "test-owner");
     expect(job?.state_json).toContain('"step":2');
   });
@@ -130,9 +145,9 @@ describe("executeLeasedJob", () => {
     handler("test.leased", async () => {
       ran.push("leased");
     });
-    const { id } = queue.enqueueJob({ type: "test.leased" });
-    queue.claimSpecificJob(id, "worker-elsewhere", 300);
-    queue.completeJob(id, "worker-elsewhere");
+    const { id } = await queue.enqueueJob(client, { type: "test.leased" });
+    await queue.claimSpecificJob(client, id, "worker-elsewhere", 300);
+    await queue.completeJob(client, id, "worker-elsewhere");
     const job = await worker.executeLeasedJob(id, "test-owner");
     expect(job?.status).toBe("succeeded");
     expect(ran).toEqual([]);
@@ -144,11 +159,11 @@ describe("runLaneOnce and workerStatus", () => {
     handler("test.lane", async () => {
       ran.push("lane");
     });
-    queue.enqueueJob({ type: "test.lane", lane: "maintenance" });
+    await queue.enqueueJob(client, { type: "test.lane", lane: "maintenance" });
 
     await worker.runLaneOnce("maintenance");
     expect(ran).toEqual(["lane"]);
-    expect(queue.queueStats().byStatus.succeeded).toBe(1);
+    expect((await queue.queueStats(client)).byStatus.succeeded).toBe(1);
   });
 
   it("reports standby before the worker starts and off when the backend is off", async () => {

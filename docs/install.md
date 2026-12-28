@@ -14,12 +14,12 @@ The quick start is in the [README](../README.en.md). This page has every option 
 
 Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or Edge you already have.
 
-| System | File in the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) | First launch |
-|---|---|---|
-| Windows 10/11 | `Penny-<version>-installer-win32-x64.exe` | If SmartScreen warns about an unsigned app: **More info → Run anyway** |
-| Linux x64 | `Penny-<version>-installer-linux-x64.tar.gz` | `tar -xzf Penny-<version>-installer-linux-x64.tar.gz`, then run `./penny-installer`; it creates the launcher and `.desktop` entry |
-| Mac with Apple silicon (M1 and newer) | `Penny-<version>-installer-darwin-arm64.tar.gz` | **Unverified.** Extract and run; use source or Docker until signing/notarization and a real-Mac smoke pass |
-| Mac with Intel | `Penny-<version>-installer-darwin-x64.tar.gz` | Same; published for testing only, not as the supported installer |
+| System                                | File in the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) | First launch                                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Windows 10/11                         | `Penny-<version>-installer-win32-x64.exe`                                         | If SmartScreen warns about an unsigned app: **More info → Run anyway**                                                            |
+| Linux x64                             | `Penny-<version>-installer-linux-x64.tar.gz`                                      | `tar -xzf Penny-<version>-installer-linux-x64.tar.gz`, then run `./penny-installer`; it creates the launcher and `.desktop` entry |
+| Mac with Apple silicon (M1 and newer) | `Penny-<version>-installer-darwin-arm64.tar.gz`                                   | **Unverified.** Extract and run; use source or Docker until signing/notarization and a real-Mac smoke pass                        |
+| Mac with Intel                        | `Penny-<version>-installer-darwin-x64.tar.gz`                                     | Same; published for testing only, not as the supported installer                                                                  |
 
 The thin installer is the only installer asset published. It contains no Electron, Node or PostgreSQL:
 it installs the launcher, and on first start the launcher downloads the signed component manifest
@@ -67,9 +67,9 @@ The installer checks that Docker is installed and running (on Windows it offers 
 
 From inside the Penny folder you can also run the scripts directly:
 
-| | macOS / Linux | Windows |
-|---|---|---|
-| Start | `scripts/docker/start.sh` | `scripts\docker\start.bat` |
+|                              | macOS / Linux              | Windows                     |
+| ---------------------------- | -------------------------- | --------------------------- |
+| Start                        | `scripts/docker/start.sh`  | `scripts\docker\start.bat`  |
 | Update to the newest release | `scripts/docker/update.sh` | `scripts\docker\update.bat` |
 
 or plain `docker compose up -d --build`.
@@ -81,6 +81,9 @@ or plain `docker compose up -d --build`.
 - **Statement files:** drop exports into `imports/` next to `docker-compose.yml`.
 - **Ollama on the host:** set `PENNY_ALLOW_REMOTE_OLLAMA=1` and use `http://host.docker.internal:11434`.
 - **Egress allowlist (optional):** `docker compose -f docker-compose.yml -f docker/egress/compose.yml up -d --build` lets the container reach only the hosts in `docker/egress/allowlist.txt`. See [security.md](security.md#12a-docker-egress-allowlist-optional-off-by-default).
+- **Personal cloud (optional):** deploy your own Vercel + Neon database with `npm run cloud:setup`
+  and follow [the cloud guide](cloud.md) (Hebrew: [he/cloud.md](he/cloud.md)). Cloud has no hosted
+  service and stores uploads in PostgreSQL.
 - **Runtime flavors:** the default Docker image and compose file remain v2.2 (SQLite). The v3 PostgreSQL
   stack is the separate `deploy/v3/docker-compose.yml` (`migrate` + `bootstrap` + `app`, healthcheck on
   `/api/health/ready`); see [v3 fresh install](v3/fresh-install.md). Source runs v2.2 unless `PENNY_V3=1`.
@@ -137,25 +140,25 @@ On Windows, `scripts\start-from-source.bat` builds when needed and runs the app 
 
 ### Everyday commands
 
-| What you want | Run |
-|---|---|
-| Use the app | Open `http://penny.localhost:41234` |
-| Develop with hot reload | `npm run dev` → `http://127.0.0.1:3000` |
-| Apply your edits to the always-on app | `npm run service:reload` |
-| Run the tests | `npx vitest run` (unit) · `npx playwright test` (end to end) |
-| Connect an AI agent | `npm run mcp` → [mcp.md](mcp.md) |
-| Type-check and lint | `npx tsc --noEmit` · `npm run lint` |
+| What you want                         | Run                                                          |
+| ------------------------------------- | ------------------------------------------------------------ |
+| Use the app                           | Open `http://penny.localhost:41234`                          |
+| Develop with hot reload               | `npm run dev` → `http://127.0.0.1:3000`                      |
+| Apply your edits to the always-on app | `npm run service:reload`                                     |
+| Run the tests                         | `npx vitest run` (unit) · `npx playwright test` (end to end) |
+| Connect an AI agent                   | `npm run mcp` → [mcp.md](mcp.md)                             |
+| Type-check and lint                   | `npx tsc --noEmit` · `npm run lint`                          |
 
 ### Service commands
 
-| Command | What it does |
-|---|---|
-| `npm run service:status` | Running? Bound to loopback? |
-| `npm run service:start` / `:stop` | Start or stop now |
-| `npm run service:reload` | Rebuild and restart |
-| `npm run service:logs` | Tail server logs |
-| `npm run service:open` | Open the app in your browser |
-| `npm run service:uninstall` | Remove auto-start and the hosts entry. `data/` is untouched. |
+| Command                           | What it does                                                 |
+| --------------------------------- | ------------------------------------------------------------ |
+| `npm run service:status`          | Running? Bound to loopback?                                  |
+| `npm run service:start` / `:stop` | Start or stop now                                            |
+| `npm run service:reload`          | Rebuild and restart                                          |
+| `npm run service:logs`            | Tail server logs                                             |
+| `npm run service:open`            | Open the app in your browser                                 |
+| `npm run service:uninstall`       | Remove auto-start and the hosts entry. `data/` is untouched. |
 
 ### Uninstall
 
@@ -207,12 +210,12 @@ One backup file holds the database and the bank encryption key, encrypted with a
 The desktop download is now a thin native launcher and installer. Release assets include a signed
 `update-manifest.json` and `.sig` plus four signed components per platform/architecture:
 
-| Component | Content | Updated when |
-| --- | --- | --- |
-| `runtime` | Electron binaries | Electron changes |
-| `desktop` | desktop shell (`desktop/*.cjs`, icons, i18n) | shell changes |
-| `server` | Next.js standalone server, migrations and runtime modules | almost every release |
-| `postgres` | PostgreSQL 17 for that platform/arch | rarely |
+| Component  | Content                                                   | Updated when         |
+| ---------- | --------------------------------------------------------- | -------------------- |
+| `runtime`  | Electron binaries                                         | Electron changes     |
+| `desktop`  | desktop shell (`desktop/*.cjs`, icons, i18n)              | shell changes        |
+| `server`   | Next.js standalone server, migrations and runtime modules | almost every release |
+| `postgres` | PostgreSQL 17 for that platform/arch                      | rarely               |
 
 The launcher checks the latest GitHub release only while Penny is open, interactive, unlocked and
 the update setting is enabled; it downloads into the user's data cache, verifies every SHA-256 and

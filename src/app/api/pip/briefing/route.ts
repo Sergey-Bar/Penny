@@ -27,10 +27,10 @@ export const GET = handle("pip/briefing", async (request: Request) => {
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const locale = localeOf(request);
   const today = israelToday();
-  const existing = latestBriefing(workspaceId, locale);
+  const existing = await latestBriefing(workspaceId, locale);
   if (existing?.asOf === today) return NextResponse.json(existing);
-  const briefing = buildBriefing({ workspaceId, locale, today });
-  saveBriefing({ workspaceId, asOf: briefing.asOf, locale, briefing });
+  const briefing = await buildBriefing({ workspaceId, locale, today });
+  await saveBriefing({ workspaceId, asOf: briefing.asOf, locale, briefing });
   return NextResponse.json(briefing);
 });
 
@@ -38,8 +38,8 @@ export const POST = handle("pip/briefing", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const locale = localeOf(request);
-  const briefing = buildBriefing({ workspaceId, locale, today: israelToday() });
-  saveBriefing({ workspaceId, asOf: briefing.asOf, locale, briefing });
+  const briefing = await buildBriefing({ workspaceId, locale, today: israelToday() });
+  await saveBriefing({ workspaceId, asOf: briefing.asOf, locale, briefing });
   return NextResponse.json(briefing);
 });
 
@@ -47,7 +47,7 @@ export const PUT = handle("pip/briefing", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const body = await readValidatedJson(request, feedbackSchema);
-  setBriefingFeedback({
+  await setBriefingFeedback({
     workspaceId,
     asOf: body.asOf,
     locale: body.locale,

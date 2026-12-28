@@ -11,12 +11,19 @@ import {
 } from "@/lib/balance-forecast";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { matchPaidBills } from "@/lib/cash-ahead";
-import { getDb } from "@/server/db";
-import { listAccountBalances } from "@/server/db/queries/assets";
-import { cashReserve } from "@/server/db/queries/financial-control";
-import { getPlan } from "@/server/db/queries/plan";
-import { plannedPaymentsForForecast } from "@/server/db/queries/planned";
-import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
+import {
+  getWorkspaceSetting,
+  listAccountBalancesPg,
+  listFirstTransactionDays,
+  listIncomeByAccountMonths,
+  listOutgoingTransfersOn,
+  listSpendByAccountSince,
+  listTransactionCardAccounts,
+  listTransferDescriptionsSince,
+  setWorkspaceSetting,
+  type SqlClient,
+} from "@penny/db";
+import { requireV3Database } from "@/server/v3/db";
 import { israelDay, israelToday, monthKey } from "@/server/lib/date-utils";
 import { isBankProvider } from "@/server/lib/transfers";
 import { isCardProvider } from "@/server/lib/card-providers";
@@ -24,6 +31,7 @@ import { averagingMonths } from "./anomalies";
 import { cardRef, loadInsights } from "./data";
 import { forecastCards } from "./forecast";
 import { bankObligations } from "./obligations";
+import { getPlanPg, cashReservePg, plannedPaymentsForForecastPg } from "./pg";
 
 const MAPPING_KEY = "forecast_card_banks";
 const WINDOW_DAYS = 90;
@@ -63,8 +71,9 @@ const ANY_CARD_PAYMENT =
   /ויזה|ישראכרט|ישרא[\s־-]?כארד|כ[\s.\-־]?א[\s.\-־]?ל|מקסימום|מאסטרקארד|אמריקן\s*אקספרס|דיינרס|תשלום\s*אשראי|כרטיס\s*אשראי|חיוב\s*כרטיס|חיוב\s*לכרטיס|\bISRACARD\b|\bVISA\b|\bMASTERCARD\b|\bCAL\b|\bMAX\b|\bDINERS\b|\bAMEX\b/i;
 
 /** The bank accounts money actually moves through: synced balances of bank providers. */
-function bankAccounts(workspaceId: number): BankAccount[] {
-  return listAccountBalances(workspaceId)
+async function bankAccounts(db: SqlClient, workspaceId: number): Promise<BankAccount[]> {
+  const rows = await listAccountBalancesPg(db, String(workspaceId));
+  return rows
     .filter((b) => isBankProvider(b.provider))
     .map((b) => ({
       account: b.accountNumber,
@@ -77,30 +86,10 @@ function bankAccounts(workspaceId: number): BankAccount[] {
 }
 
 /** Card accounts seen in transactions, with the provider that issued them. */
-function cardAccounts(workspaceId: number): CardAccount[] {
-  const rows = (
-    getDb()
-      .prepare(
-        `SELECT DISTINCT t.account_number AS number, t.provider, t.account_id AS id,
-                t.credential_id AS login, b.label
-         FROM transactions t
-         LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.id = t.account_id
-         LEFT JOIN bank_credentials b ON b.workspace_id = t.workspace_id AND b.id = t.credential_id
-         LEFT JOIN account_shares s ON s.workspace_id = t.workspace_id AND s.account_id = t.account_id
-         WHERE t.workspace_id = ? AND t.deleted_at IS NULL
-           AND (t.account_id IS NULL OR a.id IS NOT NULL)
-           AND (t.credential_id IS NULL OR b.credential_visibility = 'shared')
-           AND COALESCE(s.visibility, 'shared') = 'shared'
-         ORDER BY t.provider, t.account_number, t.account_id, t.credential_id`,
-      )
-      .all(workspaceId) as {
-      number: string;
-      provider: string;
-      id: number | null;
-      login: number | null;
-      label: string | null;
-    }[]
-  ).filter((r) => isCardProvider(r.provider));
+async function cardAccounts(db: SqlClient, workspaceId: number): Promise<CardAccount[]> {
+  const rows = (await listTransactionCardAccounts(db, String(workspaceId))).filter((r) =>
+    isCardProvider(r.provider),
+  );
   return rows.map(({ number, provider, id, login, label }) => {
     const unique = rows.filter((r) => r.number === number).length === 1;
     const ref = cardRef(number, provider, id, login);
@@ -123,15 +112,19 @@ function savedBank(card: CardAccount, saved: Record<string, string>) {
     saved[card.number] !== EXTERNAL_BANK
   )
     return saved[card.number];
+  return null;
 }
 
 /** User-chosen card→bank links, ignoring entries whose bank no longer exists. */
-function savedMapping(workspaceId: number, banks: Set<string>): Record<string, string> {
+async function savedMapping(
+  db: SqlClient,
+  workspaceId: number,
+  banks: Set<string>,
+): Promise<Record<string, string>> {
   try {
-    const raw = JSON.parse(getWorkspaceSetting(workspaceId, MAPPING_KEY) ?? "{}") as Record<
-      string,
-      unknown
-    >;
+    const raw = JSON.parse(
+      (await getWorkspaceSetting(db, String(workspaceId), MAPPING_KEY)) ?? "{}",
+    ) as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(raw).filter(
         ([, v]) => typeof v === "string" && (v === EXTERNAL_BANK || banks.has(v)),
@@ -144,22 +137,35 @@ function savedMapping(workspaceId: number, banks: Set<string>): Record<string, s
 
 // Both projections must remove external bills before matching today's bank transfers.
 // Keep the original series key for unique cards, but split collisions before grouping rows.
-export function loadBankInsights(workspaceId: number, today: string, billingDay: number) {
-  const cards = cardAccounts(workspaceId);
-  const external = savedMapping(workspaceId, new Set());
+export async function loadBankInsights(
+  workspaceId: number,
+  today: string,
+  billingDay: number,
+  excludeAccounts: string[] = [],
+) {
+  const db = requireV3Database();
+  const cards = await cardAccounts(db, workspaceId);
+  const external = await savedMapping(db, workspaceId, new Set());
   const connected = new Map(
     cards.filter((c) => savedBank(c, external) !== EXTERNAL_BANK).map((c) => [c.ref, c.account]),
   );
-  const insights = loadInsights(workspaceId, today, billingDay, [], connected);
+  const insights = await loadInsights(
+    workspaceId,
+    today,
+    billingDay,
+    excludeAccounts,
+    connected,
+  );
   return { cards, insights };
 }
 
-export function saveCardBankMapping(
+export async function saveCardBankMapping(
   workspaceId: number,
   card: string,
   bank: string | null,
-): boolean {
-  const accounts = bankAccounts(workspaceId);
+): Promise<boolean> {
+  const db = requireV3Database();
+  const accounts = await bankAccounts(db, workspaceId);
   if (
     bank !== null &&
     bank !== EXTERNAL_BANK &&
@@ -167,14 +173,16 @@ export function saveCardBankMapping(
   )
     return false;
   const banks = new Set(accounts.map((b) => b.account));
-  const matches = cardAccounts(workspaceId).filter((c) => c.ref === card || c.number === card);
+  const matches = (await cardAccounts(db, workspaceId)).filter(
+    (c) => c.ref === card || c.number === card,
+  );
   if (matches.length !== 1) return false;
   const target = matches[0];
-  const next = savedMapping(workspaceId, banks);
+  const next = await savedMapping(db, workspaceId, banks);
   delete next[target.number];
   if (bank === null) delete next[target.ref];
   else next[target.ref] = bank;
-  setWorkspaceSetting(workspaceId, MAPPING_KEY, JSON.stringify(next));
+  await setWorkspaceSetting(db, String(workspaceId), MAPPING_KEY, JSON.stringify(next));
   return true;
 }
 
@@ -182,20 +190,16 @@ export function saveCardBankMapping(
  * Which bank pays each card's statement. A saved link wins; otherwise we look for the bank's
  * card-payment transfers that name the card brand. That is a guess, so it is marked inferred.
  */
-function cardBankLinks(
+async function cardBankLinks(
+  db: SqlClient,
   workspaceId: number,
   banks: BankAccount[],
   cards: CardAccount[],
   primary: BankAccount | null,
-): CardBankLink[] {
-  const saved = savedMapping(workspaceId, new Set(banks.map((b) => b.account)));
+): Promise<CardBankLink[]> {
+  const saved = await savedMapping(db, workspaceId, new Set(banks.map((b) => b.account)));
   const since = addDays(israelToday(), -180);
-  const transfers = getDb()
-    .prepare(
-      `SELECT account_number AS account, description FROM transactions
-       WHERE workspace_id = ? AND kind = 'transfer' AND date >= ?`,
-    )
-    .all(workspaceId, since) as { account: string; description: string }[];
+  const transfers = await listTransferDescriptionsSince(db, String(workspaceId), since);
   const bankSet = new Set(banks.map((b) => b.account));
   const own = transfers.filter((t) => bankSet.has(t.account));
 
@@ -230,33 +234,21 @@ function cardBankLinks(
 }
 
 /** Average monthly income that lands directly in each bank account, from the last 3 complete months. */
-function incomeByAccount(
+async function incomeByAccount(
+  db: SqlClient,
   workspaceId: number,
   today: string,
   banks: BankAccount[],
-): Map<string, number> {
+): Promise<Map<string, number>> {
   const from = `${monthKey(today, -3)}-01`;
   const to = `${today.slice(0, 7)}-01`;
-  const db = getDb();
-  const rows = db
-    .prepare(
-      `SELECT account_number AS account, substr(date, 1, 7) AS month, SUM(personal_amount) AS amount
-       FROM v_income_rows
-       WHERE workspace_id = ?
-         AND date >= ? AND date < ?
-       GROUP BY account_number, month`,
-    )
-    .all(workspaceId, from, to) as { account: string; month: string; amount: number }[];
+  const [rows, firstDaysRaw] = await Promise.all([
+    listIncomeByAccountMonths(db, String(workspaceId), from, to),
+    listFirstTransactionDays(db, String(workspaceId)),
+  ]);
   // Each account's first synced day: months before it, or cut by it, are not history to average over.
   const firstDays = new Map(
-    (
-      db
-        .prepare(
-          `SELECT account_number AS account, MIN(date) AS first FROM transactions
-           WHERE workspace_id = ? AND deleted_at IS NULL GROUP BY account_number`,
-        )
-        .all(workspaceId) as { account: string; first: string }[]
-    ).map((r) => [r.account, israelDay(r.first)]),
+    Object.entries(firstDaysRaw).map(([account, first]) => [account, israelDay(first)]),
   );
   const prior = [-1, -2, -3].map((s) => monthKey(today, s));
   const out = new Map<string, number>();
@@ -274,20 +266,15 @@ function incomeByAccount(
  * Everyday spend per day on each bank account: cash, Bit, debit purchases and one-off debits,
  * after taking out the recurring items that are forecast separately.
  */
-function dailyRates(
+async function dailyRates(
+  db: SqlClient,
   workspaceId: number,
   today: string,
   banks: BankAccount[],
   series: { account: string; status: string; cadence: string; expectedAmount: number }[],
-): Map<string, number> {
+): Promise<Map<string, number>> {
   const from = addDays(today, -WINDOW_DAYS);
-  const rows = getDb()
-    .prepare(
-      `SELECT account_number AS account, SUM(spend) AS amount FROM v_spend_rows
-       WHERE workspace_id = ? AND date >= ? AND provider IN (${BANKS.map(() => "?").join(",")})
-       GROUP BY account_number`,
-    )
-    .all(workspaceId, from, ...BANKS) as { account: string; amount: number }[];
+  const rows = await listSpendByAccountSince(db, String(workspaceId), from, BANKS);
   const bankSet = new Set(banks.map((b) => b.account));
   const recurring = new Map<string, number>();
   for (const s of series) {
@@ -313,18 +300,19 @@ function dailyRates(
  * The 90-day balance of every bank account: salary, card statements mapped to the bank that pays
  * them, recurring debits, planned purchases and everyday spending, each with a low/high band.
  */
-export function buildAccountsForecast(
+export async function buildAccountsForecast(
   workspaceId: number,
   today = israelToday(),
   days = WINDOW_DAYS,
-): BalanceForecastPayload | null {
-  const banks = bankAccounts(workspaceId);
+): Promise<BalanceForecastPayload | null> {
+  const db = requireV3Database();
+  const banks = await bankAccounts(db, workspaceId);
   if (!banks.length) return null;
 
   const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
-  const { cards, insights } = loadBankInsights(workspaceId, today, billingDay);
+  const { cards, insights } = await loadBankInsights(workspaceId, today, billingDay);
   const primary = banks[0] ?? null;
-  const links = cardBankLinks(workspaceId, banks, cards, primary);
+  const links = await cardBankLinks(db, workspaceId, banks, cards, primary);
   const bankOf = new Map(links.map((l) => [l.card, l.bank]));
   const bankSet = new Set(banks.map((b) => b.account));
   const events: AccountEventInput[] = [];
@@ -332,8 +320,9 @@ export function buildAccountsForecast(
   const tomorrow = addDays(today, 1);
 
   // Salary: each account's own average income, on the payday the household already uses.
-  const payday = getPlan(workspaceId).monthStartDay;
-  for (const [account, income] of incomeByAccount(workspaceId, today, banks)) {
+  const active = await getPlanPg(db, workspaceId);
+  const payday = active.monthStartDay;
+  for (const [account, income] of await incomeByAccount(db, workspaceId, today, banks)) {
     if (!(income > 0)) continue;
     const [y, m] = today.split("-").map(Number);
     for (let k = 0; k <= Math.ceil(days / 28) + 1; k++) {
@@ -344,7 +333,7 @@ export function buildAccountsForecast(
   }
 
   // Direct bank debits: detected subscriptions and hand-entered commitments.
-  for (const o of bankObligations(workspaceId, insights.series, tomorrow, horizonEnd)) {
+  for (const o of await bankObligations(workspaceId, insights.series, tomorrow, horizonEnd)) {
     const account = o.account && bankSet.has(o.account) ? o.account : primary?.account;
     if (!account) continue;
     events.push({
@@ -365,17 +354,7 @@ export function buildAccountsForecast(
     installments: insights.installments,
   });
   // A bill dated today is still due unless a same-amount bank transfer already paid it.
-  const outgoingToday = (
-    getDb()
-      .prepare(
-        `SELECT ABS(charged_amount) as amount FROM transactions
-         WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0
-           AND deleted_at IS NULL
-           AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
-           AND provider IN (${BANKS.map(() => "?").join(",")})`,
-      )
-      .all(workspaceId, today, ...BANKS) as { amount: number }[]
-  ).map((r) => r.amount);
+  const outgoingToday = await listOutgoingTransfersOn(db, String(workspaceId), today, BANKS);
   const paidToday = matchPaidBills(
     today,
     cardBills.map((b) => ({ date: b.date, total: b.total })),
@@ -393,7 +372,7 @@ export function buildAccountsForecast(
       }
     }
     const account = bankOf.get(bill.account) ?? primary?.account;
-    if (!account) continue;
+    if (!account || account === EXTERNAL_BANK) continue;
     const card = cards.find((c) => c.account === bill.account);
     events.push({
       date: bill.date,
@@ -407,7 +386,7 @@ export function buildAccountsForecast(
   }
 
   // Planned purchases: a bank item leaves its own account, a card item leaves with the statement.
-  for (const p of plannedPaymentsForForecast(workspaceId, today, billingDay)) {
+  for (const p of await plannedPaymentsForForecastPg(db, workspaceId, today, billingDay)) {
     if (!p.account) continue;
     const account =
       p.accountKind === "bank"
@@ -431,7 +410,7 @@ export function buildAccountsForecast(
     });
   }
 
-  const rates = dailyRates(workspaceId, today, banks, insights.series);
+  const rates = await dailyRates(db, workspaceId, today, banks, insights.series);
   const forecast = projectAccounts({
     today,
     accounts: banks.map((b) => ({
@@ -444,7 +423,7 @@ export function buildAccountsForecast(
     })),
     events,
     days,
-    buffer: cashReserve(workspaceId),
+    buffer: await cashReservePg(db, workspaceId),
   });
 
   return { ...forecast, cardBanks: links };

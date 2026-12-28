@@ -8,7 +8,7 @@ vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
 vi.mock("../src/server/db/index", () => ({ getDb: () => holder.db }));
 
 import { insertTransactions } from "@/server/db/queries/transactions";
-import { createAccountResult } from "@/server/db/queries/accounts";
+import { legacyCreateAccountResult } from "@/server/db/queries/transactions/shared";
 
 const files = readdirSync("src/server/db/migrations")
   .filter((f) => f.endsWith(".sql"))
@@ -84,9 +84,9 @@ const synced = (date: string, amount: number) => ({
 });
 
 describe("adoption keeps a user description", () => {
-  it("does not overwrite a user description or merchant key; a source row still updates", () => {
+  it("does not overwrite a user description or merchant key; a source row still updates", async () => {
     const { db, ws, run } = fixture();
-    createAccountResult(ws, { provider: "file", number: "1234", label: "File" });
+    legacyCreateAccountResult(ws, { provider: "file", number: "1234", label: "File" });
     const date = "2026-11-02";
     const insert = db.prepare(
       `INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,merchant_key,description_source,memo,memo_source)
@@ -96,7 +96,7 @@ describe("adoption keeps a user description", () => {
     insert.run(ws, "2026-11-03", "2026-11-03", -90, -90, run, "f2", "SUPER", "bank", null);
 
     expect(
-      insertTransactions(
+      await insertTransactions(
         ws,
         [synced(date, -80) as never, synced("2026-11-03", -90) as never],
         "max",

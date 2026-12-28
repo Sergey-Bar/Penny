@@ -12,8 +12,8 @@ afterEach(() => {
 it("loads the signed-in SQLite tax ledger without probing a PostgreSQL session", async () => {
   vi.stubEnv("PENNY_DATABASE_URL", "");
   vi.stubEnv("PENNY_DATABASE_APP_URL", "");
-  const id = createUser("Fixture", "fixture-tax", "synthetic-test-only", true);
-  const cookie = "penny-user=" + newSession(id);
+  const id = await createUser("Fixture", "fixture-tax", "synthetic-test-only", true);
+  const cookie = "penny-user=" + (await newSession(id));
   const request = (path: string) =>
     new Request("http://localhost" + path, { headers: { cookie, "x-workspace-id": "1" } });
   // A local login is not a v3 session. A 401 must never trigger cross-ledger fallback.

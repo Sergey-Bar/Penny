@@ -1,9 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeV3Databases } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import { inboxCard, inboxListText, inboxMarkup } from "@/server/bot/inbox";
 import { agendaCard, coverageCard, insightMarkup, moreCard, todayCard } from "@/server/bot/today";
 import { deadlinesMessage, vatMessage } from "@/server/bot/business";
 import type { InboxDetail, InboxDocument } from "@/lib/documents";
 import type { CoachDigest } from "@/server/coach/digest";
+
+let testDb: TestDatabase;
+
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_autopilot_bot");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+  await testDb.owner.query("INSERT INTO workspaces (id, name, slug) VALUES (1, 'Home', 'home')");
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
 
 const document = (overrides: Partial<InboxDetail> = {}): InboxDetail => ({
   id: 7,
@@ -192,8 +210,8 @@ describe("Telegram autopilot cards", () => {
     expect(insightMarkup("en").inline_keyboard.flat()[0].callback_data).toBe("i1:d:0");
   });
 
-  it("formats VAT and deadlines without a database profile", () => {
-    expect(vatMessage(1, true)).toContain("•••");
-    expect(deadlinesMessage(1)).toContain("אין מועדי");
+  it("formats VAT and deadlines without a database profile", async () => {
+    expect(await vatMessage(1, true)).toContain("•••");
+    expect(await deadlinesMessage(1)).toContain("אין מועדי");
   });
 });
