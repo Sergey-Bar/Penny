@@ -5356,6 +5356,33 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/learn-whats-new-in-5-0.html"/>
   </url>
   <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-personal-cloud-deployment.html"/>
+      <xhtml:link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+</url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-personal-cloud-deployment.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-personal-cloud-deployment.html"/>
+      <xhtml:link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+</url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/fr/docs-personal-cloud-deployment.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+  </url>
+  <url>
     <loc>https://sergey-bar.github.io/Penny/calculators/budget.html</loc>
     <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/budget.html"/>
@@ -6470,6 +6497,15 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-pension-and-savings-comparison.html"/>
       <xhtml:link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/docs-pension-and-savings-comparison.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/docs-pension-and-savings-comparison.html"/>
+</url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/ru/docs-personal-cloud-deployment.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-personal-cloud-deployment.html"/>
+      <xhtml:link rel="alternate" hreflang="fr" href="https://sergey-bar.github.io/Penny/fr/docs-personal-cloud-deployment.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/docs-personal-cloud-deployment.html"/>
 </url>
   <url>
     <loc>https://sergey-bar.github.io/Penny/ru/docs-postgresql-storage-backup-restore.html</loc>

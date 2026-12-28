@@ -114,32 +114,32 @@
   <nav class="calc-crumbs" aria-label="Навигационная цепочка">
     <a href="../">Penny</a><span aria-hidden="true">/</span>
     <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Two-household budget</span>
+    <span aria-current="page">Бюджет на двоих</span>
   </nav>
-  <h1>Two-household budget</h1>
-  <p class="calc-lead">How do shared and child costs split between two households? Splits shared and child-related costs by income and shows each household's net and cushion. Does not determine child support or a legal split.</p>
+  <h1>Бюджет на двоих</h1>
+  <p class="calc-lead">Как распределяются общие расходы и расходы на детей между двумя домохозяйствами? Разделяет общие расходы и расходы, связанные с детьми, по доходам и показывает чистую и резервную прибыль каждого домохозяйства. Не определяет алименты или юридический раздел.</p>
   <p class="calc-note">Калькулятор работает локально. Данные не покидают эту страницу, учётная запись не нужна, файлы не загружаются. Это только оценка, а не финансовая консультация.</p>
   <form class="calc-form" data-site-calculator="twoHouseholds" data-locale="ru">
-        <label class="calc-field" for="f-incomeA"><span>Net income — household A</span><input id="f-incomeA" name="incomeA" type="number" value="12000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-incomeB"><span>Net income — household B</span><input id="f-incomeB" name="incomeB" type="number" value="9000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-shared"><span>Shared costs</span><input id="f-shared" name="shared" type="number" value="3000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-costsA"><span>Fixed costs — household A</span><input id="f-costsA" name="costsA" type="number" value="5000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-costsB"><span>Fixed costs — household B</span><input id="f-costsB" name="costsB" type="number" value="4000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-childCosts"><span>Child-related costs</span><input id="f-childCosts" name="childCosts" type="number" value="2500" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-cushionA"><span>Cushion — household A</span><input id="f-cushionA" name="cushionA" type="number" value="20000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-cushionB"><span>Cushion — household B</span><input id="f-cushionB" name="cushionB" type="number" value="10000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-incomeA"><span>Чистый доход — домохозяйство А</span><input id="f-incomeA" name="incomeA" type="number" value="12000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-incomeB"><span>Чистый доход — домохозяйство Б</span><input id="f-incomeB" name="incomeB" type="number" value="9000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-shared"><span>Общие затраты</span><input id="f-shared" name="shared" type="number" value="3000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-costsA"><span>Постоянные затраты — домохозяйство А</span><input id="f-costsA" name="costsA" type="number" value="5000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-costsB"><span>Постоянные затраты — домохозяйство Б</span><input id="f-costsB" name="costsB" type="number" value="4000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-childCosts"><span>Расходы, связанные с детьми</span><input id="f-childCosts" name="childCosts" type="number" value="2500" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-cushionA"><span>Подушка — бытовая А</span><input id="f-cushionA" name="cushionA" type="number" value="20000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-cushionB"><span>Подушка — бытовая Б</span><input id="f-cushionB" name="cushionB" type="number" value="10000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Значения для примера</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
-    <p class="calc-primary"><span>Net for household A</span><strong data-site-primary="">₪3,857</strong></p>
+    <p class="calc-primary"><span>Чистая сумма для домохозяйства А</span><strong data-site-primary="">₪3,857</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>Net for household B</dt><dd data-site-out="homeB">₪2,643</dd></div>
-          <div class="calc-row"><dt>Household A share of shared costs</dt><dd data-site-out="splitA">₪1,714</dd></div>
-          <div class="calc-row"><dt>Household B share of shared costs</dt><dd data-site-out="splitB">₪1,286</dd></div>
-          <div class="calc-row"><dt>Household A child-cost share</dt><dd data-site-out="childShareA">₪1,429</dd></div>
-          <div class="calc-row"><dt>Household B child-cost share</dt><dd data-site-out="childShareB">₪1,071</dd></div>
-          <div class="calc-row"><dt>Months of cushion — household A</dt><dd data-site-out="monthsCushionA">3 months</dd></div>
-          <div class="calc-row"><dt>Months of cushion — household B</dt><dd data-site-out="monthsCushionB">2 months</dd></div>
+          <div class="calc-row"><dt>Чистая сумма для домохозяйства B</dt><dd data-site-out="homeB">₪2,643</dd></div>
+          <div class="calc-row"><dt>Домохозяйство Доля общих расходов</dt><dd data-site-out="splitA">₪1,714</dd></div>
+          <div class="calc-row"><dt>Доля домохозяйства Б в общих расходах</dt><dd data-site-out="splitB">₪1,286</dd></div>
+          <div class="calc-row"><dt>Домохозяйство Доля расходов на детей</dt><dd data-site-out="childShareA">₪1,429</dd></div>
+          <div class="calc-row"><dt>Доля расходов на детей в домохозяйстве B</dt><dd data-site-out="childShareB">₪1,071</dd></div>
+          <div class="calc-row"><dt>Месяцы подушки — домохозяйство А</dt><dd data-site-out="monthsCushionA">3 месяца</dd></div>
+          <div class="calc-row"><dt>Месяцы подушки — домохозяйство Б</dt><dd data-site-out="monthsCushionB">2 месяца</dd></div>
         </dl>
   </div>
   <h2>Допущения</h2>
@@ -151,7 +151,7 @@
   <p class="calc-note">Источники и дата проверки: <a href="../docs-household-and-profiles.html">Домохозяйство и профили</a> · <a href="../docs-budgets.html">Бюджеты</a> · 2026-12-13</p>
   
   <p><a class="btn btn-primary" href="../install.html">Установить Penny</a></p>
-  <aside class="calc-related" aria-label="Похожие калькуляторы"><h2>Похожие калькуляторы</h2><a href="./budget.html"><b>Бюджет 50/30/20</b><small>Как разделить доход на нужды, желания и накопления?</small></a><a href="./net.html"><b>Зарплата на руки</b><small>Сколько останется от зарплаты до вычетов?</small></a><a href="./credit-points.html"><b>Налоговые баллы и возврат налога</b><small>Положен ли мне возврат налога?</small></a><a href="./rights.html"><b>Benefits pre-check</b><small>На какие льготы я могу иметь право?</small></a></aside>
+  <aside class="calc-related" aria-label="Похожие калькуляторы"><h2>Похожие калькуляторы</h2><a href="./budget.html"><b>Бюджет 50/30/20</b><small>Как разделить доход на нужды, желания и накопления?</small></a><a href="./net.html"><b>Зарплата на руки</b><small>Сколько останется от зарплаты до вычетов?</small></a><a href="./credit-points.html"><b>Налоговые баллы и возврат налога</b><small>Положен ли мне возврат налога?</small></a><a href="./rights.html"><b>Предварительная проверка преимуществ</b><small>На какие льготы я могу иметь право?</small></a></aside>
 <p class="mt-note" style="margin:28px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink-3);font-size:.85rem">Автоматический перевод. <a href="../../en/calculators/two-households.html">Полная версия на английском</a>.</p>
 </main>
 <footer>

@@ -114,25 +114,25 @@
   <nav class="calc-crumbs" aria-label="Навигационная цепочка">
     <a href="../">Penny</a><span aria-hidden="true">/</span>
     <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Care cost</span>
+    <span aria-current="page">Стоимость ухода</span>
   </nav>
-  <h1>Care cost</h1>
-  <p class="calc-lead">What does care cost after the care allowance? Monthly care cost from hours and hourly rate, the care allowance and the savings needed to cover the gap. Not medical or care advice.</p>
+  <h1>Стоимость ухода</h1>
+  <p class="calc-lead">Сколько стоит уход после выплаты пособия по уходу? Ежемесячная стоимость ухода зависит от количества часов и почасовой ставки, пособия по уходу и сбережений, необходимых для покрытия дефицита. Не медицинские советы или рекомендации по уходу.</p>
   <p class="calc-note">Калькулятор работает локально. Данные не покидают эту страницу, учётная запись не нужна, файлы не загружаются. Это только оценка, а не финансовая консультация.</p>
   <form class="calc-form" data-site-calculator="careCost" data-locale="ru">
-        <label class="calc-field" for="f-hours"><span>Care hours per week</span><input id="f-hours" name="hours" type="number" value="15" step="1" inputmode="decimal" data-site-field></label>
-        <label class="calc-field" for="f-rate"><span>Cost per hour</span><input id="f-rate" name="rate" type="number" value="65" step="5" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-allowance"><span>Care allowance</span><input id="f-allowance" name="allowance" type="number" value="1800" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-extra"><span>Other monthly costs</span><input id="f-extra" name="extra" type="number" value="600" step="50" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-savings"><span>Available savings</span><input id="f-savings" name="savings" type="number" value="30000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-hours"><span>Часы ухода в неделю</span><input id="f-hours" name="hours" type="number" value="15" step="1" inputmode="decimal" data-site-field></label>
+        <label class="calc-field" for="f-rate"><span>Стоимость в час</span><input id="f-rate" name="rate" type="number" value="65" step="5" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-allowance"><span>Пособие по уходу</span><input id="f-allowance" name="allowance" type="number" value="1800" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-extra"><span>Прочие ежемесячные расходы</span><input id="f-extra" name="extra" type="number" value="600" step="50" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-savings"><span>Доступная экономия</span><input id="f-savings" name="savings" type="number" value="30000" step="1000" inputmode="decimal" data-site-field><small>₪</small></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Значения для примера</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
-    <p class="calc-primary"><span>Net monthly cost</span><strong data-site-primary="">₪3,025</strong></p>
+    <p class="calc-primary"><span>Чистая ежемесячная стоимость</span><strong data-site-primary="">₪3,025</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>Monthly care cost</dt><dd data-site-out="cost">₪4,825</dd></div>
-          <div class="calc-row"><dt>Care allowance</dt><dd data-site-out="allowance">₪1,800</dd></div>
-          <div class="calc-row"><dt>Months covered by savings</dt><dd data-site-out="covered">9.9</dd></div>
+          <div class="calc-row"><dt>Стоимость ежемесячного ухода</dt><dd data-site-out="cost">₪4,825</dd></div>
+          <div class="calc-row"><dt>Пособие по уходу</dt><dd data-site-out="allowance">₪1,800</dd></div>
+          <div class="calc-row"><dt>Месяцы, охваченные сбережениями</dt><dd data-site-out="covered">9.9</dd></div>
         </dl>
   </div>
   <h2>Допущения</h2>

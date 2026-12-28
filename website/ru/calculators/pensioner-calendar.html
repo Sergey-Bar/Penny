@@ -114,26 +114,26 @@
   <nav class="calc-crumbs" aria-label="Навигационная цепочка">
     <a href="../">Penny</a><span aria-hidden="true">/</span>
     <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Pensioner income calendar</span>
+    <span aria-current="page">Календарь доходов пенсионера</span>
   </nav>
-  <h1>Pensioner income calendar</h1>
-  <p class="calc-lead">What is a retiree household's monthly and annual income? Combines pension, allowances, rent and other income into monthly and annual totals and what remains after expenses, including a one-off annual amount.</p>
+  <h1>Календарь доходов пенсионера</h1>
+  <p class="calc-lead">Каков ежемесячный и годовой доход семьи пенсионера? Объединяет пенсии, пособия, арендную плату и другие доходы в ежемесячные и годовые итоги, а также то, что остается после расходов, включая разовую годовую сумму.</p>
   <p class="calc-note">Калькулятор работает локально. Данные не покидают эту страницу, учётная запись не нужна, файлы не загружаются. Это только оценка, а не финансовая консультация.</p>
   <form class="calc-form" data-site-calculator="pensionerCalendar" data-locale="ru">
-        <label class="calc-field" for="f-pension"><span>Monthly pension</span><input id="f-pension" name="pension" type="number" value="6000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-allowance"><span>Allowances</span><input id="f-allowance" name="allowance" type="number" value="1500" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-rent"><span>Rental income</span><input id="f-rent" name="rent" type="number" value="0" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-other"><span>Other income</span><input id="f-other" name="other" type="number" value="0" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-pension"><span>Ежемесячная пенсия</span><input id="f-pension" name="pension" type="number" value="6000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-allowance"><span>Надбавки</span><input id="f-allowance" name="allowance" type="number" value="1500" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-rent"><span>Доход от аренды</span><input id="f-rent" name="rent" type="number" value="0" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-other"><span>Прочие доходы</span><input id="f-other" name="other" type="number" value="0" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
         <label class="calc-field" for="f-expenses"><span>Ежемесячные расходы</span><input id="f-expenses" name="expenses" type="number" value="7000" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
-        <label class="calc-field" for="f-once"><span>One-off annual income</span><input id="f-once" name="once" type="number" value="0" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
+        <label class="calc-field" for="f-once"><span>Разовый годовой доход</span><input id="f-once" name="once" type="number" value="0" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Значения для примера</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
     <p class="calc-primary"><span>Ежемесячный доход</span><strong data-site-primary="">₪7,500</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>Monthly net</dt><dd data-site-out="monthlyAfterExpenses">₪500</dd></div>
-          <div class="calc-row"><dt>Annual income</dt><dd data-site-out="annual">₪90,000</dd></div>
-          <div class="calc-row"><dt>Annual net</dt><dd data-site-out="annualNet">₪6,000</dd></div>
+          <div class="calc-row"><dt>Ежемесячная чистая</dt><dd data-site-out="monthlyAfterExpenses">₪500</dd></div>
+          <div class="calc-row"><dt>Годовой доход</dt><dd data-site-out="annual">₪90,000</dd></div>
+          <div class="calc-row"><dt>Годовая чистая</dt><dd data-site-out="annualNet">₪6,000</dd></div>
         </dl>
   </div>
   <h2>Допущения</h2>

@@ -13,7 +13,7 @@ claims never exceed evidence.
 | `npm run typecheck` | pass |
 | `npm run check:migrations` | pass (legacy SQLite 140 prefixes unique; 45 PostgreSQL migrations + bundled manifest match) |
 | `npm run check:release` | pass (`5.0.0` contract, 3916 stable download links) |
-| `npm run check:docs-parity` | pass (7 document pairs, 238 site pages with en/ru/fr twins) |
+| `npm run check:docs-parity` | pass (7 document pairs, 239 site pages with en/ru/fr twins) |
 | `npm run check:pg-only` (non-strict) | pass (PostgreSQL-only surfaces clean; 28 legacy files remain, 154 registered) |
 | `npm run check:cloud` | pass (profile, TLS/role rules, StoragePort, 45 migrations, guarded routes, bilingual guide) |
 | `npm run check:pg-only -- --strict` | open — legacy SQLite runtime still present (Phase 2) |
@@ -25,14 +25,14 @@ claims never exceed evidence.
 | --- | --- | --- |
 | #1154 `feat/v5-360-platform` | open, conflicting | Superseded by this integration branch; Household 360/finance360/companion/insurance/rights code is present. Close with a link when the release PR opens/merges. |
 | #886 `feat/local-competitive-wave` | open draft | Superseded by this integration branch; rules v2, card cycles, report pack, API tokens, webhooks, destinations, watch-only wallets, SMS proposals, performance and OCR are integrated. Close with a link when the release PR opens/merges. |
-| #1162 add another login | open, mergeable | Fold into the release branch (or main first) and record the merge; not yet merged. |
-| #1161 household access clarity | open, mergeable | Fold into the release branch and record the merge; not yet merged. |
+| #1162 add another login | merged into release branch | Folded; component and route tests pass. |
+| #1161 household access clarity | merged into release branch | Folded; household component tests pass. |
 | #1160 card details/filter | open, legacy SQLite | Port to the PostgreSQL transaction API + `/api/v3` and merge the replacement; #1160 then closes as superseded. Open. |
 | #1159 scraper worker sandbox | open | Fold after rebase; keep out of cloud via capability/module-graph gate (`check:cloud`). Open. |
-| #1163 bump `unpdf` 3.1.0 | open, failing | Do not merge red; evaluate the 3.x API in a dedicated change or close and keep 2.2.3. Open. |
-| #1158 mobile vitest bump | open | Reconcile with #1156 into one mobile lockfile update; close the duplicate. Open. |
-| #1156 mobile vitest bump | open | Same combined update as #1158. Open. |
-| #998 bump `axios` dev | open, failing | Check usage/allowlist; fix the failing test or close as stale. Open. |
+| #1163 bump `unpdf` 3.1.0 | closed as red | `test`, `test-windows` and `dependencies` gates failed; keep 2.2.3. |
+| #1158 mobile vitest bump | merged into release branch | Folded as the single mobile vitest 5.1.2 update. |
+| #1156 mobile vitest bump | closed as duplicate of #1158 | Same lockfile result; closed with comment. |
+| #998 bump `axios` dev | closed as stale/failing | `test` gate red; closed with comment. |
 | #1136 refresh site usage snapshot | open, blocked | Superseded by the final `npm run site:build` refresh; close after the rebuilt site is merged. Open. |
 | #1164 / #1165 | merged on main | Incorporated by merging `origin/main`; README/Hebrew guide/RTL changes preserved. Done. |
 

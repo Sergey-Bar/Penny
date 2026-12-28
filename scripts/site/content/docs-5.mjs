@@ -754,4 +754,107 @@ export const PAGES = [
       ],
     },
   },
+  {
+    slug: "personal-cloud-deployment",
+    section: "operations",
+    order: 43,
+    level: "mid",
+    related: ["postgresql-storage-backup-restore", "privacy-and-security", "runs-anywhere"],
+    features: ["anywhere", "privacy"],
+    guides: ["backup-and-move-computers"],
+    he: {
+      title: "פריסה אישית בענן (Vercel + Neon)",
+      desc: "איך מריצים את Penny בענן האישי שלכם עם PostgreSQL מנוהל, חשבון penny_app מוגבל, הגנת RLS, העלאות ב-PostgreSQL ו-cron מוגן, בלי לשתף נתונים עם פרויקט Penny.",
+      h1: "Penny בענן האישי שלכם: Vercel + Neon, בלי שירות מתארח.",
+      lead: "אפשר להריץ את Penny בענן פרטי בחשבונות Vercel ו-Neon שלכם. המאגר לא מספק שירות ולא אוסף נתונים; הנתונים נשארים במסד שלכם, והענן מציג במכוון רק את היכולות שעובדות ב-serverless.",
+      sections: [
+        {
+          h: "מה נתמך ומה מוסתר",
+          p: "הפרופיל PENNY_PROFILE=cloud תומך בהתחברות חובה עם הרשאות ואימות דו-שלבי, בכל מסכי PostgreSQL, ייבוא קובץ תנועות, העלאת מסמכים וקבלות ב-PostgreSQL, ייצוא/מחיקה, PWA והתראות דחיפה עם מפתחות VAPID שלכם, ספק AI מאוחסן עם מפתח שלכם ו-API מכשיר לקריאה בלבד. סנכרון אוטומטי של בנקים ופנסיה, בוטים של טלגרם/דוא״ל, AI מקומי, PostgreSQL מוטמע, גיבוי pg_dump, הגדרות LAN/Tailscale/Cloudflare tunnel, מעדכן הדסקטופ ו-OAuth ל-MCP מרוחק אינם נתמכים בענן ומוחזרים עם קוד יציב והסבר בעברית ובאנגלית.",
+        },
+        {
+          h: "איך זה עובד",
+          p: "פרופיל הריצה נקבע ב-PENNY_PROFILE ומפיק מטריצת יכולות אחת ל-UI ול-API. זמן הריצה של הענן קורא רק את הכתובת ה-pooled של תפקיד penny_app (PENNY_DATABASE_APP_URL) עם TLS verify-full ודוחה פרטי owner. קבצים נשמרים בטבלת workspace_files וב-workspace_upload_sessions תחת FORCE RLS בחתיכות של עד 3MB (קובץ שלם עד 41MB). במקום worker מתמיד יש נקודת cron מוגנת /api/v3/cron עם CRON_SECRET, ו-vercel.json מכבה preview deployments.",
+        },
+        {
+          h: "כללים ומקרי קצה",
+          p: "התחברות חובה: עד שקיים מנהל ראשון, readiness מחזיר auth_not_configured ונתיבי הנתונים חסומים; אין הרשמה פתוחה. PENNY_DATABASE_URL (owner) ב-Vercel נדחה ב-cloud_owner_url_present, כתובת ללא verify-full נדחית ב-cloud_database_tls_required, ותפקיד לא מוגבל נדחה ב-role_unsafe. גיבוי בענן הוא שחזור ענף/היסטוריה ב-Neon וייצוא JSON; pg_dump מושבת בקוד cloud_unsupported_pg_dump. חתיכה מעל 3MB מחזירה storage_chunk_too_large (413), וקובץ מעל 41MB נדחה לפני ההעלאה. תגובת Neon לאחר השהיה אוטומטית עשויה להאריך את הבקשה הראשונה; readiness מחזיר migrations_pending אם יש מיגרציה חסרה.",
+        },
+        {
+          h: "דוגמה מחושבת",
+          p: "משק בית אחד עם 4,000 תנועות ומסמך קבלה של 2MB: migrations 0001..0045 עם manifest מצורף עוברים ב-cloud:setup, תפקיד penny_app בעל הרשאות DML בלבד, כל שאילתה עוברת דרך withWorkspace ולכן RLS מסנן לפי app.current_workspace. מסמך של 2MB מועלה בחתיכה אחת (פחות מ-3MB) ונשמר ב-workspace_files; קובץ של 10MB מועלה ב-4 חתיכות (3+3+3+1MB) ונשמר פעם אחת. עלות Vercel/Neon שייכת לחשבון שלכם ואינה מוגדרת על ידי Penny.",
+        },
+        {
+          h: "מקורות ומועד בדיקה",
+          p: "נבדק ב-2026-12-27 מול 5.0.0. המקורות: docs/cloud.md (מדריך מלא בעברית ובאנגלית), docs/security.md, docs/adr/0012-personal-cloud-profile.md ו-scripts/qa/check-cloud.mjs. בדקו את תנאי Vercel (Hobby הוא שימוש אישי לא מסחרי) ואת מגבלות Neon העדכניות לפני פריסה.",
+        },
+      ],
+      faq: [
+        [
+          "האם הנתונים נשלחים לפרויקט Penny?",
+          "לא. Penny אינה מפעילה שירות מתארח; Vercel ו-Neon הם חשבונות שלכם ותת-ספקים של הפריסה שלכם.",
+        ],
+        [
+          "למה אין סנכרון בנקים אוטומטי בענן?",
+          "כי סקרייפינג דורש Chromium ותהליכים ארוכים שאינם מתאימים ל-serverless. ייבאו קובץ תנועות במקום; desktop/server ממשיכים לתמוך בסנכרון.",
+        ],
+        [
+          "איך מגבים בענן?",
+          "שחזור ענף או היסטוריה ב-Neon הוא הגיבוי למסד, וייצוא JSON בהגדרות > נתונים מכסה את נתוני משק הבית. pg_dump ושחזור .pennyv3 זמינים רק ב-desktop/server.",
+        ],
+      ],
+      sources: [
+        ["Cloud guide", "docs/cloud.md"],
+        ["ADR 0012", "docs/adr/0012-personal-cloud-profile.md"],
+        ["Security", "docs/security.md"],
+      ],
+    },
+    en: {
+      title: "Personal cloud deployment (Vercel + Neon)",
+      desc: "How to run Penny in your own cloud with managed PostgreSQL, a limited penny_app role, RLS, PostgreSQL uploads and a protected cron, without sending data to the Penny project.",
+      h1: "Penny in your personal cloud: Vercel + Neon, with no hosted service.",
+      lead: "You can run Penny as a private cloud app in your own Vercel and Neon accounts. The repository ships no hosted service and collects nothing; your data stays in your database, and cloud deliberately exposes only the capabilities that work on serverless.",
+      sections: [
+        {
+          h: "What is supported and what is hidden",
+          p: "The PENNY_PROFILE=cloud profile supports mandatory sign-in with memberships and 2FA, every PostgreSQL screen, statement import, document and receipt uploads in PostgreSQL, export and wipe, PWA and push notifications with your own VAPID keys, hosted AI with your own key and a read-only companion API. Automatic bank and pension scraping, Telegram/email bots, local AI, embedded PostgreSQL, pg_dump backup/restore, LAN/Tailscale/Cloudflare tunnel settings, the desktop updater and remote MCP OAuth are not supported in cloud and return a stable code with a Hebrew/English explanation.",
+        },
+        {
+          h: "How it works",
+          p: "The runtime profile comes from PENNY_PROFILE and produces one capability matrix for UI and API. The cloud runtime reads only the pooled penny_app URL (PENNY_DATABASE_APP_URL) with TLS verify-full and rejects owner credentials. Files live in workspace_files and workspace_upload_sessions under FORCE RLS in chunks of at most 3 MB (complete files up to 41 MB). Instead of a long-lived worker, cloud exposes a protected /api/v3/cron endpoint with CRON_SECRET, and vercel.json disables preview deployments.",
+        },
+        {
+          h: "Rules and edge cases",
+          p: "Authentication is mandatory: until a first admin exists, readiness returns auth_not_configured and data routes are blocked; there is no open registration. PENNY_DATABASE_URL (owner) in Vercel is rejected with cloud_owner_url_present, a URL without verify-full is rejected with cloud_database_tls_required, and an unprivileged role check fails with role_unsafe. Cloud backup is Neon branch/history restore plus JSON export; pg_dump is disabled with cloud_unsupported_pg_dump. A chunk over 3 MB returns storage_chunk_too_large (413) and a file over 41 MB is rejected before upload. The first request after Neon auto-suspend may take longer; readiness returns migrations_pending when a migration is missing.",
+        },
+        {
+          h: "Worked example",
+          p: "One household with 4,000 transactions and a 2 MB receipt: migrations 0001..0045 with the bundled manifest apply in cloud:setup, penny_app has DML-only grants, and every query runs through withWorkspace so RLS filters by app.current_workspace. The 2 MB document uploads in one chunk (below 3 MB) and is stored in workspace_files; a 10 MB file uploads in four chunks (3+3+3+1 MB) and is stored once. Vercel/Neon billing belongs to your account and is not set by Penny.",
+        },
+        {
+          h: "Sources and checked date",
+          p: "Checked 2026-12-27 against 5.0.0. Sources: docs/cloud.md (full Hebrew and English guide), docs/security.md, docs/adr/0012-personal-cloud-profile.md and scripts/qa/check-cloud.mjs. Review Vercel's terms (Hobby is personal, non-commercial) and current Neon limits before deploying.",
+        },
+      ],
+      faq: [
+        [
+          "Is my data sent to the Penny project?",
+          "No. Penny does not operate a hosted service; Vercel and Neon are your accounts and subprocessors of your own deployment.",
+        ],
+        [
+          "Why is automatic bank sync unavailable in cloud?",
+          "Scraping needs Chromium and long-running processes that do not fit serverless. Import a statement file instead; desktop/server keep automatic sync.",
+        ],
+        [
+          "How do I back up in cloud?",
+          "Neon branch or history restore is the database backup, and Settings > Data JSON export covers household data. pg_dump and .pennyv3 restore are desktop/server only.",
+        ],
+      ],
+      sources: [
+        ["Cloud guide", "docs/cloud.md"],
+        ["ADR 0012", "docs/adr/0012-personal-cloud-profile.md"],
+        ["Security", "docs/security.md"],
+      ],
+    },
+  },
 ];

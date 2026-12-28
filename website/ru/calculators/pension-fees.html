@@ -114,27 +114,27 @@
   <nav class="calc-crumbs" aria-label="Навигационная цепочка">
     <a href="../">Penny</a><span aria-hidden="true">/</span>
     <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Pension fee impact</span>
+    <span aria-current="page">Влияние пенсионных выплат</span>
   </nav>
-  <h1>Pension fee impact</h1>
-  <p class="calc-lead">What do management fees cost in shekels over time? Compares the balance at the current fee with a new fee: shekel fee difference, projected gap, period and assumptions. Links to fund comparison on the pension page.</p>
+  <h1>Влияние пенсионных выплат</h1>
+  <p class="calc-lead">Сколько будет стоить плата за управление в шекелях с течением времени? Сравнивает баланс текущей комиссии с новой комиссией: разница в комиссиях в шекелях, прогнозируемый разрыв, период и предположения. Ссылки на сравнение фондов на пенсионной странице.</p>
   <p class="calc-note">Калькулятор работает локально. Данные не покидают эту страницу, учётная запись не нужна, файлы не загружаются. Это только оценка, а не финансовая консультация.</p>
   <form class="calc-form" data-site-calculator="pensionFees" data-locale="ru">
         <label class="calc-field" for="f-balance"><span>Текущий баланс</span><input id="f-balance" name="balance" type="number" value="300000" step="10000" inputmode="decimal" data-site-field><small>₪</small></label>
         <label class="calc-field" for="f-monthly"><span>Ежемесячный взнос</span><input id="f-monthly" name="monthly" type="number" value="2500" step="100" inputmode="decimal" data-site-field><small>₪</small></label>
         <label class="calc-field" for="f-years"><span>Срок, лет</span><input id="f-years" name="years" type="number" value="20" step="1" inputmode="decimal" data-site-field></label>
         <label class="calc-field" for="f-ret"><span>Годовая доходность</span><input id="f-ret" name="ret" type="number" value="5" step="0.5" inputmode="decimal" data-site-field><small>%</small></label>
-        <label class="calc-field" for="f-feeNow"><span>Current fee</span><input id="f-feeNow" name="feeNow" type="number" value="0.8" step="0.1" inputmode="decimal" data-site-field><small>%</small></label>
+        <label class="calc-field" for="f-feeNow"><span>Текущая комиссия</span><input id="f-feeNow" name="feeNow" type="number" value="0.8" step="0.1" inputmode="decimal" data-site-field><small>%</small></label>
         <label class="calc-field" for="f-feeNew"><span>Новая комиссия</span><input id="f-feeNew" name="feeNew" type="number" value="0.4" step="0.1" inputmode="decimal" data-site-field><small>%</small></label>
   </form>
   <div class="calc-actions"><button type="button" data-site-reset>Значения для примера</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
-    <p class="calc-primary"><span>Projected gap</span><strong data-site-primary="">₪176,531</strong></p>
+    <p class="calc-primary"><span>Прогнозируемый разрыв</span><strong data-site-primary="">₪176,531</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>Balance at current fee</dt><dd data-site-out="current">₪1,432,007</dd></div>
-          <div class="calc-row"><dt>Balance at new fee</dt><dd data-site-out="candidate">₪1,608,538</dd></div>
-          <div class="calc-row"><dt>Fee difference</dt><dd data-site-out="feeDifference">₪59,198</dd></div>
-          <div class="calc-row"><dt>Period</dt><dd data-site-out="years">20 years</dd></div>
+          <div class="calc-row"><dt>Остаток по текущей комиссии</dt><dd data-site-out="current">₪1,432,007</dd></div>
+          <div class="calc-row"><dt>Остаток по новой комиссии</dt><dd data-site-out="candidate">₪1,608,538</dd></div>
+          <div class="calc-row"><dt>Разница в комиссиях</dt><dd data-site-out="feeDifference">₪59,198</dd></div>
+          <div class="calc-row"><dt>Период</dt><dd data-site-out="years">20 лет</dd></div>
         </dl>
   </div>
   <h2>Допущения</h2>
