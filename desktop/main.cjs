@@ -156,12 +156,26 @@ button.primary{background:#6c5ce7;border-color:#6c5ce7;color:#fff}
   )}`;
 }
 
+const SCRIPT_STRING_ESCAPES = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "/": "\\u002F",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+function scriptString(value) {
+  return JSON.stringify(String(value)).replace(
+    /[<>/\u2028\u2029]/g,
+    (char) => SCRIPT_STRING_ESCAPES[char],
+  );
+}
+
 async function updateLoading(key, detail = "") {
   if (!win || win.isDestroyed()) return;
   const status = key ? translate(locale, key) : "";
   try {
     await win.webContents.executeJavaScript(
-      `(()=>{const s=document.getElementById('status');if(s)s.textContent=${JSON.stringify(status)};const d=document.getElementById('detail');if(d)d.textContent=${JSON.stringify(detail)};})()`,
+      `(()=>{const s=document.getElementById('status');if(s)s.textContent=${scriptString(status)};const d=document.getElementById('detail');if(d)d.textContent=${scriptString(detail)};})()`,
     );
   } catch {
     // The page may be navigating to the app.
@@ -172,7 +186,7 @@ async function showFailurePage(title, body, detail) {
   if (!win || win.isDestroyed()) return;
   try {
     await win.webContents.executeJavaScript(
-      `(()=>{const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('title',${JSON.stringify(title)});set('body',${JSON.stringify(body)});set('status','');set('detail',${JSON.stringify(detail || "")});})()`,
+      `(()=>{const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('title',${scriptString(title)});set('body',${scriptString(body)});set('status','');set('detail',${scriptString(detail || "")});})()`,
     );
   } catch {
     // The error dialog below is still available if the page cannot be updated.

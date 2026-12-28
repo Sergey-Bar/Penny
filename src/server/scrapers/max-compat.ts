@@ -37,7 +37,7 @@ const MAX_LOGIN_SELECTOR = ".personal-area > a.go-to-personal-area";
 type MaxRow = Record<string, unknown>;
 
 function cleanedPlanName(planName: string): string {
-  return planName.replace("\t", " ").trim();
+  return planName.replace(/\t/g, " ").trim();
 }
 
 function resolvePlanName(row: MaxRow): string | null {
