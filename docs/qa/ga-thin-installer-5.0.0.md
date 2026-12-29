@@ -2,7 +2,6 @@
 
 - Scope: Penny v5.0.0 desktop thin installer, native launcher, updates and uninstall for
   Windows 10/11 x64 and Linux x64.
-- Plan: `.kilo/plans/1798491110242-ga-thin-installer-main-v5-qa.md`.
 - Code signing: not provisioned; the installer remains unsigned (SmartScreen / apt verification
   caveat applies). Manifest and `SHA256SUMS.txt` signing protect downloaded components only.
 
