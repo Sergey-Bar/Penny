@@ -353,7 +353,7 @@ const LANGS = {
         {
           n: "1",
           h: "מורידים ומתקינים",
-          p: "בוחרים Windows, ‏Mac או Docker, מתקינים ופותחים.",
+          p: "בוחרים Windows 10/11, Linux או Docker, מתקינים ופותחים.",
           time: "3 דק׳",
         },
         {
@@ -699,7 +699,7 @@ const LANGS = {
         {
           n: "1",
           h: "Download and install",
-          p: "Pick Windows, Mac or Docker, install it and open it.",
+          p: "Pick Windows 10/11, Linux or Docker, install it and open it.",
           time: "3 min",
         },
         {

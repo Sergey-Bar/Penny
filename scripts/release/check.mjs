@@ -92,7 +92,19 @@ const walk = (dir) => {
   }
 };
 walk(path.join(root, "website"));
+const officialInstallers = {
+  win: "Penny-Installer-win32-x64.exe",
+  deb: "Penny-Installer-linux-x64.deb",
+  linux: "Penny-Installer-linux-x64.tar.gz",
+};
+const officialUrls = new Set(
+  Object.values(officialInstallers).map(
+    (name) => `https://github.com/Sergey-Bar/Penny/releases/latest/download/${name}`,
+  ),
+);
+const checksumsUrl = "https://github.com/Sergey-Bar/Penny/releases/latest/download/SHA256SUMS.txt";
 let stableDownloads = 0;
+const seenInstallers = new Set();
 for (const file of websiteFiles) {
   const html = fs.readFileSync(file, "utf8");
   if (/releases\/download\/v\d/.test(html))
@@ -103,20 +115,65 @@ for (const file of websiteFiles) {
     fail(`${path.relative(root, file)} hardcodes softwareVersion in JSON-LD`);
   if (/Penny-Setup-\d+\.\d+\.\d+\.exe/.test(html))
     fail(`${path.relative(root, file)} names a versioned installer in copy`);
-  stableDownloads += (html.match(/data-download-file=/g) ?? []).length;
+  if (/Penny-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?-installer-/.test(html))
+    fail(`${path.relative(root, file)} links a versioned installer name; use stable names`);
+  if (/data-os="mac"|data-download-file="mac-(?:arm64|x64)"/.test(html))
+    fail(`${path.relative(root, file)} still offers a macOS download option`);
+  for (const match of html.matchAll(/<a\b[^>]*data-download-file="([^"]+)"[^>]*>/g)) {
+    const tag = match[0];
+    const kind = match[1];
+    const href = /href="([^"]*)"/.exec(tag)?.[1] ?? "";
+    if (!href || href === "#" || /^javascript:/i.test(href) || href.endsWith("/releases/latest"))
+      fail(`${path.relative(root, file)} has a ${kind} download link that depends on JavaScript`);
+    const expected = kind === "checksums" ? checksumsUrl : null;
+    const official =
+      expected ??
+      `https://github.com/Sergey-Bar/Penny/releases/latest/download/${officialInstallers[kind] ?? ""}`;
+    if (kind !== "checksums" && !officialUrls.has(official))
+      fail(`${path.relative(root, file)} has an unknown download kind: ${kind}`);
+    if (href !== official)
+      fail(`${path.relative(root, file)} ${kind} link must be ${official}, got ${href}`);
+    if (kind !== "checksums") seenInstallers.add(officialInstallers[kind]);
+    stableDownloads += 1;
+  }
 }
-if (stableDownloads === 0) fail("website has no data-download-file links");
+for (const name of Object.values(officialInstallers)) {
+  if (!seenInstallers.has(name)) fail(`website is missing the stable installer link ${name}`);
+}
+if (stableDownloads === 0) fail("website has no stable installer download links");
 if (!websiteFiles.some((file) => fs.readFileSync(file, "utf8").includes("data-release-version")))
   fail("website has no data-release-version label");
+
+const markdownDocs = [];
+const walkDoc = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkDoc(file);
+    else if (entry.name.endsWith(".md")) markdownDocs.push(file);
+  }
+};
+for (const file of ["README.md", "README.en.md"]) markdownDocs.push(path.join(root, file));
+walkDoc(path.join(root, "docs"));
+for (const file of markdownDocs) {
+  const text = fs.readFileSync(file, "utf8");
+  if (/releases\/download\/v\d/.test(text))
+    fail(`${path.relative(root, file)} uses a versioned release URL; use releases/latest`);
+  if (/Penny-\d+\.\d+\.\d+-installer-/.test(text))
+    fail(`${path.relative(root, file)} names a versioned installer asset`);
+}
 
 // thin installer checks: the signed manifest, component builder and Rust launcher must ship.
 const requiredReleaseFiles = [
   "scripts/release/manifest.mjs",
   "scripts/release/components.mjs",
+  "scripts/release/verify-release.mjs",
   "launcher/Cargo.toml",
   "launcher/src/manifest.rs",
   "launcher/src/archive.rs",
   "launcher/src/state.rs",
+  "launcher/src/uninstall.rs",
+  "launcher/src/self_update.rs",
+  "launcher/src/install.rs",
   "desktop/launcher-control.cjs",
 ];
 for (const file of requiredReleaseFiles) {
@@ -127,34 +184,54 @@ for (const needle of [
   "update-manifest.json",
   "PENNY_UPDATE_SIGNING_KEY",
   "cargo test --manifest-path launcher/Cargo.toml",
-  "Penny-$v-installer-",
+  "Penny-Installer-win32-x64.exe",
+  "Penny-Installer-linux-x64.deb",
+  "Penny-Installer-linux-x64.tar.gz",
+  "dpkg-deb",
+  "verify-release.mjs",
+  "--draft",
   "thin-installers-*",
 ]) {
   if (!releaseWorkflow.includes(needle))
     fail(`thin installer checks: release workflow is missing ${needle}`);
 }
-if (/Penny-Setup-|\.dmg|penny-launcher\.exe|penny-launcher"/.test(releaseWorkflow))
+if (
+  /Penny-Setup-|\.dmg|macos-latest|macos-1|darwin|PENNY_DB_SCHEMA_MAX|Penny-\$v-installer-/.test(
+    releaseWorkflow,
+  )
+)
   fail(
-    "thin installer checks: release workflow still publishes a legacy installer or launcher asset",
+    "thin installer checks: release workflow still publishes a legacy/macOS asset or passes a DB schema default",
   );
 const thinAssets = fs.readFileSync(path.join(root, "scripts/release/assets.mjs"), "utf8");
 if (!thinAssets.includes("THIN_INSTALLER_NAME"))
   fail(
     "thin installer checks: scripts/release/assets.mjs does not define the canonical installer name",
   );
+for (const name of Object.values(officialInstallers)) {
+  if (!thinAssets.includes(name))
+    fail(`thin installer checks: scripts/release/assets.mjs is missing ${name}`);
+}
 const siteScript = fs.readFileSync(path.join(root, "website/site.js"), "utf8");
-if (/Penny-Setup-|\$\{v\}-(?:arm64|x64)\.dmg/.test(siteScript))
-  fail("thin installer checks: website/site.js still resolves a legacy installer asset");
-if (
-  !siteScript.includes("installer-win32-x64.exe") ||
-  !siteScript.includes("installer-linux-x64.tar.gz")
-)
-  fail("thin installer checks: website/site.js does not resolve the thin installers");
+if (/Penny-Setup-|\.dmg|darwin|mac-arm64|mac-x64/.test(siteScript))
+  fail("thin installer checks: website/site.js still references a legacy or macOS installer asset");
+if (/\.href\s*=\s*(?!["'`])|browser_download_url/.test(siteScript))
+  fail("thin installer checks: website/site.js must not construct or replace download URLs");
+if (/Penny-\$\{[^}]*\}/.test(siteScript))
+  fail("thin installer checks: website/site.js must not build versioned installer names");
+for (const name of Object.values(officialInstallers)) {
+  if (!siteScript.includes(name))
+    fail(`thin installer checks: website/site.js does not know ${name}`);
+}
 const desktopUpdate = fs.readFileSync(path.join(root, "desktop/update.cjs"), "utf8");
-if (/function\s+downloadUpdate|runInstaller/.test(desktopUpdate))
+if (/downloadAndRunInstaller|runInstaller\(|spawn.*installer/i.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still downloads or runs an installer");
-if (/Penny-Setup-/.test(desktopUpdate))
+if (/Penny-Setup|latest\.yml|electron-updater/i.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still references the legacy installer");
+if (/api\.github\.com/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs still calls the GitHub API");
+if (!/releases\/latest\/download/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs must read the stable latest manifest");
 
 if (errors.length) {
   for (const error of errors) console.error(`release: ${error}`);

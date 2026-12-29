@@ -1,11 +1,31 @@
+import crypto from "node:crypto";
 import { describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { checkForUpdate, createUpdateNotifier, installKind, isNewer } from "@/server/update/check";
 
-const github = (tag: string, ok = true) =>
-  vi.fn(
-    async () => new Response(JSON.stringify({ tag_name: tag }), { status: ok ? 200 : 403 }),
-  ) as unknown as typeof fetch;
+const keys = crypto.generateKeyPairSync("ed25519");
+const publicKey = keys.publicKey.export({ type: "spki", format: "pem" }).toString();
+
+/** Mocks the stable signed-manifest fetch (manifest + detached signature). */
+const signedManifest = (version: string, ok = true) => {
+  const manifest = JSON.stringify({ schema: 1, version, tag: `v${version}` });
+  const sig = crypto.sign(null, Buffer.from(manifest), keys.privateKey).toString("base64");
+  return vi.fn(async (url: RequestInfo | URL) => {
+    if (!ok) return new Response("not found", { status: 404 });
+    const text = String(url).endsWith(".sig") ? sig : manifest;
+    return new Response(text, { status: 200 });
+  }) as unknown as typeof fetch;
+};
+
+function manifestFetch(version: string, ok = true) {
+  const manifest = JSON.stringify({ schema: 1, version, tag: `v${version}` });
+  const sig = crypto.sign(null, Buffer.from(manifest), keys.privateKey).toString("base64");
+  return vi.fn(async (url: RequestInfo | URL) => {
+    if (!ok) return new Response("not found", { status: 404 });
+    const text = String(url).endsWith(".sig") ? sig : manifest;
+    return new Response(text, { status: 200 });
+  }) as unknown as typeof fetch;
+}
 
 describe("isNewer", () => {
   it("compares numerically and ignores pre-releases", () => {
@@ -17,17 +37,51 @@ describe("isNewer", () => {
 });
 
 describe("checkForUpdate", () => {
-  it("reports a newer release with its page", async () => {
+  it("reads the signed latest manifest without the GitHub API", async () => {
+    const fetchFn = manifestFetch("0.2.0");
     const info = await checkForUpdate({
       repo: "Sergey-Bar/Penny",
       current: "0.1.0",
-      fetchFn: github("v0.2.0"),
+      fetchFn,
+      publicKey,
     });
     expect(info).toEqual({
       current: "0.1.0",
       latest: "0.2.0",
       url: "https://github.com/Sergey-Bar/Penny/releases/tag/v0.2.0",
     });
+    const urls = (fetchFn as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((call) =>
+      String(call[0]),
+    );
+    expect(urls).toEqual([
+      "https://github.com/Sergey-Bar/Penny/releases/latest/download/update-manifest.json",
+      "https://github.com/Sergey-Bar/Penny/releases/latest/download/update-manifest.json.sig",
+    ]);
+    expect(urls.join(" ")).not.toContain("api.github.com");
+  });
+
+  it("refuses a manifest with a bad or missing signature", async () => {
+    const good = manifestFetch("0.2.0");
+    const tampered = vi.fn(async (url: RequestInfo | URL) => {
+      const response = await (good as unknown as (arg: RequestInfo | URL) => Promise<Response>)(
+        url,
+      );
+      const text = await response.text();
+      return new Response(
+        String(url).endsWith("update-manifest.json") && !String(url).endsWith(".sig")
+          ? text.replace("0.2.0", "9.9.9")
+          : text,
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    expect(
+      await checkForUpdate({
+        repo: "Sergey-Bar/Penny",
+        current: "0.1.0",
+        fetchFn: tampered,
+        publicKey,
+      }),
+    ).toBeNull();
   });
   it("picks the newest non-draft pre-release when beta is on", async () => {
     const fetchMock = vi.fn(
@@ -61,7 +115,8 @@ describe("checkForUpdate", () => {
       await checkForUpdate({
         repo: "Sergey-Bar/Penny",
         current: "1.2.0",
-        fetchFn: github("v1.2.0"),
+        fetchFn: manifestFetch("1.2.0"),
+        publicKey,
       }),
     ).toBeNull();
   });
@@ -71,24 +126,33 @@ describe("checkForUpdate", () => {
       await checkForUpdate({
         repo: "Sergey-Bar/Penny",
         current: "0.2.0",
-        fetchFn: github("v0.2.0"),
+        fetchFn: manifestFetch("0.2.0"),
+        publicKey,
       }),
     ).toBeNull();
     expect(
-      await checkForUpdate({ repo: "Sergey-Bar/Penny", current: "dev", fetchFn: github("v9.0.0") }),
+      await checkForUpdate({
+        repo: "Sergey-Bar/Penny",
+        current: "dev",
+        fetchFn: manifestFetch("9.0.0"),
+        publicKey,
+      }),
     ).toBeNull();
     expect(
       await checkForUpdate({
         repo: "Sergey-Bar/Penny",
         current: "0.1.0",
-        fetchFn: github("v0.2.0", false),
+        fetchFn: manifestFetch("0.2.0", false),
+        publicKey,
       }),
     ).toBeNull();
   });
   it("rejects a repo that is not a plain GitHub name", async () => {
-    const fetchFn = github("v9.0.0");
-    expect(await checkForUpdate({ repo: "evil.com/x/y", current: "0.1.0", fetchFn })).toBeNull();
-    expect(fetchFn).not.toHaveBeenCalled();
+    const fetchFn = signedManifest("9.0.0");
+    expect(
+      await checkForUpdate({ repo: "evil.com/x/y", current: "0.1.0", fetchFn, publicKey }),
+    ).toBeNull();
+    expect((fetchFn as unknown as { mock: { calls: unknown[][] } }).mock.calls).toHaveLength(0);
   });
 });
 

@@ -124,7 +124,7 @@ export const PAGES = [
             rows: [
               [
                 "אפליקציית Desktop",
-                "מתקין דק ל-Windows, Linux ו-macOS עם עדכון עצמי; macOS דרך source/Docker עד חתימה/notarization ואימות של המתקין הדק",
+                "מתקין דק ל-Windows 10/11 ול-Linux x64 עם עדכון עצמי; ב-macOS אפשר להשתמש ב-source או ב-Docker",
                 "127.0.0.1:41234",
               ],
               ["שירות מקומי", "מחשב ביתי דלוק תמיד", "penny.localhost:41234"],
@@ -232,7 +232,7 @@ export const PAGES = [
             rows: [
               [
                 "Desktop app",
-                "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker until the installer is signed and notarized",
+                "Thin installer with self-update for Windows 10/11 and Linux x64; on macOS use source or Docker",
                 "127.0.0.1:41234",
               ],
               ["Local service", "An always-on home computer", "penny.localhost:41234"],

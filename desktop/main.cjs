@@ -9,12 +9,14 @@ const { createEmbeddedPostgres, LOG_ROTATE_BYTES } = require("./embedded-postgre
 const {
   launcherControlConfig,
   reportLauncherState,
+  reportLauncherLifecycle,
   readLauncherUpdateState,
   requestLauncherUpdateCheck,
   requestLauncherRestart,
   shouldRequestLauncherUpdate,
 } = require("./launcher-control.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
+const { buildDesktopEnv } = require("./runtime-env.cjs");
 const { normalizeLocale, resolveLocale, translate, dirFor } = require("./i18n.cjs");
 const { chooseStablePort, writeSavedPort } = require("./port-store.cjs");
 
@@ -41,6 +43,8 @@ let locale = "en";
 let serverLogFile = null;
 let waitCancel = false;
 let actionWaiter = null;
+/** Launcher lifecycle signals; readiness and rollback never depend on the lock screen. */
+const launcherLifecycle = { migrationStarted: false, ready: false };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => {
@@ -352,12 +356,31 @@ async function start() {
       const started = await postgres.ensureStarted();
       embedded = postgres;
       databaseUrl = started.connectionString;
-      // A copy before the server applies any migration. A failed copy is logged, not fatal: the
-      // user's data is still in the cluster, and refusing to start would lock them out of it.
+      // A copy before the server applies any migration. Normal starts log a failed snapshot; an
+      // upgrade that may run a new database migration sets PENNY_REQUIRE_PRE_MIGRATION_BACKUP=1
+      // and fails closed instead of migrating without a verified backup.
+      const requireBackup = process.env.PENNY_REQUIRE_PRE_MIGRATION_BACKUP === "1";
       try {
-        const dump = postgres.snapshot({ version: shellVersion() });
-        if (dump) console.error("[postgres] backup written", dump);
+        const dump = postgres.snapshot({ version: shellVersion(), force: requireBackup });
+        if (dump) {
+          if (!postgres.verifyBackup(dump)) throw new Error(`backup is not verifiable: ${dump}`);
+          console.error("[postgres] backup written", dump);
+        } else if (requireBackup) {
+          throw new Error("required pre-migration backup was skipped");
+        }
       } catch (error) {
+        if (requireBackup) {
+          const message = `${translate(locale, "backupFailed")} ${error instanceof Error ? error.message : error}`;
+          await showFailurePage(translate(locale, "errorTitle"), message);
+          dialog.showErrorBox("Penny", message);
+          try {
+            postgres.stop();
+          } catch {
+            // The cluster may not have started; the launcher keeps the previous version.
+          }
+          app.exit(78);
+          return;
+        }
         console.error("[postgres] backup failed:", error instanceof Error ? error.message : error);
       }
     } catch (error) {
@@ -372,10 +395,11 @@ async function start() {
   const legacyEnv = fs.existsSync(legacySqlite) ? { PENNY_LEGACY_SQLITE_PATH: legacySqlite } : {};
 
   await updateLoading("stageStartingServer");
+  launcherLifecycle.migrationStarted = true;
+  if (launcherControl) void reportShellState();
   server = spawn(process.execPath, [entry], {
     cwd: serverDir,
-    env: {
-      ...process.env,
+    env: buildDesktopEnv(process.env, {
       ELECTRON_RUN_AS_NODE: "1",
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
@@ -384,6 +408,7 @@ async function start() {
       PENNY_LISTEN_HOST: host,
       PENNY_RESTARTABLE: "1",
       PENNY_INSTALL: "desktop",
+      PENNY_PROFILE: "desktop",
       ...(usageUrl ? { PENNY_USAGE_STATS_URL: usageUrl } : {}),
       PENNY_DATA_DIR: dataDir,
       PENNY_DATABASE_URL: databaseUrl,
@@ -394,7 +419,7 @@ async function start() {
       ...legacyEnv,
       ...(fs.existsSync(migrationsDir) ? { PENNY_V3_MIGRATIONS_DIR: migrationsDir } : {}),
       ...(browser ? { PUPPETEER_EXECUTABLE_PATH: browser } : {}),
-    },
+    }),
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
@@ -469,6 +494,7 @@ async function start() {
   await showMigrationNotice(dataDir);
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
+  launcherLifecycle.ready = true;
   if (launcherControl) {
     const report = () => void reportShellState();
     win.on("focus", report);
@@ -546,9 +572,12 @@ let appUrl = null;
 
 /** Shares the app's interactive/unlocked/update-setting state with the launcher. */
 async function reportShellState() {
-  if (!launcherControl || !win || win.isDestroyed()) return;
-  const visible = win.isVisible() && !win.isMinimized();
-  const focused = win.isFocused();
+  if (!launcherControl) return;
+  // Before the window exists the shell is still launching: report migrationStarted/ready but never
+  // claim interactive focus or an unlocked UI.
+  const hasWindow = Boolean(win) && !win.isDestroyed();
+  const visible = hasWindow && win.isVisible() && !win.isMinimized();
+  const focused = hasWindow && win.isFocused();
   let unlocked = false;
   let updateEnabled = false;
   if (appUrl) {
@@ -570,11 +599,27 @@ async function reportShellState() {
   await reportLauncherState(launcherControl, {
     appUrl,
     locale,
+    // interactive/unlocked/updateEnabled gate automatic update checks only; they are never a
+    // readiness or rollback signal.
     interactive: visible && focused,
     unlocked,
     updateEnabled,
     version: shellVersion(),
+    migrationStarted: launcherLifecycle.migrationStarted,
+    ready: launcherLifecycle.ready,
   });
+  const runId = process.env.PENNY_LAUNCHER_RUN_ID;
+  if (runId) {
+    await reportLauncherLifecycle(launcherControl, {
+      runId,
+      phase: launcherLifecycle.ready
+        ? "ready"
+        : launcherLifecycle.migrationStarted
+          ? "migrationStarted"
+          : "launching",
+      version: shellVersion(),
+    });
+  }
 }
 
 /**

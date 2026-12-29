@@ -7,6 +7,7 @@ import {
   archiveForPlatform,
   buildManifest,
   expectedComponentFile,
+  readProjectDbSchemaMax,
   signManifest,
   verifyManifestAssets,
   verifySignedManifest,
@@ -21,15 +22,16 @@ export const COMPONENT_FILES = {
     "desktop/i18n.cjs",
     "desktop/port-store.cjs",
     "desktop/launcher-control.cjs",
+    "desktop/runtime-env.cjs",
     "desktop/icon.png",
   ],
 };
 
 export function platformKey(platform = process.platform, arch = process.arch) {
-  if (!["win32", "darwin", "linux"].includes(platform)) {
+  if (!["win32", "linux"].includes(platform)) {
     throw new Error(`unsupported platform: ${platform}`);
   }
-  if (!["x64", "arm64"].includes(arch)) throw new Error(`unsupported arch: ${arch}`);
+  if (arch !== "x64") throw new Error(`unsupported arch: ${arch}`);
   return `${platform}-${arch}`;
 }
 
@@ -49,6 +51,34 @@ export function readPostgresVersion(root) {
     return /const VERSION = "([^"]+)"/.exec(text)?.[1] ?? "17.0.0";
   } catch {
     return "17.0.0";
+  }
+}
+
+export function readLauncherVersion(root) {
+  try {
+    const text = fs.readFileSync(path.join(root, "launcher", "Cargo.toml"), "utf8");
+    return /^version\s*=\s*"([^"]+)"/m.exec(text)?.[1] ?? "1.0.0";
+  } catch {
+    return "1.0.0";
+  }
+}
+
+/** Archives the signed launcher binary as the `launcher` component for one platform/arch. */
+export function archiveLauncher({ sourceBinary, outDir, version, platform = process.platform }) {
+  const key = platformKey(platform, "x64");
+  fs.mkdirSync(outDir, { recursive: true });
+  const staging = fs.mkdtempSync(path.join(outDir, "launcher-stage-"));
+  try {
+    const name = platform === "win32" ? "penny-launcher.exe" : "penny-launcher";
+    fs.copyFileSync(sourceBinary, path.join(staging, name));
+    const file = expectedComponentFile({ version, id: "launcher", platform: key });
+    return archiveComponent({
+      sourceDir: staging,
+      archiveFile: path.join(outDir, file),
+      platform,
+    });
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
   }
 }
 
@@ -163,7 +193,8 @@ export function packageComponents({
   standaloneDir,
   publishedAt,
   minLauncher = "1.0.0",
-  dbSchemaMax = 0,
+  dbSchemaMax = readProjectDbSchemaMax(root),
+  launcherBinary,
   sign = true,
 }) {
   const key = platformKey(platform, arch);
@@ -177,11 +208,27 @@ export function packageComponents({
     version,
     standaloneDir,
   });
+  const launcherSource =
+    launcherBinary ||
+    process.env.PENNY_LAUNCHER_BINARY ||
+    path.join(
+      root,
+      "launcher",
+      "target",
+      "release",
+      platform === "win32" ? "penny-launcher.exe" : "penny-launcher",
+    );
+  if (!fs.existsSync(launcherSource)) {
+    throw new Error(
+      `launcher component binary is missing at ${launcherSource}; build it with cargo build --release --manifest-path launcher/Cargo.toml --bin penny-launcher`,
+    );
+  }
   const versions = {
     runtime: readElectronVersion(root),
     desktop: version,
     server: version,
     postgres: readPostgresVersion(root),
+    launcher: readLauncherVersion(root),
   };
   fs.writeFileSync(
     path.join(releaseDir, "component-versions.json"),
@@ -198,6 +245,7 @@ export function packageComponents({
       }),
     );
   }
+  archives.push(archiveLauncher({ root, sourceBinary: launcherSource, outDir, version, platform }));
   const manifest = buildManifest({
     dir: releaseDir,
     version,

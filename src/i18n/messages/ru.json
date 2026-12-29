@@ -1995,7 +1995,10 @@
       "launcherVersion": "Доступная версия",
       "releaseCenter": "Центр релизов",
       "releaseCenterHint": "Версия, примечания к релизу и порядок обновления.",
-      "openReleases": "Открыть центр релизов"
+      "openReleases": "Открыть центр релизов",
+      "launcherCheckNow": "Проверить обновления",
+      "launcherRestartNow": "Перезапустить и установить",
+      "launcherCurrent": "Текущая версия"
     },
     "releases": {
       "title": "Релизы и обновления",

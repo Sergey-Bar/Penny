@@ -12,20 +12,19 @@ pub fn app_data_dir(platform: &str, env: &BTreeMap<String, String>) -> PathBuf {
         return PathBuf::from("Penny");
     }
     let home = env.get("HOME").cloned().unwrap_or_default();
-    if platform.starts_with("darwin") {
-        return PathBuf::from(home.as_str()).join("Library/Application Support/Penny");
-    }
     if let Some(xdg) = env.get("XDG_DATA_HOME").filter(|value| !value.is_empty()) {
         return PathBuf::from(xdg.as_str()).join("Penny");
     }
     PathBuf::from(home.as_str()).join(".local/share/Penny")
 }
 
-/// Existing data location stays in place; the launcher never migrates or deletes it.
+/// User data stays in place; the launcher never migrates, moves or deletes it.
 pub fn data_dir(platform: &str, env: &BTreeMap<String, String>) -> PathBuf {
     app_data_dir(platform, env).join("data")
 }
 
+/// The installation root is separate from user data so removing or updating the app never touches
+/// `data`. Linux installs under `~/.local/lib/penny`, not `~/.local/share/Penny`.
 pub fn install_dir(platform: &str, env: &BTreeMap<String, String>) -> PathBuf {
     if platform.starts_with("win32") {
         if let Some(local) = env.get("LOCALAPPDATA").filter(|value| !value.is_empty()) {
@@ -33,12 +32,17 @@ pub fn install_dir(platform: &str, env: &BTreeMap<String, String>) -> PathBuf {
         }
         return app_data_dir(platform, env).join("Programs/Penny");
     }
-    if platform.starts_with("darwin") {
-        let home = env.get("HOME").cloned().unwrap_or_default();
-        return PathBuf::from(home).join("Applications/Penny");
-    }
     let home = env.get("HOME").cloned().unwrap_or_default();
-    PathBuf::from(home).join(".local/share/Penny")
+    PathBuf::from(home).join(".local/lib/penny")
+}
+
+/// Legacy experimental Linux install root (`~/.local/share/Penny`). Only install files inside it are
+/// moved to the new root; its `data/` folder is never touched.
+pub fn legacy_install_dir(platform: &str, env: &BTreeMap<String, String>) -> Option<PathBuf> {
+    if platform.starts_with("win32") {
+        return None;
+    }
+    Some(app_data_dir(platform, env))
 }
 
 pub fn component_dir(root: &Path, version: &str, component: &str) -> PathBuf {
@@ -78,13 +82,11 @@ mod tests {
     }
 
     #[test]
-    fn resolves_linux_and_macos_locations() {
+    fn resolves_linux_location_separate_from_data() {
         let linux = env(&[("HOME", "/home/penny")]);
         assert_eq!(data_dir("linux-x64", &linux), PathBuf::from("/home/penny/.local/share/Penny/data"));
-        assert_eq!(
-            data_dir("darwin-arm64", &env(&[("HOME", "/Users/penny")])),
-            PathBuf::from("/Users/penny/Library/Application Support/Penny/data")
-        );
+        assert_eq!(install_dir("linux-x64", &linux), PathBuf::from("/home/penny/.local/lib/penny"));
+        assert!(!install_dir("linux-x64", &linux).starts_with(data_dir("linux-x64", &linux).parent().unwrap().to_path_buf().join("data")));
     }
 
     #[test]

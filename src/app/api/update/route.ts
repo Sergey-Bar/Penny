@@ -9,7 +9,11 @@ import {
 } from "@/server/update/latest";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
-import { launcherUpdateState } from "@/server/update/launcher";
+import {
+  launcherUpdateState,
+  requestLauncherRestart,
+  requestLauncherUpdateCheck,
+} from "@/server/update/launcher";
 
 export const dynamic = "force-dynamic";
 
@@ -47,4 +51,18 @@ export const PATCH = handle("update", async (request: Request) => {
     enabled: updateCheckSetting(),
     channel: updateChannelSetting(),
   });
+});
+
+/** Manual launcher actions from Settings: check for updates now, or restart to apply one. */
+export const POST = handle("update", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
+  const body = (await request.json().catch(() => null)) as { action?: unknown } | null;
+  if (body?.action === "check") {
+    return NextResponse.json({ ok: await requestLauncherUpdateCheck() });
+  }
+  if (body?.action === "restart") {
+    return NextResponse.json({ ok: await requestLauncherRestart() });
+  }
+  return NextResponse.json({ error: "action must be check or restart" }, { status: 400 });
 });

@@ -3,7 +3,7 @@
 <a href="https://sergey-bar.github.io/Penny/en/"><img src="website/assets/og-en.png" width="100%" alt="Penny: your household's financial vault"></a>
 
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![Installer downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fsergey-bar.github.io%2FPenny%2Fassets%2Fdownloads-badge.json&style=for-the-badge)](https://sergey-bar.github.io/Penny/en/install.html)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
@@ -171,14 +171,14 @@ Also: **36 calculators** (mortgage, tax credit points, rent vs. buy), a Benefits
 2. Connect a bank or credit card, or upload a file you downloaded from the bank. Automatic sync needs an account without two-factor sign-in (ONE ZERO is the exception).
 3. Done. Transactions now update every day.
 
-**Desktop app:** download the installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) (Windows `.exe`, Linux `.tar.gz`) and import a CSV file.
+**Desktop app (Windows 10/11 x64 and Linux x64):** download the thin installer from the [install page](https://sergey-bar.github.io/Penny/en/install.html) or directly: [Windows .exe](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-win32-x64.exe), [Linux .deb](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.deb), [Linux .tar.gz](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.tar.gz). The installer always fetches the latest signed release, and you can delete the installer file after installing.
 
-The installers are unsigned, so your system may warn you on first launch. On macOS use source or Docker until the installer is signed and tested on real hardware. The app updates itself. To check a download against `SHA256SUMS.txt`, see the [install guide](docs/install.md).
+The installer is unsigned (no code-signing certificate), so Windows shows a SmartScreen warning on first run: choose **More info**, then **Run anyway**. On Linux verify the download against [`SHA256SUMS.txt`](https://github.com/Sergey-Bar/Penny/releases/latest/download/SHA256SUMS.txt). macOS is not supported for the thin installer; use Docker or the source install. The app updates itself from the signed release manifest and verifies every component. See the [install guide](docs/install.md).
 
 **Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) needs no install. The same demo on your machine: `npm run demo`.
 
 <details>
-<summary><b>🐳 Install with Docker (Windows, Mac, Linux)</b></summary>
+<summary><b>🐳 Install with Docker (Windows, macOS, Linux)</b></summary>
 <br>
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), then run:

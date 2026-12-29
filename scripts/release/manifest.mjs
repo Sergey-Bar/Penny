@@ -13,19 +13,27 @@ MCowBQYDK2VwAyEAxlqDh/xduGeEfPRwYB/L+jp/Kn8Y+yFz5FK6XoBcesU=
 -----END PUBLIC KEY-----`;
 
 export const MANIFEST_SCHEMA = 1;
-export const COMPONENT_IDS = ["runtime", "desktop", "server", "postgres"];
-export const PLATFORM_ARCHES = [
-  "win32-x64",
-  "darwin-arm64",
-  "darwin-x64",
-  "linux-x64",
-  "linux-arm64",
-];
+export const COMPONENT_IDS = ["runtime", "desktop", "server", "postgres", "launcher"];
+export const PLATFORM_ARCHES = ["win32-x64", "linux-x64"];
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 const FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}\.tar\.zst$/;
-const COMPONENT_ARCHIVE = { win32: "tar.zst", darwin: "tar.zst", linux: "tar.zst" };
+const COMPONENT_ARCHIVE = { win32: "tar.zst", linux: "tar.zst" };
+
+/** Counts the PostgreSQL migrations present in the repository so the manifest matches the code. */
+export function readProjectDbSchemaMax(root = process.cwd()) {
+  const dir = path.join(root, "packages", "db", "migrations-postgres");
+  let max = 0;
+  for (const name of fs.readdirSync(dir)) {
+    const match = /^(\d+).*\.sql$/.exec(name);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  if (!Number.isSafeInteger(max) || max <= 0) {
+    throw new Error(`no PostgreSQL migrations found in ${dir}`);
+  }
+  return max;
+}
 
 /** Stable asset URL on GitHub; never stored in the manifest. */
 export function releaseDownloadUrl(tag, file) {
@@ -116,9 +124,9 @@ export function validateManifest(manifest) {
     !manifest.dbSchema ||
     typeof manifest.dbSchema !== "object" ||
     !Number.isSafeInteger(manifest.dbSchema.max) ||
-    manifest.dbSchema.max < 0
+    manifest.dbSchema.max <= 0
   ) {
-    throw new Error("dbSchema.max must be a non-negative integer");
+    throw new Error("dbSchema.max must be a positive integer derived from the migrations");
   }
   if (!Array.isArray(manifest.components) || manifest.components.length === 0) {
     throw new Error("manifest has no components");
@@ -159,6 +167,16 @@ export function validateManifest(manifest) {
     if (seen.has(key)) throw new Error(`duplicate component ${key}`);
     seen.add(key);
   }
+  // Every advertised platform must carry the complete component set; a partial set could leave a
+  // version without its runtime, shell, server, database or launcher.
+  const platforms = [...new Set(manifest.components.map((component) => component.platform))];
+  for (const platform of platforms) {
+    for (const id of COMPONENT_IDS) {
+      if (!seen.has(`${id}:${platform}`)) {
+        throw new Error(`incomplete component set: missing ${id} for ${platform}`);
+      }
+    }
+  }
   return manifest;
 }
 
@@ -181,7 +199,7 @@ export function buildManifest({
   version,
   publishedAt = new Date().toISOString(),
   minLauncher = "1.0.0",
-  dbSchema = { max: 0 },
+  dbSchema = { max: readProjectDbSchemaMax() },
   componentVersions = {},
 }) {
   assertPlainVersion(version);
@@ -198,9 +216,10 @@ export function buildManifest({
   const prefix = `Penny-${version}-`;
   for (const file of files) {
     if (!file.startsWith(prefix)) continue;
-    const match = /^(runtime|desktop|server|postgres)-([a-z0-9]+-[a-z0-9]+)\.(zip|tar\.zst)$/.exec(
-      file.slice(prefix.length),
-    );
+    const match =
+      /^(runtime|desktop|server|postgres|launcher)-([a-z0-9]+-[a-z0-9]+)\.(zip|tar\.zst)$/.exec(
+        file.slice(prefix.length),
+      );
     if (!match) continue;
     const [, id, platform, ext] = match;
     const os = platform.split("-")[0];
@@ -213,7 +232,10 @@ export function buildManifest({
     components.push({
       id,
       platform,
-      version: String(versions[id] ?? (id === "desktop" || id === "server" ? version : "")),
+      version: String(
+        versions[id] ??
+          (id === "desktop" || id === "server" ? version : id === "launcher" ? "1.0.0" : ""),
+      ),
       file,
       sha256: sha256File(full),
       size: stat.size,
@@ -232,7 +254,7 @@ export function buildManifest({
     publishedAt: publishedAt ?? new Date().toISOString(),
     minLauncher,
     components,
-    dbSchema: dbSchema ?? { max: 0 },
+    dbSchema: dbSchema ?? { max: readProjectDbSchemaMax() },
   });
 }
 
@@ -349,12 +371,19 @@ function main() {
     const dir = argValue(args, "--dir") ?? "out";
     const version = argValue(args, "--version");
     if (!version) throw new Error("--version is required");
-    const dbMax = Number(argValue(args, "--db-schema-max") ?? "0");
+    const dbMaxArg = argValue(args, "--db-schema-max");
+    if (dbMaxArg !== null) {
+      const parsed = Number(dbMaxArg);
+      if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+        throw new Error("--db-schema-max must be a positive integer derived from the migrations");
+      }
+    }
+    const dbMax = dbMaxArg === null ? readProjectDbSchemaMax() : Number(dbMaxArg);
     const manifest = buildManifest({
       dir,
       version,
       minLauncher: argValue(args, "--min-launcher") ?? "1.0.0",
-      dbSchema: { max: Number.isFinite(dbMax) ? dbMax : 0 },
+      dbSchema: { max: dbMax },
       ...(argValue(args, "--component-versions")
         ? {
             componentVersions: JSON.parse(

@@ -51,7 +51,7 @@ async function launcherRequest(config, path, options = {}) {
   }
 }
 
-/** Shares whether updates may be checked now: only while interactive, unlocked and enabled. */
+/** Shares whether updates may be checked now and the shell's startup phase with the launcher. */
 async function reportLauncherState(config, state) {
   return launcherRequest(config, "/v1/state", {
     method: "POST",
@@ -62,6 +62,23 @@ async function reportLauncherState(config, state) {
       unlocked: state?.unlocked === true,
       updateEnabled: state?.updateEnabled === true,
       version: typeof state?.version === "string" ? state.version : null,
+      migrationStarted: state?.migrationStarted === true,
+      ready: state?.ready === true,
+    },
+  });
+}
+
+/** Authenticated, idempotent startup lifecycle signal for the current launch only. */
+async function reportLauncherLifecycle(config, event) {
+  const runId = typeof event?.runId === "string" ? event.runId.trim() : "";
+  const phases = ["launching", "migrationStarted", "ready", "failed", "stopped"];
+  if (!runId || !phases.includes(event?.phase)) return null;
+  return launcherRequest(config, "/v1/lifecycle", {
+    method: "POST",
+    body: {
+      runId,
+      phase: event.phase,
+      version: typeof event?.version === "string" ? event.version : null,
     },
   });
 }
@@ -89,13 +106,12 @@ async function requestLauncherRestart(config) {
 }
 
 /**
- * Pure update policy. With a launcher, updates are allowed on Windows, Linux and macOS for a
- * packaged install, only while the setting is known enabled and the launcher is
- * interactive/unlocked. The launcher itself still refuses to touch GitHub when the app is closed or
- * locked.
+ * Pure update policy. With a launcher, updates are allowed on Windows and Linux x64 for a packaged
+ * install, only while the setting is known enabled and the launcher is interactive/unlocked.
+ * The launcher itself still refuses to touch GitHub when the app is closed or locked.
  */
 function shouldRequestLauncherUpdate({ platform, packaged, envDisabled, setting, state }) {
-  if (!["win32", "linux", "darwin"].includes(platform)) return false;
+  if (!["win32", "linux"].includes(platform)) return false;
   if (!packaged || envDisabled) return false;
   if (setting == null || setting.enabled === false) return false;
   if (!state || state.interactive !== true || state.unlocked !== true) return false;
@@ -109,6 +125,7 @@ module.exports = {
   controlEnabled,
   launcherRequest,
   reportLauncherState,
+  reportLauncherLifecycle,
   readLauncherUpdateState,
   requestLauncherUpdateCheck,
   requestLauncherRestart,

@@ -57,3 +57,39 @@ export async function launcherUpdateState(
     return null;
   }
 }
+
+async function launcherControlPost(
+  path: "/v1/check" | "/v1/restart",
+  env: Record<string, string | undefined> = process.env,
+): Promise<boolean> {
+  const origin = loopbackControl(env.PENNY_LAUNCHER_CONTROL, env.PENNY_LAUNCHER_TOKEN);
+  if (!origin) return false;
+  try {
+    const response = await fetch(`${origin}${path}`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.PENNY_LAUNCHER_TOKEN}`,
+        "content-type": "application/json",
+      },
+      body: "{}",
+      signal: AbortSignal.timeout(2000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Manual update check from Settings; works even when automatic checks are switched off. */
+export async function requestLauncherUpdateCheck(
+  env: Record<string, string | undefined> = process.env,
+): Promise<boolean> {
+  return launcherControlPost("/v1/check", env);
+}
+
+/** Ask the launcher to restart the app so a staged update can be applied. */
+export async function requestLauncherRestart(
+  env: Record<string, string | undefined> = process.env,
+): Promise<boolean> {
+  return launcherControlPost("/v1/restart", env);
+}

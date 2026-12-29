@@ -1997,7 +1997,10 @@
       "launcherVersion": "גרסה זמינה",
       "releaseCenter": "מרכז הגרסאות",
       "releaseCenterHint": "גרסה, הערות שדרוג ומסלול עדכון.",
-      "openReleases": "פתח מרכז גרסאות"
+      "openReleases": "פתח מרכז גרסאות",
+      "launcherCheckNow": "בדיקת עדכונים",
+      "launcherRestartNow": "הפעלה מחדש והתקנה",
+      "launcherCurrent": "גרסה נוכחית"
     },
     "releases": {
       "title": "גרסאות ועדכונים",

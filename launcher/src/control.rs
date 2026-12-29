@@ -1,9 +1,12 @@
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-/// Gate reported by Electron. Updates only run while the app is interactive, unlocked and enabled.
+/// State reported by the Electron shell. `interactive/unlocked/updateEnabled` only gate automatic
+/// update checks. `ready` and `migrationStarted` describe the startup lifecycle and decide when a
+/// pending version is promoted or rolled back; they never depend on the lock screen.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GateState {
     #[serde(rename = "appUrl")]
@@ -16,10 +19,71 @@ pub struct GateState {
     #[serde(rename = "updateEnabled", default)]
     pub update_enabled: bool,
     pub version: Option<String>,
+    #[serde(rename = "migrationStarted", default)]
+    pub migration_started: bool,
+    #[serde(default)]
+    pub ready: bool,
+    #[serde(rename = "runId", default)]
+    pub run_id: Option<String>,
+}
+
+/// Lifecycle message from one shell launch, authenticated and labelled with the per-launch run ID.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LifecycleEvent {
+    #[serde(rename = "runId")]
+    pub run_id: String,
+    pub phase: String,
+    #[serde(default)]
+    pub version: Option<String>,
+}
+
+pub const LIFECYCLE_PHASES: [&str; 5] =
+    ["launching", "migrationStarted", "ready", "failed", "stopped"];
+
+/// Applies a lifecycle phase idempotently. Stale run IDs from an earlier launch are ignored and
+/// never promote or roll back the current candidate.
+pub fn apply_lifecycle(
+    gate: &mut GateState,
+    expected_run_id: &str,
+    event: &LifecycleEvent,
+) -> Result<bool, String> {
+    if event.run_id != expected_run_id {
+        return Ok(false);
+    }
+    if !LIFECYCLE_PHASES.contains(&event.phase.as_str()) {
+        return Err(format!("unknown lifecycle phase: {}", event.phase));
+    }
+    if let Some(version) = &event.version {
+        gate.version = Some(version.clone());
+    }
+    match event.phase.as_str() {
+        "launching" => {
+            gate.migration_started = false;
+            gate.ready = false;
+        }
+        "migrationStarted" => {
+            gate.migration_started = true;
+            gate.ready = false;
+        }
+        "ready" => {
+            gate.migration_started = true;
+            gate.ready = true;
+        }
+        "failed" | "stopped" => {
+            gate.ready = false;
+        }
+        _ => {}
+    }
+    Ok(true)
 }
 
 pub fn gate_allows_check(gate: &GateState) -> bool {
     gate.interactive && gate.unlocked && gate.update_enabled
+}
+
+/// True only after the shell reported `/api/health/ready`, window load and the matching version.
+pub fn shell_reports_ready(gate: &GateState, version: &str) -> bool {
+    gate.ready && gate.version.as_deref() == Some(version)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -49,10 +113,13 @@ impl Default for UpdateStatus {
 #[derive(Clone)]
 pub struct ControlState {
     pub token: String,
+    pub run_id: String,
     pub gate: Arc<Mutex<GateState>>,
     pub status: Arc<Mutex<UpdateStatus>>,
     pub check_requested: Arc<Mutex<bool>>,
     pub restart_requested: Arc<Mutex<bool>>,
+    pub pending_launcher: Arc<Mutex<Option<PathBuf>>>,
+    pub root: Arc<Mutex<PathBuf>>,
 }
 
 pub fn header_authorized(header: &str, token: &str) -> bool {
@@ -139,6 +206,30 @@ fn handle_connection(mut stream: TcpStream, state: &ControlState) -> std::io::Re
                 Err(_) => respond(stream, 400, "{\"error\":\"bad_request\"}"),
             }
         }
+        ("POST", "/v1/lifecycle") => {
+            let parsed: Result<LifecycleEvent, _> = serde_json::from_str(body);
+            match parsed {
+                Ok(event) => {
+                    let mut guard = state
+                        .gate
+                        .lock()
+                        .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, "lock"))?;
+                    match apply_lifecycle(&mut guard, &state.run_id, &event) {
+                        Ok(applied) => respond(
+                            stream,
+                            200,
+                            if applied {
+                                "{\"ok\":true}"
+                            } else {
+                                "{\"ok\":true,\"ignored\":true}"
+                            },
+                        ),
+                        Err(_) => respond(stream, 400, "{\"error\":\"bad_request\"}"),
+                    }
+                }
+                Err(_) => respond(stream, 400, "{\"error\":\"bad_request\"}"),
+            }
+        }
         ("POST", "/v1/check") => {
             if let Ok(mut guard) = state.check_requested.lock() {
                 *guard = true;
@@ -192,6 +283,12 @@ mod tests {
         gate.unlocked = true;
         gate.update_enabled = false;
         assert!(!gate_allows_check(&gate));
+        gate.ready = true;
+        gate.version = Some("4.1.0".into());
+        assert!(shell_reports_ready(&gate, "4.1.0"));
+        assert!(!shell_reports_ready(&gate, "4.2.0"));
+        gate.ready = false;
+        assert!(!shell_reports_ready(&gate, "4.1.0"));
     }
 
     #[test]
@@ -207,10 +304,13 @@ mod tests {
     fn endpoint_rejects_missing_token_and_accepts_authorized_state() {
         let state = ControlState {
             token: "t".repeat(32),
+            run_id: "run-test".into(),
             gate: Arc::new(Mutex::new(GateState::default())),
             status: Arc::new(Mutex::new(UpdateStatus::default())),
             check_requested: Arc::new(Mutex::new(false)),
             restart_requested: Arc::new(Mutex::new(false)),
+            pending_launcher: Arc::new(Mutex::new(None)),
+            root: Arc::new(Mutex::new(std::env::temp_dir())),
         };
         let (port, _handle) = start_control_server(state.clone()).unwrap();
         let mut unauthorized = TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -233,5 +333,49 @@ mod tests {
         authorized.read_to_string(&mut response).unwrap();
         assert!(response.starts_with("HTTP/1.1 200"));
         assert!(gate_allows_check(&state.gate.lock().unwrap()));
+    }
+
+    #[test]
+    fn lifecycle_is_idempotent_and_ignores_stale_run_ids() {
+        let mut gate = GateState::default();
+        let event = |run_id: &str, phase: &str| LifecycleEvent {
+            run_id: run_id.into(),
+            phase: phase.into(),
+            version: Some("4.2.0".into()),
+        };
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-a", "launching")).unwrap(),
+            true
+        );
+        assert!(!gate.ready);
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-a", "migrationStarted")).unwrap(),
+            true
+        );
+        assert!(gate.migration_started);
+        assert!(!gate.ready);
+        // Repeating the same phase is harmless.
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-a", "migrationStarted")).unwrap(),
+            true
+        );
+        // A stale launch cannot mark the candidate ready.
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-old", "ready")).unwrap(),
+            false
+        );
+        assert!(!gate.ready);
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-a", "ready")).unwrap(),
+            true
+        );
+        assert!(shell_reports_ready(&gate, "4.2.0"));
+        // A failed/stopped event clears readiness but keeps the version for diagnostics.
+        assert_eq!(
+            apply_lifecycle(&mut gate, "run-a", &event("run-a", "failed")).unwrap(),
+            true
+        );
+        assert!(!shell_reports_ready(&gate, "4.2.0"));
+        assert!(apply_lifecycle(&mut gate, "run-a", &event("run-a", "bogus")).is_err());
     }
 }

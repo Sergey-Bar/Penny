@@ -1997,7 +1997,10 @@
       "launcherVersion": "Version disponible",
       "releaseCenter": "Centre des versions",
       "releaseCenterHint": "Version, notes de version et procédure de mise à niveau.",
-      "openReleases": "Ouvrir le centre des versions"
+      "openReleases": "Ouvrir le centre des versions",
+      "launcherCheckNow": "Rechercher des mises à jour",
+      "launcherRestartNow": "Redémarrer et installer",
+      "launcherCurrent": "Version actuelle"
     },
     "releases": {
       "title": "Versions et mises à jour",

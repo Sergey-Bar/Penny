@@ -84,7 +84,7 @@ const help = {
           [
             "install.html#trouble",
             "תקלות נפוצות",
-            "אזהרות של Windows ו-Mac, סנכרון שנכשל, Docker, פורט תפוס ועוד.",
+            "אזהרות התקנה, סנכרון שנכשל, Docker, פורט תפוס ועוד.",
           ],
           [
             `${DOCS}/install.md#troubleshooting`,
@@ -259,7 +259,7 @@ const help = {
           [
             "install.html#trouble",
             "Common problems",
-            "Windows and Mac warnings, a failed sync, Docker, a busy port and more.",
+            "Installer warnings, a failed sync, Docker, a busy port and more.",
           ],
           [
             `${DOCS}/install.md#troubleshooting`,

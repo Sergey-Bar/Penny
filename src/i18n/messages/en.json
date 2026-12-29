@@ -1997,7 +1997,10 @@
       "launcherVersion": "Available version",
       "releaseCenter": "Release center",
       "releaseCenterHint": "Version, release notes and the upgrade path.",
-      "openReleases": "Open release center"
+      "openReleases": "Open release center",
+      "launcherCheckNow": "Check for updates",
+      "launcherRestartNow": "Restart and install",
+      "launcherCurrent": "Current version"
     },
     "releases": {
       "title": "Releases & updates",

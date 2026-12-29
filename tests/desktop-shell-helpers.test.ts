@@ -58,6 +58,7 @@ describe("desktop i18n helper", () => {
         "stageWaitingReady",
         "timeoutTitle",
         "dbStartFailed",
+        "backupFailed",
         "updateReadyTitle",
         "updateWindowsOnly",
         "versionMismatchTitle",

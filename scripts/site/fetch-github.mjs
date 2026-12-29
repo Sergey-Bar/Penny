@@ -27,7 +27,7 @@ const AI_ACCOUNTS = new Set([
   "aider",
 ]);
 
-import { isThinInstallerAsset } from "../release/assets.mjs";
+import { isThinInstallerAsset, officialInstallerNames } from "../release/assets.mjs";
 
 /** The snapshot from GitHub's three answers. Throws when an answer is not usable, so a bad fetch never ships. */
 export function buildSnapshot(repo, releases, contributors, now = new Date()) {
@@ -49,12 +49,20 @@ export function buildSnapshot(repo, releases, contributors, now = new Date()) {
       count: person.contributions,
     }));
   if (!people.length) throw new Error("no contributors");
-  return {
+  const snapshot = {
     generatedAt: now.toISOString(),
     stars: repo.stargazers_count,
+    // Installer downloads only (cumulative downloads of installer assets, not installs or users).
     downloads: installers.reduce((sum, asset) => sum + (Number(asset.download_count) || 0), 0),
     latest: {
       tag_name: latest.tag_name,
+      version: String(latest.tag_name).replace(/^v/, ""),
+      installers: Object.fromEntries(
+        officialInstallerNames().map((name) => {
+          const asset = (latest.assets ?? []).find((entry) => entry.name === name);
+          return [name, asset ? { size: asset.size, url: asset.browser_download_url } : null];
+        }),
+      ),
       assets: latest.assets.map((asset) => ({
         name: asset.name,
         browser_download_url: asset.browser_download_url,
@@ -63,6 +71,7 @@ export function buildSnapshot(repo, releases, contributors, now = new Date()) {
     },
     contributors: people,
   };
+  return snapshot;
 }
 
 async function get(pathname) {
@@ -105,6 +114,21 @@ async function main() {
     const snapshot = buildSnapshot(repo, releases, contributors);
     for (const person of snapshot.contributors) person.avatar = await savePicture(person);
     fs.writeFileSync(TARGET, `${JSON.stringify(snapshot, null, 2)}\n`);
+    // Shields endpoint JSON built from the same installer-only count; README uses this instead of
+    // GitHub's misleading `/downloads/total` badge (which also counts source archives and SBOMs).
+    fs.writeFileSync(
+      path.join(ROOT, "website", "assets", "downloads-badge.json"),
+      `${JSON.stringify(
+        {
+          schemaVersion: 1,
+          label: "installer downloads (not installs)",
+          message: String(snapshot.downloads),
+          color: "2ea44f",
+        },
+        null,
+        2,
+      )}\n`,
+    );
     console.log(`wrote ${path.relative(ROOT, TARGET)}: ${snapshot.latest.tag_name}`);
   } catch (error) {
     console.error(

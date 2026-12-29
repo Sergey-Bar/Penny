@@ -43,21 +43,29 @@ The `gate` job of `release.yml` runs on the tag before any installer is built:
 4. `npm run restore:drill` and `npm run security:gate`.
 5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579`.
 
-Only then does the desktop matrix build:
+Only then do the build matrices run (Windows x64 and Linux x64 only):
 
-1. `npm run typegen && npm run desktop:build` and verify the signature.
-2. Collect and upload the installers.
+1. `npm run desktop:build` packages all five components (`runtime`, `desktop`, `server`,
+   `postgres`, `launcher`); the desktop job builds the launcher binary and `dbSchema.max` is read
+   from the PostgreSQL migrations automatically.
+2. The Rust job builds and tests `penny-installer` and `penny-launcher` with the native Win32/GTK4
+   window and packages the stable `Penny-Installer-win32-x64.exe`,
+   `Penny-Installer-linux-x64.tar.gz` and `Penny-Installer-linux-x64.deb`.
 3. A separate minimal `attest` job downloads those exact bytes and runs
    `actions/attest-build-provenance`; build code never holds `id-token: write`.
-4. The publish job records checksums and generates the SBOM.
+4. `publish-draft` generates the SBOM, `SHA256SUMS.txt`, signed `update-manifest.json` and creates a
+   draft release. `verify-draft` downloads the draft and runs `scripts/release/verify-release.mjs`
+   (stable installer names, no legacy assets, manifest/checksum signatures, SBOM, five components per
+   platform, schema max). Only then does `publish` make the release public, dispatch `docs.yml`, and
+   `smoke` run the silent installer on Windows and Linux.
 
 ## Tag and publish
 
 1. `git tag -s vX.Y.Z -m "vX.Y.Z"` and push the tag.
-2. The release workflow refuses a tag that is not on `main`, builds, attests provenance and uploads
-   the SBOM, checksums and installers. The `publish` job then waits for owner approval in the
-   `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It never
-   consumes an artifact produced by a pull request.
+2. The release workflow refuses a tag that is not on `main`, builds, attests provenance, creates and
+   verifies a draft, then publishes. The `publish-draft` and `publish` jobs wait for owner approval
+   in the `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It
+   never consumes an artifact produced by a pull request.
 3. Verify the provenance and checksum from a clean machine before announcing.
 
 ## Rollback
@@ -168,7 +176,7 @@ Local engineering evidence on `feat/benefits-tab` (Benefits tab and shared partn
 - Restore drill green: 1,000 transactions, 110 migrations, key and files restored in 3.1s.
 - `qa:chaos` 6/6. Desktop installer built locally at v1.4.0 (unsigned; CI signs).
 - **Released.** PR #423 was squash-merged as `a753bcf1` after every required check passed (gate,
-  full E2E, visual 81/81 in the pinned Linux image, Sonar, desktop Windows/macOS, attest, publish).
+  full E2E, visual 81/81 in the pinned Linux image, Sonar, desktop Windows/Linux, attest, publish).
   The signed tag `v1.4.0` points at that commit, and release run
   [47968952498](https://github.com/Sergey-Bar/Penny/actions/runs/47968952498) completed successfully.
   GitHub release: https://github.com/Sergey-Bar/Penny/releases/tag/v1.4.0 with signed checksums,

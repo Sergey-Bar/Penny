@@ -531,13 +531,13 @@ const pages = [
     docs: ["runs-anywhere", "troubleshooting", "remote-access"],
     he: {
       h1: "רצה איפה שנוח לכם.",
-      desc: "אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד חתימה/notarization ואימות של המתקין הדק, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
+      desc: "אפשר להריץ כאפליקציה ל-Windows 10/11 ו-Linux, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
       intro:
         "אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית או ב-tailnet פרטי. בכל המקרים הנתונים נשארים אצלכם.",
       sections: [
         {
           h: "אפליקציה למחשב",
-          p: `מתקין דק ל-Windows, Linux ו-macOS, בלי טרמינל, עם עדכון עצמי. ב-macOS עובדים דרך source או Docker עד שהמתקין הדק יחתם, יאושר ויעבור בדיקת חומרה אמיתית; הוא אינו חתום ואינו מאומת. <a href="install.html">להורדה ולהוראות</a>.`,
+          p: `מתקין דק ל-Windows 10/11 ו-Linux x64, בלי טרמינל, עם עדכון עצמי. המתקין אינו חתום, ולכן Windows מציג אזהרת SmartScreen בפעם הראשונה. macOS אינו נתמך למותקן הדק; במערכות אחרות משתמשים ב-Docker או ב-source. <a href="install.html">להורדה ולהוראות</a>.`,
         },
         {
           h: "עולה עם המחשב",
@@ -545,7 +545,7 @@ const pages = [
         },
         {
           h: "Docker, שרת ביתי או נאס",
-          p: "פקודה אחת ב-Windows, ב-Mac או בלינוקס.",
+          p: "פקודה אחת ב-Windows או בלינוקס.",
           list: [
             "האפליקציה, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב",
             "עדכון מגבה קודם, וחוזר לגרסה הקודמת אם החדשה לא תקינה",
@@ -575,7 +575,7 @@ const pages = [
         ],
         [
           "צריך להבין במחשבים?",
-          "לא. מורידים את המתקין הדק ומפעילים, בלי טרמינל; ב-macOS משתמשים ב-source או Docker עד חתימה/notarization ואימות של המתקין הדק.",
+          "לא. ב-Windows וב-Linux מורידים את המתקין הדק ומפעילים, בלי טרמינל. ב-macOS אפשר להשתמש ב-Docker או ב-source; המתקין הדק אינו נתמך שם.",
         ],
         [
           "מה עדיף, אפליקציה או Docker?",
@@ -589,13 +589,13 @@ const pages = [
     },
     en: {
       h1: "Runs where you want it.",
-      desc: "Penny as a Windows desktop app, on macOS via source or Docker until the thin installer is signed/notarized, as a background service, in Docker on a home server or NAS, and on your phone on the home network or through Tailscale. Away from home, the Telegram bot keeps you posted.",
+      desc: "Penny as a Windows 10/11 and Linux desktop app, as a background service, in Docker on a home server or NAS, and on your phone on the home network or through Tailscale. Away from home, the Telegram bot keeps you posted.",
       intro:
         "A desktop app for most homes, a container for the always-on computer, and your phone on the home network or in a private tailnet. In every case your data stays with you.",
       sections: [
         {
           h: "A desktop app",
-          p: `Thin installer for Windows, Linux and macOS, no terminal, with self-update. On macOS use source or Docker until the thin installer is signed/notarized and passes a real-Mac smoke; it is unsigned and unverified. <a href="install.html">Download and instructions</a>.`,
+          p: `Thin installer for Windows 10/11 and Linux x64, no terminal, with self-update. The installer is unsigned, so Windows shows a SmartScreen warning on first run. macOS is not supported for the thin installer; on other systems use Docker or the source install. <a href="install.html">Download and instructions</a>.`,
         },
         {
           h: "Starts with the computer",
@@ -603,7 +603,7 @@ const pages = [
         },
         {
           h: "Docker, a home server or a NAS",
-          p: "One command on Windows, Mac or Linux.",
+          p: "One command on Windows or Linux.",
           list: [
             "Penny, its scrapers and Chromium in a container, isolated from your machine",
             "An update backs up first, and rolls back if the new version isn't healthy",
@@ -633,7 +633,7 @@ const pages = [
         ],
         [
           "Do I need to be technical?",
-          "No. Download the thin installer and run it, with no terminal; on macOS use source or Docker until the thin installer is signed/notarized.",
+          "No. On Windows and Linux, download the thin installer and run it, with no terminal. On macOS use Docker or the source install; the thin installer is not supported there.",
         ],
         [
           "Which is better, the app or Docker?",

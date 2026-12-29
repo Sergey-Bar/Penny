@@ -30,7 +30,13 @@
         "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/v3.3.0.zip",
         "size": 48063661
       }
-    ]
+    ],
+    "version": "3.3.0",
+    "installers": {
+      "Penny-Installer-win32-x64.exe": null,
+      "Penny-Installer-linux-x64.deb": null,
+      "Penny-Installer-linux-x64.tar.gz": null
+    }
   },
   "contributors": [
     {

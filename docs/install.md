@@ -4,52 +4,84 @@ The quick start is in the [README](../README.en.md). This page has every option 
 
 ## Requirements
 
-- **Windows 10/11, Linux x64 or Ubuntu 22+** (with systemd). **macOS 13+** runs from source or Docker
-  until the unsigned thin installer is signed/notarized and passes a real-Mac smoke.
+- **Windows 10/11 x64 or Linux x64** (Ubuntu 22+ with systemd) for the desktop thin installer.
+- macOS is **not supported** for the thin installer; use Docker or the source install there.
 - **Node.js 22+**, only when installing from source
 - To build the desktop app from source (optional): `npm run desktop:build`. The thin installer needs no Node.js.
 - Bank accounts with **2FA disabled** for automatic sync (One Zero is the exception). Without that, use statement files.
 
-## Desktop app (Windows supported)
+## Desktop app (Windows 10/11 x64 and Linux x64)
 
 Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or Edge you already have.
 
-| System                                | File in the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) | First launch                                                                                                                      |
-| ------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Windows 10/11                         | `Penny-<version>-installer-win32-x64.exe`                                         | If SmartScreen warns about an unsigned app: **More info → Run anyway**                                                            |
-| Linux x64                             | `Penny-<version>-installer-linux-x64.tar.gz`                                      | `tar -xzf Penny-<version>-installer-linux-x64.tar.gz`, then run `./penny-installer`; it creates the launcher and `.desktop` entry |
-| Mac with Apple silicon (M1 and newer) | `Penny-<version>-installer-darwin-arm64.tar.gz`                                   | **Unverified.** Extract and run; use source or Docker until signing/notarization and a real-Mac smoke pass                        |
-| Mac with Intel                        | `Penny-<version>-installer-darwin-x64.tar.gz`                                     | Same; published for testing only, not as the supported installer                                                                  |
+Stable download links always resolve to the latest release:
 
-The thin installer is the only installer asset published. It contains no Electron, Node or PostgreSQL:
-it installs the launcher, and on first start the launcher downloads the signed component manifest
-(`runtime`, `desktop`, `server`, `postgres`) for that platform/architecture. The old full NSIS
-installer and DMG files are no longer published. The macOS thin installer is built unsigned and is
-not notarized; do not treat it as a supported release until signing and a real-Mac smoke pass.
+| System | Stable file | First launch |
+| --- | --- | --- |
+| Windows 10/11 x64 | [`Penny-Installer-win32-x64.exe`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-win32-x64.exe) | If SmartScreen warns about an unsigned app: **More info → Run anyway** |
+| Linux x64 (Debian/Ubuntu) | [`Penny-Installer-linux-x64.deb`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.deb) | Install with your package manager; the package is unsigned, so verify its SHA-256 first |
+| Linux x64 (archive) | [`Penny-Installer-linux-x64.tar.gz`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.tar.gz) | `tar -xzf Penny-Installer-linux-x64.tar.gz`, then run `./penny-installer` |
+
+The file names are version-free so `releases/latest/download/<name>` works without JavaScript, a
+snapshot or a redirect. The installer is unsigned and always reads the latest signed
+`update-manifest.json` at run time, then downloads, verifies and stages the changing components
+(`runtime`, `desktop`, `server`, `postgres`, `launcher`) for that platform. Re-running the installer
+verifies the latest release and repairs missing or damaged components. It never deletes the
+installer file and never deletes or moves user data.
+
+Where files go:
+
+- Windows app: `%LOCALAPPDATA%\Programs\Penny`; data: `%APPDATA%\Penny\data`
+- Linux app: `~/.local/lib/penny`; data: `~/.local/share/Penny/data`
+- Launcher state: `state.json` in the app folder (active and previous versions, components). Staging
+  lives beside it and the download cache is removed after a successful install.
+- An earlier experimental Linux install under `~/.local/share/Penny` has its app folders moved to the
+  new root; its `data/` folder is never touched.
 
 ### Verify what you downloaded
 
-Each release publishes `SHA256SUMS.txt` and a detached signature `SHA256SUMS.txt.sig`. The launcher
-installs an update only when the signed `update-manifest.json` matches the release key.
+Each release publishes `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` and a signed
+`update-manifest.json` + `update-manifest.json.sig`. The launcher verifies the manifest signature
+with the release Ed25519 key and verifies every component's SHA-256 and size before extraction.
 
-- Windows (PowerShell): `Get-FileHash .\Penny-<version>-installer-win32-x64.exe -Algorithm SHA256`, then compare
-  it with the matching line in `SHA256SUMS.txt`.
-- macOS / Linux: `sha256sum Penny-<version>-installer-<platform>-<arch>.tar.gz`, then compare it the same way.
+- Windows (PowerShell): `Get-FileHash .\Penny-Installer-win32-x64.exe -Algorithm SHA256`, then compare
+  with the matching line in `SHA256SUMS.txt`.
+- Linux: `sha256sum Penny-Installer-linux-x64.deb` (or `.tar.gz`), then compare the same way.
 
-The Windows and Linux installers are unsigned (no Authenticode certificate) and the macOS thin
-installers are unsigned and not notarized. SmartScreen or Gatekeeper may warn; that is a known limit,
-not something a checksum hides. Penny is not a licensed financial service and nothing in it is
-financial advice.
+The Windows and Linux installers are unsigned (no code-signing certificate, no signed .deb). SmartScreen may
+warn; that is a known limit, not something a checksum hides. Penny is not a licensed financial
+service and nothing in it is financial advice.
 
-Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac).
-The desktop app runs the v3 runtime with its own bundled PostgreSQL 17 cluster under that data folder.
-The desktop app updates itself and asks to restart on Windows, Linux and macOS. On Docker rerun the
-same command. The macOS installer is unsigned until signing/notarization and a real-Mac smoke pass.
-Your data stays.
+The desktop app updates itself and asks to restart on Windows 10/11 and Linux x64. It downloads only
+changed components, verifies them, stages a new version and promotes it only after the shell reports
+`/api/health/ready`, window load and the matching version. A failure before that rolls back to the
+previous version. If the new version changed the database schema (or started migrations with a new
+schema), automatic rollback is refused and the launcher points to the verified pre-migration backup
+instead. Before any upgrade that may run a migration, the shell takes and verifies a PostgreSQL
+backup fail-closed; if the backup fails, the app does not start and the previous version stays. On
+Docker rerun the same command. Your data stays.
+
+### Updating the launcher itself
+
+The launcher is also a signed component (`launcher`). When its `sha256` changes, the launcher
+downloads it, verifies it, stages it outside the install root and swaps it only after the app closes;
+if the new launcher fails to start, the previous binary is restored. `minLauncher` in the manifest
+stops an old launcher from applying a release it cannot handle and tells the user to run the latest
+thin installer; `PENNY_MIN_LAUNCHER` overrides it for release tooling.
+
+### Uninstalling
+
+- Windows: Settings → Apps → Penny → Uninstall, or `penny-launcher.exe --uninstall`. The uninstaller
+  stops Penny and its embedded PostgreSQL, removes shortcuts, the Apps entry and the app folder, and
+  keeps `%APPDATA%\Penny\data` unless `--delete-data` is passed.
+- Linux: the **Uninstall Penny** desktop entry or `~/.local/lib/penny/penny-launcher --uninstall`.
+  The same data rules apply (`--delete-data` requires explicit confirmation and a validated path).
+- Silent/scripted: `--silent` / `/S`, `--yes`, `--delete-data`; the installer logs to
+  `%TEMP%\Penny-installer.log` and returns exit code 0 on success, 1 on error, 2 on cancel.
 
 ## Docker
 
-Runs Penny, its scrapers and Chromium in a container, isolated from your machine. Works on Windows, Mac and Linux with [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux).
+Runs Penny, its scrapers and Chromium in a container, isolated from your machine. Works on Windows, Linux and macOS with [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux).
 
 ```bash
 # macOS / Linux
@@ -61,7 +93,7 @@ curl -fsSL https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docke
 irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 | iex
 ```
 
-The installer checks that Docker is installed and running (on Windows it offers to install Docker Desktop with winget, on a Mac with Homebrew), downloads the newest release into `~/Penny` (`PENNY_DIR` to change), builds, starts and opens `http://127.0.0.1:41234`.
+The installer checks that Docker is installed and running (on Windows it offers to install Docker Desktop with winget, on macOS with Homebrew), downloads the newest release into `~/Penny` (`PENNY_DIR` to change), builds, starts and opens `http://127.0.0.1:41234`.
 
 **Update:** run the same command again. If a newer release exists it offers to update; otherwise it just starts Penny. An update backs up the database and key, builds the new version (the test suite runs during the build; if it fails, no image is produced), switches, and rolls back to the previous image if the new one isn't healthy.
 
@@ -132,7 +164,7 @@ npm install
 npm run setup
 ```
 
-For developers, or if you want an always-on service. `npm run setup` builds the app, installs the always-on service (LaunchAgent on macOS, systemd on Linux, Task Scheduler on Windows), and opens the app. On Windows it also adds `127.0.0.1 penny.localhost` to your hosts file, the only step that asks for Administrator.
+For developers, or if you want an always-on service. `npm run setup` builds the app, installs the always-on service (systemd on Linux, Task Scheduler on Windows), and opens the app. On Windows it also adds `127.0.0.1 penny.localhost` to your hosts file, the only step that asks for Administrator.
 
 Then open **`http://penny.localhost:41234`** and bookmark it.
 
@@ -188,7 +220,7 @@ Set up Render once: push a release tag so the image exists, make the GHCR packag
 - `data/.encryption-key`: the 32-byte AES key, mode `0600`
 - `data/*.bak` and `data/backups/`: automatic backups taken before migrations, before a restore, and before every schema change
 - `data/backups/*.pennybak`: encrypted backups you create yourself (Settings → Data → Backup and restore, or `npm run backup`)
-- Service logs: `~/Library/Logs/Penny/` (macOS), `~/.local/state/penny/log/` (Linux)
+- Service logs: `~/.local/state/penny/log/` (Linux)
 
 (`data/` is the folder for a source install, `PENNY_DATA_DIR` if set; see the desktop and Docker sections above for theirs.)
 
@@ -207,32 +239,42 @@ One backup file holds the database and the bank encryption key, encrypted with a
 
 ## Thin installer and components (2026-12)
 
-The desktop download is now a thin native launcher and installer. Release assets include a signed
-`update-manifest.json` and `.sig` plus four signed components per platform/architecture:
+The desktop download is a thin native launcher and installer. Release assets include a signed
+`update-manifest.json` + `.sig`, a signed `SHA256SUMS.txt` + `.sig`, and five components per
+published platform (Windows x64 and Linux x64 only):
 
-| Component  | Content                                                   | Updated when         |
-| ---------- | --------------------------------------------------------- | -------------------- |
-| `runtime`  | Electron binaries                                         | Electron changes     |
-| `desktop`  | desktop shell (`desktop/*.cjs`, icons, i18n)              | shell changes        |
-| `server`   | Next.js standalone server, migrations and runtime modules | almost every release |
-| `postgres` | PostgreSQL 17 for that platform/arch                      | rarely               |
+| Component  | Content | Updated when |
+| --- | --- | --- |
+| `runtime` | Electron binaries | Electron changes |
+| `desktop` | desktop shell (`desktop/*.cjs`, icons, i18n) | shell changes |
+| `server` | Next.js standalone server, migrations and runtime modules | almost every release |
+| `postgres` | PostgreSQL 17 for that platform/arch | rarely |
+| `launcher` | the signed `penny-launcher` binary | launcher changes |
 
-The launcher checks the latest GitHub release only while Penny is open, interactive, unlocked and
-the update setting is enabled; it downloads into the user's data cache, verifies every SHA-256 and
-size against the signed manifest before extraction, stages the component set, and switches
-`state.json` atomically. If a new set fails to start before reporting ready, the launcher rolls back
-to the previous set; if the new set already applied a database schema that the previous set cannot
-read, automatic rollback is refused and Penny points to the pre-update database backup instead of
-downloading anything destructive. The existing data location (`%APPDATA%\Penny\data`,
-`~/Library/Application Support/Penny/data` or the Linux data folder) is left in place; nothing is
-migrated or deleted by the installer. `PENNY_DATA_DIR`, `PENNY_SERVER_DIR`, `PENNY_POSTGRES_DIR`,
-`PENNY_DESKTOP_VERSION` and the loopback control endpoint (`PENNY_LAUNCHER_CONTROL` /
-`PENNY_LAUNCHER_TOKEN`) are the only runtime inputs the launcher passes to the shell.
+The launcher checks the signed manifest at `releases/latest/download/update-manifest.json` (never
+the GitHub API) and only while Penny is open, interactive, unlocked and the update setting is
+enabled; the Settings **Check for updates** button asks the launcher directly and works even when
+automatic checks are off. Downloads support resume (HTTP Range + If-Range), bounded retry and byte
+progress, and preflight free disk space before starting. The launcher rejects a missing required
+component, wrong platform/arch and downgrades of a newer installed version; reinstall only repairs
+or updates with approval. Every SHA-256 and size is verified before extraction; the version is
+staged and `state.json` records `pending` atomically without changing the active version. Only a
+ready signal promotes it. A single-instance lock prevents two launchers from modifying state,
+staging or the binary.
 
-Only the thin installer per platform is published; the old `Penny-Setup-<version>.exe`, DMG and
-standalone launcher assets were deleted from previous releases. Users upgrading from a pre-thin
-version must download and run the new thin installer manually; the old installed shell no longer
-receives automatic updates. The Windows and Linux installers are still unsigned, so SmartScreen
-warns; manifest signing protects the components they download, not the installer binary itself.
-macOS is not promoted as a supported installer until Developer ID signing and notarization exist.
-`SHA256SUMS.txt` and `SHA256SUMS.txt.sig` cover every published asset, including the manifest.
+Database safety: the shell reports `migrationStarted` before spawning the server and `ready` after
+`/api/health/ready` and window load; neither depends on the lock screen. Failure before ready rolls
+back the previous version. Failure after a schema change (`dbSchema.max` increased) never rolls back
+automatically; recovery uses the verified pre-migration backup. Nothing in user data is migrated or
+deleted by the installer. `PENNY_DATA_DIR`, `PENNY_SERVER_DIR`, `PENNY_POSTGRES_DIR`,
+`PENNY_DESKTOP_VERSION`, `PENNY_INSTALL_DIR` and the loopback control endpoint
+(`PENNY_LAUNCHER_CONTROL` / `PENNY_LAUNCHER_TOKEN`) are the only runtime inputs.
+
+Only the thin installers are published (Windows `.exe`, Linux `.deb` and `.tar.gz`) under stable
+version-free names; macOS and arm64 are not published, and legacy NSIS, DMG and installer download
+links are gone. Users upgrading from a pre-thin version must download and run the thin installer
+manually. The installer remains unsigned (no code-signing certificate, no signed .deb); manifest signing
+protects the components it downloads, not the installer binary itself. The website, README, FAQ,
+guides and docs list Windows 10/11 x64 and Linux x64 as supported desktop targets and point macOS
+users to Docker or source. `SHA256SUMS.txt` covers every published asset, including the manifest,
+components and launcher.

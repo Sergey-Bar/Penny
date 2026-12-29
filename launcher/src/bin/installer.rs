@@ -1,179 +1,319 @@
-use std::collections::BTreeMap;
+#![cfg_attr(all(target_os = "windows", feature = "gui"), windows_subsystem = "windows")]
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::AtomicBool;
 
-use penny_launcher::paths::{app_data_dir, install_dir};
+use penny_launcher::install::{
+    default_data_dir, default_install_root, install_linux_shortcuts, install_windows_shortcuts,
+    launcher_file_name, platform_key, run_install, InstallOptions, InstallResult, Progress, REPO,
+};
+use penny_launcher::manifest::RELEASE_PUBLIC_KEY_B64;
+use penny_launcher::update::fetch_latest_manifest;
 
-fn platform_key() -> String {
-    let os = if cfg!(target_os = "windows") {
-        "win32"
-    } else if cfg!(target_os = "macos") {
-        "darwin"
-    } else {
-        "linux"
+#[derive(Default)]
+struct Args {
+    uninstall: bool,
+    delete_data: bool,
+    silent: bool,
+    assume_yes: bool,
+    launch: bool,
+    install: bool,
+    repair: bool,
+    downgrade: bool,
+    force_run: bool,
+    console: bool,
+    help: bool,
+    version: bool,
+    install_dir: Option<PathBuf>,
+}
+
+fn parse_args(raw: &[String]) -> Args {
+    let mut args = Args {
+        launch: true,
+        ..Default::default()
     };
-    let arch = if cfg!(target_arch = "aarch64") {
-        "arm64"
-    } else {
-        "x64"
-    };
-    format!("{os}-{arch}")
-}
-
-fn env_map() -> BTreeMap<String, String> {
-    env::vars().collect()
-}
-
-fn launcher_source() -> PathBuf {
-    let exe = env::current_exe().unwrap_or_else(|_| PathBuf::from("penny-installer"));
-    let dir = exe.parent().unwrap_or_else(|| Path::new("."));
-    let sibling = if cfg!(target_os = "windows") {
-        dir.join("penny-launcher.exe")
-    } else {
-        dir.join("penny-launcher")
-    };
-    // The release asset is only the installer file (Penny-Setup-<version>.exe). The installer binary
-    // embeds the launcher module, so when no sibling launcher was shipped it installs itself under
-    // the launcher name; shortcuts and install.json point at that copy.
-    if sibling.exists() {
-        sibling
-    } else {
-        exe
-    }
-}
-
-fn windows_shortcut_script(install: &Path, launcher: &Path) -> String {
-    let escaped_install = install.display().to_string().replace('\'', "''");
-    let escaped_launcher = launcher.display().to_string().replace('\'', "''");
-    format!(
-        "$ErrorActionPreference='Stop'; \
-         $start=[Environment]::GetFolderPath('StartMenu') + '\\Programs'; \
-         $shell=New-Object -ComObject WScript.Shell; \
-         $lnk=$shell.CreateShortcut((Join-Path $start 'Penny.lnk')); \
-         $lnk.TargetPath='{escaped_launcher}'; $lnk.WorkingDirectory='{escaped_install}'; $lnk.Save(); \
-         $desk=[Environment]::GetFolderPath('Desktop'); \
-         $lnk2=$shell.CreateShortcut((Join-Path $desk 'Penny.lnk')); \
-         $lnk2.TargetPath='{escaped_launcher}'; $lnk2.WorkingDirectory='{escaped_install}'; $lnk2.Save(); \
-         $key='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Penny'; \
-         New-Item -Path $key -Force | Out-Null; \
-         Set-ItemProperty -Path $key -Name DisplayName -Value 'Penny'; \
-         Set-ItemProperty -Path $key -Name InstallLocation -Value '{escaped_install}'; \
-         Set-ItemProperty -Path $key -Name UninstallString -Value ('\"' + '{escaped_launcher}' + '\" --uninstall')"
-    )
-}
-
-fn install_linux_shortcut(install: &Path, launcher: &Path) -> Result<(), String> {
-    let home = env::var("HOME").unwrap_or_default();
-    let apps = PathBuf::from(&home).join(".local/share/applications");
-    fs::create_dir_all(&apps).map_err(|error| error.to_string())?;
-    let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=Penny\nExec=\"{}\"\nPath={}\nIcon={}\nTerminal=false\nCategories=Finance;\n",
-        launcher.display(),
-        install.display(),
-        install.join("icon.png").display()
-    );
-    fs::write(apps.join("penny.desktop"), entry).map_err(|error| error.to_string())
-}
-
-fn install() -> Result<PathBuf, String> {
-    let platform = platform_key();
-    let envs = env_map();
-    let target = env::var("PENNY_INSTALL_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| install_dir(&platform, &envs));
-    fs::create_dir_all(&target).map_err(|error| error.to_string())?;
-    let source = launcher_source();
-    if !source.exists() {
-        return Err(format!(
-            "launcher binary is missing next to the installer: {}",
-            source.display()
-        ));
-    }
-    let launcher_name = if platform.starts_with("win32") {
-        "penny-launcher.exe"
-    } else {
-        "penny-launcher"
-    };
-    let launcher = target.join(launcher_name);
-    let current = env::current_exe().ok();
-    if current.as_deref() != Some(launcher.as_path()) {
-        fs::copy(&source, &launcher).map_err(|error| error.to_string())?;
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(&launcher, fs::Permissions::from_mode(0o755));
-    }
-    fs::write(
-        target.join("install.json"),
-        format!(
-            "{{\"version\":1,\"installedVersion\":\"{}\",\"platform\":\"{}\"}}\n",
-            env!("CARGO_PKG_VERSION"),
-            platform
-        ),
-    )
-    .map_err(|error| error.to_string())?;
-    let _ = app_data_dir(&platform, &envs);
-
-    if platform.starts_with("win32") {
-        let script = windows_shortcut_script(&target, &launcher);
-        let status = Command::new("powershell")
-            .arg("-NoProfile")
-            .arg("-ExecutionPolicy")
-            .arg("Bypass")
-            .arg("-Command")
-            .arg(&script)
-            .status()
-            .map_err(|error| error.to_string())?;
-        if !status.success() {
-            return Err("creating Windows shortcuts failed".into());
-        }
-    } else if platform.starts_with("linux") {
-        install_linux_shortcut(&target, &launcher)?;
-    }
-    println!("Penny installed at {}", target.display());
-    Ok(launcher)
-}
-
-fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let current = env::current_exe().unwrap_or_else(|_| PathBuf::from("penny-launcher"));
-    let file_name = current
-        .file_name()
-        .map(|name| name.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
-    let running_as_launcher = file_name == "penny-launcher" || file_name == "penny-launcher.exe";
-    if running_as_launcher && !args.iter().any(|arg| arg == "/S" || arg == "--install") {
-        penny_launcher::app::run(None);
-        return;
-    }
-    if args.iter().any(|arg| arg == "--uninstall") {
-        let envs = env_map();
-        let target = env::var("PENNY_INSTALL_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| install_dir(&platform_key(), &envs));
-        println!("To uninstall Penny, close it and remove {}", target.display());
-        println!("Your data in the Penny data folder is not deleted by the uninstaller.");
-        return;
-    }
-    let silent = args.iter().any(|arg| arg == "/S" || arg == "--silent");
-    let force_run = args.iter().any(|arg| arg == "--force-run");
-    match install() {
-        Ok(launcher) => {
-            if !silent || force_run {
-                if let Err(error) = Command::new(&launcher).spawn() {
-                    eprintln!("Penny installer: could not start Penny: {error}");
-                    std::process::exit(1);
+    for arg in raw {
+        let trimmed = arg.trim();
+        let looks_like_flags = trimmed.starts_with('/');
+        match trimmed {
+            "--uninstall" | "-uninstall" => args.uninstall = true,
+            "--delete-data" => args.delete_data = true,
+            "--silent" | "/S" | "/s" | "-silent" => args.silent = true,
+            "--console" => args.console = true,
+            "--help" | "-h" | "/?" | "/help" | "--h" => args.help = true,
+            "--version" | "-V" => args.version = true,
+            "--yes" | "-y" => args.assume_yes = true,
+            "--no-launch" => args.launch = false,
+            "--launch" => args.launch = true,
+            "--install" | "-install" => args.install = true,
+            "--repair" => args.repair = true,
+            "--downgrade" => args.downgrade = true,
+            "--force-run" => args.force_run = true,
+            other => {
+                if let Some(value) = other.strip_prefix("--install-dir=") {
+                    args.install_dir = Some(PathBuf::from(value));
+                } else if looks_like_flags {
+                    for prefix in ["/D=", "/d=", "/DIR=", "/dir="] {
+                        if let Some(value) = other.strip_prefix(prefix) {
+                            if !value.is_empty() {
+                                args.install_dir = Some(PathBuf::from(value.trim_matches('"')));
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+    args
+}
+
+fn print_usage() {
+    println!(
+        "Penny installer {}\n\n\
+         Usage: Penny-Installer [options]\n\
+         \n\
+         --silent, /S            Install without a window\n\
+         /D=<dir>, --install-dir=<dir>  Install location\n\
+         --console               Console progress instead of the window\n\
+         --no-launch             Do not launch Penny after installing\n\
+         --repair                Repair an installed version\n\
+         --downgrade             Allow installing an older release explicitly\n\
+         --force-run             Open Penny after a silent install\n\
+         --uninstall             Remove the app (keeps your data)\n\
+         --delete-data           With --uninstall: also delete the data folder\n\
+         --yes                   Assume yes for confirmation prompts\n\
+         --help                  Show this help\n\
+         --version               Show the installer version\n",
+        env!("CARGO_PKG_VERSION")
+    );
+}
+
+fn current_file_name() -> String {
+    env::current_exe()
+        .ok()
+        .and_then(|path| path.file_name().map(|name| name.to_string_lossy().to_lowercase()))
+        .unwrap_or_default()
+}
+
+fn is_launcher_name(name: &str) -> bool {
+    name == "penny-launcher" || name == "penny-launcher.exe"
+}
+
+fn log_line(silent: bool, log: &mut Option<fs::File>, message: &str) {
+    if !silent {
+        println!("{message}");
+    }
+    if let Some(file) = log.as_mut() {
+        let _ = writeln!(file, "{message}");
+    }
+}
+
+fn launch_launcher(launcher: &Path, root: &Path) {
+    let _ = Command::new(launcher).current_dir(root).spawn();
+}
+
+fn run_silent(root: &Path, platform: &str, args: &Args, quiet: bool) -> i32 {
+    let log_path = env::temp_dir().join("Penny-installer.log");
+    let mut log = fs::File::create(&log_path).ok();
+    log_line(!quiet, &mut log, &format!("Penny installer started for {platform}"));
+    let opts = InstallOptions {
+        silent: quiet,
+        repair: args.repair,
+        downgrade: args.downgrade,
+        force_run: args.force_run,
+        // A silent/scripted install never opens the app unless asked explicitly.
+        launch: if quiet { args.launch && args.force_run } else { args.launch },
+    };
+    let cancelled = AtomicBool::new(false);
+    let last_phase = std::cell::RefCell::new(String::new());
+    let log_cell = std::cell::RefCell::new(log.take());
+    let result = run_install(
+        root,
+        platform,
+        &opts,
+        &|progress: Progress| {
+            let mut phase = last_phase.borrow_mut();
+            if progress.phase != phase.as_str() || !quiet {
+                *phase = progress.phase.to_string();
+                if !quiet {
+                    println!("{}", progress.message);
+                }
+                if let Some(file) = log_cell.borrow_mut().as_mut() {
+                    let _ = writeln!(
+                        file,
+                        "{}: {} ({})",
+                        progress.phase, progress.message, progress.component
+                    );
+                }
+            }
+        },
+        &cancelled,
+    );
+    log = log_cell.into_inner();
+    match result {
+        Ok(InstallResult::Installed { version, launcher }) => {
+            log_line(!quiet, &mut log, &format!("Installed Penny {version} at {}", root.display()));
+            log_line(!quiet, &mut log, "You can delete this installer file; Penny updates itself.");
+            if opts.launch {
+                launch_launcher(&launcher, root);
+            }
+            0
+        }
+        Ok(InstallResult::UpToDate { version, launcher }) => {
+            log_line(!quiet, &mut log, &format!("Penny {version} is already installed (verified)."));
+            log_line(!quiet, &mut log, "You can delete this installer file; Penny updates itself.");
+            if opts.launch {
+                launch_launcher(&launcher, root);
+            }
+            0
+        }
+        Ok(InstallResult::KeptNewer { installed, latest }) => {
+            log_line(
+                !quiet,
+                &mut log,
+                &format!(
+                    "Installed Penny {installed} is newer than the latest published release {latest}; keeping it. Run with --downgrade to install {latest} explicitly."
+                ),
+            );
+            0
+        }
+        Ok(InstallResult::Cancelled) => 2,
+        Err(error) => {
+            log_line(!quiet, &mut log, &format!("Penny installer error: {error}"));
+            1
+        }
+    }
+}
+
+fn install_gui(root: &Path, platform: &str, args: &Args) -> i32 {
+    #[cfg(feature = "gui")]
+    {
+        let opts = InstallOptions {
+            silent: false,
+            repair: args.repair,
+            downgrade: args.downgrade,
+            force_run: args.force_run,
+            launch: args.launch,
+        };
+        match penny_launcher::wizard::run_installer(root.to_path_buf(), platform.to_string(), opts)
+        {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("Penny installer: {error}");
+                1
+            }
+        }
+    }
+    #[cfg(not(feature = "gui"))]
+    {
+        let _ = (root, platform, args);
+        eprintln!("This build has no installer window; run with --silent.");
+        1
+    }
+}
+
+fn run_uninstall(args: &Args, platform: &str) -> i32 {
+    let root = args
+        .install_dir
+        .clone()
+        .unwrap_or_else(|| default_install_root(platform));
+    let data = default_data_dir(platform);
+    match penny_launcher::uninstall::uninstall(
+        &root,
+        &data,
+        platform,
+        args.delete_data,
+        args.assume_yes || args.silent,
+    ) {
+        Ok(true) => {
+            println!(
+                "Penny was uninstalled. {}",
+                if args.delete_data {
+                    "Your data folder was deleted."
+                } else {
+                    "Your data folder was kept."
+                }
+            );
+            0
+        }
+        Ok(false) => {
+            println!("Uninstall cancelled.");
+            0
+        }
+        Err(error) => {
+            eprintln!("Penny uninstaller: {error}");
+            1
+        }
+    }
+}
+
+fn main() {
+    let raw: Vec<String> = env::args().skip(1).collect();
+    let args = parse_args(&raw);
+    if args.help {
+        print_usage();
+        return;
+    }
+    if args.version {
+        println!("Penny installer {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    let platform = match platform_key() {
+        Ok(platform) => platform,
         Err(error) => {
             eprintln!("Penny installer: {error}");
             std::process::exit(1);
         }
+    };
+    // Uninstall is checked before the launcher-name branch: UninstallString runs the launcher (or
+    // installer) with --uninstall and must uninstall, not start Penny.
+    if args.uninstall {
+        std::process::exit(run_uninstall(&args, &platform));
     }
+    let name = current_file_name();
+    if is_launcher_name(&name)
+        && !args.install
+        && !args.silent
+        && !args.force_run
+        && !args.repair
+    {
+        penny_launcher::app::run(args.install_dir);
+        return;
+    }
+    let root = args
+        .install_dir
+        .clone()
+        .unwrap_or_else(|| default_install_root(&platform));
+    if let Err(error) = fs::create_dir_all(&root) {
+        eprintln!("Penny installer: cannot create {}: {error}", root.display());
+        std::process::exit(1);
+    }
+    let code = if args.silent {
+        run_silent(&root, &platform, &args, true)
+    } else if args.console {
+        run_silent(&root, &platform, &args, false)
+    } else {
+        install_gui(&root, &platform, &args)
+    };
+    std::process::exit(code);
+}
+
+/// Re-export for the GUI: installs shortcuts for an existing root (used after in-wizard install).
+pub fn refresh_shortcuts(root: &Path, platform: &str, version: &str, size: u64) -> Result<(), String> {
+    let launcher = root.join(launcher_file_name(platform));
+    if platform.starts_with("win32") {
+        install_windows_shortcuts(root, &launcher, version, size)
+    } else {
+        install_linux_shortcuts(root, &launcher, version)
+    }
+}
+
+/// Keeps manifest verification exposed to the binary for diagnostics.
+pub fn latest_manifest_version() -> Result<String, String> {
+    Ok(fetch_latest_manifest(REPO, RELEASE_PUBLIC_KEY_B64)?.version)
 }
 
 #[cfg(test)]
@@ -181,13 +321,39 @@ mod tests {
     use super::*;
 
     #[test]
-    fn windows_script_escapes_single_quotes() {
-        let script = windows_shortcut_script(
-            Path::new("C:/Users/O'Brien/AppData/Local/Programs/Penny"),
-            Path::new("C:/Users/O'Brien/AppData/Local/Programs/Penny/penny-launcher.exe"),
+    fn parses_uninstall_and_silent_flags() {
+        let args = parse_args(&[
+            "--uninstall".into(),
+            "--delete-data".into(),
+            "--silent".into(),
+            "--yes".into(),
+        ]);
+        assert!(args.uninstall && args.delete_data && args.silent && args.assume_yes);
+    }
+
+    #[test]
+    fn uninstall_flag_is_not_a_launcher_invocation() {
+        let args = parse_args(&["--uninstall".into()]);
+        assert!(args.uninstall);
+        assert!(!args.install);
+    }
+
+    #[test]
+    fn parses_windows_silent_dir_and_console_flags() {
+        let args = parse_args(&[
+            "/S".into(),
+            "/D=C:\\Users\\Me\\Penny Test".into(),
+            "--no-launch".into(),
+            "--console".into(),
+        ]);
+        assert!(args.silent);
+        assert!(args.console);
+        assert!(!args.launch);
+        assert_eq!(
+            args.install_dir.as_deref(),
+            Some(Path::new("C:\\Users\\Me\\Penny Test"))
         );
-        assert!(script.contains("O''Brien"));
-        assert!(script.contains("UninstallString"));
-        assert!(script.contains("Penny.lnk"));
+        assert!(parse_args(&["/?".into()]).help);
+        assert!(parse_args(&["--version".into()]).version);
     }
 }

@@ -5,7 +5,7 @@
 <a href="https://sergey-bar.github.io/Penny/"><img src="website/assets/og-he.png" width="100%" alt="Penny: הכספת הפיננסית של הבית"></a>
 
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![הורדות מתקין](https://img.shields.io/endpoint?url=https%3A%2F%2Fsergey-bar.github.io%2FPenny%2Fassets%2Fdownloads-badge.json&style=for-the-badge)](https://sergey-bar.github.io/Penny/install.html)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
@@ -175,9 +175,9 @@
 2. מחברים בנק או כרטיס אשראי, או מעלים קובץ שהורדתם מהבנק. לסנכרון אוטומטי צריך חשבון בלי אימות דו-שלבי (מלבד ONE ZERO).
 3. זהו. מכאן התנועות מתעדכנות כל יום.
 
-**אפליקציית שולחן העבודה:** מורידים את המתקין מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) (ב-Windows קובץ `.exe`, בלינוקס קובץ `.tar.gz`) ומייבאים קובץ CSV.
+**אפליקציית שולחן העבודה (Windows 10/11 x64 ו-Linux x64):** מורידים את המתקין הדק מ<a href="https://sergey-bar.github.io/Penny/install.html">דף ההתקנה</a> או ישירות: <a href="https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-win32-x64.exe">Windows .exe</a>, <a href="https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.deb">Linux .deb</a>, <a href="https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.tar.gz">Linux .tar.gz</a>. המתקין תמיד מושך את הגרסה החתומה האחרונה, ואפשר למחוק את קובץ המתקין אחרי ההתקנה.
 
-המתקינים אינם חתומים, ולכן ייתכן שהמערכת תזהיר בהפעלה הראשונה. ב-macOS משתמשים בקוד המקור או ב-Docker עד שהמתקין ייחתם וייבדק על חומרה אמיתית. האפליקציה מתעדכנת לבד. איך בודקים את הקובץ מול `SHA256SUMS.txt`: [מדריך ההתקנה](docs/he/install.md).
+המתקין אינו חתום (ללא תעודת חתימה), ולכן Windows מציג אזהרת SmartScreen בהפעלה הראשונה: **More info** ואז **Run anyway**. ב-Linux מאמתים את ההורדה מול [`SHA256SUMS.txt`](https://github.com/Sergey-Bar/Penny/releases/latest/download/SHA256SUMS.txt). ב-macOS אין מותקן דק נתמך; משתמשים ב-Docker או בהתקנה מ-source. האפליקציה מתעדכנת מעצמה ממניפסט חתום ומאמתת כל רכיב. [מדריך ההתקנה](docs/he/install.md).
 
 **רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-demo-wdzc.onrender.com) לא דורש התקנה. אותו דמו על המחשב שלכם: `npm run demo`.
 

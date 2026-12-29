@@ -201,6 +201,16 @@ if (testsDialog) {
   });
 }
 // The download sheet: one entry point, the right file for this machine, every option in one place.
+// Download links are stable `releases/latest/download/<name>` URLs in the markup. JavaScript only
+// highlights the visitor's platform and shows the version/size from the snapshot; without it every
+// link still downloads the latest installer. macOS is not a supported desktop target (use Docker
+// or source).
+const STABLE_INSTALLERS = {
+  win: "Penny-Installer-win32-x64.exe",
+  deb: "Penny-Installer-linux-x64.deb",
+  linux: "Penny-Installer-linux-x64.tar.gz",
+  checksums: "SHA256SUMS.txt",
+};
 const downloadDialog = document.getElementById("download-dialog");
 if (downloadDialog) {
   const ua = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
@@ -209,34 +219,20 @@ if (downloadDialog) {
     /android|iphone|ipad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1)
       ? null
       : mac
-        ? "mac"
+        ? null
         : /linux|x11|cros|chrome os/i.test(ua)
           ? "linux"
           : /win/i.test(ua)
             ? "win"
             : null;
   const options = downloadDialog.querySelector(".download-options");
-  // Put this system first, then the exact chip when the browser exposes it. Safari and Firefox on
-  // macOS cannot tell Intel from Apple silicon, so both Mac rows stay visible instead of guessing.
-  const reorder = (arch) => {
+  const reorder = () => {
     if (!os || !options) return;
     const matching = [...options.querySelectorAll(`[data-os="${os}"]`)];
-    const exact = arch ? matching.filter((row) => row.dataset.arch === arch) : [];
-    options.prepend(...exact, ...matching.filter((row) => !exact.includes(row)));
+    options.prepend(...matching);
     downloadDialog.dataset.os = os;
-    if (arch) downloadDialog.dataset.arch = arch;
   };
-  reorder(null);
-  if (mac && navigator.userAgentData?.getHighEntropyValues) {
-    navigator.userAgentData
-      .getHighEntropyValues(["architecture"])
-      .then((values) => {
-        const arch =
-          values.architecture === "x86" ? "x64" : values.architecture === "arm" ? "arm64" : null;
-        if (arch) reorder(arch);
-      })
-      .catch(() => {});
-  }
+  reorder();
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
       if (typeof downloadDialog.showModal !== "function") return; // no dialog: keep the install-page fallback
@@ -255,83 +251,77 @@ if (downloadDialog) {
 }
 
 /**
- * The file for this machine becomes the sheet's large card: what it is, its version, chip and size (site.css styles it).
- * Chromium can tell an Intel Mac from Apple silicon. Safari and Firefox cannot, so there the Apple silicon file is
- * offered as the common Mac build instead of being labelled as the exact match.
+ * The file for this machine becomes the sheet's large card: what it is, its version and size
+ * (site.css styles it). Windows and Linux x64 are the supported desktop targets.
  */
 async function featureDownload(dialog) {
   const os = dialog.dataset.os;
   const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
-  let row = rows[0];
+  const row = rows[0];
   if (!row) return;
-  let certain = os !== "mac";
-  if (os === "mac") {
-    const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(
-      (v) => (v.architecture === "x86" ? "x64" : v.architecture === "arm" ? "arm64" : null),
-      () => null,
-    );
-    const exact = arch && rows.find((r) => r.dataset.arch === arch);
-    if (exact) {
-      certain = true;
-      row = exact;
-      row.parentNode.prepend(row);
-    }
-  }
   const span = (className, textContent) =>
     Object.assign(document.createElement("span"), { className, textContent });
   const name = row.querySelector("b").firstChild.textContent.trim();
   const copy = row.querySelector(".download-copy");
-  const meta = Object.assign(span("download-meta", row.dataset.arch || ""), { dir: "ltr" });
+  const meta = Object.assign(span("download-meta", row.dataset.arch || "x64"), { dir: "ltr" });
   row.classList.add("is-recommended");
   copy.prepend(
     span(
       "download-rec",
-      certain
-        ? he
-          ? "מתאים למחשב שלכם"
-          : ru
-            ? "Подходит вашему компьютеру"
-            : "Right for your computer"
-        : he
-          ? "הגרסה הנפוצה ל-Mac"
-          : ru
-            ? "Для большинства Mac"
-            : "Most Macs",
+      he
+        ? "מתאים למחשב שלכם"
+        : ru
+          ? "Подходит вашему компьютеру"
+          : fr
+            ? "Adapté à votre ordinateur"
+            : "Right for your computer",
     ),
   );
   copy.append(meta);
   row.append(
     span(
       "download-cta",
-      he ? `הורדה ל-${name}` : ru ? `Скачать для ${name}` : `Download for ${name}`,
+      he
+        ? `הורדה ל-${name}`
+        : ru
+          ? `Скачать для ${name}`
+          : fr
+            ? `Télécharger pour ${name}`
+            : `Download for ${name}`,
     ),
   );
   row.nextElementSibling?.before(
     Object.assign(document.createElement("p"), {
       className: "download-others",
-      textContent: he ? "מערכות אחרות" : ru ? "Другие системы" : "Other systems",
+      textContent: he
+        ? "מערכות אחרות"
+        : ru
+          ? "Другие системы"
+          : fr
+            ? "Autres systèmes"
+            : "Other systems",
     }),
   );
-  const release = await latestRelease();
-  const file = `${release.tag_name}`.replace(/^v/, "");
-  const wanted = {
-    win: `Penny-${file}-installer-win32-x64.exe`,
-    mac: `Penny-${file}-installer-darwin-${row.dataset.arch}.tar.gz`,
-    linux: `Penny-${file}-installer-linux-x64.tar.gz`,
-  }[os];
-  const size = release.assets?.find((x) => x.name === wanted)?.size; // no size beats a wrong one
-  meta.textContent = [
-    release.tag_name,
-    row.dataset.arch,
-    size && `${Math.round(size / 1048576)} MB`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  try {
+    const release = await latestRelease();
+    const wanted = STABLE_INSTALLERS[os];
+    const size =
+      release.installers?.[wanted]?.size ?? release.assets?.find((x) => x.name === wanted)?.size;
+    meta.textContent = [
+      release.tag_name,
+      row.dataset.arch || "x64",
+      size && `${Math.round(size / 1048576)} MB`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  } catch {
+    meta.textContent = row.dataset.arch || "x64";
+  }
 }
 
-// Downloads follow the latest published release. The markup carries stable fallbacks (the releases
-// page); this fills the exact asset URLs and the version from assets/github.json, a snapshot the site
-// build writes, so the page never calls GitHub.
+// Downloads follow the latest published release through stable release URLs already present in the
+// markup. This fills only the version label and size from assets/github.json (a site snapshot), so
+// the page never calls GitHub and a stale or missing snapshot never breaks a download link.
 async function latestRelease() {
   const r = await fetch(new URL("assets/github.json", import.meta.url));
   if (!r.ok) throw new Error(String(r.status));
@@ -343,18 +333,16 @@ if (downloadFiles.length || versionLabels.length) {
   latestRelease()
     .then((release) => {
       const v = String(release.tag_name || "").replace(/^v/, "");
-      const asset = (name) => release.assets?.find((a) => a.name === name)?.browser_download_url;
-      const files = {
-        win: asset(`Penny-${v}-installer-win32-x64.exe`),
-        "mac-arm64": asset(`Penny-${v}-installer-darwin-arm64.tar.gz`),
-        "mac-x64": asset(`Penny-${v}-installer-darwin-x64.tar.gz`),
-        linux: asset(`Penny-${v}-installer-linux-x64.tar.gz`),
-        checksums: asset("SHA256SUMS.txt"),
-      };
-      for (const el of versionLabels) if (release.tag_name) el.textContent = release.tag_name;
+      if (release.tag_name) for (const el of versionLabels) el.textContent = release.tag_name;
       for (const link of downloadFiles) {
-        const href = files[link.dataset.downloadFile];
-        if (href) link.href = href;
+        const wanted = STABLE_INSTALLERS[link.dataset.downloadFile];
+        const size =
+          release.installers?.[wanted]?.size ??
+          release.assets?.find((a) => a.name === wanted)?.size;
+        if (size && link.dataset.downloadFile !== "checksums") {
+          link.dataset.size = `${Math.round(size / 1048576)} MB`;
+          link.title = `Penny ${v} · ${Math.round(size / 1048576)} MB`;
+        }
       }
     })
     .catch(() => {}); // stable fallback beats a wrong asset

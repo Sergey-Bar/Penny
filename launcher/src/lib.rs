@@ -8,9 +8,12 @@
 pub mod app;
 pub mod archive;
 pub mod control;
+pub mod install;
 pub mod manifest;
 pub mod paths;
+pub mod self_update;
 pub mod state;
+pub mod uninstall;
 pub mod update;
 #[cfg(feature = "gui")]
 pub mod wizard;
