@@ -32,22 +32,27 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Validate the exact input tag
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          tag="${{ inputs.tag }}"
+          tag="$TAG"
           echo "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::tag must look like vX.Y.Z"; exit 1; }
           test "v$(node -p "require('./package.json').version")" = "$tag" || { echo "::error::tag does not match package.json version"; exit 1; }
       - name: The tag is on main
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           git fetch --no-tags origin main:refs/remotes/origin/main
-          git merge-base --is-ancestor "${{ inputs.tag }}^{commit}" origin/main
+          git merge-base --is-ancestor "${TAG}^{commit}" origin/main
       - name: The tag is signed
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
-          tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${{ inputs.tag }}" --jq .object.sha)
+          tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --jq .object.sha)
           verified=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_sha}" --jq .verification.verified)
-          test "$verified" = "true" || { echo "::error::${{ inputs.tag }} is not a verified signed tag"; exit 1; }
+          test "$verified" = "true" || { echo "::error::${TAG} is not a verified signed tag"; exit 1; }
       - name: Refuse when installer-v1 already exists
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,10 +99,12 @@ jobs:
       - run: cargo build --release --manifest-path launcher/Cargo.toml --bin penny-installer
       - name: Collect the thin installers
         shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
           mkdir -p out
-          if [ "${{ matrix.platform }}" = "win32" ]; then
+          if [ "$PLATFORM" = "win32" ]; then
             cp launcher/target/release/penny-installer.exe "out/Penny-Installer-win32-x64.exe"
           else
             chmod +x launcher/target/release/penny-installer
@@ -110,9 +117,11 @@ jobs:
       - name: Build the Linux .deb bootstrap package
         if: matrix.platform == 'linux'
         shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          v="${{ inputs.tag }}"
+          v="$TAG"
           v="${v#v}"
           root="$(mktemp -d)"
           mkdir -p "$root/DEBIAN" "$root/usr/lib/penny-installer" "$root/usr/bin" \

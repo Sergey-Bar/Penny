@@ -12,7 +12,7 @@ test("root redirects to /v3 and the shell exposes only v3 navigation", async ({
   await expect(page.locator("header")).toContainText("Penny");
   if (isMobile) await page.getByRole("button", { name: "פתיחת הניווט" }).click();
   const nav = page
-    .getByRole("navigation", { name: "ניווט Penny v3" })
+    .getByRole("navigation", { name: "ניווט Penny" })
     .filter({ visible: true })
     .first();
   await expect(nav).toBeVisible();
@@ -35,7 +35,7 @@ test("mobile navigation opens the sheet and marks the active page", async ({ pag
   test.skip(!isMobile, "mobile-only menu");
   await page.goto("/v3");
   await page.getByRole("button", { name: "פתיחת הניווט" }).click();
-  const sheetNav = page.getByRole("navigation", { name: "ניווט Penny v3" }).last();
+  const sheetNav = page.getByRole("navigation", { name: "ניווט Penny" }).last();
   await expect(sheetNav).toBeVisible();
   await expect(sheetNav.locator('a[aria-current="page"]')).toHaveAttribute("href", "/v3");
   await sheetNav.getByRole("link", { name: "כסף" }).click();
