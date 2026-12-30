@@ -4,12 +4,13 @@ import { NextResponse } from "next/server";
 import { applyBackup, MIN_PASSPHRASE } from "@/server/lib/portable-backup";
 import { lockReauth } from "@/server/lib/lock-reauth";
 import { readBoundedFormData } from "@/server/lib/import/request";
+import { MAX_BACKUP_UPLOAD_BYTES } from "@/lib/backup-limits";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { auditWorkspaceAction } from "@/server/audit/actions";
 import { tryAcquireSync } from "@/server/sync/lock";
 
-const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
+const MAX_BACKUP_BYTES = MAX_BACKUP_UPLOAD_BYTES;
 
 /**
  * Restores a backup: multipart { file, passphrase, secret? } (secret: the lock passphrase, when the lock is on). The passphrase must open the file, and the

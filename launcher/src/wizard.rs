@@ -69,6 +69,7 @@ fn t(locale: Locale, key: &str) -> &'static str {
         ("errorTitle", "ההתקנה נכשלה", "Installation failed", "Установка не удалась", "Échec de l’installation"),
         ("retry", "ניסיון נוסף", "Retry", "Повторить", "Réessayer"),
         ("close", "סגירה", "Close", "Закрыть", "Fermer"),
+        ("errorNotFound", "לא נמצא פרסום זמין של Penny להורדה. נסו שוב מאוחר יותר.", "No published Penny release is available yet. Try again later.", "Опубликованный выпуск Penny пока недоступен. Повторите попытку позже.", "Aucune version publiée de Penny n’est disponible pour le moment. Réessayez plus tard."),
         ("errorNetwork", "בדקו את החיבור לאינטרנט ונסו שוב. לא שונו קבצים קיימים.", "Check your internet connection and try again. Existing files were not changed.", "Проверьте подключение к интернету и повторите. Существующие файлы не изменены.", "Vérifiez votre connexion Internet et réessayez. Les fichiers existants n’ont pas été modifiés."),
         ("errorSpace", "אין מספיק מקום פנוי בדיסק. פנו מקום ונסו שוב.", "Not enough free disk space. Free some space and try again.", "Недостаточно свободного места. Освободите место и повторите.", "Espace disque insuffisant. Libérez de l’espace et réessayez."),
         ("errorGeneric", "אפשר לנסות שוב או לסגור. הגרסה המותקנת נשארה ללא שינוי.", "You can retry or close. The installed version was left unchanged.", "Можно повторить или закрыть. Установленная версия не изменена.", "Vous pouvez réessayer ou fermer. La version installée n’a pas été modifiée."),
@@ -118,9 +119,7 @@ struct WizardApp {
     cancel: Arc<AtomicBool>,
     rx: Option<Receiver<WorkerEvent>>,
     tx: Option<Sender<WorkerEvent>>,
-    run_after: bool,
     speed_bps: f64,
-    last_tick: Instant,
     last_bytes: u64,
     last_bytes_at: Instant,
 }
@@ -143,9 +142,7 @@ impl WizardApp {
             cancel: Arc::new(AtomicBool::new(false)),
             rx: None,
             tx: None,
-            run_after: true,
             speed_bps: 0.0,
-            last_tick: Instant::now(),
             last_bytes: 0,
             last_bytes_at: Instant::now(),
         }
@@ -252,20 +249,24 @@ impl WizardApp {
         if !self.is_running() {
             return String::new();
         }
-        let mut text = format!(
-            "{}: {}\n{}: {} / {}\n{}: {}/s",
-            self.phase_label(),
-            self.progress.message,
-            self.progress.component,
-            Self::human_bytes(self.progress.current),
-            Self::human_bytes(self.progress.total),
-            t(self.locale, "speed"),
-            Self::human_bytes(self.speed_bps.max(0.0) as u64),
-        );
+        let mut text = if self.progress.total == 0 || self.progress.phase == "checking" {
+            format!("{}…", self.phase_label())
+        } else {
+            let percent = (self.progress.fraction() * 100.0).round() as u32;
+            format!(
+                "{} — {} / {} ({}%)",
+                self.phase_label(),
+                Self::human_bytes(self.progress.current),
+                Self::human_bytes(self.progress.total),
+                percent
+            )
+        };
         if self.speed_bps > 1.0 && self.progress.total > self.progress.current {
             let eta = (self.progress.total - self.progress.current) as f64 / self.speed_bps;
             text.push_str(&format!(
-                "\n{}: {}s",
+                "\n{}: {}/s · {}: {}s",
+                t(self.locale, "speed"),
+                Self::human_bytes(self.speed_bps as u64),
                 t(self.locale, "eta"),
                 eta.round().max(0.0) as u64
             ));
@@ -282,7 +283,9 @@ impl WizardApp {
     }
 
     fn error_hint(&self, error: &str) -> &'static str {
-        if error.contains("disk space") || error.contains("free disk") {
+        if error.contains("HTTP 404") {
+            t(self.locale, "errorNotFound")
+        } else if error.contains("disk space") || error.contains("free disk") {
             t(self.locale, "errorSpace")
         } else if error.contains("download")
             || error.contains("HTTP")
@@ -334,7 +337,7 @@ impl WizardApp {
     fn body_text(&self) -> String {
         match &self.stage {
             Stage::Welcome => self.welcome_body(),
-            Stage::Running => t(self.locale, "subtitle").to_string(),
+            Stage::Running => format!("{}…\n{}", self.phase_label(), t(self.locale, "subtitle")),
             Stage::Done(InstallResult::Installed { version, .. }) => format!(
                 "{}\n{}",
                 fill(t(self.locale, "doneTitle"), &[("version", version)]),
@@ -463,7 +466,7 @@ mod win {
         RegisterClassExW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowTextW, ShowWindow,
         TranslateMessage, MSG, SW_HIDE, SW_SHOW, WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD,
         WS_EX_LAYOUTRTL, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
-        IDC_ARROW, IDI_APPLICATION,
+        WM_SETICON, IDC_ARROW, IDI_APPLICATION,
     };
 
     const ID_TITLE: i32 = 100;
@@ -475,6 +478,7 @@ mod win {
     const ID_PRIMARY: i32 = 106;
     const ID_SECONDARY: i32 = 107;
     const ID_RUN: i32 = 108;
+    const ID_ICON: i32 = 109;
 
     const WM_COMMAND: u32 = 0x0111;
     const WM_CLOSE: u32 = 0x0010;
@@ -486,6 +490,10 @@ mod win {
     const BST_CHECKED: usize = 1;
     const PBM_SETRANGE32: u32 = 0x0406;
     const PBM_SETPOS: u32 = 0x0402;
+    const PBM_SETMARQUEE: u32 = 0x040A;
+    const PBS_MARQUEE: u32 = 0x0008;
+    const SS_ICON: u32 = 0x0003;
+    const STM_SETICON: u32 = 0x0170;
     const BS_PUSHBUTTON: u32 = 0x0000;
     const BS_AUTOCHECKBOX: u32 = 0x0003;
     const ES_AUTOHSCROLL: u32 = 0x0080;
@@ -601,7 +609,12 @@ mod win {
                 if app.is_running() {
                     let progress = GetDlgItem(self.hwnd, ID_PROGRESS);
                     SendMessageW(progress, PBM_SETRANGE32, 0, 1000);
-                    SendMessageW(progress, PBM_SETPOS, app.progress_permille(), 0);
+                    let indeterminate =
+                        app.progress.total == 0 || app.progress.phase == "checking";
+                    SendMessageW(progress, PBM_SETMARQUEE, usize::from(indeterminate), 30);
+                    if !indeterminate {
+                        SendMessageW(progress, PBM_SETPOS, app.progress_permille(), 0);
+                    }
                 }
                 if let Some(label) = app.primary_label() {
                     set_text(self.hwnd, ID_PRIMARY, &label);
@@ -742,7 +755,12 @@ mod win {
             let instance = GetModuleHandleW(null());
             let class_name = wide("PennyInstallerWindow");
             let cursor = LoadCursorW(null_mut(), IDC_ARROW);
-            let icon = LoadIconW(null_mut(), IDI_APPLICATION);
+            let app_icon = LoadIconW(instance, 1 as *const u16);
+            let icon = if app_icon.is_null() {
+                LoadIconW(null_mut(), IDI_APPLICATION)
+            } else {
+                app_icon
+            };
             let window_class = WNDCLASSEXW {
                 cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
                 style: 0,
@@ -812,9 +830,26 @@ mod win {
                 (DEFAULT_PITCH | FF_DONTCARE) as u32,
                 wide("Segoe UI").as_ptr(),
             );
-            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 20, 620, 30, ID_TITLE);
-            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 58, 620, 240, ID_BODY);
-            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 306, 300, 20, ID_LOCATION_LABEL);
+            let icon_control = control(
+                hwnd,
+                "STATIC",
+                "",
+                SS_ICON,
+                0,
+                24,
+                16,
+                44,
+                44,
+                ID_ICON,
+            );
+            if !icon_control.is_null() {
+                SendMessageW(icon_control, STM_SETICON, icon as usize as WPARAM, 0);
+            }
+            SendMessageW(hwnd, WM_SETICON, 0, icon as isize);
+            SendMessageW(hwnd, WM_SETICON, 1, icon as isize);
+            control(hwnd, "STATIC", "", SS_LEFT, 0, 78, 24, 576, 30, ID_TITLE);
+            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 66, 620, 224, ID_BODY);
+            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 300, 300, 20, ID_LOCATION_LABEL);
             control(
                 hwnd,
                 "EDIT",
@@ -822,7 +857,7 @@ mod win {
                 WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL,
                 0,
                 24,
-                330,
+                322,
                 620,
                 26,
                 ID_LOCATION,
@@ -831,15 +866,15 @@ mod win {
                 hwnd,
                 "msctls_progress32",
                 "",
-                0,
+                PBS_MARQUEE,
                 0,
                 24,
-                372,
+                362,
                 620,
                 22,
                 ID_PROGRESS,
             );
-            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 402, 620, 60, ID_DETAIL);
+            control(hwnd, "STATIC", "", SS_LEFT, 0, 24, 392, 620, 56, ID_DETAIL);
             control(
                 hwnd,
                 "BUTTON",
@@ -847,7 +882,7 @@ mod win {
                 BS_AUTOCHECKBOX | WS_TABSTOP,
                 0,
                 24,
-                472,
+                458,
                 300,
                 24,
                 ID_RUN,
@@ -859,7 +894,7 @@ mod win {
                 BS_PUSHBUTTON | WS_TABSTOP,
                 0,
                 374,
-                472,
+                458,
                 120,
                 32,
                 ID_PRIMARY,
@@ -871,7 +906,7 @@ mod win {
                 BS_PUSHBUTTON | WS_TABSTOP,
                 0,
                 504,
-                472,
+                490,
                 140,
                 32,
                 ID_SECONDARY,
@@ -1023,7 +1058,11 @@ mod linux_ui {
                     location.set_visible(welcome);
                     location.set_sensitive(welcome);
                     progress.set_visible(app_state.is_running());
-                    progress.set_fraction(app_state.progress.fraction().clamp(0.0, 1.0) as f64);
+                    if app_state.is_running() && app_state.progress.total == 0 {
+                        progress.pulse();
+                    } else {
+                        progress.set_fraction(app_state.progress.fraction().clamp(0.0, 1.0) as f64);
+                    }
                     detail.set_text(&app_state.detail_text());
                     detail.set_visible(app_state.is_running());
                     match app_state.primary_label() {

@@ -27,7 +27,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          node scripts/metrics/release-downloads.mjs --json --write \
+          node scripts/metrics/release-downloads.mjs --json --write --readme \
             --out docs/metrics/release-downloads.md \
             --history docs/metrics/downloads-history.json > "$RUNNER_TEMP/downloads.json"
 
@@ -43,20 +43,22 @@ jobs:
           const lines = [
             "## Installer downloads (internal)",
             "",
-            "Counts installers only (.exe/.deb/.tar.gz). A download is not an install: re-downloads, CI runs and mirrors all count.",
+            "Counts the three fixed installer assets in `installer-v1` only (`.exe`/`.deb`/`.tar.gz`). A download is not an install: re-downloads, CI runs and mirrors all count. Historical per-release installer downloads are shown as an internal archive figure only.",
             "",
             "| Platform | Downloads |",
             "| --- | ---: |",
             ...platforms,
             "",
-            "| Release | Published | Downloads |",
-            "| --- | --- | ---: |",
+            "| Release | Published | Canonical downloads | Archive downloads |",
+            "| --- | --- | ---: | ---: |",
             ...data.releases.map(
               (r) =>
-                `| ${r.tag}${r.prerelease ? " (pre)" : ""} | ${(r.publishedAt || "").slice(0, 10) || "-"} | ${r.downloads.toLocaleString("en-US")} |`,
+                `| ${r.tag}${r.prerelease ? " (pre)" : ""} | ${(r.publishedAt || "").slice(0, 10) || "-"} | ${r.downloads.toLocaleString("en-US")} | ${r.archiveDownloads.toLocaleString("en-US")} |`,
             ),
             "",
-            `**Total across the listed releases:** ${data.totalDownloads.toLocaleString("en-US")}`,
+            `**Installer downloads (not installs), \`${data.canonicalRelease.tag}\` only:** ${data.totalDownloads.toLocaleString("en-US")}`,
+            "",
+            `**Historical installer downloads (internal archive, excluded):** ${data.archiveDownloads.toLocaleString("en-US")}`,
             "",
           ];
           fs.appendFileSync(summary, `${lines.join("\n")}\n`);
@@ -74,7 +76,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/metrics/release-downloads.md docs/metrics/downloads-history.json
+          git add docs/metrics/release-downloads.md docs/metrics/downloads-history.json README.md README.en.md
           if git diff --cached --quiet; then
             echo "No metrics change"
           else

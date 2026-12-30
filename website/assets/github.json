@@ -2,6 +2,9 @@
   "generatedAt": "2026-12-23T05:49:59.173Z",
   "stars": 32,
   "downloads": 0,
+  "downloadsByPlatform": {},
+  "downloadsByKind": {},
+  "installerRelease": null,
   "latest": {
     "tag_name": "v3.3.0",
     "assets": [

@@ -7,12 +7,12 @@ import { compareSemver, isNewer, parseSemver } from "@/lib/version";
 export { isNewer } from "@/lib/version";
 
 /** The Ed25519 release key that signs update-manifest.json (same key as SHA256SUMS.txt). */
-export const UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+const UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAxlqDh/xduGeEfPRwYB/L+jp/Kn8Y+yFz5FK6XoBcesU=
 -----END PUBLIC KEY-----`;
 
 /** Verifies the detached signature over the manifest bytes before trusting the version. */
-export function verifyManifestSignature(
+function verifyManifestSignature(
   manifestText: string,
   signatureB64: string,
   publicKey = UPDATE_PUBLIC_KEY,

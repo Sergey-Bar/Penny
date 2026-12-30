@@ -112,7 +112,11 @@ VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'e
   expect((await read()).series).toHaveLength(3);
 
   const manual = createManualRecurring(requireV3Database(), ws);
-  const manualId = await manual.create({ name: "Manual", cadence: "monthly", startDate: "2026-01-01" });
+  const manualId = await manual.create({
+    name: "Manual",
+    cadence: "monthly",
+    startDate: "2026-01-01",
+  });
   await manual.setAttached(manualId, reviewId, true);
   expect(
     (await POST(req(ws, { merchant: "Manual", action: "ignore", reviewId: -manualId }))).status,

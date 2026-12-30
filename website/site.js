@@ -201,10 +201,10 @@ if (testsDialog) {
   });
 }
 // The download sheet: one entry point, the right file for this machine, every option in one place.
-// Download links are stable `releases/latest/download/<name>` URLs in the markup. JavaScript only
-// highlights the visitor's platform and shows the version/size from the snapshot; without it every
-// link still downloads the latest installer. macOS is not a supported desktop target (use Docker
-// or source).
+// Every link points to the one canonical fixed release page (releases/tag/installer-v1) in the
+// markup. JavaScript only highlights the visitor's platform and shows the version/size from the
+// site snapshot; without it every link still opens the canonical installer page. macOS is not a
+// supported desktop target (use Docker or source).
 const STABLE_INSTALLERS = {
   win: "Penny-Installer-win32-x64.exe",
   deb: "Penny-Installer-linux-x64.deb",
@@ -319,9 +319,9 @@ async function featureDownload(dialog) {
   }
 }
 
-// Downloads follow the latest published release through stable release URLs already present in the
-// markup. This fills only the version label and size from assets/github.json (a site snapshot), so
-// the page never calls GitHub and a stale or missing snapshot never breaks a download link.
+// Links already point to the canonical fixed installer page in the markup. This fills only the
+// version label and size from assets/github.json (a site snapshot), so the page never calls GitHub
+// and a stale or missing snapshot never changes a download link.
 async function latestRelease() {
   const r = await fetch(new URL("assets/github.json", import.meta.url));
   if (!r.ok) throw new Error(String(r.status));

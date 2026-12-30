@@ -49,6 +49,47 @@ fn set_status(state: &ControlState, update: impl FnOnce(&mut UpdateStatus)) {
     }
 }
 
+/// Surfaces a fatal launcher error to the person instead of exiting silently from a windowless
+/// binary, and appends it to `%APPDATA%/Penny/launcher.log` for support.
+pub fn report_error(message: &str) {
+    eprintln!("Penny launcher: {message}");
+    let platform = platform_key().unwrap_or_else(|_| "win32-x64".into());
+    let envs = env_map();
+    if let Some(dir) = data_dir(&platform, &envs)
+        .parent()
+        .map(Path::to_path_buf)
+    {
+        let _ = fs::create_dir_all(&dir);
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|value| value.as_secs())
+            .unwrap_or(0);
+        if let Ok(handle) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("launcher.log"))
+        {
+            use std::io::Write;
+            let mut handle = handle;
+            let _ = writeln!(handle, "[{stamp}] {message}");
+        }
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let text: Vec<u16> = message.encode_utf16().chain(std::iter::once(0)).collect();
+        let title: Vec<u16> = "Penny".encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                text.as_ptr(),
+                title.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+}
+
 fn apply_progress(state: &ControlState, manifest_version: Option<&str>, progress: &Progress) {
     set_status(state, |status| {
         status.phase = progress.phase.into();
@@ -65,7 +106,8 @@ fn perform_update(
     root: &Path,
     control: &ControlState,
     rebuild: bool,
-) -> Result<Manifest, String> {    set_status(control, |status| {
+) -> Result<Manifest, String> {
+    set_status(control, |status| {
         status.phase = "checking".into();
         status.error = None;
         status.progress = Some(0.0);
@@ -75,8 +117,9 @@ fn perform_update(
     let current_launcher = env!("CARGO_PKG_VERSION");
     if version_is_newer(&manifest.min_launcher, current_launcher) {
         return Err(format!(
-            "This release needs a newer Penny installer (launcher {} or newer). Download and run the latest thin installer; your data stays.",
-            manifest.min_launcher
+                "This release needs a newer internal updater ({} or newer). Download the thin installer once from {} to repair it; your data stays. Updates afterwards are handled inside Penny.",
+                manifest.min_launcher,
+                crate::install::CANONICAL_INSTALLER_URL
         ));
     }
     if let Some(installed) = state.current.clone().or_else(|| state.version.clone()) {
@@ -96,9 +139,14 @@ fn perform_update(
         }
     }
     let platform = platform_key()?;
-    let staged = stage_from_manifest(root, &manifest, &platform, &|progress| {
-        apply_progress(control, Some(&manifest.version), &progress)
-    })?;
+    let staged = stage_from_manifest(
+        root,
+        &manifest,
+        &platform,
+        rebuild,
+        &|progress| apply_progress(control, Some(&manifest.version), &progress),
+        &|| false,
+    )?;
     crate::state::stage_version(root, &staged, &manifest)?;
     // Launcher self-update: download and verify the launcher component into a temp location. The
     // binary swap happens when the shell restarts (after it has closed), never while it is running.
@@ -144,6 +192,7 @@ fn launch_active(
     let mut command = Command::new(executable);
     command
         .arg(&desktop)
+        .env_remove("ELECTRON_RUN_AS_NODE")
         .env("PENNY_APP_ROOT", root)
         .env("PENNY_INSTALL_DIR", root)
         .env("PENNY_SERVER_DIR", &server)
@@ -152,7 +201,6 @@ fn launch_active(
         .env("PENNY_DESKTOP_VERSION", version)
         .env("PENNY_LAUNCHER_CONTROL", format!("http://127.0.0.1:{port}"))
         .env("PENNY_LAUNCHER_TOKEN", token)
-        .env("PENNY_LAUNCHER_RUN_ID", &control.run_id)
         .env("PENNY_LAUNCHER_RUN_ID", &control.run_id)
         .env(
             "PENNY_REQUIRE_PRE_MIGRATION_BACKUP",
@@ -193,6 +241,13 @@ fn wait_for_shell(
                     // Promote as soon as the shell reports readiness; the app keeps running.
                     if let Ok(root) = control.root.lock() {
                         let _ = mark_ready(root.as_path(), version);
+                        if let Ok(platform) = platform_key() {
+                            let _ = crate::install::refresh_install_integration(
+                                root.as_path(),
+                                version,
+                                &platform,
+                            );
+                        }
                     }
                 }
                 std::thread::sleep(Duration::from_millis(200));
@@ -210,7 +265,7 @@ pub fn run(install_root: Option<PathBuf>) {
     let platform = match platform_key() {
         Ok(platform) => platform,
         Err(error) => {
-            eprintln!("Penny launcher: {error}");
+            report_error(&error);
             std::process::exit(1);
         }
     };
@@ -231,7 +286,7 @@ pub fn run(install_root: Option<PathBuf>) {
             }
         });
     if let Err(error) = fs::create_dir_all(&root) {
-        eprintln!("Penny launcher: cannot create {}: {error}", root.display());
+        report_error(&format!("Cannot create {}: {error}", root.display()));
         std::process::exit(1);
     }
     // Single-instance lock: only one launcher/updater may modify state, staging or the launcher
@@ -245,12 +300,12 @@ pub fn run(install_root: Option<PathBuf>) {
     {
         Ok(file) => file,
         Err(error) => {
-            eprintln!("Penny launcher: cannot open instance lock: {error}");
+            report_error(&format!("Cannot open the Penny instance lock: {error}"));
             std::process::exit(1);
         }
     };
     if fs2::FileExt::try_lock_exclusive(&lock_file).is_err() {
-        eprintln!("Penny is already running. Close the open Penny window and try again.");
+        report_error("Penny is already running. Close the open Penny window and try again.");
         std::process::exit(0);
     }
 
@@ -335,7 +390,15 @@ pub fn run(install_root: Option<PathBuf>) {
                         status.phase = "error".into();
                         status.error = Some(error.clone());
                     });
-                    eprintln!("Penny could not install its components from GitHub: {error}");
+                    if !root.join(".penny-install.json").exists()
+                        && !root.join("state.json").exists()
+                    {
+                        drop(lock_file);
+                        let _ = fs::remove_file(root.join("launcher.lock"));
+                    }
+                    report_error(&format!(
+                        "Penny could not install its components from GitHub: {error}"
+                    ));
                     std::process::exit(1);
                 }
             }
@@ -346,12 +409,12 @@ pub fn run(install_root: Option<PathBuf>) {
             .map(|p| p.version.clone())
             .or_else(|| state.current.clone());
         let Some(version) = version else {
-            eprintln!("Penny has no installed version.");
+            report_error("Penny has no installed version. Run the Penny installer to repair it.");
             std::process::exit(1);
         };
         let require_backup = pending
             .as_ref()
-            .map(|p| p.db_schema_max > p.previous_db_schema_max)
+            .map(|p| p.previous.is_some() && p.db_schema_max > p.previous_db_schema_max)
             .unwrap_or(false);
         let started = Instant::now();
         let mut child = match launch_active(
@@ -368,7 +431,7 @@ pub fn run(install_root: Option<PathBuf>) {
                     status.phase = "error".into();
                     status.error = Some(error.clone());
                 });
-                eprintln!("Penny launcher: {error}");
+                report_error(&error);
                 std::process::exit(1);
             }
         };
@@ -383,6 +446,7 @@ pub fn run(install_root: Option<PathBuf>) {
             if let Ok(marked) = mark_ready(&root, &version) {
                 state = marked;
             }
+            let _ = crate::install::refresh_install_integration(&root, &version, &platform);
         } else {
             state = read_state(&root);
         }
@@ -469,7 +533,7 @@ pub fn run(install_root: Option<PathBuf>) {
                         &new_binary,
                         std::process::id(),
                     ) {
-                        eprintln!("Penny launcher: self-update failed: {error}");
+                        report_error(&format!("Self-update failed: {error}"));
                     } else {
                         std::process::exit(0);
                     }

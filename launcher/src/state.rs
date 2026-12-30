@@ -209,13 +209,32 @@ pub fn stage_version(root: &Path, staged_dir: &Path, manifest: &Manifest) -> Res
     let version = manifest.version.clone();
     let final_dir = version_dir(root, &version);
     if staged_dir != final_dir {
+        let mut backup: Option<PathBuf> = None;
         if final_dir.exists() {
-            fs::remove_dir_all(&final_dir).map_err(|error| error.to_string())?;
+            // Same-version repair must never delete the active version before the replacement is
+            // safely in place: move it aside first, then swap and only then drop the backup.
+            let versions_dir = root.join("versions");
+            fs::create_dir_all(&versions_dir).map_err(|error| error.to_string())?;
+            let aside = versions_dir.join(format!(
+                ".{version}.old-{}",
+                std::process::id()
+            ));
+            let _ = fs::remove_dir_all(&aside);
+            fs::rename(&final_dir, &aside).map_err(|error| error.to_string())?;
+            backup = Some(aside);
         }
         if let Some(parent) = final_dir.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
-        fs::rename(staged_dir, &final_dir).map_err(|error| error.to_string())?;
+        if let Err(error) = fs::rename(staged_dir, &final_dir) {
+            if let Some(aside) = backup {
+                let _ = fs::rename(&aside, &final_dir);
+            }
+            return Err(error.to_string());
+        }
+        if let Some(aside) = backup {
+            let _ = fs::remove_dir_all(aside);
+        }
     }
     let previous = state.current.clone().filter(|current| current != &version);
     let previous_schema_max = state.db_schema_max;

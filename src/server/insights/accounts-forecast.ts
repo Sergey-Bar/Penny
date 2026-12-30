@@ -149,13 +149,7 @@ export async function loadBankInsights(
   const connected = new Map(
     cards.filter((c) => savedBank(c, external) !== EXTERNAL_BANK).map((c) => [c.ref, c.account]),
   );
-  const insights = await loadInsights(
-    workspaceId,
-    today,
-    billingDay,
-    excludeAccounts,
-    connected,
-  );
+  const insights = await loadInsights(workspaceId, today, billingDay, excludeAccounts, connected);
   return { cards, insights };
 }
 

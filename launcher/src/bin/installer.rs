@@ -54,7 +54,10 @@ fn parse_args(raw: &[String]) -> Args {
             "--force-run" => args.force_run = true,
             other => {
                 if let Some(value) = other.strip_prefix("--install-dir=") {
-                    args.install_dir = Some(PathBuf::from(value));
+                    let value = value.trim_matches('"');
+                    if !value.is_empty() {
+                        args.install_dir = Some(PathBuf::from(value));
+                    }
                 } else if looks_like_flags {
                     for prefix in ["/D=", "/d=", "/DIR=", "/dir="] {
                         if let Some(value) = other.strip_prefix(prefix) {
@@ -202,7 +205,7 @@ fn install_gui(root: &Path, platform: &str, args: &Args) -> i32 {
         {
             Ok(()) => 0,
             Err(error) => {
-                eprintln!("Penny installer: {error}");
+                penny_launcher::app::report_error(&error);
                 1
             }
         }
@@ -216,17 +219,25 @@ fn install_gui(root: &Path, platform: &str, args: &Args) -> i32 {
 }
 
 fn run_uninstall(args: &Args, platform: &str) -> i32 {
+    let explicit_root = args.install_dir.is_some();
     let root = args
         .install_dir
         .clone()
         .unwrap_or_else(|| default_install_root(platform));
     let data = default_data_dir(platform);
-    match penny_launcher::uninstall::uninstall(
+    if args.delete_data && !args.assume_yes {
+        eprintln!(
+            "Penny uninstaller: --delete-data requires explicit --yes confirmation; nothing was deleted."
+        );
+        return 1;
+    }
+    match penny_launcher::uninstall::uninstall_with_options(
         &root,
         &data,
         platform,
         args.delete_data,
-        args.assume_yes || args.silent,
+        args.assume_yes,
+        explicit_root,
     ) {
         Ok(true) => {
             println!(
@@ -252,6 +263,33 @@ fn run_uninstall(args: &Args, platform: &str) -> i32 {
 
 fn main() {
     let raw: Vec<String> = env::args().skip(1).collect();
+    if raw.first().map(String::as_str) == Some("--finish-uninstall") {
+        let root = raw.get(1).cloned().unwrap_or_default();
+        let pid = raw
+            .get(2)
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0);
+        let data = raw
+            .iter()
+            .position(|arg| arg == "--delete-data-verified")
+            .and_then(|index| raw.get(index + 1))
+            .map(PathBuf::from);
+        match penny_launcher::uninstall::finish_uninstall_helper(
+            Path::new(&root),
+            data.as_deref(),
+            pid,
+        ) {
+            Ok(()) => std::process::exit(0),
+            Err(error) => {
+                let _ = fs::write(
+                    env::temp_dir().join("Penny-uninstall-error.txt"),
+                    format!("{error}\n"),
+                );
+                eprintln!("Penny uninstall helper: {error}");
+                std::process::exit(1);
+            }
+        }
+    }
     let args = parse_args(&raw);
     if args.help {
         print_usage();
@@ -264,7 +302,7 @@ fn main() {
     let platform = match platform_key() {
         Ok(platform) => platform,
         Err(error) => {
-            eprintln!("Penny installer: {error}");
+            penny_launcher::app::report_error(&error);
             std::process::exit(1);
         }
     };
@@ -287,9 +325,17 @@ fn main() {
         .install_dir
         .clone()
         .unwrap_or_else(|| default_install_root(&platform));
-    if let Err(error) = fs::create_dir_all(&root) {
-        eprintln!("Penny installer: cannot create {}: {error}", root.display());
-        std::process::exit(1);
+    // The windowed wizard edits the folder and reports preflight/network errors inside its own
+    // feedback screen. Console and silent runs keep the strict preflight before doing any work.
+    if args.silent || args.console {
+        if let Err(error) = penny_launcher::install::validate_install_root(&root, &platform) {
+            penny_launcher::app::report_error(&error);
+            std::process::exit(1);
+        }
+        if let Err(error) = fs::create_dir_all(&root) {
+            penny_launcher::app::report_error(&format!("Cannot create {}: {error}", root.display()));
+            std::process::exit(1);
+        }
     }
     let code = if args.silent {
         run_silent(&root, &platform, &args, true)

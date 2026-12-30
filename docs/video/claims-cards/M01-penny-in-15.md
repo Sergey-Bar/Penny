@@ -72,7 +72,7 @@ Only what the product and the plan's source material support. No number, URL or 
 ## Stable links
 
 - **Demo:** https://penny-demo-wdzc.onrender.com/
-- **Download:** https://github.com/Sergey-Bar/Penny/releases/latest
+- **Download:** https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1
 - **Site:** https://sergey-bar.github.io/Penny/
 
 ## Approval

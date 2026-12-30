@@ -2098,10 +2098,11 @@
     "rateLimit": null
   },
   "/api/update": {
-    "methods": ["GET", "PATCH"],
+    "methods": ["GET", "PATCH", "POST"],
     "roles": {
       "GET": ["admin"],
-      "PATCH": ["admin"]
+      "PATCH": ["admin"],
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

@@ -38,13 +38,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       // On wide screens messages sit at the bottom centre: side sheets open from a corner, and a corner toast covered
       // their Save button.
-      // On phones they move to the top, where they cannot cover a sheet's primary button.
-      position={narrow ? (he ? "top-left" : "top-right") : "bottom-center"}
+      // On phones they move to the top, where they cannot cover a sheet's primary button. Both sides
+      // use the centred position so notifications never jump to the wrong corner in RTL/LTR.
+      position={narrow ? "top-center" : "bottom-center"}
       dir={he ? "rtl" : "ltr"}
       // Above the bottom bar, not over it.
       offset={{ bottom: "8rem" }}
       // On a phone a message sits under the page header, not over it: the menu, Pip and the title stay in reach.
-      mobileOffset={{ top: "4.5rem", left: "0.75rem", right: "0.75rem" }}
+      mobileOffset={{ top: "4.5rem" }}
       containerAriaLabel={t("notifications")}
       className="toaster group"
       icons={{

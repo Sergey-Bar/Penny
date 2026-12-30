@@ -18,6 +18,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { currencyFlag, currencySymbol } from "@/lib/currencies";
 import {
   Select,
   SelectContent,
@@ -213,7 +214,9 @@ export function AssetDialog({
                 <SelectContent>
                   {CURRENCIES.map((c) => (
                     <SelectItem key={c} value={c}>
+                      {currencyFlag(c) ? currencyFlag(c) + " " : ""}
                       {c}
+                      {currencySymbol(c) !== c ? " · " + currencySymbol(c) : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>

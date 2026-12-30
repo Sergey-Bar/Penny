@@ -866,7 +866,10 @@ const pages = [
     he: {
       title: "התקנה צעד אחר צעד",
       time: "כ-5 דקות",
-      needs: ["מחשב Windows 10/11 או Linux x64, או מערכת עם Docker או source", "Chrome או Edge מותקן"],
+      needs: [
+        "מחשב Windows 10/11 או Linux x64, או מערכת עם Docker או source",
+        "Chrome או Edge מותקן",
+      ],
       h1: "איך מתקינים ב-Windows, ב-Linux, ב-Docker או מ-source.",
       desc: "הורדה, התקנה ופתיחה ראשונה, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
       intro:

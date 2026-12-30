@@ -171,6 +171,42 @@ export function allCurrencies(): CurrencyInfo[] {
 
 const DEFAULT_LIST = allCurrencies();
 
+/** Fiat currencies whose ISO code is not simply the two-letter country code. */
+const CURRENCY_COUNTRY: Record<string, string> = {
+  EUR: "EU",
+  XAF: "CM",
+  XOF: "SN",
+  XCD: "AG",
+  XPF: "PF",
+  XDR: "",
+  CNH: "CN",
+  GGP: "GG",
+  JEP: "JE",
+  IMP: "IM",
+  KID: "KI",
+  TVD: "TV",
+  FKP: "FK",
+  SHP: "SH",
+  ZWG: "ZW",
+};
+
+/** Flag emoji for a fiat currency (empty for crypto/metals and supranational units). */
+export function currencyFlag(code: string): string {
+  const upper = code.trim().toUpperCase();
+  const info = DEFAULT_LIST.find((currency) => currency.code === upper);
+  if (info && info.kind !== "fiat") return "";
+  const country = CURRENCY_COUNTRY[upper] ?? (upper.length === 3 ? upper.slice(0, 2) : "");
+  if (!/^[A-Z]{2}$/.test(country)) return "";
+  return String.fromCodePoint(...[...country].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
+}
+
+/** The display symbol for a currency code, falling back to the ISO code. */
+export function currencySymbol(code: string): string {
+  return (
+    DEFAULT_LIST.find((currency) => currency.code === code.trim().toUpperCase())?.symbol ?? code
+  );
+}
+
 /** Minor-unit count for a code. */
 export function currencyDecimals(code: string): number {
   const upper = code.toUpperCase();

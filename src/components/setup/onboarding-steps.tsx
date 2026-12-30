@@ -49,8 +49,9 @@ export function IntroStep({ onComplete }: { onComplete: () => void }) {
       className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-5 text-center sm:gap-7"
       onSubmit={(e) => {
         e.preventDefault();
-        // A name is welcome, not required: without one the app simply greets without it.
-        if (typed?.trim() && typed.trim() !== active?.name) save.mutate();
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        if (trimmed !== active?.name) save.mutate();
         else onComplete();
       }}
     >
@@ -79,11 +80,14 @@ export function IntroStep({ onComplete }: { onComplete: () => void }) {
           autoComplete="given-name"
           value={name}
           disabled={isPending}
+          required
+          aria-required="true"
           onChange={(e) => setTyped(e.target.value)}
           className="h-12"
         />
+        <span className="text-xs font-normal text-muted-foreground">{t("introNameHint")}</span>
       </label>
-      <Button type="submit" size="lg" disabled={save.isPending}>
+      <Button type="submit" size="lg" disabled={save.isPending || !name.trim()}>
         {t("introStart")} <Forward />
       </Button>
     </form>

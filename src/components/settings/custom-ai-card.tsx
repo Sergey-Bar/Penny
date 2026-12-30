@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { SettingCard } from "@/components/settings/section-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveAiConfig, testAiConfig } from "@/lib/api";
+import { AiProviderMark } from "./ai-provider-mark";
+import { getSettings, saveAiConfig, testAiConfig } from "@/lib/api";
 
 type CustomProvider = "openai_compatible" | "gemini_api" | "bedrock" | "vertex";
+const CUSTOM_PROVIDERS: CustomProvider[] = ["openai_compatible", "gemini_api", "bedrock", "vertex"];
+const isCustomProvider = (value: string | undefined): value is CustomProvider =>
+  !!value && (CUSTOM_PROVIDERS as string[]).includes(value);
 
 /**
  * The provider families that are not a fixed vendor: OpenAI-compatible endpoints, native Gemini,
@@ -17,7 +22,13 @@ type CustomProvider = "openai_compatible" | "gemini_api" | "bedrock" | "vertex";
  */
 export function CustomAiCard() {
   const t = useTranslations("settings.ai.custom");
-  const [provider, setProvider] = useState<CustomProvider>("openai_compatible");
+  const tAi = useTranslations("settings.ai");
+  const qc = useQueryClient();
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const activeProvider = settings.data?.aiProvider;
+  const [picked, setPicked] = useState<CustomProvider | null>(null);
+  const provider =
+    picked ?? (isCustomProvider(activeProvider) ? activeProvider : "openai_compatible");
   const [fields, setFields] = useState({
     baseUrl: "",
     model: "",
@@ -40,6 +51,7 @@ export function CustomAiCard() {
     try {
       if (action === "save") {
         await saveAiConfig(body());
+        await qc.invalidateQueries({ queryKey: ["settings"] });
         toast.success(t("saved"));
       } else {
         await testAiConfig(body());
@@ -66,19 +78,37 @@ export function CustomAiCard() {
   return (
     <SettingCard title={t("title")} description={t("description")}>
       <div className="grid gap-3 p-4 pt-0 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">
-          {t("provider")}
-          <select
-            className="h-9 rounded-md border border-input bg-background px-2"
-            value={provider}
-            onChange={(event) => setProvider(event.target.value as CustomProvider)}
-          >
-            <option value="openai_compatible">OpenAI-compatible</option>
-            <option value="gemini_api">Google Gemini API</option>
-            <option value="bedrock">AWS Bedrock</option>
-            <option value="vertex">Google Vertex AI</option>
-          </select>
-        </label>
+        <div className="grid gap-1 text-sm">
+          <span>{t("provider")}</span>
+          <div className="flex items-center gap-2">
+            <AiProviderMark id={provider} size={34} />
+            <select
+              aria-label={t("provider")}
+              className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2"
+              value={provider}
+              onChange={(event) => setPicked(event.target.value as CustomProvider)}
+            >
+              {CUSTOM_PROVIDERS.map((id) => (
+                <option key={id} value={id}>
+                  {t(
+                    id === "openai_compatible"
+                      ? "providerOpenAICompatible"
+                      : id === "gemini_api"
+                        ? "providerGeminiApi"
+                        : id === "bedrock"
+                          ? "providerBedrock"
+                          : "providerVertex",
+                  )}
+                </option>
+              ))}
+            </select>
+            {activeProvider === provider && (
+              <span className="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">
+                {tAi("statusActive")}
+              </span>
+            )}
+          </div>
+        </div>
         {field("model", t("model"))}
         {provider === "openai_compatible" || provider === "gemini_api"
           ? field("baseUrl", t("baseUrl"))

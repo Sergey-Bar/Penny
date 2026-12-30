@@ -14,20 +14,29 @@ The quick start is in the [README](../README.en.md). This page has every option 
 
 Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or Edge you already have.
 
-Stable download links always resolve to the latest release:
+The one permanent thin installer lives at a single canonical download location: the fixed,
+non-latest [`installer-v1` release page](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1).
+It contains the three platform files, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` and the SBOM.
 
-| System | Stable file | First launch |
+| System | File in `installer-v1` | First launch |
 | --- | --- | --- |
-| Windows 10/11 x64 | [`Penny-Installer-win32-x64.exe`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-win32-x64.exe) | If SmartScreen warns about an unsigned app: **More info → Run anyway** |
-| Linux x64 (Debian/Ubuntu) | [`Penny-Installer-linux-x64.deb`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.deb) | Install with your package manager; the package is unsigned, so verify its SHA-256 first |
-| Linux x64 (archive) | [`Penny-Installer-linux-x64.tar.gz`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.tar.gz) | `tar -xzf Penny-Installer-linux-x64.tar.gz`, then run `./penny-installer` |
+| Windows 10/11 x64 | `Penny-Installer-win32-x64.exe` | If SmartScreen warns about an unsigned app: **More info → Run anyway** |
+| Linux x64 (Debian/Ubuntu) | `Penny-Installer-linux-x64.deb` | Install with your package manager; the package is unsigned, so verify its SHA-256 first |
+| Linux x64 (archive) | `Penny-Installer-linux-x64.tar.gz` | `tar -xzf Penny-Installer-linux-x64.tar.gz`, then run `./penny-installer` |
 
-The file names are version-free so `releases/latest/download/<name>` works without JavaScript, a
-snapshot or a redirect. The installer is unsigned and always reads the latest signed
-`update-manifest.json` at run time, then downloads, verifies and stages the changing components
-(`runtime`, `desktop`, `server`, `postgres`, `launcher`) for that platform. Re-running the installer
-verifies the latest release and repairs missing or damaged components. It never deletes the
-installer file and never deletes or moves user data.
+The installer is built once from the GA tag and frozen: later application releases publish only
+components, `update-manifest.json`, signatures, checksums and SBOM, never an installer. It cannot be
+rebuilt without an explicit owner policy exception. The installer is unsigned and always reads the
+latest signed `update-manifest.json` at run time, then downloads, verifies and stages the changing
+components (`runtime`, `desktop`, `server`, `postgres`, `launcher`) for that platform. It does not
+block on `minLauncher`; the installed launcher enforces `minLauncher` and, when a newer launcher is
+required, directs the user back to the same canonical `installer-v1` page. Re-running the installer
+verifies the latest release and re-downloads/re-extracts components to repair missing or damaged
+files. It never deletes the installer file and never deletes or moves user data.
+
+The `.deb` is a bootstrap package only (`penny-installer`). `apt remove penny-installer` removes only
+the bootstrap; uninstall the app through "Uninstall Penny" or Settings, which remains usable after
+the bootstrap is removed.
 
 Where files go:
 
@@ -40,12 +49,14 @@ Where files go:
 
 ### Verify what you downloaded
 
-Each release publishes `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` and a signed
-`update-manifest.json` + `update-manifest.json.sig`. The launcher verifies the manifest signature
-with the release Ed25519 key and verifies every component's SHA-256 and size before extraction.
+The fixed `installer-v1` release publishes `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` covering the
+three installers and the SBOM. Each application release publishes `update-manifest.json` +
+`update-manifest.json.sig` and its own signed `SHA256SUMS.txt` for components. The launcher verifies
+the manifest signature with the release Ed25519 key and verifies every component's SHA-256 and size
+before extraction.
 
 - Windows (PowerShell): `Get-FileHash .\Penny-Installer-win32-x64.exe -Algorithm SHA256`, then compare
-  with the matching line in `SHA256SUMS.txt`.
+  with the matching line in `SHA256SUMS.txt` from the same `installer-v1` release page.
 - Linux: `sha256sum Penny-Installer-linux-x64.deb` (or `.tar.gz`), then compare the same way.
 
 The Windows and Linux installers are unsigned (no code-signing certificate, no signed .deb). SmartScreen may
@@ -66,8 +77,9 @@ Docker rerun the same command. Your data stays.
 The launcher is also a signed component (`launcher`). When its `sha256` changes, the launcher
 downloads it, verifies it, stages it outside the install root and swaps it only after the app closes;
 if the new launcher fails to start, the previous binary is restored. `minLauncher` in the manifest
-stops an old launcher from applying a release it cannot handle and tells the user to run the latest
-thin installer; `PENNY_MIN_LAUNCHER` overrides it for release tooling.
+stops an old launcher from applying a release it cannot handle and tells the user to run the
+permanent thin installer from the canonical `installer-v1` page. `PENNY_MIN_LAUNCHER` overrides it
+for release tooling.
 
 ### Uninstalling
 
@@ -78,6 +90,11 @@ thin installer; `PENNY_MIN_LAUNCHER` overrides it for release tooling.
   The same data rules apply (`--delete-data` requires explicit confirmation and a validated path).
 - Silent/scripted: `--silent` / `/S`, `--yes`, `--delete-data`; the installer logs to
   `%TEMP%\Penny-installer.log` and returns exit code 0 on success, 1 on error, 2 on cancel.
+  Deleting data is explicit opt-in: `--delete-data` is rejected without `--yes`, and `--silent`
+  alone never implies deletion. The uninstaller validates the recorded ownership marker, refuses
+  symlinks/overlapping roots, stops owned processes gracefully before deleting, and preserves unknown
+  files. Custom `--install-dir` locations are persisted to the install marker, registry
+  `UninstallString` and Linux desktop entries so uninstall and updates target the chosen path.
 
 ## Docker
 

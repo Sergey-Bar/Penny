@@ -1,22 +1,26 @@
-//! Safe in-place self-update for the launcher binary. A temporary helper lives outside the install
-//! root, waits for the running launcher to exit, swaps the binary, verifies the new launcher starts
-//! and restores the previous binary when it exits with an error.
+//! Safe in-place self-update for the launcher binary. A temporary native helper (a copy of the
+//! current launcher invoked with `--self-update-helper`) lives outside the install root, waits for
+//! the running launcher process tree root to exit, swaps the binary atomically, starts the new
+//! launcher, polls whether it stays alive, and restores the previous binary with a surfaced error
+//! when it fails. No shell scripts and no fixed sleeps.
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 use crate::install::launcher_file_name;
 
 fn backup_path(launcher: &Path) -> PathBuf {
-    launcher.with_extension("old.exe").with_extension("old")
+    let name = launcher
+        .file_name()
+        .map(|value| value.to_string_lossy().to_string())
+        .unwrap_or_else(|| launcher_file_name(if cfg!(windows) { "win32-x64" } else { "linux-x64" }).to_string());
+    launcher.with_file_name(format!("{name}.old"))
 }
 
 /// Extracts the `launcher` component binary into a temporary folder outside the install root so a
 /// running executable can later be replaced (Windows locks running binaries).
-pub fn extract_launcher_to_temp(
-    archive: &Path,
-    platform: &str,
-) -> Result<PathBuf, String> {
+pub fn extract_launcher_to_temp(archive: &Path, platform: &str) -> Result<PathBuf, String> {
     let temp = std::env::temp_dir().join(format!("penny-launcher-update-{}", std::process::id()));
     let _ = fs::remove_dir_all(&temp);
     fs::create_dir_all(&temp).map_err(|error| error.to_string())?;
@@ -39,118 +43,173 @@ pub fn extract_launcher_to_temp(
     Ok(target)
 }
 
-/// Schedules a swap of `launcher` with `new_binary` after `current_pid` exits. Returns the path of
-/// the temporary helper script/process directory.
+fn process_alive(pid: u32) -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
+        use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject};
+        const SYNCHRONIZE: u32 = 0x0010_0000;
+        unsafe {
+            let handle = OpenProcess(SYNCHRONIZE, 0, pid);
+            if handle.is_null() {
+                return false;
+            }
+            let state = WaitForSingleObject(handle, 0);
+            CloseHandle(handle);
+            state == WAIT_TIMEOUT
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        Path::new(&format!("/proc/{pid}")).exists()
+    }
+}
+
+fn sleep(millis: u64) {
+    std::thread::sleep(Duration::from_millis(millis));
+}
+
+/// Runs inside the temporary helper process: waits for `parent_pid` to exit, atomically swaps
+/// `root`'s launcher with `new_binary`, launches the new launcher, verifies it stays alive for a
+/// short handshake window, and rolls back with errors surfaced in the result file.
+pub fn run_swap_helper(root: &Path, new_binary: &Path, parent_pid: u32) -> Result<(), String> {
+    let platform = if cfg!(windows) { "win32-x64" } else { "linux-x64" };
+    let launcher = root.join(launcher_file_name(platform));
+    let backup = backup_path(&launcher);
+    let temp_dir = new_binary
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(std::env::temp_dir);
+    let result_file = temp_dir.join("result.txt");
+    let outcome = (|| -> Result<(), String> {
+        if !new_binary.is_file() {
+            return Err(format!("staged launcher is missing: {}", new_binary.display()));
+        }
+        let deadline = Instant::now() + Duration::from_secs(90);
+        while process_alive(parent_pid) {
+            if Instant::now() >= deadline {
+                return Err("the running Penny launcher did not exit within 90 seconds".into());
+            }
+            sleep(120);
+        }
+        if fs::symlink_metadata(&launcher)
+            .map(|meta| meta.file_type().is_symlink())
+            .unwrap_or(false)
+        {
+            return Err(format!("refusing to replace symlinked launcher: {}", launcher.display()));
+        }
+        let _ = fs::remove_file(&backup);
+        if launcher.exists() {
+            fs::rename(&launcher, &backup).map_err(|error| {
+                format!("could not move the current launcher aside: {error}")
+            })?;
+        }
+        if let Err(error) = fs::rename(new_binary, &launcher) {
+            let _ = fs::rename(&backup, &launcher);
+            return Err(format!("could not install the new launcher: {error}"));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = fs::set_permissions(&launcher, fs::Permissions::from_mode(0o755));
+        }
+        let mut child = Command::new(&launcher)
+            .current_dir(root)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| {
+                let _ = fs::rename(&backup, &launcher);
+                format!("could not start the new launcher: {error}")
+            })?;
+        // Handshake: a launcher that exits non-zero quickly did not come up. A launcher that is still
+        // running after the window (or exits cleanly because the user closed it) is accepted.
+        let window = Instant::now() + Duration::from_secs(6);
+        loop {
+            match child.try_wait() {
+                Ok(Some(status)) if !status.success() => {
+                    let _ = fs::remove_file(&launcher);
+                    if backup.exists() {
+                        let _ = fs::rename(&backup, &launcher);
+                        let _ = Command::new(&launcher)
+                            .current_dir(root)
+                            .stdin(Stdio::null())
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::null())
+                            .spawn();
+                    }
+                    return Err(format!(
+                        "the new launcher exited with {:?}; restored the previous launcher",
+                        status.code()
+                    ));
+                }
+                Ok(Some(_)) => break,
+                Ok(None) if Instant::now() >= window => break,
+                Ok(None) => sleep(150),
+                Err(error) => {
+                    let _ = fs::rename(&backup, &launcher);
+                    return Err(format!("could not monitor the new launcher: {error}"));
+                }
+            }
+        }
+        let _ = fs::remove_file(&backup);
+        Ok(())
+    })();
+    let message = match &outcome {
+        Ok(()) => "ok".to_string(),
+        Err(error) => format!("error: {error}"),
+    };
+    let _ = fs::write(&result_file, format!("{message}\n"));
+    #[cfg(not(windows))]
+    {
+        let _ = fs::remove_dir_all(&temp_dir);
+    }
+    outcome
+}
+
+/// Schedules the native swap helper. A copy of the current launcher is placed in a temp directory
+/// outside the install root and invoked with `--self-update-helper`; it waits for this process to
+/// exit before replacing the binary. Returns the helper directory.
 pub fn schedule_launcher_swap(
     root: &Path,
     new_binary: &Path,
     current_pid: u32,
 ) -> Result<PathBuf, String> {
-    let launcher = root.join(launcher_file_name(if cfg!(windows) {
-        "win32-x64"
-    } else {
-        "linux-x64"
-    }));
-    let backup = backup_path(&launcher);
+    let current = std::env::current_exe().map_err(|error| error.to_string())?;
     let temp = std::env::temp_dir().join(format!("penny-self-update-{}", std::process::id()));
     let _ = fs::remove_dir_all(&temp);
     fs::create_dir_all(&temp).map_err(|error| error.to_string())?;
-    let staged = temp.join(launcher.file_name().unwrap_or_default());
+    let name = if cfg!(windows) {
+        "penny-swap-helper.exe"
+    } else {
+        "penny-swap-helper"
+    };
+    let helper = temp.join(name);
+    fs::copy(&current, &helper).map_err(|error| error.to_string())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&helper, fs::Permissions::from_mode(0o755));
+    }
+    let staged = temp.join("new-launcher");
     fs::copy(new_binary, &staged).map_err(|error| error.to_string())?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(&staged, fs::Permissions::from_mode(0o755));
     }
-    let _parent_arg = root.display().to_string();
-
-    #[cfg(windows)]
-    {
-        let script = temp.join("swap.ps1");
-        let text = format!(
-            "$ErrorActionPreference='Stop'; \
-             $pidToWait={pid}; \
-             try {{ Wait-Process -Id $pidToWait -Timeout 60 -ErrorAction SilentlyContinue }} catch {{}}; \
-             Start-Sleep -Milliseconds 700; \
-             $launcher='{launcher}'; $staged='{staged}'; $backup='{backup}'; \
-             if (Test-Path -LiteralPath $backup) {{ Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue }}; \
-             if (Test-Path -LiteralPath $launcher) {{ Move-Item -LiteralPath $launcher -Destination $backup -Force }}; \
-             Move-Item -LiteralPath $staged -Destination $launcher -Force; \
-             $p = Start-Process -FilePath $launcher -PassThru -ErrorAction Stop; \
-             Start-Sleep -Seconds 4; \
-             if ($p.HasExited -and $p.ExitCode -ne 0) {{ \
-               Remove-Item -LiteralPath $launcher -Force -ErrorAction SilentlyContinue; \
-               if (Test-Path -LiteralPath $backup) {{ Move-Item -LiteralPath $backup -Destination $launcher -Force }}; \
-               Start-Process -FilePath $launcher -ErrorAction SilentlyContinue; \
-             }} else {{ \
-               Start-Sleep -Seconds 3; if (Test-Path -LiteralPath $backup) {{ Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue }} \
-             }}; \
-             Remove-Item -LiteralPath '{parent}' -Recurse -Force -ErrorAction SilentlyContinue",
-            pid = current_pid,
-            launcher = launcher.display().to_string().replace('\'', "''"),
-            staged = staged.display().to_string().replace('\'', "''"),
-            backup = backup.display().to_string().replace('\'', "''"),
-            parent = temp.display().to_string().replace('\'', "''"),
-        );
-        fs::write(&script, text).map_err(|error| error.to_string())?;
-        Command::new("powershell")
-            .arg("-NoProfile")
-            .arg("-WindowStyle")
-            .arg("Hidden")
-            .arg("-ExecutionPolicy")
-            .arg("Bypass")
-            .arg("-File")
-            .arg(&script)
-            .spawn()
-            .map_err(|error| error.to_string())?;
-        return Ok(temp);
-    }
-
-    #[cfg(not(windows))]
-    {
-        let _ = _parent_arg;
-        let script = temp.join("swap.sh");
-        let text = format!(
-            "#!/bin/sh\n\
-             while kill -0 {pid} 2>/dev/null; do sleep 1; done\n\
-             sleep 1\n\
-             LAUNCHER='{launcher}'\n\
-             STAGED='{staged}'\n\
-             BACKUP='{backup}'\n\
-             rm -f \"$BACKUP\"\n\
-             if [ -f \"$LAUNCHER\" ]; then mv \"$LAUNCHER\" \"$BACKUP\"; fi\n\
-             mv \"$STAGED\" \"$LAUNCHER\"\n\
-             chmod +x \"$LAUNCHER\"\n\
-             \"$LAUNCHER\" &\n\
-             NEWPID=$!\n\
-             sleep 5\n\
-             if ! kill -0 \"$NEWPID\" 2>/dev/null; then\n\
-               wait \"$NEWPID\"; CODE=$?\n\
-               if [ \"$CODE\" -ne 0 ] && [ -f \"$BACKUP\" ]; then\n\
-                 rm -f \"$LAUNCHER\"; mv \"$BACKUP\" \"$LAUNCHER\"; \"$LAUNCHER\" >/dev/null 2>&1 &\n\
-               fi\n\
-             else\n\
-               sleep 5; rm -f \"$BACKUP\"\n\
-             fi\n\
-             rm -rf '{parent}'\n",
-            pid = current_pid,
-            launcher = launcher.display().to_string().replace('\'', "'\\''"),
-            staged = staged.display().to_string().replace('\'', "'\\''"),
-            backup = backup.display().to_string().replace('\'', "'\\''"),
-            parent = temp.display().to_string().replace('\'', "'\\''"),
-        );
-        fs::write(&script, text).map_err(|error| error.to_string())?;
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = fs::set_permissions(&script, fs::Permissions::from_mode(0o755));
-        }
-        Command::new("sh")
-            .arg("-c")
-            .arg(format!("nohup '{}' >/dev/null 2>&1 &", script.display()))
-            .spawn()
-            .map_err(|error| error.to_string())?;
-        Ok(temp)
-    }
+    Command::new(&helper)
+        .arg("--self-update-helper")
+        .arg(root)
+        .arg(&staged)
+        .arg(current_pid.to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    Ok(temp)
 }
 
 #[cfg(test)]
@@ -187,5 +246,15 @@ mod tests {
             .to_string_lossy()
             .starts_with("new-"));
         let _ = fs::remove_dir_all(extracted.parent().unwrap());
+    }
+
+    #[test]
+    fn backup_name_keeps_the_original_extension() {
+        let platform = if cfg!(windows) { "win32-x64" } else { "linux-x64" };
+        let root = Path::new("/tmp/penny");
+        let launcher = root.join(launcher_file_name(platform));
+        let backup = backup_path(&launcher);
+        assert!(backup.to_string_lossy().ends_with(".old"));
+        assert!(backup.to_string_lossy().contains(&launcher_file_name(platform)));
     }
 }

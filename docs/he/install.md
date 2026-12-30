@@ -4,7 +4,7 @@
 
 # 🚀 התקנה והפעלה
 
-לסנכרון בנקים, טלגרם, גיבוי אוטומטי וייבוא Excel בוחרים **Docker** או **קוד מקור**. אפליקציית שולחן העבודה (v3) מייבאת כרגע קובצי CSV בלבד.
+אפליקציית שולחן העבודה (Windows 10/11 x64 ו-Linux x64) מריצה את מלוא חוויית v5 על PostgreSQL מקומי, כולל סנכרון בנקים, טלגרם, גיבוי אוטומטי וייבוא Excel. Docker וקוד המקור נשארים חלופות מלאות, במיוחד ל-macOS.
 
 סנכרון אוטומטי דורש חשבון בנק בלי אימות דו-שלבי (מלבד ONE ZERO).
 
@@ -12,16 +12,17 @@
 
 אין צורך ב-Node.js או בטרמינל. ב-macOS אין מותקן דק נתמך; משתמשים ב-Docker או ב-source.
 
-| מערכת | קובץ קבוע (תמיד הגרסה האחרונה) | בהפעלה הראשונה |
-| --- | --- | --- |
-| Windows 10/11 x64 | [`Penny-Installer-win32-x64.exe`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-win32-x64.exe) | אם SmartScreen מזהיר: **More info** ואז **Run anyway** |
-| Linux x64 (Debian/Ubuntu) | [`Penny-Installer-linux-x64.deb`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.deb) | מתקינים עם מנהל החבילות; החבילה אינה חתומה, ולכן מאמתים SHA-256 |
-| Linux x64 (ארכיון) | [`Penny-Installer-linux-x64.tar.gz`](https://github.com/Sergey-Bar/Penny/releases/latest/download/Penny-Installer-linux-x64.tar.gz) | מחלצים ומריצים `./penny-installer` |
+המתקין הדק הקבוע נמצא במקום הורדה קנוני אחד — דף [`installer-v1`](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1), שאינו release האחרון של האפליקציה ואינו משתנה עם גרסאות חדשות. שם נמצאים שלושת קובצי הפלטפורמה, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` וה-SBOM:
 
-השמות אינם כוללים גרסה, ולכן `releases/latest/download/<name>` עובד בלי JavaScript ובלי snapshot.
-המתקין אינו חתום, קורא בזמן ההתקנה את `update-manifest.json` החתום, מוריד ומאמת רק את הרכיבים
-שהשתנו (`runtime`, `desktop`, `server`, `postgres`, `launcher`), ומתקין את הלאנצ'ר. הרצה חוזרת מאמתת
-את הגרסה האחרונה ומתקנת רכיבים חסרים או פגומים. קובץ המתקין והנתונים שלכם אינם נמחקים.
+| מערכת | קובץ ב-`installer-v1` | בהפעלה הראשונה |
+| --- | --- | --- |
+| Windows 10/11 x64 | `Penny-Installer-win32-x64.exe` | אם SmartScreen מזהיר: **More info** ואז **Run anyway** |
+| Linux x64 (Debian/Ubuntu) | `Penny-Installer-linux-x64.deb` | מתקינים עם מנהל החבילות; החבילה אינה חתומה, ולכן מאמתים SHA-256 |
+| Linux x64 (ארכיון) | `Penny-Installer-linux-x64.tar.gz` | מחלצים ומריצים `./penny-installer` |
+
+המתקין נבנה פעם אחת מה-tag של ה-GA וקפוא; גרסאות אפליקציה עתידות מפרסמות רק רכיבים, `update-manifest.json`, חתימות, סכומי ביקורת ו-SBOM, ולעולם לא מתקין חדש. המתקין אינו חתום, קורא בזמן ההתקנה את `update-manifest.json` החתום, מוריד ומאמת רק את הרכיבים שהשתנו (`runtime`, `desktop`, `server`, `postgres`, `launcher`), ומתקין את הלאנצ'ר. הוא אינו נחסם על `minLauncher`; הלאנצ'ר המותקן אוכף אותו ומפנה חזרה לאותו דף `installer-v1` כאשר נדרש לאנצ'ר חדש. הרצה חוזרת מאמתת את הגרסה האחרונה ומורידה/מחלצת מחדש רכיבים כדי לתקן קבצים חסרים או פגומים. קובץ המתקין והנתונים שלכם אינם נמחקים.
+
+חבילת ה-`.deb` היא bootstrap בלבד: `apt remove penny-installer` מסיר רק אותה; את Penny מסירים דרך "Uninstall Penny" או Settings, וגם אחרי הסרת ה-bootstrap.
 
 - קבצי האפליקציה: `%LOCALAPPDATA%\Programs\Penny` ב-Windows, `~/.local/lib/penny` ב-Linux.
 - נתונים: `%APPDATA%\Penny\data` ב-Windows, `~/.local/share/Penny/data` ב-Linux desktop.
@@ -37,7 +38,7 @@ Get-FileHash .\Penny-Installer-win32-x64.exe -Algorithm SHA256
 
 </div>
 
-משווים את התוצאה לשורה המתאימה ב-`SHA256SUMS.txt`. ב-Linux משתמשים ב-`sha256sum`.
+משווים את התוצאה לשורה המתאימה ב-`SHA256SUMS.txt` שבדף `installer-v1` (חתום ב-`SHA256SUMS.txt.sig`). ב-Linux משתמשים ב-`sha256sum`.
 
 **עדכונים והסרה:**
 
@@ -46,7 +47,9 @@ Get-FileHash .\Penny-Installer-win32-x64.exe -Algorithm SHA256
   אין rollback אוטומטי, ואם הגיבוי שלפני המיגרציה נכשל האפליקציה לא עולה והגרסה הקודמת נשארת.
 - הסרה: Settings → Apps → Penny → Uninstall או `penny-launcher.exe --uninstall` ב-Windows;
   `~/.local/lib/penny/penny-launcher --uninstall` או פריט **Uninstall Penny** ב-Linux. הנתונים נשמרים
-  אלא אם מעבירים `--delete-data` או מאשרים מחיקה. אפשר גם `--silent` / `/S` ו-`--yes`.
+  אלא אם מעבירים `--delete-data` **וגם** `--yes`; `--silent` לבדו לא גורר מחיקת נתונים. ההסרה מאמתת
+  את סימן הבעלות, דוחה קישורים סימבוליים/חפיפה בין התקנה לנתונים, עוצרת תהליכים בבעלות Penny ולפני
+  מחיקה, ומשמרת קבצים לא מזוהים. מיקום `--install-dir` מותאם נשמר ומוסר ממנו ולא ממיקום ברירת המחדל.
 - דוחות התקנה שקטה נכתבים ל-`%TEMP%\Penny-installer.log` וקודי היציאה: 0 הצלחה, 1 שגיאה, 2 ביטול.
 
 ## ‏Docker

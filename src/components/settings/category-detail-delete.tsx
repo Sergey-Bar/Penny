@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { deleteCategory } from "@/lib/api";
+import { translateCategoryName } from "@/lib/i18n-data";
 import type { Category } from "@/lib/types";
 
 function parseDeleteCategoryError(message: string): string[] | null {
@@ -47,6 +48,8 @@ export function DeleteCategorySection({
 }) {
   const t = useTranslations("settings.categories");
   const tCommon = useTranslations("common");
+  const tCat = useTranslations("categoriesSeeded");
+  const localized = (name: string) => translateCategoryName(name, tCat);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
@@ -62,8 +65,8 @@ export function DeleteCategorySection({
     },
     onError: (err: Error) => {
       const names =
-        parseDeleteCategoryError(err.message) ??
-        (childCategories.length > 0 ? childCategories.map((c) => c.name) : null);
+        parseDeleteCategoryError(err.message)?.map(localized) ??
+        (childCategories.length > 0 ? childCategories.map((c) => localized(c.name)) : null);
       if (names && names.length > 0) {
         toast.error(t("deleteHasChildrenNamed", { names: names.join(", ") }));
       } else if (err.message.includes("has-children") || err.message.includes("409")) {
@@ -87,7 +90,7 @@ export function DeleteCategorySection({
             {isParentGroup && childCategories.length > 0 ? (
               <ul className="mt-2 list-disc space-y-0.5 ps-4 text-xs text-foreground/80">
                 {childCategories.map((child) => (
-                  <li key={child.id}>{child.name}</li>
+                  <li key={child.id}>{localized(child.name)}</li>
                 ))}
               </ul>
             ) : null}
@@ -108,7 +111,7 @@ export function DeleteCategorySection({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("confirmDeleteTitle", { name: category.name })}</DialogTitle>
+            <DialogTitle>{t("confirmDeleteTitle", { name: localized(category.name) })}</DialogTitle>
             <DialogDescription>
               {t("confirmDeleteDescription", { count: transactionCount })}
             </DialogDescription>

@@ -1,23 +1,38 @@
 #!/usr/bin/env node
 /**
- * Internal thin-installer download counts from GitHub release assets.
- * A count is a download of an installer asset (.exe / .deb / .tar.gz), not an install or a unique
- * user: re-downloads, CI runs and mirrors all count. Components, manifests, checksums, SBOM,
- * source archives and legacy NSIS/DMG files are excluded.
+ * Thin-installer download counts from GitHub release assets.
+ *
+ * The published number is the sum of GitHub `download_count` on the three fixed installer assets
+ * in the `installer-v1` release only. A count is a download of an installer asset (.exe / .deb /
+ * .tar.gz), not an install or a unique user: re-downloads, CI/smoke runs and mirrors all count.
+ * Components, manifests, checksums, SBOM, source archives, legacy NSIS/DMG files and historical
+ * per-release installers never contribute to the public total; historical installer downloads are
+ * kept as an internal archive figure only.
  *
  *   node scripts/metrics/release-downloads.mjs [--json] [--write] [--out=path]
- *     [--history=docs/metrics/downloads-history.json]
+ *     [--history=docs/metrics/downloads-history.json] [--readme]
  */
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { installerAssetKind } from "../release/assets.mjs";
+import {
+  INSTALLER_RELEASE_TAG,
+  INSTALLER_RELEASE_URL,
+  REPO,
+  installerAssetKind,
+  isOfficialInstallerAsset,
+} from "../release/assets.mjs";
 
-const REPO = "Sergey-Bar/Penny";
 const DEFAULT_OUT = path.join("docs", "metrics", "release-downloads.md");
+const README_MARKERS = {
+  start: "<!-- installer-downloads:start -->",
+  end: "<!-- installer-downloads:end -->",
+};
+
 const args = process.argv.slice(2);
 const json = args.includes("--json");
 const write = args.includes("--write");
+const readme = args.includes("--readme");
 const out = args.find((a) => a.startsWith("--out="))?.slice("--out=".length) || DEFAULT_OUT;
 const historyPath =
   args.find((a) => a.startsWith("--history="))?.slice("--history=".length) || null;
@@ -46,13 +61,19 @@ export async function fetchReleases(fetchImpl = fetch) {
 }
 
 export function buildDownloadSnapshot(releases, now = new Date()) {
+  const fixed = releases.find(
+    (release) => release?.tag_name === INSTALLER_RELEASE_TAG && !release.draft,
+  );
   const rows = releases.map((release) => {
+    const fixedRelease = release.tag_name === INSTALLER_RELEASE_TAG;
     const assets = (release.assets ?? []).map((asset) => {
       const meta = installerAssetKind(asset.name);
+      const canonical = fixedRelease && isOfficialInstallerAsset(asset.name);
       return {
         name: asset.name,
         downloads: Number(asset.download_count) || 0,
         thinInstaller: Boolean(meta),
+        canonical,
         ...(meta ? { platform: meta.platform, kind: meta.kind } : {}),
       };
     });
@@ -60,27 +81,36 @@ export function buildDownloadSnapshot(releases, now = new Date()) {
       tag: release.tag_name,
       publishedAt: release.published_at,
       prerelease: Boolean(release.prerelease),
+      canonical: fixedRelease,
       downloads: assets
-        .filter((asset) => asset.thinInstaller)
+        .filter((asset) => asset.canonical)
+        .reduce((sum, asset) => sum + asset.downloads, 0),
+      archiveDownloads: assets
+        .filter((asset) => asset.thinInstaller && !asset.canonical)
         .reduce((sum, asset) => sum + asset.downloads, 0),
       assets,
     };
   });
   const byPlatform = {};
   const byKind = {};
-  for (const row of rows) {
-    for (const asset of row.assets) {
-      if (!asset.thinInstaller) continue;
-      byPlatform[asset.platform] = (byPlatform[asset.platform] ?? 0) + asset.downloads;
-      byKind[asset.kind] = (byKind[asset.kind] ?? 0) + asset.downloads;
-    }
+  const canonicalAssets = rows.flatMap((row) => row.assets.filter((asset) => asset.canonical));
+  for (const asset of canonicalAssets) {
+    byPlatform[asset.platform] = (byPlatform[asset.platform] ?? 0) + asset.downloads;
+    byKind[asset.kind] = (byKind[asset.kind] ?? 0) + asset.downloads;
   }
   const totalDownloads = rows.reduce((sum, row) => sum + row.downloads, 0);
+  const archiveDownloads = rows.reduce((sum, row) => sum + row.archiveDownloads, 0);
   return {
     repo: REPO,
     fetchedAt: now.toISOString(),
     date: now.toISOString().slice(0, 10),
+    canonicalRelease: {
+      tag: INSTALLER_RELEASE_TAG,
+      url: INSTALLER_RELEASE_URL,
+      publishedAt: fixed?.published_at ?? null,
+    },
     totalDownloads,
+    archiveDownloads,
     byPlatform,
     byKind,
     releases: rows,
@@ -89,17 +119,19 @@ export function buildDownloadSnapshot(releases, now = new Date()) {
 
 export function markdown(data) {
   const caveat =
-    "> Downloads count installed assets only: the thin installer `.exe`, `.deb` and `.tar.gz`\n" +
-    "> (including historical versioned installer names). Components, manifests, checksums, source\n" +
-    "> archives, SBOM files and legacy NSIS/DMG installers are excluded. A download is not an\n" +
-    "> install: re-downloads, CI runs and mirrors all count. Internal reporting only; the website\n" +
-    '> shows the same GitHub download_count sum as "installer downloads (not installs)".\n';
+    "> The published number is the sum of GitHub `download_count` on the three installer assets\n" +
+    "> in the fixed `installer-v1` release only (`.exe`, `.deb`, `.tar.gz`). Components, manifests,\n" +
+    "> checksums, source archives, SBOM files, legacy NSIS/DMG installers and historical per-release\n" +
+    "> installers are excluded from the published total; historical installer downloads appear only as\n" +
+    "> an internal archive figure. A download is not an install: re-downloads, CI/smoke runs and\n" +
+    "> mirrors all count. The website and README show the same fixed-release sum labeled\n" +
+    '> "installer downloads (not installs)".\n';
   const table = [
-    "| Release | Published | Downloads |",
-    "| --- | --- | ---: |",
+    "| Release | Published | Canonical downloads | Archive downloads |",
+    "| --- | --- | ---: | ---: |",
     ...data.releases.map(
       (release) =>
-        `| ${release.tag}${release.prerelease ? " (pre)" : ""} | ${(release.publishedAt ?? "").slice(0, 10) || "-"} | ${release.downloads.toLocaleString("en-US")} |`,
+        `| ${release.tag}${release.prerelease ? " (pre)" : ""} | ${(release.publishedAt ?? "").slice(0, 10) || "-"} | ${release.downloads.toLocaleString("en-US")} | ${release.archiveDownloads.toLocaleString("en-US")} |`,
     ),
   ].join("\n");
   const platforms = Object.entries(data.byPlatform)
@@ -116,16 +148,17 @@ export function markdown(data) {
     `Fetched ${data.fetchedAt} from \`${data.repo}\` releases.`,
     "",
     caveat,
+    `**Installer downloads (not installs), \`${INSTALLER_RELEASE_TAG}\` only:** ${data.totalDownloads.toLocaleString("en-US")}`,
     "",
-    `**Total installer downloads:** ${data.totalDownloads.toLocaleString("en-US")}`,
+    `Canonical release page: ${INSTALLER_RELEASE_URL}`,
     "",
-    "## By platform",
+    "## By platform (canonical)",
     "",
     "| Platform | Downloads |",
     "| --- | ---: |",
     platforms || "| - | 0 |",
     "",
-    "## By file type",
+    "## By file type (canonical)",
     "",
     "| Type | Downloads |",
     "| --- | ---: |",
@@ -135,10 +168,12 @@ export function markdown(data) {
     "",
     table,
     "",
+    `**Historical installer downloads (internal archive, excluded from the published total):** ${data.archiveDownloads.toLocaleString("en-US")}`,
+    "",
   ].join("\n");
 }
 
-/** Appends today's totals to the history file (one entry per UTC date). */
+/** Appends today's canonical totals to the history file (one entry per UTC date). */
 export function updateHistory(file, data) {
   let history = [];
   if (fs.existsSync(file)) {
@@ -154,6 +189,7 @@ export function updateHistory(file, data) {
     total: data.totalDownloads,
     byPlatform: data.byPlatform,
     byKind: data.byKind,
+    archiveTotal: data.archiveDownloads,
   };
   history = history.filter((row) => row.date !== entry.date);
   history.push(entry);
@@ -163,6 +199,37 @@ export function updateHistory(file, data) {
   return history;
 }
 
+function readmeBlock(file, data) {
+  const hebrew = path.basename(file) === "README.md";
+  const label = hebrew ? "הורדות מתקין (לא התקנות)" : "Installer downloads (not installs)";
+  const note = hebrew
+    ? `\`${INSTALLER_RELEASE_TAG}\` בלבד · כולל הורדות חוזרות, CI ומראות · לא התקנות`
+    : `\`${INSTALLER_RELEASE_TAG}\` only · includes re-downloads, CI and mirrors · not installs`;
+  return `${README_MARKERS.start}\n**${label}:** ${data.totalDownloads.toLocaleString("en-US")} · ${note} · [${INSTALLER_RELEASE_URL.replace("https://", "")}](${INSTALLER_RELEASE_URL})\n${README_MARKERS.end}`;
+}
+
+/** Replaces the generated count block in README.md and README.en.md. Returns true when changed. */
+export function updateReadmeCounts(files, data) {
+  let changed = false;
+  for (const file of files) {
+    if (!fs.existsSync(file)) throw new Error(`README not found: ${file}`);
+    const current = fs.readFileSync(file, "utf8");
+    const start = current.indexOf(README_MARKERS.start);
+    const end = current.indexOf(README_MARKERS.end);
+    if (start < 0 || end < 0 || end < start)
+      throw new Error(`README count block missing in ${file}`);
+    const next =
+      current.slice(0, start) +
+      readmeBlock(file, data) +
+      current.slice(end + README_MARKERS.end.length);
+    if (next !== current) {
+      fs.writeFileSync(file, next);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 async function main() {
   const data = buildDownloadSnapshot(await fetchReleases());
   if (historyPath) updateHistory(historyPath, data);
@@ -170,17 +237,18 @@ async function main() {
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, markdown(data));
   }
+  if (readme) updateReadmeCounts(["README.md", "README.en.md"], data);
   if (json) {
     process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
   } else if (write) {
     console.log(`wrote ${out}`);
   } else {
     console.log(
-      `total installer downloads across ${data.releases.length} releases: ${data.totalDownloads}`,
+      `installer downloads (not installs), ${INSTALLER_RELEASE_TAG} only: ${data.totalDownloads}`,
     );
     for (const release of data.releases)
       console.log(
-        `${release.tag}\t${release.downloads}\t${(release.publishedAt ?? "").slice(0, 10)}`,
+        `${release.tag}\t${release.downloads}\t${release.archiveDownloads}\t${(release.publishedAt ?? "").slice(0, 10)}`,
       );
   }
 }

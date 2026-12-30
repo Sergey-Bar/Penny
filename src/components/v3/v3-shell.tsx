@@ -103,7 +103,7 @@ function Brand() {
     >
       <Home className="size-5 text-primary" aria-hidden />
       <span>
-        Penny <span className="text-primary">v3</span>
+        Penny
         <span className="sr-only"> — {t("title")}</span>
       </span>
     </Link>

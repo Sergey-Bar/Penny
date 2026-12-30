@@ -120,7 +120,9 @@ function Body({
             <SheetTitle>{translateCategoryName(category.name, tCatTitle)}</SheetTitle>
             <SheetDescription className="mt-0.5">
               {category.kind === "expense" ? td("expenseCategory") : td("incomeCategory")}
-              {data?.parentName ? td("inParent", { name: data.parentName }) : ""}
+              {data?.parentName
+                ? td("inParent", { name: translateCategoryName(data.parentName, tCatTitle) })
+                : ""}
             </SheetDescription>
           </div>
         </div>
@@ -337,6 +339,7 @@ function GroupSection({
   eligibleParents: Category[];
 }) {
   const td = useTranslations("settings.categoryDetail");
+  const tCat = useTranslations("categoriesSeeded");
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (parentId: number | null) => setCategoryParent(category.id, parentId),
@@ -378,7 +381,10 @@ function GroupSection({
               {(value: string) =>
                 value === NONE_VALUE
                   ? td("noParent")
-                  : (eligibleParents.find((p) => String(p.id) === value)?.name ?? td("noParent"))
+                  : (() => {
+                      const parent = eligibleParents.find((p) => String(p.id) === value);
+                      return parent ? translateCategoryName(parent.name, tCat) : td("noParent");
+                    })()
               }
             </SelectValue>
           </SelectTrigger>
@@ -386,7 +392,7 @@ function GroupSection({
             <SelectItem value={NONE_VALUE}>{td("noParent")}</SelectItem>
             {eligibleParents.map((p) => (
               <SelectItem key={p.id} value={String(p.id)}>
-                {p.name}
+                {translateCategoryName(p.name, tCat)}
               </SelectItem>
             ))}
           </SelectContent>

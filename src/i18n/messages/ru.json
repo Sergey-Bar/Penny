@@ -1303,7 +1303,7 @@
       "providerOpenAIDesc": "Прямое подключение к OpenAI API со своим ключом.",
       "providerOllamaTitle": "Ollama (локально)",
       "providerOllamaDesc": "Бесплатно, приватно, работает на вашем компьютере. Нужно скачать модель.",
-      "providerCompatibleTitle": "Адрес, совместимый с OpenAI",
+      "providerCompatibleTitle": "Пользовательский",
       "providerCompatibleDesc": "OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure, LM Studio, llama.cpp, vLLM или LocalAI со своим базовым URL и моделью.",
       "providerGeminiApiTitle": "Google Gemini API",
       "providerGeminiApiDesc": "Прямой доступ к Gemini API по ключу. Перед отправкой данных с компьютера нужно ваше согласие.",
@@ -1313,7 +1313,7 @@
       "providerVertexDesc": "Vertex AI с временным токеном доступа, проектом и регионом. Облачный провайдер, нужно согласие.",
       "statusConfiguredInSetup": "Настроить в мастере",
       "custom": {
-        "title": "Другие провайдеры",
+        "title": "Пользовательские провайдеры",
         "description": "Подключите OpenAI-совместимый адрес, Gemini, AWS Bedrock или Google Vertex. Секрет шифруется; тестовый запрос отправляется, только когда вы нажмёте «Проверить подключение».",
         "provider": "Тип провайдера",
         "model": "Модель",
@@ -1332,7 +1332,11 @@
         "saved": "Провайдер сохранён.",
         "connected": "Провайдер ответил.",
         "failed": "Запрос не выполнен.",
-        "hint": "Для облачных провайдеров нужно согласие, прежде чем данные покинут компьютер. Для локальных адресов (127.0.0.1 или localhost) — нет."
+        "hint": "Для облачных провайдеров нужно согласие, прежде чем данные покинут компьютер. Для локальных адресов (127.0.0.1 или localhost) — нет.",
+        "providerOpenAICompatible": "Пользовательский (совместимый с OpenAI)",
+        "providerGeminiApi": "Gemini API (облако)",
+        "providerBedrock": "AWS Bedrock (облако)",
+        "providerVertex": "Vertex AI (облако)"
       },
       "providerCodexTitle": "Codex CLI (OpenAI)",
       "providerCodexDesc": "Использует установленный у вас Codex и его вход в ChatGPT. Работает только на чтение. Данные уходят в облако OpenAI.",
@@ -2266,7 +2270,8 @@
       "laterNote": "Можно продолжить сейчас и вернуться к этому из настроек в любой момент."
     },
     "skipShort": "Пропустить",
-    "introName": "Как к вам обращаться? (необязательно)"
+    "introName": "Как к вам обращаться?",
+    "introNameHint": "Чтобы продолжить, укажите имя."
   },
   "setupChecklist": {
     "title": "Завершите настройку",
@@ -9875,7 +9880,7 @@
     "safeUnavailable": "Оценка недоступна. Остатки на всех счетах должны быть в шекелях. Валюта не конвертируется.",
     "unknownCurrency": "Неизвестная валюта",
     "noAccountsHero": "Счетов пока нет. Импортируйте файл или подключите банк, чтобы увидеть свободные деньги.",
-    "title": "Penny v3",
+    "title": "Penny",
     "subtitle": "Новая установка на PostgreSQL с разделами домохозяйства, установкой PWA и офлайн-оболочкой.",
     "today": "Сегодня",
     "money": "Деньги",
@@ -9915,7 +9920,7 @@
     "openMoney": "Открыть таблицу операций",
     "backToV2": "Вернуться к текущему приложению",
     "menu": "Меню",
-    "navigation": "Навигация Penny v3",
+    "navigation": "Навигация Penny",
     "openMenu": "Открыть навигацию",
     "closeMenu": "Закрыть навигацию",
     "skipToContent": "Перейти к содержанию",

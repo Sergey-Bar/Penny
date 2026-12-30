@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { buildSnapshot } from "../scripts/site/fetch-github.mjs";
-import { isThinInstallerAsset, thinInstallerFileName } from "../scripts/release/assets.mjs";
+import { buildSnapshot, installerDownloadSummary } from "../scripts/site/fetch-github.mjs";
+import {
+  INSTALLER_RELEASE_TAG,
+  INSTALLER_RELEASE_URL,
+  isOfficialInstallerAsset,
+  isThinInstallerAsset,
+  officialInstallerNames,
+  thinInstallerFileName,
+} from "../scripts/release/assets.mjs";
 
 const asset = (name: string, download_count: number) => ({
   name,
@@ -22,15 +29,25 @@ const releases = [
     prerelease: false,
     draft: false,
     assets: [
-      asset("Penny-Installer-win32-x64.exe", 7),
-      asset("Penny-Installer-linux-x64.deb", 2),
-      asset("Penny-Installer-linux-x64.tar.gz", 1),
+      asset("Penny-1.2.0-server-win32-x64.tar.zst", 20),
+      asset("update-manifest.json", 11),
+      asset("Penny-1.2.0-launcher-win32-x64.tar.zst", 3),
       asset("Penny-1.2.0-installer-win32-x64.exe", 3),
       asset("Penny-Setup-1.2.0.exe", 50),
       asset("Penny-1.2.0-arm64.dmg", 40),
-      asset("Penny-1.2.0-server-win32-x64.tar.zst", 20),
-      asset("update-manifest.json", 11),
-      asset("latest.yml", 900),
+    ],
+  },
+  {
+    tag_name: INSTALLER_RELEASE_TAG,
+    prerelease: false,
+    draft: false,
+    assets: [
+      asset("Penny-Installer-win32-x64.exe", 7),
+      asset("Penny-Installer-linux-x64.deb", 2),
+      asset("Penny-Installer-linux-x64.tar.gz", 1),
+      asset("SHA256SUMS.txt", 9),
+      asset("SHA256SUMS.txt.sig", 9),
+      asset("Penny-installer-v1.sbom.cdx.json", 4),
     ],
   },
 ];
@@ -56,31 +73,79 @@ const people = [
 ];
 
 describe("the site's GitHub snapshot", () => {
-  it("takes the latest published release, thin-installer downloads only, and people only", () => {
+  it("takes the latest application release, installer-v1 downloads only, and people only", () => {
     const snapshot = buildSnapshot({ stargazers_count: 12 }, releases, people, new Date(0));
     expect(snapshot.stars).toBe(12);
+    // installer-v1 is never treated as the latest application release.
     expect(snapshot.latest.tag_name).toBe("v1.2.0");
-    // Only thin installer assets across releases: 5 (historical prerelease) + 7 + 2 + 1 + 3.
-    // Legacy .exe/.dmg, components and manifests are excluded.
-    expect(snapshot.downloads).toBe(18);
+    // Only the three assets in the fixed `installer-v1` release: 7 + 2 + 1. Historical/versioned
+    // installers, checksums, SBOM, components, manifests and legacy .exe/.dmg are excluded.
+    expect(snapshot.downloads).toBe(10);
+    expect(snapshot.downloadsByPlatform).toEqual({ "win32-x64": 7, "linux-x64": 3 });
+    expect(snapshot.downloadsByKind).toEqual({ exe: 7, deb: 2, "tar.gz": 1 });
+    expect(snapshot.installerRelease).toEqual({
+      tag: INSTALLER_RELEASE_TAG,
+      url: INSTALLER_RELEASE_URL,
+      publishedAt: null,
+    });
     expect(snapshot.latest.version).toBe("1.2.0");
-    expect(Object.keys(snapshot.latest.installers)).toEqual([
-      "Penny-Installer-win32-x64.exe",
-      "Penny-Installer-linux-x64.deb",
-      "Penny-Installer-linux-x64.tar.gz",
-    ]);
-    expect(snapshot.latest.installers["Penny-Installer-win32-x64.exe"]?.size).toBe(10);
+    expect(Object.keys(snapshot.latest.installers)).toEqual(officialInstallerNames());
+    expect(snapshot.latest.installers["Penny-Installer-win32-x64.exe"]).toEqual({
+      size: 10,
+      downloads: 7,
+    });
+    expect(snapshot.latest.installers["Penny-Installer-linux-x64.deb"]).toEqual({
+      size: 10,
+      downloads: 2,
+    });
     expect(snapshot.contributors).toEqual([
       { login: "dana", avatar: "https://avatars.githubusercontent.com/u/1", count: 4 },
     ]);
     expect(snapshot.generatedAt).toBe("1970-01-01T00:00:00.000Z");
   });
 
-  it("recognizes the stable installer names across Windows and Linux", () => {
+  it("reports zero installer downloads while the fixed installer release does not exist yet", () => {
+    const withoutFixed = releases.filter((release) => release.tag_name !== INSTALLER_RELEASE_TAG);
+    const snapshot = buildSnapshot({ stargazers_count: 1 }, withoutFixed, people, new Date(0));
+    expect(snapshot.downloads).toBe(0);
+    expect(snapshot.installerRelease).toBeNull();
+    expect(snapshot.latest.tag_name).toBe("v1.2.0");
+    expect(snapshot.latest.installers["Penny-Installer-win32-x64.exe"]).toBeNull();
+  });
+
+  it("counts only official installer-v1 assets and never historical or checksum assets", () => {
+    const summary = installerDownloadSummary([
+      {
+        tag_name: "v9.9.9",
+        assets: [asset("Penny-9.9.9-installer-win32-x64.exe", 100)],
+      },
+      {
+        tag_name: INSTALLER_RELEASE_TAG,
+        assets: [
+          asset("Penny-Installer-win32-x64.exe", 5),
+          asset("Penny-Installer-linux-x64.deb", 4),
+          asset("Penny-Installer-linux-x64.tar.gz", 3),
+          asset("Penny-Installer-win32-arm64.exe", 50),
+          asset("Penny-Installer-macos-arm64.dmg", 60),
+          asset("SHA256SUMS.txt", 70),
+          asset("Penny-installer-v1.sbom.cdx.json", 80),
+        ],
+      },
+    ]);
+    expect(summary.downloads).toBe(12);
+    expect(summary.byPlatform).toEqual({ "win32-x64": 5, "linux-x64": 7 });
+  });
+
+  it("recognizes the fixed installer names across Windows and Linux", () => {
     expect(thinInstallerFileName("1.2.0", "win32", "x64")).toBe("Penny-Installer-win32-x64.exe");
     expect(thinInstallerFileName("1.2.0", "linux", "x64")).toBe("Penny-Installer-linux-x64.tar.gz");
     expect(() => thinInstallerFileName("1.2.0", "darwin", "arm64")).toThrow();
     expect(() => thinInstallerFileName("1.2.0", "linux", "arm64")).toThrow();
+    expect(isOfficialInstallerAsset("Penny-Installer-win32-x64.exe")).toBe(true);
+    expect(isOfficialInstallerAsset("Penny-Installer-linux-x64.deb")).toBe(true);
+    expect(isOfficialInstallerAsset("Penny-Installer-linux-x64.tar.gz")).toBe(true);
+    expect(isOfficialInstallerAsset("Penny-1.2.0-installer-win32-x64.exe")).toBe(false);
+    expect(isOfficialInstallerAsset("Penny-Installer-darwin-arm64.tar.gz")).toBe(false);
     expect(isThinInstallerAsset("Penny-Installer-win32-x64.exe")).toBe(true);
     expect(isThinInstallerAsset("Penny-Installer-linux-x64.deb")).toBe(true);
     expect(isThinInstallerAsset("Penny-Installer-linux-x64.tar.gz")).toBe(true);
@@ -102,15 +167,22 @@ describe("the site's GitHub snapshot", () => {
     expect(() => buildSnapshot({ stargazers_count: 1 }, releases, [])).toThrow();
   });
 
-  it("is committed with a release the download links can use", () => {
+  it("is committed with a release the install page can use and no installer asset in the latest release", () => {
     const snapshot = JSON.parse(readFileSync("website/assets/github.json", "utf8"));
     expect(typeof snapshot.downloads).toBe("number");
     expect(snapshot.latest.tag_name).toMatch(/^v\d+\.\d+\.\d+/);
+    expect(snapshot.latest.tag_name).not.toBe(INSTALLER_RELEASE_TAG);
     expect(snapshot.latest.assets.length).toBeGreaterThan(0);
     for (const assetEntry of snapshot.latest.assets) {
       expect(assetEntry.name).toBeTruthy();
       expect(assetEntry.browser_download_url).toContain("/releases/download/");
+      expect(assetEntry.name).not.toMatch(/^Penny-Installer-/);
     }
+    expect(
+      snapshot.installerRelease === null || snapshot.installerRelease.tag === INSTALLER_RELEASE_TAG,
+    ).toBe(true);
+    if (snapshot.installerRelease)
+      expect(snapshot.installerRelease.url).toBe(INSTALLER_RELEASE_URL);
     expect(snapshot.contributors.length).toBeGreaterThan(0);
   });
 

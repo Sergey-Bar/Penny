@@ -16,6 +16,9 @@ pub struct UpdatePlan {
 
 pub const REQUIRED_COMPONENTS: [&str; 5] = ["runtime", "desktop", "server", "postgres", "launcher"];
 
+/// Sentinel error returned when the caller's cooperative cancel flag was observed.
+pub const CANCELLED: &str = "cancelled";
+
 /// Chooses only the components for this platform/arch that differ from the installed set.
 pub fn plan_update(
     manifest: &Manifest,
@@ -162,7 +165,11 @@ pub fn download_component(
     component: &Component,
     cache: &Path,
     progress: Option<&dyn Fn(u64, u64)>,
+    cancel: &dyn Fn() -> bool,
 ) -> Result<PathBuf, String> {
+    if cancel() {
+        return Err(CANCELLED.into());
+    }
     fs::create_dir_all(cache).map_err(|error| error.to_string())?;
     let url = validate_download_url(&download_url(repo, tag, &component.file)?)?;
     let dest = cache.join(&component.file);
@@ -176,6 +183,9 @@ pub fn download_component(
     let etag_file = cache.join(format!("{}.part.etag", component.file));
     let mut last_error = String::new();
     for attempt in 0..5u32 {
+        if cancel() {
+            return Err(CANCELLED.into());
+        }
         if partial.exists()
             && fs::metadata(&partial).map(|m| m.len()).unwrap_or(0) == component.size
             && verify_component_file(&partial, &component.sha256, component.size).is_ok()
@@ -185,8 +195,21 @@ pub fn download_component(
             return Ok(dest);
         }
         let mut wait = None;
-        match download_once(&url, &dest, &partial, &etag_file, component.size, progress) {
+        match download_once(
+            &url,
+            &dest,
+            &partial,
+            &etag_file,
+            component.size,
+            progress,
+            cancel,
+        ) {
             Ok(()) => {
+                if cancel() {
+                    let _ = fs::remove_file(&partial);
+                    let _ = fs::remove_file(&etag_file);
+                    return Err(CANCELLED.into());
+                }
                 if let Err(error) = verify_component_file(&partial, &component.sha256, component.size) {
                     last_error = error;
                     // A mismatch may be a stale partial or a changed remote file: start over.
@@ -202,6 +225,9 @@ pub fn download_component(
                 if error.restart {
                     let _ = fs::remove_file(&partial);
                     let _ = fs::remove_file(&etag_file);
+                }
+                if error.message == CANCELLED {
+                    return Err(CANCELLED.into());
                 }
                 last_error = error.message;
                 if !error.retryable {
@@ -233,6 +259,7 @@ fn download_once(
     etag_file: &Path,
     expected_size: u64,
     progress: Option<&dyn Fn(u64, u64)>,
+    cancel: &dyn Fn() -> bool,
 ) -> Result<(), DownloadError> {
     let existing = fs::metadata(partial).map(|m| m.len()).unwrap_or(0);
     let etag = fs::read_to_string(etag_file).ok().map(|s| s.trim().to_string());
@@ -322,6 +349,10 @@ fn download_once(
             .map_err(|error| DownloadError::retryable(format!("cannot write download: {error}")))?;
         let mut buffer = [0u8; 64 * 1024];
         loop {
+            if cancel() {
+                drop(file);
+                return Err(DownloadError::permanent(CANCELLED));
+            }
             let read = reader
                 .read(&mut buffer)
                 .map_err(|error| DownloadError::retryable(format!("read failed: {error}")))?;
@@ -353,11 +384,96 @@ fn download_once(
 /// Downloads the signed `update-manifest.json` of the latest release and its detached signature.
 /// The signature is verified before any field is trusted. No GitHub API call is involved.
 pub fn fetch_latest_manifest(repo: &str, public_key_b64: &str) -> Result<Manifest, String> {
+    fetch_latest_manifest_with_cancel(repo, public_key_b64, &|| false)
+}
+
+/// Same as fetch_latest_manifest, with a cooperative cancel check so the installer window can
+/// stop waiting for a slow or unreachable release server.
+pub fn fetch_latest_manifest_with_cancel(
+    repo: &str,
+    public_key_b64: &str,
+    cancel: &dyn Fn() -> bool,
+) -> Result<Manifest, String> {
+    if cancel() {
+        return Err(CANCELLED.into());
+    }
     let manifest_url = stable_download_url(repo, "update-manifest.json")?;
     let signature_url = stable_download_url(repo, "update-manifest.json.sig")?;
-    let manifest_bytes = http_get_bytes(&manifest_url, 512 * 1024)?;
-    let signature = http_get_string(&signature_url, 8 * 1024)?;
+    let manifest_bytes = http_get_bytes_retry(&manifest_url, 512 * 1024, cancel)?;
+    if cancel() {
+        return Err(CANCELLED.into());
+    }
+    let signature = http_get_string_retry(&signature_url, 8 * 1024, cancel)?;
+    if cancel() {
+        return Err(CANCELLED.into());
+    }
     crate::manifest::verify_manifest_bytes(&manifest_bytes, signature.trim(), public_key_b64)
+}
+
+fn http_get_bytes_retry(
+    url: &str,
+    limit: usize,
+    cancel: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, String> {
+    let mut last_error = String::new();
+    for attempt in 0..3u32 {
+        if cancel() {
+            return Err(CANCELLED.into());
+        }
+        match http_get_bytes(url, limit) {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) => {
+                if cancel() {
+                    return Err(CANCELLED.into());
+                }
+                let permanent = (error.starts_with("HTTP 4")
+                    && !error.starts_with("HTTP 408")
+                    && !error.starts_with("HTTP 429"))
+                    || error.starts_with("response is too large");
+                last_error = error;
+                if permanent {
+                    break;
+                }
+                if attempt < 2 {
+                    std::thread::sleep(backoff_for(attempt));
+                }
+            }
+        }
+    }
+    Err(last_error)
+}
+
+fn http_get_string_retry(
+    url: &str,
+    limit: usize,
+    cancel: &dyn Fn() -> bool,
+) -> Result<String, String> {
+    let mut last_error = String::new();
+    for attempt in 0..3u32 {
+        if cancel() {
+            return Err(CANCELLED.into());
+        }
+        match http_get_string(url, limit) {
+            Ok(text) => return Ok(text),
+            Err(error) => {
+                if cancel() {
+                    return Err(CANCELLED.into());
+                }
+                let permanent = (error.starts_with("HTTP 4")
+                    && !error.starts_with("HTTP 408")
+                    && !error.starts_with("HTTP 429"))
+                    || error.starts_with("response is too large");
+                last_error = error;
+                if permanent {
+                    break;
+                }
+                if attempt < 2 {
+                    std::thread::sleep(backoff_for(attempt));
+                }
+            }
+        }
+    }
+    Err(last_error)
 }
 
 /// Downloads the signed manifest of a specific release tag (used by the installer when the latest
@@ -367,8 +483,9 @@ pub fn fetch_manifest(repo: &str, tag: &str, public_key_b64: &str) -> Result<Man
         .map_err(|_| "update manifest file name is invalid".to_string())?;
     let signature_url = download_url(repo, tag, "update-manifest.json.sig")
         .map_err(|_| "update manifest signature file name is invalid".to_string())?;
-    let manifest_bytes = http_get_bytes(&manifest_url, 512 * 1024)?;
-    let signature = http_get_string(&signature_url, 8 * 1024)?;
+    let no_cancel = || false;
+    let manifest_bytes = http_get_bytes_retry(&manifest_url, 512 * 1024, &no_cancel)?;
+    let signature = http_get_string_retry(&signature_url, 8 * 1024, &no_cancel)?;
     crate::manifest::verify_manifest_bytes(&manifest_bytes, signature.trim(), public_key_b64)
 }
 

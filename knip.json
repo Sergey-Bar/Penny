@@ -141,7 +141,8 @@
   },
   "ignoreBinaries": [
     "trivy",
-    "ffmpeg"
+    "ffmpeg",
+    "dpkg-deb"
   ],
   "ignore": [
     "src/server/coach/decisions-legacy.ts",

@@ -17,6 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { applyCategorize, getCategories } from "@/lib/api";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { translateCategoryName } from "@/lib/i18n-data";
 import type { CategorizePreview } from "@/lib/api";
 
 interface CategorizeReviewDialogProps {
@@ -32,6 +33,7 @@ export function CategorizeReviewDialog({
 }: CategorizeReviewDialogProps) {
   const t = useTranslations("categorizeReview");
   const tc = useTranslations("common");
+  const tCat = useTranslations("categoriesSeeded");
   const { data: existingCategories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: () => getCategories(),
@@ -128,7 +130,7 @@ export function CategorizeReviewDialog({
                       className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs"
                     >
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-                      <span className="font-medium">{c.name}</span>
+                      <span className="font-medium">{translateCategoryName(c.name, tCat)}</span>
                       <span className="text-muted-foreground">{c.count}</span>
                     </span>
                   ))}
