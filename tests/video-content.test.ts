@@ -103,7 +103,7 @@ describe("video claims guardrails", () => {
     expect(all).not.toMatch(/download-ver|softwareVersion/);
     expect(all).not.toMatch(/localhost|127\.0\.0\.1/);
     expect(claims.STABLE_LINKS.download).toBe(
-      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
     );
   });
 
@@ -224,6 +224,6 @@ describe("video source shots and draft renders", () => {
     expect(m01).toContain(DISCLAIMER.he);
     expect(m01).toContain(DISCLAIMER.en);
     expect(m01).toContain("pending");
-    expect(m01).toContain("https://github.com/Sergey-Bar/Penny/releases/latest");
+    expect(m01).toContain("https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1");
   });
 });
