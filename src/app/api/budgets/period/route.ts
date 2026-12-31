@@ -1,6 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getPlan } from "@/server/db/queries/plan";
+import { getPlanPg } from "@/server/insights/pg";
 import {
   budgetHistory,
   ensureBudgetPeriod,
@@ -28,13 +28,11 @@ export const dynamic = "force-dynamic";
 /** The household month, its effective budgets and the last months. */
 export const GET = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const pg = requireV3Database();
   const params = new URL(request.url).searchParams;
-  const plan = getPlan(workspaceId);
-  const schedule = budgetScheduleOf(plan);
-  const startDay = schedule.anchorDay;
-  const today = israelToday();
   const month = params.get("month");
+  if (month && !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(month)) {
+    return NextResponse.json({ error: "invalid month" }, { status: 400 });
+  }
   const months = Math.min(
     Math.max(Math.trunc(finiteNumber(params.get("months") ?? "6") ?? 6) || 6, 1),
     12,
@@ -43,9 +41,11 @@ export const GET = handle("budgets/period", async (request: Request) => {
     Math.max(Math.trunc(finiteNumber(params.get("ahead") ?? "0") ?? 0) || 0, 0),
     12,
   );
-  if (month && !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(month)) {
-    return NextResponse.json({ error: "invalid month" }, { status: 400 });
-  }
+  const pg = requireV3Database();
+  const plan = await getPlanPg(pg, workspaceId);
+  const schedule = budgetScheduleOf(plan);
+  const startDay = schedule.anchorDay;
+  const today = israelToday();
   const range = month
     ? ((await getStoredBudgetPeriod(pg, workspaceId, month)) ??
       (schedule.kind === "monthly" ? budgetMonthByKey(startDay, month) : null))
@@ -66,7 +66,6 @@ export const GET = handle("budgets/period", async (request: Request) => {
 /** Body: { categoryId, rollover } — how a category's leftover follows into the next month. */
 export const PATCH = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const pg = requireV3Database();
   const body = (await request.json().catch(() => null)) as {
     categoryId?: unknown;
     rollover?: unknown;
@@ -88,7 +87,14 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
     const due = body.goalDue == null ? null : String(body.goalDue);
     if (due != null && !isISODate(due))
       return NextResponse.json({ error: "goalDue must be YYYY-MM-DD" }, { status: 400 });
-    const plan = getPlan(workspaceId);
+    if (
+      body.period != null &&
+      (typeof body.period !== "string" || !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(body.period))
+    ) {
+      return NextResponse.json({ error: "invalid month" }, { status: 400 });
+    }
+    const pg = requireV3Database();
+    const plan = await getPlanPg(pg, workspaceId);
     const schedule = budgetScheduleOf(plan);
     const range =
       typeof body.period === "string"
@@ -103,6 +109,7 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
   if (!isRolloverRule(body?.rollover)) {
     return NextResponse.json({ error: "rollover is required" }, { status: 400 });
   }
+  const pg = requireV3Database();
   return (await setRolloverRule(pg, workspaceId, categoryId, body.rollover))
     ? NextResponse.json({ success: true })
     : NextResponse.json({ error: "not found" }, { status: 404 });

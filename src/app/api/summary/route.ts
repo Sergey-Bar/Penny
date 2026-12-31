@@ -2,21 +2,24 @@ import { handle } from "@/server/lib/api-error";
 import { finiteNumber } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
-  getMonthlySummary,
-  getTopMerchants,
-  getCategoryBreakdown,
-  getPeriodTotal,
-  getPeriodCount,
-  getCategorySpendInRange,
-  getTopMerchantPerCategory,
   getNeedsReviewCountByCategory,
-  getUncategorizedSpend,
-} from "@/server/db/queries/transactions";
-import { getAllCategories } from "@/server/db/queries/categories";
-import { getAutoBudgetAverage } from "@/server/db/queries/budgets";
+  getWorkspaceSetting as getPgWorkspaceSetting,
+  listCategoriesV3,
+} from "@penny/db";
+import {
+  getAutoBudgetAveragePg,
+  getCategoryBreakdownPg,
+  getCategorySpendInRangePg,
+  getMonthlySummaryPg,
+  getPeriodCountPg,
+  getPeriodTotalPg,
+  getTopMerchantPerCategoryPg,
+  getTopMerchantsPg,
+  getUncategorizedSpendPg,
+} from "@/server/db/queries/pg-summary";
 import { getEffectiveBudgets } from "@/server/db/queries/budget-periods";
-import { getPlan } from "@/server/db/queries/plan";
-import { getWorkspaceSetting } from "@/server/db/queries/settings";
+import { getPlan as getLegacyPlan } from "@/server/db/queries/plan";
+import { getPlanPg } from "@/server/insights/pg";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { ownerScopeFromParam } from "@/server/lib/account-owners";
 import { runWithOwner } from "@/server/lib/owner-scope";
@@ -46,7 +49,10 @@ async function summary(request: Request) {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const pg = requireV3Database();
   const { searchParams } = new URL(request.url);
-  const plan = getPlan(workspaceId);
+  // PostgreSQL is the source of truth; fall back to the legacy plan only when a workspace has
+  // never written its plan there, so single-store upgrades keep their saved month boundary.
+  const rawPlan = await getPgWorkspaceSetting(pg, String(workspaceId), "financial_plan");
+  const plan = rawPlan == null ? getLegacyPlan(workspaceId) : await getPlanPg(pg, workspaceId);
   const schedule = budgetScheduleOf(plan);
   const startDay = schedule.anchorDay;
   const todayIso = israelToday();
@@ -85,32 +91,40 @@ async function summary(request: Request) {
           const active = activeBudgetPeriodOf(plan, from);
           return { key: active.period.key, from: active.period.from, to: active.period.to };
         })();
-  const budgetToEnd = `${budgetRange.to}T23:59:59`;
   const previousBudget = activeBudgetPeriodOf(plan, budgetRange.from, -1).period;
 
-  const categories = getAllCategories(workspaceId, "expense");
+  const categories = await listCategoriesV3(pg, String(workspaceId), { kind: "expense" });
   const hiddenAccounts = (await viewerExcludedAccounts(request, workspaceId)).hidden;
-  const currentSpend = getCategorySpendInRange(
+  const currentSpend = await getCategorySpendInRangePg(
+    pg,
     workspaceId,
     budgetRange.from,
-    budgetToEnd,
+    budgetRange.to,
     hiddenAccounts,
   );
-  const prevSpend = getCategorySpendInRange(
+  const prevSpend = await getCategorySpendInRangePg(
+    pg,
     workspaceId,
     previousBudget.from,
-    `${previousBudget.to}T23:59:59`,
+    previousBudget.to,
     hiddenAccounts,
   );
-  const topMerchants = getTopMerchantPerCategory(
+  const topMerchants = await getTopMerchantPerCategoryPg(
+    pg,
     workspaceId,
     budgetRange.from,
-    budgetToEnd,
+    budgetRange.to,
     hiddenAccounts,
   );
   // Base plus carry-in plus moves for this household month, never the raw default.
-  const effectiveBudgets = await getEffectiveBudgets(pg, workspaceId, budgetRange, startDay);
-  const needsReviewCounts = getNeedsReviewCountByCategory(workspaceId, from, toEnd);
+  const effectiveBudgets = await getEffectiveBudgets(
+    pg,
+    workspaceId,
+    budgetRange,
+    startDay,
+    schedule,
+  );
+  const needsReviewCounts = await getNeedsReviewCountByCategory(pg, String(workspaceId), from, to);
   const needsReviewMap = new Map(needsReviewCounts.map((r) => [r.categoryId, r.count]));
 
   const currentMap = new Map(currentSpend.map((s) => [s.categoryId, s]));
@@ -286,14 +300,14 @@ async function summary(request: Request) {
 
   const categoriesWithData: CategoryWithData[] = [...parentRows, ...leafRows];
 
-  const periodTotal = getPeriodTotal(workspaceId, from, toEnd);
-  const transactionCount = getPeriodCount(workspaceId, from, toEnd);
+  const periodTotal = await getPeriodTotalPg(pg, workspaceId, from, to);
+  const transactionCount = await getPeriodCountPg(pg, workspaceId, from, to);
 
   // Hero total comes from the workspace-level monthly target. ALL spend
   // counts against it — tracking-mode is a per-category organizational tag
   // only and does not exclude spend from the hero verdict. Per-category
   // budgets continue to drive their own category cards independently.
-  const monthlyTargetRaw = getWorkspaceSetting(workspaceId, "monthly_target");
+  const monthlyTargetRaw = await getPgWorkspaceSetting(pg, String(workspaceId), "monthly_target");
   const monthlyTargetParsed = monthlyTargetRaw != null ? Number(monthlyTargetRaw) : Number.NaN;
   const monthlyTarget =
     Number.isFinite(monthlyTargetParsed) && monthlyTargetParsed > 0 ? monthlyTargetParsed : 0;
@@ -303,7 +317,7 @@ async function summary(request: Request) {
   // Typical monthly spend for the facts-mode CTA: sum of 3-month
   // per-category rolling average, rounded to the nearest 100. Null when
   // there's no completed history yet.
-  const autoSource = getAutoBudgetAverage(workspaceId, 3);
+  const autoSource = await getAutoBudgetAveragePg(pg, workspaceId, 3);
   const typicalSum = autoSource.reduce((s, r) => s + (r.amount ?? 0), 0);
   const typicalMonthly = typicalSum > 0 ? Math.round(typicalSum / 100) * 100 : null;
 
@@ -329,16 +343,17 @@ async function summary(request: Request) {
     budgetRange: { from: budgetRange.from, to: budgetRange.to, key: budgetRange.key },
     periodTotal,
     transactionCount,
-    monthlySpend: getMonthlySummary(workspaceId, months, hiddenAccounts),
-    topMerchants: getTopMerchants(workspaceId, from, toEnd, 10, hiddenAccounts),
-    categoryBreakdown: getCategoryBreakdown(workspaceId, from, toEnd, hiddenAccounts),
+    monthlySpend: await getMonthlySummaryPg(pg, workspaceId, months, hiddenAccounts),
+    topMerchants: await getTopMerchantsPg(pg, workspaceId, from, to, 10, hiddenAccounts),
+    categoryBreakdown: await getCategoryBreakdownPg(pg, workspaceId, from, to, hiddenAccounts),
     // New fields for the budgets dashboard:
     categoriesWithData,
     // Spending with no category never reaches a category card; the budget screen shows it as its own row.
-    uncategorized: getUncategorizedSpend(
+    uncategorized: await getUncategorizedSpendPg(
+      pg,
       workspaceId,
       budgetRange.from,
-      budgetToEnd,
+      budgetRange.to,
       hiddenAccounts,
     ),
     totalBudget,

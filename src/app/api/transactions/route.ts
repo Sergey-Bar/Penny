@@ -4,11 +4,16 @@ import { safePositiveInt } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { ownerScopeFromParam } from "@/server/lib/account-owners";
 
-import { queryTransactions, type TransactionKindFilter } from "@/server/db/queries/transactions";
+import { queryTransactions as queryTransactionsV3, type LegacyTransactionParams } from "@penny/db";
+import {
+  queryTransactions as queryTransactionsLegacy,
+  type TransactionKindFilter,
+} from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { viewerHiddenRows } from "@/server/lib/account-privacy";
 import { parseListQuery } from "@/server/lib/http/list";
 import { TRANSACTION_SORT_FIELDS } from "@/lib/transaction-sort";
+import { v3Database } from "@/server/v3/db";
 
 const KINDS: TransactionKindFilter[] = ["expense", "income", "transfer", "all"];
 
@@ -62,7 +67,7 @@ export const GET = handle("transactions", async (request: Request) => {
     .filter((n): n is number => n !== null);
 
   const excludeAccountNumbers = await viewerHiddenRows(request, workspaceId);
-  const result = queryTransactions(workspaceId, {
+  const params: LegacyTransactionParams = {
     from,
     to,
     search: searchParams.get("search") ?? undefined,
@@ -82,7 +87,11 @@ export const GET = handle("transactions", async (request: Request) => {
     accountNumber: searchParams.get("account")?.slice(0, 40) || undefined,
     excludeAccountNumbers,
     withDayTotals: true,
-  });
+  };
+  const client = v3Database();
+  const result = client
+    ? await queryTransactionsV3(client, String(workspaceId), params)
+    : queryTransactionsLegacy(workspaceId, params);
 
   return NextResponse.json(result);
 });

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
+import { getAppSettings as getPgAppSettings } from "@penny/db";
 import { ApiError, handle } from "@/server/lib/api-error";
 import { requireOpsAdmin } from "@/server/lib/ops-auth";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -11,8 +12,15 @@ import {
   memberSpending,
   setMemberBudget,
 } from "@/server/db/queries/member-budgets";
+import {
+  deleteMemberBudgetPg,
+  listMemberBudgetsPg,
+  memberSpendingPg,
+  setMemberBudgetPg,
+} from "@/server/db/queries/pg-budgets";
 import { writeAudit } from "@/server/audit/audit";
 import { israelToday } from "@/server/lib/date-utils";
+import { v3Database } from "@/server/v3/db";
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -22,8 +30,11 @@ function monthRange(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` };
 }
 
-function memberName(workspaceId: number, memberId: string): string {
-  const members = getAppSettings(workspaceId).household.members;
+async function memberName(workspaceId: number, memberId: string): Promise<string> {
+  const pg = v3Database();
+  const members = pg
+    ? (await getPgAppSettings(pg, String(workspaceId))).household.members
+    : getAppSettings(workspaceId).household.members;
   const member = members.find((row) => row.id === memberId);
   if (!member) throw new ApiError("unknown member", 400, "unknown_member");
   return member.name;
@@ -37,13 +48,20 @@ export const GET = handle("budgets/members", async (request: Request) => {
   const month = url.searchParams.get("month") ?? israelToday().slice(0, 7);
   if (!memberId) throw new ApiError("memberId is required", 400, "member_required");
   if (!MONTH.test(month)) throw new ApiError("month must be YYYY-MM", 400, "invalid_month");
-  memberName(workspaceId, memberId);
+  await memberName(workspaceId, memberId);
   const { from, to } = monthRange(month);
+  const pg = v3Database();
+  const rows = pg
+    ? await listMemberBudgetsPg(pg, workspaceId, memberId, from, to)
+    : listMemberBudgets(workspaceId, memberId, from, to);
+  const totalSpent = pg
+    ? await memberSpendingPg(pg, workspaceId, memberId, from, to)
+    : memberSpending(workspaceId, memberId, from, to);
   return NextResponse.json({
     memberId,
     month,
-    rows: listMemberBudgets(workspaceId, memberId, from, to),
-    totalSpent: memberSpending(workspaceId, memberId, from, to),
+    rows,
+    totalSpent,
   });
 });
 
@@ -61,9 +79,20 @@ export const POST = handle("budgets/members", async (request: Request) => {
     throw new ApiError("invalid category", 400, "invalid_category");
   if (typeof body.amount !== "number" || !Number.isFinite(body.amount))
     throw new ApiError("invalid amount", 400, "invalid_amount");
-  const name = memberName(workspaceId, body.memberId);
+  const name = await memberName(workspaceId, body.memberId);
+  const pg = v3Database();
   try {
-    setMemberBudget(workspaceId, body.memberId, body.categoryId as number, body.amount);
+    if (pg) {
+      await setMemberBudgetPg(
+        pg,
+        workspaceId,
+        body.memberId,
+        body.categoryId as number,
+        body.amount,
+      );
+    } else {
+      setMemberBudget(workspaceId, body.memberId, body.categoryId as number, body.amount);
+    }
   } catch (error) {
     throw new ApiError(
       error instanceof Error ? error.message : "invalid budget",
@@ -93,8 +122,13 @@ export const DELETE = handle("budgets/members", async (request: Request) => {
     throw new ApiError("memberId is required", 400, "member_required");
   if (!Number.isSafeInteger(body.categoryId) || (body.categoryId as number) <= 0)
     throw new ApiError("invalid category", 400, "invalid_category");
-  const name = memberName(workspaceId, body.memberId);
-  deleteMemberBudget(workspaceId, body.memberId, body.categoryId as number);
+  const name = await memberName(workspaceId, body.memberId);
+  const pg = v3Database();
+  if (pg) {
+    await deleteMemberBudgetPg(pg, workspaceId, body.memberId, body.categoryId as number);
+  } else {
+    deleteMemberBudget(workspaceId, body.memberId, body.categoryId as number);
+  }
   await writeAudit({
     workspaceId,
     actor: "admin",

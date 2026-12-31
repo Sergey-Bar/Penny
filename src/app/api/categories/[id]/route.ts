@@ -2,6 +2,14 @@ import { handle, readJson } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import {
+  CategoryError,
+  deleteCategory as deleteCategoryPg,
+  updateCategory as updateCategoryPg,
+  type CostType as PgCostType,
+  type NeedType as PgNeedType,
+  type UpdateCategoryInput,
+} from "@penny/db";
+import {
   deleteCategory,
   setCategoryParent,
   updateCategoryBudgetMode,
@@ -12,6 +20,7 @@ import {
 } from "@/server/db/queries/categories";
 import type { CostType, NeedType } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { v3Database } from "@/server/v3/db";
 
 const MAX_DESCRIPTION_LENGTH = 500;
 
@@ -32,7 +41,7 @@ export const PATCH = handle(
       return NextResponse.json({ error: "invalid body" }, { status: 400 });
     }
 
-    const typed = body as {
+    const typed = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as {
       budgetMode?: unknown;
       description?: unknown;
       parentId?: unknown;
@@ -43,6 +52,7 @@ export const PATCH = handle(
       color?: unknown;
     };
 
+    const input: UpdateCategoryInput = {};
     let applied = false;
 
     if (typed.name !== undefined || typed.color !== undefined) {
@@ -56,12 +66,8 @@ export const PATCH = handle(
       ) {
         return NextResponse.json({ error: "color must be #rrggbb" }, { status: 400 });
       }
-      const result = updateCategoryLook(workspaceId, categoryId, {
-        name,
-        color: typed.color as string | undefined,
-      });
-      if (result === "not-found") return NextResponse.json({ error: "not found" }, { status: 404 });
-      if (result === "duplicate") return NextResponse.json({ error: "duplicate" }, { status: 409 });
+      if (name !== undefined) input.name = name;
+      if (typed.color !== undefined) input.color = typed.color as string;
       applied = true;
     }
 
@@ -75,13 +81,8 @@ export const PATCH = handle(
       if (!needOk || !costOk) {
         return NextResponse.json({ error: "invalid needType or costType" }, { status: 400 });
       }
-      const ok = updateCategorySpendingType(workspaceId, categoryId, {
-        needType: typed.needType as NeedType | undefined,
-        costType: typed.costType as CostType | undefined,
-      });
-      if (!ok) {
-        return NextResponse.json({ error: "not found" }, { status: 404 });
-      }
+      if (typed.needType !== undefined) input.needType = typed.needType as PgNeedType;
+      if (typed.costType !== undefined) input.costType = typed.costType as PgCostType;
       applied = true;
     }
 
@@ -92,10 +93,7 @@ export const PATCH = handle(
           { status: 400 },
         );
       }
-      const ok = updateCategoryBudgetMode(workspaceId, categoryId, typed.budgetMode);
-      if (!ok) {
-        return NextResponse.json({ error: "not found" }, { status: 404 });
-      }
+      input.budgetMode = typed.budgetMode;
       applied = true;
     }
 
@@ -103,13 +101,7 @@ export const PATCH = handle(
       if (typeof typed.vatDeductible !== "boolean") {
         return NextResponse.json({ error: "vatDeductible must be a boolean" }, { status: 400 });
       }
-      const ok = updateCategoryVatDeductible(workspaceId, categoryId, typed.vatDeductible);
-      if (!ok) {
-        return NextResponse.json(
-          { error: "not found or not an expense category" },
-          { status: 404 },
-        );
-      }
+      input.vatDeductible = typed.vatDeductible;
       applied = true;
     }
 
@@ -129,14 +121,7 @@ export const PATCH = handle(
           { status: 400 },
         );
       }
-      const ok = updateCategoryDescription(
-        workspaceId,
-        categoryId,
-        typed.description as string | null,
-      );
-      if (!ok) {
-        return NextResponse.json({ error: "not found" }, { status: 404 });
-      }
+      input.description = typed.description as string | null;
       applied = true;
     }
 
@@ -152,17 +137,90 @@ export const PATCH = handle(
           { status: 400 },
         );
       }
-      const result = setCategoryParent(workspaceId, categoryId, typed.parentId as number | null);
-      if (!result.ok) {
-        const status =
-          result.reason === "not-found" || result.reason === "target-not-found" ? 404 : 400;
-        return NextResponse.json({ error: result.reason }, { status });
-      }
+      input.parentId = typed.parentId as number | null;
       applied = true;
     }
 
     if (!applied) {
       return NextResponse.json({ error: "no recognized fields in body" }, { status: 400 });
+    }
+
+    const pg = v3Database();
+    if (pg) {
+      try {
+        await updateCategoryPg(pg, String(workspaceId), categoryId, input);
+        return NextResponse.json({ success: true });
+      } catch (err) {
+        if (err instanceof CategoryError) {
+          if (err.code === "not-found") {
+            const message =
+              err.message === "Not an expense category"
+                ? "not found or not an expense category"
+                : "not found";
+            return NextResponse.json({ error: message }, { status: 404 });
+          }
+          if (err.code === "duplicate-name") {
+            return NextResponse.json({ error: "duplicate" }, { status: 409 });
+          }
+          if (err.code === "invalid-parent") {
+            return NextResponse.json({ error: "target-not-found" }, { status: 404 });
+          }
+          return NextResponse.json({ error: err.code }, { status: 400 });
+        }
+        throw err;
+      }
+    }
+
+    if (input.name !== undefined || input.color !== undefined) {
+      const result = updateCategoryLook(workspaceId, categoryId, {
+        name: input.name,
+        color: input.color,
+      });
+      if (result === "not-found") return NextResponse.json({ error: "not found" }, { status: 404 });
+      if (result === "duplicate") return NextResponse.json({ error: "duplicate" }, { status: 409 });
+    }
+
+    if (input.needType !== undefined || input.costType !== undefined) {
+      const ok = updateCategorySpendingType(workspaceId, categoryId, {
+        needType: input.needType as NeedType | undefined,
+        costType: input.costType as CostType | undefined,
+      });
+      if (!ok) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+      }
+    }
+
+    if (input.budgetMode !== undefined) {
+      const ok = updateCategoryBudgetMode(workspaceId, categoryId, input.budgetMode);
+      if (!ok) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+      }
+    }
+
+    if (input.vatDeductible !== undefined) {
+      const ok = updateCategoryVatDeductible(workspaceId, categoryId, input.vatDeductible);
+      if (!ok) {
+        return NextResponse.json(
+          { error: "not found or not an expense category" },
+          { status: 404 },
+        );
+      }
+    }
+
+    if (input.description !== undefined) {
+      const ok = updateCategoryDescription(workspaceId, categoryId, input.description);
+      if (!ok) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+      }
+    }
+
+    if (input.parentId !== undefined) {
+      const result = setCategoryParent(workspaceId, categoryId, input.parentId);
+      if (!result.ok) {
+        const status =
+          result.reason === "not-found" || result.reason === "target-not-found" ? 404 : 400;
+        return NextResponse.json({ error: result.reason }, { status });
+      }
     }
 
     return NextResponse.json({ success: true });
@@ -179,7 +237,10 @@ export const DELETE = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const result = deleteCategory(workspaceId, categoryId);
+    const pg = v3Database();
+    const result = pg
+      ? await deleteCategoryPg(pg, String(workspaceId), categoryId)
+      : deleteCategory(workspaceId, categoryId);
     if (!result.ok) {
       if (result.reason === "not-found") {
         return NextResponse.json({ error: "not found" }, { status: 404 });

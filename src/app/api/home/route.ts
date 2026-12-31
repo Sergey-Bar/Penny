@@ -1,7 +1,8 @@
 import { logError } from "@/server/lib/log";
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getPeriodTotal, getTopMerchants } from "@/server/db/queries/transactions";
+import { getWorkspaceSetting } from "@penny/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
 import {
   getBankHealth,
   getCashFlow,
@@ -11,7 +12,7 @@ import {
   getNeedsAttentionCounts,
   getRecentTransactionsForHome,
 } from "@/server/db/queries/home";
-import { getWorkspaceSetting } from "@/server/db/queries/settings";
+import { getPeriodTotalPg, getTopMerchantsPg } from "@/server/db/queries/pg-summary";
 import { homeCacheKey, readHomeCache, writeHomeCache } from "@/server/lib/home-cache";
 import { getNextRunAt } from "@/server/sync/scheduler";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -87,15 +88,20 @@ async function home(request: Request) {
   const elapsedDays = Math.max(1, dayWithinMonth(now, year, month));
   const timeElapsedPercent = Math.min(100, (elapsedDays / totalDays) * 100);
 
-  const paydayDay = Number(getWorkspaceSetting(workspaceId, "payday_day") ?? "1");
+  const paydayDb = v3Database();
+  const paydayRaw = paydayDb
+    ? await getWorkspaceSetting(paydayDb, String(workspaceId), "payday_day").catch(() => null)
+    : null;
+  const paydayDay = Number(paydayRaw ?? "1");
   const payday = nextPayday(now, paydayDay);
   const daysUntilPayday = Math.max(0, daysUntil(payday));
 
   const errors: HomeSectionError[] = [];
 
-  const thisMonth = await safe<HomeThisMonth>("thisMonth", errors, () => {
-    const spent = getPeriodTotal(workspaceId, from, to);
-    const monthlyTargetRaw = getWorkspaceSetting(workspaceId, "monthly_target");
+  const thisMonth = await safe<HomeThisMonth>("thisMonth", errors, async () => {
+    const pg = requireV3Database();
+    const spent = await getPeriodTotalPg(pg, workspaceId, from, to);
+    const monthlyTargetRaw = await getWorkspaceSetting(pg, String(workspaceId), "monthly_target");
     const parsed = monthlyTargetRaw != null ? Number(monthlyTargetRaw) : Number.NaN;
     const budget = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 
@@ -110,7 +116,8 @@ async function home(request: Request) {
       prevMonthStart.getMonth(),
       prevElapsedDay,
     );
-    const prevSpent = getPeriodTotal(
+    const prevSpent = await getPeriodTotalPg(
+      pg,
       workspaceId,
       toLocalISODate(prevMonthStart),
       toLocalISODate(prevMonthMtdEnd),
@@ -150,8 +157,14 @@ async function home(request: Request) {
     getRecentTransactionsForHome(workspaceId, RECENT_TXN_LIMIT),
   );
 
-  const topMerchants = await safe<HomeTopMerchant[]>("topMerchants", errors, () => {
-    const rows = getTopMerchants(workspaceId, from, to, TOP_MERCHANT_LIMIT);
+  const topMerchants = await safe<HomeTopMerchant[]>("topMerchants", errors, async () => {
+    const rows = await getTopMerchantsPg(
+      requireV3Database(),
+      workspaceId,
+      from,
+      to,
+      TOP_MERCHANT_LIMIT,
+    );
     return rows.map((m) => ({
       name: m.name,
       total: m.amount,
