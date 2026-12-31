@@ -56,6 +56,11 @@ export const POST = handle("e2e/reset", async (request: Request) => {
         // Parallel Playwright workers call this endpoint concurrently; serialise the truncation so two
         // resets cannot deadlock while taking ACCESS EXCLUSIVE locks on the same tables.
         await tx.query("SELECT pg_advisory_xact_lock($1)", [724_031_002]);
+        // Previous tests can still have read queries in flight; terminating them frees locks in a
+        // consistent order so TRUNCATE cannot deadlock with an old page request.
+        await tx.query(
+          "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND state <> 'idle'",
+        );
         const tables = await tx.all<{ name: string }>(
           "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
         );
