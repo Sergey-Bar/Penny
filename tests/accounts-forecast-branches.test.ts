@@ -140,7 +140,8 @@ describe("accounts forecast inputs", () => {
       [workspace, addDays(today, 10)],
     );
 
-    const payload = await forecast.buildAccountsForecast(workspace, today, 30);
+    // A 35-day horizon always crosses the next payday, even when today is the 1st.
+    const payload = await forecast.buildAccountsForecast(workspace, today, 35);
     expect(payload).not.toBeNull();
     const income = payload!.events.filter((e) => e.kind === "income");
     expect(income.some((e) => e.account === "1234" && e.amount === 3_000)).toBe(true);

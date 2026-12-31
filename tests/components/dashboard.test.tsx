@@ -259,9 +259,13 @@ describe("Dashboard", () => {
     await screen.findByText("dashboard.stripLeft");
     await user.click(screen.getByRole("button", { name: "nav.prevMonth" }));
 
-    const now = new Date();
-    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const from = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}-01`;
+    const israelToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(
+      new Date(),
+    );
+    const [year, month] = israelToday.split("-").map(Number);
+    const prevYear = month === 1 ? year - 1 : year;
+    const prevMonth = month === 1 ? 12 : month - 1;
+    const from = `${prevYear}-${String(prevMonth).padStart(2, "0")}-01`;
     await waitFor(() =>
       expect(
         fetch.mock.calls.some(([input]) => String(input).includes(`/api/summary?from=${from}`)),
