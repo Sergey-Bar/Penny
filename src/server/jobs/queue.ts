@@ -4,6 +4,8 @@ import { getJobHandler } from "./registry";
 import type { JobLane, JobRow, JobStatus, EnqueueJobInput } from "./types";
 import type { SqlClient } from "@penny/db";
 import { sqlTime } from "./locks";
+import * as legacy from "./queue-legacy";
+import { v3Database } from "@/server/v3/db";
 
 // PostgreSQL timestamptz parameters must carry an explicit UTC offset; sqlTime() stays naive
 // UTC for the formatted strings returned by getJob and JS comparisons.
@@ -53,6 +55,10 @@ export interface EnqueueResult {
   created: boolean;
 }
 
+function isSqlClient(value: unknown): value is SqlClient {
+  return !!value && typeof value === "object" && "query" in value;
+}
+
 export async function findIdempotent(
   client: SqlClient,
   workspaceId: number | null,
@@ -61,13 +67,13 @@ export async function findIdempotent(
 ): Promise<number | null> {
   if (workspaceId == null) {
     const row = await client.get<{ id: number }>(
-      "SELECT id FROM jobs WHERE workspace_id IS NULL AND type = $1 AND idempotency_key = $2",
+      "SELECT id::int AS id FROM jobs WHERE workspace_id IS NULL AND type = $1 AND idempotency_key = $2",
       [type, key],
     );
     return row?.id ?? null;
   }
   const row = await client.get<{ id: number }>(
-    "SELECT id FROM jobs WHERE workspace_id = $1 AND type = $2 AND idempotency_key = $3",
+    "SELECT id::int AS id FROM jobs WHERE workspace_id = $1 AND type = $2 AND idempotency_key = $3",
     [workspaceId, type, key],
   );
   return row?.id ?? null;
@@ -78,10 +84,20 @@ export async function findIdempotent(
  * `leaseOwner` creates it already leased so the manual SSE route can execute it inline while
  * the worker never claims it.
  */
-export async function enqueueJob(
-  client: SqlClient,
-  input: EnqueueJobInput,
-): Promise<EnqueueResult> {
+export function enqueueJob(input: EnqueueJobInput): EnqueueResult | Promise<EnqueueResult>;
+export function enqueueJob(client: SqlClient, input: EnqueueJobInput): Promise<EnqueueResult>;
+export function enqueueJob(
+  clientOrInput: SqlClient | EnqueueJobInput,
+  maybeInput?: EnqueueJobInput,
+): EnqueueResult | Promise<EnqueueResult> {
+  if (!isSqlClient(clientOrInput)) {
+    const client = v3Database();
+    return client ? enqueueJobPg(client, clientOrInput) : legacy.enqueueJob(clientOrInput);
+  }
+  return enqueueJobPg(clientOrInput, maybeInput!);
+}
+
+async function enqueueJobPg(client: SqlClient, input: EnqueueJobInput): Promise<EnqueueResult> {
   const type = input.type;
   const workspaceId = input.workspaceId ?? null;
   const lane = input.lane ?? DEFAULT_LANE[type] ?? "maintenance";
@@ -98,40 +114,61 @@ export async function enqueueJob(
   const leaseExpires = leaseOwner ? dbTimeAfter(input.leaseSeconds ?? 150, now) : null;
   const heartbeatAt = leaseOwner ? dbTime(now) : null;
 
-  return client.transaction(async (tx) => {
-    if (key) {
-      const existing = await findIdempotent(tx, workspaceId, type, key);
+  try {
+    return await client.transaction(async (tx) => {
+      if (key) {
+        const existing = await findIdempotent(tx, workspaceId, type, key);
+        if (existing != null) return { id: existing, created: false };
+      }
+      const result = await tx.query<{ id: number }>(
+        `INSERT INTO jobs
+          (workspace_id, type, lane, idempotency_key, payload_json, status, priority, run_after,
+           max_attempts, lease_owner, lease_expires_at, heartbeat_at, shadow)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+         RETURNING id`,
+        [
+          workspaceId,
+          type,
+          lane,
+          key,
+          payloadJson,
+          status,
+          priority,
+          runAfter,
+          maxAttempts,
+          leaseOwner,
+          leaseExpires,
+          heartbeatAt,
+          shadow,
+        ],
+      );
+      return { id: Number(result.rows[0].id), created: true };
+    });
+  } catch (error) {
+    if (key && (error as { code?: unknown }).code === "23505") {
+      const existing = await findIdempotent(client, workspaceId, type, key);
       if (existing != null) return { id: existing, created: false };
     }
-    const result = await tx.query<{ id: number }>(
-      `INSERT INTO jobs
-        (workspace_id, type, lane, idempotency_key, payload_json, status, priority, run_after,
-         max_attempts, lease_owner, lease_expires_at, heartbeat_at, shadow)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-       RETURNING id`,
-      [
-        workspaceId,
-        type,
-        lane,
-        key,
-        payloadJson,
-        status,
-        priority,
-        runAfter,
-        maxAttempts,
-        leaseOwner,
-        leaseExpires,
-        heartbeatAt,
-        shadow,
-      ],
-    );
-    return { id: result.rows[0].id, created: true };
-  });
+    throw error;
+  }
 }
 
-export async function getJob(client: SqlClient, id: number): Promise<JobRow | null> {
+export function getJob(id: number): JobRow | null;
+export function getJob(client: SqlClient, id: number): Promise<JobRow | null>;
+export function getJob(
+  clientOrId: SqlClient | number,
+  maybeId?: number,
+): JobRow | null | Promise<JobRow | null> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    return client ? getJobPg(client, clientOrId) : legacy.getJob(clientOrId);
+  }
+  return getJobPg(clientOrId, maybeId!);
+}
+
+async function getJobPg(client: SqlClient, id: number): Promise<JobRow | null> {
   const row = await client.get<JobRow>(
-    `SELECT id,
+    `SELECT id::int AS id,
        workspace_id,
        type,
        lane,
@@ -160,7 +197,17 @@ export async function getJob(client: SqlClient, id: number): Promise<JobRow | nu
 }
 
 /** Makes an expired lease claimable again without counting a new attempt; an exhausted job dies. */
-export async function requeueExpiredLeases(client: SqlClient): Promise<number> {
+export function requeueExpiredLeases(): number | Promise<number>;
+export function requeueExpiredLeases(client: SqlClient): Promise<number>;
+export function requeueExpiredLeases(maybeClient?: SqlClient): number | Promise<number> {
+  if (!isSqlClient(maybeClient)) {
+    const client = v3Database();
+    return client ? requeueExpiredLeasesPg(client) : legacy.requeueExpiredLeases();
+  }
+  return requeueExpiredLeasesPg(maybeClient);
+}
+
+async function requeueExpiredLeasesPg(client: SqlClient): Promise<number> {
   const now = dbTime();
   const result = await client.query(
     `UPDATE jobs
@@ -175,7 +222,37 @@ export async function requeueExpiredLeases(client: SqlClient): Promise<number> {
   return result.rowCount ?? 0;
 }
 
-export async function claimNextJob(
+export function claimNextJob(lane: JobLane, owner: string, leaseSeconds?: number): JobRow | null;
+export function claimNextJob(
+  client: SqlClient,
+  lane: JobLane,
+  owner: string,
+  leaseSeconds?: number,
+): Promise<JobRow | null>;
+export function claimNextJob(
+  clientOrLane: SqlClient | JobLane,
+  laneOrOwner: JobLane | string,
+  ownerOrLease?: string | number,
+  maybeLeaseSeconds = 150,
+): JobRow | null | Promise<JobRow | null> {
+  if (!isSqlClient(clientOrLane)) {
+    const client = v3Database();
+    const lane = clientOrLane;
+    const owner = laneOrOwner as string;
+    const lease = typeof ownerOrLease === "number" ? ownerOrLease : 150;
+    return client
+      ? claimNextJobPg(client, lane, owner, lease)
+      : legacy.claimNextJob(lane, owner, lease);
+  }
+  return claimNextJobPg(
+    clientOrLane,
+    laneOrOwner as JobLane,
+    ownerOrLease as string,
+    maybeLeaseSeconds,
+  );
+}
+
+async function claimNextJobPg(
   client: SqlClient,
   lane: JobLane,
   owner: string,
@@ -185,7 +262,7 @@ export async function claimNextJob(
     await requeueExpiredLeases(tx);
     const now = dbTime();
     const candidate = await tx.get<JobRow>(
-      `SELECT id,
+      `SELECT id::int AS id,
              workspace_id,
              type,
              lane,
@@ -238,7 +315,37 @@ export async function claimNextJob(
 }
 
 /** Claims a specific job (manual inline execution); validates and returns the existing lease. */
-export async function claimSpecificJob(
+export function claimSpecificJob(id: number, owner: string, leaseSeconds?: number): JobRow | null;
+export function claimSpecificJob(
+  client: SqlClient,
+  id: number,
+  owner: string,
+  leaseSeconds?: number,
+): Promise<JobRow | null>;
+export function claimSpecificJob(
+  clientOrId: SqlClient | number,
+  idOrOwner: number | string,
+  ownerOrLease?: string | number,
+  maybeLeaseSeconds = 300,
+): JobRow | null | Promise<JobRow | null> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    const id = clientOrId;
+    const owner = idOrOwner as string;
+    const lease = typeof ownerOrLease === "number" ? ownerOrLease : 300;
+    return client
+      ? claimSpecificJobPg(client, id, owner, lease)
+      : legacy.claimSpecificJob(id, owner, lease);
+  }
+  return claimSpecificJobPg(
+    clientOrId,
+    idOrOwner as number,
+    ownerOrLease as string,
+    maybeLeaseSeconds,
+  );
+}
+
+async function claimSpecificJobPg(
   client: SqlClient,
   id: number,
   owner: string,
@@ -285,7 +392,36 @@ export async function claimSpecificJob(
   });
 }
 
-export async function heartbeatJob(
+export function heartbeatJob(
+  id: number,
+  owner: string,
+  leaseSeconds?: number,
+): boolean | Promise<boolean>;
+export function heartbeatJob(
+  client: SqlClient,
+  id: number,
+  owner: string,
+  leaseSeconds?: number,
+): Promise<boolean>;
+export function heartbeatJob(
+  clientOrId: SqlClient | number,
+  idOrOwner: number | string,
+  ownerOrLease?: string | number,
+  maybeLeaseSeconds = 150,
+): boolean | Promise<boolean> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    const id = clientOrId;
+    const owner = idOrOwner as string;
+    const lease = typeof ownerOrLease === "number" ? ownerOrLease : 150;
+    return client
+      ? heartbeatJobPg(client, id, owner, lease)
+      : legacy.heartbeatJob(id, owner, lease);
+  }
+  return heartbeatJobPg(clientOrId, idOrOwner as number, ownerOrLease as string, maybeLeaseSeconds);
+}
+
+async function heartbeatJobPg(
   client: SqlClient,
   id: number,
   owner: string,
@@ -302,7 +438,27 @@ export async function heartbeatJob(
   return (result.rowCount ?? 0) > 0;
 }
 
-export async function saveJobState(
+export function saveJobState(id: number, state: Record<string, unknown>): void | Promise<void>;
+export function saveJobState(
+  client: SqlClient,
+  id: number,
+  state: Record<string, unknown>,
+): Promise<void>;
+export function saveJobState(
+  clientOrId: SqlClient | number,
+  idOrState: number | Record<string, unknown>,
+  maybeState?: Record<string, unknown>,
+): void | Promise<void> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    const id = clientOrId;
+    const state = idOrState as Record<string, unknown>;
+    return client ? saveJobStatePg(client, id, state) : legacy.saveJobState(id, state);
+  }
+  return saveJobStatePg(clientOrId, idOrState as number, maybeState!);
+}
+
+async function saveJobStatePg(
   client: SqlClient,
   id: number,
   state: Record<string, unknown>,
@@ -313,7 +469,23 @@ export async function saveJobState(
   ]);
 }
 
-export async function completeJob(client: SqlClient, id: number, owner: string): Promise<void> {
+export function completeJob(id: number, owner: string): void | Promise<void>;
+export function completeJob(client: SqlClient, id: number, owner: string): Promise<void>;
+export function completeJob(
+  clientOrId: SqlClient | number,
+  idOrOwner: number | string,
+  maybeOwner?: string,
+): void | Promise<void> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    const id = clientOrId;
+    const owner = idOrOwner as string;
+    return client ? completeJobPg(client, id, owner) : legacy.completeJob(id, owner);
+  }
+  return completeJobPg(clientOrId, idOrOwner as number, maybeOwner!);
+}
+
+async function completeJobPg(client: SqlClient, id: number, owner: string): Promise<void> {
   await client.transaction(async (tx) => {
     const job = await getJob(tx, id);
     if (!job) return;
@@ -348,7 +520,20 @@ export interface FailJobInput {
 }
 
 /** Returns the resulting state: `queued` with a backoff, or `dead` at the attempt cap. */
-export async function failJob(client: SqlClient, input: FailJobInput): Promise<JobStatus> {
+export function failJob(input: FailJobInput): JobStatus | Promise<JobStatus>;
+export function failJob(client: SqlClient, input: FailJobInput): Promise<JobStatus>;
+export function failJob(
+  clientOrInput: SqlClient | FailJobInput,
+  maybeInput?: FailJobInput,
+): JobStatus | Promise<JobStatus> {
+  if (!isSqlClient(clientOrInput)) {
+    const client = v3Database();
+    return client ? failJobPg(client, clientOrInput) : legacy.failJob(clientOrInput);
+  }
+  return failJobPg(clientOrInput, maybeInput!);
+}
+
+async function failJobPg(client: SqlClient, input: FailJobInput): Promise<JobStatus> {
   return client.transaction(async (tx) => {
     const job = await getJob(tx, input.id);
     if (!job) return "dead" as JobStatus;
@@ -390,7 +575,23 @@ export async function failJob(client: SqlClient, input: FailJobInput): Promise<J
 }
 
 /** Graceful shutdown: a held lease returns to the queue immediately for the next process. */
-export async function releaseJobLease(client: SqlClient, id: number, owner: string): Promise<void> {
+export function releaseJobLease(id: number, owner: string): void | Promise<void>;
+export function releaseJobLease(client: SqlClient, id: number, owner: string): Promise<void>;
+export function releaseJobLease(
+  clientOrId: SqlClient | number,
+  idOrOwner: number | string,
+  maybeOwner?: string,
+): void | Promise<void> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    const id = clientOrId;
+    const owner = idOrOwner as string;
+    return client ? releaseJobLeasePg(client, id, owner) : legacy.releaseJobLease(id, owner);
+  }
+  return releaseJobLeasePg(clientOrId, idOrOwner as number, maybeOwner!);
+}
+
+async function releaseJobLeasePg(client: SqlClient, id: number, owner: string): Promise<void> {
   await client.transaction(async (tx) => {
     const job = await getJob(tx, id);
     if (!job) return;
@@ -414,7 +615,20 @@ export async function releaseJobLease(client: SqlClient, id: number, owner: stri
   });
 }
 
-export async function retryDeadJob(client: SqlClient, id: number): Promise<boolean> {
+export function retryDeadJob(id: number): boolean | Promise<boolean>;
+export function retryDeadJob(client: SqlClient, id: number): Promise<boolean>;
+export function retryDeadJob(
+  clientOrId: SqlClient | number,
+  maybeId?: number,
+): boolean | Promise<boolean> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    return client ? retryDeadJobPg(client, clientOrId) : legacy.retryDeadJob(clientOrId);
+  }
+  return retryDeadJobPg(clientOrId, maybeId!);
+}
+
+async function retryDeadJobPg(client: SqlClient, id: number): Promise<boolean> {
   const result = await client.query(
     `UPDATE jobs
        SET status = 'queued',
@@ -432,7 +646,20 @@ export async function retryDeadJob(client: SqlClient, id: number): Promise<boole
   return (result.rowCount ?? 0) > 0;
 }
 
-export async function cancelJob(client: SqlClient, id: number): Promise<boolean> {
+export function cancelJob(id: number): boolean | Promise<boolean>;
+export function cancelJob(client: SqlClient, id: number): Promise<boolean>;
+export function cancelJob(
+  clientOrId: SqlClient | number,
+  maybeId?: number,
+): boolean | Promise<boolean> {
+  if (!isSqlClient(clientOrId)) {
+    const client = v3Database();
+    return client ? cancelJobPg(client, clientOrId) : legacy.cancelJob(clientOrId);
+  }
+  return cancelJobPg(clientOrId, maybeId!);
+}
+
+async function cancelJobPg(client: SqlClient, id: number): Promise<boolean> {
   const result = await client.query(
     `UPDATE jobs
        SET status = 'cancelled',
@@ -446,7 +673,17 @@ export async function cancelJob(client: SqlClient, id: number): Promise<boolean>
   return (result.rowCount ?? 0) > 0;
 }
 
-export async function reconcileOrphanAttempts(client: SqlClient): Promise<number> {
+export function reconcileOrphanAttempts(): number | Promise<number>;
+export function reconcileOrphanAttempts(client: SqlClient): Promise<number>;
+export function reconcileOrphanAttempts(maybeClient?: SqlClient): number | Promise<number> {
+  if (!isSqlClient(maybeClient)) {
+    const client = v3Database();
+    return client ? reconcileOrphanAttemptsPg(client) : legacy.reconcileOrphanAttempts();
+  }
+  return reconcileOrphanAttemptsPg(maybeClient);
+}
+
+async function reconcileOrphanAttemptsPg(client: SqlClient): Promise<number> {
   const result = await client.query(
     `UPDATE job_attempts
        SET status = 'failed',
@@ -463,7 +700,17 @@ export interface QueueStats {
   deadLetters: number;
 }
 
-export async function queueStats(client: SqlClient): Promise<QueueStats> {
+export function queueStats(): QueueStats | Promise<QueueStats>;
+export function queueStats(client: SqlClient): Promise<QueueStats>;
+export function queueStats(maybeClient?: SqlClient): QueueStats | Promise<QueueStats> {
+  if (!isSqlClient(maybeClient)) {
+    const client = v3Database();
+    return client ? queueStatsPg(client) : legacy.queueStats();
+  }
+  return queueStatsPg(maybeClient);
+}
+
+async function queueStatsPg(client: SqlClient): Promise<QueueStats> {
   const rows = await client.all<{ status: string; lane: string; n: number }>(
     `SELECT status, lane, COUNT(*)::int AS n FROM jobs GROUP BY status, lane`,
   );
@@ -479,9 +726,23 @@ export async function queueStats(client: SqlClient): Promise<QueueStats> {
   return { byStatus, byLane, deadLetters: deadRow?.n ?? 0 };
 }
 
-export async function listDeadLetters(client: SqlClient, limit = 20): Promise<JobRow[]> {
+export function listDeadLetters(limit?: number): JobRow[] | Promise<JobRow[]>;
+export function listDeadLetters(client: SqlClient, limit?: number): Promise<JobRow[]>;
+export function listDeadLetters(
+  clientOrLimit?: SqlClient | number,
+  maybeLimit = 20,
+): JobRow[] | Promise<JobRow[]> {
+  if (!isSqlClient(clientOrLimit)) {
+    const client = v3Database();
+    const limit = typeof clientOrLimit === "number" ? clientOrLimit : 20;
+    return client ? listDeadLettersPg(client, limit) : legacy.listDeadLetters(limit);
+  }
+  return listDeadLettersPg(clientOrLimit, maybeLimit);
+}
+
+async function listDeadLettersPg(client: SqlClient, limit = 20): Promise<JobRow[]> {
   const rows = await client.all<JobRow>(
-    `SELECT id,
+    `SELECT id::int AS id,
            workspace_id,
            type,
            lane,

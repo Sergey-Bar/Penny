@@ -31,6 +31,10 @@ beforeAll(async () => {
   pip.registerPipJobHandlers();
   const { createWorkspace } = await import("@/server/db/queries/workspaces");
   ws = createWorkspace("Handlers").id;
+  await testDb.owner.query(
+    "INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Handlers', $2) ON CONFLICT (id) DO NOTHING",
+    [ws, `handlers-${ws}`],
+  );
 });
 
 afterAll(async () => {
@@ -77,41 +81,37 @@ describe("scheduler", () => {
     await schedule.enqueueWorkspaceEnablement(ws);
     await schedule.enqueueWorkspaceEnablement(ws);
     const types = (
-      db.prepare("SELECT type FROM jobs WHERE workspace_id = ? ORDER BY type").all(ws) as {
-        type: string;
-      }[]
+      await testDb.owner.all<{ type: string }>(
+        "SELECT type FROM jobs WHERE workspace_id = $1 ORDER BY type",
+        [ws],
+      )
     ).map((row) => row.type);
     expect(types).toEqual(["integrity.check", "intelligence.refresh", "reclassify.workspace"]);
   });
 
-  it("waits for a reasonable hour before the daily briefing and keeps the handler attempt cap", () => {
+  it("waits for a reasonable hour before the daily briefing and keeps the handler attempt cap", async () => {
     const previous = process.env.PENNY_PIP_V2;
     process.env.PENNY_PIP_V2 = "on";
     try {
-      db.prepare("DELETE FROM jobs WHERE type = 'pip.briefing'").run();
-      const count = () =>
-        (
-          db
-            .prepare(
-              "SELECT COUNT(*) AS n FROM jobs WHERE type = 'pip.briefing' AND workspace_id = ?",
-            )
-            .get(ws) as { n: number }
-        ).n;
+      await testDb.owner.query("DELETE FROM jobs WHERE type = 'pip.briefing'");
+      const count = async () => {
+        const row = await testDb.owner.get<{ n: string }>(
+          "SELECT COUNT(*)::text AS n FROM jobs WHERE type = 'pip.briefing' AND workspace_id = $1",
+          [ws],
+        );
+        return Number(row?.n ?? 0);
+      };
 
-      schedule.enqueueScheduledJobs(Date.parse("2026-12-02T05:00:00Z")); // 07:00 in Israel
-      expect(count()).toBe(0);
+      await schedule.enqueueScheduledJobs(Date.parse("2026-12-02T05:00:00Z")); // 07:00 in Israel
+      expect(await count()).toBe(0);
 
-      schedule.enqueueScheduledJobs(Date.parse("2026-12-02T06:00:00Z")); // 08:00 in Israel
-      expect(count()).toBe(1);
-      expect(
-        (
-          db
-            .prepare(
-              "SELECT max_attempts FROM jobs WHERE type = 'pip.briefing' AND workspace_id = ?",
-            )
-            .get(ws) as { max_attempts: number }
-        ).max_attempts,
-      ).toBe(3);
+      await schedule.enqueueScheduledJobs(Date.parse("2026-12-02T06:00:00Z")); // 08:00 in Israel
+      expect(await count()).toBe(1);
+      const job = await testDb.owner.get<{ max_attempts: number }>(
+        "SELECT max_attempts FROM jobs WHERE type = 'pip.briefing' AND workspace_id = $1",
+        [ws],
+      );
+      expect(job?.max_attempts).toBe(3);
     } finally {
       if (previous === undefined) delete process.env.PENNY_PIP_V2;
       else process.env.PENNY_PIP_V2 = previous;

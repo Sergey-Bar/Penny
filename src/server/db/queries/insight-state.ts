@@ -1,12 +1,17 @@
 import "server-only";
 
 import { listInsightStateRows, setInsightStateRow } from "@penny/db";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
+import {
+  listInsightState as listInsightStateLegacy,
+  setInsightState as setInsightStateLegacy,
+} from "./insight-state-legacy";
 import type { InsightState, InsightStatus } from "@/lib/insight-lifecycle";
 
 export async function listInsightState(workspaceId: number): Promise<Map<string, InsightState>> {
-  const db = requireV3Database();
-  const rows = await listInsightStateRows(db, String(workspaceId));
+  const client = v3Database();
+  if (!client) return listInsightStateLegacy(workspaceId);
+  const rows = await listInsightStateRows(client, String(workspaceId));
   return new Map(
     rows.map((row) => [
       row.key,
@@ -21,6 +26,10 @@ export async function setInsightState(
   status: InsightStatus,
   snoozedUntil: string | null = null,
 ): Promise<void> {
-  const db = requireV3Database();
-  await setInsightStateRow(db, String(workspaceId), key, status, snoozedUntil);
+  const client = v3Database();
+  if (!client) {
+    setInsightStateLegacy(workspaceId, key, status, snoozedUntil);
+    return;
+  }
+  await setInsightStateRow(client, String(workspaceId), key, status, snoozedUntil);
 }

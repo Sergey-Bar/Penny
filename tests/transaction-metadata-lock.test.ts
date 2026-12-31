@@ -144,10 +144,11 @@ describe("synced row metadata lock (P-24)", () => {
       [await workspaceId()],
     ))!;
     const { PUT, PATCH } = await import("@/app/api/transactions/[id]/route");
+    const w = await workspaceId();
     const request = (method: string, body: unknown) =>
       new Request("http://localhost/api/transactions/x", {
         method,
-        headers: { "content-type": "application/json", "x-workspace-id": String(workspaceId()) },
+        headers: { "content-type": "application/json", "x-workspace-id": String(w) },
         body: JSON.stringify(body),
       });
 

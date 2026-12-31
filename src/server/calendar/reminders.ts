@@ -9,7 +9,8 @@ import {
   type ReminderKind,
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import { getDb } from "@/server/db";
 
 export interface ReminderInput {
   title: string;
@@ -50,10 +51,27 @@ export async function addReminder(workspaceId: number, input: ReminderInput): Pr
     kind,
     notes,
   };
+  if (!v3Database()) {
+    return Number(
+      getDb()
+        .prepare(
+          `INSERT INTO calendar_reminders (workspace_id, title, date, end_date, kind, notes)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .run(workspaceId, title, input.date, input.endDate ?? null, kind, notes).lastInsertRowid,
+    );
+  }
   return addCalendarReminder(requireV3Database(), String(workspaceId), reminder);
 }
 
 export async function deleteReminder(workspaceId: number, id: number): Promise<boolean> {
+  if (!v3Database()) {
+    return (
+      getDb()
+        .prepare("DELETE FROM calendar_reminders WHERE workspace_id = ? AND id = ?")
+        .run(workspaceId, id).changes > 0
+    );
+  }
   return deleteCalendarReminder(requireV3Database(), String(workspaceId), id);
 }
 
@@ -62,5 +80,24 @@ export async function listReminders(
   from: string,
   to: string,
 ): Promise<CalendarReminder[]> {
+  if (!v3Database()) {
+    const rows = getDb()
+      .prepare(
+        `SELECT id, title, date, end_date, kind, notes
+           FROM calendar_reminders
+          WHERE workspace_id = ? AND date <= ?
+            AND COALESCE(NULLIF(end_date, ''), date) >= ?
+          ORDER BY date, title`,
+      )
+      .all(workspaceId, to, from) as {
+      id: number;
+      title: string;
+      date: string;
+      end_date: string | null;
+      kind: ReminderKind;
+      notes: string | null;
+    }[];
+    return rows.map((row) => ({ ...row }));
+  }
   return listCalendarReminders(requireV3Database(), String(workspaceId), from, to);
 }

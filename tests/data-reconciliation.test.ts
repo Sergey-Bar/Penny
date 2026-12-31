@@ -3,7 +3,6 @@ import { getDb } from "@/server/db";
 import { getAllBudgets } from "@/server/db/queries/budgets";
 import { getCategorySpendInRange, getPeriodTotal } from "@/server/db/queries/transactions";
 import { checkIntegrity } from "@/server/finance/integrity";
-import { requireV3Database } from "@/server/v3/db";
 
 const FROM = "2026-01-01";
 const TO = "2026-01-31";
@@ -109,8 +108,7 @@ describe("data reconciliation", () => {
   });
 
   it("integrity is clean for the workspace and for the whole database", async () => {
-    const client = requireV3Database();
-    const report = await checkIntegrity(client, ws1);
+    const report = await checkIntegrity(ws1);
     expect(report.ok).toBe(true);
     expect(report.foreignKeyViolations).toBe(0);
     expect(report.duplicateGroups).toBe(0);
@@ -120,6 +118,6 @@ describe("data reconciliation", () => {
     expect(report.flowTotalsMatch).toBe(true);
     expect(report.viewDifference).toBe(0);
 
-    expect((await checkIntegrity(client, null)).foreignKeyViolations).toBe(0);
+    expect((await checkIntegrity(null)).foreignKeyViolations).toBe(0);
   });
 });

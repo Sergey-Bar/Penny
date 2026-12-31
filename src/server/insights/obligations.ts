@@ -1,6 +1,7 @@
 import "server-only";
 import { listCommitmentsPg, listTransactionAccountProviders } from "@penny/db";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import { bankObligations as bankObligationsLegacy } from "./obligations-legacy";
 import type { Commitment } from "@/lib/financial-control";
 import type { Series } from "./recurring";
 import { assembleBankObligations } from "./obligations-shared";
@@ -15,6 +16,7 @@ export async function bankObligations(
   from: string,
   to: string,
 ): Promise<BankObligation[]> {
+  if (!v3Database()) return bankObligationsLegacy(ws, series, from, to);
   const db = requireV3Database();
   const [accountRows, commitmentRows] = await Promise.all([
     listTransactionAccountProviders(db, String(ws)),

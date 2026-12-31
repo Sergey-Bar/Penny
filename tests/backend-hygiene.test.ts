@@ -51,10 +51,10 @@ describe("one definition of today", () => {
     expect(getMonthlySummary(1, 0)).toEqual([{ month: "2026-11", amount: 20 }]);
   });
 
-  it("rolls the month over with Israel, not with the host", () => {
+  it("rolls the month over with Israel, not with the host", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-30T22:30:00Z"));
-    const trend = getHistoricalTrend(1, 1);
+    const trend = await getHistoricalTrend(1, 1);
     expect(trend).toMatchObject([{ month: "2026-12", isCurrent: true }]);
   });
 

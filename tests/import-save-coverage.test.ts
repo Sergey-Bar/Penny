@@ -211,11 +211,10 @@ describe("import save coverage", () => {
       rows: [row(acc.id, { description: "Env backend row" })],
     });
     expect(saved.added).toBe(1);
-    const jobs = (await import("@/server/db"))
-      .getDb()
-      .prepare("SELECT type, shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'")
-      .all();
-    expect(jobs).toEqual([{ type: "import.finalize", shadow: 1 }]);
+    const jobs = await query(
+      "SELECT type, shadow::int AS shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
+    );
+    expect(jobs.rows).toEqual([{ type: "import.finalize", shadow: 1 }]);
   });
 
   it("categorizes uncategorized rows with leaf, parent, missing and mismatched memory", async () => {

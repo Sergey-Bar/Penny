@@ -60,7 +60,7 @@ beforeEach(async () => {
   await pg.owner.query(
     "DELETE FROM workspace_settings WHERE workspace_id = 1 AND key = 'backend_v2'",
   );
-  (await import("@/server/db")).getDb().prepare("DELETE FROM jobs WHERE workspace_id = 1").run();
+  await pg.owner.query("DELETE FROM jobs WHERE workspace_id = 1");
 });
 
 let counter = 0;
@@ -761,25 +761,20 @@ describe("saveImport backend post-commit branches", () => {
       rows: [row(acc.id, { description: "Backend on row" })],
     });
     expect(saved.added).toBe(1);
-    expect(
-      (await import("@/server/db"))
-        .getDb()
-        .prepare(
-          "SELECT type, shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
-        )
-        .all(),
-    ).toEqual([{ type: "import.finalize", shadow: 0 }]);
+    const rows = await pg.owner.all<{ type: string; shadow: number }>(
+      "SELECT type, shadow::int AS shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
+    );
+    expect(rows).toEqual([{ type: "import.finalize", shadow: 0 }]);
   });
 
   it("does not enqueue for an empty batch even when the backend is on", async () => {
     const acc = await account();
     await setWorkspaceSetting(pg.owner, "1", "backend_v2", "on");
     await saveImport({ workspaceId: 1, accountId: acc.id, origin: "upload", rows: [] });
-    const jobs = (await import("@/server/db"))
-      .getDb()
-      .prepare("SELECT COUNT(*) AS n FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'")
-      .get() as { n: number };
-    expect(jobs.n).toBe(0);
+    const jobs = await pg.owner.get<{ n: string }>(
+      "SELECT COUNT(*)::text AS n FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
+    );
+    expect(Number(jobs?.n ?? 0)).toBe(0);
   });
 
   it("enqueues a shadow job and skips it when there are no added rows", async () => {
@@ -791,29 +786,31 @@ describe("saveImport backend post-commit branches", () => {
       origin: "upload",
       rows: [row(acc.id, { description: "Backend shadow row" })],
     });
-    expect(
-      (await import("@/server/db"))
-        .getDb()
-        .prepare("SELECT shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'")
-        .all(),
-    ).toEqual([{ shadow: 1 }]);
+    const shadowJobs = await pg.owner.all<{ shadow: number }>(
+      "SELECT shadow::int AS shadow FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
+    );
+    expect(shadowJobs).toEqual([{ shadow: 1 }]);
 
     await saveImport({ workspaceId: 1, accountId: acc.id, origin: "upload", rows: [] });
-    const jobs = (await import("@/server/db"))
-      .getDb()
-      .prepare("SELECT COUNT(*) AS n FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'")
-      .get() as { n: number };
-    expect(jobs.n).toBe(1);
+    const jobs = await pg.owner.get<{ n: string }>(
+      "SELECT COUNT(*)::text AS n FROM jobs WHERE workspace_id = 1 AND type = 'import.finalize'",
+    );
+    expect(Number(jobs?.n ?? 0)).toBe(1);
   });
 
   it("reports post-commit failure and persists the failed status", async () => {
     const acc = await account();
     await setWorkspaceSetting(pg.owner, "1", "backend_v2", "on");
-    const sqlite = (await import("@/server/db")).getDb();
-    sqlite.exec(
-      `CREATE TRIGGER IF NOT EXISTS fail_import_finalize_job BEFORE INSERT ON jobs
-       WHEN NEW.type = 'import.finalize'
-       BEGIN SELECT RAISE(ABORT, 'job insert failed'); END;`,
+    await pg.owner.query(
+      `CREATE OR REPLACE FUNCTION penny_fail_import_finalize() RETURNS trigger LANGUAGE plpgsql AS $$
+       BEGIN
+         IF NEW.type = 'import.finalize' THEN RAISE EXCEPTION 'job insert failed'; END IF;
+         RETURN NEW;
+       END $$`,
+    );
+    await pg.owner.query("DROP TRIGGER IF EXISTS fail_import_finalize_job ON jobs");
+    await pg.owner.query(
+      "CREATE TRIGGER fail_import_finalize_job BEFORE INSERT ON jobs FOR EACH ROW EXECUTE FUNCTION penny_fail_import_finalize()",
     );
     try {
       const error = await errorOf(() =>
@@ -828,7 +825,7 @@ describe("saveImport backend post-commit branches", () => {
       expect(error.status).toBe(503);
       expect(error.code).toBe("postCommitIncomplete");
     } finally {
-      sqlite.exec("DROP TRIGGER IF EXISTS fail_import_finalize_job");
+      await pg.owner.query("DROP TRIGGER IF EXISTS fail_import_finalize_job ON jobs");
     }
     const batch = await getBatchByClientToken(1, "save-postcommit-failure");
     expect(batch?.postCommitStatus).toBe("failed");

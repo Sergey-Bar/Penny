@@ -4,9 +4,11 @@ import { getBackendMode, isBackendActive } from "@/server/lib/backend-mode";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { israelToday } from "@/server/lib/date-utils";
 import { enqueueJob } from "./queue";
+import type { EnqueueJobInput } from "./types";
 import { logError, logEvent } from "@/server/lib/log";
 import { isDemoWorkspace } from "@/server/demo/workspace";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
+import { getDb } from "@/server/db";
 
 const MINUTE_MS = 60_000;
 const BRIEFING_HOUR = 8;
@@ -32,10 +34,10 @@ function state(): ScheduleState {
 
 /** Queues one job and returns 1 when it was newly created. */
 async function enqueueOne(
-  client: import("@penny/db").SqlClient,
-  input: Parameters<typeof enqueueJob>[1],
+  client: import("@penny/db").SqlClient | null,
+  input: EnqueueJobInput,
 ): Promise<number> {
-  const result = await enqueueJob(client, input);
+  const result = client ? await enqueueJob(client, input) : await enqueueJob(input);
   return result.created ? 1 : 0;
 }
 
@@ -44,10 +46,12 @@ export async function enqueueScheduledJobs(now = Date.now()): Promise<number> {
   if (!isBackendActive()) return 0;
   const day = israelToday();
   const hourBucket = new Date(now).toISOString().slice(0, 13);
-  const client = requireV3Database();
-  const workspaces = (await client.all<{ id: number }>(
-    "SELECT id FROM workspaces WHERE NOT is_demo ORDER BY id",
-  )) as { id: number }[];
+  const client = v3Database();
+  const workspaces = client
+    ? await client.all<{ id: number }>("SELECT id FROM workspaces WHERE NOT is_demo ORDER BY id")
+    : (getDb().prepare("SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id").all() as {
+        id: number;
+      }[]);
   let enqueued = 0;
   enqueued += await enqueueOne(client, {
     type: "backup.check",
@@ -89,20 +93,22 @@ export async function enqueueScheduledJobs(now = Date.now()): Promise<number> {
 export async function enqueueWorkspaceEnablement(workspaceId: number): Promise<void> {
   if (isDemoWorkspace(workspaceId)) return;
   const day = israelToday();
-  const client = requireV3Database();
-  await enqueueJob(client, {
+  const client = v3Database();
+  const enqueue = (input: EnqueueJobInput) =>
+    client ? enqueueJob(client, input) : enqueueJob(input);
+  await enqueue({
     workspaceId,
     type: "reclassify.workspace",
     idempotencyKey: `reclassify.workspace:${workspaceId}:enable`,
     payload: { workspaceId },
   });
-  await enqueueJob(client, {
+  await enqueue({
     workspaceId,
     type: "integrity.check",
     idempotencyKey: `integrity.check:${workspaceId}:${day}`,
     payload: { workspaceId },
   });
-  await enqueueJob(client, {
+  await enqueue({
     workspaceId,
     type: "intelligence.refresh",
     idempotencyKey: `intelligence.refresh:${workspaceId}:${day}`,

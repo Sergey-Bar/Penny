@@ -504,7 +504,7 @@ export async function initFolderImportSchedule(
           });
           for (const workspace of workspaces) {
             if ((await backendModeForWorkspace(workspace.id, client)) === "off") continue;
-            await enqueueJob(client, {
+            await enqueueJob({
               workspaceId: workspace.id,
               type: "folder.scan",
               idempotencyKey: `folder.scan:${workspace.id}:${bucket}`,

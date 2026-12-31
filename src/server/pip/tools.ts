@@ -172,7 +172,8 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const to =
         end > context.today && (input.from ?? base.from) <= context.today ? context.today : end;
       const from = input.from ?? (input.days ? addDays(to, -input.days + 1) : base.from);
-      const label = periodLabel({ from, to }, context.locale);
+      const rangeLabel = periodLabel({ from, to }, context.locale);
+      const label = input.days ? `${rangeLabel} (${from}..${to})` : rangeLabel;
       const span = Math.round(
         (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000,
       );

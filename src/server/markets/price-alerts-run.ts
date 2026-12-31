@@ -6,7 +6,6 @@ import {
   markPriceAlertsDelivered,
 } from "@/server/db/queries/price-alerts";
 import { getQuotes } from "@/server/markets/quotes";
-import { requireV3Database } from "@/server/v3/db";
 
 export interface PriceAlertRunResult {
   evaluated: number;
@@ -25,9 +24,7 @@ export async function evaluateWorkspacePriceAlerts(
   const active = (await listPriceAlerts(workspaceId)).filter((alert) => alert.active);
   if (active.length === 0) return { evaluated: 0, triggered: 0, delivered: false };
 
-  const quotes = await getQuotes(requireV3Database(), [
-    ...new Set(active.map((alert) => alert.symbol)),
-  ]);
+  const quotes = await getQuotes([...new Set(active.map((alert) => alert.symbol))]);
   const triggered = await evaluatePriceAlerts(workspaceId, quotes);
   if (triggered.length === 0) {
     return { evaluated: active.length, triggered: 0, delivered: false };

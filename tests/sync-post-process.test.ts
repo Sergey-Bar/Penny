@@ -108,12 +108,11 @@ describe("durable sync post-processing", () => {
     await runLaneOnce("critical");
 
     expect(await postgresRunStatus(syncRunId)).toBe("completed");
-    const job = getDb()
-      .prepare("SELECT status FROM jobs WHERE id = ?")
-      .get(saved.postProcessJobId) as {
-      status: string;
-    };
-    expect(job.status).toBe("succeeded");
+    const job = await testDb.owner.get<{ status: string }>(
+      "SELECT status FROM jobs WHERE id = $1",
+      [saved.postProcessJobId],
+    );
+    expect(job?.status).toBe("succeeded");
   });
 
   it("records shadow predictions without applying child jobs", async () => {
@@ -129,9 +128,10 @@ describe("durable sync post-processing", () => {
     expect(saved.postProcessJobId).toBeGreaterThan(0);
     registerAllJobHandlers();
     await runLaneOnce("critical");
-    const job = getDb()
-      .prepare("SELECT shadow, status FROM jobs WHERE id = ?")
-      .get(saved.postProcessJobId) as { shadow: number; status: string };
+    const job = await testDb.owner.get<{ shadow: number; status: string }>(
+      "SELECT shadow::int AS shadow, status FROM jobs WHERE id = $1",
+      [saved.postProcessJobId],
+    );
     expect(job).toEqual({ shadow: 1, status: "succeeded" });
     const audit = await testDb.owner.get<{ n: string }>(
       "SELECT COUNT(*)::text AS n FROM audit_log WHERE action = 'sync.post_process.shadow'",

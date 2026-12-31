@@ -496,7 +496,11 @@ async function applyInsurance(
     matchPattern: null,
     archived: false,
   });
-  if (typeof clean === "string") throw new ApiError(clean, 422, "badPolicy");
+  if (typeof clean === "string") {
+    if (clean === "unknown policy kind")
+      throw new ApiError("could not save the policy", 500, "policyFailed");
+    throw new ApiError(clean, 422, "badPolicy");
+  }
   const policyId = await upsertInsurancePolicy(client, String(workspaceId), clean);
   if (policyId == null) throw new ApiError("could not save the policy", 500, "policyFailed");
   let documentId: number | null = null;

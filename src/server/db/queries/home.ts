@@ -4,7 +4,8 @@ import { roundSums, roundCents } from "@/lib/money";
 import { DRIFT_TOLERANCE } from "@/lib/balance-drift";
 
 import { ownerClause } from "@/server/lib/owner-scope";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import * as legacy from "./home-legacy";
 import { toLocalISODate, israelNoon } from "../../lib/date-utils";
 import { cashBetween } from "../../finance/facts";
 import type {
@@ -28,6 +29,7 @@ function pgPlaceholders(sql: string, start: number): string {
 
 /** True once anything financial exists, so Home can render the first-run card on the first paint. */
 export async function hasFinancialData(workspaceId: number): Promise<boolean> {
+  if (!v3Database()) return legacy.hasFinancialData(workspaceId);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     const row = await tx.get<{ present: boolean }>(
@@ -44,6 +46,7 @@ export async function getCashFlow(
   from: string,
   to: string,
 ): Promise<HomeCashFlow> {
+  if (!v3Database()) return legacy.getCashFlow(workspaceId, from, to);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     // One definition for the whole app: refunds reduce spending, transfers are neutral.
@@ -56,6 +59,7 @@ export async function getHistoricalTrend(
   workspaceId: number,
   monthsBack: number,
 ): Promise<HomeHistoricalTrendPoint[]> {
+  if (!v3Database()) return legacy.getHistoricalTrend(workspaceId, monthsBack);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     const now = israelNoon();
@@ -99,6 +103,7 @@ export async function getRecentTransactionsForHome(
   workspaceId: number,
   limit: number,
 ): Promise<HomeRecentTransaction[]> {
+  if (!v3Database()) return legacy.getRecentTransactionsForHome(workspaceId, limit);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     const o = ownerClause("t");
@@ -139,6 +144,7 @@ export async function getRecentTransactionsForHome(
 }
 
 export async function getNeedsAttentionCounts(workspaceId: number): Promise<HomeNeedsAttention> {
+  if (!v3Database()) return legacy.getNeedsAttentionCounts(workspaceId);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     const o = ownerClause("");
@@ -168,6 +174,7 @@ export async function getNeedsAttentionCounts(workspaceId: number): Promise<Home
 }
 
 export async function getBankHealth(workspaceId: number): Promise<HomeBankHealthItem[]> {
+  if (!v3Database()) return legacy.getBankHealth(workspaceId);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     const creds = await tx.all<{ id: string; provider: string; label: string }>(
@@ -374,6 +381,7 @@ export async function getCategorySnapshot(
   to: string,
   limit: number,
 ): Promise<HomeCategorySnapshotItem[]> {
+  if (!v3Database()) return legacy.getCategorySnapshot(workspaceId, from, to, limit);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, (tx) => categorySnapshot(tx, workspaceId, from, to, limit));
 }
@@ -386,6 +394,8 @@ export async function getCategoryScroll(
   trendMonths: number,
   snapshotInput?: HomeCategorySnapshotItem[],
 ): Promise<HomeCategoryBlock[]> {
+  if (!v3Database())
+    return legacy.getCategoryScroll(workspaceId, from, to, trendMonths, snapshotInput);
   const db = requireV3Database();
   return inWorkspace(db, workspaceId, async (tx) => {
     // Month keys ending at `from`'s month, oldest first.

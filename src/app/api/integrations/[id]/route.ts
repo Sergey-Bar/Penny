@@ -17,9 +17,9 @@ import {
   credentialViewer,
   visibleCredentialMeta,
 } from "@/server/lib/credential-access";
-import { currentUser } from "@/server/lib/user-access";
+import { accessEnabled, currentUser } from "@/server/lib/user-access";
 import { accessEnabledInPostgres } from "@penny/db";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
 import { hapoalimSmsEnabled } from "@/server/sync/hapoalim-sms";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { writeAudit } from "@/server/audit/audit";
@@ -27,6 +27,11 @@ import { safePositiveInt } from "@/server/lib/api-input";
 
 function parseCredentialId(id: string): number | null {
   return safePositiveInt(id);
+}
+
+async function accessEnabledNow(): Promise<boolean> {
+  const client = v3Database();
+  return client ? accessEnabledInPostgres(client) : accessEnabled();
 }
 
 export const GET = handle(
@@ -75,7 +80,7 @@ export const GET = handle(
       requiresManualTwoFactor: getRequiresManualTwoFactor(workspaceId, credentialId),
       hasTwoFactorToken: hasToken,
       ...(meta.provider === "hapoalim" &&
-      (!(await accessEnabledInPostgres(requireV3Database())) || currentUser(request)?.isAdmin)
+      (!(await accessEnabledNow()) || currentUser(request)?.isAdmin)
         ? {
             rememberHapoalimDevice: Boolean(credentials.hapoalimDeviceTokenGrant),
             scheduleHapoalim:
@@ -117,7 +122,7 @@ export const PATCH = handle(
 
     if (
       meta.provider === "hapoalim" &&
-      (await accessEnabledInPostgres(requireV3Database())) &&
+      (await accessEnabledNow()) &&
       !currentUser(request)?.isAdmin &&
       (body.rememberHapoalimDevice !== undefined ||
         body.scheduleHapoalim !== undefined ||

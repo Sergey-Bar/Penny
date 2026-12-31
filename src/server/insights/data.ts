@@ -9,7 +9,8 @@ import {
   listPendingInsightRows,
 } from "@penny/db";
 import { isCardProvider } from "../lib/card-providers";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import * as legacy from "./data-legacy";
 import type { InsightState } from "@/lib/insight-lifecycle";
 import { buildInsightsFromData, type InsightRow, type Insights } from "./data-build";
 import { buildManualSeries, type AttachedTxn, type ManualItem } from "./manual-recurring";
@@ -25,6 +26,8 @@ export async function loadInsights(
   excludeAccounts: string[] = [],
   connected?: ReadonlyMap<string, string>,
 ): Promise<Insights> {
+  if (!v3Database())
+    return legacy.loadInsights(workspaceId, today, fallbackBillingDay, excludeAccounts, connected);
   const db = requireV3Database();
   const ws = String(workspaceId);
   const [rawRows, pendingRows, manualRows, stateRows] = await Promise.all([
