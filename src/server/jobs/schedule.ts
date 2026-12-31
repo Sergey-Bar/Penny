@@ -46,7 +46,7 @@ export async function enqueueScheduledJobs(now = Date.now()): Promise<number> {
   const hourBucket = new Date(now).toISOString().slice(0, 13);
   const client = requireV3Database();
   const workspaces = (await client.all<{ id: number }>(
-    "SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id",
+    "SELECT id FROM workspaces WHERE NOT is_demo ORDER BY id",
   )) as { id: number }[];
   let enqueued = 0;
   enqueued += await enqueueOne(client, {
