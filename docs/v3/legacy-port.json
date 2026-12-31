@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-28",
-  "baselineFiles": 153,
+  "updated": "2026-12-31",
+  "baselineFiles": 169,
   "domains": {
     "recap": {
       "order": 1,
@@ -35,7 +35,8 @@
         "src/app/api/plan/route.ts",
         "src/app/api/planned/[id]/route.ts",
         "src/app/api/planned/act/route.ts",
-        "src/app/api/planned/route.ts"
+        "src/app/api/planned/route.ts",
+        "src/server/calendar/reminders.ts"
       ]
     },
     "rules": {
@@ -144,7 +145,8 @@
         "src/app/api/setup/bank/test/route.ts",
         "src/app/api/setup/onboarding/route.ts",
         "src/app/api/setup/recommended/route.ts",
-        "src/app/api/setup/status/route.ts"
+        "src/app/api/setup/status/route.ts",
+        "src/server/lib/user-access.ts"
       ]
     },
     "summary-reports": {
@@ -186,8 +188,12 @@
         "src/app/api/transactions/settle/route.ts",
         "src/app/api/transactions/tags/route.ts",
         "src/app/api/trash/route.ts",
+        "src/server/coach/decisions.ts",
         "src/server/coach/digest.ts",
-        "src/server/insights/bill-reminders.ts"
+        "src/server/insights/accounts-forecast-legacy.ts",
+        "src/server/insights/bill-reminders.ts",
+        "src/server/insights/cash-ahead-legacy.ts",
+        "src/server/insights/obligations-legacy.ts"
       ]
     },
     "reports": {
@@ -265,6 +271,9 @@
         "src/server/email/config.ts",
         "src/server/lib/account-owners.ts",
         "src/server/lib/account-privacy.ts",
+        "src/server/markets/funds.ts",
+        "src/server/markets/property.ts",
+        "src/server/markets/quotes.ts",
         "src/server/sync/ai-categorize.ts",
         "src/server/sync/categorize-local.ts",
         "src/server/sync/hapoalim-sms.ts",
@@ -402,6 +411,7 @@
       "files": [
         "src/app/api/business/profile/route.ts",
         "src/app/api/business/route.ts",
+        "src/server/tax/center-legacy.ts",
         "src/server/tax/withholding.ts"
       ]
     },
@@ -427,6 +437,8 @@
         "src/server/lib/mcp-write.ts",
         "src/server/lib/pip-mode.ts",
         "src/server/pip/agent.ts",
+        "src/server/pip/facts-legacy.ts",
+        "src/server/pip/repository-legacy.ts",
         "src/server/pip/tools.ts"
       ]
     },
@@ -478,9 +490,13 @@
         "src/server/demo/workspace.ts",
         "src/server/export/workspace.ts",
         "src/server/finance/comparables.ts",
+        "src/server/finance/integrity-legacy.ts",
         "src/server/jobs/handlers/intelligence.ts",
         "src/server/jobs/handlers/maintenance.ts",
         "src/server/jobs/locks.ts",
+        "src/server/jobs/queue-legacy.ts",
+        "src/server/jobs/schedule.ts",
+        "src/server/jobs/worker.ts",
         "src/server/lib/active-period.ts",
         "src/server/lib/auto-backup.ts",
         "src/server/lib/backend-mode.ts",

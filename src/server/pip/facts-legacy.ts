@@ -37,7 +37,7 @@ function money(amount: number, locale: PipLocale): PipMoney {
   };
 }
 
-function percent(value: number, digits = 0): string {
+function _percent(value: number, digits = 0): string {
   return `${(Math.round(value * 10 ** digits) / 10 ** digits).toFixed(digits)}%`;
 }
 

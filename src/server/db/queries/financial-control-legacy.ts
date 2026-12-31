@@ -42,7 +42,7 @@ function goalRules(ws: number): GoalRule[] {
     )
     .all(ws) as GoalRule[];
 }
-function controlPayload(ws: number, month = israelToday().slice(0, 7)): ControlPayload {
+function _controlPayload(ws: number, month = israelToday().slice(0, 7)): ControlPayload {
   const db = getDb(),
     today = israelToday();
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new ApiError("Invalid month", 400);
@@ -424,7 +424,7 @@ function controlCommand(ws: number, body: Record<string, unknown>, actorId: numb
 }
 
 /** Opt-in rules run after sync; ordinary saved rules only offer previews. */
-function applyAutomaticGoalRules(ws: number) {
+function _applyAutomaticGoalRules(ws: number) {
   for (const rule of goalRules(ws).filter((r) => r.enabled && r.automatic)) {
     const matches = previewGoalRule(ws, rule);
     if (matches.length && matches.length <= 200)

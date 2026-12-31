@@ -84,7 +84,7 @@ async function runJobLegacy(
 ): Promise<void> {
   const handler = getJobHandler(job.type);
   if (!handler) {
-    failJob({
+    await failJob({
       id: job.id,
       owner,
       errorCode: "unknown_type",
@@ -99,7 +99,7 @@ async function runJobLegacy(
   if (handler.payloadSchema) {
     const parsed = handler.payloadSchema.safeParse(payload);
     if (!parsed.success) {
-      failJob({
+      await failJob({
         id: job.id,
         owner,
         errorCode: "bad_payload",
@@ -135,11 +135,11 @@ async function runJobLegacy(
       signal: controller.signal,
       saveState: (patch) => {
         Object.assign(mutableState, patch);
-        saveJobState(job.id, mutableState);
+        void saveJobState(job.id, mutableState);
       },
       emit,
     });
-    completeJob(job.id, owner);
+    await completeJob(job.id, owner);
     recordJobMetric(job.type, "succeeded", Date.now() - startedAt);
     logEvent("job.succeeded", {
       jobId: job.id,
@@ -340,7 +340,7 @@ function stopPumps(): void {
 function releaseActiveJobsLegacy(): void {
   for (const [jobId, owner] of state().activeJobs) {
     try {
-      releaseJobLease(jobId, owner);
+      void releaseJobLease(jobId, owner);
     } catch {
       // The process is exiting; an expired lease will be requeued on the next start.
     }
@@ -356,7 +356,7 @@ async function releaseActiveJobs(client: ReturnType<typeof v3Database>): Promise
   for (const [jobId, owner] of state().activeJobs) {
     try {
       if (client) await releaseJobLease(client, jobId, owner);
-      else releaseJobLease(jobId, owner);
+      else await releaseJobLease(jobId, owner);
     } catch {
       // The process is exiting; an expired lease will be requeued on the next start.
     }

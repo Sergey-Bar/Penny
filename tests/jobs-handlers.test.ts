@@ -1,4 +1,3 @@
-import type Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +11,6 @@ process.env.PENNY_BACKEND_V2 = "on";
 let schedule: typeof import("@/server/jobs/schedule");
 let registry: typeof import("@/server/jobs/registry");
 let queue: typeof import("@/server/jobs/queue");
-let db: Database.Database;
 let testDb: import("./v3/helpers/postgres").TestDatabase;
 let ws = 1;
 
@@ -21,7 +19,6 @@ beforeAll(async () => {
   testDb = await createTestDatabase("penny_jobs_handlers");
   process.env.PENNY_DATABASE_URL = testDb.url;
   delete process.env.PENNY_DATABASE_APP_URL;
-  db = (await import("@/server/db")).getDb();
   schedule = await import("@/server/jobs/schedule");
   registry = await import("@/server/jobs/registry");
   queue = await import("@/server/jobs/queue");

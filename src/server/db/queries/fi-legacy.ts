@@ -50,7 +50,7 @@ export function getMonthlyAverages(
 }
 
 /** Personal inflation: how each top-level category's spend changed year on year, weighted by this year's share. */
-function getPersonalInflation(
+function _getPersonalInflation(
   workspaceId: number,
   today = israelNoon(),
   excludeAccounts: string[] = [],
