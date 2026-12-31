@@ -134,7 +134,7 @@ describe("executeLeasedJob", () => {
       c.saveState({ step: 2 });
     });
     const { id } = await queue.enqueueJob(client, { type: "test.resume" });
-    await client.query("UPDATE jobs SET state_json = ? WHERE id = ?", ['{"step":1}', id]);
+    await client.query("UPDATE jobs SET state_json = $1 WHERE id = $2", ['{"step":1}', id]);
     const job = await worker.executeLeasedJob(id, "test-owner");
     expect(job?.state_json).toContain('"step":2');
   });
