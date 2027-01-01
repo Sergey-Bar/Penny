@@ -152,15 +152,19 @@ async function monobank(
           },
         ),
       ).map(asRecord);
+      const seen = new Set(transactions.map((item) => item.identifier));
       for (const row of rows) {
         const time =
           typeof row.time === "number" ? row.time * 1000 : Date.parse(String(row.time ?? ""));
         const date = new Date(time);
         if (Number.isNaN(date.getTime())) continue;
         const amount = (typeof row.amount === "number" ? row.amount : 0) / 100;
+        const identifier = `monobank:${id}:${String(row.id ?? `${row.time}:${row.amount}`)}`;
+        if (seen.has(identifier)) continue;
+        seen.add(identifier);
         transactions.push(
           tx({
-            identifier: `monobank:${id}:${String(row.id ?? `${row.time}:${row.amount}`)}`,
+            identifier,
             date: isoDay(date),
             amount,
             description: String(row.description ?? ""),
