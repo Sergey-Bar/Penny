@@ -60,20 +60,9 @@ export const POST = handle("e2e/reset", async (request: Request) => {
           "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
         );
         const names = tables.map((row) => row.name).filter((name) => !KEEP.has(name));
-        // DELETE avoids the ACCESS EXCLUSIVE lock TRUNCATE needs, so a read still in flight
-        // from the previous page cannot deadlock with the reset. session_replication_role skips
-        // foreign-key triggers while we clear every table, then sequences restart from 1.
+        const quoted = names.map((name) => `"${name.replace(/"/g, '""')}"`).join(", ");
         if (names.length > 0) {
-          await tx.query("SET LOCAL session_replication_role = replica");
-          for (const name of names) {
-            await tx.query(`DELETE FROM "${name.replace(/"/g, '""')}"`);
-          }
-          const sequences = await tx.all<{ name: string }>(
-            "SELECT sequencename AS name FROM pg_sequences WHERE schemaname = 'public'",
-          );
-          for (const sequence of sequences) {
-            await tx.query(`ALTER SEQUENCE "${sequence.name.replace(/"/g, '""')}" RESTART WITH 1`);
-          }
+          await tx.query(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`);
         }
         return names;
       });
