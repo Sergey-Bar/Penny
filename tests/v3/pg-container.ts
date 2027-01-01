@@ -83,24 +83,34 @@ export async function startDockerPostgres(): Promise<TestPostgres> {
   const port = portLine.split(":").pop();
   if (!port) throw new Error(`[v3-test] could not read the published port: ${portLine}`);
 
+  const adminUrl = `postgres://postgres:penny@127.0.0.1:${port}/postgres`;
+  // The container's temporary init server accepts unix-socket connections and then restarts on
+  // TCP. Probe the published port with a real query so tests never connect during that restart.
   let ready = false;
+  let lastError: unknown = null;
   for (let attempt = 0; attempt < 120; attempt += 1) {
-    const status = docker(["exec", name, "pg_isready", "-U", "postgres", "-d", "postgres"], {
-      allowFailure: true,
-    });
-    if (status.includes("accepting connections")) {
+    const probe = new pg.Client({ connectionString: adminUrl, connectionTimeoutMillis: 2000 });
+    probe.on("error", () => {});
+    try {
+      await probe.connect();
+      await probe.query("SELECT 1");
       ready = true;
+      await probe.end();
       break;
+    } catch (error) {
+      lastError = error;
+      await probe.end().catch(() => {});
+      await sleep(500);
     }
-    await sleep(500);
   }
   if (!ready) {
     const logs = docker(["logs", name], { allowFailure: true });
     await stopTestPostgres(name);
-    throw new Error(`[v3-test] PostgreSQL did not become ready. Logs:\n${logs}`);
+    throw new Error(
+      `[v3-test] PostgreSQL did not become ready: ${lastError instanceof Error ? lastError.message : String(lastError)}. Logs:\n${logs}`,
+    );
   }
 
-  const adminUrl = `postgres://postgres:penny@127.0.0.1:${port}/postgres`;
   return {
     url: `postgres://postgres:penny@127.0.0.1:${port}/penny`,
     adminUrl,
