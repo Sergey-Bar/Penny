@@ -1,7 +1,7 @@
-// Legacy release helpers for the Electron shell, with Node built-ins only.
-// The launcher (launcher/) now owns update checks, downloads, atomic swaps and rollbacks. The shell
-// keeps pure version/checksum/signature helpers used by the Settings metadata and tests, and can
-// read which release is newest without downloading an installer.
+// Release helpers for the Electron shell, with Node built-ins only.
+// The launcher (launcher/) owns update checks, downloads, atomic swaps and rollbacks. The shell
+// keeps pure version/checksum/signature helpers only; Settings reads update status from the
+// launcher's loopback control endpoint, never from the GitHub API.
 const crypto = require("node:crypto");
 
 // SHA256SUMS.txt and update-manifest.json are signed in CI with a private key kept only in GitHub
@@ -43,33 +43,15 @@ function checksumFor(listing, file) {
 }
 
 /**
- * Reads the latest release tag and manifest location without downloading any artifact.
- * The launcher verifies and downloads components; the shell only uses this for availability info.
+ * Stable manifest URLs for the latest release. The launcher verifies the signature, compares
+ * versions and downloads only changed components; the shell never calls the GitHub API.
  */
-async function latestRelease({ repo, current, fetchImpl = fetch }) {
-  const headers = { accept: "application/vnd.github+json", "user-agent": "Penny-desktop" };
-  const res = await fetchImpl(`https://api.github.com/repos/${repo}/releases/latest`, {
-    headers,
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) return null;
-  const rel = await res.json();
-  const version = String(rel.tag_name || "").replace(/^v/, "");
-  if (!/^\d+\.\d+\.\d+$/.test(version)) return null;
-  if (rel.draft || rel.prerelease || !isNewer(version, current)) return null;
-  const tag = `v${version}`;
+function latestManifestUrls(repo) {
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(String(repo || ""))) return null;
+  const base = `https://github.com/${repo}/releases/latest/download`;
   return {
-    version,
-    tag,
-    manifestUrl: `https://github.com/${repo}/releases/download/${tag}/update-manifest.json`,
-    manifestSignatureUrl: `https://github.com/${repo}/releases/download/${tag}/update-manifest.json.sig`,
-    files: [
-      "update-manifest.json",
-      "update-manifest.json.sig",
-      `Penny-${version}-server-win32-x64.tar.zst`,
-      `Penny-${version}-server-linux-x64.tar.zst`,
-      `Penny-${version}-installer-win32-x64.exe`,
-    ],
+    manifestUrl: `${base}/update-manifest.json`,
+    manifestSignatureUrl: `${base}/update-manifest.json.sig`,
   };
 }
 
@@ -78,5 +60,5 @@ module.exports = {
   signatureValid,
   isNewer,
   checksumFor,
-  latestRelease,
+  latestManifestUrls,
 };

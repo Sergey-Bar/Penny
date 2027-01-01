@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBudgetPeriod, setBudgetRollover } from "@/lib/api";
 import { ROLLOVER_RULES, type RolloverRule } from "@/lib/finance-period";
+import { translateCategoryName } from "@/lib/i18n-data";
 import { shekels } from "@/lib/money";
 
 const RULE_KEY: Record<RolloverRule, string> = {
@@ -22,6 +23,7 @@ const RULE_KEY: Record<RolloverRule, string> = {
  */
 export function BudgetHistoryCard() {
   const t = useTranslations("budgetPeriod");
+  const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const period = useQuery({ queryKey: ["budget-period-lines"], queryFn: () => getBudgetPeriod() });
@@ -104,9 +106,9 @@ export function BudgetHistoryCard() {
                   key={line.categoryId}
                   className="flex flex-wrap items-center justify-between gap-2"
                 >
-                  <span className="text-sm">{line.name}</span>
+                  <span className="text-sm">{translateCategoryName(line.name, tCat)}</span>
                   <select
-                    aria-label={`${t("rules")}: ${line.name}`}
+                    aria-label={`${t("rules")}: ${translateCategoryName(line.name, tCat)}`}
                     value={line.rollover}
                     disabled={rollover.isPending}
                     onChange={(e) =>

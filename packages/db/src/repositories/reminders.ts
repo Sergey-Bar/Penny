@@ -67,7 +67,8 @@ export async function listCalendarReminders(
     }>(
       `SELECT id::text AS id, title, date::text AS date, end_date::text AS end_date, kind, notes
          FROM calendar_reminders
-        WHERE workspace_id = $1 AND date >= $2::date AND date <= $3::date
+        WHERE workspace_id = $1 AND date <= $3::date
+          AND COALESCE(end_date, date) >= $2::date
         ORDER BY date, title`,
       [workspaceId, from, to],
     );

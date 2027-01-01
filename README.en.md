@@ -3,13 +3,13 @@
 <a href="https://sergey-bar.github.io/Penny/en/"><img src="website/assets/og-en.png" width="100%" alt="Penny: your household's financial vault"></a>
 
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![Installer downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fsergey-bar.github.io%2FPenny%2Fassets%2Fdownloads-badge.json&style=for-the-badge)](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
 ### All of your household's money in one place, on your own computer
 
-[**⬇️ Free download**](https://github.com/Sergey-Bar/Penny/releases/latest) &nbsp;·&nbsp; [**▶️ Browser demo**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 Website**](https://sergey-bar.github.io/Penny/en/) &nbsp;·&nbsp; [**עברית**](README.md)
+[**⬇️ Free download**](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) &nbsp;·&nbsp; [**▶️ Browser demo**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 Website**](https://sergey-bar.github.io/Penny/en/) &nbsp;·&nbsp; [**עברית**](README.md)
 
 [What you get](#what-you-get) · [Look inside](#look-inside) · [Install](#install) · [Privacy](#privacy) · [FAQ](#faq) · [Docs](#documentation) · [Contributing](#contributing)
 
@@ -156,12 +156,12 @@ Also: **36 calculators** (mortgage, tax credit points, rent vs. buy), a Benefits
 ## Install
 
 > [!IMPORTANT]
-> **Which install?** Bank sync, Telegram, automatic backup and Excel import currently work with **Docker and source installs**. The desktop app (v3) does not sync banks yet and imports CSV files only. The features and screenshots on this page describe the full version.
+> **Which install?** The Penny desktop app (Windows 10/11 x64 and Linux x64) runs the full v5 experience on local PostgreSQL, including bank sync, Telegram, automatic backup and Excel import. Docker and source installs remain complete alternatives, especially for macOS.
 
 | Option             | Best for                                | You need            |
 | ------------------ | --------------------------------------- | ------------------- |
-| 🐳 **Docker**      | Most people: every feature              | Docker Desktop      |
-| 🖥️ **Desktop app** | CSV import, no terminal                 | Windows or Linux    |
+| 🐳 **Docker**      | Every feature, including on macOS       | Docker Desktop      |
+| 🖥️ **Desktop app** | Every feature, no terminal              | Windows or Linux    |
 | 🏠 **Home server** | Phone access while your computer is off | Linux and Tailscale |
 | 🛠️ **Source**      | Developers                              | Node.js 22 or newer |
 
@@ -171,14 +171,18 @@ Also: **36 calculators** (mortgage, tax credit points, rent vs. buy), a Benefits
 2. Connect a bank or credit card, or upload a file you downloaded from the bank. Automatic sync needs an account without two-factor sign-in (ONE ZERO is the exception).
 3. Done. Transactions now update every day.
 
-**Desktop app:** download the installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) (Windows `.exe`, Linux `.tar.gz`) and import a CSV file.
+**Desktop app (Windows 10/11 x64 and Linux x64):** the one permanent thin installer lives at a single canonical download location: the [fixed `installer-v1` release page](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) (`Penny-Installer-win32-x64.exe`, `Penny-Installer-linux-x64.deb`, `Penny-Installer-linux-x64.tar.gz`, checksums and provenance). The installer always fetches the latest signed release, installs and upgrades every future release, and is never rebuilt by later application releases. You can delete the installer file after installing. Installer downloads are counted below and are not installs.
 
-The installers are unsigned, so your system may warn you on first launch. On macOS use source or Docker until the installer is signed and tested on real hardware. The app updates itself. To check a download against `SHA256SUMS.txt`, see the [install guide](docs/install.md).
+<!-- installer-downloads:start -->
+**Installer downloads (not installs):** 0 · `installer-v1` only · includes re-downloads, CI and mirrors · not installs · [github.com/Sergey-Bar/Penny/releases/tag/installer-v1](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1)
+<!-- installer-downloads:end -->
+
+The installer is unsigned (no code-signing certificate), so Windows shows a SmartScreen warning on first run: choose **More info**, then **Run anyway**. On Linux verify the downloaded installer against the signed `SHA256SUMS.txt` in the same `installer-v1` release page. The `.deb` is only a bootstrap package: `apt remove penny-installer` removes just that; uninstall Penny itself through "Uninstall Penny" or Settings (uninstall asks whether to delete your data or keep it). macOS is not supported for the thin installer; use Docker or the source install. In-app updates come from the signed release manifest and verify every component. See the [install guide](docs/install.md).
 
 **Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) needs no install. The same demo on your machine: `npm run demo`.
 
 <details>
-<summary><b>🐳 Install with Docker (Windows, Mac, Linux)</b></summary>
+<summary><b>🐳 Install with Docker (Windows, macOS, Linux)</b></summary>
 <br>
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), then run:
@@ -272,10 +276,6 @@ The logos above and the list on the [website](https://sergey-bar.github.io/Penny
 <summary><b>Do I need AI?</b></summary>
 <br>
 
-<details>
-<summary><b>Do I need AI?</b></summary>
-<br>
-
 No. Sorting, budgets and forecasts work without it. AI (for example Claude, or a local Ollama model) improves sorting and answers free-form questions.
 
 </details>
@@ -300,7 +300,7 @@ Set up an encrypted backup to a Google Drive, OneDrive, Dropbox or iCloud folder
 <summary><b>How mature is it?</b></summary>
 <br>
 
-the current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. Signed installers, external security and legal review and beta evidence are still open, as listed in the [release notes](docs/v3/final-release.md).
+the current release candidate is `5.0.0`. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The permanent thin installer lives in the fixed [`installer-v1`](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) release and is unsigned (so SmartScreen may warn); component updates are verified by the signed manifest. External legal review and beta evidence are listed in the [release notes](docs/v3/final-release.md).
 
 </details>
 

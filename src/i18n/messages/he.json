@@ -1305,7 +1305,7 @@
       "providerOpenAIDesc": "חיבור ישיר ל־OpenAI עם מפתח API (ללא תלות בחשבון ChatGPT).",
       "providerOllamaTitle": "Ollama (מקומי)",
       "providerOllamaDesc": "חינמי, פרטי, רץ על המחשב שלכם. דורש הורדת מודל.",
-      "providerCompatibleTitle": "נקודת קצה תואמת OpenAI",
+      "providerCompatibleTitle": "מותאם אישית",
       "providerCompatibleDesc": "OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure, LM Studio, llama.cpp, vLLM או LocalAI עם כתובת בסיס ומודל משלכם.",
       "providerGeminiApiTitle": "Google Gemini API",
       "providerGeminiApiDesc": "Gemini API מקורי עם מפתח. נדרשת הסכמה לפני בקשה שיוצאת מהמחשב.",
@@ -1315,7 +1315,7 @@
       "providerVertexDesc": "Vertex AI עם אסימון גישה קצר-מועד, פרויקט ואזור. ספק ענן; נדרשת הסכמה.",
       "statusConfiguredInSetup": "להגדרה באשף",
       "custom": {
-        "title": "ספקים נוספים",
+        "title": "ספקים מותאמים אישית",
         "description": "חברו נקודת קצה תואמת OpenAI, Gemini מקורי, AWS Bedrock או Google Vertex. הסוד מוצפן; בקשת בדיקה נשלחת רק בלחיצה על בדיקה.",
         "provider": "משפחת ספק",
         "model": "מודל",
@@ -1334,7 +1334,11 @@
         "saved": "הספק נשמר.",
         "connected": "הספק ענה.",
         "failed": "הבקשה נכשלה.",
-        "hint": "ספקי ענן דורשים הסכמה לפני בקשה שיוצאת מהמחשב. נקודות קצה מקומיות (127.0.0.1 או localhost) לא."
+        "hint": "ספקי ענן דורשים הסכמה לפני בקשה שיוצאת מהמחשב. נקודות קצה מקומיות (127.0.0.1 או localhost) לא.",
+        "providerOpenAICompatible": "מותאם אישית (תואם OpenAI)",
+        "providerGeminiApi": "Google Gemini API",
+        "providerBedrock": "AWS Bedrock",
+        "providerVertex": "Google Vertex AI"
       },
       "providerCodexTitle": "Codex CLI ‏(OpenAI)",
       "providerCodexDesc": "משתמש ב-Codex המותקן אצלכם ובהתחברות ל-ChatGPT. רץ במצב קריאה בלבד. הנתונים נשלחים לענן של OpenAI.",
@@ -1997,7 +2001,10 @@
       "launcherVersion": "גרסה זמינה",
       "releaseCenter": "מרכז הגרסאות",
       "releaseCenterHint": "גרסה, הערות שדרוג ומסלול עדכון.",
-      "openReleases": "פתח מרכז גרסאות"
+      "openReleases": "פתח מרכז גרסאות",
+      "launcherCheckNow": "בדיקת עדכונים",
+      "launcherRestartNow": "הפעלה מחדש והתקנה",
+      "launcherCurrent": "גרסה נוכחית"
     },
     "releases": {
       "title": "גרסאות ועדכונים",
@@ -2265,7 +2272,8 @@
       "laterNote": "אפשר להמשיך עכשיו ולחזור לכאן מההגדרות בכל רגע."
     },
     "skipShort": "דילוג",
-    "introName": "איך לקרוא לכם? (לא חובה)"
+    "introName": "איך לקרוא לכם?",
+    "introNameHint": "צריך לבחור שם כדי להמשיך."
   },
   "setupChecklist": {
     "title": "לסיים את ההגדרה",
@@ -9882,7 +9890,7 @@
     "safeUnavailable": "האומדן לא זמין. כל יתרות החשבונות צריכות להיות בשקלים. אין המרת מטבע.",
     "unknownCurrency": "מטבע לא ידוע",
     "noAccountsHero": "אין עדיין חשבונות. ייבאו קובץ או חברו בנק כדי לראות כמה פנוי.",
-    "title": "Penny v3",
+    "title": "Penny",
     "subtitle": "התקנה חדשה על PostgreSQL עם מרכזי הבית, התקנת PWA ומעטפת לא מקוונת.",
     "today": "היום",
     "money": "כסף",
@@ -9922,7 +9930,7 @@
     "openMoney": "פתיחת טבלת התנועות",
     "backToV2": "חזרה לאפליקציה הנוכחית",
     "menu": "תפריט",
-    "navigation": "ניווט Penny v3",
+    "navigation": "ניווט Penny",
     "openMenu": "פתיחת הניווט",
     "closeMenu": "סגירת הניווט",
     "skipToContent": "דלגו לתוכן",

@@ -1,8 +1,10 @@
 name: Release
 
-# Push a tag like v0.2.0 (matching package.json "version") to publish a release with the thin
-# installer per platform and the signed update manifest. Running copies see it through the update
-# banner; Docker users update by running the install command again.
+# Push a tag like v0.2.0 (matching package.json "version") to publish an application release with
+# the five signed updatable components and `update-manifest.json`. The thin installer is NOT built
+
+# or published here: it lives once in the fixed, non-latest `installer-v1` release, built by the
+# manual one-time installer-release.yml workflow. Running copies update through the manifest.
 on:
   push:
     tags: ["v*.*.*"]
@@ -185,12 +187,6 @@ jobs:
           - os: ubuntu-latest
             platform: linux
             arch: x64
-          - os: macos-latest
-            platform: darwin
-            arch: arm64
-          - os: macos-15-intel
-            platform: darwin
-            arch: x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,20 +208,26 @@ jobs:
       - run: npm run security:signatures
       # Tests run in the gate job; the desktop job only packages the already-tested commit.
       - run: node scripts/fetch-postgres.mjs
+      - name: Build the launcher component binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal && rustup default stable
+          cargo build --release --manifest-path launcher/Cargo.toml --bin penny-launcher
       # --ignore-scripts skips Electron's own download; its installer checks the pinned checksums.
       - run: node node_modules/electron/install.js
       - run: npm run desktop:build
         env:
           # Official installers only; forks and local builds leave the variable empty.
           PENNY_USAGE_STATS_URL: ${{ vars.PENNY_USAGE_STATS_URL }}
-          PENNY_DB_SCHEMA_MAX: ${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}
+          PENNY_LAUNCHER_BINARY: ${{ matrix.platform == 'win32' && 'launcher/target/release/penny-launcher.exe' || 'launcher/target/release/penny-launcher' }}
       - name: Verify the component archives
         shell: bash
         run: |
           set -euo pipefail
           v="${GITHUB_REF_NAME#v}"
           ls -la dist-desktop/release
-          for component in runtime desktop server postgres; do
+          for component in runtime desktop server postgres launcher; do
             ls dist-desktop/release/Penny-$v-$component-* >/dev/null
           done
       - name: Collect the components
@@ -241,57 +243,25 @@ jobs:
           path: out/*
           if-no-files-found: error
 
-  # Native thin installer and launcher (Rust). These contain no Electron, Node or PostgreSQL.
+  # Native launcher (Rust) tests. Building the launcher component happens in the desktop job.
+  # The thin installer binary is never built, packaged, uploaded or attested by an app release.
   rust:
     needs: [gate, visual]
     permissions:
       contents: read
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - os: windows-latest
-            platform: win32
-            arch: x64
-          - os: ubuntu-latest
-            platform: linux
-            arch: x64
-          - os: macos-latest
-            platform: darwin
-            arch: arm64
-          - os: macos-15-intel
-            platform: darwin
-            arch: x64
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Native window dependencies (Linux)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev pkg-config zstd
       # rustup ships with every runner. A third-party setup action is not on the repository allowlist, and
       # GitHub then refuses to start the whole run.
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo test --manifest-path launcher/Cargo.toml
-      - run: cargo build --release --manifest-path launcher/Cargo.toml
-      - name: Collect the launcher binaries
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          v="${GITHUB_REF_NAME#v}"
-          platform="${{ matrix.platform }}"
-          arch="${{ matrix.arch }}"
-          if [ "$platform" = "win32" ]; then
-            cp launcher/target/release/penny-installer.exe "out/Penny-$v-installer-win32-x64.exe"
-          else
-            chmod +x launcher/target/release/penny-installer
-            tar -czf "out/Penny-$v-installer-$platform-$arch.tar.gz" -C launcher/target/release penny-installer
-          fi
-          ls -la out
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: thin-installers-${{ runner.os }}-${{ runner.arch }}
-          path: out/*
-          if-no-files-found: error
 
   # Sign only the bytes the build jobs produced. This job runs no repository or dependency code.
   attest:
@@ -307,61 +277,62 @@ jobs:
           pattern: components-*
           path: artifacts
           merge-multiple: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: thin-installers-*
-          path: artifacts
-          merge-multiple: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: artifacts/*
 
-  publish:
+  # Creates a draft release with every asset. Nothing is public until verify-draft passes.
+  publish-draft:
     needs: [desktop, rust, attest, v3-db]
     runs-on: ubuntu-latest
     # Signing and publishing wait for the owner approval in the release environment.
     environment: release
-    # Only the job that creates the release may write to the repository.
+    # Only the job that creates/updates the release may write to the repository.
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: components-*
           path: out
           merge-multiple: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: thin-installers-*
-          path: out
-          merge-multiple: true
       - name: Build and sign the update manifest
         env:
           PENNY_UPDATE_SIGNING_KEY: ${{ secrets.PENNY_UPDATE_SIGNING_KEY }}
-          PENNY_DB_SCHEMA_MAX: ${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}
         run: |
           set -euo pipefail
           test -n "$PENNY_UPDATE_SIGNING_KEY" || { echo "::error::Secret PENNY_UPDATE_SIGNING_KEY is not set"; exit 1; }
           v="${GITHUB_REF_NAME#v}"
-          node scripts/release/manifest.mjs --build --dir out --version "$v" \
-            --min-launcher "1.0.0" --db-schema-max "$PENNY_DB_SCHEMA_MAX"
+          node scripts/release/manifest.mjs --build --dir out --version "$v" --min-launcher "1.0.0"
           node scripts/release/manifest.mjs --verify --manifest out/update-manifest.json --dir out
-      # Only the thin installer per platform is published; the old full installers and DMGs are gone.
-      - name: Keep only the thin installers in the asset list
+      - name: Keep only component, manifest and checksum inputs
         shell: bash
         run: |
           set -euo pipefail
           rm -f out/component-versions.json
           ls -la out
-      # The Windows app installs updates itself only when the installer matches this list.
+      # What is inside this version, for anyone who wants to check it against an advisory later.
+      # Generated before checksums so the signed list covers the SBOM too.
+      - name: Software bill of materials (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: fs
+          scan-ref: .
+          skip-dirs: out
+          format: cyclonedx
+          output: out/Penny-${{ github.ref_name }}.sbom.cdx.json
+      # The Docker installers download the source archive, so the signed list must name it too.
       - name: Checksums
         run: |
           cd out
-          rm -f component-versions.json
-          # The Docker installers download the source archive, so the signed list must name it too.
           tag="$GITHUB_REF_NAME"
           for ext in tar.gz zip; do
             curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${tag}.${ext}" -o "${tag}.${ext}"
@@ -376,26 +347,159 @@ jobs:
         run: |
           test -n "$PENNY_UPDATE_SIGNING_KEY" || { echo "::error::Secret PENNY_UPDATE_SIGNING_KEY is not set"; exit 1; }
           node -e "const c=require('crypto'),f=require('fs');f.writeFileSync('out/SHA256SUMS.txt.sig',c.sign(null,f.readFileSync('out/SHA256SUMS.txt'),process.env.PENNY_UPDATE_SIGNING_KEY).toString('base64'))"
-      # What is inside this version, for anyone who wants to check it against an advisory later.
-      # Generated after the checksums so the signed list still names the installers only.
-      - name: Software bill of materials (CycloneDX)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.76.2
-          scan-type: fs
-          scan-ref: .
-          skip-dirs: out
-          format: cyclonedx
-          output: out/Penny-${{ github.ref_name }}.sbom.cdx.json
       # Nothing between the signature and the upload may change an installer.
-      - name: Check the installers against the signed list
+      - name: Check the assets against the signed list
         run: cd out && sha256sum -c SHA256SUMS.txt
       - name: Release notes come from CHANGELOG
         run: node scripts/release/check.mjs --notes > "$RUNNER_TEMP/release-notes.md"
-      - name: Publish the release
+      - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "Penny $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release delete "$GITHUB_REF_NAME" --yes --cleanup-tag=false
+          fi
+          gh release create "$GITHUB_REF_NAME" out/* --draft --title "Penny $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
+
+  # Downloads the draft exactly as a user would, verifies signature/manifest/checksums/SBOM/public key,
+  # and refuses to publish when an installer asset is present.
+  verify-draft:
+    needs: publish-draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download the draft assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p verify
+          gh release download "$GITHUB_REF_NAME" --dir verify --repo "$GITHUB_REPOSITORY"
+          ls -la verify
+      - name: Verify component names, manifest, signatures, checksums and SBOM
+        run: node scripts/release/verify-release.mjs --dir verify --tag "$GITHUB_REF_NAME"
+
+  publish:
+    needs: verify-draft
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish the verified draft and smoke the stable downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          if ! node scripts/release/verify-release.mjs --smoke --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME"; then
+            echo "::error::Post-publish smoke failed; returning the release to draft"
+            gh release edit "$GITHUB_REF_NAME" --draft=true
+            exit 1
+          fi
+      # Refresh the website (GitHub numbers and latest release snapshot) right after publishing.
+      - name: Refresh the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docs.yml --ref main
+
+  # Smoke-tests the published application release through the canonical fixed installer (when it
+  # exists) and verifies that the application release itself published no installer assets.
+  smoke:
+    needs: publish
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win32
+          - os: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Native libraries for the silent Linux installer
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-1
+      - name: Smoke the canonical installer and the latest manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          work="${{ runner.temp }}/penny-smoke-[${{ matrix.platform }}]"
+          rm -rf "$work"; mkdir -p "$work"
+          if [ "${{ matrix.platform }}" = "win32" ]; then PENNY_INSTALL_DIR="$(cygpath -w "$work/penny")"; else PENNY_INSTALL_DIR="$work/penny"; fi
+          export PENNY_INSTALL_DIR
+          echo "SMOKE_DIR=$work" >> "$GITHUB_ENV"
+          # The app release must contain components, the manifest, signatures, checksums and SBOM only.
+          gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > "$work/app-assets.txt"
+          node -e "const fs=require('fs');const names=fs.readFileSync(process.argv[1],'utf8').split(/\r?\n/);const prefix='Penny'+'-Installer-';if(names.some(n=>n.startsWith(prefix))){console.error('::error::Application release published an installer asset');process.exit(1)}" "$work/app-assets.txt"
+          # The current application release must be `latest`; the fixed installer release must not be.
+          tag="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).tag_name))")"
+          test "$tag" = "$GITHUB_REF_NAME"
+          if gh release view installer-v1 >/dev/null 2>&1; then
+            if [ "${{ matrix.platform }}" = "win32" ]; then
+              gh release download installer-v1 --repo "$GITHUB_REPOSITORY" --pattern "Penny-*.exe" --dir "$work" --clobber
+              exe="$(find "$work" -maxdepth 1 -name 'Penny-*.exe' | head -n 1)"
+              "$exe" --silent --no-launch --install-dir="$PENNY_INSTALL_DIR"
+              test -f "$PENNY_INSTALL_DIR/penny-launcher.exe"
+            else
+              gh release download installer-v1 --repo "$GITHUB_REPOSITORY" --pattern "Penny-*.deb" --dir "$work" --clobber
+              gh release download installer-v1 --repo "$GITHUB_REPOSITORY" --pattern "Penny-*.tar.gz" --dir "$work" --clobber
+              deb="$(find "$work" -maxdepth 1 -name 'Penny-*.deb' | head -n 1)"
+              dpkg-deb --info "$deb" | grep -q "Package: penny-installer"
+              tar -xzf "$work"/*.tar.gz -C "$work"
+              "$work/penny-installer" --silent --no-launch --install-dir="$PENNY_INSTALL_DIR"
+              test -x "$PENNY_INSTALL_DIR/penny-launcher"
+            fi
+            node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync(process.env.PENNY_INSTALL_DIR+'/state.json','utf8'));const v=process.argv[1];const p=s.pending?.version||s.current;if(p!==v)throw new Error('installed '+p+' expected '+v);console.log('canonical installer smoke ok',p)" "$v"
+          else
+            echo "installer-v1 is not published yet (first GA ordering); skipping installer smoke for this application release."
+          fi
+          # The stable latest endpoints must serve the manifest and checksums; installers live in installer-v1 only.
+          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update-manifest.json" -o "$work/update-manifest.json"
+          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SHA256SUMS.txt" -o "$work/SHA256SUMS.txt"
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(m.version!==process.argv[2])throw new Error('manifest '+m.version+' != '+process.argv[2]);const sums=fs.readFileSync(process.argv[3],'utf8');if(sums.includes('Penny'+'-Installer-'))throw new Error('application checksums list an installer');console.log('manifest and checksums ok')" "$work/update-manifest.json" "$v" "$work/SHA256SUMS.txt"
+      - name: Remove the smoke install and its data
+        if: always()
+        shell: bash
+        run: rm -rf "$SMOKE_DIR" || true
+      # Never leave a broken release as `latest`: return it to draft immediately.
+      - name: Revert the release to draft when smoke fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release edit "$GITHUB_REF_NAME" --draft=true || true
+          echo "::error::Smoke failed for $GITHUB_REF_NAME; the release was returned to draft."
 
   # The public demo image is built once per release and pulled by the Render service.
   demo-image:

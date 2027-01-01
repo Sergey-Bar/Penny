@@ -2,7 +2,7 @@ import "server-only";
 
 import { getDb } from "../db/index";
 import { getEffectiveBudgets } from "../db/queries/budget-periods";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
 import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { computeCashAhead } from "../insights/cash-ahead";
 import { freeLine, moneyFor } from "./snapshot";
@@ -41,12 +41,7 @@ export async function spendFeedback(
   // The same household month the budget screen uses, including any carry-in.
   const active = activeBudgetPeriod(ws, today);
   const range = active.period;
-  const budgets = await getEffectiveBudgets(
-    requireV3Database(),
-    ws,
-    range,
-    active.schedule.anchorDay,
-  );
+  const budgets = await getEffectiveBudgets(v3Database(), ws, range, active.schedule.anchorDay);
   const spentIn = db.prepare(
     `SELECT COALESCE(SUM(t.spend), 0) as total FROM v_spend_rows t
      WHERE t.workspace_id = ? AND t.category_id = ?

@@ -1,5 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { isISODate } from "@penny/core/dates";
+import { getCategoryDetail } from "@penny/db";
 import { NextResponse } from "next/server";
 import {
   queryTransactions,
@@ -11,6 +12,7 @@ import { getAllBudgets, getAutoBudgetAverage } from "@/server/db/queries/budgets
 import { toLocalISODate, israelNoon } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { safePositiveInt } from "@/server/lib/api-input";
+import { v3Database } from "@/server/v3/db";
 import type { BudgetSource } from "@/lib/types";
 
 export const GET = handle(
@@ -31,6 +33,13 @@ export const GET = handle(
     const to = searchParams.get("to") ?? defaultTo;
     if (!isISODate(from) || !isISODate(to)) {
       return NextResponse.json({ error: "from and to must be YYYY-MM-DD" }, { status: 400 });
+    }
+
+    const pg = v3Database();
+    if (pg) {
+      const detail = await getCategoryDetail(pg, String(workspaceId), categoryId, { from, to });
+      if (!detail) return NextResponse.json({ error: "not found" }, { status: 404 });
+      return NextResponse.json(detail);
     }
 
     const fromDate = new Date(from);

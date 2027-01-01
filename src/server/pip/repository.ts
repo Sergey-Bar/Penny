@@ -38,6 +38,7 @@ import {
 } from "@penny/db";
 import { requireV3Database, v3Database } from "@/server/v3/db";
 import type { PipBriefing, PipEvidence, PipLocale, PipToolCallView } from "@/lib/pip";
+import * as legacy from "./repository-legacy";
 
 export function createThread(input: {
   workspaceId: number;
@@ -45,6 +46,7 @@ export function createThread(input: {
   locale: PipLocale;
   title?: string;
 }): Promise<PipThread> {
+  if (!v3Database()) return Promise.resolve(legacy.createThread(input));
   const title = (
     input.title ??
     (input.locale === "he"
@@ -63,10 +65,12 @@ export function createThread(input: {
 }
 
 export function getThread(workspaceId: number, threadId: number): Promise<PipThread | null> {
+  if (!v3Database()) return Promise.resolve(legacy.getThread(workspaceId, threadId));
   return getPipThread(requireV3Database(), String(workspaceId), threadId);
 }
 
 export function listThreads(workspaceId: number, limit = 30): Promise<PipThread[]> {
+  if (!v3Database()) return Promise.resolve(legacy.listThreads(workspaceId, limit));
   return listPipThreads(
     requireV3Database(),
     String(workspaceId),
@@ -75,6 +79,7 @@ export function listThreads(workspaceId: number, limit = 30): Promise<PipThread[
 }
 
 export function deleteThread(workspaceId: number, threadId: number): Promise<boolean> {
+  if (!v3Database()) return Promise.resolve(legacy.deleteThread(workspaceId, threadId));
   return deletePipThread(requireV3Database(), String(workspaceId), threadId);
 }
 
@@ -92,6 +97,7 @@ export function addMessage(input: {
   completionTokens?: number;
   costMicros?: number;
 }): Promise<PipMessage> {
+  if (!v3Database()) return Promise.resolve(legacy.addMessage(input));
   return addPipMessage(requireV3Database(), String(input.workspaceId), {
     threadId: input.threadId,
     role: input.role,
@@ -112,6 +118,7 @@ export function listMessages(
   threadId: number,
   limit = 60,
 ): Promise<PipMessage[]> {
+  if (!v3Database()) return Promise.resolve(legacy.listMessages(workspaceId, threadId, limit));
   return listPipMessages(
     requireV3Database(),
     String(workspaceId),
@@ -133,6 +140,7 @@ export function addToolCall(input: {
   durationMs: number;
   errorCode?: string | null;
 }): Promise<number> {
+  if (!v3Database()) return Promise.resolve(legacy.addToolCall(input));
   return addPipToolCall(requireV3Database(), String(input.workspaceId), {
     threadId: input.threadId,
     messageId: input.messageId ?? null,
@@ -149,6 +157,7 @@ export function addToolCall(input: {
 
 export async function attachToolCalls(messageId: number, ids: number[]): Promise<void> {
   if (ids.length === 0) return;
+  if (!v3Database()) return legacy.attachToolCalls(messageId, ids);
   const client = requireV3Database();
   const workspaceIds = await listPipWorkspaceIds(client);
   for (const workspaceId of workspaceIds) {
@@ -163,6 +172,7 @@ export function addFeedback(input: {
   helpful: boolean;
   reason?: string | null;
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.addFeedback(input));
   return addPipFeedback(requireV3Database(), String(input.workspaceId), {
     threadId: input.threadId,
     messageId: input.messageId,
@@ -172,10 +182,12 @@ export function addFeedback(input: {
 }
 
 export function latestFeedback(workspaceId: number, messageId: number): Promise<boolean | null> {
+  if (!v3Database()) return Promise.resolve(legacy.latestFeedback(workspaceId, messageId));
   return latestPipFeedback(requireV3Database(), String(workspaceId), messageId);
 }
 
 export function listConsent(workspaceId: number): Promise<PipConsent[]> {
+  if (!v3Database()) return Promise.resolve(legacy.listConsent(workspaceId));
   return listPipConsents(requireV3Database(), String(workspaceId));
 }
 
@@ -185,6 +197,7 @@ export function setConsent(input: {
   scopes: string[];
   granted: boolean;
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.setConsent(input));
   return setPipConsent(requireV3Database(), String(input.workspaceId), {
     provider: input.provider.slice(0, 60),
     scopes: input.scopes.slice(0, 20),
@@ -197,6 +210,8 @@ export function hasConsent(
   provider: string,
   requiredScope?: string | readonly string[],
 ): Promise<boolean> {
+  if (!v3Database())
+    return Promise.resolve(legacy.hasConsent(workspaceId, provider, requiredScope));
   return hasPipConsent(requireV3Database(), String(workspaceId), provider, requiredScope);
 }
 
@@ -231,6 +246,7 @@ export async function readMemory(
   profileId: number | null,
   kind?: string,
 ): Promise<MemoryRow[]> {
+  if (!v3Database()) return Promise.resolve(legacy.readMemory(workspaceId, profileId, kind));
   const rows = await readPipMemory(requireV3Database(), String(workspaceId), profileId, kind);
   return rows.map(memoryRow);
 }
@@ -245,6 +261,7 @@ export async function addMemory(input: {
   confidence: number;
   expiresAt: string | null;
 }): Promise<MemoryRow> {
+  if (!v3Database()) return Promise.resolve(legacy.addMemory(input));
   const row = await addPipMemory(requireV3Database(), String(input.workspaceId), {
     profileId: input.profileId,
     kind: input.kind,
@@ -266,6 +283,7 @@ export async function updateMemory(input: {
   value: unknown;
   expiresAt: string | null;
 }): Promise<MemoryRow | null> {
+  if (!v3Database()) return Promise.resolve(legacy.updateMemory(input));
   const row = await updatePipMemory(requireV3Database(), String(input.workspaceId), {
     profileId: input.profileId,
     id: input.id,
@@ -282,6 +300,7 @@ export function deleteMemory(
   profileId: number | null,
   id: number,
 ): Promise<boolean> {
+  if (!v3Database()) return Promise.resolve(legacy.deleteMemory(workspaceId, profileId, id));
   return deletePipMemory(requireV3Database(), String(workspaceId), profileId, id);
 }
 
@@ -300,6 +319,7 @@ export function addAgentRun(input: {
   latencyMs: number;
   errorCode?: string | null;
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.addAgentRun(input));
   return addPipAgentRun(requireV3Database(), String(input.workspaceId), {
     threadId: input.threadId,
     requestId: input.requestId,
@@ -321,6 +341,7 @@ export function hasBriefingDelivery(
   asOf: string,
   channel: "in_app" | "telegram" | "email" | "push",
 ): Promise<boolean> {
+  if (!v3Database()) return Promise.resolve(legacy.hasBriefingDelivery(workspaceId, asOf, channel));
   return hasPipBriefingDelivery(requireV3Database(), String(workspaceId), asOf, channel);
 }
 
@@ -331,6 +352,7 @@ export function saveBriefing(input: {
   briefing: PipBriefing;
   channel?: "in_app" | "telegram" | "email" | "push";
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.saveBriefing(input));
   return savePipBriefing(requireV3Database(), String(input.workspaceId), {
     asOf: input.asOf,
     locale: input.locale,
@@ -343,6 +365,7 @@ export function latestBriefing(
   workspaceId: number,
   locale: PipLocale = "he",
 ): Promise<PipBriefing | null> {
+  if (!v3Database()) return Promise.resolve(legacy.latestBriefing(workspaceId, locale));
   return latestPipBriefing(requireV3Database(), String(workspaceId), locale);
 }
 
@@ -352,6 +375,7 @@ export function setBriefingFeedback(input: {
   locale: PipLocale;
   feedback: "helpful" | "not_helpful" | "acted" | "dismissed";
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.setBriefingFeedback(input));
   return setPipBriefingFeedback(requireV3Database(), String(input.workspaceId), {
     asOf: input.asOf,
     locale: input.locale,
@@ -367,6 +391,7 @@ export async function saveEvalRun(input: {
   failed: number;
   payload: unknown;
 }): Promise<void> {
+  if (!v3Database()) return Promise.resolve(legacy.saveEvalRun(input));
   const client = requireV3Database();
   if (input.workspaceId == null) {
     await savePipEvalRunGlobal(client, {
@@ -398,7 +423,7 @@ export async function prunePipRetention(
   evaluations: number;
 }> {
   const client = v3Database();
-  if (!client) return { messages: 0, memory: 0, runs: 0, briefings: 0, evaluations: 0 };
+  if (!client) return legacy.prunePipRetention(messageDays, memoryDays);
   const workspaceIds = await listPipWorkspaceIds(client);
   const totals = { messages: 0, memory: 0, runs: 0, briefings: 0, evaluations: 0 };
   for (const workspaceId of workspaceIds) {
@@ -420,6 +445,7 @@ export async function exportPipData(workspaceId: number): Promise<{
   memory: MemoryRow[];
   briefings: PipBriefing[];
 }> {
+  if (!v3Database()) return legacy.exportPipData(workspaceId);
   const client = requireV3Database();
   const base = await exportPipDataRows(client, String(workspaceId));
   const messages: PipMessage[] = [];
@@ -437,5 +463,6 @@ export async function exportPipData(workspaceId: number): Promise<{
 }
 
 export async function wipePipData(workspaceId: number): Promise<void> {
+  if (!v3Database()) return legacy.wipePipData(workspaceId);
   await wipePipDataRows(requireV3Database(), String(workspaceId));
 }

@@ -3,7 +3,7 @@ const faq = {
     title: "שאלות נפוצות",
     desc: "תשובות ברורות על פרטיות, חיבור חשבונות, שימוש יומיומי והתקנה.",
     h1: "שאלות,<br>ותשובות.",
-    search: "חפשו שאלה, למשל: Mac, גיבוי, בנק",
+    search: "חפשו שאלה, למשל: התקנה, גיבוי, בנק",
     empty: "לא מצאנו שאלה כזאת. נסו מילה אחרת, או שאלו בקהילה.",
     help: [
       [
@@ -29,15 +29,15 @@ const faq = {
         questions: [
           [
             "מה צריך לפני שמתחילים?",
-            "מחשב Windows, או macOS/לינוקס עם Docker או source, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, RiseUp, ספק BYOP חיצוני או קובץ תנועות.",
+            "מחשב Windows 10/11 או Linux x64 (למותקן הדק), או מכל מערכת עם Docker או source, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, RiseUp, ספק BYOP חיצוני או קובץ תנועות.",
           ],
           [
             "איך מתקינים ב-Windows?",
             'מורידים את קובץ ההתקנה ומריצים אותו. לא צריך Node.js או שום דבר אחר. בפתיחה הראשונה היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים. <a href="install.html">לדף ההורדה</a>.',
           ],
           [
-            "איך מתקינים ב-Mac?",
-            "macOS עדיין לא אומת על חומרה אמיתית. משתמשים ב-source או ב-Docker; קובץ המתקין הדק מפורסם אבל אינו חתום ואינו נתמך עד שבדיקת Mac אמיתי תעבור.",
+            "אפשר להתקין ב-macOS?",
+            "המותקן הדק אינו נתמך ב-macOS. אפשר להשתמש ב-Docker או בהתקנה מ-source. ב-Windows 10/11 וב-Linux x64 המותקן הדק נתמך.",
           ],
           [
             "יש גרסה ללינוקס, לשרת ביתי או לנאס?",
@@ -45,11 +45,11 @@ const faq = {
           ],
           [
             "איך מעדכנים, והנתונים נשמרים?",
-            "האפליקציה מתעדכנת לבד ומבקשת הפעלה מחדש ב-Windows, Linux ו-macOS. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.",
+            "האפליקציה מתעדכנת לבד ומבקשת הפעלה מחדש ב-Windows 10/11 וב-Linux x64. ב-Docker מריצים שוב את אותה פקודה, וב-source מריצים git pull. בכל המקרים הנתונים נשארים.",
           ],
           [
             "איפה הנתונים נשמרים במחשב?",
-            "ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data.",
+            "ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Linux desktop בתיקייה ‎~/.local/share/Penny/data, וב-Docker ב-volume בשם penny-data.",
           ],
         ],
       },
@@ -62,8 +62,8 @@ const faq = {
             "זו אזהרת SmartScreen הרגילה לאפליקציה שאינה חתומה. לוחצים מידע נוסף ואז הפעל בכל זאת.",
           ],
           [
-            "macOS אומר שהאפליקציה פגומה. מה עושים?",
-            "מריצים בטרמינל את הפקודה xattr -cr /Applications/Penny.app ופותחים שוב.",
+            "המתקין לא נפתח או מופיעה אזהרה של מערכת ההפעלה. מה עושים?",
+            "ב-Windows מאשרים דרך More info ואז Run anyway. ב-Linux מאמתים את קובץ ההורדה מול SHA256SUMS.txt ומריצים את החבילה או הארכיון.",
           ],
           [
             "הסנכרון עם הבנק נכשל. מה בודקים?",
@@ -129,7 +129,7 @@ const faq = {
           ],
           [
             "צריך להבין במחשבים?",
-            "לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים אותו, בלי טרמינל. למערכות אחרות יש הוראות התקנה נפרדות.",
+            "לא. ב-Windows וב-Linux מורידים את קובץ ההתקנה ומפעילים אותו, בלי טרמינל. ב-macOS אפשר להשתמש ב-Docker או ב-source.",
           ],
           [
             "במה זה שונה מ-RiseUp ומאפליקציות ניהול כסף אחרות?",
@@ -341,7 +341,7 @@ const faq = {
     title: "Frequently asked questions",
     desc: "Clear answers about privacy, account connections, using Penny and getting started.",
     h1: "Questions,<br>answered.",
-    search: "Search a question, e.g. Mac, backup, bank",
+    search: "Search a question, e.g. install, backup, bank",
     empty: "No question matches that. Try another word, or ask the community.",
     help: [
       [
@@ -372,15 +372,15 @@ const faq = {
         questions: [
           [
             "What do I need before I start?",
-            "A Windows computer, or macOS/Linux with Docker or source, plus Chrome or Edge installed, since bank sync uses it. You also need a way to connect an account: a supported bank, RiseUp, an external BYOP provider or a transactions file.",
+            "A Windows 10/11 or Linux x64 computer for the thin installer, or any system with Docker or source, plus Chrome or Edge installed since bank sync uses it. You also need a way to connect an account: a supported bank, RiseUp, an external BYOP provider or a transactions file.",
           ],
           [
             "How do I install on Windows?",
             'Download the installer and run it. No Node.js or anything else needed. On first launch a short tour sets up your profile, a bank or file, a monthly goal and budgets. <a href="install.html">Go to download</a>.',
           ],
           [
-            "How do I install on Mac?",
-            "macOS is not yet verified on real hardware. Use source or Docker; the thin installer is unsigned and unsupported until signing/notarization and a real-Mac smoke pass.",
+            "Can I install on macOS?",
+            "The thin installer is not supported on macOS. Use Docker or the source install instead. On Windows 10/11 and Linux x64 the thin installer is supported.",
           ],
           [
             "Is there a version for Linux, a home server or a NAS?",
@@ -388,11 +388,11 @@ const faq = {
           ],
           [
             "How do I update, and is my data kept?",
-            "The desktop app updates itself and asks to restart on Windows, Linux and macOS. On Docker you rerun the same command. Your data stays in every case.",
+            "The desktop app updates itself and asks to restart on Windows 10/11 and Linux x64. On Docker you rerun the same command, and on source you run git pull. Your data stays in every case.",
           ],
           [
             "Where is my data stored?",
-            "On Windows in %APPDATA%\\Penny\\data, on Mac in ~/Library/Application Support/Penny/data, and on Docker in a volume named penny-data.",
+            "On Windows in %APPDATA%\\Penny\\data, on Linux desktop in ~/.local/share/Penny/data, and on Docker in a volume named penny-data.",
           ],
         ],
       },
@@ -405,8 +405,8 @@ const faq = {
             "That is the standard SmartScreen warning for an unsigned app. Click More info, then Run anyway.",
           ],
           [
-            "macOS says the app is damaged. What do I do?",
-            "Run xattr -cr /Applications/Penny.app in Terminal and open it again.",
+            "The installer won't open or the system shows a warning. What do I do?",
+            "On Windows approve it with More info, then Run anyway. On Linux verify the download against SHA256SUMS.txt and run the package or archive.",
           ],
           [
             "Bank sync failed. What should I check?",
@@ -472,7 +472,7 @@ const faq = {
           ],
           [
             "Do I need to be technical?",
-            "No. On Windows, Linux and macOS, download and run the thin installer; no terminal is needed.",
+            "No. On Windows and Linux, download and run the thin installer; no terminal is needed. On macOS use Docker or the source install.",
           ],
           [
             "How is it different from RiseUp and other money apps?",

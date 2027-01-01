@@ -1,6 +1,8 @@
 import { handle, domainMessage } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { getAppSettings, updateAppSettings } from "@/server/db/queries/settings";
+import * as legacySettings from "@/server/db/queries/settings";
+import { getAppSettings, updateAppSettings } from "@penny/db";
+import { v3Database } from "@/server/v3/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { profileFromRequest } from "@/server/db/queries/profiles";
 import { LOCALE_COOKIE } from "@/i18n/routing";
@@ -10,8 +12,13 @@ import { mcpWriteEnabled, setMcpWriteEnabled } from "@/server/lib/mcp-write";
 
 export const GET = handle("settings", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const profileName = profileFromRequest(request, workspaceId)?.name;
+  const pg = v3Database();
+  const settings = pg
+    ? await getAppSettings(pg, String(workspaceId), profileName)
+    : legacySettings.getAppSettings(workspaceId, profileName);
   return NextResponse.json({
-    ...getAppSettings(workspaceId, profileFromRequest(request, workspaceId)?.name),
+    ...settings,
     // The MCP write switch is a global opt-in; the flag itself never leaves this boolean.
     mcpWrite: mcpWriteEnabled(),
   });
@@ -45,7 +52,11 @@ export const PUT = handle("settings", async (request: Request) => {
       setMcpWriteEnabled(body.mcpWrite);
       delete body.mcpWrite;
     }
-    const updated = updateAppSettings(workspaceId, body, profileFromRequest(request, workspaceId));
+    const profile = profileFromRequest(request, workspaceId);
+    const pg = v3Database();
+    const updated = pg
+      ? await updateAppSettings(pg, String(workspaceId), body, profile)
+      : legacySettings.updateAppSettings(workspaceId, body, profile);
     if (body.autoSyncEnabled !== undefined || body.autoSyncTime !== undefined) {
       const { reschedule } = await import("@/server/sync/scheduler");
       reschedule();
@@ -65,7 +76,9 @@ export const PUT = handle("settings", async (request: Request) => {
     }
     return res;
   } catch (err) {
-    const message = domainMessage(err);
+    const message =
+      domainMessage(err) ??
+      (err instanceof Error && err.name === "SettingsError" ? err.message : null);
     if (message == null) throw err;
     return NextResponse.json({ error: message }, { status: 400 });
   }

@@ -24,7 +24,6 @@ import { lastChange } from "@/lib/holdings";
 import { buildPensionHoldings } from "@/lib/pension-overview";
 import { personLoanSummary } from "../db/queries/person-loans";
 import { buildNetWorthGroupHistory } from "@/lib/net-worth-history";
-import { requireV3Database } from "@/server/v3/db";
 
 /** Tax-sheltered or taxed differently: no deferred capital gains tax. */
 const UNTAXED: AssetType[] = [
@@ -38,10 +37,9 @@ const UNTAXED: AssetType[] = [
 ];
 
 export async function getAssetsPayload(workspaceId: number): Promise<AssetsPayload> {
-  const client = requireV3Database();
   const rows = listAssets(workspaceId);
   const currencies = [...new Set(rows.map((r) => r.currency).filter((c) => c !== "ILS"))];
-  const quotes = await getQuotes(client, [
+  const quotes = await getQuotes([
     ...rows.flatMap((r) => (r.symbol ? [r.symbol] : [])),
     ...currencies.map((c) => `${c}ILS=X`),
     ...BENCHMARKS,
@@ -56,16 +54,12 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
     ),
   ];
   if (missing.length)
-    for (const [k, v] of await getQuotes(
-      client,
-      missing.map((c) => `${c}ILS=X`),
-    ))
-      quotes.set(k, v);
+    for (const [k, v] of await getQuotes(missing.map((c) => `${c}ILS=X`))) quotes.set(k, v);
 
   // Public fund data, only fetched when some asset is linked to a fund.
   const fundLists = new Map<FundSource, Fund[]>();
   for (const s of new Set(rows.flatMap((r) => (r.fundId && r.fundSource ? [r.fundSource] : []))))
-    fundLists.set(s, await loadFunds(client, s));
+    fundLists.set(s, await loadFunds(s));
   const fundOf = (r: (typeof rows)[number]) => {
     const list = r.fundSource ? fundLists.get(r.fundSource) : undefined;
     const fund = list?.find((f) => f.id === r.fundId);
@@ -74,7 +68,7 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
 
   // Public CBS dwelling price index, only fetched when a home has a purchase price and month.
   const homeIndex = rows.some((r) => r.type === "real_estate" && r.purchasePrice && r.purchaseMonth)
-    ? await loadDwellingIndex(client)
+    ? await loadDwellingIndex()
     : [];
   const estimateOf = (r: (typeof rows)[number]) => {
     const e =

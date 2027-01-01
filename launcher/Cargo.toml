@@ -18,10 +18,10 @@ name = "penny-installer"
 path = "src/bin/installer.rs"
 
 [features]
-default = []
-# Optional native wizard window (egui/eframe). The launcher and installer always have a console
-# progress fallback so the release binaries stay small.
-gui = ["dep:eframe", "dep:egui"]
+# The guided native window is the default installer experience. `--silent` / `/S` keeps a scriptable
+# console path; building `--no-default-features` keeps the small console-only binaries.
+default = ["gui"]
+gui = ["dep:gtk"]
 
 [dependencies]
 base64 = "0.22"
@@ -32,13 +32,23 @@ serde_json = "1"
 sha2 = "0.10"
 tar = "0.4"
 ureq = { version = "2", features = ["json"] }
+url = "2"
 walkdir = "2"
 zstd = "0.13"
-eframe = { version = "0.31", optional = true }
-egui = { version = "0.31", optional = true }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_Storage_FileSystem",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_UI_Controls",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { package = "gtk4", version = "0.9", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

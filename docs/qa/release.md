@@ -43,21 +43,34 @@ The `gate` job of `release.yml` runs on the tag before any installer is built:
 4. `npm run restore:drill` and `npm run security:gate`.
 5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579`.
 
-Only then does the desktop matrix build:
+Only then do the build matrices run (Windows x64 and Linux x64 only):
 
-1. `npm run typegen && npm run desktop:build` and verify the signature.
-2. Collect and upload the installers.
-3. A separate minimal `attest` job downloads those exact bytes and runs
+1. `npm run desktop:build` packages all five components (`runtime`, `desktop`, `server`,
+   `postgres`, `launcher`); the desktop job builds the launcher binary and `dbSchema.max` is read
+   from the PostgreSQL migrations automatically.
+2. The desktop job builds the launcher binary component and `dbSchema.max` is read from the
+   PostgreSQL migrations automatically. Normal application releases never build, package, upload or
+   attest the thin installer. The Rust job runs `cargo test` only.
+3. A separate minimal `attest` job downloads the exact component bytes and runs
    `actions/attest-build-provenance`; build code never holds `id-token: write`.
-4. The publish job records checksums and generates the SBOM.
+4. `publish-draft` generates the SBOM, `SHA256SUMS.txt`, signed `update-manifest.json` and creates a
+   draft release. `verify-draft` downloads the draft and runs `scripts/release/verify-release.mjs`
+   (no installer assets, manifest/checksum signatures, SBOM, five components per platform, schema
+   max). Only then does `publish` make the release public, dispatch `docs.yml`, and `smoke` verify
+   the latest manifest/checksums and (when the fixed `installer-v1` exists) smoke the canonical
+   installer.
+5. The thin installer is built once from the signed GA tag by the manual, protected-environment
+   `installer-release.yml` workflow. It refuses to run when `installer-v1` exists, verifies the
+   draft with `verify-release.mjs --installer`, publishes with `--latest=false`, smokes the
+   canonical release page and confirms `releases/latest` still points to the application release.
 
 ## Tag and publish
 
 1. `git tag -s vX.Y.Z -m "vX.Y.Z"` and push the tag.
-2. The release workflow refuses a tag that is not on `main`, builds, attests provenance and uploads
-   the SBOM, checksums and installers. The `publish` job then waits for owner approval in the
-   `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It never
-   consumes an artifact produced by a pull request.
+2. The release workflow refuses a tag that is not on `main`, builds, attests provenance, creates and
+   verifies a draft, then publishes. The `publish-draft` and `publish` jobs wait for owner approval
+   in the `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It
+   never consumes an artifact produced by a pull request.
 3. Verify the provenance and checksum from a clean machine before announcing.
 
 ## Rollback
@@ -122,18 +135,23 @@ risk remains accepted with the documented compensating controls and 2027-06-01 e
 - 21 P0 issues closed with commit evidence; human studies, external pentest and the documented
   loopback Host residual remain external.
 - Published: https://github.com/Sergey-Bar/Penny/releases/tag/v1.2.0 on `1857b0b4`.
-- The website v1.2.0 download/changelog update is PR #418; future releases use stable
-  `releases/latest` links and the release workflow's CHANGELOG-derived notes.
+- The website v1.2.0 download/changelog update is PR #418; from v5 onward the permanent thin
+  installer lives at one canonical, fixed, non-latest release page
+  (`https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1`) and the release workflow's
+  CHANGELOG-derived notes publish only components, manifest, signatures, checksums and SBOM.
 
 ### Release contract (enforced)
 
 - `npm run check:release` fails if `package.json`, `package-lock.json`, `sonar-project.properties`,
   `ROADMAP.md` and the `CHANGELOG.md` section disagree.
-- It also fails if the website contains a versioned `releases/download/v...` URL, a hardcoded
-  `download-ver`, `softwareVersion` or a versioned installer name.
-- `site.js` resolves the latest release version and asset names at runtime; downloads update without
-  a website edit. The release workflow extracts the GitHub release body from `CHANGELOG.md`, so no
-  second notes file can go stale.
+- It also fails if the website or README links a direct installer/checksum asset URL
+  (`releases/.../download/Penny-Installer-*` or `SHA256SUMS.txt`), a versioned
+  `releases/download/v...` URL, a hardcoded `download-ver`, `softwareVersion` or a versioned
+  installer name, or a macOS download option. Every download action uses the canonical
+  `installer-v1` page; `site.js` never constructs URLs, only highlights the platform and shows
+  snapshot version/size. `check:release` also enforces the split workflows: `release.yml` never
+  builds/packages/uploads/attests an installer, and `installer-release.yml` is manual, protected,
+  non-latest, refuses when `installer-v1` exists and verifies the draft with `--installer`.
 - `AGENTS.md` carries the same contract for every AI. If a release detail is missed, fix the
   automation, not just the generated HTML.
 
@@ -168,7 +186,7 @@ Local engineering evidence on `feat/benefits-tab` (Benefits tab and shared partn
 - Restore drill green: 1,000 transactions, 110 migrations, key and files restored in 3.1s.
 - `qa:chaos` 6/6. Desktop installer built locally at v1.4.0 (unsigned; CI signs).
 - **Released.** PR #423 was squash-merged as `a753bcf1` after every required check passed (gate,
-  full E2E, visual 81/81 in the pinned Linux image, Sonar, desktop Windows/macOS, attest, publish).
+  full E2E, visual 81/81 in the pinned Linux image, Sonar, desktop Windows/Linux, attest, publish).
   The signed tag `v1.4.0` points at that commit, and release run
   [47968952498](https://github.com/Sergey-Bar/Penny/actions/runs/47968952498) completed successfully.
   GitHub release: https://github.com/Sergey-Bar/Penny/releases/tag/v1.4.0 with signed checksums,

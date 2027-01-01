@@ -28,13 +28,12 @@ afterEach(() => {
 
 function makeAssets(version = "4.1.0") {
   const dir = tempDir();
-  const files = [
-    { id: "runtime", platform: "win32-x64", content: "runtime" },
-    { id: "desktop", platform: "win32-x64", content: "desktop" },
-    { id: "server", platform: "win32-x64", content: "server" },
-    { id: "postgres", platform: "win32-x64", content: "postgres" },
-    { id: "server", platform: "linux-x64", content: "server-linux" },
-  ];
+  const files: { id: string; platform: string; content: string }[] = [];
+  for (const platform of ["win32-x64", "linux-x64"]) {
+    for (const id of ["runtime", "desktop", "server", "postgres", "launcher"]) {
+      files.push({ id, platform, content: `${id}-${platform}` });
+    }
+  }
   for (const file of files) {
     fs.writeFileSync(
       path.join(dir, expectedComponentFile({ version, id: file.id, platform: file.platform })),
@@ -51,21 +50,23 @@ describe("release update manifest", () => {
       dir,
       version: "4.1.0",
       publishedAt: "2026-12-22T10:00:00.000Z",
-      componentVersions: { runtime: "45.4.1", postgres: "17.2" },
+      componentVersions: { runtime: "45.4.1", postgres: "17.2", launcher: "1.0.0" },
     });
     expect(manifest).toMatchObject({
       schema: 1,
       version: "4.1.0",
       tag: "v4.1.0",
-      dbSchema: { max: 0 },
     });
-    expect(manifest.components).toHaveLength(5);
-    const runtime = manifest.components.find((c: { id: string }) => c.id === "runtime");
+    expect(manifest.dbSchema.max).toBeGreaterThanOrEqual(46);
+    expect(manifest.components).toHaveLength(10);
+    const runtime = manifest.components.find(
+      (c: { id: string; platform: string }) => c.id === "runtime" && c.platform === "win32-x64",
+    );
     expect(runtime).toMatchObject({
       platform: "win32-x64",
       version: "45.4.1",
       file: "Penny-4.1.0-runtime-win32-x64.tar.zst",
-      size: 7,
+      size: 17,
     });
     expect(runtime.sha256).toMatch(/^[a-f0-9]{64}$/);
     expect(
@@ -134,6 +135,16 @@ describe("release update manifest", () => {
     ).toThrow(/size/);
     expect(() => validateManifest({ ...manifest, tag: "v9.9.9" })).toThrow(/tag/);
     expect(() => validateManifest({ ...manifest, dbSchema: { max: -1 } })).toThrow(/dbSchema/);
+    expect(() => validateManifest({ ...manifest, dbSchema: { max: 0 } })).toThrow(/dbSchema/);
+    expect(() =>
+      validateManifest({
+        ...manifest,
+        components: manifest.components.filter(
+          (c: { id: string; platform: string }) =>
+            !(c.id === "desktop" && c.platform === "linux-x64"),
+        ),
+      }),
+    ).toThrow(/incomplete component set/);
   });
 
   it("rejects a wrong platform extension and unsafe file names", () => {
@@ -142,9 +153,15 @@ describe("release update manifest", () => {
     expect(() => assertSafeFileName("https://github.com/x/y.tar.zst")).toThrow();
     expect(() => assertSafeFileName("../x.tar.zst")).toThrow();
     expect(() => assertSafeFileName("C:\\x.tar.zst")).toThrow();
-    expect(
+    expect(expectedComponentFile({ version: "4.1.0", id: "desktop", platform: "win32-x64" })).toBe(
+      "Penny-4.1.0-desktop-win32-x64.tar.zst",
+    );
+    expect(expectedComponentFile({ version: "4.1.0", id: "launcher", platform: "linux-x64" })).toBe(
+      "Penny-4.1.0-launcher-linux-x64.tar.zst",
+    );
+    expect(() =>
       expectedComponentFile({ version: "4.1.0", id: "desktop", platform: "darwin-arm64" }),
-    ).toBe("Penny-4.1.0-desktop-darwin-arm64.tar.zst");
+    ).toThrow();
     expect(() =>
       expectedComponentFile({ version: "4.1.0", id: "other", platform: "win32-x64" }),
     ).toThrow();

@@ -713,7 +713,7 @@ const pages = [
       ],
       know: [
         "מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.",
-        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. ב-Windows העדכון מגיע לבד, וב-Mac מתקינים גרסה חדשה מעל הקודמת.",
+        "המתקין אינו חתום, ולכן Windows מציג אזהרת SmartScreen בהתקנה הראשונה; ב-Linux מאמתים את ההורדה מול SHA256SUMS.txt. העדכונים נבדקים מול מניפסט חתום וכל קובץ מאומת.",
         "גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.",
         "בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.",
       ],
@@ -781,7 +781,7 @@ const pages = [
       ],
       know: [
         "Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defense if the computer is lost.",
-        "The installers aren't signed, so Windows and Mac warn on first install. Windows then updates itself; on a Mac you install each new version over the old one.",
+        "The installer is unsigned, so Windows shows a SmartScreen warning on first install; on Linux verify the download against SHA256SUMS.txt. Updates come from a signed manifest and every file is verified.",
         "Phone access on your home network is off by default, and protected by an access code when you turn it on.",
         "The update check asks GitHub whether a new version exists. You can turn it off.",
       ],

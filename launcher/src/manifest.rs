@@ -7,14 +7,8 @@ use std::fs;
 use std::path::Path;
 
 pub const MANIFEST_SCHEMA: u32 = 1;
-pub const COMPONENT_IDS: [&str; 4] = ["runtime", "desktop", "server", "postgres"];
-pub const PLATFORM_ARCHES: [&str; 5] = [
-    "win32-x64",
-    "darwin-arm64",
-    "darwin-x64",
-    "linux-x64",
-    "linux-arm64",
-];
+pub const COMPONENT_IDS: [&str; 5] = ["runtime", "desktop", "server", "postgres", "launcher"];
+pub const PLATFORM_ARCHES: [&str; 2] = ["win32-x64", "linux-x64"];
 
 /// Public release key (SPKI DER, base64). Same Ed25519 key as SHA256SUMS.txt.
 pub const RELEASE_PUBLIC_KEY_B64: &str =
@@ -61,10 +55,34 @@ pub fn is_plain_version(value: &str) -> bool {
 }
 
 pub fn archive_extension(platform: &str) -> Result<&'static str, String> {
+    if !PLATFORM_ARCHES.contains(&platform) {
+        return Err(format!("unsupported platform: {platform}"));
+    }
     match platform.split('-').next().unwrap_or("") {
-        "win32" | "darwin" | "linux" => Ok("tar.zst"),
+        "win32" | "linux" => Ok("tar.zst"),
         _ => Err(format!("unsupported platform: {platform}")),
     }
+}
+
+/// Compares two plain x.y.z versions.
+pub fn version_is_newer(candidate: &str, current: &str) -> bool {
+    let parse = |value: &str| -> Vec<u64> {
+        value
+            .trim_start_matches('v')
+            .split('.')
+            .map(|part| part.parse().unwrap_or(0))
+            .collect()
+    };
+    let a = parse(candidate);
+    let b = parse(current);
+    for index in 0..3 {
+        let left = a.get(index).copied().unwrap_or(0);
+        let right = b.get(index).copied().unwrap_or(0);
+        if left != right {
+            return left > right;
+        }
+    }
+    false
 }
 
 /// A component file is a bare archive name: no URL, slash, parent segment, drive or colon.
@@ -137,6 +155,9 @@ pub fn validate_manifest(manifest: &Manifest) -> Result<(), String> {
     if manifest.components.is_empty() {
         return Err("manifest has no components".into());
     }
+    if manifest.db_schema.max == 0 {
+        return Err("dbSchema.max must be a positive integer".into());
+    }
     let mut seen = HashSet::new();
     for component in &manifest.components {
         if !COMPONENT_IDS.contains(&component.id.as_str()) {
@@ -172,6 +193,21 @@ pub fn validate_manifest(manifest: &Manifest) -> Result<(), String> {
         let key = format!("{}:{}", component.id, component.platform);
         if !seen.insert(key.clone()) {
             return Err(format!("duplicate component {key}"));
+        }
+    }
+    // Every advertised platform must carry the complete component set.
+    let mut platforms: Vec<&str> = manifest
+        .components
+        .iter()
+        .map(|component| component.platform.as_str())
+        .collect();
+    platforms.sort_unstable();
+    platforms.dedup();
+    for platform in platforms {
+        for id in COMPONENT_IDS {
+            if !seen.contains(&format!("{id}:{platform}")) {
+                return Err(format!("incomplete component set: missing {id} for {platform}"));
+            }
         }
     }
     Ok(())
@@ -262,21 +298,25 @@ mod tests {
     use ed25519_dalek::Signer;
 
     fn sample_manifest() -> Manifest {
+        let components = COMPONENT_IDS
+            .iter()
+            .map(|id| Component {
+                id: (*id).into(),
+                platform: "win32-x64".into(),
+                version: "4.1.0".into(),
+                file: expected_component_file("4.1.0", id, "win32-x64").unwrap(),
+                sha256: "a".repeat(64),
+                size: 42,
+            })
+            .collect();
         Manifest {
             schema: 1,
             version: "4.1.0".into(),
             tag: "v4.1.0".into(),
             published_at: "2026-12-22T10:00:00.000Z".into(),
             min_launcher: "1.0.0".into(),
-            components: vec![Component {
-                id: "server".into(),
-                platform: "win32-x64".into(),
-                version: "4.1.0".into(),
-                file: "Penny-4.1.0-server-win32-x64.tar.zst".into(),
-                sha256: "a".repeat(64),
-                size: 42,
-            }],
-            db_schema: DbSchema { max: 0 },
+            components,
+            db_schema: DbSchema { max: 46 },
         }
     }
 
@@ -316,18 +356,36 @@ mod tests {
         let duplicate = manifest.components[0].clone();
         manifest.components.push(duplicate);
         assert!(validate_manifest(&manifest).is_err());
+
+        let mut manifest = sample_manifest();
+        manifest.components.retain(|component| component.id != "launcher");
+        assert!(validate_manifest(&manifest).is_err());
+
+        let mut manifest = sample_manifest();
+        manifest.db_schema.max = 0;
+        assert!(validate_manifest(&manifest).is_err());
     }
 
     #[test]
     fn rejects_http_free_but_bad_file_names() {
         assert!(is_safe_file_name("Penny-4.1.0-server-win32-x64.tar.zst"));
         assert!(is_safe_file_name("Penny-4.1.0-server-linux-x64.tar.zst"));
+        assert!(is_safe_file_name("Penny-4.1.0-launcher-linux-x64.tar.zst"));
         assert!(!is_safe_file_name("https://github.com/x/y.tar.zst"));
         assert!(!is_safe_file_name("../x.tar.zst"));
         assert!(!is_safe_file_name("a/b.tar.zst"));
         assert!(!is_safe_file_name("a\\b.tar.zst"));
         assert!(!is_safe_file_name("Penny Setup 4.1.0.exe"));
         assert!(!is_safe_file_name("Penny-4.1.0-server-win32-x64.zip"));
+    }
+
+    #[test]
+    fn supports_only_windows_and_linux_x64() {
+        assert_eq!(PLATFORM_ARCHES, ["win32-x64", "linux-x64"]);
+        assert!(expected_component_file("4.1.0", "server", "linux-x64").is_ok());
+        assert!(expected_component_file("4.1.0", "server", "darwin-arm64").is_err());
+        assert!(expected_component_file("4.1.0", "server", "linux-arm64").is_err());
+        assert!(expected_component_file("4.1.0", "launcher", "win32-x64").is_ok());
     }
 
     #[test]

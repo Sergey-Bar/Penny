@@ -331,7 +331,7 @@ test("calculators open on a grid, deep-link to one panel and filter from search"
 }) => {
   await page.goto("/calculators.html");
   await expect(page.locator("[data-calc-home]")).toBeVisible();
-  await expect(page.locator(".calc-card")).toHaveCount(36);
+  await expect(page.locator(".calc-card")).toHaveCount(40);
   await expect(page.locator('[data-calc-panel="budget"]')).toBeHidden();
 
   await page.locator('.calc-card[data-calc-target="budget"]').click();
@@ -453,8 +453,8 @@ test("calculators and releases stay readable without JavaScript", async ({ brows
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(`${origin}/calculators.html`);
-  await expect(page.locator(".calc-card")).toHaveCount(36);
-  await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
+  await expect(page.locator(".calc-card")).toHaveCount(40);
+  await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(40);
   await expect(page.locator("[data-calc-home]")).toBeVisible();
   await page.goto(`${origin}/whats-new.html`);
   const releases = await page.locator("[data-wn-release]").count();

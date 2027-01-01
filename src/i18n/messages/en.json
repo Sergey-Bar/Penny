@@ -1305,7 +1305,7 @@
       "providerOpenAIDesc": "Direct OpenAI API connection with your own API key.",
       "providerOllamaTitle": "Ollama (Local)",
       "providerOllamaDesc": "Free, private, runs on your machine. Needs a model download.",
-      "providerCompatibleTitle": "OpenAI-compatible endpoint",
+      "providerCompatibleTitle": "Custom",
       "providerCompatibleDesc": "OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure, LM Studio, llama.cpp, vLLM or LocalAI with your own base URL and model.",
       "providerGeminiApiTitle": "Google Gemini API",
       "providerGeminiApiDesc": "Native Gemini API with an API key. Consent is required before a request leaves the machine.",
@@ -1315,7 +1315,7 @@
       "providerVertexDesc": "Vertex AI with a short-lived access token, project and region. Cloud provider; consent is required.",
       "statusConfiguredInSetup": "Configure in setup",
       "custom": {
-        "title": "Other providers",
+        "title": "Custom providers",
         "description": "Connect an OpenAI-compatible endpoint, native Gemini, AWS Bedrock or Google Vertex. The secret is encrypted; a test request is sent only when you click Test.",
         "provider": "Provider family",
         "model": "Model",
@@ -1334,7 +1334,11 @@
         "saved": "Provider saved.",
         "connected": "The provider answered.",
         "failed": "The request failed.",
-        "hint": "Cloud providers require consent before a request leaves the machine. Local endpoints (127.0.0.1 or localhost) do not."
+        "hint": "Cloud providers require consent before a request leaves the machine. Local endpoints (127.0.0.1 or localhost) do not.",
+        "providerOpenAICompatible": "Custom (OpenAI-compatible)",
+        "providerGeminiApi": "Google Gemini API",
+        "providerBedrock": "AWS Bedrock",
+        "providerVertex": "Google Vertex AI"
       },
       "providerCodexTitle": "Codex CLI (OpenAI)",
       "providerCodexDesc": "Uses your installed Codex and its ChatGPT sign-in. Runs read-only. Data goes to OpenAI's cloud.",
@@ -1997,7 +2001,10 @@
       "launcherVersion": "Available version",
       "releaseCenter": "Release center",
       "releaseCenterHint": "Version, release notes and the upgrade path.",
-      "openReleases": "Open release center"
+      "openReleases": "Open release center",
+      "launcherCheckNow": "Check for updates",
+      "launcherRestartNow": "Restart and install",
+      "launcherCurrent": "Current version"
     },
     "releases": {
       "title": "Releases & updates",
@@ -2265,7 +2272,8 @@
       "laterNote": "You can continue now and return from Settings any time."
     },
     "skipShort": "Skip",
-    "introName": "What should we call you? (optional)"
+    "introName": "What should we call you?",
+    "introNameHint": "A name is required to continue."
   },
   "setupChecklist": {
     "title": "Finish setting up",
@@ -9882,7 +9890,7 @@
     "safeUnavailable": "Estimate unavailable. All account balances must be in ILS. No currency conversion is applied.",
     "unknownCurrency": "Unknown currency",
     "noAccountsHero": "No accounts yet. Import a file or connect a bank to see what is free.",
-    "title": "Penny v3",
+    "title": "Penny",
     "subtitle": "A fresh PostgreSQL install with the household hubs, PWA install and offline shell.",
     "today": "Today",
     "money": "Money",
@@ -9922,7 +9930,7 @@
     "openMoney": "Open the transaction grid",
     "backToV2": "Back to the current app",
     "menu": "Menu",
-    "navigation": "Penny v3 navigation",
+    "navigation": "Penny navigation",
     "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
     "skipToContent": "Skip to content",

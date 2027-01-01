@@ -395,14 +395,27 @@ describe("setup wizard steps", () => {
   it("moves past the intro step", async () => {
     const introDone = vi.fn();
     const user = userEvent.setup();
+    stubFetch((input, init) =>
+      String(input).startsWith("/api/profiles")
+        ? !init?.method || init.method === "GET"
+          ? jsonResponse([])
+          : jsonResponse({ name: "Dana" })
+        : jsonResponse({}),
+    );
     renderWithQuery(
       <A11yProvider>
         <IntroStep onComplete={introDone} />
       </A11yProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /onboarding\.introStart/ }));
-    expect(introDone).toHaveBeenCalled();
+    const start = screen.getByRole("button", { name: /onboarding\.introStart/ });
+    expect(start).toBeDisabled();
+    const input = screen.getByRole("textbox");
+    await waitFor(() => expect(input).toBeEnabled());
+    await user.type(input, "Dana");
+    await waitFor(() => expect(start).toBeEnabled());
+    await user.click(start);
+    await waitFor(() => expect(introDone).toHaveBeenCalled());
   });
 
   it("lets the connect step defer data setup", async () => {

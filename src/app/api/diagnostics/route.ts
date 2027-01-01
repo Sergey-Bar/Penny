@@ -21,7 +21,7 @@ import { getAutoBackupConfig } from "@/server/lib/auto-backup";
 import { getNextRunAt } from "@/server/sync/scheduler";
 import { getPipMode, isPipKillSwitch } from "@/server/lib/pip-mode";
 import { remoteAccessStatus } from "@/server/remote-access/config";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +51,7 @@ export const GET = handle("diagnostics", async () => {
       return []; // an unreadable row is reported as a broken connection elsewhere
     }
   });
+  const pg = v3Database();
   const report = {
     generatedAt: new Date().toISOString(),
     app: {
@@ -87,7 +88,7 @@ export const GET = handle("diagnostics", async () => {
     },
     operations: {
       worker: workerStatus(),
-      queue: await queueStats(requireV3Database()),
+      queue: pg ? await queueStats(pg) : null,
       scheduler: { nextRunAt: getNextRunAt() },
       pip: {
         threads: one<{ n: number }>("SELECT COUNT(*) n FROM pip_threads").n,

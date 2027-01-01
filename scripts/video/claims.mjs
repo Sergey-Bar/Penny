@@ -5,7 +5,7 @@
 
 export const STABLE_LINKS = {
   demo: "https://penny-demo-wdzc.onrender.com/",
-  download: "https://github.com/Sergey-Bar/Penny/releases/latest",
+  download: "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
   site: "https://sergey-bar.github.io/Penny/",
   installGuide: "https://sergey-bar.github.io/Penny/en/install.html",
 };

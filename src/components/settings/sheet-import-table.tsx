@@ -1,6 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
+import { translateCategoryName } from "@/lib/i18n-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,6 +17,7 @@ import { CELL, NONE, SHARED } from "./sheet-import-types";
 import type { SheetImportState } from "./use-sheet-import";
 
 export function SheetImportTable({ state }: { state: SheetImportState }) {
+  const tCat = useTranslations("categoriesSeeded");
   const {
     t,
     hasRows,
@@ -221,7 +224,11 @@ export function SheetImportTable({ state }: { state: SheetImportState }) {
                       className="h-8 w-36 border-transparent bg-transparent px-1.5"
                       aria-label={t("column_category")}
                     >
-                      <SelectValue>{(v: string) => (v === NONE ? t("columnNone") : v)}</SelectValue>
+                      <SelectValue>
+                        {(v: string) =>
+                          v === NONE ? t("columnNone") : translateCategoryName(v, tCat)
+                        }
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE}>{t("columnNone")}</SelectItem>
@@ -229,7 +236,7 @@ export function SheetImportTable({ state }: { state: SheetImportState }) {
                         .filter((c) => c.kind === row.values.kind)
                         .map((c) => (
                           <SelectItem key={c.id} value={c.name}>
-                            {c.name}
+                            {translateCategoryName(c.name, tCat)}
                           </SelectItem>
                         ))}
                     </SelectContent>

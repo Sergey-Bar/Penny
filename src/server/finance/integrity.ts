@@ -3,6 +3,8 @@ import "server-only";
 import type { SqlClient, SqlValue } from "@penny/db";
 import { recordIntegrityViolations } from "@/server/observability/metrics";
 import { writeAudit } from "@/server/audit/audit";
+import { v3Database } from "@/server/v3/db";
+import * as legacy from "./integrity-legacy";
 
 export interface IntegrityReport {
   ok: boolean;
@@ -49,6 +51,30 @@ function workspaceClause(
 }
 
 export async function checkIntegrity(
+  client: SqlClient,
+  workspaceId?: number | null,
+): Promise<IntegrityReport>;
+export async function checkIntegrity(workspaceId?: number | null): Promise<IntegrityReport>;
+export async function checkIntegrity(
+  clientOrWorkspace: SqlClient | number | null = null,
+  maybeWorkspace: number | null = null,
+): Promise<IntegrityReport> {
+  if (!clientOrWorkspace || typeof clientOrWorkspace === "number") {
+    const legacyClient = v3Database();
+    if (!legacyClient) {
+      const ws =
+        typeof clientOrWorkspace === "number" ? clientOrWorkspace : (maybeWorkspace ?? null);
+      return legacy.checkIntegrity(ws);
+    }
+    return checkIntegrityPg(
+      legacyClient,
+      typeof clientOrWorkspace === "number" ? clientOrWorkspace : maybeWorkspace,
+    );
+  }
+  return checkIntegrityPg(clientOrWorkspace, maybeWorkspace);
+}
+
+async function checkIntegrityPg(
   client: SqlClient,
   workspaceId: number | null = null,
 ): Promise<IntegrityReport> {
@@ -188,6 +214,30 @@ export async function checkIntegrity(
  * pending rows flagged for review, and orphaned job rows. Duplicates and merges are suggestions.
  */
 export async function repairIntegrity(
+  client: SqlClient,
+  workspaceId?: number | null,
+): Promise<IntegrityRepairResult>;
+export async function repairIntegrity(workspaceId?: number | null): Promise<IntegrityRepairResult>;
+export async function repairIntegrity(
+  clientOrWorkspace: SqlClient | number | null = null,
+  maybeWorkspace: number | null = null,
+): Promise<IntegrityRepairResult> {
+  if (!clientOrWorkspace || typeof clientOrWorkspace === "number") {
+    const legacyClient = v3Database();
+    if (!legacyClient) {
+      const ws =
+        typeof clientOrWorkspace === "number" ? clientOrWorkspace : (maybeWorkspace ?? null);
+      return legacy.repairIntegrity(ws);
+    }
+    return repairIntegrityPg(
+      legacyClient,
+      typeof clientOrWorkspace === "number" ? clientOrWorkspace : maybeWorkspace,
+    );
+  }
+  return repairIntegrityPg(clientOrWorkspace, maybeWorkspace);
+}
+
+async function repairIntegrityPg(
   client: SqlClient,
   workspaceId: number | null = null,
 ): Promise<IntegrityRepairResult> {

@@ -15,7 +15,7 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Triggers | 8 |
 | Indexes | 146 |
 | API route files | 406 |
-| API methods | DELETE 85 · GET 289 · PATCH 46 · POST 197 · PUT 36 |
+| API methods | DELETE 85 · GET 289 · PATCH 46 · POST 198 · PUT 36 |
 | Pages | 144 |
 | Thin redirect pages | 17 |
 | Navigation hrefs | 54 |
@@ -630,7 +630,7 @@ routes that expose more than one method.
 | `/api/transfer-destinations/[id]` | DELETE, PATCH |
 | `/api/transfer-destinations/undo` | POST |
 | `/api/trash` | GET, POST |
-| `/api/update` | GET, PATCH |
+| `/api/update` | GET, PATCH, POST |
 | `/api/usage` | GET, PATCH |
 | `/api/usage/ping` | POST |
 | `/api/v1/networth` | GET |

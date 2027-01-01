@@ -1,37 +1,21 @@
-use std::collections::BTreeMap;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::archive::extract_archive;
-use crate::control::{gate_allows_check, start_control_server, ControlState, GateState, UpdateStatus};
-use crate::manifest::{verify_component_file, RELEASE_PUBLIC_KEY_B64};
-use crate::paths::{cache_dir, component_dir, data_dir, install_dir, staging_dir};
-use crate::state::{
-    commit_version, mark_ready, read_state, rollback_decision, write_state_atomic, PendingUpdate,
-    RollbackDecision,
+use crate::control::{
+    shell_reports_ready, start_control_server, ControlState, GateState, UpdateStatus,
 };
-use crate::update::{download_component, fetch_manifest, plan_update};
-use std::fs;
-use std::sync::{Arc, Mutex};
-
-const REPO: &str = "Sergey-Bar/Penny";
-
-fn platform_key() -> String {
-    let os = if cfg!(target_os = "windows") {
-        "win32"
-    } else if cfg!(target_os = "macos") {
-        "darwin"
-    } else {
-        "linux"
-    };
-    let arch = if cfg!(target_arch = "aarch64") {
-        "arm64"
-    } else {
-        "x64"
-    };
-    format!("{os}-{arch}")
-}
+use crate::install::{
+    env_map, install_latest, platform_key, stage_from_manifest, Progress, REPO,
+};
+use crate::manifest::{verify_component_file, version_is_newer, Manifest, RELEASE_PUBLIC_KEY_B64};
+use crate::paths::{cache_dir, component_dir, data_dir, install_dir};
+use crate::state::{
+    abort_pending, mark_ready, read_state, rollback_decision, write_state_atomic, RollbackDecision,
+};
+use crate::update::{fetch_latest_manifest, plan_update};
 
 fn runtime_executable(runtime_dir: &Path) -> PathBuf {
     if cfg!(target_os = "windows") {
@@ -42,60 +26,21 @@ fn runtime_executable(runtime_dir: &Path) -> PathBuf {
             }
         }
         runtime_dir.join("electron.exe")
-    } else if cfg!(target_os = "macos") {
-        runtime_dir.join("Electron.app/Contents/MacOS/Electron")
     } else {
         runtime_dir.join("electron")
     }
 }
 
-fn env_map() -> BTreeMap<String, String> {
-    std::env::vars().collect()
-}
-
-fn latest_release_tag() -> Result<String, String> {
-    let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    let response = ureq::get(&url)
-        .set("User-Agent", "Penny-launcher")
-        .set("Accept", "application/vnd.github+json")
-        .timeout(Duration::from_secs(15))
-        .call()
-        .map_err(|error| error.to_string())?;
-    let body: serde_json::Value = response.into_json().map_err(|error| error.to_string())?;
-    if body.get("draft").and_then(|v| v.as_bool()).unwrap_or(false)
-        || body.get("prerelease").and_then(|v| v.as_bool()).unwrap_or(false)
-    {
-        return Err("latest release is a draft or prerelease".into());
-    }
-    let tag = body
-        .get("tag_name")
-        .and_then(|value| value.as_str())
-        .ok_or_else(|| "release has no tag_name".to_string())?;
-    let version = tag.strip_prefix('v').unwrap_or(tag);
-    if !crate::manifest::is_plain_version(version) {
-        return Err("release tag is not a plain x.y.z version".into());
-    }
-    Ok(format!("v{version}"))
-}
-
-fn version_is_newer(candidate: &str, current: &str) -> bool {
-    let parse = |value: &str| -> Vec<u64> {
-        value
-            .trim_start_matches('v')
-            .split('.')
-            .map(|part| part.parse().unwrap_or(0))
-            .collect()
-    };
-    let a = parse(candidate);
-    let b = parse(current);
-    for index in 0..3 {
-        let left = a.get(index).copied().unwrap_or(0);
-        let right = b.get(index).copied().unwrap_or(0);
-        if left != right {
-            return left > right;
-        }
-    }
-    false
+/// True when the four runtime components of `version` exist with their expected files.
+pub fn version_is_complete(root: &Path, version: &str) -> bool {
+    let runtime = component_dir(root, version, "runtime");
+    let desktop = component_dir(root, version, "desktop");
+    let server = component_dir(root, version, "server");
+    let postgres = component_dir(root, version, "postgres");
+    runtime_executable(&runtime).exists()
+        && desktop.join("main.cjs").exists()
+        && server.join("server.js").exists()
+        && postgres.join("bin").exists()
 }
 
 fn set_status(state: &ControlState, update: impl FnOnce(&mut UpdateStatus)) {
@@ -104,79 +49,116 @@ fn set_status(state: &ControlState, update: impl FnOnce(&mut UpdateStatus)) {
     }
 }
 
+/// Surfaces a fatal launcher error to the person instead of exiting silently from a windowless
+/// binary, and appends it to `%APPDATA%/Penny/launcher.log` for support.
+pub fn report_error(message: &str) {
+    eprintln!("Penny launcher: {message}");
+    let platform = platform_key().unwrap_or_else(|_| "win32-x64".into());
+    let envs = env_map();
+    if let Some(dir) = data_dir(&platform, &envs)
+        .parent()
+        .map(Path::to_path_buf)
+    {
+        let _ = fs::create_dir_all(&dir);
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|value| value.as_secs())
+            .unwrap_or(0);
+        if let Ok(handle) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("launcher.log"))
+        {
+            use std::io::Write;
+            let mut handle = handle;
+            let _ = writeln!(handle, "[{stamp}] {message}");
+        }
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let text: Vec<u16> = message.encode_utf16().chain(std::iter::once(0)).collect();
+        let title: Vec<u16> = "Penny".encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                text.as_ptr(),
+                title.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+}
+
+fn apply_progress(state: &ControlState, manifest_version: Option<&str>, progress: &Progress) {
+    set_status(state, |status| {
+        status.phase = progress.phase.into();
+        status.error = None;
+        if let Some(version) = manifest_version {
+            status.available = Some(version.into());
+        }
+        status.progress = Some(progress.fraction() as f64);
+    });
+}
+
+/// Enforces the manifest's minimum launcher version and rejects downgrades of a newer install.
 fn perform_update(
     root: &Path,
-    tag: &str,
     control: &ControlState,
-) -> Result<(), String> {
+    rebuild: bool,
+) -> Result<Manifest, String> {
     set_status(control, |status| {
         status.phase = "checking".into();
         status.error = None;
         status.progress = Some(0.0);
     });
-    let manifest = fetch_manifest(REPO, tag, RELEASE_PUBLIC_KEY_B64)?;
-    let mut state = read_state(root);
-    let platform = platform_key();
-    let plan = plan_update(&manifest, &platform, &state.components)?;
-    set_status(control, |status| {
-        status.phase = "downloading".into();
-        status.available = Some(manifest.version.clone());
-        status.progress = Some(0.0);
-    });
-    let cache = cache_dir(root);
-    let total = plan.downloads.len().max(1) as f64;
-    for (index, component) in plan.downloads.iter().enumerate() {
-        let downloaded = download_component(REPO, &manifest.tag, component, &cache)?;
-        let expected_sha = &component.sha256;
-        verify_component_file(&downloaded, expected_sha, component.size)?;
-        set_status(control, |status| {
-            status.progress = Some((index as f64 + 0.5) / total);
-        });
+    let manifest = fetch_latest_manifest(REPO, RELEASE_PUBLIC_KEY_B64)?;
+    let state = read_state(root);
+    let current_launcher = env!("CARGO_PKG_VERSION");
+    if version_is_newer(&manifest.min_launcher, current_launcher) {
+        return Err(format!(
+                "This release needs a newer internal updater ({} or newer). Download the thin installer once from {} to repair it; your data stays. Updates afterwards are handled inside Penny.",
+                manifest.min_launcher,
+                crate::install::CANONICAL_INSTALLER_URL
+        ));
     }
-    let staging = staging_dir(root, &manifest.version);
-    if staging.exists() {
-        fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
-    }
-    for component in ["runtime", "desktop", "server", "postgres"] {
-        let chosen = manifest
-            .components
-            .iter()
-            .find(|entry| entry.id == component && entry.platform == platform)
-            .ok_or_else(|| format!("missing component {component}"))?;
-        let destination = staging.join(component);
-        if let Some(downloaded) = plan
-            .downloads
-            .iter()
-            .find(|entry| entry.file == chosen.file)
-        {
-            let archive = cache.join(&downloaded.file);
-            verify_component_file(&archive, &downloaded.sha256, downloaded.size)?;
-            extract_archive(&archive, &destination, &platform)?;
-        } else {
-            let current = state
-                .current
-                .clone()
-                .ok_or_else(|| "no active version to reuse components from".to_string())?;
-            let from = component_dir(root, &current, component);
-            copy_dir(&from, &destination)?;
+    if let Some(installed) = state.current.clone().or_else(|| state.version.clone()) {
+        if version_is_newer(&installed, &manifest.version) && !rebuild {
+            return Err(format!(
+                "The installed version {installed} is newer than the latest published release {}. Penny will not downgrade automatically.",
+                manifest.version
+            ));
         }
-        set_status(control, |status| {
-            status.progress = Some(0.75 + 0.25 * index_progress(component));
-        });
+        if installed == manifest.version && !rebuild && version_is_complete(root, &installed) {
+            set_status(control, |status| {
+                status.phase = "idle".into();
+                status.available = None;
+                status.restart_required = false;
+            });
+            return Ok(manifest);
+        }
     }
-    let previous = state.current.clone();
-    let previous_schema_max = state.db_schema_max;
-    let previous_components = state.components.clone();
-    let mut next = commit_version(root, &staging, &manifest)?;
-    next.pending = Some(PendingUpdate {
-        version: manifest.version.clone(),
-        previous,
-        db_schema_max: manifest.db_schema.max,
-        previous_db_schema_max: previous_schema_max,
-        previous_components,
-        attempts: 0,
-    });
-    write_state_atomic(root, &next)?;
+    let platform = platform_key()?;
+    let staged = stage_from_manifest(
+        root,
+        &manifest,
+        &platform,
+        rebuild,
+        &|progress| apply_progress(control, Some(&manifest.version), &progress),
+        &|| false,
+    )?;
+    crate::state::stage_version(root, &staged, &manifest)?;
+    // Launcher self-update: download and verify the launcher component into a temp location. The
+    // binary swap happens when the shell restarts (after it has closed), never while it is running.
+    let plan = plan_update(&manifest, &platform, &state.components)?;
+    if let Some(launcher) = plan.downloads.iter().find(|component| component.id == "launcher") {
+        let archive = cache_dir(root).join(&launcher.file);
+        verify_component_file(&archive, &launcher.sha256, launcher.size)?;
+        let temp_binary = crate::self_update::extract_launcher_to_temp(&archive, &platform)?;
+        if let Ok(mut pending) = control.pending_launcher.lock() {
+            *pending = Some(temp_binary);
+        }
+    }
     set_status(control, |status| {
         status.phase = "ready".into();
         status.version = Some(manifest.version.clone());
@@ -184,66 +166,7 @@ fn perform_update(
         status.progress = Some(1.0);
         status.restart_required = true;
     });
-    Ok(())
-}
-
-fn index_progress(component: &str) -> f64 {
-    match component {
-        "runtime" => 0.25,
-        "desktop" => 0.5,
-        "server" => 0.75,
-        _ => 1.0,
-    }
-}
-
-fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
-    if !from.exists() {
-        return Err(format!("missing source directory {}", from.display()));
-    }
-    fs::create_dir_all(to).map_err(|error| error.to_string())?;
-    for entry in fs::read_dir(from).map_err(|error| error.to_string())? {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let source = entry.path();
-        let target = to.join(entry.file_name());
-        let metadata = fs::symlink_metadata(&source).map_err(|error| error.to_string())?;
-        if metadata.file_type().is_symlink() {
-            let link = fs::read_link(&source).map_err(|error| error.to_string())?;
-            let _ = fs::remove_file(&target);
-            let _ = fs::remove_dir_all(&target);
-            #[cfg(unix)]
-            {
-                std::os::unix::fs::symlink(&link, &target).map_err(|error| error.to_string())?;
-            }
-            #[cfg(windows)]
-            {
-                let is_dir = fs::metadata(&source).map(|m| m.is_dir()).unwrap_or(false);
-                let created = if is_dir {
-                    std::os::windows::fs::symlink_dir(&link, &target)
-                } else {
-                    std::os::windows::fs::symlink_file(&link, &target)
-                };
-                if created.is_err() {
-                    // Developer mode / privilege may be off; fall back to copying the target bytes.
-                    if is_dir {
-                        copy_dir(&source, &target)?;
-                    } else {
-                        fs::copy(&source, &target).map_err(|error| error.to_string())?;
-                    }
-                }
-            }
-        } else if metadata.is_dir() {
-            copy_dir(&source, &target)?;
-        } else {
-            fs::copy(&source, &target).map_err(|error| error.to_string())?;
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                let mode = metadata.permissions().mode();
-                let _ = fs::set_permissions(&target, fs::Permissions::from_mode(mode));
-            }
-        }
-    }
-    Ok(())
+    Ok(manifest)
 }
 
 fn launch_active(
@@ -252,41 +175,140 @@ fn launch_active(
     control: &ControlState,
     port: u16,
     token: &str,
-) -> Result<std::process::ExitStatus, String> {
+    require_backup: bool,
+) -> Result<std::process::Child, String> {
+    if !version_is_complete(root, version) {
+        return Err(format!("version {version} is incomplete"));
+    }
     let runtime = component_dir(root, version, "runtime");
     let desktop = component_dir(root, version, "desktop");
     let server = component_dir(root, version, "server");
     let postgres = component_dir(root, version, "postgres");
-    if !runtime.exists() || !desktop.exists() || !server.exists() || !postgres.exists() {
-        return Err(format!("version {version} is incomplete"));
-    }
     let envs = env_map();
-    let data = data_dir(&platform_key(), &envs);
+    let platform = platform_key()?;
+    let data = data_dir(&platform, &envs);
     fs::create_dir_all(&data).map_err(|error| error.to_string())?;
     let executable = runtime_executable(&runtime);
-    Command::new(executable)
+    let mut command = Command::new(executable);
+    command
         .arg(&desktop)
+        .env_remove("ELECTRON_RUN_AS_NODE")
         .env("PENNY_APP_ROOT", root)
+        .env("PENNY_INSTALL_DIR", root)
         .env("PENNY_SERVER_DIR", &server)
         .env("PENNY_POSTGRES_DIR", &postgres)
         .env("PENNY_DATA_DIR", &data)
         .env("PENNY_DESKTOP_VERSION", version)
         .env("PENNY_LAUNCHER_CONTROL", format!("http://127.0.0.1:{port}"))
         .env("PENNY_LAUNCHER_TOKEN", token)
-        .status()
+        .env("PENNY_LAUNCHER_RUN_ID", &control.run_id)
+        .env(
+            "PENNY_REQUIRE_PRE_MIGRATION_BACKUP",
+            if require_backup { "1" } else { "0" },
+        );
+    command
+        .spawn()
         .map_err(|error| format!("failed to start Penny: {error}"))
 }
 
+fn wait_for_shell(
+    child: &mut std::process::Child,
+    control: &ControlState,
+    version: &str,
+    pending: bool,
+) -> std::process::ExitStatus {
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status,
+            Ok(None) => {
+                let gate = control
+                    .gate
+                    .lock()
+                    .map(|guard| guard.clone())
+                    .unwrap_or_default();
+                if gate.migration_started && pending {
+                    if let Ok(root) = control.root.lock() {
+                        let mut state = read_state(root.as_path());
+                        if let Some(p) = state.pending.as_mut() {
+                            if !p.migration_started {
+                                p.migration_started = true;
+                                let _ = write_state_atomic(root.as_path(), &state);
+                            }
+                        }
+                    }
+                }
+                if pending && shell_reports_ready(&gate, version) {
+                    // Promote as soon as the shell reports readiness; the app keeps running.
+                    if let Ok(root) = control.root.lock() {
+                        let _ = mark_ready(root.as_path(), version);
+                        if let Ok(platform) = platform_key() {
+                            let _ = crate::install::refresh_install_integration(
+                                root.as_path(),
+                                version,
+                                &platform,
+                            );
+                        }
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            Err(_) => {
+                return child
+                    .wait()
+                    .unwrap_or_else(|_| std::process::ExitStatus::default());
+            }
+        }
+    }
+}
+
 pub fn run(install_root: Option<PathBuf>) {
+    let platform = match platform_key() {
+        Ok(platform) => platform,
+        Err(error) => {
+            report_error(&error);
+            std::process::exit(1);
+        }
+    };
     let executable = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("."));
     let root = install_root
         .or_else(|| std::env::var("PENNY_INSTALL_DIR").ok().map(PathBuf::from))
         .unwrap_or_else(|| {
-            executable
-                .parent()
-                .map(Path::to_path_buf)
-                .unwrap_or_else(|| install_dir(&platform_key(), &env_map()))
+            let parent = executable.parent().map(Path::to_path_buf);
+            match parent {
+                Some(dir)
+                    if dir.join("state.json").exists()
+                        || dir.join("versions").exists()
+                        || dir.join("install.json").exists() =>
+                {
+                    dir
+                }
+                _ => install_dir(&platform, &env_map()),
+            }
         });
+    if let Err(error) = fs::create_dir_all(&root) {
+        report_error(&format!("Cannot create {}: {error}", root.display()));
+        std::process::exit(1);
+    }
+    // Single-instance lock: only one launcher/updater may modify state, staging or the launcher
+    // binary at a time.
+    let lock_path = root.join("launcher.lock");
+    let lock_file = match fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .open(&lock_path)
+    {
+        Ok(file) => file,
+        Err(error) => {
+            report_error(&format!("Cannot open the Penny instance lock: {error}"));
+            std::process::exit(1);
+        }
+    };
+    if fs2::FileExt::try_lock_exclusive(&lock_file).is_err() {
+        report_error("Penny is already running. Close the open Penny window and try again.");
+        std::process::exit(0);
+    }
+
     let token = format!(
         "{}{}",
         std::process::id(),
@@ -297,21 +319,23 @@ pub fn run(install_root: Option<PathBuf>) {
     );
     let control = ControlState {
         token: token.clone(),
+        run_id: format!("run-{}-{}", std::process::id(), token),
         gate: Arc::new(Mutex::new(GateState::default())),
         status: Arc::new(Mutex::new(UpdateStatus::default())),
         check_requested: Arc::new(Mutex::new(false)),
         restart_requested: Arc::new(Mutex::new(false)),
+        pending_launcher: Arc::new(Mutex::new(None)),
+        root: Arc::new(Mutex::new(root.clone())),
     };
     let (port, _server) = start_control_server(control.clone()).expect("control endpoint");
-    let platform = platform_key();
 
-    // Background update worker: the Core stays open while the launcher downloads and stages the
-    // changed components; Electron only asks when the user is interactive and unlocked.
+    // Automatic update checks requested by Electron are only honored when the shell is
+    // interactive, unlocked and updates are enabled. Manual checks (Settings) are always honored.
     {
         let worker_control = control.clone();
         let worker_root = root.clone();
         std::thread::spawn(move || loop {
-            std::thread::sleep(Duration::from_millis(500));
+            std::thread::sleep(Duration::from_millis(300));
             let check = worker_control
                 .check_requested
                 .lock()
@@ -320,88 +344,109 @@ pub fn run(install_root: Option<PathBuf>) {
             if !check {
                 continue;
             }
-            let gate = worker_control
-                .gate
-                .lock()
-                .map(|gate| gate.clone())
-                .unwrap_or_default();
-            if !gate_allows_check(&gate) {
-                set_status(&worker_control, |status| status.phase = "idle".into());
-                continue;
-            }
-            let state = read_state(&worker_root);
-            let Some(current) = state.current.clone() else {
-                continue;
-            };
-            let Ok(tag) = latest_release_tag() else {
-                continue;
-            };
-            if !version_is_newer(&tag, &current) {
+            if let Err(error) = perform_update(&worker_root, &worker_control, false) {
+                let is_downgrade = error.contains("will not downgrade");
                 set_status(&worker_control, |status| {
-                    status.phase = "idle".into();
-                    status.available = None;
-                    status.restart_required = false;
-                });
-                continue;
-            }
-            if let Err(error) = perform_update(&worker_root, &tag, &worker_control) {
-                set_status(&worker_control, |status| {
-                    status.phase = "error".into();
-                    status.error = Some(error);
+                    if is_downgrade {
+                        status.phase = "idle".into();
+                        status.error = Some(error);
+                    } else {
+                        status.phase = "error".into();
+                        status.error = Some(error);
+                    }
                 });
             }
         });
     }
 
+    let mut loop_guard = 0u32;
     loop {
+        loop_guard += 1;
+        if loop_guard > 20 {
+            set_status(&control, |status| {
+                status.phase = "error".into();
+                status.error = Some("Penny restarted too many times without becoming ready".into());
+            });
+            std::process::exit(1);
+        }
         let mut state = read_state(&root);
-        let version = state
-            .pending
-            .as_ref()
-            .map(|pending| pending.version.clone())
-            .or_else(|| state.current.clone());
-        let Some(version) = version else {
-            // Fresh install (or a lost state.json): bootstrap from the signed latest manifest.
+        if state.current.is_none() && state.pending.is_none() {
+            // Fresh install or lost state: install from the signed latest manifest.
             set_status(&control, |status| {
                 status.phase = "checking".into();
                 status.error = None;
             });
-            let result = latest_release_tag()
-                .and_then(|tag| perform_update(&root, &tag, &control).map(|_| tag));
-            match result {
-                Ok(_) => continue,
+            match install_latest(&root, &platform, false, &|progress| {
+                apply_progress(&control, None, &progress)
+            }) {
+                Ok(_) => {
+                    state = read_state(&root);
+                    if state.pending.is_none() && state.current.is_some() {
+                        // Already complete installation.
+                    }
+                }
                 Err(error) => {
                     set_status(&control, |status| {
                         status.phase = "error".into();
-                        status.error = Some(error);
+                        status.error = Some(error.clone());
                     });
-                    eprintln!("Penny could not download its first components from GitHub.");
+                    if !root.join(".penny-install.json").exists()
+                        && !root.join("state.json").exists()
+                    {
+                        drop(lock_file);
+                        let _ = fs::remove_file(root.join("launcher.lock"));
+                    }
+                    report_error(&format!(
+                        "Penny could not install its components from GitHub: {error}"
+                    ));
                     std::process::exit(1);
                 }
             }
-        };
-        let started = Instant::now();
-        let outcome = launch_active(&root, &version, &control, port, &token);
-        match outcome {
-            Ok(status) if status.success() || state.pending.is_none() => {}
-            _ => {}
         }
-        // A version that exits quickly before Electron ever reported interactive/unlocked crashes.
-        let ready = control
+        let pending = state.pending.clone();
+        let version = pending
+            .as_ref()
+            .map(|p| p.version.clone())
+            .or_else(|| state.current.clone());
+        let Some(version) = version else {
+            report_error("Penny has no installed version. Run the Penny installer to repair it.");
+            std::process::exit(1);
+        };
+        let require_backup = pending
+            .as_ref()
+            .map(|p| p.previous.is_some() && p.db_schema_max > p.previous_db_schema_max)
+            .unwrap_or(false);
+        let started = Instant::now();
+        let mut child = match launch_active(
+            &root,
+            &version,
+            &control,
+            port,
+            &token,
+            require_backup,
+        ) {
+            Ok(child) => child,
+            Err(error) => {
+                set_status(&control, |status| {
+                    status.phase = "error".into();
+                    status.error = Some(error.clone());
+                });
+                report_error(&error);
+                std::process::exit(1);
+            }
+        };
+        let exit_status = wait_for_shell(&mut child, &control, &version, pending.is_some());
+        let gate = control
             .gate
             .lock()
-            .map(|gate| {
-                gate.interactive
-                    && gate.unlocked
-                    && gate.version.as_deref() == Some(version.as_str())
-            })
-            .unwrap_or(false);
+            .map(|guard| guard.clone())
+            .unwrap_or_default();
+        let ready = shell_reports_ready(&gate, &version);
         if ready {
             if let Ok(marked) = mark_ready(&root, &version) {
                 state = marked;
-            } else {
-                state = read_state(&root);
             }
+            let _ = crate::install::refresh_install_integration(&root, &version, &platform);
         } else {
             state = read_state(&root);
         }
@@ -410,20 +455,13 @@ pub fn run(install_root: Option<PathBuf>) {
             .lock()
             .map(|mut flag| std::mem::replace(&mut *flag, false))
             .unwrap_or(false);
-        if restart && state.pending.is_some() {
-            let next = state.pending.as_ref().map(|pending| pending.version.clone());
-            if let Some(next) = next {
-                let mut updated = state.clone();
-                updated.current = Some(next);
-                updated.pending = None;
-                let _ = write_state_atomic(&root, &updated);
-                continue;
-            }
-        }
-        if !ready && state.pending.is_some() && started.elapsed() < Duration::from_secs(20) {
+        if pending.is_some() && !ready {
             let mut updated = state.clone();
-            if let Some(pending) = updated.pending.as_mut() {
-                pending.attempts += 1;
+            if let Some(p) = updated.pending.as_mut() {
+                p.attempts += 1;
+                if gate.migration_started {
+                    p.migration_started = true;
+                }
             }
             let attempts = updated.pending.as_ref().map(|p| p.attempts).unwrap_or(0);
             let new_schema = updated.pending.as_ref().map(|p| p.db_schema_max).unwrap_or(0);
@@ -433,71 +471,110 @@ pub fn run(install_root: Option<PathBuf>) {
                 .as_ref()
                 .map(|p| p.previous_db_schema_max)
                 .unwrap_or(0);
-            let previous_components = updated
+            let migration_started = updated
                 .pending
                 .as_ref()
-                .map(|p| p.previous_components.clone())
-                .unwrap_or_default();
+                .map(|p| p.migration_started)
+                .unwrap_or(false);
             let decision = rollback_decision(
                 false,
                 previous.is_some(),
                 attempts,
                 new_schema,
                 previous_schema_max,
+                migration_started,
             );
             match decision {
                 RollbackDecision::Rollback => {
-                    if let Some(prev) = previous {
-                        updated.current = Some(prev);
-                        updated.previous = None;
-                        updated.pending = None;
-                        updated.db_schema_max = previous_schema_max;
-                        updated.components = previous_components;
-                        let _ = write_state_atomic(&root, &updated);
+                    let _ = abort_pending(&root, &version);
+                    if previous.is_some() {
+                        set_status(&control, |status| {
+                            status.phase = "idle".into();
+                            status.error = Some("The new version did not start; restored the previous version.".into());
+                            status.restart_required = false;
+                        });
                         continue;
                     }
                 }
                 RollbackDecision::RefuseRollbackForSchema => {
-                    set_status(&control, |status| {
+                    if let Ok(mut status) = control.status.lock() {
                         status.phase = "error".into();
-                        status.error = Some("Rollback needs a database backup (schema changed)".into());
-                    });
+                        status.error = Some(
+                            "Rollback was not automatic because the database schema changed. Restore the verified pre-update backup; the previous version was not started.".into(),
+                        );
+                    }
                     let _ = write_state_atomic(&root, &updated);
                     std::process::exit(1);
                 }
                 RollbackDecision::StayOnNew => {
+                    if previous.is_none() && started.elapsed() < Duration::from_secs(10) {
+                        let _ = abort_pending(&root, &version);
+                        if let Ok(mut status) = control.status.lock() {
+                            status.phase = "error".into();
+                            status.error = Some(format!(
+                                "Penny {version} did not start (exit {:?}). Check the log in the data folder and run the installer again.",
+                                exit_status.code()
+                            ));
+                        }
+                        std::process::exit(1);
+                    }
                     let _ = write_state_atomic(&root, &updated);
                 }
             }
         }
-
-        // Wait for an update check request while the app is closed only when it was requested.
+        // A restart requested from Settings: swap the launcher binary when a self-update is
+        // pending (the helper restarts the new launcher), otherwise launch the active/new version
+        // again.
+        if restart {
+            if let Ok(mut pending_launcher) = control.pending_launcher.lock() {
+                if let Some(new_binary) = pending_launcher.take() {
+                    if let Err(error) = crate::self_update::schedule_launcher_swap(
+                        &root,
+                        &new_binary,
+                        std::process::id(),
+                    ) {
+                        report_error(&format!("Self-update failed: {error}"));
+                    } else {
+                        std::process::exit(0);
+                    }
+                }
+            }
+            control.gate.lock().map(|mut gate| *gate = GateState::default()).ok();
+            continue;
+        }
+        // A manual check requested from Settings while the app was open (or right after exit).
         let check = control
             .check_requested
             .lock()
             .map(|mut flag| std::mem::replace(&mut *flag, false))
             .unwrap_or(false);
         if check {
-            let gate = control.gate.lock().map(|gate| gate.clone()).unwrap_or_default();
-            if gate_allows_check(&gate) {
-                if let (Some(current), Ok(tag)) = (state.current.clone(), latest_release_tag()) {
-                    if version_is_newer(&tag, &current) {
-                        if let Err(error) = perform_update(&root, &tag, &control) {
-                            set_status(&control, |status| {
-                                status.phase = "error".into();
-                                status.error = Some(error);
-                            });
-                        } else {
-                            continue;
+            match perform_update(&root, &control, false) {
+                Ok(_) => {
+                    if let Ok(mut pending_launcher) = control.pending_launcher.lock() {
+                        if let Some(new_binary) = pending_launcher.take() {
+                            if crate::self_update::schedule_launcher_swap(
+                                &root,
+                                &new_binary,
+                                std::process::id(),
+                            )
+                            .is_ok()
+                            {
+                                std::process::exit(0);
+                            }
                         }
                     }
+                    continue;
                 }
-            } else {
-                set_status(&control, |status| {
-                    status.phase = "idle".into();
-                });
+                Err(error) => set_status(&control, |status| {
+                    status.phase = "error".into();
+                    status.error = Some(error);
+                }),
             }
         }
+        let _ = exit_status;
         break;
     }
+    // Drop the lock file handle implicitly at process exit.
+    let _ = fs2::FileExt::unlock(&lock_file);
 }

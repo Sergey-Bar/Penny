@@ -41,6 +41,7 @@ export function AboutCard() {
           version: string | null;
           available: string | null;
           progress: number | null;
+          error: string | null;
           restartRequired: boolean;
         } | null;
       }>("/api/update", {
@@ -48,20 +49,32 @@ export function AboutCard() {
       }),
     retry: false,
   });
+  const launcherAction = useMutation({
+    mutationFn: async (action: "check" | "restart") => {
+      const result = await fetchJSON<{ ok: boolean }>("/api/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (!result.ok) throw new Error("launcher unavailable");
+      return action;
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["update", "about"] }),
+  });
   const current = health.data?.version ?? null;
   const launcher = update.data?.launcher ?? null;
   const launcherHint = !launcher
     ? null
-    : launcher.restartRequired || launcher.phase === "ready"
-      ? t("launcherRestart")
-      : launcher.phase === "downloading"
-        ? `${t("launcherDownloading")}${
-            launcher.progress != null ? ` ${Math.round(launcher.progress * 100)}%` : ""
-          }`
-        : launcher.phase === "checking"
-          ? t("launcherChecking")
-          : launcher.phase === "error"
-            ? t("launcherError")
+    : launcher.phase === "error" && launcher.error
+      ? `${t("launcherError")}: ${launcher.error}`
+      : launcher.restartRequired || launcher.phase === "ready"
+        ? t("launcherRestart")
+        : launcher.phase === "downloading"
+          ? `${t("launcherDownloading")}${
+              launcher.progress != null ? ` ${Math.round(launcher.progress * 100)}%` : ""
+            }`
+          : launcher.phase === "checking"
+            ? t("launcherChecking")
             : t("launcherIdle");
 
   const canOpenDemo = demoState.data?.available && !demoState.data.active;
@@ -72,19 +85,41 @@ export function AboutCard() {
       <SettingList>
         {launcher && (
           <SettingRow label={t("launcherUpdate")} hint={launcherHint ?? t("launcherIdle")}>
-            {launcher.available ? (
-              <bdi dir="ltr" className="text-sm font-medium tabular-nums">
-                v{launcher.available.replace(/^v/, "")}
-              </bdi>
-            ) : (
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">
-                {launcher.phase === "downloading" && launcher.progress != null
-                  ? `${Math.round(launcher.progress * 100)}%`
-                  : current
-                    ? `v${current.replace(/^v/, "")}`
-                    : "—"}
+                {t("launcherCurrent")}{" "}
+                <bdi dir="ltr" className="font-medium tabular-nums">
+                  {current ? `v${current.replace(/^v/, "")}` : "—"}
+                </bdi>
               </span>
-            )}
+              {launcher.available ? (
+                <bdi dir="ltr" className="text-sm font-medium tabular-nums">
+                  → v{launcher.available.replace(/^v/, "")}
+                </bdi>
+              ) : null}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => launcherAction.mutate("check")}
+                disabled={
+                  launcherAction.isPending ||
+                  launcher.phase === "checking" ||
+                  launcher.phase === "downloading"
+                }
+              >
+                {t("launcherCheckNow")}
+              </Button>
+              {(launcher.restartRequired || launcher.phase === "ready") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => launcherAction.mutate("restart")}
+                  disabled={launcherAction.isPending}
+                >
+                  {t("launcherRestartNow")}
+                </Button>
+              )}
+            </div>
           </SettingRow>
         )}
         {canOpenDemo && (

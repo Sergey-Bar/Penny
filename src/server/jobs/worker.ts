@@ -5,7 +5,8 @@ import { logEvent, logError } from "@/server/lib/log";
 import { redactError } from "@/server/lib/redact";
 import { isBackendActive } from "@/server/lib/backend-mode";
 import { recordJobMetric } from "@/server/observability/metrics";
-import { requireV3Database } from "@/server/v3/db";
+import { v3Database } from "@/server/v3/db";
+import { getDb } from "@/server/db";
 import {
   claimNextJob,
   claimSpecificJob,
@@ -20,7 +21,7 @@ import {
 } from "./queue";
 import { acquireLock, heartbeatLock, releaseLock } from "./locks";
 import { getJobHandler } from "./registry";
-import type { JobLane, JobRow } from "./types";
+import type { JobLane, JobRow, JobStatus } from "./types";
 
 const BOOT_ID = `${process.pid}:${randomUUID()}`;
 const LANES: JobLane[] = ["critical", "maintenance"];
@@ -76,12 +77,125 @@ function parseJson(value: string): Record<string, unknown> {
 
 const DEFAULT_RETRY_MS = [15_000, 60_000, 300_000];
 
+async function runJobLegacy(
+  job: JobRow,
+  owner: string,
+  emit: (event: string, data: Record<string, unknown>) => void = () => {},
+): Promise<void> {
+  const handler = getJobHandler(job.type);
+  if (!handler) {
+    await failJob({
+      id: job.id,
+      owner,
+      errorCode: "unknown_type",
+      error: `No handler registered for ${job.type}`,
+      retryDelaysMs: [],
+      maxAttempts: 0,
+    });
+    return;
+  }
+
+  const payload = parseJson(job.payload_json);
+  if (handler.payloadSchema) {
+    const parsed = handler.payloadSchema.safeParse(payload);
+    if (!parsed.success) {
+      await failJob({
+        id: job.id,
+        owner,
+        errorCode: "bad_payload",
+        error: parsed.error.message,
+        retryDelaysMs: [],
+        maxAttempts: 0,
+      });
+      logEvent("job.dead", { jobId: job.id, type: job.type, code: "bad_payload" });
+      return;
+    }
+  }
+
+  const mutableState = parseJson(job.state_json);
+  const controller = new AbortController();
+  const startedAt = Date.now();
+  state().activeJobs.set(job.id, owner);
+  const heartbeat = setInterval(() => {
+    try {
+      if (!heartbeatJob(job.id, owner, LEASE_SECONDS))
+        console.warn(`[jobs] lease lost for job ${job.id}`);
+    } catch (error) {
+      logError("jobs/heartbeat", error, { jobId: job.id });
+    }
+  }, HEARTBEAT_MS);
+  heartbeat.unref?.();
+
+  try {
+    await handler.run({
+      job,
+      payload,
+      state: mutableState,
+      shadow: job.shadow === 1,
+      signal: controller.signal,
+      saveState: (patch) => {
+        Object.assign(mutableState, patch);
+        void saveJobState(job.id, mutableState);
+      },
+      emit,
+    });
+    await completeJob(job.id, owner);
+    recordJobMetric(job.type, "succeeded", Date.now() - startedAt);
+    logEvent("job.succeeded", {
+      jobId: job.id,
+      type: job.type,
+      durationMs: Date.now() - startedAt,
+    });
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code;
+    const errorCode = typeof code === "string" ? code : "exception";
+    const noRetry = Boolean((error as { noRetry?: unknown } | null)?.noRetry);
+    const result = failJob({
+      id: job.id,
+      owner,
+      errorCode,
+      error: redactError(error),
+      retryDelaysMs: handler.retryDelaysMs ?? DEFAULT_RETRY_MS,
+      maxAttempts: noRetry ? 0 : job.max_attempts,
+    }) as JobStatus;
+    recordJobMetric(job.type, result, Date.now() - startedAt);
+    logEvent("job.failed", {
+      jobId: job.id,
+      type: job.type,
+      code: errorCode,
+      status: result,
+      durationMs: Date.now() - startedAt,
+    });
+    if (result === "dead") {
+      try {
+        getDb()
+          .prepare(
+            `INSERT INTO audit_log
+               (workspace_id, actor, action, entity_type, entity_id, before_json)
+             VALUES (?, 'worker', 'job.dead', 'jobs', ?, ?)`,
+          )
+          .run(
+            job.workspace_id,
+            String(job.id),
+            JSON.stringify({ type: job.type, code: errorCode }),
+          );
+      } catch (auditError) {
+        logError("jobs/audit", auditError, { jobId: job.id });
+      }
+    }
+  } finally {
+    clearInterval(heartbeat);
+    state().activeJobs.delete(job.id);
+  }
+}
+
 async function runJob(
   job: JobRow,
   owner: string,
   emit: (event: string, data: Record<string, unknown>) => void = () => {},
 ): Promise<void> {
-  const client = requireV3Database();
+  const client = v3Database();
+  if (!client) return runJobLegacy(job, owner, emit);
   const handler = getJobHandler(job.type);
   if (!handler) {
     await failJob(client, {
@@ -193,8 +307,10 @@ async function pump(lane: JobLane): Promise<void> {
   try {
     // Each lane runs one job at a time; the two lanes are independent.
     while (worker.active && isBackendActive()) {
-      const client = requireV3Database();
-      const job = await claimNextJob(client, lane, BOOT_ID, LEASE_SECONDS);
+      const client = v3Database();
+      const job = client
+        ? await claimNextJob(client, lane, BOOT_ID, LEASE_SECONDS)
+        : claimNextJob(lane, BOOT_ID, LEASE_SECONDS);
       if (!job) break;
       await runJob(job, BOOT_ID);
     }
@@ -221,10 +337,26 @@ function stopPumps(): void {
   worker.pumpTimer = null;
 }
 
-async function releaseActiveJobs(): Promise<void> {
+function releaseActiveJobsLegacy(): void {
   for (const [jobId, owner] of state().activeJobs) {
     try {
-      await releaseJobLease(requireV3Database(), jobId, owner);
+      void releaseJobLease(jobId, owner);
+    } catch {
+      // The process is exiting; an expired lease will be requeued on the next start.
+    }
+  }
+  try {
+    releaseLock("worker", BOOT_ID);
+  } catch {
+    // Same as above.
+  }
+}
+
+async function releaseActiveJobs(client: ReturnType<typeof v3Database>): Promise<void> {
+  for (const [jobId, owner] of state().activeJobs) {
+    try {
+      if (client) await releaseJobLease(client, jobId, owner);
+      else await releaseJobLease(jobId, owner);
     } catch {
       // The process is exiting; an expired lease will be requeued on the next start.
     }
@@ -291,20 +423,34 @@ export async function initJobWorker(): Promise<void> {
     return;
   }
   worker.initialized = true;
-  try {
-    const client = requireV3Database();
-    const requeued = await requeueExpiredLeases(client);
-    const attempts = await reconcileOrphanAttempts(client);
-    if (requeued || attempts) logEvent("jobs.recovered", { requeued, orphanAttempts: attempts });
-  } catch (error) {
-    logError("jobs/recover", error);
+  const client = v3Database();
+  if (client) {
+    try {
+      const requeued = await requeueExpiredLeases(client);
+      const attempts = await reconcileOrphanAttempts(client);
+      if (requeued || attempts) logEvent("jobs.recovered", { requeued, orphanAttempts: attempts });
+    } catch (error) {
+      logError("jobs/recover", error);
+    }
+  } else {
+    try {
+      const requeued = requeueExpiredLeases() as number;
+      const attempts = reconcileOrphanAttempts() as number;
+      if (requeued || attempts) logEvent("jobs.recovered", { requeued, orphanAttempts: attempts });
+    } catch (error) {
+      logError("jobs/recover", error);
+    }
   }
 
   if (!worker.exitRegistered) {
     worker.exitRegistered = true;
-    process.on("exit", () => {
-      void releaseActiveJobs();
-    });
+    if (client) {
+      process.on("exit", () => {
+        void releaseActiveJobs(client);
+      });
+    } else {
+      process.on("exit", releaseActiveJobsLegacy);
+    }
   }
 
   if (!isBackendActive()) {
@@ -329,7 +475,28 @@ export async function executeLeasedJob(
   owner: string,
   emit?: (event: string, data: Record<string, unknown>) => void,
 ): Promise<JobRow | null> {
-  const client = requireV3Database();
+  const client = v3Database();
+  if (!client) {
+    const before = getJob(jobId);
+    if (!before) return null;
+    const job = claimSpecificJob(jobId, owner, 300);
+    if (!job) {
+      for (let i = 0; i < 600; i++) {
+        const current = getJob(jobId);
+        if (!current) return null;
+        if (
+          current.status === "succeeded" ||
+          current.status === "dead" ||
+          current.status === "cancelled"
+        )
+          return current;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      return getJob(jobId);
+    }
+    await runJobLegacy(job, owner, emit);
+    return getJob(jobId);
+  }
   const before = await getJob(client, jobId);
   if (!before) return null;
   const job = await claimSpecificJob(client, jobId, owner, 300);

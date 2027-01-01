@@ -5,13 +5,13 @@
 <a href="https://sergey-bar.github.io/Penny/"><img src="website/assets/og-he.png" width="100%" alt="Penny: הכספת הפיננסית של הבית"></a>
 
 [![Release](https://img.shields.io/github/v/release/Sergey-Bar/Penny?style=for-the-badge&color=3562bd)](https://github.com/Sergey-Bar/Penny/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Sergey-Bar/Penny/total?style=for-the-badge&color=2ea44f&label=downloads)](https://github.com/Sergey-Bar/Penny/releases)
+[![הורדות מתקין](https://img.shields.io/endpoint?url=https%3A%2F%2Fsergey-bar.github.io%2FPenny%2Fassets%2Fdownloads-badge.json&style=for-the-badge)](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1)
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT + PolyForm-NC dependency](https://img.shields.io/badge/License-MIT%20%2B%20PolyForm--NC-f0a92e?style=for-the-badge)](NOTICE.md)
 
 ### כל הכסף של הבית במקום אחד, על המחשב שלכם
 
-[**⬇️ הורדה בחינם**](https://github.com/Sergey-Bar/Penny/releases/latest) &nbsp;·&nbsp; [**▶️ דמו בדפדפן**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 לאתר**](https://sergey-bar.github.io/Penny/) &nbsp;·&nbsp; [**English**](README.en.md)
+[**⬇️ הורדה בחינם**](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) &nbsp;·&nbsp; [**▶️ דמו בדפדפן**](https://penny-demo-wdzc.onrender.com) &nbsp;·&nbsp; [**🌐 לאתר**](https://sergey-bar.github.io/Penny/) &nbsp;·&nbsp; [**English**](README.en.md)
 
 [מה מקבלים](#מה-מקבלים) · [הצצה פנימה](#הצצה-פנימה) · [התקנה](#התקנה) · [פרטיות](#פרטיות) · [שאלות נפוצות](#שאלות-נפוצות) · [תיעוד](#תיעוד) · [תרומה](#תרומה-לפרויקט)
 
@@ -160,12 +160,12 @@
 
 > ❗ **חשוב**
 >
-> **איזו התקנה לבחור?** סנכרון בנקים, טלגרם, גיבוי אוטומטי וייבוא Excel זמינים כרגע ב-**Docker ובהרצה מקוד המקור**. אפליקציית שולחן העבודה (v3) עדיין לא מסנכרנת בנקים ומייבאת קובצי CSV בלבד. התכונות והצילומים בעמוד הזה מתארים את הגרסה המלאה.
+> **איזו התקנה לבחור?** אפליקציית שולחן העבודה של Penny (Windows 10/11 x64 ו-Linux x64) מריצה את מלוא חוויית v5 על PostgreSQL מקומי, כולל סנכרון בנקים, טלגרם, גיבוי אוטומטי וייבוא Excel. Docker וקוד המקור נשארים חלופות מלאות, במיוחד ל-macOS.
 
 | הדרך                         | למי היא מתאימה            | מה צריך            |
 | ---------------------------- | ------------------------- | ------------------ |
-| 🐳 **Docker**                | רוב המשתמשים: כל התכונות  | Docker Desktop     |
-| 🖥️ **אפליקציית שולחן עבודה** | ייבוא CSV, בלי טרמינל     | Windows או לינוקס  |
+| 🐳 **Docker**                | כל התכונות, גם ב-macOS    | Docker Desktop     |
+| 🖥️ **אפליקציית שולחן עבודה** | כל התכונות, בלי טרמינל    | Windows או לינוקס  |
 | 🏠 **שרת ביתי**              | גישה מהטלפון כשהמחשב כבוי | לינוקס ו-Tailscale |
 | 🛠️ **קוד מקור**              | מפתחים                    | Node.js 22 ומעלה   |
 
@@ -175,9 +175,13 @@
 2. מחברים בנק או כרטיס אשראי, או מעלים קובץ שהורדתם מהבנק. לסנכרון אוטומטי צריך חשבון בלי אימות דו-שלבי (מלבד ONE ZERO).
 3. זהו. מכאן התנועות מתעדכנות כל יום.
 
-**אפליקציית שולחן העבודה:** מורידים את המתקין מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) (ב-Windows קובץ `.exe`, בלינוקס קובץ `.tar.gz`) ומייבאים קובץ CSV.
+**אפליקציית שולחן העבודה (Windows 10/11 x64 ו-Linux x64):** המתקין הדק הקבוע נמצא במקום אחד ויחיד — [דף ההורדה הקנוני `installer-v1`](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) (שם נמצאים `Penny-Installer-win32-x64.exe`, `Penny-Installer-linux-x64.deb`, `Penny-Installer-linux-x64.tar.gz`, סכומי הביקורת והמקוריות). המתקין תמיד מושך את הגרסה החתומה האחרונה, מתקין ומעדכן כל גרסה עתידית, ואינו נבנה מחדש בכל שחרור אפליקציה. אפשר למחוק את קובץ המתקין אחרי ההתקנה. הורדות מתקין אינן התקנות ומדד ההורדות מופיע למטה.
 
-המתקינים אינם חתומים, ולכן ייתכן שהמערכת תזהיר בהפעלה הראשונה. ב-macOS משתמשים בקוד המקור או ב-Docker עד שהמתקין ייחתם וייבדק על חומרה אמיתית. האפליקציה מתעדכנת לבד. איך בודקים את הקובץ מול `SHA256SUMS.txt`: [מדריך ההתקנה](docs/he/install.md).
+<!-- installer-downloads:start -->
+**הורדות מתקין (לא התקנות):** 0 · `installer-v1` בלבד · כולל הורדות חוזרות, CI ומראות · לא התקנות · [github.com/Sergey-Bar/Penny/releases/tag/installer-v1](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1)
+<!-- installer-downloads:end -->
+
+המתקין אינו חתום (ללא תעודת חתימת קוד), ולכן Windows יציג אזהרת SmartScreen בהפעלה הראשונה: **More info** ואז **Run anyway**. ב-Linux מאמתים את קובץ המתקין שהורדתם מול `SHA256SUMS.txt` החתום שנמצא באותו דף `installer-v1`. חבילת ה-`.deb` היא מתקין bootstrap בלבד: `apt remove penny-installer` מסיר רק אותה; להסרת Penny עצמה משתמשים ב-"Uninstall Penny" או ב-Settings (ההסרה שואלת אם למחוק את הנתונים או להשאיר אותם). ב-macOS אין מתקין דק נתמך; משתמשים ב-Docker או בהתקנה מ-source. עדכוני האפליקציה מגיעים ממניפסט חתום ומאמתים כל רכיב. [מדריך ההתקנה](docs/he/install.md).
 
 **רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-demo-wdzc.onrender.com) לא דורש התקנה. אותו דמו על המחשב שלכם: `npm run demo`.
 
@@ -314,7 +318,7 @@ flowchart LR
 <summary><b>באיזה מצב הגרסה?</b></summary>
 <br>
 
-גרסת ה-release candidate הנוכחית היא `5.0.0`. Penny רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור](docs/v3/final-release.md).
+גרסת ה-release candidate הנוכחית היא `5.0.0`. Penny רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. המתקין הדק הקבוע נמצא ב-[`installer-v1`](https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1) ואינו חתום בקוד (לכן SmartScreen עשוי להזהיר); עדכוני רכיבים מאומתים בחתימת מניפסט. סקירה משפטית חיצונית וראיות בטא מפורטות ב[הערות השחרור](docs/v3/final-release.md).
 
 </details>
 

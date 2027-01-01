@@ -1,8 +1,15 @@
 import "server-only";
 
 import { getWorkspaceSetting, inWorkspace, type SqlClient } from "@penny/db";
+import { getDb } from "../index";
+import { getBudgetMoves } from "./budgets";
 import { parseMoves } from "@/lib/budget-moves";
-import { cashBetween, spendByCategory } from "../../finance/facts";
+import {
+  cashBetween,
+  cashBetweenLegacy,
+  spendByCategory,
+  spendByCategoryLegacy,
+} from "../../finance/facts";
 import { addDays } from "@/server/lib/date-utils";
 import {
   budgetMonthByKey,
@@ -37,6 +44,159 @@ interface LineRow {
   rollover: RolloverRule;
   goalAmount?: number | null;
   goalDue?: string | null;
+}
+
+function legacyPeriodExists(workspaceId: number, key: string): boolean {
+  return (
+    getDb()
+      .prepare("SELECT 1 FROM budget_periods WHERE workspace_id = ? AND period = ?")
+      .get(workspaceId, key) !== undefined
+  );
+}
+
+function legacyLineRows(workspaceId: number, key: string): LineRow[] {
+  return getDb()
+    .prepare(
+      `SELECT l.category_id AS categoryId, COALESCE(c.name, '') AS name,
+              l.base_amount AS base, l.carry_in AS carryIn, l.moves,
+              COALESCE(b.rollover_rule, 'none') AS rollover,
+              l.goal_amount AS goalAmount, l.goal_due AS goalDue
+       FROM budget_lines l
+       LEFT JOIN categories c ON c.id = l.category_id AND c.workspace_id = l.workspace_id
+       LEFT JOIN budgets b ON b.workspace_id = l.workspace_id AND b.category_id = l.category_id
+       WHERE l.workspace_id = ? AND l.period = ?`,
+    )
+    .all(workspaceId, key) as LineRow[];
+}
+
+function legacyDefaults(workspaceId: number): Map<number, { amount: number; rule: RolloverRule }> {
+  const rows = getDb()
+    .prepare(
+      `SELECT category_id AS categoryId, monthly_amount AS amount,
+              COALESCE(rollover_rule, 'none') AS rule
+       FROM budgets WHERE workspace_id = ?`,
+    )
+    .all(workspaceId) as { categoryId: number; amount: number; rule: string }[];
+  return new Map(
+    rows.map((r) => [
+      r.categoryId,
+      { amount: r.amount, rule: isRolloverRule(r.rule) ? r.rule : "none" },
+    ]),
+  );
+}
+
+function legacySyncMoves(workspaceId: number, key: string): void {
+  const delta = new Map<number, number>();
+  for (const move of getBudgetMoves(workspaceId)[key] ?? []) {
+    delta.set(move.from, (delta.get(move.from) ?? 0) - move.amount);
+    delta.set(move.to, (delta.get(move.to) ?? 0) + move.amount);
+  }
+  const db = getDb();
+  const rows = db
+    .prepare(
+      "SELECT category_id AS categoryId, moves FROM budget_lines WHERE workspace_id = ? AND period = ?",
+    )
+    .all(workspaceId, key) as { categoryId: number; moves: number }[];
+  const update = db.prepare(
+    "UPDATE budget_lines SET moves = ?, updated_at = datetime('now') WHERE workspace_id = ? AND period = ? AND category_id = ?",
+  );
+  const insert = db.prepare(
+    "INSERT INTO budget_lines (workspace_id, period, category_id, base_amount, carry_in, moves) VALUES (?, ?, ?, 0, 0, ?)",
+  );
+  const exists = db.prepare("SELECT 1 FROM categories WHERE workspace_id = ? AND id = ?");
+  db.transaction(() => {
+    for (const row of rows) {
+      const next = Math.round((delta.get(row.categoryId) ?? 0) * 100) / 100;
+      if (Math.abs(next - row.moves) > 0.001) update.run(next, workspaceId, key, row.categoryId);
+      delta.delete(row.categoryId);
+    }
+    for (const [categoryId, amount] of delta)
+      if (amount && exists.get(workspaceId, categoryId))
+        insert.run(workspaceId, key, categoryId, amount);
+  })();
+}
+
+function legacyEnsureBudgetPeriod(
+  workspaceId: number,
+  range: BudgetMonth,
+  startDay: number,
+  schedule: BudgetSchedule,
+): void {
+  if (legacyPeriodExists(workspaceId, range.key)) return;
+  const db = getDb();
+  const previous = budgetSchedulePeriod(schedule, addDays(range.from, -1));
+  legacySyncMoves(workspaceId, previous.key);
+  const prevLines = new Map(
+    legacyLineRows(workspaceId, previous.key).map((l) => [l.categoryId, l]),
+  );
+  const prevSpent = new Map(
+    spendByCategoryLegacy(workspaceId, previous.from, previous.to).map((r) => [
+      r.categoryId,
+      r.amount,
+    ]),
+  );
+  const now = legacyDefaults(workspaceId);
+  const ids = new Set<number>([...prevLines.keys(), ...now.keys()]);
+  const lines: (LineRow & { base: number; carryIn: number })[] = [];
+  for (const categoryId of ids) {
+    const prev = prevLines.get(categoryId);
+    const setting = now.get(categoryId);
+    const base = setting?.amount ?? 0;
+    const previousBase = prev ? prev.base + prev.carryIn + prev.moves : base;
+    const leftover = previousBase - (prevSpent.get(categoryId) ?? 0);
+    const rule = setting?.rule ?? prev?.rollover ?? "none";
+    lines.push({
+      categoryId,
+      name: "",
+      base,
+      carryIn: carryAmount(rule, leftover, base || previousBase),
+      moves: 0,
+      rollover: rule,
+    });
+  }
+  db.transaction(() => {
+    db.prepare(
+      `INSERT OR IGNORE INTO budget_periods (workspace_id, period, start_day, from_date, to_date)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).run(workspaceId, range.key, startDay, range.from, range.to);
+    const insert = db.prepare(
+      `INSERT OR IGNORE INTO budget_lines (workspace_id, period, category_id, base_amount, carry_in, moves)
+       VALUES (?, ?, ?, ?, ?, 0)`,
+    );
+    for (const line of lines)
+      insert.run(workspaceId, range.key, line.categoryId, line.base, line.carryIn);
+  })();
+}
+
+function legacyPeriodBudget(
+  workspaceId: number,
+  range: BudgetMonth,
+  startDay: number,
+  schedule: BudgetSchedule,
+): { lines: BudgetLineView[]; view: BudgetPeriodView } {
+  legacyEnsureBudgetPeriod(workspaceId, range, startDay, schedule);
+  legacySyncMoves(workspaceId, range.key);
+  const rows = legacyLineRows(workspaceId, range.key);
+  const spent = spendByCategoryLegacy(workspaceId, range.from, range.to).reduce(
+    (s, r) => s + r.amount,
+    0,
+  );
+  const lines = rows.map((r) => ({ ...r, budget: effectiveBudget(r.base, r.carryIn, r.moves) }));
+  const planned = lines.reduce((s, l) => s + l.budget, 0);
+  const income = cashBetweenLegacy(workspaceId, range.from, range.to).income;
+  const assignedBase = rows.reduce((sum, row) => sum + row.base, 0);
+  return {
+    lines,
+    view: {
+      period: range,
+      startDay,
+      planned,
+      spent,
+      leftover: Math.round((planned - spent) * 100) / 100,
+      income: Math.round(income * 100) / 100,
+      readyToAssign: Math.round((income - assignedBase) * 100) / 100,
+    },
+  };
 }
 
 async function periodExists(tx: SqlClient, workspaceId: number, key: string): Promise<boolean> {
@@ -267,12 +427,21 @@ export async function getPeriodBudget(
 
 /** Effective budget per category, for the month containing `from`. */
 export async function getEffectiveBudgets(
-  client: SqlClient,
+  client: SqlClient | null,
   workspaceId: number,
   range: BudgetMonth,
   startDay: number,
   schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): Promise<Map<number, BudgetLineView>> {
+  if (!client) {
+    const scheduleResolved = normalizeBudgetSchedule(schedule, startDay);
+    return new Map(
+      legacyPeriodBudget(workspaceId, range, startDay, scheduleResolved).lines.map((l) => [
+        l.categoryId,
+        l,
+      ]),
+    );
+  }
   return new Map(
     (await getPeriodBudget(client, workspaceId, range, startDay, schedule)).lines.map((l) => [
       l.categoryId,

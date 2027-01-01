@@ -202,32 +202,44 @@ export function SettingsFrame({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const toggle = () => setCollapsed((c) => !c);
   return (
-    <div className="mx-auto flex w-full max-w-5xl items-start gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-5xl items-start gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8",
+        collapsed && !isIndex && "flex-col gap-3",
+      )}
+    >
       {!isIndex && (
         <nav
           aria-label={t("title")}
           className={cn(
-            "glass-pane sticky top-20 hidden max-h-[calc(100vh-6rem)] shrink-0 overflow-y-auto rounded-3xl bg-card p-2 transition-[width] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none lg:block",
-            collapsed ? "w-16" : "w-60",
+            "glass-pane hidden shrink-0 rounded-3xl bg-card p-2 transition-[width,max-height] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none lg:block",
+            collapsed
+              ? "sticky top-20 w-full max-w-full overflow-x-auto overflow-y-hidden"
+              : "sticky top-20 max-h-[calc(100vh-6rem)] w-60 overflow-y-auto",
           )}
         >
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={!collapsed}
-            title={collapsed ? t("expand") : t("collapse")}
-            className="mb-2 flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 text-footnote text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
-            ) : (
-              <PanelLeftClose className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
-            )}
-            <span className={cn(collapsed && "sr-only")}>
-              {collapsed ? t("expand") : t("collapse")}
-            </span>
-          </button>
-          <SettingsNavList compact={collapsed} />
+          <div className={cn(collapsed ? "flex items-center gap-2" : "block")}>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-expanded={!collapsed}
+              title={collapsed ? t("expand") : t("collapse")}
+              className={cn(
+                "flex min-h-11 items-center gap-2.5 rounded-2xl px-3 text-footnote text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                collapsed ? "shrink-0" : "w-full",
+              )}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
+              ) : (
+                <PanelLeftClose className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
+              )}
+              <span className={cn(collapsed && "sr-only")}>
+                {collapsed ? t("expand") : t("collapse")}
+              </span>
+            </button>
+            <SettingsNavList compact={collapsed} />
+          </div>
         </nav>
       )}
       <div className="min-w-0 flex-1">
@@ -292,13 +304,14 @@ function SettingsNavList({ compact }: { compact: boolean }) {
     const text = label(item);
     const needsAttention = item.href === "/settings/connections" && needsConnection;
     return (
-      <li key={item.href}>
+      <li key={item.href} className={cn(compact && "shrink-0")}>
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
           title={compact ? text : undefined}
           className={cn(
             "flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            compact && "justify-center px-3",
             active
               ? "bg-selection font-semibold text-strong"
               : "text-foreground/80 hover:bg-accent hover:text-foreground",
@@ -320,7 +333,13 @@ function SettingsNavList({ compact }: { compact: boolean }) {
     );
   };
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className={cn(
+        compact
+          ? "flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden pb-0.5"
+          : "flex flex-col gap-3",
+      )}
+    >
       {!compact && (
         <label className="relative block">
           <span className="sr-only">{tSidebar("search")}</span>
@@ -338,7 +357,7 @@ function SettingsNavList({ compact }: { compact: boolean }) {
         </label>
       )}
       {visibleGroups.map((group) => (
-        <div key={group.titleKey}>
+        <div key={group.titleKey} className={cn(compact && "flex shrink-0 items-center")}>
           <p
             className={cn(
               "mb-1 px-2.5 text-caption font-semibold text-muted-foreground",
@@ -347,7 +366,9 @@ function SettingsNavList({ compact }: { compact: boolean }) {
           >
             {tSidebar(group.titleKey)}
           </p>
-          <ul className="flex flex-col gap-0.5">{group.items.map(row)}</ul>
+          <ul className={cn("flex gap-0.5", compact ? "flex-row" : "flex-col")}>
+            {group.items.map(row)}
+          </ul>
         </div>
       ))}
       {query && visibleGroups.length === 0 && !helpVisible && (
@@ -355,7 +376,17 @@ function SettingsNavList({ compact }: { compact: boolean }) {
           {tSidebar("noResults")}
         </p>
       )}
-      {helpVisible && <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>}
+      {helpVisible && (
+        <ul
+          className={cn(
+            compact
+              ? "flex shrink-0 items-center border-s border-border ps-2"
+              : "border-t border-border pt-2",
+          )}
+        >
+          {row(SETTINGS_HELP)}
+        </ul>
+      )}
     </div>
   );
 }

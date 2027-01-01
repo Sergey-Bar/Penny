@@ -119,8 +119,8 @@ function legacyStatuses(
   hasData: boolean,
 ): Pick<OnboardingProgress, "currentStep" | "statuses" | "completedAt"> {
   const statuses: Partial<Record<OnboardingStep, OnboardingStepStatus>> = {};
-  if (legacy in LEGACY_DONE || hasData) {
-    const done = legacy in LEGACY_DONE ? LEGACY_DONE[legacy] : LEGACY_DONE.complete;
+  if (Object.hasOwn(LEGACY_DONE, legacy) || hasData) {
+    const done = Object.hasOwn(LEGACY_DONE, legacy) ? LEGACY_DONE[legacy] : LEGACY_DONE.complete;
     for (const step of done) statuses[step] = "done";
     statuses.household = "skipped";
     statuses.review = "skipped";

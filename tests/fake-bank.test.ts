@@ -188,13 +188,11 @@ describe("fake bank, a week of syncs", () => {
     expect(cat("KSP")).toBe("Electronics");
 
     const { cashBetween } = await import("@/server/finance/facts");
-    const { requireV3Database } = await import("@/server/v3/db");
-    const client = requireV3Database();
-    const dec = await cashBetween(client, ws, "2026-12-01", "2026-12-31");
+    const dec = await cashBetween(ws, "2026-12-01", "2026-12-31");
     expect(dec.income).toBe(15_000);
     // Rent and the dollar purchase; the card bill is the card's charges again, the pending delivery isn't final.
     expect(dec.spend).toBe(5_190);
-    expect((await cashBetween(client, ws, "2026-11-01", "2026-11-30")).spend).toBe(450);
+    expect((await cashBetween(ws, "2026-11-01", "2026-11-30")).spend).toBe(450);
   });
 
   it("day 3: overlapping windows add nothing twice, the pending charge becomes one completed row, the balance checks out", async () => {
@@ -220,9 +218,7 @@ describe("fake bank, a week of syncs", () => {
     expect((await health()).find((h) => h.provider === "leumi")?.drift ?? null).toBeNull(); // 20,000 − 400 = 19,600
 
     const { cashBetween } = await import("@/server/finance/facts");
-    const { requireV3Database } = await import("@/server/v3/db");
-    const client = requireV3Database();
-    expect((await cashBetween(client, ws, "2026-12-01", "2026-12-31")).spend).toBe(5_790);
+    expect((await cashBetween(ws, "2026-12-01", "2026-12-31")).spend).toBe(5_790);
   });
 
   it("day 5: a transaction the bank charged but didn't list shows as a balance gap", async () => {
@@ -276,9 +272,7 @@ describe("fake bank, a week of syncs", () => {
       db.prepare("SELECT COUNT(*) as n FROM sync_runs WHERE status = 'running'").get(),
     ).toEqual({ n: 0 });
     const { cashBetween } = await import("@/server/finance/facts");
-    const { requireV3Database } = await import("@/server/v3/db");
-    const client = requireV3Database();
-    const dec = await cashBetween(client, ws, "2026-12-01", "2026-12-31");
+    const dec = await cashBetween(ws, "2026-12-01", "2026-12-31");
     expect(dec).toEqual({ income: 15_000, spend: 5_940, net: 9_060 });
   });
 

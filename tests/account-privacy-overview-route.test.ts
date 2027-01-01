@@ -44,19 +44,30 @@ beforeAll(async () => {
       )
       .run(ws).lastInsertRowid,
   );
+  await testDb.owner.query(
+    `INSERT INTO sync_runs (id, workspace_id, provider, started_at, status, scrape_from_date)
+     VALUES ($1, $2, 'leumi', '2026-01-01', 'completed', '2026-01-01')`,
+    [runId, ws],
+  );
 
-  const category = (name: string) =>
-    Number(
+  const category = async (name: string) => {
+    const id = Number(
       db
         .prepare(
           "INSERT INTO categories (workspace_id, name, color, kind) VALUES (?, ?, '#111111', 'expense')",
         )
         .run(ws, name).lastInsertRowid,
     );
-  secretCategory = category("Secret");
-  totalCategory = category("Totals only");
-  ownCategory = category("Dana own");
-  sharedCategory = category("Household shared");
+    await testDb.owner.query(
+      "INSERT INTO categories (id, workspace_id, name, color, kind) VALUES ($1, $2, $3, '#111111', 'expense')",
+      [id, ws, name],
+    );
+    return id;
+  };
+  secretCategory = await category("Secret");
+  totalCategory = await category("Totals only");
+  ownCategory = await category("Dana own");
+  sharedCategory = await category("Household shared");
 
   const account = async (number: string, label: string) => {
     const id = Number(
@@ -92,32 +103,41 @@ beforeAll(async () => {
 
   const date = await today();
   let sequence = 0;
-  const txn = (accountNumber: string, amount: number, categoryId: number) =>
-    db
-      .prepare(
-        `INSERT INTO transactions
-           (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-            charged_amount, charged_currency, description, type, status, provider, sync_run_id,
-            dedup_hash, dedup_sequence, kind, category_id)
-         VALUES (?, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'leumi', ?, ?, ?, 'expense', ?)`,
-      )
-      .run(
-        ws,
-        accountNumber,
-        date,
-        date,
-        amount,
-        amount,
-        `privacy-${sequence}`,
-        runId,
-        `privacy-${sequence++}`,
-        0,
-        categoryId,
-      );
-  txn("111", -100, secretCategory);
-  txn("222", -50, totalCategory);
-  txn("333", -25, ownCategory);
-  txn("444", -10, sharedCategory);
+  const txn = async (accountNumber: string, amount: number, categoryId: number) => {
+    const dedup = `privacy-${sequence++}`;
+    db.prepare(
+      `INSERT INTO transactions
+         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+          dedup_hash, dedup_sequence, kind, category_id)
+       VALUES (?, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'leumi', ?, ?, ?, 'expense', ?)`,
+    ).run(
+      ws,
+      accountNumber,
+      date,
+      date,
+      amount,
+      amount,
+      `privacy-${sequence}`,
+      runId,
+      dedup,
+      0,
+      categoryId,
+    );
+    await testDb.owner.query(
+      `INSERT INTO transactions
+         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+          dedup_hash, dedup_sequence, kind, flow_type, category_id)
+       VALUES ($1, $2, $3::date, $3::date, $4, 'ILS', $4, 'ILS', 'Synthetic', 'normal', 'completed',
+         'leumi', $5, $6, 0, 'expense', 'expense', $7)`,
+      [ws, accountNumber, date, amount, runId, dedup, categoryId],
+    );
+  };
+  await txn("111", -100, secretCategory);
+  await txn("222", -50, totalCategory);
+  await txn("333", -25, ownCategory);
+  await txn("444", -10, sharedCategory);
 
   const dana = await createUser("Dana", "dana-privacy", "correct-horse-battery", false);
   const admin = await createUser("Owner", "owner-privacy", "correct-horse-battery", true);

@@ -420,17 +420,17 @@ export const PAGES = [
     guides: ["install-step-by-step", "remote-access-and-self-host"],
     he: {
       title: "איפה Penny רצה",
-      desc: "מתקין דק ל-Windows, Linux ו-macOS עם עדכון עצמי, macOS דרך source או Docker עד חתימה/notarization ואימות של המתקין הדק, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.",
+      desc: "מתקין דק ל-Windows 10/11 ול-Linux x64 עם עדכון עצמי, ב-macOS דרך source או Docker, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.",
       h1: "איפה Penny רצה: Desktop, שירות, Docker וטלפון.",
       lead: "אותה אפליקציה רצה במספר אריזות. הבחירה תלויה במערכת ההפעלה, בשאלה אם המחשב דלוק תמיד, ובמידת הבידוד שאתם רוצים.",
       sections: [
         {
           h: "אפליקציית Desktop",
-          p: "ב-Windows מתקינים את קובץ ההתקנה ופותחים את האפליקציה; יש עדכון עצמי והנתונים נשמרים בתיקיית האפליקציה. ב-macOS עובדים דרך source או Docker עד שהמתקין הדק יחתם, יאושר ויעבור בדיקת חומרה אמיתית; הוא אינו חתום ואינו מאומת.",
+          p: "ב-Windows 10/11 וב-Linux x64 מתקינים את קובץ ההתקנה הדק ופותחים את האפליקציה; יש עדכון עצמי והנתונים נשמרים בתיקיית הנתונים. המתקין אינו חתום, ולכן Windows מציג אזהרת SmartScreen. ב-macOS אין מותקן דק נתמך; אפשר להשתמש ב-source או ב-Docker.",
         },
         {
           h: "שירות מקומי",
-          p: "למחשב ביתי דלוק תמיד. npm run setup בונה את האפליקציה, מתקין שירות (LaunchAgent ב-macOS, systemd ב-Linux, Task Scheduler ב-Windows) ופותח את האפליקציה. ב-Windows נוסף גם הרשומה penny.localhost, ורק היא דורשת הרשאת מנהל.",
+          p: "למחשב ביתי דלוק תמיד. npm run setup בונה את האפליקציה, מתקין שירות (systemd ב-Linux, Task Scheduler ב-Windows) ופותח את האפליקציה. ב-Windows נוסף גם הרשומה penny.localhost, ורק היא דורשת הרשאת מנהל.",
           table: {
             caption: "פקודות שירות",
             head: ["פקודה", "פעולה"],
@@ -444,7 +444,7 @@ export const PAGES = [
         },
         {
           h: "Docker",
-          p: "Windows, Mac ו-Linux. סקריפט ההתקנה בודק ש-Docker רץ, מוריד את הגרסה האחרונה ל-~/Penny ומפעיל אותה על 127.0.0.1:41234. המסד והמפתח ב-volume בשם penny-data ושורדים עדכונים. קבצים לייבוא נכנסים ל-imports/.",
+          p: "Windows ו-Linux (וגם macOS, אך לא כמותקן הדק). סקריפט ההתקנה בודק ש-Docker רץ, מוריד את הגרסה האחרונה ל-~/Penny ומפעיל אותה על 127.0.0.1:41234. המסד והמפתח ב-volume בשם penny-data ושורדים עדכונים. קבצים לייבוא נכנסים ל-imports/.",
           callout: {
             kind: "note",
             text: "ב-Docker אפשר להגביל יציאה מהרשת עם egress allowlist אופציונלי; הוא כבוי כברירת מחדל.",
@@ -462,7 +462,7 @@ export const PAGES = [
       faq: [
         [
           "מה מומלץ לרוב המשתמשים?",
-          "מתקין דק ל-Windows, Linux ו-macOS; ב-macOS source או Docker עד חתימה/notarization ואימות של המתקין הדק.",
+          "המותקן הדק ל-Windows 10/11 ול-Linux x64; ב-macOS משתמשים ב-Docker או ב-source.",
         ],
         ["Docker שומר נתונים אחרי עדכון?", "כן, ב-volume penny-data. מחיקת ה-volume מוחקת אותם."],
         ["אפשר להשתמש מהטלפון?", "כן, ברשת הביתית עם קוד גישה. לגישה מהאינטרנט יש remote access."],
@@ -476,17 +476,17 @@ export const PAGES = [
     },
     en: {
       title: "Where Penny runs",
-      desc: "Thin installer with self-update for Windows, Linux and macOS; on macOS use source or Docker until the installer is signed and notarized, an auto-start service, Docker, and a phone on the home network as a PWA.",
+      desc: "Thin installer with self-update for Windows 10/11 and Linux x64, on macOS via Docker or source, an auto-start service, Docker, and a phone on the home network as a PWA.",
       h1: "Where Penny runs: Desktop, service, Docker and phone.",
       lead: "The same app runs in several packages. The choice depends on the operating system, whether the computer is always on, and how much isolation you want.",
       sections: [
         {
           h: "Desktop app",
-          p: "Download the thin installer for Windows, Linux or macOS, run it and open the app; it self-updates and the data stays in the app's folder. On macOS, use source or Docker until the thin installer is signed/notarized and passes a real-Mac smoke; it is unsigned and unverified.",
+          p: "On Windows 10/11 and Linux x64, download the thin installer, run it and open the app; it self-updates and your data stays in the data folder. The installer is unsigned, so Windows shows a SmartScreen warning. macOS has no supported thin installer; use source or Docker there.",
         },
         {
           h: "Local service",
-          p: "For an always-on home computer. npm run setup builds the app, installs a service (LaunchAgent on macOS, systemd on Linux, Task Scheduler on Windows) and opens the app. On Windows it also adds the penny.localhost entry, the only step that needs Administrator.",
+          p: "For an always-on home computer. npm run setup builds the app, installs a service (systemd on Linux, Task Scheduler on Windows) and opens the app. On Windows it also adds the penny.localhost entry, the only step that needs Administrator.",
           table: {
             caption: "Service commands",
             head: ["Command", "Action"],
@@ -500,7 +500,7 @@ export const PAGES = [
         },
         {
           h: "Docker",
-          p: "Windows, Mac and Linux. The installer checks that Docker is running, downloads the latest release to ~/Penny and runs it on 127.0.0.1:41234. The database and key live in a volume named penny-data and survive updates. Files for import go into imports/.",
+          p: "Windows and Linux (and macOS through Docker, not the thin installer). The installer checks that Docker is running, downloads the latest release to ~/Penny and runs it on 127.0.0.1:41234. The database and key live in a volume named penny-data and survive updates. Files for import go into imports/.",
           callout: {
             kind: "note",
             text: "In Docker you can restrict egress with an optional allowlist; it is off by default.",
@@ -518,7 +518,7 @@ export const PAGES = [
       faq: [
         [
           "What is best for most people?",
-          "The Windows desktop installer; on macOS use source or Docker until the thin installer is signed/notarized.",
+          "The thin installer for Windows 10/11 and Linux x64; on macOS use Docker or source.",
         ],
         [
           "Does Docker keep data after an update?",
@@ -796,7 +796,7 @@ export const PAGES = [
       sections: [
         {
           h: "התקנה ופתיחה",
-          p: "אם האפליקציה לא נפתחת, בדקו שההתקנה הושלמה ושאין אזהרת מערכת. ב-Windows ייתכן שצריך לאשר את קובץ ההתקנה; ב-macOS יש לאשר פתיחה בהגדרות פרטיות ואבטחה. אם penny.localhost לא נפתר, השתמשו ב-127.0.0.1:41234.",
+          p: "אם האפליקציה לא נפתחת, בדקו שההתקנה הושלמה ושאין אזהרת מערכת. ב-Windows ייתכן שצריך לאשר את קובץ ההתקנה; ב-Linux מאמתים מול SHA256SUMS.txt. אם penny.localhost לא נפתר, השתמשו ב-127.0.0.1:41234.",
           list: [
             "לבדוק שהפורט 41234 פנוי.",
             "לנסות 127.0.0.1:41234 במקום penny.localhost.",
@@ -861,7 +861,7 @@ export const PAGES = [
       sections: [
         {
           h: "Install and startup",
-          p: "If the app does not open, check that the install finished and there is no system warning. On Windows you may need to approve the installer; on macOS allow it in Privacy and Security. If penny.localhost does not resolve, use 127.0.0.1:41234.",
+          p: "If the app does not open, check that the install finished and there is no system warning. On Windows you may need to approve the installer; on Linux verify the download against SHA256SUMS.txt. If penny.localhost does not resolve, use 127.0.0.1:41234.",
           list: [
             "Check that port 41234 is free.",
             "Try 127.0.0.1:41234 instead of penny.localhost.",
@@ -960,7 +960,7 @@ export const PAGES = [
         },
         {
           h: "נתיבים לפי התקנה",
-          p: "Windows: %APPDATA%\\Penny\\data. macOS: ~/Library/Application Support/Penny/data. Linux שירות: data/ או PENNY_DATA_DIR. Docker: volume penny-data. בכל מקרה, התיקייה מכילה את המסד ואת המפתחות, ולכן יש לגבות ולהגן עליה כמו על כל סוד.",
+          p: "Windows: %APPDATA%\\Penny\\data. Linux desktop: ~/.local/share/Penny/data. Linux שירות: data/ או PENNY_DATA_DIR. Docker: volume penny-data. בכל מקרה, התיקייה מכילה את המסד ואת המפתחות, ולכן יש לגבות ולהגן עליה כמו על כל סוד.",
         },
         {
           h: "פורמטי קלט ופלט",
@@ -974,7 +974,7 @@ export const PAGES = [
         },
         {
           h: "לוגים",
-          p: "לוגים של השירות נמצאים ב-~/Library/Logs/Penny/ ב-macOS, ב-~/.local/state/penny/log/ ב-Linux, ובלוג של Docker. הם אינם מכילים את המסד, אבל עלולים להכיל פרטים; יש לבדוק לפני שיתוף.",
+          p: "לוגים של השירות נמצאים ב-~/.local/state/penny/log/ ב-Linux ובלוג של Docker. הם אינם מכילים את המסד, אבל עלולים להכיל פרטים; יש לבדוק לפני שיתוף.",
           callout: {
             kind: "warn",
             text: "אין להעלות קובץ dump, ‎.encryption-key או מפתח הצפנה לשירות ציבורי. מי שמשיג אותם משיג את הנתונים.",
@@ -1024,7 +1024,7 @@ export const PAGES = [
         },
         {
           h: "Paths by install",
-          p: "Windows: %APPDATA%\\Penny\\data. macOS: ~/Library/Application Support/Penny/data. Linux service: data/ or PENNY_DATA_DIR. Docker: the penny-data volume. In every case the folder holds the database and the keys, so back it up and protect it like any secret.",
+          p: "Windows: %APPDATA%\\Penny\\data. Linux desktop: ~/.local/share/Penny/data. Linux service: data/ or PENNY_DATA_DIR. Docker: the penny-data volume. In every case the folder holds the database and the keys, so back it up and protect it like any secret.",
         },
         {
           h: "Input and output formats",
@@ -1038,7 +1038,7 @@ export const PAGES = [
         },
         {
           h: "Logs",
-          p: "Service logs are in ~/Library/Logs/Penny/ on macOS, ~/.local/state/penny/log/ on Linux, and in the Docker log. They do not contain the database, but may contain details; check before sharing.",
+          p: "Service logs are in ~/.local/state/penny/log/ on Linux, and in the Docker log. They do not contain the database, but may contain details; check before sharing.",
           callout: {
             kind: "warn",
             text: "Never upload a dump file, .encryption-key or an encryption key to a public service. Whoever gets them gets the data.",

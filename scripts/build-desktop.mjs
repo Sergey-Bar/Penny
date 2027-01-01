@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { packageComponents } from "./release/components.mjs";
+import { readProjectDbSchemaMax } from "./release/manifest.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const standalone = path.join(root, ".next", "standalone");
@@ -146,7 +147,7 @@ const packaged = packageComponents({
   version: String(pkg.version),
   standaloneDir: standalone,
   minLauncher: process.env.PENNY_MIN_LAUNCHER || "1.0.0",
-  dbSchemaMax: Number(process.env.PENNY_DB_SCHEMA_MAX || 0),
+  dbSchemaMax: readProjectDbSchemaMax(root),
   sign: process.env.PENNY_UPDATE_SIGNING_KEY ? true : false,
 });
 console.log(

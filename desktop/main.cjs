@@ -9,12 +9,14 @@ const { createEmbeddedPostgres, LOG_ROTATE_BYTES } = require("./embedded-postgre
 const {
   launcherControlConfig,
   reportLauncherState,
+  reportLauncherLifecycle,
   readLauncherUpdateState,
   requestLauncherUpdateCheck,
   requestLauncherRestart,
   shouldRequestLauncherUpdate,
 } = require("./launcher-control.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
+const { buildDesktopEnv } = require("./runtime-env.cjs");
 const { normalizeLocale, resolveLocale, translate, dirFor } = require("./i18n.cjs");
 const { chooseStablePort, writeSavedPort } = require("./port-store.cjs");
 
@@ -41,6 +43,8 @@ let locale = "en";
 let serverLogFile = null;
 let waitCancel = false;
 let actionWaiter = null;
+/** Launcher lifecycle signals; readiness and rollback never depend on the lock screen. */
+const launcherLifecycle = { migrationStarted: false, ready: false };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => {
@@ -139,20 +143,44 @@ async function stablePort(host, lan) {
 
 function loadingPage() {
   const m = (key) => translate(locale, key);
+  let icon = "";
+  try {
+    icon = fs.readFileSync(path.join(__dirname, "icon.png")).toString("base64");
+  } catch {
+    // Fall back to the letter badge if the packaged icon is missing.
+  }
+  const badge = icon
+    ? `<img class="icon" src="data:image/png;base64,${icon}" alt="">`
+    : `<div class="icon fallback">P</div>`;
   return `data:text/html;charset=utf-8,${encodeURIComponent(
-    `<!doctype html><html lang="${locale}" dir="${dirFor(locale)}"><head><style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f3fb;color:#171326}
-.card{text-align:center;padding:32px;max-width:520px}h1{font-size:1.25rem;margin:0 0 8px}p{margin:0;color:#4b4566}
-#status{margin-top:14px;font-weight:600}.detail{font-size:.8rem;color:#6b6584;margin-top:6px;word-break:break-word}
-.actions{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-button{font:inherit;border:1px solid #c9c3e0;background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:#171326}
+    `<!doctype html><html lang="${locale}" dir="${dirFor(locale)}"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable","Segoe UI",sans-serif;background:radial-gradient(120% 90% at 50% -10%,#efeaff 0%,#f7f6fc 45%,#eef3fb 100%);color:#171326}
+body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(45% 45% at 20% 30%,rgba(108,92,231,.16),transparent 70%),radial-gradient(40% 40% at 80% 65%,rgba(79,172,254,.14),transparent 70%);filter:blur(20px);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2%,-2%,0) scale(1.05)}}
+.stage{position:relative;width:min(420px,86vw);text-align:center;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.icon{width:96px;height:96px;border-radius:26px;box-shadow:0 18px 45px rgba(52,38,120,.22),0 2px 6px rgba(0,0,0,.08);display:block;margin:0 auto 22px;object-fit:cover;animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.icon.fallback{display:grid;place-items:center;background:linear-gradient(145deg,#7c6cf0,#4f8cff);color:#fff;font-size:44px;font-weight:700}
+h1{font-size:1.55rem;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:0 0 8px}
+#body{margin:0;color:#5b5677;font-size:.98rem;line-height:1.45}
+.track{height:6px;border-radius:999px;background:rgba(108,92,231,.14);overflow:hidden;margin:26px auto 0;width:220px;opacity:0;transition:opacity .3s}
+.running .track{opacity:1}
+#bar{height:100%;width:8%;border-radius:999px;background:linear-gradient(90deg,#6c5ce7,#4f8cff);transition:width .5s cubic-bezier(.2,.8,.2,1);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.12)}}
+#status{margin:16px 0 0;font-size:.92rem;font-weight:600;color:#3b355a;min-height:1.2em}
+#detail{font-size:.78rem;color:#77718f;margin:6px 0 0;min-height:1em;word-break:break-word;font-variant-numeric:tabular-nums}
+.actions{display:none;gap:8px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.failed .actions{display:flex}
+.failed .track{opacity:0}
+button{font:inherit;border:1px solid rgba(108,92,231,.22);background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border-radius:999px;padding:10px 18px;cursor:pointer;color:#171326;transition:transform .15s ease,background .15s ease}
+button:hover{transform:translateY(-1px);background:#fff}
 button.primary{background:#6c5ce7;border-color:#6c5ce7;color:#fff}
-.dot{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#6c5ce7;animation:b 1s infinite alternate}
-.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}@keyframes b{to{opacity:.2}}
-@media (prefers-color-scheme:dark){body{background:#0b0a1a;color:#f2f0fa}p{color:#b6b0d0}button{background:#1b1930;color:#f2f0fa;border-color:#3a3656}}
-</style></head><body><main class="card"><h1 id="title">${m("loadingTitle")}</h1><p id="body">${m("loadingBody")}</p><p id="status"></p><p id="detail" class="detail"></p>
-<div class="actions"><button class="primary" onclick="location.href='penny-action:retry'">${m("retry")}</button><button onclick="location.href='penny-action:logs'">${m("openLogs")}</button><button onclick="location.href='penny-action:quit'">${m("quit")}</button></div>
-<span class="dot"></span><span class="dot"></span><span class="dot"></span></main></body></html>`,
+@media (prefers-color-scheme:dark){body{background:radial-gradient(120% 90% at 50% -10%,#241d4d 0%,#0c0b1b 55%,#0a1220 100%);color:#f4f2fb}#body{color:#b9b3d4}#status{color:#ebe8fa}#detail{color:#9d97bb}.track{background:rgba(255,255,255,.1)}button{background:rgba(30,28,52,.8);border-color:rgba(255,255,255,.14);color:#f4f2fb}button:hover{background:#252243}button.primary{background:#7c6cf0;border-color:#7c6cf0;color:#fff}}
+</style></head><body class="running"><main class="stage">${badge}<h1 id="title">${m("loadingTitle")}</h1><p id="body">${m("loadingBody")}</p><div class="track"><div id="bar"></div></div><p id="status" aria-live="polite"></p><p id="detail" class="detail"></p>
+<div class="actions"><button class="primary" onclick="location.href='penny-action:retry'">${m("retry")}</button><button onclick="location.href='penny-action:logs'">${m("openLogs")}</button><button onclick="location.href='penny-action:quit'">${m("quit")}</button></div></main></body></html>`,
   )}`;
 }
 
@@ -170,12 +198,23 @@ function scriptString(value) {
   );
 }
 
+const LOADING_PROGRESS = {
+  stageStartingDb: 15,
+  stageStartingServer: 42,
+  stageWaitingReady: 74,
+  stageLoadingApp: 94,
+};
+
 async function updateLoading(key, detail = "") {
   if (!win || win.isDestroyed()) return;
   const status = key ? translate(locale, key) : "";
+  const width = LOADING_PROGRESS[key];
+  const bar = width
+    ? `const b=document.getElementById('bar');if(b)b.style.width=${JSON.stringify(`${width}%`)};`
+    : "";
   try {
     await win.webContents.executeJavaScript(
-      `(()=>{const s=document.getElementById('status');if(s)s.textContent=${scriptString(status)};const d=document.getElementById('detail');if(d)d.textContent=${scriptString(detail)};})()`,
+      `(()=>{document.body.classList.remove('failed');document.body.classList.add('running');const s=document.getElementById('status');if(s)s.textContent=${scriptString(status)};const d=document.getElementById('detail');if(d)d.textContent=${scriptString(detail)};${bar}})()`,
     );
   } catch {
     // The page may be navigating to the app.
@@ -186,7 +225,7 @@ async function showFailurePage(title, body, detail) {
   if (!win || win.isDestroyed()) return;
   try {
     await win.webContents.executeJavaScript(
-      `(()=>{const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('title',${scriptString(title)});set('body',${scriptString(body)});set('status','');set('detail',${scriptString(detail || "")});})()`,
+      `(()=>{document.body.classList.remove('running');document.body.classList.add('failed');const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('title',${scriptString(title)});set('body',${scriptString(body)});set('status','');set('detail',${scriptString(detail || "")});})()`,
     );
   } catch {
     // The error dialog below is still available if the page cannot be updated.
@@ -352,12 +391,31 @@ async function start() {
       const started = await postgres.ensureStarted();
       embedded = postgres;
       databaseUrl = started.connectionString;
-      // A copy before the server applies any migration. A failed copy is logged, not fatal: the
-      // user's data is still in the cluster, and refusing to start would lock them out of it.
+      // A copy before the server applies any migration. Normal starts log a failed snapshot; an
+      // upgrade that may run a new database migration sets PENNY_REQUIRE_PRE_MIGRATION_BACKUP=1
+      // and fails closed instead of migrating without a verified backup.
+      const requireBackup = process.env.PENNY_REQUIRE_PRE_MIGRATION_BACKUP === "1";
       try {
-        const dump = postgres.snapshot({ version: shellVersion() });
-        if (dump) console.error("[postgres] backup written", dump);
+        const dump = postgres.snapshot({ version: shellVersion(), force: requireBackup });
+        if (dump) {
+          if (!postgres.verifyBackup(dump)) throw new Error(`backup is not verifiable: ${dump}`);
+          console.error("[postgres] backup written", dump);
+        } else if (requireBackup) {
+          throw new Error("required pre-migration backup was skipped");
+        }
       } catch (error) {
+        if (requireBackup) {
+          const message = `${translate(locale, "backupFailed")} ${error instanceof Error ? error.message : error}`;
+          await showFailurePage(translate(locale, "errorTitle"), message);
+          dialog.showErrorBox("Penny", message);
+          try {
+            postgres.stop();
+          } catch {
+            // The cluster may not have started; the launcher keeps the previous version.
+          }
+          app.exit(78);
+          return;
+        }
         console.error("[postgres] backup failed:", error instanceof Error ? error.message : error);
       }
     } catch (error) {
@@ -372,10 +430,11 @@ async function start() {
   const legacyEnv = fs.existsSync(legacySqlite) ? { PENNY_LEGACY_SQLITE_PATH: legacySqlite } : {};
 
   await updateLoading("stageStartingServer");
+  launcherLifecycle.migrationStarted = true;
+  if (launcherControl) void reportShellState();
   server = spawn(process.execPath, [entry], {
     cwd: serverDir,
-    env: {
-      ...process.env,
+    env: buildDesktopEnv(process.env, {
       ELECTRON_RUN_AS_NODE: "1",
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
@@ -384,17 +443,17 @@ async function start() {
       PENNY_LISTEN_HOST: host,
       PENNY_RESTARTABLE: "1",
       PENNY_INSTALL: "desktop",
+      PENNY_PROFILE: "desktop",
       ...(usageUrl ? { PENNY_USAGE_STATS_URL: usageUrl } : {}),
       PENNY_DATA_DIR: dataDir,
       PENNY_DATABASE_URL: databaseUrl,
       ...(embedded ? { PENNY_PG_BIN_DIR: embedded.binDir() } : {}),
-      PENNY_V3: "1",
       PENNY_WORKSPACE_ID: process.env.PENNY_WORKSPACE_ID ?? "1",
       PENNY_V3_BOOTSTRAP: "1",
       ...legacyEnv,
       ...(fs.existsSync(migrationsDir) ? { PENNY_V3_MIGRATIONS_DIR: migrationsDir } : {}),
       ...(browser ? { PUPPETEER_EXECUTABLE_PATH: browser } : {}),
-    },
+    }),
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
@@ -469,6 +528,7 @@ async function start() {
   await showMigrationNotice(dataDir);
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
+  launcherLifecycle.ready = true;
   if (launcherControl) {
     const report = () => void reportShellState();
     win.on("focus", report);
@@ -546,9 +606,12 @@ let appUrl = null;
 
 /** Shares the app's interactive/unlocked/update-setting state with the launcher. */
 async function reportShellState() {
-  if (!launcherControl || !win || win.isDestroyed()) return;
-  const visible = win.isVisible() && !win.isMinimized();
-  const focused = win.isFocused();
+  if (!launcherControl) return;
+  // Before the window exists the shell is still launching: report migrationStarted/ready but never
+  // claim interactive focus or an unlocked UI.
+  const hasWindow = Boolean(win) && !win.isDestroyed();
+  const visible = hasWindow && win.isVisible() && !win.isMinimized();
+  const focused = hasWindow && win.isFocused();
   let unlocked = false;
   let updateEnabled = false;
   if (appUrl) {
@@ -570,11 +633,27 @@ async function reportShellState() {
   await reportLauncherState(launcherControl, {
     appUrl,
     locale,
+    // interactive/unlocked/updateEnabled gate automatic update checks only; they are never a
+    // readiness or rollback signal.
     interactive: visible && focused,
     unlocked,
     updateEnabled,
     version: shellVersion(),
+    migrationStarted: launcherLifecycle.migrationStarted,
+    ready: launcherLifecycle.ready,
   });
+  const runId = process.env.PENNY_LAUNCHER_RUN_ID;
+  if (runId) {
+    await reportLauncherLifecycle(launcherControl, {
+      runId,
+      phase: launcherLifecycle.ready
+        ? "ready"
+        : launcherLifecycle.migrationStarted
+          ? "migrationStarted"
+          : "launching",
+      version: shellVersion(),
+    });
+  }
 }
 
 /**

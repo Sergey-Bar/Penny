@@ -3575,7 +3575,7 @@
     "routeCount": 406,
     "methods": {
       "GET": 289,
-      "POST": 197,
+      "POST": 198,
       "DELETE": 85,
       "PATCH": 46,
       "PUT": 36
@@ -5289,7 +5289,8 @@
         "file": "src/app/api/update/route.ts",
         "methods": [
           "GET",
-          "PATCH"
+          "PATCH",
+          "POST"
         ]
       },
       {

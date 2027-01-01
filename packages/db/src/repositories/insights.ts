@@ -1200,10 +1200,20 @@ export async function getMutationCounter(client: SqlClient, workspaceId = 0): Pr
          AND table_name <> ALL($2::text[])
      ) extra_tables), 0)`,
   ];
-  const row = await client.get<{ n: string }>(`SELECT (${parts.join(" + ")})::text AS n`, [
-    workspaceId,
-    [...wsTables, ...extra],
-  ]);
+  let row: { n: string } | undefined;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      row = await client.get<{ n: string }>(`SELECT (${parts.join(" + ")})::text AS n`, [
+        workspaceId,
+        [...wsTables, ...extra],
+      ]);
+      break;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (attempt === 3 || !/deadlock/i.test(message)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 40 * (attempt + 1)));
+    }
+  }
   return num(row?.n);
 }
 

@@ -71,7 +71,7 @@ describe("executeLeasedJob", () => {
     const { id, job } = await runOne("test.ok");
     expect(ran).toEqual(["ok"]);
     expect(job?.status).toBe("succeeded");
-    expect(job?.state_json).toContain('"step":1');
+    expect(JSON.parse(job!.state_json)).toEqual({ step: 1 });
     expect((await queue.getJob(client, id))?.status).toBe("succeeded");
   });
 
@@ -134,9 +134,9 @@ describe("executeLeasedJob", () => {
       c.saveState({ step: 2 });
     });
     const { id } = await queue.enqueueJob(client, { type: "test.resume" });
-    await client.query("UPDATE jobs SET state_json = ? WHERE id = ?", ['{"step":1}', id]);
+    await client.query("UPDATE jobs SET state_json = $1 WHERE id = $2", ['{"step":1}', id]);
     const job = await worker.executeLeasedJob(id, "test-owner");
-    expect(job?.state_json).toContain('"step":2');
+    expect(JSON.parse(job!.state_json)).toEqual({ step: 2 });
   });
 
   it("returns null for a missing job and does not run a second pass on a leased job", async () => {

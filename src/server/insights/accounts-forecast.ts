@@ -23,7 +23,8 @@ import {
   setWorkspaceSetting,
   type SqlClient,
 } from "@penny/db";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import * as legacy from "./accounts-forecast-legacy";
 import { israelDay, israelToday, monthKey } from "@/server/lib/date-utils";
 import { isBankProvider } from "@/server/lib/transfers";
 import { isCardProvider } from "@/server/lib/card-providers";
@@ -143,19 +144,14 @@ export async function loadBankInsights(
   billingDay: number,
   excludeAccounts: string[] = [],
 ) {
+  if (!v3Database()) return legacy.loadBankInsights(workspaceId, today, billingDay);
   const db = requireV3Database();
   const cards = await cardAccounts(db, workspaceId);
   const external = await savedMapping(db, workspaceId, new Set());
   const connected = new Map(
     cards.filter((c) => savedBank(c, external) !== EXTERNAL_BANK).map((c) => [c.ref, c.account]),
   );
-  const insights = await loadInsights(
-    workspaceId,
-    today,
-    billingDay,
-    excludeAccounts,
-    connected,
-  );
+  const insights = await loadInsights(workspaceId, today, billingDay, excludeAccounts, connected);
   return { cards, insights };
 }
 
@@ -164,6 +160,7 @@ export async function saveCardBankMapping(
   card: string,
   bank: string | null,
 ): Promise<boolean> {
+  if (!v3Database()) return legacy.saveCardBankMapping(workspaceId, card, bank);
   const db = requireV3Database();
   const accounts = await bankAccounts(db, workspaceId);
   if (
@@ -305,6 +302,7 @@ export async function buildAccountsForecast(
   today = israelToday(),
   days = WINDOW_DAYS,
 ): Promise<BalanceForecastPayload | null> {
+  if (!v3Database()) return legacy.buildAccountsForecast(workspaceId, today, days);
   const db = requireV3Database();
   const banks = await bankAccounts(db, workspaceId);
   if (!banks.length) return null;

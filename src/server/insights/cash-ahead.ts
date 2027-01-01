@@ -7,7 +7,8 @@ import {
   listAccountBalancesPg,
   listOutgoingTransfersOn,
 } from "@penny/db";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import { computeCashAhead as computeCashAheadLegacy } from "./cash-ahead-legacy";
 import { loadBankInsights } from "./accounts-forecast";
 import { forecastCards } from "@/server/insights/forecast";
 import { getPlanPg, cashReservePg } from "@/server/insights/pg";
@@ -39,6 +40,7 @@ async function monthlyAverages(ws: number, db: NonNullable<ReturnType<typeof req
 
 /** "Left to spend until payday": synced bank balance, minus card bills due first; expected salary is not spendable yet. */
 export async function computeCashAhead(ws: number, today: string): Promise<CashAhead> {
+  if (!v3Database()) return computeCashAheadLegacy(ws, today);
   const db = requireV3Database();
   const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
   const [balances, { insights: i }] = await Promise.all([

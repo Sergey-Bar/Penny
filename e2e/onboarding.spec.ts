@@ -22,6 +22,7 @@ test.describe("first-run onboarding", () => {
       "Hi! Let's sort out your money together",
     );
 
+    await page.getByLabel("What should we call you?").fill("QA");
     await page.getByRole("button", { name: /Let's start/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Where are you in life right now?",
@@ -39,6 +40,7 @@ test.describe("first-run onboarding", () => {
     baseURL,
   }) => {
     await page.goto("/setup");
+    await page.getByLabel("What should we call you?").fill("QA");
     await page.getByRole("button", { name: /Let's start/ }).click();
     await page.getByRole("radio", { name: "Parents", exact: true }).click();
     await page.getByRole("button", { name: "One more child" }).click();

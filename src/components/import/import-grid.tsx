@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { translateCategoryName } from "@/lib/i18n-data";
 import type { ImportDraftRow, PreviewRow } from "@/lib/import/types";
 
 interface AccountOption {
@@ -63,6 +65,7 @@ export function ImportGrid({
   onChange,
   onRemove,
 }: Props) {
+  const tCat = useTranslations("categoriesSeeded");
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(drafts.length / PAGE));
   const currentPage = Math.min(page, pages - 1);
@@ -191,19 +194,22 @@ export function ImportGrid({
                     <select
                       aria-label={labels.category}
                       value={draft.categoryId ?? ""}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const selected = categories.find(
+                          (category) => String(category.id) === event.target.value,
+                        );
                         onChange(index, {
                           categoryId: event.target.value ? Number(event.target.value) : null,
-                          categoryName: event.target.selectedOptions[0]?.text ?? null,
-                        })
-                      }
+                          categoryName: selected?.name ?? null,
+                        });
+                      }}
                       className="h-8 max-w-44 rounded-md border border-input bg-background px-2 text-footnote"
                     >
                       <option value="">{labels.none}</option>
                       {categoriesFor(draft.kind === "auto" ? "expense" : draft.kind).map(
                         (category) => (
                           <option key={category.id} value={category.id}>
-                            {category.name}
+                            {translateCategoryName(category.name, tCat)}
                           </option>
                         ),
                       )}

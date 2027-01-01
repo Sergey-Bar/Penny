@@ -170,7 +170,7 @@ export function SetupWizard({
       <OnboardingShell
         index={stepIndex}
         labels={steps.map((s) => labels[s])}
-        onSkip={firstRun && !single ? skip : undefined}
+        onSkip={firstRun && !single && stepIndex > 0 ? skip : undefined}
         onBack={back}
         canGoBack={stepIndex > 0}
       >

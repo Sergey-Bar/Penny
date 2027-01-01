@@ -56,7 +56,7 @@ Useful flags: `--force` re-renders files that already exist; `--serial` runs one
 - `manifest.json` lists every render with status, gates, qualifiers, disclaimer, sources, checksum and elapsed time.
 
 The renderer never uses a versioned download URL or hardcoded installer filename. Download links are
-always `https://github.com/Sergey-Bar/Penny/releases/latest`; the demo link is the stable Render URL.
+always `https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1`; the demo link is the stable Render URL.
 Installer file chips use the placeholder form `Penny-Setup-<version>.exe`.
 
 ## Guardrails enforced automatically

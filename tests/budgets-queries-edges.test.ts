@@ -121,9 +121,12 @@ describe("budget rows", () => {
 
 describe("auto budget average", () => {
   it("averages across the window and skips non-positive spend", () => {
-    const now = new Date();
+    const israelToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(
+      new Date(),
+    );
+    const [todayYear, todayMonth] = israelToday.split("-").map(Number);
     const dayIn = (monthsBack: number) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - monthsBack, 10);
+      const date = new Date(todayYear, todayMonth - 1 - monthsBack, 10);
       return localDay(date.getFullYear(), date.getMonth() + 1, date.getDate());
     };
     const previous = dayIn(1);

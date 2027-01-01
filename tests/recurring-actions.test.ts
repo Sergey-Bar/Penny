@@ -1,11 +1,10 @@
-import { it, expect, vi } from "vitest";
-import { getDb } from "@/server/db";
-import { createWorkspace } from "@/server/db/queries/workspaces";
+import { afterAll, beforeAll, it, expect, vi } from "vitest";
+import { closeV3Databases, requireV3Database } from "@/server/v3/db";
+import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./v3/helpers/postgres";
 import { GET } from "@/app/api/insights/route";
 import { POST } from "@/app/api/insights/recurring/review/route";
 import { POST as suggest } from "@/app/api/suggestions/route";
 import { createManualRecurring } from "@/server/insights/manual-recurring";
-import { requireV3Database } from "@/server/v3/db";
 import { detectRecurring } from "@/server/insights/recurring";
 import { setAccountShare } from "@/server/db/queries/account-shares";
 import { setInsightState } from "@/server/db/queries/insight-state";
@@ -21,51 +20,82 @@ vi.mock("@/server/lib/date-utils", async (original) => ({
   ...(await original<typeof import("@/server/lib/date-utils")>()),
   israelToday: () => "2026-03-05",
 }));
+
+let testDb: TestDatabase;
+
+beforeAll(async () => {
+  testDb = await createTestDatabase("penny_recurring_actions");
+  process.env.PENNY_DATABASE_URL = testDb.url;
+  delete process.env.PENNY_DATABASE_APP_URL;
+});
+
+afterAll(async () => {
+  await closeV3Databases();
+  delete process.env.PENNY_DATABASE_URL;
+  await testDb?.close();
+  await stopSharedPostgres();
+});
+
 it("scopes recurring decisions by detection, workspace and current visible rows", async () => {
-  const db = getDb();
-  const ws = createWorkspace("Recurring").id;
-  const other = createWorkspace("Other").id;
-  const member = (name: string) => {
-    const user = Number(
-      db
-        .prepare("INSERT INTO app_users(name,username,password_hash) VALUES (?,?,'x')")
-        .run(name, name).lastInsertRowid,
+  const db = testDb.owner;
+  const wsRow = await db.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('Recurring', 'recurring') RETURNING id::text AS id",
+  );
+  const ws = Number(wsRow!.id);
+  const otherRow = await db.get<{ id: string }>(
+    "INSERT INTO workspaces (name, slug) VALUES ('Other', 'other') RETURNING id::text AS id",
+  );
+  const other = Number(otherRow!.id);
+  const member = async (name: string) => {
+    const user = await db.get<{ id: string }>(
+      "INSERT INTO app_users (name, username, password_hash) VALUES ($1, $1, 'x') RETURNING id::text AS id",
+      [name],
     );
-    db.prepare(
-      "INSERT INTO workspace_member_links(user_id,workspace_id,member_id) VALUES (?,?,?)",
-    ).run(user, ws, name);
-    return user;
+    const id = Number(user!.id);
+    await db.query(
+      "INSERT INTO workspace_member_links (user_id, workspace_id, member_id) VALUES ($1, $2, $3)",
+      [id, ws, name],
+    );
+    return id;
   };
-  const owner = member("owner");
-  const peer = member("peer");
+  const owner = await member("owner");
+  const peer = await member("peer");
   viewer.id = peer;
   const accountId = Number(
-    db
-      .prepare(
-        "INSERT INTO accounts(workspace_id,provider,kind,number,label) VALUES (?,'max','card','A','A')",
-      )
-      .run(ws).lastInsertRowid,
+    (await db.get<{ id: string }>(
+      `INSERT INTO accounts (workspace_id, provider, kind, number, label)
+         VALUES ($1, 'max', 'card', 'A', 'A') RETURNING id::text AS id`,
+      [ws],
+    ))!.id,
   );
-  const run = db
-    .prepare(
-      "INSERT INTO sync_runs(workspace_id,provider,started_at,status,scrape_from_date) VALUES (?,'max','2026-01-01','completed','2026-01-01')",
-    )
-    .run(ws).lastInsertRowid;
+  const run = Number(
+    (await db.get<{ id: string }>(
+      `INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date)
+         VALUES ($1, 'max', '2026-01-01', 'completed', '2026-01-01') RETURNING id::text AS id`,
+      [ws],
+    ))!.id,
+  );
+  let sequence = 0;
   for (const [account, amount] of [
     ["A", -10],
     ["B", -10],
     ["A", -20],
-  ])
+  ] as const)
     for (const month of ["01", "02", "03"]) {
       const date = "2026-" + month + "-02";
-      db.prepare(
+      await db.query(
         `INSERT INTO transactions(workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,charged_currency,description,type,status,provider,sync_run_id,dedup_hash,kind)
-VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'expense')`,
-      ).run(ws, account, date, date, amount, amount, run, JSON.stringify([account, amount, date]));
+VALUES($1,$2,$3::date,$3::date,$4,'ILS',$4,'ILS','Sample Seller','normal','completed','max',$5,$6,'expense')`,
+        [ws, account, date, amount, run, JSON.stringify([account, amount, date, sequence++])],
+      );
     }
   const req = (workspace = ws, body?: unknown) =>
     new Request("http://localhost/api/insights" + (body ? "/recurring/review" : ""), {
-      headers: { "x-workspace-id": String(workspace), "content-type": "application/json" },
+      headers: {
+        "x-workspace-id": String(workspace),
+        "x-penny-access": "1",
+        "content-type": "application/json",
+      },
       method: body ? "POST" : "GET",
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -83,7 +113,7 @@ VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'e
   expect(
     (await POST(req(ws, { merchant, reviewId: String(reviewId), action: "ignore" }))).status,
   ).toBe(400);
-  setAccountShare(ws, accountId, "totals", "owner");
+  await setAccountShare(ws, accountId, "totals", "owner");
   expect((await act("ignore")).status).toBe(404);
   expect((await read()).series).toMatchObject([{ account: "B" }]);
   viewer.id = owner;
@@ -104,7 +134,7 @@ VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'e
     (await POST(req(ws, { merchant, action: "restore", reviewId: sibling.reviewId }))).status,
   ).toBe(200);
   viewer.id = peer;
-  setAccountShare(ws, accountId, "private", "owner");
+  await setAccountShare(ws, accountId, "private", "owner");
   expect((await act("restore")).status).toBe(404);
   expect((await read()).ignoredSeries).toHaveLength(0);
   viewer.id = owner;
@@ -112,7 +142,11 @@ VALUES(?,?,?,?,?,'ILS',?,'ILS','Sample Seller','normal','completed','max',?,?,'e
   expect((await read()).series).toHaveLength(3);
 
   const manual = createManualRecurring(requireV3Database(), ws);
-  const manualId = await manual.create({ name: "Manual", cadence: "monthly", startDate: "2026-01-01" });
+  const manualId = await manual.create({
+    name: "Manual",
+    cadence: "monthly",
+    startDate: "2026-01-01",
+  });
   await manual.setAttached(manualId, reviewId, true);
   expect(
     (await POST(req(ws, { merchant: "Manual", action: "ignore", reviewId: -manualId }))).status,

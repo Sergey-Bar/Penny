@@ -112,6 +112,9 @@ describe("embedded PostgreSQL", () => {
           ? { status: 1, stdout: "", stderr: "disk full", error: null }
           : { status: 0, stdout: "", stderr: "", error: null };
       }
+      if (name === "pg_restore" && args.includes("--list")) {
+        return { status: 0, stdout: "dump; archive", stderr: "", error: null };
+      }
       return fx.run(dir, name, args);
     };
     fs.mkdirSync(fx.dataRoot, { recursive: true });

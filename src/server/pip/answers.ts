@@ -55,7 +55,7 @@ function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
     data.income?.formatted ?? "",
     data.scope,
   );
-  sentences.push(`${sentence}.`);
+  sentences.push(`${data.period?.label || locale !== "en" ? "" : "In this period: "}${sentence}.`);
   const previous = data.previous?.spent?.amount;
   const current = data.spent.amount;
   if (previous != null && current != null && previous > 0) {

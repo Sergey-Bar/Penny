@@ -2,8 +2,10 @@ import { handle } from "@/server/lib/api-error";
 import { positiveIdString } from "@/server/lib/api-input";
 import { NextResponse } from "next/server";
 import { addShare, listShares } from "@/server/db/queries/expense-shares";
+import { addSharePg, listSharesPg } from "@/server/db/queries/transactions/expense-shares-pg";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { finiteNumber } from "@/server/lib/api-input";
+import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,11 @@ export const GET = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-    return NextResponse.json({ shares: listShares(getWorkspaceIdFromRequest(request), id) });
+    const workspaceId = getWorkspaceIdFromRequest(request);
+    const client = v3Database();
+    return NextResponse.json({
+      shares: client ? await listSharesPg(client, workspaceId, id) : listShares(workspaceId, id),
+    });
   },
 );
 
@@ -37,12 +43,12 @@ export const POST = handle(
         { error: "person and a positive amount are required" },
         { status: 400 },
       );
-    const share = addShare(
-      getWorkspaceIdFromRequest(request),
-      id,
-      person,
-      Math.round(amount * 100) / 100,
-    );
+    const workspaceId = getWorkspaceIdFromRequest(request);
+    const client = v3Database();
+    const rounded = Math.round(amount * 100) / 100;
+    const share = client
+      ? await addSharePg(client, workspaceId, id, person, rounded)
+      : addShare(workspaceId, id, person, rounded);
     if (share === "notFound")
       return NextResponse.json({ error: "expense not found" }, { status: 404 });
     if (share === "tooMuch")

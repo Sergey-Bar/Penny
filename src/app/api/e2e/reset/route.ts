@@ -49,20 +49,30 @@ export const POST = handle("e2e/reset", async (request: Request) => {
   }
 
   const db = requireV3Database();
-  const cleared = await db.transaction(async (tx) => {
-    // Parallel Playwright workers call this endpoint concurrently; serialise the truncation so two
-    // resets cannot deadlock while taking ACCESS EXCLUSIVE locks on the same tables.
-    await tx.query("SELECT pg_advisory_xact_lock($1)", [724_031_002]);
-    const tables = await tx.all<{ name: string }>(
-      "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
-    );
-    const names = tables.map((row) => row.name).filter((name) => !KEEP.has(name));
-    if (names.length > 0) {
-      const quoted = names.map((name) => `"${name.replace(/"/g, '""')}"`).join(", ");
-      await tx.query(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`);
+  let cleared: string[] = [];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      cleared = await db.transaction(async (tx) => {
+        // Parallel Playwright workers call this endpoint concurrently; serialise the truncation so two
+        // resets cannot deadlock while taking ACCESS EXCLUSIVE locks on the same tables.
+        await tx.query("SELECT pg_advisory_xact_lock($1)", [724_031_002]);
+        const tables = await tx.all<{ name: string }>(
+          "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
+        );
+        const names = tables.map((row) => row.name).filter((name) => !KEEP.has(name));
+        const quoted = names.map((name) => `"${name.replace(/"/g, '""')}"`).join(", ");
+        if (names.length > 0) {
+          await tx.query(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`);
+        }
+        return names;
+      });
+      break;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (attempt === 4 || !/deadlock/i.test(message)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
     }
-    return names;
-  });
+  }
 
   // The legacy SQLite tables still served by older pages and routes need the same clean slate as
   // the PostgreSQL tables, or a category created in one store leaks into the next test.

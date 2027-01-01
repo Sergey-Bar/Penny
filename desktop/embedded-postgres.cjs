@@ -323,7 +323,26 @@ function createEmbeddedPostgres(options = {}) {
      * Skipped when a dump under maxAgeMs exists and the app version is unchanged; keeps the newest
      * `keep` dumps. Returns the new dump's path, or null when skipped.
      */
-    snapshot({ version, keep = 7, maxAgeMs = 20 * 60 * 60 * 1000, now = Date.now() } = {}) {
+    /** Verifies a dump is a readable PostgreSQL custom-format archive (not empty or truncated). */
+    verifyBackup(file) {
+      let size = 0;
+      try {
+        size = fs.statSync(file).size;
+      } catch {
+        return false;
+      }
+      if (size <= 0) return false;
+      const dir = binDir();
+      const result = runner(dir, "pg_restore", ["--list", file], { timeout: 60_000 });
+      return result.status === 0 && result.stdout.trim().length > 0;
+    },
+    snapshot({
+      version,
+      keep = 7,
+      maxAgeMs = 20 * 60 * 60 * 1000,
+      now = Date.now(),
+      force = false,
+    } = {}) {
       const dir = path.join(dataRoot, "backups", "postgres");
       ensureDir(dir);
       const marker = path.join(dir, "last-version.txt");
@@ -340,12 +359,15 @@ function createEmbeddedPostgres(options = {}) {
       } catch {
         // First snapshot.
       }
-      if (fresh && lastVersion === String(version)) return null;
+      if (!force && fresh && lastVersion === String(version)) return null;
       const stamp = new Date(now).toISOString().replace(/[:.]/g, "-");
       const target = path.join(dir, `penny-pg-${stamp}.dump`);
       const partial = `${target}.partial`;
       try {
         api.backup(partial);
+        if (!api.verifyBackup(partial)) {
+          throw new Error("pre-migration backup verification failed (pg_restore --list)");
+        }
         fs.renameSync(partial, target);
       } finally {
         fs.rmSync(partial, { force: true });

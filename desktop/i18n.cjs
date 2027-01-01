@@ -19,6 +19,8 @@ const MESSAGES = {
     errorTitle: "Penny לא הצליחה להתחיל",
     missingFiles: "קבצי האפליקציה חסרים ({entry}). התקינו מחדש את Penny.",
     dbStartFailed: "Penny לא הצליחה להפעיל את מסד הנתונים המקומי.",
+    backupFailed:
+      "הגיבוי לפני עדכון המסד נכשל, ולכן Penny לא הופעלה. הגרסה הקודמת נשמרה והנתונים לא שונו.",
     timeoutTitle: "Penny לא הגיעה למצב מוכן בזמן",
     timeoutBody: "מסד הנתונים או השרת לא היו מוכנים תוך 10 דקות. בדקו את היומן ונסו שוב.",
     serverStopped: "Penny נעצרה unexpectedly (קוד {code}).",
@@ -35,10 +37,10 @@ const MESSAGES = {
     continue: "המשך",
     updateReadyTitle: "גרסה {version} מוכנה",
     updateReadyDetail:
-      "ההתקנה לוקחת כמה שניות והנתונים שלכם נשארים כמו שהם. עדכון אוטומטי זמין ב-Windows בלבד; ב-macOS/Linux הורידו את הגרסה החדשה מ-GitHub. בחרו 'אחר כך' כדי להתקין כשתסגרו את Penny.",
+      "ההתקנה לוקחת כמה שניות והנתונים שלכם נשארים כמו שהם. בחרו 'אחר כך' כדי להתקין כשתסגרו את Penny.",
     updateNow: "הפעלה מחדש עכשיו",
     updateLater: "אחר כך",
-    updateWindowsOnly: "עדכון אוטומטי זמין ב-Windows בלבד.",
+    updateWindowsOnly: "עדכונים אוטומטיים זמינים באפליקציית Windows וב-Linux.",
   },
   en: {
     loadingTitle: "Penny is starting",
@@ -55,6 +57,8 @@ const MESSAGES = {
     errorTitle: "Penny could not start",
     missingFiles: "The app files are missing ({entry}). Reinstall Penny.",
     dbStartFailed: "Penny could not start its local database.",
+    backupFailed:
+      "The backup before the database update failed, so Penny did not start. The previous version stays in place and your data was not changed.",
     timeoutTitle: "Penny did not become ready in time",
     timeoutBody:
       "The database or server was not ready within 10 minutes. Check the log and try again.",
@@ -72,10 +76,10 @@ const MESSAGES = {
     continue: "Continue",
     updateReadyTitle: "Penny {version} is ready",
     updateReadyDetail:
-      "It installs in a few seconds and your data stays as it is. Automatic updates are Windows-only; on macOS/Linux download the new release from GitHub. Choose Later to install it when you close Penny.",
+      "It installs in a few seconds and your data stays as it is. Choose Later to install it when you close Penny.",
     updateNow: "Restart now",
     updateLater: "Later",
-    updateWindowsOnly: "Automatic updates are Windows-only.",
+    updateWindowsOnly: "Automatic updates are available in the Windows and Linux desktop app.",
   },
   ru: {
     loadingTitle: "Penny запускается",
@@ -92,6 +96,8 @@ const MESSAGES = {
     errorTitle: "Penny не удалось запустить",
     missingFiles: "Файлы приложения отсутствуют ({entry}). Переустановите Penny.",
     dbStartFailed: "Penny не удалось запустить локальную базу данных.",
+    backupFailed:
+      "Не удалось создать резервную копию перед обновлением базы, поэтому Penny не запущена. Предыдущая версия сохранена, данные не изменены.",
     timeoutTitle: "Penny не стала готовой вовремя",
     timeoutBody: "База данных или сервер не были готовы за 10 минут. Проверьте журнал и повторите.",
     serverStopped: "Penny неожиданно остановилась (код {code}).",
@@ -108,10 +114,10 @@ const MESSAGES = {
     continue: "Продолжить",
     updateReadyTitle: "Penny {version} готова",
     updateReadyDetail:
-      "Установка занимает несколько секунд, данные не меняются. Автообновление работает только в Windows; в macOS/Linux скачайте новый выпуск с GitHub. Выберите «Позже», чтобы установить при закрытии Penny.",
+      "Установка занимает несколько секунд, данные не меняются. Выберите «Позже», чтобы установить при закрытии Penny.",
     updateNow: "Перезапустить сейчас",
     updateLater: "Позже",
-    updateWindowsOnly: "Автообновление доступно только в Windows.",
+    updateWindowsOnly: "Автообновление доступно в приложении для Windows и Linux.",
   },
   fr: {
     loadingTitle: "Penny démarre",
@@ -128,6 +134,8 @@ const MESSAGES = {
     errorTitle: "Penny n’a pas pu démarrer",
     missingFiles: "Les fichiers de l’application sont manquants ({entry}). Réinstallez Penny.",
     dbStartFailed: "Penny n’a pas pu démarrer sa base de données locale.",
+    backupFailed:
+      "La sauvegarde avant la mise à jour de la base a échoué, Penny ne démarre donc pas. La version précédente reste en place et vos données n’ont pas changé.",
     timeoutTitle: "Penny n’est pas prête à temps",
     timeoutBody:
       "La base de données ou le serveur n’était pas prêt sous 10 minutes. Vérifiez le journal et réessayez.",
@@ -146,10 +154,11 @@ const MESSAGES = {
     continue: "Continuer",
     updateReadyTitle: "Penny {version} est prête",
     updateReadyDetail:
-      "L’installation prend quelques secondes et vos données restent inchangées. Les mises à jour automatiques sont disponibles sous Windows ; sous macOS/Linux, téléchargez la nouvelle version depuis GitHub. Choisissez Plus tard pour l’installer à la fermeture de Penny.",
+      "L’installation prend quelques secondes et vos données restent inchangées. Choisissez Plus tard pour l’installer à la fermeture de Penny.",
     updateNow: "Redémarrer maintenant",
     updateLater: "Plus tard",
-    updateWindowsOnly: "Les mises à jour automatiques sont disponibles sous Windows uniquement.",
+    updateWindowsOnly:
+      "Les mises à jour automatiques sont disponibles dans l’application Windows et Linux.",
   },
 };
 

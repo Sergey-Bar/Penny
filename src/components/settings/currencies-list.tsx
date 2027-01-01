@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { getCurrencies, getSettings, updateSettings } from "@/lib/api";
-import { allCurrencies } from "@/lib/currencies";
+import { allCurrencies, currencyFlag, currencySymbol } from "@/lib/currencies";
 import { formatMoney } from "@/lib/money";
 import {
   Select,
@@ -41,6 +41,31 @@ export function CurrenciesList() {
       return code;
     }
   };
+  const label = (code: string) => {
+    const flag = currencyFlag(code);
+    const symbol = currencySymbol(code);
+    return [
+      flag,
+      name(code) + " · " + code + (symbol && symbol !== code ? " (" + symbol + ")" : ""),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  };
+  const badge = (code: string) => {
+    const flag = currencyFlag(code);
+    if (flag)
+      return (
+        <span className="text-xl leading-none" aria-hidden>
+          {flag}
+        </span>
+      );
+    const symbol = currencySymbol(code);
+    return (
+      <span dir="ltr" className="text-sm font-semibold">
+        {symbol.length <= 2 ? symbol : code}
+      </span>
+    );
+  };
   const rate = (n: number) => formatMoney(n, { locale, currency: "ILS", digits: 4 });
   const others = (q.data?.currencies ?? []).filter((c) => c.currency !== "ILS");
   // The currencies already in use come first; every other one follows by code.
@@ -57,12 +82,12 @@ export function CurrenciesList() {
             onValueChange={(code) => code && setBase.mutate(code)}
           >
             <SelectTrigger aria-labelledby="base-currency-label" className="w-64 max-w-full">
-              <SelectValue>{(code: string) => `${name(code)} · ${code}`}</SelectValue>
+              <SelectValue>{(code: string) => label(code)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {codes.map((code) => (
                 <SelectItem key={code} value={code}>
-                  {name(code)} · {code}
+                  {label(code)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -86,10 +111,18 @@ export function CurrenciesList() {
               return (
                 <li key={c.currency} className="flex min-h-16 items-center gap-4 py-3">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-selection text-caption font-semibold text-accent-c">
-                    {c.currency}
+                    {badge(c.currency)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{name(c.currency)}</span>
+                    <span className="block truncate font-medium">
+                      {name(c.currency)}{" "}
+                      <span dir="ltr" className="text-footnote font-normal text-muted-foreground">
+                        {c.currency}
+                        {currencySymbol(c.currency) !== c.currency
+                          ? " · " + currencySymbol(c.currency)
+                          : ""}
+                      </span>
+                    </span>
                     <span className="block text-footnote text-muted-foreground">
                       {[
                         c.transactions ? t("transactions", { n: c.transactions }) : null,

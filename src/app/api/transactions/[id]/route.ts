@@ -22,8 +22,9 @@ export const PUT = handle(
     const numericId = safePositiveInt(id);
     if (numericId == null) return NextResponse.json({ error: "invalid id" }, { status: 400 });
     const body = ((await request.json().catch(() => null)) ?? {}) as { categoryId: number };
+    const categoryId = safePositiveInt(body.categoryId);
 
-    if (!Number.isSafeInteger(body.categoryId) || body.categoryId <= 0) {
+    if (categoryId == null) {
       return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
     }
 
@@ -32,7 +33,7 @@ export const PUT = handle(
       client,
       String(workspaceId),
       numericId,
-      body.categoryId,
+      categoryId,
     );
     if (!result.ok) {
       return NextResponse.json(

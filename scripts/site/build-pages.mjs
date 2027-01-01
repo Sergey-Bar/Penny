@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { transform as transformCss } from "lightningcss";
 import { installWriteRetry } from "../lib/fs-retry.mjs";
+import { canonicalInstallerPageUrl } from "../release/assets.mjs";
 installWriteRetry();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -353,7 +354,7 @@ const LANGS = {
         {
           n: "1",
           h: "מורידים ומתקינים",
-          p: "בוחרים Windows, ‏Mac או Docker, מתקינים ופותחים.",
+          p: "בוחרים Windows 10/11, Linux או Docker, מתקינים ופותחים.",
           time: "3 דק׳",
         },
         {
@@ -699,7 +700,7 @@ const LANGS = {
         {
           n: "1",
           h: "Download and install",
-          p: "Pick Windows, Mac or Docker, install it and open it.",
+          p: "Pick Windows 10/11, Linux or Docker, install it and open it.",
           time: "3 min",
         },
         {
@@ -821,12 +822,27 @@ const LANGS = {
   },
 };
 
-const read = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
+// One canonical download location for the whole site: the fixed, non-latest installer-v1 release
+// page. Every generated page is normalised so no direct release asset URL can survive a rebuild.
+const CANONICAL_INSTALLER_PAGE = canonicalInstallerPageUrl();
+const canonicalizeDownloads = (html) =>
+  html
+    .replace(
+      /https:\/\/github\.com\/Sergey-Bar\/Penny\/releases\/(?:latest\/)?download\/(?:Penny-Installer-[A-Za-z0-9._-]+|SHA256SUMS\.txt)/g,
+      CANONICAL_INSTALLER_PAGE,
+    )
+    .replace(
+      /https:\/\/github\.com\/Sergey-Bar\/Penny\/releases\/latest\/download\/Penny-Installer-[A-Za-z0-9._-]+/g,
+      CANONICAL_INSTALLER_PAGE,
+    );
+
+const read = (f) =>
+  canonicalizeDownloads(fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n"));
 // Keep each file's own line endings, so a rebuild doesn't rewrite every line.
 const write = (f, text) => {
   const full = path.join(SITE, f);
   const crlf = fs.existsSync(full) ? fs.readFileSync(full, "utf8").includes("\r\n") : true;
-  const clean = text.replace(/^[\t ]+$/gm, "");
+  const clean = canonicalizeDownloads(text).replace(/^[\t ]+$/gm, "");
   fs.writeFileSync(full, crlf ? clean.replace(/\r?\n/g, "\r\n") : clean.replace(/\r\n/g, "\n"));
 };
 const grab = (text, re, what) => {

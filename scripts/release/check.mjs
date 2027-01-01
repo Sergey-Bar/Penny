@@ -1,9 +1,10 @@
-// Release contract: the package version, CHANGELOG, lockfile, roadmap and website downloads must
-// agree before a tag can ship. `--notes` prints the exact CHANGELOG section the release workflow
-// publishes, so there is no second notes file to drift.
+// Release contract: the package version, CHANGELOG, lockfile, roadmap, canonical installer location
+// and website downloads must agree before a tag can ship. `--notes` prints the exact CHANGELOG
+// section the release workflow publishes, so there is no second notes file to drift.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { INSTALLER_RELEASE_TAG, INSTALLER_RELEASE_URL, officialInstallerNames } from "./assets.mjs";
 
 const root = process.cwd();
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -83,6 +84,25 @@ for (const file of markdownFiles) {
   }
 }
 
+const directInstallerUrl =
+  /https:\/\/github\.com\/Sergey-Bar\/Penny\/releases\/(?:latest\/)?download\/(?:Penny-Installer-[^"' )<]+|SHA256SUMS\.txt)/g;
+
+// README: one canonical download link, an explicit count block, no direct asset links.
+for (const file of ["README.md", "README.en.md"]) {
+  const text = fs.readFileSync(path.join(root, file), "utf8");
+  if (!text.includes(INSTALLER_RELEASE_URL))
+    fail(`${file} does not link the canonical installer page ${INSTALLER_RELEASE_URL}`);
+  if (!text.includes("<!-- installer-downloads:start -->"))
+    fail(`${file} is missing the generated installer-downloads count block`);
+  if (file === "README.md" && !text.includes("הורדות מתקין (לא התקנות)"))
+    fail("README.md does not label the count as installer downloads (not installs)");
+  if (file === "README.en.md" && !text.includes("Installer downloads (not installs)"))
+    fail("README.en.md does not label the count as installer downloads (not installs)");
+  for (const match of text.matchAll(directInstallerUrl)) {
+    fail(`${file} links a direct installer asset URL: ${match[0]}; use ${INSTALLER_RELEASE_URL}`);
+  }
+}
+
 const websiteFiles = [];
 const walk = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -92,32 +112,94 @@ const walk = (dir) => {
   }
 };
 walk(path.join(root, "website"));
-let stableDownloads = 0;
+let canonicalLinks = 0;
+let localeCanonical = { he: false, en: false, ru: false, fr: false };
 for (const file of websiteFiles) {
   const html = fs.readFileSync(file, "utf8");
   if (/releases\/download\/v\d/.test(html))
-    fail(`${path.relative(root, file)} uses a versioned release URL; use releases/latest`);
+    fail(`${path.relative(root, file)} uses a versioned release URL`);
   if (/<bdi class="download-ver"[^>]*>\s*v\d/.test(html))
     fail(`${path.relative(root, file)} hardcodes the download version`);
   if (/"softwareVersion"\s*:/.test(html))
     fail(`${path.relative(root, file)} hardcodes softwareVersion in JSON-LD`);
   if (/Penny-Setup-\d+\.\d+\.\d+\.exe/.test(html))
     fail(`${path.relative(root, file)} names a versioned installer in copy`);
-  stableDownloads += (html.match(/data-download-file=/g) ?? []).length;
+  if (/Penny-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?-installer-/.test(html))
+    fail(`${path.relative(root, file)} links a versioned installer name; use stable names`);
+  if (/data-os="mac"|data-download-file="mac-(?:arm64|x64)"/.test(html))
+    fail(`${path.relative(root, file)} still offers a macOS download option`);
+  if (html.includes("releases/latest/download/"))
+    fail(`${path.relative(root, file)} links a direct release asset; use ${INSTALLER_RELEASE_URL}`);
+  if (html.includes("releases/download/"))
+    fail(`${path.relative(root, file)} links a direct release asset; use ${INSTALLER_RELEASE_URL}`);
+  if (html.includes(INSTALLER_RELEASE_URL)) {
+    canonicalLinks += 1;
+    const rel = path.relative(path.join(root, "website"), file).replace(/\\/g, "/");
+    if (rel.startsWith("en/")) localeCanonical.en = true;
+    else if (rel.startsWith("ru/")) localeCanonical.ru = true;
+    else if (rel.startsWith("fr/")) localeCanonical.fr = true;
+    else localeCanonical.he = true;
+  }
+  for (const match of html.matchAll(/<a\b[^>]*data-download-file="([^"]+)"[^>]*>/g)) {
+    const tag = match[0];
+    const kind = match[1];
+    const href = /href="([^"]*)"/.exec(tag)?.[1] ?? "";
+    if (!href || href === "#" || /^javascript:/i.test(href))
+      fail(`${path.relative(root, file)} has a ${kind} download link that depends on JavaScript`);
+    if (href !== INSTALLER_RELEASE_URL)
+      fail(
+        `${path.relative(root, file)} ${kind} download link must be ${INSTALLER_RELEASE_URL}, got ${href}`,
+      );
+  }
 }
-if (stableDownloads === 0) fail("website has no data-download-file links");
-if (!websiteFiles.some((file) => fs.readFileSync(file, "utf8").includes("data-release-version")))
+for (const [locale, present] of Object.entries(localeCanonical)) {
+  if (!present) fail(`website ${locale} locale does not link the canonical installer page`);
+}
+if (!websiteFiles.some((file) => readFileSync(file).includes("data-release-version")))
   fail("website has no data-release-version label");
+function readFileSync(file) {
+  return fs.readFileSync(file, "utf8");
+}
+
+const markdownDocs = [];
+const walkDoc = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkDoc(file);
+    else if (entry.name.endsWith(".md")) markdownDocs.push(file);
+  }
+};
+for (const file of ["README.md", "README.en.md"]) markdownDocs.push(path.join(root, file));
+walkDoc(path.join(root, "docs"));
+for (const file of markdownDocs) {
+  const text = fs.readFileSync(file, "utf8");
+  if (/releases\/download\/v\d/.test(text))
+    fail(`${path.relative(root, file)} uses a versioned release URL`);
+  if (/Penny-\d+\.\d+\.\d+-installer-/.test(text))
+    fail(`${path.relative(root, file)} names a versioned installer asset`);
+  for (const match of text.matchAll(directInstallerUrl)) {
+    fail(`${path.relative(root, file)} links a direct installer asset URL: ${match[0]}`);
+  }
+}
+for (const file of ["docs/install.md", "docs/he/install.md", "docs/adr/0010-thin-installer.md"]) {
+  if (!fs.readFileSync(path.join(root, file), "utf8").includes(INSTALLER_RELEASE_URL))
+    fail(`${file} does not document the canonical installer page ${INSTALLER_RELEASE_URL}`);
+}
 
 // thin installer checks: the signed manifest, component builder and Rust launcher must ship.
 const requiredReleaseFiles = [
   "scripts/release/manifest.mjs",
   "scripts/release/components.mjs",
+  "scripts/release/verify-release.mjs",
   "launcher/Cargo.toml",
   "launcher/src/manifest.rs",
   "launcher/src/archive.rs",
   "launcher/src/state.rs",
+  "launcher/src/uninstall.rs",
+  "launcher/src/self_update.rs",
+  "launcher/src/install.rs",
   "desktop/launcher-control.cjs",
+  ".github/workflows/installer-release.yml",
 ];
 for (const file of requiredReleaseFiles) {
   if (!fs.existsSync(path.join(root, file))) fail(`thin installer checks: missing ${file}`);
@@ -127,34 +209,89 @@ for (const needle of [
   "update-manifest.json",
   "PENNY_UPDATE_SIGNING_KEY",
   "cargo test --manifest-path launcher/Cargo.toml",
-  "Penny-$v-installer-",
-  "thin-installers-*",
+  "verify-release.mjs",
+  "--draft",
+  "components-*",
 ]) {
-  if (!releaseWorkflow.includes(needle))
-    fail(`thin installer checks: release workflow is missing ${needle}`);
+  if (!releaseWorkflow.includes(needle)) fail(`release workflow is missing ${needle}`);
 }
-if (/Penny-Setup-|\.dmg|penny-launcher\.exe|penny-launcher"/.test(releaseWorkflow))
-  fail(
-    "thin installer checks: release workflow still publishes a legacy installer or launcher asset",
-  );
-const thinAssets = fs.readFileSync(path.join(root, "scripts/release/assets.mjs"), "utf8");
-if (!thinAssets.includes("THIN_INSTALLER_NAME"))
-  fail(
-    "thin installer checks: scripts/release/assets.mjs does not define the canonical installer name",
-  );
-const siteScript = fs.readFileSync(path.join(root, "website/site.js"), "utf8");
-if (/Penny-Setup-|\$\{v\}-(?:arm64|x64)\.dmg/.test(siteScript))
-  fail("thin installer checks: website/site.js still resolves a legacy installer asset");
+// Application releases publish components, manifest, signatures, checksums and SBOM only. The smoke
+// job may exercise the fixed installer release, but no installer may be built, packaged or uploaded.
+for (const forbidden of [
+  "--bin penny-installer",
+  "Penny-Installer-win32-x64.exe",
+  "Penny-Installer-linux-x64.deb",
+  "Penny-Installer-linux-x64.tar.gz",
+  "thin-installers-",
+  "dpkg-deb --build",
+]) {
+  if (releaseWorkflow.includes(forbidden))
+    fail(`application release workflow must not build or publish the installer (${forbidden})`);
+}
 if (
-  !siteScript.includes("installer-win32-x64.exe") ||
-  !siteScript.includes("installer-linux-x64.tar.gz")
+  /Penny-Setup-|\.dmg|macos-latest|macos-1|darwin|PENNY_DB_SCHEMA_MAX|Penny-\$v-installer-/.test(
+    releaseWorkflow,
+  )
 )
-  fail("thin installer checks: website/site.js does not resolve the thin installers");
+  fail("release workflow still publishes a legacy/macOS asset or passes a DB schema default");
+
+const installerWorkflow = fs.readFileSync(
+  path.join(root, ".github/workflows/installer-release.yml"),
+  "utf8",
+);
+for (const needle of [
+  "workflow_dispatch",
+  "installer-v1",
+  "PENNY_UPDATE_SIGNING_KEY",
+  "cargo test --manifest-path launcher/Cargo.toml",
+  "Penny-Installer-win32-x64.exe",
+  "Penny-Installer-linux-x64.deb",
+  "Penny-Installer-linux-x64.tar.gz",
+  "dpkg-deb",
+  "verify-release.mjs --installer",
+  "--latest=false",
+  "environment: installer-release",
+]) {
+  if (!installerWorkflow.includes(needle)) fail(`installer release workflow is missing ${needle}`);
+}
+if (/--latest(?:\s|$)/.test(installerWorkflow.replaceAll("--latest=false", "")))
+  fail("installer release workflow must publish with --latest=false");
+if (/Penny-Setup-|\.dmg|macos-latest|macos-1|darwin/.test(installerWorkflow))
+  fail("installer release workflow still references a legacy or macOS asset");
+
+const thinAssets = fs.readFileSync(path.join(root, "scripts/release/assets.mjs"), "utf8");
+for (const needle of ["THIN_INSTALLER_NAME", "INSTALLER_RELEASE_TAG", "INSTALLER_RELEASE_URL"]) {
+  if (!thinAssets.includes(needle))
+    fail(`thin installer checks: scripts/release/assets.mjs is missing ${needle}`);
+}
+if (!thinAssets.includes(`"${INSTALLER_RELEASE_TAG}"`))
+  fail("thin installer checks: assets.mjs does not define the installer-v1 tag");
+for (const name of officialInstallerNames()) {
+  if (!thinAssets.includes(name))
+    fail(`thin installer checks: scripts/release/assets.mjs is missing ${name}`);
+}
+const siteScript = fs.readFileSync(path.join(root, "website/site.js"), "utf8");
+if (/Penny-Setup-|\.dmg|darwin|mac-arm64|mac-x64/.test(siteScript))
+  fail("thin installer checks: website/site.js still references a legacy or macOS installer asset");
+if (/\.href\s*=\s*(?!["'`])|browser_download_url/.test(siteScript))
+  fail("thin installer checks: website/site.js must not construct or replace download URLs");
+if (/Penny-\$\{[^}]*\}/.test(siteScript))
+  fail("thin installer checks: website/site.js must not build versioned installer names");
+if (/releases\/(?:latest\/)?download\//.test(siteScript))
+  fail("thin installer checks: website/site.js must not build direct release asset URLs");
+for (const name of officialInstallerNames()) {
+  if (!siteScript.includes(name))
+    fail(`thin installer checks: website/site.js does not know ${name}`);
+}
 const desktopUpdate = fs.readFileSync(path.join(root, "desktop/update.cjs"), "utf8");
-if (/function\s+downloadUpdate|runInstaller/.test(desktopUpdate))
+if (/downloadAndRunInstaller|runInstaller\(|spawn.*installer/i.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still downloads or runs an installer");
-if (/Penny-Setup-/.test(desktopUpdate))
+if (/Penny-Setup|latest\.yml|electron-updater/i.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still references the legacy installer");
+if (/api\.github\.com/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs still calls the GitHub API");
+if (!/releases\/latest\/download/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs must read the stable latest manifest");
 
 if (errors.length) {
   for (const error of errors) console.error(`release: ${error}`);
@@ -164,5 +301,7 @@ if (errors.length) {
 if (process.argv.includes("--notes")) {
   process.stdout.write(`${section}\n`);
 } else {
-  console.log(`release contract ok: v${version}, ${stableDownloads} stable download links`);
+  console.log(
+    `release contract ok: v${version}, canonical installer page ${INSTALLER_RELEASE_URL}, ${canonicalLinks} canonical links`,
+  );
 }

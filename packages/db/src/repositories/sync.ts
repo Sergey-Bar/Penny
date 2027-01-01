@@ -337,8 +337,7 @@ export async function enqueueChildJob(
     const inserted = await tx.get<{ id: string }>(
       `INSERT INTO jobs
          (workspace_id, type, lane, idempotency_key, payload_json, status, priority, run_after, max_attempts)
-       VALUES ($1, $2, $3, $4, $5::jsonb, 'queued', $6,
-               to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'), $7)
+       VALUES ($1, $2, $3, $4, $5::jsonb, 'queued', $6, now(), $7)
        RETURNING id::text AS id`,
       [
         workspaceId,

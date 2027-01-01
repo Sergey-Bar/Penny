@@ -866,22 +866,25 @@ const pages = [
     he: {
       title: "התקנה צעד אחר צעד",
       time: "כ-5 דקות",
-      needs: ["מחשב Windows, או macOS/לינוקס עם Docker או source", "Chrome או Edge מותקן"],
-      h1: "איך מתקינים ב-Windows, ב-Docker, וב-macOS דרך source.",
+      needs: [
+        "מחשב Windows 10/11 או Linux x64, או מערכת עם Docker או source",
+        "Chrome או Edge מותקן",
+      ],
+      h1: "איך מתקינים ב-Windows, ב-Linux, ב-Docker או מ-source.",
       desc: "הורדה, התקנה ופתיחה ראשונה, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
       intro:
-        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows לא צריך טרמינל; ב-macOS עובדים דרך source או Docker עד חתימה/notarization ואימות של המתקין הדק.",
+        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows וב-Linux x64 לא צריך טרמינל; ב-macOS אפשר להשתמש ב-Docker או ב-source.",
       sections: [
         {
           h: "Windows: מורידים ומריצים",
           p: `מורידים את קובץ ההתקנה מ<a href="install.html">דף ההורדה</a> ומריצים אותו. לא צריך Node.js או שום דבר אחר. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.`,
         },
         {
-          h: "Mac: עדיין לא מאומת",
-          p: "macOS עדיין לא אומת על חומרה אמיתית, ולכן המתקין הדק אינו הנתיב הנתמך. משתמשים ב-source או ב-Docker. אם אתם בודקים את המתקין הדק, התייחסו אליו כאפליקציה לא חתומה ולא נתמכת.",
+          h: "Linux: חבילה או ארכיון",
+          p: "ב-Linux x64 מורידים את חבילת ה-.deb או את הארכיון .tar.gz מדף ההורדה. אין צורך ב-Node.js.",
           list: [
-            "אם מנסים את המתקין הדק, בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה: נכנסים ל<b>הגדרות המערכת ← פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>",
-            "אם macOS אומר שהאפליקציה פגומה, מריצים בטרמינל <code>xattr -cr /Applications/Penny.app</code> ופותחים שוב",
+            "ב-Debian או Ubuntu מתקינים את קובץ ה-.deb באמצעות מנהל החבילות",
+            "מחלצים את הארכיון ומריצים את <code>penny-installer</code>",
           ],
         },
         {
@@ -894,11 +897,11 @@ const pages = [
         },
         {
           h: "מעדכנים בלי לאבד נתונים",
-          p: "האפליקציה מתעדכנת לבד ומבקשת הפעלה מחדש ב-Windows, Linux ו-macOS. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
+          p: "האפליקציה מתעדכנת לבד ומבקשת הפעלה מחדש ב-Windows 10/11 וב-Linux x64. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
         },
       ],
       know: [
-        "הנתונים נשמרים ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data.",
+        "הנתונים נשמרים ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Linux desktop בתיקייה ‎~/.local/share/Penny/data, וב-Docker ב-volume בשם penny-data.",
         {
           kind: "tip",
           text: "אחרי ההתקנה כדאי להגדיר גיבוי אוטומטי מוצפן, כך שגם מחשב שמתקלקל לא לוקח איתו את הנתונים.",
@@ -919,24 +922,24 @@ const pages = [
       title: "Install step by step",
       time: "About 5 minutes",
       needs: [
-        "A Windows computer, or macOS/Linux with Docker or source",
+        "A Windows 10/11 or Linux x64 computer, or any system with Docker or source",
         "Chrome or Edge installed",
       ],
-      h1: "How to install on Windows, Docker, or macOS from source.",
+      h1: "How to install on Windows, Linux, Docker or from source.",
       desc: "Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.",
       intro:
-        "By the end of this guide Penny is open and the first-run tour has started. On Windows you never need a terminal; on macOS use source or Docker until the thin installer is signed/notarized.",
+        "By the end of this guide Penny is open and the first-run tour has started. On Windows and Linux x64 you never need a terminal; on macOS use Docker or source.",
       sections: [
         {
           h: "Windows: download and run",
           p: `Download the installer from the <a href="install.html">download page</a> and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click <b>More info</b>, then <b>Run anyway</b>.`,
         },
         {
-          h: "Mac: not yet verified",
-          p: "macOS is not yet verified on real hardware, so the thin installer is not the supported path. Use source or Docker. If you test the thin installer, treat it as unsigned and unsupported.",
+          h: "Linux: package or archive",
+          p: "On Linux x64 download the .deb package or the .tar.gz archive from the download page. No Node.js is needed.",
           list: [
-            "If you test the thin installer, macOS blocks an unsigned app on first launch: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>",
-            "If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again",
+            "On Debian or Ubuntu install the .deb with your package manager",
+            "Extract the archive and run <code>penny-installer</code>",
           ],
         },
         {
@@ -949,11 +952,11 @@ const pages = [
         },
         {
           h: "Update without losing data",
-          p: "The desktop app updates itself and asks to restart on Windows, Linux and macOS. On Docker you rerun the same command, and your data and key are backed up before the update.",
+          p: "The desktop app updates itself and asks to restart on Windows 10/11 and Linux x64. On Docker you rerun the same command, and your data and key are backed up before the update.",
         },
       ],
       know: [
-        "Data lives in %APPDATA%\\Penny\\data on Windows, ~/Library/Application Support/Penny/data on Mac, and a volume named penny-data on Docker.",
+        "Data lives in %APPDATA%\\Penny\\data on Windows, ~/.local/share/Penny/data on Linux desktop, and a volume named penny-data on Docker.",
         {
           kind: "tip",
           text: "After installing, set up an encrypted automatic backup, so a broken computer doesn't take your data with it.",
@@ -1922,7 +1925,7 @@ const pages = [
         },
         {
           h: "בודקים הרשאות והתקנה",
-          p: "ב-Windows ייתכן שצריך לאשר את קובץ ההתקנה; ב-macOS לאשר פתיחה בהגדרות פרטיות ואבטחה. שגיאת הרשאות בקובץ מפתח מונעת עלייה, ולכן יש לבדוק הרשאות 0600.",
+          p: "ב-Windows ייתכן שצריך לאשר את קובץ ההתקנה (More info ואז Run anyway); ב-Linux מאמתים את הקובץ מול SHA256SUMS.txt. שגיאת הרשאות בקובץ מפתח מונעת עלייה, ולכן יש לבדוק הרשאות 0600.",
         },
         {
           h: "מטפלים בסנכרון",
@@ -1967,7 +1970,7 @@ const pages = [
         },
         {
           h: "Check permissions and the install",
-          p: "On Windows you may need to approve the installer; on macOS allow it in Privacy and Security. A key-file permission error blocks startup, so check mode 0600.",
+          p: "On Windows you may need to approve the installer (More info, then Run anyway); on Linux verify the file against SHA256SUMS.txt. A key-file permission error blocks startup, so check mode 0600.",
         },
         {
           h: "Handle sync",

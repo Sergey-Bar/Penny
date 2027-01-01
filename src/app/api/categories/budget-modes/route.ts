@@ -1,7 +1,9 @@
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
+import { CategoryError, setBudgetModesBulk as setBudgetModesBulkPg } from "@penny/db";
 import { setBudgetModesBulk } from "@/server/db/queries/categories";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { v3Database } from "@/server/v3/db";
 
 export const PUT = handle("categories/budget-modes", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
@@ -21,6 +23,19 @@ export const PUT = handle("categories/budget-modes", async (request: Request) =>
       { error: "budgetedIds must be an array of positive integers" },
       { status: 400 },
     );
+  }
+
+  const pg = v3Database();
+  if (pg) {
+    try {
+      await setBudgetModesBulkPg(pg, String(workspaceId), ids as number[]);
+    } catch (err) {
+      if (err instanceof CategoryError) {
+        return NextResponse.json({ error: err.message }, { status: 400 });
+      }
+      throw err;
+    }
+    return NextResponse.json({ success: true });
   }
 
   setBudgetModesBulk(workspaceId, ids as number[]);

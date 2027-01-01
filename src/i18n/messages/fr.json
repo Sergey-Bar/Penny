@@ -1305,7 +1305,7 @@
       "providerOpenAIDesc": "Connexion directe à l’API OpenAI avec votre propre clé API.",
       "providerOllamaTitle": "Ollama (local)",
       "providerOllamaDesc": "Gratuit, privé, fonctionne sur votre machine. Nécessite le téléchargement d’un modèle.",
-      "providerCompatibleTitle": "Point d’accès compatible OpenAI",
+      "providerCompatibleTitle": "Personnalisé",
       "providerCompatibleDesc": "OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure, LM Studio, llama.cpp, vLLM ou LocalAI avec votre propre URL de base et votre modèle.",
       "providerGeminiApiTitle": "API Google Gemini",
       "providerGeminiApiDesc": "API Gemini native avec une clé API. Votre consentement est requis avant l’envoi de toute requête hors de cette machine.",
@@ -1315,7 +1315,7 @@
       "providerVertexDesc": "Vertex AI avec un jeton d’accès de courte durée, un projet et une région. Fournisseur cloud ; consentement requis.",
       "statusConfiguredInSetup": "À configurer",
       "custom": {
-        "title": "Autres fournisseurs",
+        "title": "Fournisseurs personnalisés",
         "description": "Connectez un point d’accès compatible OpenAI, Gemini natif, AWS Bedrock ou Google Vertex. Le secret est chiffré ; une requête de test n’est envoyée que lorsque vous cliquez sur Tester.",
         "provider": "Type de fournisseur",
         "model": "Modèle",
@@ -1334,7 +1334,11 @@
         "saved": "Fournisseur enregistré.",
         "connected": "Le fournisseur a répondu.",
         "failed": "La requête a échoué.",
-        "hint": "Les fournisseurs cloud nécessitent votre consentement avant l’envoi de toute requête hors de cette machine. Les points d’accès locaux (127.0.0.1 ou localhost) ne l’exigent pas."
+        "hint": "Les fournisseurs cloud nécessitent votre consentement avant l’envoi de toute requête hors de cette machine. Les points d’accès locaux (127.0.0.1 ou localhost) ne l’exigent pas.",
+        "providerOpenAICompatible": "Personnalisé (compatible OpenAI)",
+        "providerGeminiApi": "Google Gemini API",
+        "providerBedrock": "AWS Bedrock",
+        "providerVertex": "Google Vertex AI"
       },
       "providerCodexTitle": "Codex CLI (OpenAI)",
       "providerCodexDesc": "Utilise Codex, installé sur votre ordinateur, et sa connexion ChatGPT. S’exécute en lecture seule. Les données sont envoyées vers le cloud d’OpenAI.",
@@ -1997,7 +2001,10 @@
       "launcherVersion": "Version disponible",
       "releaseCenter": "Centre des versions",
       "releaseCenterHint": "Version, notes de version et procédure de mise à niveau.",
-      "openReleases": "Ouvrir le centre des versions"
+      "openReleases": "Ouvrir le centre des versions",
+      "launcherCheckNow": "Rechercher des mises à jour",
+      "launcherRestartNow": "Redémarrer et installer",
+      "launcherCurrent": "Version actuelle"
     },
     "releases": {
       "title": "Versions et mises à jour",
@@ -2265,7 +2272,8 @@
       "laterNote": "Vous pouvez continuer maintenant et y revenir à tout moment dans les Paramètres."
     },
     "skipShort": "Passer",
-    "introName": "Comment vous appeler ? (facultatif)"
+    "introName": "Comment vous appeler ?",
+    "introNameHint": "Un nom est obligatoire pour continuer."
   },
   "setupChecklist": {
     "title": "Terminer la configuration",
@@ -9882,7 +9890,7 @@
     "safeUnavailable": "Estimation indisponible. Tous les soldes des comptes doivent être en ILS. Aucune conversion de devise n’est appliquée.",
     "unknownCurrency": "Devise inconnue",
     "noAccountsHero": "Aucun compte pour l’instant. Importez un fichier ou connectez une banque pour voir le montant disponible.",
-    "title": "Penny v3",
+    "title": "Penny",
     "subtitle": "Une nouvelle installation PostgreSQL avec les espaces du foyer, l’installation PWA et l’interface hors ligne.",
     "today": "Aujourd’hui",
     "money": "Argent",
@@ -9922,7 +9930,7 @@
     "openMoney": "Ouvrir la grille des opérations",
     "backToV2": "Retour à l’application actuelle",
     "menu": "Menu",
-    "navigation": "Navigation Penny v3",
+    "navigation": "Navigation Penny",
     "openMenu": "Ouvrir la navigation",
     "closeMenu": "Fermer la navigation",
     "skipToContent": "Aller au contenu",

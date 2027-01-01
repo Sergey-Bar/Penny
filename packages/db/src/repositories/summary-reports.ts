@@ -105,7 +105,7 @@ export async function setWorkspaceSettingValue(
 // Transactions: reads
 // ---------------------------------------------------------------------------
 
-export type LegacyTransactionKindFilter = "expense" | "income" | "all";
+export type LegacyTransactionKindFilter = "expense" | "income" | "transfer" | "all";
 
 export interface LegacyTransactionParams {
   from?: string;
@@ -127,6 +127,7 @@ export interface LegacyTransactionParams {
   needsReview?: boolean;
   tag?: string;
   excludeAccountNumbers?: string[];
+  withDayTotals?: boolean;
 }
 
 export interface LegacyTransaction {
@@ -164,6 +165,8 @@ export interface LegacyTransaction {
   categoryName: string | null;
   categoryColor: string | null;
   owner: string | null;
+  destinationId: number | null;
+  flowType: string;
   tags: string[];
 }
 
@@ -202,6 +205,8 @@ interface LegacyTransactionDbRow extends Record<string, unknown> {
   category_name: string | null;
   category_color: string | null;
   owner: string | null;
+  destination_id: string | null;
+  flow_type: string;
   tags_concat: string | null;
 }
 
@@ -221,18 +226,47 @@ const LEGACY_TXN_SELECT = `
          t.ai_confidence, t.provider, t.credential_id::text AS credential_id,
          t.sync_run_id::text AS sync_run_id, t.kind, t.business_share_pct, t.needs_review,
          t.is_excluded, t.created_at, t.updated_at,
-         t.owner, c.name AS category_name, c.color AS category_color, bc.label AS account_label,
+         t.owner, t.destination_id::text AS destination_id, t.flow_type,
+         c.name AS category_name, c.color AS category_color, bc.label AS account_label,
          (SELECT jsonb_agg(jsonb_build_object('categoryId', a.category_id, 'amount', a.amount_cents / 100.0) ORDER BY a.position)
             FROM transaction_allocations a WHERE a.transaction_id = t.id) AS allocations_json,
          (SELECT string_agg(tag, chr(31)) FROM transaction_tags tt WHERE tt.transaction_id = t.id) AS tags_concat
   ${LEGACY_TXN_FROM}`;
 
+const SHEKEL_CODES = ["ILS", "NIS", "₪", "שח", 'ש"ח', "ש״ח", "שקל", "שקלים"];
+
+function amountSearch(input: string):
+  | {
+      only: boolean;
+      equality: boolean;
+      ils: boolean;
+      values: string[];
+    }
+  | undefined {
+  const value = input
+    .replace(/[\u200e\u200f\u2066-\u2069]/g, "")
+    .replace("−", "-")
+    .trim();
+  if (value.length > 48) return;
+  const m = /^(=)?\s*([+-]?)\s*(₪?)\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s*(₪?)$/.exec(value);
+  if (!m || (m[3] && m[6])) return;
+  const amount = m[4].replaceAll(",", "") + (m[5] ?? "");
+  return {
+    only: !!(m[1] || m[2] || m[3] || m[6]),
+    equality: !!m[2],
+    ils: !!(m[3] || m[6]),
+    values: m[2] ? [m[2] + amount] : [amount, "-" + amount],
+  };
+}
+
 const SORT_SQL: Record<string, string> = {
   date: "t.date",
   amount: "ABS(t.charged_amount)",
+  charged_amount: "t.charged_amount",
   description: "t.description",
   category: "COALESCE(c.name, '')",
-  account: "t.account_number",
+  category_name: "c.name",
+  account: "COALESCE(bc.label, t.provider)",
   created: "t.created_at",
 };
 
@@ -285,6 +319,8 @@ function mapLegacyTransaction(row: LegacyTransactionDbRow): LegacyTransaction {
     categoryName: row.category_name ?? null,
     categoryColor: row.category_color ?? null,
     owner: row.owner ?? null,
+    destinationId: numOrNull(row.destination_id),
+    flowType: row.flow_type,
     tags: row.tags_concat ? row.tags_concat.split("\u001f") : [],
   };
 }
@@ -293,7 +329,11 @@ export async function queryTransactions(
   client: SqlClient,
   workspaceId: string,
   params: LegacyTransactionParams = {},
-): Promise<{ transactions: LegacyTransaction[]; total: number }> {
+): Promise<{
+  transactions: LegacyTransaction[];
+  total: number;
+  dayTotals?: Record<string, number>;
+}> {
   return withWorkspace(client, workspaceId, async (tx) => {
     const conditions: string[] = ["t.workspace_id = $1", "t.deleted_at IS NULL"];
     const values: SqlValue[] = [workspaceId];
@@ -320,10 +360,34 @@ export async function queryTransactions(
     if (params.search) {
       const escaped = params.search.replace(/[\\%_]/g, (c) => `\\${c}`);
       const term = `%${escaped}%`;
-      values.push(term, term);
-      conditions.push(
-        `(t.description ILIKE $${values.length - 1} ESCAPE '\\' OR t.memo ILIKE $${values.length} ESCAPE '\\')`,
-      );
+      const amount = amountSearch(params.search);
+      const alternatives: string[] = [];
+      if (!amount?.only) {
+        values.push(term, term);
+        alternatives.push(
+          `(t.description ILIKE $${values.length - 1} ESCAPE '\\' OR t.memo ILIKE $${values.length} ESCAPE '\\')`,
+        );
+      }
+      if (amount) {
+        const placeholders = amount.values.map((value) => {
+          values.push(value);
+          return `$${values.length}::numeric`;
+        });
+        const comparison = amount.equality
+          ? `t.charged_amount = ${placeholders[0]}`
+          : `t.charged_amount IN (${placeholders.join(",")})`;
+        if (amount.ils) {
+          const codes = SHEKEL_CODES.map((code) => {
+            values.push(code);
+            return `$${values.length}`;
+          });
+          const billed = `UPPER(COALESCE(NULLIF(TRIM(BOTH E' \\t\\n\\r\\u00a0\\u200e\\u200f' FROM t.charged_currency), ''), TRIM(BOTH E' \\t\\n\\r\\u00a0\\u200e\\u200f' FROM t.original_currency)))`;
+          alternatives.push(`(${comparison} AND ${billed} IN (${codes.join(",")}))`);
+        } else {
+          alternatives.push(comparison);
+        }
+      }
+      conditions.push(`(${alternatives.join(" OR ")})`);
     }
     if (params.categoryIds?.length) {
       const placeholders = params.categoryIds.map((cid) => {
@@ -342,6 +406,7 @@ export async function queryTransactions(
     const kind = params.kind ?? "all";
     if (kind === "income") conditions.push("t.kind = 'income'");
     else if (kind === "expense") conditions.push("t.kind = 'expense'");
+    else if (kind === "transfer") conditions.push("t.kind = 'transfer'");
     if (params.provider) add("t.provider = $?", params.provider);
     const credentialIds = params.credentialIds?.length
       ? params.credentialIds
@@ -396,10 +461,25 @@ export async function queryTransactions(
        LIMIT ${limit} OFFSET ${offset}`,
       values,
     );
-    return {
+    const result: {
+      transactions: LegacyTransaction[];
+      total: number;
+      dayTotals?: Record<string, number>;
+    } = {
       transactions: rows.map(mapLegacyTransaction),
       total: num(count?.total ?? 0),
     };
+    if (params.withDayTotals) {
+      const dayRows = await tx.all<{ date: string; net: string }>(
+        `SELECT to_char(t.date, 'YYYY-MM-DD') AS date,
+                COALESCE(SUM(CASE WHEN NOT t.is_excluded AND t.kind <> 'transfer' THEN t.charged_amount ELSE 0 END), 0)::text AS net
+           FROM transactions t ${where}
+          GROUP BY t.date`,
+        values,
+      );
+      result.dayTotals = Object.fromEntries(dayRows.map((row) => [row.date, round2(num(row.net))]));
+    }
+    return result;
   });
 }
 

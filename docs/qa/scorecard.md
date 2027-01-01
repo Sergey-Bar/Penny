@@ -25,7 +25,7 @@ release evidence is the v3.0.5 gate matrix in `docs/qa/v3.0-release.md` and the 
 
 - Release: signed tag `v1.4.0` on `a753bcf1`; release run
   [47968952498](https://github.com/Sergey-Bar/Penny/actions/runs/47968952498) succeeded, with
-  gate, full E2E, visual, Sonar, desktop Windows/macOS, attest and publish green. GitHub release:
+  gate, full E2E, visual, Sonar, desktop Windows/Linux, attest and publish green. GitHub release:
   https://github.com/Sergey-Bar/Penny/releases/tag/v1.4.0.
 - Coverage: 6,023 unit tests and 321 component tests; server **96.26/90.80/96.89/97.73**;
   components 22.93 lines. PR diff coverage 92.7% on the new matcher, 100% on the other changed

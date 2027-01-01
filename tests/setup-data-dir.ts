@@ -12,6 +12,8 @@ if (process.env.PENNY_USAGE_STATS === undefined) process.env.PENNY_USAGE_STATS =
 if (process.env.PENNY_PENSION_ISOLATION === undefined) process.env.PENNY_PENSION_ISOLATION = "off";
 if (process.env.PENNY_SCRAPER_ISOLATION === undefined) process.env.PENNY_SCRAPER_ISOLATION = "off";
 
+const initialDatabaseUrl = process.env.PENNY_DATABASE_URL;
+
 let owned: string | undefined;
 if (!process.env.PENNY_DATA_DIR) {
   owned = fs.mkdtempSync(path.join(os.tmpdir(), "penny-test-"));
@@ -20,6 +22,8 @@ if (!process.env.PENNY_DATA_DIR) {
 
 // Registered first, so it runs after the test file's own afterAll hooks.
 afterAll(() => {
+  if (initialDatabaseUrl === undefined) delete process.env.PENNY_DATABASE_URL;
+  else process.env.PENNY_DATABASE_URL = initialDatabaseUrl;
   if (!owned) return;
   globalThis._db?.close(); // Windows refuses to delete an open database file
   globalThis._db = undefined;

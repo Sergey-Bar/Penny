@@ -24,7 +24,8 @@ import { loadInsights } from "@/server/insights/data";
 import { isActive } from "@/server/insights/recurring";
 import { computeCashAhead } from "@/server/insights/cash-ahead";
 import { buildAccountsForecast } from "@/server/insights/accounts-forecast";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
+import * as legacy from "./facts-legacy";
 import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
@@ -63,6 +64,7 @@ export async function currentBudgetPeriod(
   workspaceId: number,
   today = israelToday(),
 ): Promise<PipFactPeriod> {
+  if (!v3Database()) return legacy.currentBudgetPeriod(workspaceId, today);
   const active = await activeBudgetPeriodPg(requireV3Database(), workspaceId, today);
   return { from: active.period.from, to: active.period.to, label: active.label };
 }
@@ -71,6 +73,7 @@ export async function previousBudgetPeriod(
   workspaceId: number,
   today = israelToday(),
 ): Promise<PipFactPeriod> {
+  if (!v3Database()) return legacy.previousBudgetPeriod(workspaceId, today);
   const active = await activeBudgetPeriodPg(requireV3Database(), workspaceId, today, -1);
   return { from: active.period.from, to: active.period.to, label: active.label };
 }
@@ -90,6 +93,7 @@ export interface AccountsFact {
 }
 
 export async function accountsFact(workspaceId: number, locale: PipLocale): Promise<AccountsFact> {
+  if (!v3Database()) return legacy.accountsFact(workspaceId, locale);
   const client = requireV3Database();
   const balances = await listAccountBalancesPg(client, String(workspaceId));
   const rows = await listPipTransactionAccounts(client, String(workspaceId));
@@ -155,6 +159,8 @@ export async function spendingFact(
   category?: string,
   merchant?: string,
 ): Promise<SpendingFact> {
+  if (!v3Database())
+    return legacy.spendingFact(workspaceId, locale, from, to, label, category, merchant);
   const data = await getPipSpendingData(requireV3Database(), String(workspaceId), {
     from,
     to,
@@ -196,6 +202,7 @@ export interface IncomeFact {
 }
 
 export async function incomeFact(workspaceId: number, locale: PipLocale): Promise<IncomeFact> {
+  if (!v3Database()) return legacy.incomeFact(workspaceId, locale);
   const data = await getPipIncomeData(requireV3Database(), String(workspaceId));
   const rows = data.monthly;
   const sourceRows = data.sources;
@@ -243,6 +250,7 @@ export interface BudgetFact {
 }
 
 export async function budgetFact(workspaceId: number, locale: PipLocale): Promise<BudgetFact> {
+  if (!v3Database()) return legacy.budgetFact(workspaceId, locale);
   const period = await currentBudgetPeriod(workspaceId);
   const data = await getPipBudgetData(
     requireV3Database(),
@@ -305,6 +313,7 @@ export interface CashFact {
 }
 
 export async function cashFact(workspaceId: number, locale: PipLocale): Promise<CashFact> {
+  if (!v3Database()) return legacy.cashFact(workspaceId, locale);
   const today = israelToday();
   const cash = await computeCashAhead(workspaceId, today);
   return {
@@ -335,6 +344,7 @@ export interface ForecastFact {
 }
 
 export async function forecastFact(workspaceId: number, locale: PipLocale): Promise<ForecastFact> {
+  if (!v3Database()) return legacy.forecastFact(workspaceId, locale);
   const result = await buildAccountsForecast(workspaceId, israelToday());
   if (!result) {
     return {
@@ -377,6 +387,7 @@ export interface GoalsFact {
 }
 
 export async function goalsFact(workspaceId: number, locale: PipLocale): Promise<GoalsFact> {
+  if (!v3Database()) return legacy.goalsFact(workspaceId, locale);
   const goals = await listPipGoals(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
@@ -416,6 +427,7 @@ export async function recurringFact(
   workspaceId: number,
   locale: PipLocale,
 ): Promise<RecurringFact> {
+  if (!v3Database()) return legacy.recurringFact(workspaceId, locale);
   const today = israelToday();
   const series = (await loadInsights(workspaceId, today)).series
     .filter((s) => s.status === "suggested" && isActive(s, today))
@@ -489,6 +501,7 @@ export async function feesFact(
   locale: PipLocale,
   wealth?: AssetsPayload,
 ): Promise<FeesFact> {
+  if (!v3Database()) return legacy.feesFact(workspaceId, locale, wealth);
   const [rows, assets] = await Promise.all([
     listPipFeeRows(requireV3Database(), String(workspaceId)),
     wealthRows(workspaceId, wealth),
@@ -544,6 +557,7 @@ export async function netWorthFact(
   locale: PipLocale,
   wealth?: AssetsPayload,
 ): Promise<NetWorthFact> {
+  if (!v3Database()) return legacy.netWorthFact(workspaceId, locale, wealth);
   const assets = await wealthRows(workspaceId, wealth);
   const owned = assets.filter((a) => !a.isLiability);
   const debts = assets.filter((a) => a.isLiability);
@@ -602,6 +616,7 @@ export async function pensionFact(
   locale: PipLocale,
   wealth?: AssetsPayload,
 ): Promise<PensionFact> {
+  if (!v3Database()) return legacy.pensionFact(workspaceId, locale, wealth);
   const products = (await wealthRows(workspaceId, wealth)).filter((a) =>
     FUND_TYPES.includes(a.type),
   );
@@ -648,6 +663,7 @@ export async function insuranceFact(
   workspaceId: number,
   locale: PipLocale,
 ): Promise<InsuranceFact> {
+  if (!v3Database()) return legacy.insuranceFact(workspaceId, locale);
   const policies = await listPipPolicies(requireV3Database(), String(workspaceId));
   const byKind = new Map<string, number>();
   for (const p of policies) byKind.set(p.kind, (byKind.get(p.kind) ?? 0) + 1);
@@ -688,6 +704,7 @@ export interface PlannedFact {
 }
 
 export async function plannedFact(workspaceId: number, locale: PipLocale): Promise<PlannedFact> {
+  if (!v3Database()) return legacy.plannedFact(workspaceId, locale);
   const payload = await getPlannedPayload(requireV3Database(), String(workspaceId), {
     today: israelToday(),
   });
@@ -720,6 +737,7 @@ export interface InsightsFact {
 }
 
 export async function insightsFact(workspaceId: number, locale: PipLocale): Promise<InsightsFact> {
+  if (!v3Database()) return legacy.insightsFact(workspaceId, locale);
   const insights = await loadInsights(workspaceId, israelToday());
   return {
     asOf: new Date().toISOString(),
@@ -756,6 +774,7 @@ export interface SyncFact {
 }
 
 export async function syncFact(workspaceId: number): Promise<SyncFact> {
+  if (!v3Database()) return legacy.syncFact(workspaceId);
   const client = requireV3Database();
   const [workspaceIds, credentials] = await Promise.all([
     listPipWorkspaceIds(client),
@@ -786,6 +805,7 @@ export interface CategoriesFact {
 }
 
 export async function categoriesFact(workspaceId: number): Promise<CategoriesFact> {
+  if (!v3Database()) return legacy.categoriesFact(workspaceId);
   const rows = await listPipCategories(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
@@ -801,6 +821,7 @@ export async function categoriesFact(workspaceId: number): Promise<CategoriesFac
 export async function needsAttentionFact(
   workspaceId: number,
 ): Promise<{ uncategorized: number; lowConfidence: number; flagged: number }> {
+  if (!v3Database()) return legacy.needsAttentionFact(workspaceId);
   return getPipAttentionCounts(requireV3Database(), String(workspaceId));
 }
 
@@ -817,6 +838,7 @@ export interface RulesFact {
 }
 
 export async function rulesFact(workspaceId: number): Promise<RulesFact> {
+  if (!v3Database()) return legacy.rulesFact(workspaceId);
   const rules = await listRules(requireV3Database(), String(workspaceId));
   return {
     asOf: new Date().toISOString(),
@@ -862,6 +884,7 @@ export async function transactionSearchFact(
     limit?: number;
   },
 ): Promise<TransactionSearchFact> {
+  if (!v3Database()) return legacy.transactionSearchFact(workspaceId, locale, input);
   const data = await searchPipTransactions(requireV3Database(), String(workspaceId), input);
   return {
     asOf: new Date().toISOString(),
