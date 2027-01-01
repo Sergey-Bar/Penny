@@ -502,53 +502,35 @@ test("wide footer columns stay open: their headings are not tab stops and do not
   await expect(summary).not.toHaveAttribute("tabindex", "-1");
 });
 
-test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
-  // site.js reads the latest release from the site's own snapshot file: the version, the file links and the sizes.
-  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  const sizes: Record<string, number> = {
-    "Penny-1.2.0-installer-win32-x64.exe": 94371840,
-    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
-    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
-  };
-  await page.route("**/assets/github.json", (r) =>
-    r.fulfill({
-      json: {
-        stars: 1,
-        downloads: 1,
-        contributors: [],
-        latest: {
-          tag_name: "v1.2.0",
-          assets: [
-            "Penny-1.2.0-installer-win32-x64.exe",
-            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
-            "Penny-1.2.0-installer-darwin-x64.tar.gz",
-            "SHA256SUMS.txt",
-          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
-        },
-      },
-    }),
-  );
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
-    Object.defineProperty(navigator, "platform", { get: () => "Win32" });
-  });
-  const sizeCalls: string[] = [];
+test("the download sheet offers Windows and Linux from the canonical installer page", async ({
+  page,
+}) => {
+  const legacyApi: string[] = [];
   page.on("request", (r) => {
-    if (new URL(r.url()).hostname === "api.github.com") sizeCalls.push(r.url());
+    if (new URL(r.url()).hostname === "api.github.com") legacyApi.push(r.url());
   });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  expect(sizeCalls).toEqual([]); // the page reads its own snapshot file, never GitHub
+  expect(legacyApi).toEqual([]);
   await openHeroDownload(page);
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
-  const card = dialog.locator(".download-option.is-recommended");
-  await expect(card).toHaveCount(1);
-  await expect(card).toHaveAttribute("data-os", "win");
-  await expect(card.locator(".download-cta")).toHaveText("הורדה ל-Windows");
-  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64 · 90 MB");
-  await expect(dialog.locator(".download-others")).toHaveText("מערכות אחרות");
-  await expect(dialog.locator('.download-foot a[href$="/SHA256SUMS.txt"]')).toHaveCount(1);
+  const options = dialog.locator(".download-option");
+  await expect(options).toHaveCount(3);
+  await expect(options.nth(0)).toHaveAttribute("data-os", "win");
+  await expect(options.nth(0)).toHaveAttribute("data-download-file", "win");
+  await expect(options.nth(0)).toHaveAttribute(
+    "href",
+    "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
+  );
+  await expect(options.nth(0)).toContainText("Windows");
+  await expect(dialog.locator('.download-options [data-os="mac"]')).toHaveCount(0);
+  await expect(options.nth(1)).toHaveAttribute("data-download-file", "linux");
+  await expect(options.nth(2)).toHaveAttribute("data-download-file", "deb");
+  await expect(dialog.locator('.download-foot a[data-download-file="checksums"]')).toHaveAttribute(
+    "href",
+    "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
+  );
   await expect(
     dialog.locator('.download-foot a[href="https://github.com/Sergey-Bar/Penny/releases"]'),
   ).toHaveCount(1);
