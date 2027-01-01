@@ -209,12 +209,10 @@ async function updateLoading(key, detail = "") {
   if (!win || win.isDestroyed()) return;
   const status = key ? translate(locale, key) : "";
   const width = LOADING_PROGRESS[key];
-  const bar = width
-    ? `const b=document.getElementById('bar');if(b)b.style.width=${JSON.stringify(`${width}%`)};`
-    : "";
+  const bar = width ? scriptString(`${width}%`) : "null";
   try {
     await win.webContents.executeJavaScript(
-      `(()=>{document.body.classList.remove('failed');document.body.classList.add('running');const s=document.getElementById('status');if(s)s.textContent=${scriptString(status)};const d=document.getElementById('detail');if(d)d.textContent=${scriptString(detail)};${bar}})()`,
+      `(()=>{document.body.classList.remove('failed');document.body.classList.add('running');const s=document.getElementById('status');if(s)s.textContent=${scriptString(status)};const d=document.getElementById('detail');if(d)d.textContent=${scriptString(detail)};const w=${bar};const b=document.getElementById('bar');if(b&&w)b.style.width=w;})()`,
     );
   } catch {
     // The page may be navigating to the app.
