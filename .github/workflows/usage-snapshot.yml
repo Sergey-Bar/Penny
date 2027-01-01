@@ -56,9 +56,11 @@ jobs:
         if: vars.PENNY_USAGE_SUMMARY_URL != ''
         run: python3 scripts/site/build-offers.py website
 
-      - name: Refresh the Russian mirror of the offer pages
+      - name: Refresh the Russian and French mirrors of the offer pages
         if: vars.PENNY_USAGE_SUMMARY_URL != ''
-        run: node scripts/site/translate-ru.mjs
+        run: |
+          node scripts/site/translate-ru.mjs
+          node scripts/site/translate-fr.mjs
 
       - name: Commit, or open a PR when main is protected
         if: vars.PENNY_USAGE_SUMMARY_URL != ''
@@ -69,9 +71,10 @@ jobs:
             echo "No snapshot change."
             exit 0
           fi
+          node scripts/i18n/fr-review.mjs --write
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website
+          git add website scripts/i18n/fr-review.json
           git commit -m "chore(site): refresh the usage snapshot"
           if git push origin HEAD:main; then
             exit 0
