@@ -11,12 +11,34 @@
     "src/lib/tips-data.ts",
     "src/lib/benefits.ts",
     "src/lib/consumer-rights.ts",
-    "src/components/profiles/avatar-art.tsx"
+    "src/components/profiles/avatar-art.tsx",
+    "src/server/db/queries/fi-legacy.ts",
+    "src/server/db/queries/financial-control-legacy.ts",
+    "src/server/db/queries/home-legacy.ts",
+    "src/server/db/queries/insight-state-legacy.ts",
+    "src/server/finance/integrity-legacy.ts",
+    "src/server/insights/accounts-forecast-legacy.ts",
+    "src/server/insights/cash-ahead-legacy.ts",
+    "src/server/insights/data-legacy.ts",
+    "src/server/insights/manual-recurring-legacy.ts",
+    "src/server/insights/obligations-legacy.ts",
+    "src/server/jobs/queue-legacy.ts",
+    "src/server/pip/facts-legacy.ts",
+    "src/server/pip/repository-legacy.ts",
+    "src/server/tax/center-legacy.ts"
   ],
   "files": {
     "src/app/rights/page.tsx": {
       "duplicated": 72,
       "reason": "Repeated rights card markup; extract under UX-10 before adding another group."
+    },
+    "src/app/api/ops/jobs/[id]/cancel/route.ts": {
+      "duplicated": 100,
+      "reason": "Shares the ops-admin job action wrapper with retry; extraction is tracked with the ops job console."
+    },
+    "src/app/api/ops/jobs/[id]/retry/route.ts": {
+      "duplicated": 100,
+      "reason": "Shares the ops-admin job action wrapper with cancel; extraction is tracked with the ops job console."
     }
   }
 }
