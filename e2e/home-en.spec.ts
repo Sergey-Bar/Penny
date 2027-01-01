@@ -202,37 +202,7 @@ test("nav is minimal and keeps every link of the English index header", async ({
   ).toHaveCount(0);
 });
 
-test("the download sheet leads with this machine's file, in English", async ({ page }) => {
-  // site.js reads the latest release from the site's own snapshot file: the version, the file links and the sizes.
-  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  const sizes: Record<string, number> = {
-    "Penny-1.2.0-installer-win32-x64.exe": 94371840,
-    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
-    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
-  };
-  await page.route("**/assets/github.json", (r) =>
-    r.fulfill({
-      json: {
-        stars: 1,
-        downloads: 1,
-        contributors: [],
-        latest: {
-          tag_name: "v1.2.0",
-          assets: [
-            "Penny-1.2.0-installer-win32-x64.exe",
-            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
-            "Penny-1.2.0-installer-darwin-x64.tar.gz",
-            "SHA256SUMS.txt",
-          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
-        },
-      },
-    }),
-  );
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
-    Object.defineProperty(navigator, "platform", { get: () => "Win32" });
-  });
-  // The hero animates on load; without motion the button stays still for the click.
+test("the download sheet leads with the Windows installer, in English", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
@@ -240,103 +210,54 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#download-title")).toHaveText("Download Penny");
-  const card = dialog.locator(".download-option.is-recommended");
-  await expect(card).toHaveAttribute("data-os", "win");
-  await expect(card.locator(".download-rec")).toHaveText("Right for your computer");
-  await expect(card.locator(".download-cta")).toHaveText("Download for Windows");
-  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64 · 90 MB");
-  await expect(dialog.locator(".download-others")).toHaveText("Other systems");
+  const options = dialog.locator(".download-option");
+  await expect(options).toHaveCount(3);
+  await expect(options.nth(0)).toHaveAttribute("data-os", "win");
+  await expect(options.nth(0)).toHaveAttribute("data-download-file", "win");
+  await expect(options.nth(0)).toHaveAttribute(
+    "href",
+    "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
+  );
+  await expect(options.nth(0)).toContainText("Windows");
+  await expect(dialog.locator('.download-options [data-os="mac"]')).toHaveCount(0);
 });
 
-test("the download sheet picks the Intel Mac file when Chromium reports x86", async ({ page }) => {
-  await mockLatestRelease(page);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "userAgentData", {
-      get: () => ({
-        platform: "macOS",
-        getHighEntropyValues: async () => ({ architecture: "x86" }),
-      }),
-    });
-    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
-  });
-  // The hero animates on load; without motion the button stays still for the click.
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the download sheet offers only Windows and Linux, never a macOS build", async ({ page }) => {
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
-  const card = page.locator("#download-dialog .download-option.is-recommended");
-  await expect(card).toHaveAttribute("data-os", "mac");
-  await expect(card).toHaveAttribute("data-arch", "x64");
-  await expect(card.locator(".download-rec")).toHaveText("Right for your computer");
-  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64 · 120 MB");
+  const options = page.locator("#download-dialog .download-option");
+  await expect(options).toHaveCount(3);
+  await expect(page.locator('#download-dialog .download-option[data-os="mac"]')).toHaveCount(0);
+  await expect(options.nth(1)).toHaveAttribute("data-download-file", "linux");
+  await expect(options.nth(1)).toContainText("Linux");
+  await expect(options.nth(2)).toHaveAttribute("data-download-file", "deb");
+  await expect(options.nth(2)).toContainText("Linux (.deb)");
 });
 
-test("the download sheet calls Apple silicon the common Mac build when the chip is hidden", async ({
-  page,
-}) => {
-  await mockLatestRelease(page);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
-    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
-  });
-  // The hero animates on load; without motion the button stays still for the click.
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the download sheet links every option to the canonical installer page", async ({ page }) => {
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
-  const card = page.locator("#download-dialog .download-option.is-recommended");
-  await expect(card).toHaveAttribute("data-os", "mac");
-  await expect(card).toHaveAttribute("data-arch", "arm64");
-  await expect(card.locator(".download-rec")).toHaveText("Most Macs");
-  await expect(card.locator(".download-cta")).toHaveText("Download for macOS");
+  const options = page.locator("#download-dialog .download-option");
+  for (let i = 0; i < 3; i++) {
+    await expect(options.nth(i)).toHaveAttribute(
+      "href",
+      "https://github.com/Sergey-Bar/Penny/releases/tag/installer-v1",
+    );
+  }
 });
 
-test("the install sheet puts the matching Mac chip first when the browser exposes it", async ({
-  page,
-}) => {
-  await mockLatestRelease(page);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "userAgentData", {
-      get: () => ({
-        platform: "macOS",
-        getHighEntropyValues: async () => ({ architecture: "x86" }),
-      }),
-    });
-    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
-  });
+test("the install sheet shows the same canonical Windows and Linux options", async ({ page }) => {
   await page.goto("/en/install.html");
   await page.waitForLoadState("networkidle");
   await page.locator("[data-download-open]:visible").first().click();
-  await expect
-    .poll(() =>
-      page.locator("#download-dialog .download-option").first().getAttribute("data-download-file"),
-    )
-    .toBe("mac-x64");
-});
-
-async function mockLatestRelease(page: Page) {
-  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  const sizes: Record<string, number> = {
-    "Penny-1.2.0-installer-win32-x64.exe": 94371840,
-    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
-    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
-  };
-  await page.route("**/assets/github.json", (r) =>
-    r.fulfill({
-      json: {
-        stars: 1,
-        downloads: 1,
-        contributors: [],
-        latest: {
-          tag_name: "v1.2.0",
-          assets: [
-            "Penny-1.2.0-installer-win32-x64.exe",
-            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
-            "Penny-1.2.0-installer-darwin-x64.tar.gz",
-            "SHA256SUMS.txt",
-          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
-        },
-      },
-    }),
+  const dialog = page.locator("#download-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".download-option")).toHaveCount(3);
+  await expect(dialog.locator(".download-option").first()).toHaveAttribute(
+    "data-download-file",
+    "win",
   );
-}
+  await expect(dialog.locator('.download-option[data-os="mac"]')).toHaveCount(0);
+});
