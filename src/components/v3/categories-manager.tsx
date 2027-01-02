@@ -102,7 +102,7 @@ export function CategoriesManager() {
   };
 
   return (
-    <SectionShell title={t("title")} description={t("subtitle")}>
+    <SectionShell title={t("title")}>
       <SettingCard title={t("add")}>
         <form
           onSubmit={(event) => {

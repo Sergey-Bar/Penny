@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getBudgetPeriod, setBudgetRollover } from "@/lib/api";
 import { ROLLOVER_RULES, type RolloverRule } from "@/lib/finance-period";
 import { translateCategoryName } from "@/lib/i18n-data";
@@ -39,7 +40,37 @@ export function BudgetHistoryCard() {
     onError: () => toast.error(t("failed")),
   });
 
-  if (period.isPending) return null;
+  if (period.isPending) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("title")}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4" aria-busy="true">
+          <p className="text-sm leading-relaxed text-muted-foreground">{t("lede")}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="rounded-xl bg-muted/50 p-3">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="mt-0.5 h-7 w-20" />
+              </div>
+            ))}
+          </div>
+          <section>
+            <h3 className="text-xs font-medium text-muted-foreground">{t("history")}</h3>
+            <ul className="row-grid mt-1.5 text-sm">
+              {Array.from({ length: 6 }, (_, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-3 py-1.5">
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-5 w-28" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </CardContent>
+      </Card>
+    );
+  }
   if (period.isError || !period.data) return null;
   const { view, lines, history } = period.data;
   const money = (n: number) => shekels(Math.round(n), locale);

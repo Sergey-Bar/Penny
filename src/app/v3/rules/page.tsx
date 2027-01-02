@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ExcludedMerchants } from "@/components/rules/excluded-merchants";
 import { RulesView } from "@/components/rules/rules-view";
+import { V3PageHeading } from "@/components/v3/page-parts";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function V3RulesPage() {
   }
   return (
     <div className="space-y-5">
+      <V3PageHeading title={v3("rules")} />
       <RulesView mode="v3" />
       <ExcludedMerchants />
     </div>

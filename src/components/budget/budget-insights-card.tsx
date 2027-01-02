@@ -114,7 +114,7 @@ export function BudgetInsightsCard() {
               </p>
             </>
           ) : (
-            <LoadingRows label={t("loading")} />
+            <LoadingRows label={t("loading")} rows={2} />
           )}
         </div>
         <div className="grid gap-2 sm:grid-cols-2">

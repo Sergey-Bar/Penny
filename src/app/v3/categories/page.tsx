@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CategoriesManager } from "@/components/v3/categories-manager";
+import { V3PageHeading } from "@/components/v3/page-parts";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,10 @@ export default async function V3CategoriesPage() {
       </div>
     );
   }
-  return <CategoriesManager />;
+  return (
+    <div className="space-y-6">
+      <V3PageHeading title={t("title")} subtitle={t("subtitle")} />
+      <CategoriesManager />
+    </div>
+  );
 }
