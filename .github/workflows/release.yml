@@ -207,6 +207,11 @@ jobs:
       - run: npm run security:deps
       - run: npm run security:signatures
       # Tests run in the gate job; the desktop job only packages the already-tested commit.
+      - name: Native window dependencies (Linux)
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev pkg-config zstd
       - run: node scripts/fetch-postgres.mjs
       - name: Build the launcher component binary
         shell: bash

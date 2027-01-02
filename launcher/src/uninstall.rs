@@ -35,7 +35,7 @@ fn home_candidates() -> Vec<PathBuf> {
 /// data root, never a substring of an unrelated command.
 #[cfg(not(windows))]
 fn process_owned_by(pid: u32, roots: &[PathBuf]) -> bool {
-    let proc_dir = Path::new(&format!("/proc/{pid}"));
+    let proc_dir = PathBuf::from(format!("/proc/{pid}"));
     if !proc_dir.is_dir() {
         return false;
     }
